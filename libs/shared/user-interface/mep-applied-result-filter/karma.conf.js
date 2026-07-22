@@ -11,7 +11,7 @@ module.exports = function (config) {
     junitReporter: {
       ...baseConfig.junitReporter,
       outputDir: '../../../../testreports/shared-user-interface-mep-applied-result-filter',
-      outputFile: 'shared-user-interface-mep-applied-result-filter.xml'
+      outputFile: 'shared-user-interface-mep-applied-result-filter.xml',
     },
     coverageReporter: {
       ...baseConfig.coverageReporter,
@@ -23,8 +23,8 @@ module.exports = function (config) {
           branches: 95,
           functions: 95,
           lines: 95,
-        }
-      }
+        },
+      },
     },
   });
 };

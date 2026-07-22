@@ -129,7 +129,9 @@ describe('WorkPackageListPageComponent', () => {
     const criteria = subject.searchCriteria();
     expect(criteria).toBeDefined();
     expect(criteria?.keyword?.value).toBe('pipe');
-    expect(criteria?.keyword?.fields).toEqual(expect.arrayContaining(['name', 'description', 'project.name', 'status', 'workshop.name']));
+    expect(criteria?.keyword?.fields).toEqual(
+      expect.arrayContaining(['name', 'description', 'project.name', 'workshop.name'])
+    );
   });
 
   it('searchCriteria should contain filters when filterGroup is set', () => {
@@ -182,7 +184,9 @@ describe('WorkPackageListPageComponent', () => {
     subject.debouncedSearchTerm.set('test');
     (subject as any).searchFields.set([]);
     const criteria = subject.searchCriteria();
-    expect(criteria?.keyword?.fields).toEqual(expect.arrayContaining(['name', 'description', 'project.name', 'status', 'workshop.name']));
+    expect(criteria?.keyword?.fields).toEqual(
+      expect.arrayContaining(['name', 'description', 'project.name', 'workshop.name'])
+    );
   });
 
   it('isViewMode should return true for valid view modes and false otherwise', () => {
@@ -201,12 +205,12 @@ describe('WorkPackageListPageComponent', () => {
 
   it('parseSearchFields should return defaults for null input', () => {
     const result = (subject as any).parseSearchFields(null);
-    expect(result).toEqual(expect.arrayContaining(['name', 'description', 'project.name', 'status', 'workshop.name']));
+    expect(result).toEqual(expect.arrayContaining(['name', 'description', 'project.name', 'workshop.name']));
   });
 
   it('parseSearchFields should return defaults for empty string input', () => {
     const result = (subject as any).parseSearchFields('');
-    expect(result).toEqual(expect.arrayContaining(['name', 'description', 'project.name', 'status', 'workshop.name']));
+    expect(result).toEqual(expect.arrayContaining(['name', 'description', 'project.name', 'workshop.name']));
   });
 
   it('parseSearchFields should parse valid comma-separated fields', () => {
@@ -216,12 +220,12 @@ describe('WorkPackageListPageComponent', () => {
 
   it('parseSearchFields should filter out invalid fields and fall back to defaults', () => {
     const result = (subject as any).parseSearchFields('invalid1,invalid2');
-    expect(result).toEqual(expect.arrayContaining(['name', 'description', 'project.name', 'status', 'workshop.name']));
+    expect(result).toEqual(expect.arrayContaining(['name', 'description', 'project.name', 'workshop.name']));
   });
 
   it('isDefaultSearchFields should return true when fields match defaults', () => {
     // defaultSearchFields preserves WORKPACKAGE_KEYWORD_SEARCH_FIELDS order
-    const defaults = ['description', 'name', 'project.name', 'status', 'workshop.name'];
+    const defaults = ['description', 'name', 'project.name', 'workshop.name'];
     expect((subject as any).isDefaultSearchFields(defaults)).toBe(true);
   });
 
@@ -230,7 +234,9 @@ describe('WorkPackageListPageComponent', () => {
   });
 
   it('isDefaultSearchFields should return false when order differs', () => {
-    expect((subject as any).isDefaultSearchFields(['name', 'description', 'project.name', 'status', 'workshop.name'])).toBe(false);
+    expect(
+      (subject as any).isDefaultSearchFields(['name', 'description', 'project.name', 'workshop.name'])
+    ).toBe(false);
   });
 
   it('arraysEqual should return true for equal arrays', () => {
@@ -378,9 +384,7 @@ describe('WorkPackageListPageComponent', () => {
   });
 
   it('mappedPickLists should map picklist items to a record keyed by lowercase name', () => {
-    picklistSubject.next([
-      { name: 'WorkpackageStatus', items: [{ value: 'Draft', label: 'Draft' }] },
-    ] as any);
+    picklistSubject.next([{ name: 'WorkpackageStatus', items: [{ value: 'Draft', label: 'Draft' }] }] as any);
     const mapped = subject.mappedPickLists();
     expect(mapped['workpackagestatus']).toHaveLength(1);
     expect(mapped['workpackagestatus'][0].value).toBe('Draft');
@@ -397,9 +401,7 @@ describe('WorkPackageListPageComponent', () => {
   });
 
   it('mappedPickLists should use empty array when picklist items is null', () => {
-    picklistSubject.next([
-      { name: 'Status', items: null },
-    ] as any);
+    picklistSubject.next([{ name: 'Status', items: null }] as any);
     expect(subject.mappedPickLists()['status']).toEqual([]);
   });
 
@@ -428,9 +430,18 @@ describe('WorkPackageListPageComponent', () => {
         providers: [
           provideRouter([]),
           { provide: ActivatedRoute, useValue: { queryParamMap: queryParamMapSubject.asObservable() } },
-          { provide: Router, useValue: { navigate: routerNavigateSpy, createUrlTree: jest.fn(), serializeUrl: jest.fn() } },
+          {
+            provide: Router,
+            useValue: { navigate: routerNavigateSpy, createUrlTree: jest.fn(), serializeUrl: jest.fn() },
+          },
           { provide: PickListFacade, useValue: pickListFacadeMockInner },
-          { provide: WorkPackagesFacade, useValue: MockService(WorkPackagesFacade, { deleteWorkPackage: jest.fn(), workPackages$: workPackagesSubjectInner.asObservable() }) },
+          {
+            provide: WorkPackagesFacade,
+            useValue: MockService(WorkPackagesFacade, {
+              deleteWorkPackage: jest.fn(),
+              workPackages$: workPackagesSubjectInner.asObservable(),
+            }),
+          },
         ],
       });
     });
@@ -450,8 +461,8 @@ describe('WorkPackageListPageComponent', () => {
 
     it('should update searchFields when URL emits non-default fields param', () => {
       const inner = TestBed.runInInjectionContext(() => new WorkPackageListPageComponent());
-      queryParamMapSubject.next(convertToParamMap({ fields: 'name,status' }));
-      expect(inner.searchFields()).toEqual(['name', 'status']);
+      queryParamMapSubject.next(convertToParamMap({ fields: 'name' }));
+      expect(inner.searchFields()).toEqual(['name']);
     });
 
     it('should update sortField when URL emits a valid sort param', () => {
@@ -475,6 +486,79 @@ describe('WorkPackageListPageComponent', () => {
         [],
         expect.objectContaining({ queryParams: expect.objectContaining({ fields: null }) })
       );
+    });
+  });
+
+  describe('activeFilterCount', () => {
+    it('should return 0 when filterGroup is undefined', () => {
+      subject.filterGroup.set(undefined);
+      expect(subject.activeFilterCount()).toBe(0);
+    });
+
+    it('should return 0 when filterGroup has no conditions', () => {
+      subject.filterGroup.set({ group: 'AND', conditions: [] });
+      expect(subject.activeFilterCount()).toBe(0);
+    });
+
+    it('should count one for a single status section with a value', () => {
+      subject.filterGroup.set({
+        group: 'AND',
+        conditions: [{ field: 'status', operator: 'eq', values: ['ready'] }],
+      });
+      expect(subject.activeFilterCount()).toBe(1);
+    });
+
+    it('should count one for a date section with dateFrom set', () => {
+      subject.filterGroup.set({
+        group: 'AND',
+        conditions: [{ field: 'dueDate', operator: 'gte', values: ['2024-01-01'] }],
+      });
+      expect(subject.activeFilterCount()).toBe(1);
+    });
+
+    it('should count multiple sections independently', () => {
+      subject.filterGroup.set({
+        group: 'AND',
+        conditions: [
+          { field: 'status', operator: 'eq', values: ['ready'] },
+          { field: 'tags', operator: 'eq', values: ['urgent'] },
+          { field: 'dueDate', operator: 'gte', values: ['2024-01-01'] },
+        ],
+      });
+      expect(subject.activeFilterCount()).toBe(3);
+    });
+  });
+
+  describe('filterToolBadges', () => {
+    it('should return empty object when no filters are active', () => {
+      subject.filterGroup.set(undefined);
+      expect(subject.filterToolBadges()).toEqual({});
+    });
+
+    it('should return filter badge with count when filters are active', () => {
+      subject.filterGroup.set({
+        group: 'AND',
+        conditions: [{ field: 'status', operator: 'eq', values: ['ready'] }],
+      });
+      expect(subject.filterToolBadges()).toEqual({ filter: 1 });
+    });
+  });
+
+  describe('filterToolTooltips', () => {
+    it('should return empty object when no filters are active', () => {
+      subject.filterGroup.set(undefined);
+      expect(subject.filterToolTooltips()).toEqual({});
+    });
+
+    it('should return filter tooltip with count when filters are active', () => {
+      subject.filterGroup.set({
+        group: 'AND',
+        conditions: [
+          { field: 'status', operator: 'eq', values: ['ready'] },
+          { field: 'tags', operator: 'eq', values: ['urgent'] },
+        ],
+      });
+      expect(subject.filterToolTooltips()).toEqual({ filter: '2 filter(s) active' });
     });
   });
 });

@@ -24,7 +24,7 @@ describe('FoundScaleAiNotificationComponent', () => {
       providers: [
         { provide: DrawingsFacade, useValue: drawingFacade },
         { provide: SessionStorageService, useValue: sessionStorage },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

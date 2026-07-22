@@ -11,24 +11,23 @@ describe(MoreMenuComponent.name, () => {
   let component: MoreMenuComponent;
   let fixture: ComponentFixture<MoreMenuComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         MoreMenuComponent,
-        RouterTestingModule, FormsModule, HttpClientModule,
+        RouterTestingModule,
+        FormsModule,
+        HttpClientModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -39,7 +38,8 @@ describe(MoreMenuComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });

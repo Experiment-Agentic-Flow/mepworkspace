@@ -3,7 +3,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { WbsHierarchyService } from './wbshierarchy.service';
-import { WbsHierarchyDto} from '../models/dto/wbshierarchy';
+import { WbsHierarchyDto } from '../models/dto/wbshierarchy';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
 import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
 import { WbsTypeClients } from '../models/dto/wbstype';
@@ -49,7 +49,7 @@ describe('WbsHierarchyService', () => {
     lastModifiedBy,
     lastModifiedById,
 
-    wbsTypes
+    wbsTypes,
   });
 
   let service: WbsHierarchyService;
@@ -59,7 +59,7 @@ describe('WbsHierarchyService', () => {
     jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [HttpClientModule, HttpClientTestingModule],
-      providers: [{ provide: WorkBreakdownStructuresConfig, useFactory: () => config }]
+      providers: [{ provide: WorkBreakdownStructuresConfig, useFactory: () => config }],
     });
     service = TestBed.inject(WbsHierarchyService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -70,7 +70,8 @@ describe('WbsHierarchyService', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(service).toBeTruthy();
     });
   });
@@ -78,11 +79,21 @@ describe('WbsHierarchyService', () => {
   describe('batchAddHierarchies', () => {
     it('should send a POST request with the provided hierarchies when batchAddHierarchies is called', () => {
       const wbsHierarchy1 = wbshier('1', 'code-1', 'name-1', 1, false, true, true, WbsTypeClients.estimate, 'client-1');
-      const wbsHierarchy2 = wbshier('2', 'code-2', 'name-2', 2, true, false, false, WbsTypeClients.estimate, 'client-2');
+      const wbsHierarchy2 = wbshier(
+        '2',
+        'code-2',
+        'name-2',
+        2,
+        true,
+        false,
+        false,
+        WbsTypeClients.estimate,
+        'client-2'
+      );
       const expectedPayload = [wbsHierarchy1, wbsHierarchy2];
 
       let results: WbsHierarchyDto[] = [];
-      service.batchAddHierarchies(expectedPayload).subscribe(result => {
+      service.batchAddHierarchies(expectedPayload).subscribe((result) => {
         results = result;
       });
 
@@ -99,7 +110,7 @@ describe('WbsHierarchyService', () => {
 
     it('should return an empty array when batchAddHierarchies is called with an empty list', () => {
       let results: WbsHierarchyDto[] = null;
-      service.batchAddHierarchies([]).subscribe(result => {
+      service.batchAddHierarchies([]).subscribe((result) => {
         results = result;
       });
 
@@ -117,10 +128,10 @@ describe('WbsHierarchyService', () => {
 // Helper class to provide consistent service stub/mock across unit tests
 export class WbsHierarchyServiceStub {
   static provide() {
-    return { provide: WbsHierarchyService, useFactory: () => new WbsHierarchyServiceStub() }
+    return { provide: WbsHierarchyService, useFactory: () => new WbsHierarchyServiceStub() };
   }
 
   batchAddHierarchies(wbsHierarchyDtos: WbsHierarchyDto[]) {
-    return of(wbsHierarchyDtos)
+    return of(wbsHierarchyDtos);
   }
 }

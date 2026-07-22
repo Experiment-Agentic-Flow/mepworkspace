@@ -28,10 +28,7 @@ export class Storage implements Action {
   constructor(readonly payload: string) {}
 }
 
-const keys = [
-  SUPPLY_FEATURE_KEY,
-  MEP_AUTHENTICATE_FEATURE_KEY
-];
+const keys = [SUPPLY_FEATURE_KEY, MEP_AUTHENTICATE_FEATURE_KEY];
 
 //devnote: this allows logging of our ngrx to LogRocket: https://docs.logrocket.com/docs/ngrx-middleware
 const logrocketMiddleware = createNgrxMiddleware(LogRocket);

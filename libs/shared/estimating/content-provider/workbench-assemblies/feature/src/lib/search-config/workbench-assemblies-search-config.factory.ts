@@ -33,7 +33,7 @@ export class WorkbenchAssembliesSearchConfigFactory {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
       this.columnFactory.getColumns(),
-      this.columnsDetailsFactory.getAssemblyColumns()
+      this.columnsDetailsFactory.getAssemblyColumns(),
     ]).pipe(
       map(([providerName, columns, detailsColumns]) => {
         const config = {
@@ -63,7 +63,7 @@ export class WorkbenchAssembliesSearchConfigFactory {
       this.translocoService.selectTranslate('beginYourSearchTextTitle', {}, this.translationScope).pipe(take(1)),
       this.translocoService.selectTranslate('beginYourSearchTextMessage', {}, this.translationScope).pipe(take(1)),
       this.designationColumnFactory.getColumns(),
-      this.columnsDetailsFactory.getDesignationColumns()
+      this.columnsDetailsFactory.getDesignationColumns(),
     ]).pipe(
       map(([providerName, beginYourSearchTextTitle, beginYourSearchTextMessage, columns, detailsColumns]) => {
         const config = {
@@ -89,13 +89,15 @@ export class WorkbenchAssembliesSearchConfigFactory {
     return config$;
   }
 
-    getSpecializedAssembliesSearchConfig(): Observable<ContentSearchProviderConfig> {
+  getSpecializedAssembliesSearchConfig(): Observable<ContentSearchProviderConfig> {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('specializedAssemblyProviderName', {}, this.translationScope).pipe(take(1)),
       this.translocoService.selectTranslate('beginYourSearchTextTitle', {}, this.translationScope).pipe(take(1)),
-      this.translocoService.selectTranslate('specializedAssemblySearchTextMessage', {}, this.translationScope).pipe(take(1)),
+      this.translocoService
+        .selectTranslate('specializedAssemblySearchTextMessage', {}, this.translationScope)
+        .pipe(take(1)),
       this.columnFactory.getColumns(),
-      this.columnsDetailsFactory.getAssemblyColumns()
+      this.columnsDetailsFactory.getAssemblyColumns(),
     ]).pipe(
       map(([providerName, beginYourSearchTextTitle, beginYourSearchTextMessage, columns, detailsColumns]) => {
         const config = {

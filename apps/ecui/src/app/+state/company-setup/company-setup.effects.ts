@@ -20,7 +20,7 @@ export class CompanySetupEffects {
       ofType(LicenseActions.loadLicenseSuccess),
       map(() => {
         return CompanySetupActions.importInProgress();
-      }),
+      })
     )
   );
 
@@ -32,7 +32,7 @@ export class CompanySetupEffects {
         // Start both imports in parallel
         return forkJoin({
           costLibrary: this.companySetupService.importCostLibraryCompanyDataAndCheckStatus(),
-          units: this.companySetupService.importUnitsCompanyDataAndCheckStatus()
+          units: this.companySetupService.importUnitsCompanyDataAndCheckStatus(),
         }).pipe(
           map(({ costLibrary, units }) => {
             const actions = [];
@@ -60,7 +60,7 @@ export class CompanySetupEffects {
             return actions;
           }),
           // Switch to handle multiple actions by emitting them in sequence
-          switchMap(actions => {
+          switchMap((actions) => {
             // If we have actions to dispatch, return them as a sequence
             if (actions.length > 0) {
               return of(...actions);
@@ -68,7 +68,7 @@ export class CompanySetupEffects {
             // Fallback (should never happen as we always have at least one action)
             return of(CompanySetupActions.importCompleted());
           }),
-          catchError(_ => of(CompanySetupActions.importCompleted()))
+          catchError((_) => of(CompanySetupActions.importCompleted()))
         );
       })
     )
@@ -82,18 +82,18 @@ export class CompanySetupEffects {
         const pollInterval = 12000;
         return timer(0, pollInterval).pipe(
           switchMap(() => this.companySetupService.importCostLibraryCompanyDataAndCheckStatus()),
-          map(status => {
+          map((status) => {
             if (status === ImportStatus.COMPLETED) {
               return CompanySetupActions.costLibraryImportCompleted();
             }
             return CompanySetupActions.pollImportStatus(); // Continue polling
           }),
-          takeUntil(this.actions$.pipe(
-            ofType(CompanySetupActions.costLibraryImportCompleted,
-              CompanySetupActions.importCompleted
+          takeUntil(
+            this.actions$.pipe(
+              ofType(CompanySetupActions.costLibraryImportCompleted, CompanySetupActions.importCompleted)
             )
-          )),
-          catchError(_ => of(CompanySetupActions.costLibraryImportCompleted()))
+          ),
+          catchError((_) => of(CompanySetupActions.costLibraryImportCompleted()))
         );
       })
     )
@@ -107,18 +107,16 @@ export class CompanySetupEffects {
         const pollInterval = 12000;
         return timer(0, pollInterval).pipe(
           switchMap(() => this.companySetupService.importUnitsCompanyDataAndCheckStatus()),
-          map(status => {
+          map((status) => {
             if (status === ImportStatus.COMPLETED) {
               return CompanySetupActions.unitsImportCompleted();
             }
             return CompanySetupActions.pollImportStatus(); // Continue polling
           }),
-          takeUntil(this.actions$.pipe(
-            ofType(CompanySetupActions.unitsImportCompleted,
-              CompanySetupActions.importCompleted
-            )
-          )),
-          catchError(_ => of(CompanySetupActions.unitsImportCompleted()))
+          takeUntil(
+            this.actions$.pipe(ofType(CompanySetupActions.unitsImportCompleted, CompanySetupActions.importCompleted))
+          ),
+          catchError((_) => of(CompanySetupActions.unitsImportCompleted()))
         );
       })
     )
@@ -128,10 +126,7 @@ export class CompanySetupEffects {
   // Separated effect in order to comply with the ngrx pattern
   timeoutImport$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        CompanySetupActions.pollCostLibraryStatus,
-        CompanySetupActions.pollUnitsStatus
-      ),
+      ofType(CompanySetupActions.pollCostLibraryStatus, CompanySetupActions.pollUnitsStatus),
       switchMap(() => {
         const maxDuration = 120000;
         return timer(maxDuration).pipe(

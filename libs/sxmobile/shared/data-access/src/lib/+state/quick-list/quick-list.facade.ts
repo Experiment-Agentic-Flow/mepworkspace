@@ -17,7 +17,7 @@ export class SxmobileQuickListFacade {
     protected store: Store<fromProjects.QuickListPartialState>,
     protected actions$: Actions
   ) {}
-  
+
   setActiveQuickList(activeQuickList: string): void {
     this.store.dispatch(QuickListActions.setActiveQuickList({ activeQuickList }));
   }

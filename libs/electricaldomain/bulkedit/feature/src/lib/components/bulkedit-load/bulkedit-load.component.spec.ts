@@ -1,7 +1,11 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import {
+  BulkEditApplyService,
+  BulkEditFacade,
+  BulkEditFilterProviderService,
+} from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject, EMPTY } from 'rxjs';
@@ -34,7 +38,6 @@ describe('BulkEditLoadComponent', () => {
     getRowLoadOptionsWithCurrentState: jest.fn(),
     batchApplyLoads: jest.fn(),
   };
-
 
   beforeEach(async () => {
     jest.resetAllMocks();
@@ -514,20 +517,20 @@ describe('BulkEditLoadComponent', () => {
       (component as any).bulkEditGrid = signal({
         repaint: mockRepaint,
       });
-    
+
       // Act: Simulate batch apply in progress
       bulkEditFacadeMock.batchApplyingLoadsSignal.set(true);
       fixture.detectChanges();
       await Promise.resolve();
-    
+
       // Assert: repaint not called yet
       expect(mockRepaint).not.toHaveBeenCalled();
-    
+
       // Act: Simulate batch apply completion (true → false)
       bulkEditFacadeMock.batchApplyingLoadsSignal.set(false);
       fixture.detectChanges();
       await Promise.resolve();
-    
+
       // Assert: repaint called when transitioning from true to false
       expect(mockRepaint).toHaveBeenCalledTimes(1);
     });
@@ -538,20 +541,20 @@ describe('BulkEditLoadComponent', () => {
       (component as any).bulkEditGrid = signal({
         repaint: mockRepaint,
       });
-    
+
       // Act: Emit false → false (no transition)
       bulkEditFacadeMock.batchApplyingLoadsSignal.set(false);
       fixture.detectChanges();
       await Promise.resolve();
-    
+
       // Assert: repaint not called
       expect(mockRepaint).not.toHaveBeenCalled();
-    
+
       // Act: Emit true → true (no transition)
       bulkEditFacadeMock.batchApplyingLoadsSignal.set(true);
       fixture.detectChanges();
       await Promise.resolve();
-    
+
       // Assert: still not called
       expect(mockRepaint).not.toHaveBeenCalled();
     });
@@ -597,7 +600,7 @@ describe('BulkEditLoadComponent', () => {
       batchUpdatingLoads$.next(false);
       await Promise.resolve();
       await Promise.resolve();
-      await new Promise(resolve => setTimeout(resolve, 0));
+      await new Promise((resolve) => setTimeout(resolve, 0));
 
       // Wait for the full apply flow to complete
       await applyPromise;
@@ -644,8 +647,9 @@ describe('BulkEditLoadComponent', () => {
 
       (component as any).bulkEditGrid = signal({
         gridInstance: {
-          hasEditData: jest.fn()
-            .mockReturnValueOnce(true)  // Before saveEditData
+          hasEditData: jest
+            .fn()
+            .mockReturnValueOnce(true) // Before saveEditData
             .mockReturnValueOnce(true), // After saveEditData — validation error
           saveEditData: mockSaveEditData,
         },
@@ -670,8 +674,9 @@ describe('BulkEditLoadComponent', () => {
 
       (component as any).bulkEditGrid = signal({
         gridInstance: {
-          hasEditData: jest.fn()
-            .mockReturnValueOnce(true)  // Before saveEditData
+          hasEditData: jest
+            .fn()
+            .mockReturnValueOnce(true) // Before saveEditData
             .mockReturnValueOnce(true), // After saveEditData — validation error
           saveEditData: mockSaveEditData,
         },
@@ -697,8 +702,9 @@ describe('BulkEditLoadComponent', () => {
 
       (component as any).bulkEditGrid = signal({
         gridInstance: {
-          hasEditData: jest.fn()
-            .mockReturnValueOnce(true)   // Before saveEditData
+          hasEditData: jest
+            .fn()
+            .mockReturnValueOnce(true) // Before saveEditData
             .mockReturnValueOnce(false), // After saveEditData — success
           saveEditData: mockSaveEditData,
         },
@@ -709,10 +715,9 @@ describe('BulkEditLoadComponent', () => {
 
       // Assert
       expect(mockSaveEditData).toHaveBeenCalled();
-      expect(bulkEditFacadeMock.batchApplyLoads).toHaveBeenCalledWith('proj-1',
-        expect.arrayContaining([
-          expect.objectContaining({ id: 'load-1', name: 'Load 1' }),
-        ])
+      expect(bulkEditFacadeMock.batchApplyLoads).toHaveBeenCalledWith(
+        'proj-1',
+        expect.arrayContaining([expect.objectContaining({ id: 'load-1', name: 'Load 1' })])
       );
     });
 
@@ -727,9 +732,7 @@ describe('BulkEditLoadComponent', () => {
 
       (component as any).bulkEditGrid = signal({
         gridInstance: {
-          hasEditData: jest.fn()
-            .mockReturnValueOnce(true)
-            .mockReturnValueOnce(true), // Validation error
+          hasEditData: jest.fn().mockReturnValueOnce(true).mockReturnValueOnce(true), // Validation error
           saveEditData: mockSaveEditData,
         },
       });

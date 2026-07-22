@@ -28,8 +28,9 @@ describe('AssemblyPriceLaborComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [AssemblyPriceLaborComponent],
-      providers: [{ provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

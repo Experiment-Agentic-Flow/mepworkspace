@@ -1,181 +1,215 @@
 @if (this.loadType && this.loadTypeOptions && this.loadTypeOptions.id.availableOptions) {
-    <div class="table" *transloco="let t">
-        <!-- 1st row -->
-        <div class="row">
-            <!-- 1st column -->
-            <div class="col">
-                <!-- Id of the load type -->
-                <label class="common-content-area-section-header-text">{{t('load.type.type')}}</label>
-            </div>
-            <!-- 2nd column -->
-            <div class="col" style="padding-left:60px; padding-bottom: 10px;">
-                <!-- Id of the load type -->
-                <div class="load-type-container" [class.disabled]="!isInputEnabledSignal()">
-                    <mat-select id="loadType" class="load-type-text-input-content dropdown-icon-24"
-                        [(ngModel)]="loadType.id" (selectionChange)="onUpdateLoadTypeId($event)" [disabled]="!isInputEnabledSignal()">
-                        @for (item of loadTypeOptions.id.availableOptions; track item) {
-<mat-option class="load-type-text-input-content mat-option-type"
-                           
-                            [value]="item.value" [disabled]="!item.available">
-                            {{item.description}}
-                        </mat-option>
-}
-                    </mat-select>
-                </div>
-            </div>
+  <div class="table" *transloco="let t">
+    <!-- 1st row -->
+    <div class="row">
+      <!-- 1st column -->
+      <div class="col">
+        <!-- Id of the load type -->
+        <label class="common-content-area-section-header-text">{{ t('load.type.type') }}</label>
+      </div>
+      <!-- 2nd column -->
+      <div class="col" style="padding-left: 60px; padding-bottom: 10px">
+        <!-- Id of the load type -->
+        <div class="load-type-container" [class.disabled]="!isInputEnabledSignal()">
+          <mat-select
+            id="loadType"
+            class="load-type-text-input-content dropdown-icon-24"
+            [(ngModel)]="loadType.id"
+            (selectionChange)="onUpdateLoadTypeId($event)"
+            [disabled]="!isInputEnabledSignal()"
+          >
+            @for (item of loadTypeOptions.id.availableOptions; track item) {
+              <mat-option
+                class="load-type-text-input-content mat-option-type"
+                [value]="item.value"
+                [disabled]="!item.available"
+              >
+                {{ item.description }}
+              </mat-option>
+            }
+          </mat-select>
         </div>
-        <!-- 2nd row -->
-        <div class="row">
-            <!-- 1st column -->
-            <div class="col">
-            </div>
-            <!-- 2nd column -->
-            <div class="col" style="padding-left:60px;">
-                <!-- IsDomesticLighting -->
-                @if (showIsDomesticLighting()) {
-<div style="padding-bottom:10px;">
-                    <modus-checkbox id="isDomesticLighting" #isDomesticLighting [checked]="loadType.isDomesticLighting"
-                        (checkboxClick)="onUpdateIsDomesticLighting(isDomesticLighting.checked)"
-                        [label]="t('load.type.domesticLightingCircuit')"
-                        [disabled]="!isInputEnabledSignal()">
-                    </modus-checkbox>
-                </div>
-}
-
-                <!-- SocketUsedByInstructedOrSkilledPerson -->
-                <!-- Sometimes this property is named "SocketSupervised" -->
-                @if (showSocketUsedByInstructedOrSkilledPerson()) {
-<div style="padding-bottom:10px;">
-                    <modus-checkbox id="socketUsedByInstructedOrSkilledPerson" #socketUsedByInstructedOrSkilledPerson
-                        [checked]="loadType.socketUsedByInstructedOrSkilledPerson"
-                        (checkboxClick)="onUpdateSocketUsedByInstructedOrSkilledPerson(socketUsedByInstructedOrSkilledPerson.checked)"
-                        [label]="t('load.type.socketUsedByInstructedOrSkilledPerson')"
-                        [disabled]="!isInputEnabledSignal()">
-                    </modus-checkbox>
-                </div>
-}
-
-                <!-- SocketNotInDwelling -->
-                <!-- Sometimes this property is named "SocketSupervised" -->
-                @if (showSocketNotInDwelling()) {
-<div style="padding-bottom:10px;">
-                    <modus-checkbox id="socketNotInDwelling" #socketNotInDwelling [checked]="loadType.socketNotInDwelling"
-                        (checkboxClick)="onUpdateSocketNotInDwelling(socketNotInDwelling.checked)"
-                        [label]="t('load.type.socketNotInDwelling')"
-                        [disabled]="!isInputEnabledSignal()">
-                    </modus-checkbox>
-                </div>
-}
-
-                <!-- SocketUsedUnderSupervision -->
-                <!-- Sometimes this property is named "SocketInstructed" -->
-                @if (showSocketUsedUnderSupervision()) {
-<div style="padding-bottom:10px;">
-                    <modus-checkbox id="socketUsedUnderSupervision" #socketUsedUnderSupervision
-                        [checked]="loadType.socketUsedUnderSupervision"
-                        (checkboxClick)="onUpdateSocketUsedUnderSupervision(socketUsedUnderSupervision.checked)"
-                        [label]="t('load.type.socketUsedUnderSupervision')"
-                        [disabled]="!isInputEnabledSignal()">
-                    </modus-checkbox>
-                </div>
-}
-
-                <!-- SocketIsForSpecificEquipment -->
-                <!-- Sometimes this property is named "SocketIdentified" -->
-                @let socketIsForSpecificEquipmentMessage =
-                    (loadFacade.fetchedRegulation$ | async) == REGULATION.Nen || regulation == REGULATION.Nen2020
-                    ? t('load.type.socketIsForSpecificEquipmentNen')
-                    : t('load.type.socketIsForSpecificEquipmentNotNen');
-
-                @if (showSocketIsForSpecificEquipment()) {
-<div style="padding-bottom:10px;">
-                    <modus-checkbox id="socketIsForSpecificEquip" #socketIsForSpecificEquipment
-                        [checked]="loadType.socketIsForSpecificEquipment"
-                        (checkboxClick)="onUpdateSocketIsForSpecificEquipment(socketIsForSpecificEquipment.checked)"
-                        [label]="socketIsForSpecificEquipmentMessage"
-                        [disabled]="!isInputEnabledSignal()">
-                    </modus-checkbox>
-                </div>
-}
-
-                <!-- 30mARcdIsRequiredMessage -->
-                @let is30mARcdRequiredMessage =
-                    (loadFacade.is30mARcdRequired$ | async) == true || null || undefined
-                    ? t('load.type.is30mARcdRequired')
-                    : t('load.type.is30mARcdNotRequired');
-                
-                @if (show30mARcdIsRequiredMessage()) {
-<div>
-                    <div id="30mARcdIsRequiredMessage" class="protectionMessage">
-                        {{is30mARcdRequiredMessage}}
-                    </div>
-                    <div style="padding-bottom:10px;"></div>
-                </div>
-}
-                
-                <!-- InstalledInLocationWhichRequiresAfdd -->
-                @if (showInstalledInLocationWhichRequiresAfdd()) {
-<div class="table" style="padding-bottom:10px;">
-                    <!-- 1st row -->
-                    <div class="row">
-                        <!-- 1st column -->
-                        <div class="col verticalAlignTop">
-                            <modus-checkbox id="installedInLocationWhichDoesNotRequireAfdd" #installedInLocationWhichDoesNotRequireAfdd
-                                [checked]="!loadType.installedInLocationWhichRequiresAfdd"
-                                (checkboxClick)="onUpdateInstalledInLocationWhichRequiresAfdd(installedInLocationWhichDoesNotRequireAfdd.checked)"
-                                [disabled]="!isInputEnabledSignal()">
-                            </modus-checkbox>
-                        </div>
-                        <!-- 2nd column -->
-                        <div class="col">
-                            <label class="whiteSpacePreWrap" [class.disabled-label]="!isInputEnabledSignal()">
-                                {{t('load.type.installedInLocationWhichDoesNotRequireAfdd')}}
-                            </label>
-                        </div>
-                    </div>
-                </div>
-}
-
-                <!-- AfddIsRequiredMessage -->
-                @let isAfddRequiredMessage =
-                    (loadFacade.isAfddRequired$ | async) == true || null || undefined
-                    ? t('load.type.isAfddRequired')
-                    : t('load.type.isAfddNotRequired');
-                
-                @if (showAfddIsRequiredMessage()) {
-<div>
-                    <div id="afddIsRequiredMessage" class="protectionMessage">
-                        {{isAfddRequiredMessage}}
-                    </div>
-                    <div style="padding-bottom:10px;"></div>
-                </div>
-}
-
-                <!-- LengthToFirstFitting -->
-                @if(this.loadType && this.loadTypeOptions.lengthToFirstFitting.available) {
-                    <div id="lengthToFirstFittingBlock" class="modus-text-input" [class.disabled]="!isInputEnabledSignal()" style="width:210px;">
-                        <label>{{t('load.type.lengthToFirstFitting')}} (m)</label>
-                        <div class="input-container medium"
-                            [class.error]="!isValidLengthToFirstFitting">
-                        
-                            <input id="lengthToFirstFitting" 
-                                name="{{lengthToFirstFittingInputName}}"
-                                type="number" 
-                                [placeholder]="t('load.type.lengthToFirstFitting')"
-                                #lengthToFirstFittingModel="ngModel"
-                                [(ngModel)]="lengthToFirstFitting" 
-                                (input)="onLengthToFirstFittingEditing(lengthToFirstFittingModel)"
-                                (change)="onLengthToFirstFittingEditComplete(lengthToFirstFittingModel.value)"
-                                />
-                        </div>
-                        @if (!isValidLengthToFirstFitting) {
-                            <label class="sub-text error">
-                                {{getStringError(t('load.type.lengthToFirstFitting') + ' (m)', loadTypeOptions.lengthToFirstFitting)}}
-                            </label>
-                        }
-                    </div>
-                }
-            </div>
-        </div>
+      </div>
     </div>
+    <!-- 2nd row -->
+    <div class="row">
+      <!-- 1st column -->
+      <div class="col"></div>
+      <!-- 2nd column -->
+      <div class="col" style="padding-left: 60px">
+        <!-- IsDomesticLighting -->
+        @if (showIsDomesticLighting()) {
+          <div style="padding-bottom: 10px">
+            <modus-checkbox
+              id="isDomesticLighting"
+              #isDomesticLighting
+              [checked]="loadType.isDomesticLighting"
+              (checkboxClick)="onUpdateIsDomesticLighting(isDomesticLighting.checked)"
+              [label]="t('load.type.domesticLightingCircuit')"
+              [disabled]="!isInputEnabledSignal()"
+            >
+            </modus-checkbox>
+          </div>
+        }
+
+        <!-- SocketUsedByInstructedOrSkilledPerson -->
+        <!-- Sometimes this property is named "SocketSupervised" -->
+        @if (showSocketUsedByInstructedOrSkilledPerson()) {
+          <div style="padding-bottom: 10px">
+            <modus-checkbox
+              id="socketUsedByInstructedOrSkilledPerson"
+              #socketUsedByInstructedOrSkilledPerson
+              [checked]="loadType.socketUsedByInstructedOrSkilledPerson"
+              (checkboxClick)="
+                onUpdateSocketUsedByInstructedOrSkilledPerson(socketUsedByInstructedOrSkilledPerson.checked)
+              "
+              [label]="t('load.type.socketUsedByInstructedOrSkilledPerson')"
+              [disabled]="!isInputEnabledSignal()"
+            >
+            </modus-checkbox>
+          </div>
+        }
+
+        <!-- SocketNotInDwelling -->
+        <!-- Sometimes this property is named "SocketSupervised" -->
+        @if (showSocketNotInDwelling()) {
+          <div style="padding-bottom: 10px">
+            <modus-checkbox
+              id="socketNotInDwelling"
+              #socketNotInDwelling
+              [checked]="loadType.socketNotInDwelling"
+              (checkboxClick)="onUpdateSocketNotInDwelling(socketNotInDwelling.checked)"
+              [label]="t('load.type.socketNotInDwelling')"
+              [disabled]="!isInputEnabledSignal()"
+            >
+            </modus-checkbox>
+          </div>
+        }
+
+        <!-- SocketUsedUnderSupervision -->
+        <!-- Sometimes this property is named "SocketInstructed" -->
+        @if (showSocketUsedUnderSupervision()) {
+          <div style="padding-bottom: 10px">
+            <modus-checkbox
+              id="socketUsedUnderSupervision"
+              #socketUsedUnderSupervision
+              [checked]="loadType.socketUsedUnderSupervision"
+              (checkboxClick)="onUpdateSocketUsedUnderSupervision(socketUsedUnderSupervision.checked)"
+              [label]="t('load.type.socketUsedUnderSupervision')"
+              [disabled]="!isInputEnabledSignal()"
+            >
+            </modus-checkbox>
+          </div>
+        }
+
+        <!-- SocketIsForSpecificEquipment -->
+        <!-- Sometimes this property is named "SocketIdentified" -->
+        @let socketIsForSpecificEquipmentMessage =
+          (loadFacade.fetchedRegulation$ | async) == REGULATION.Nen || regulation == REGULATION.Nen2020
+            ? t('load.type.socketIsForSpecificEquipmentNen')
+            : t('load.type.socketIsForSpecificEquipmentNotNen');
+
+        @if (showSocketIsForSpecificEquipment()) {
+          <div style="padding-bottom: 10px">
+            <modus-checkbox
+              id="socketIsForSpecificEquip"
+              #socketIsForSpecificEquipment
+              [checked]="loadType.socketIsForSpecificEquipment"
+              (checkboxClick)="onUpdateSocketIsForSpecificEquipment(socketIsForSpecificEquipment.checked)"
+              [label]="socketIsForSpecificEquipmentMessage"
+              [disabled]="!isInputEnabledSignal()"
+            >
+            </modus-checkbox>
+          </div>
+        }
+
+        <!-- 30mARcdIsRequiredMessage -->
+        @let is30mARcdRequiredMessage =
+          (loadFacade.is30mARcdRequired$ | async) == true || null || undefined
+            ? t('load.type.is30mARcdRequired')
+            : t('load.type.is30mARcdNotRequired');
+
+        @if (show30mARcdIsRequiredMessage()) {
+          <div>
+            <div id="30mARcdIsRequiredMessage" class="protectionMessage">
+              {{ is30mARcdRequiredMessage }}
+            </div>
+            <div style="padding-bottom: 10px"></div>
+          </div>
+        }
+
+        <!-- InstalledInLocationWhichRequiresAfdd -->
+        @if (showInstalledInLocationWhichRequiresAfdd()) {
+          <div class="table" style="padding-bottom: 10px">
+            <!-- 1st row -->
+            <div class="row">
+              <!-- 1st column -->
+              <div class="col verticalAlignTop">
+                <modus-checkbox
+                  id="installedInLocationWhichDoesNotRequireAfdd"
+                  #installedInLocationWhichDoesNotRequireAfdd
+                  [checked]="!loadType.installedInLocationWhichRequiresAfdd"
+                  (checkboxClick)="
+                    onUpdateInstalledInLocationWhichRequiresAfdd(installedInLocationWhichDoesNotRequireAfdd.checked)
+                  "
+                  [disabled]="!isInputEnabledSignal()"
+                >
+                </modus-checkbox>
+              </div>
+              <!-- 2nd column -->
+              <div class="col">
+                <label class="whiteSpacePreWrap" [class.disabled-label]="!isInputEnabledSignal()">
+                  {{ t('load.type.installedInLocationWhichDoesNotRequireAfdd') }}
+                </label>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- AfddIsRequiredMessage -->
+        @let isAfddRequiredMessage =
+          (loadFacade.isAfddRequired$ | async) == true || null || undefined
+            ? t('load.type.isAfddRequired')
+            : t('load.type.isAfddNotRequired');
+
+        @if (showAfddIsRequiredMessage()) {
+          <div>
+            <div id="afddIsRequiredMessage" class="protectionMessage">
+              {{ isAfddRequiredMessage }}
+            </div>
+            <div style="padding-bottom: 10px"></div>
+          </div>
+        }
+
+        <!-- LengthToFirstFitting -->
+        @if (this.loadType && this.loadTypeOptions.lengthToFirstFitting.available) {
+          <div
+            id="lengthToFirstFittingBlock"
+            class="modus-text-input"
+            [class.disabled]="!isInputEnabledSignal()"
+            style="width: 210px"
+          >
+            <label>{{ t('load.type.lengthToFirstFitting') }} (m)</label>
+            <div class="input-container medium" [class.error]="!isValidLengthToFirstFitting">
+              <input
+                id="lengthToFirstFitting"
+                name="{{ lengthToFirstFittingInputName }}"
+                type="number"
+                [placeholder]="t('load.type.lengthToFirstFitting')"
+                #lengthToFirstFittingModel="ngModel"
+                [(ngModel)]="lengthToFirstFitting"
+                (input)="onLengthToFirstFittingEditing(lengthToFirstFittingModel)"
+                (change)="onLengthToFirstFittingEditComplete(lengthToFirstFittingModel.value)"
+              />
+            </div>
+            @if (!isValidLengthToFirstFitting) {
+              <label class="sub-text error">
+                {{ getStringError(t('load.type.lengthToFirstFitting') + ' (m)', loadTypeOptions.lengthToFirstFitting) }}
+              </label>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
 }

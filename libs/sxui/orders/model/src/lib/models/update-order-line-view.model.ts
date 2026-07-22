@@ -1,4 +1,4 @@
-import { ResolutionEnum } from "./enum/resolution-enum";
+import { ResolutionEnum } from './enum/resolution-enum';
 
 export class UpdateOrderLineView {
   orderLineId: string;

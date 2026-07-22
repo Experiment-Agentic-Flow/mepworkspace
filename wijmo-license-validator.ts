@@ -3,7 +3,7 @@ import { wijmoLicenseKey } from './wijmo-license';
 
 //Validate the provided Wijmo license
 export function validateWijmoLicense() {
-    if (wijmoLicenseKey && wijmoLicenseKey.trim() !== '') {
-        wijmo.setLicenseKey(wijmoLicenseKey);
-      }
+  if (wijmoLicenseKey && wijmoLicenseKey.trim() !== '') {
+    wijmo.setLicenseKey(wijmoLicenseKey);
+  }
 }

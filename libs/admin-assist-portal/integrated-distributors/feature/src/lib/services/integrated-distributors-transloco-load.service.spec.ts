@@ -12,8 +12,8 @@ describe('IntegratedDistributorsTranslocoLoadService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [IntegratedDistributorsTranslocoLoadService],

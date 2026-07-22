@@ -18,7 +18,7 @@ describe('PhoneNumberFormatPipe', () => {
       countryCode: '+40',
       areaCode: '212',
       phoneNumber: '12345678',
-      extension: ''
+      extension: '',
     };
 
     const result = pipe.transform(phone);

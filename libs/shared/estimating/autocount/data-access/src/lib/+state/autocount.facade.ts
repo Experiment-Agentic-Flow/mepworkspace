@@ -53,10 +53,10 @@ export class AutocountFacade {
   resultsToReviewOnDrawing$ = this.store.select(AutocountSelectors.getResultsToReviewOnDrawing);
   selectedSearch = this.store.selectSignal(AutocountSelectors.getSelectedSearch);
   selectedSearchId = this.store.selectSignal(AutocountSelectors.getSelectedSearchId);
+  reviewDraft = this.store.selectSignal(AutocountSelectors.getStyleAndLayerIdDraft);
   uncountedMatches$ = this.store.select(AutocountSelectors.getUncountedMatches);
-  pendingAIDetections$ = this.store.select(AutocountSelectors.getPendingAIDetections);
-  pendingAIDetections = toSignal(this.pendingAIDetections$);
-  doneAIDetections$ = this.store.select(AutocountSelectors.getDoneAIDetections);
+  aiDetections$ = this.store.select(AutocountSelectors.getAiDetections);
+  aiDetections = toSignal(this.aiDetections$);
   AISymbols = this.store.selectSignal(AutocountSelectors.getAISymbols);
   AISymbolCategories = this.store.selectSignal(AutocountSelectors.getAISymbolCategories);
 
@@ -71,6 +71,10 @@ export class AutocountFacade {
     private readonly drawingsApi: DrawingsApi,
     private readonly featureFlagsApi: FeatureFlagsApi
   ) {}
+
+  saveStyleAndLayerId(searchId: string, styleId: string, layerId: string) {
+    this.store.dispatch(AutocountActions.saveStyleAndLayerId({ searchId, styleId, layerId }));
+  }
 
   toggleListingResults() {
     this.store.dispatch(AutocountActions.toggleListingResults());
@@ -254,8 +258,8 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.drawAndSaveSearchResults({ resultsToDraw }));
   }
 
-  loadDoneAIDetectionsForEstimate(estimateId: string) {
-    this.store.dispatch(AutocountActions.loadDoneAIDetectionsForEstimate(estimateId));
+  loadAiDetectionsForEstimate(estimateId: string) {
+    this.store.dispatch(AutocountActions.loadAiDetectionsForEstimate(estimateId));
   }
 
   runAIForSelectedDrawingsV2(

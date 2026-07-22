@@ -5,7 +5,7 @@ import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-com
   selector: 'mep-compare-drawings-toolbar',
   templateUrl: './compare-drawings-toolbar.component.html',
   styleUrls: ['./compare-drawings-toolbar.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CompareDrawingsToolbarComponent {
   @Input() isInManualAlignMode: boolean;
@@ -18,13 +18,10 @@ export class CompareDrawingsToolbarComponent {
   @Output() saveOverlay = new EventEmitter<void>();
   @Output() realignDrawingOverlay = new EventEmitter<void>();
   @Output() manualAlignComplete = new EventEmitter<void>();
- 
 
   readonly drawingCompareConfig = this.drawingCompareFacade.drawingCompareConfig;
 
-  constructor(
-    private drawingCompareFacade: DrawingCompareFacade,
-  ) {}
+  constructor(private drawingCompareFacade: DrawingCompareFacade) {}
 
   isAutoAlignComplete$ = this.drawingCompareFacade.isAutoAlignComplete$;
 

@@ -6,7 +6,7 @@ import { EVENT_ED_PD_SELECTOR } from 'libs/electricaldomain/common/data-access/s
 import { SelectorFilterComponent } from './selector-filter.component';
 
 jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
-  AptrinsicService: jest.fn().mockImplementation(() => ({}))
+  AptrinsicService: jest.fn().mockImplementation(() => ({})),
 }));
 
 describe('SelectorFilterComponent', () => {
@@ -15,32 +15,30 @@ describe('SelectorFilterComponent', () => {
   let aptrinsicService: jest.Mocked<AptrinsicService>;
 
   beforeEach(async () => {
-    
     aptrinsicService = {
       aptrinsicTrack: jest.fn(),
     } as unknown as jest.Mocked<AptrinsicService>;
 
     await TestBed.configureTestingModule({
-      imports: [SelectorFilterComponent,
+      imports: [
+        SelectorFilterComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-        })
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
       ],
-      providers: [
-        provideZoneChangeDetection(),
-        { provide: AptrinsicService, useValue: aptrinsicService }
-      ]
+      providers: [provideZoneChangeDetection(), { provide: AptrinsicService, useValue: aptrinsicService }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SelectorFilterComponent<string>);
     component = fixture.componentInstance;
-    component.filterId = "xyz",
-      component.filterOptions = {
+    ((component.filterId = 'xyz'),
+      (component.filterOptions = {
         options: [
-          { displayValue: "display 1st option", isSelected: false, value: "1st option", count: 1 },
-          { displayValue: "display 2nd option", isSelected: false, value: "2nd option", count: 2 }
-        ]
-      };
+          { displayValue: 'display 1st option', isSelected: false, value: '1st option', count: 1 },
+          { displayValue: 'display 2nd option', isSelected: false, value: '2nd option', count: 2 },
+        ],
+      }));
     fixture.detectChanges();
   });
 
@@ -55,22 +53,22 @@ describe('SelectorFilterComponent', () => {
   it('should onUpdateFilterOption', () => {
     let opt = {
       isSelected: false,
-      value: "1st option",
-      displayValue: "1st option",
-      count: 1
-    }
+      value: '1st option',
+      displayValue: '1st option',
+      count: 1,
+    };
     let isSelected = true;
     component.onUpdateFilterOption(opt, isSelected);
 
     expect(component.filterOptions.options.length).toBe(2);
 
-    expect(component.filterOptions.options[0].displayValue).toBe("display 1st option");
+    expect(component.filterOptions.options[0].displayValue).toBe('display 1st option');
     expect(component.filterOptions.options[0].isSelected).toBe(isSelected);
-    expect(component.filterOptions.options[0].value).toBe("1st option");
+    expect(component.filterOptions.options[0].value).toBe('1st option');
 
-    expect(component.filterOptions.options[1].displayValue).toBe("display 2nd option");
+    expect(component.filterOptions.options[1].displayValue).toBe('display 2nd option');
     expect(component.filterOptions.options[1].isSelected).toBe(false);
-    expect(component.filterOptions.options[1].value).toBe("2nd option");
+    expect(component.filterOptions.options[1].value).toBe('2nd option');
   });
 
   describe('onUpdateFilterOption', () => {
@@ -114,21 +112,24 @@ describe('SelectorFilterComponent', () => {
         { filterId: 'ProtectionFilter', expectedFilterType: 'Protection' },
       ];
 
-      it.each(knownFilterCases)('should use FilterType "$expectedFilterType" for filterId "$filterId"', ({ filterId, expectedFilterType }) => {
-        component['filterId'] = filterId;
-        const opt = { isSelected: false, value: '1st option', displayValue: 'display 1st option', count: 1 };
+      it.each(knownFilterCases)(
+        'should use FilterType "$expectedFilterType" for filterId "$filterId"',
+        ({ filterId, expectedFilterType }) => {
+          component['filterId'] = filterId;
+          const opt = { isSelected: false, value: '1st option', displayValue: 'display 1st option', count: 1 };
 
-        component.onUpdateFilterOption(opt, true);
+          component.onUpdateFilterOption(opt, true);
 
-        expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
-          EVENT_ED_PD_SELECTOR,
-          expect.objectContaining({
-            IsSelected: true,
-            FilterType: expectedFilterType,
-            FilterValue: 'display 1st option'
-          })
-        );
-      });
+          expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+            EVENT_ED_PD_SELECTOR,
+            expect.objectContaining({
+              IsSelected: true,
+              FilterType: expectedFilterType,
+              FilterValue: 'display 1st option',
+            })
+          );
+        }
+      );
     });
 
     it('should use FilterType "Unknown" when filterId is not in FILTER_MAP', () => {
@@ -142,7 +143,7 @@ describe('SelectorFilterComponent', () => {
         expect.objectContaining({
           IsSelected: true,
           FilterType: 'Unknown',
-          FilterValue: 'display 1st option'
+          FilterValue: 'display 1st option',
         })
       );
     });
@@ -178,7 +179,7 @@ describe('SelectorFilterComponent', () => {
           options: [
             { displayValue: 'zero count option', isSelected: true, value: 'zero-opt', count: 0 },
             { displayValue: 'target option', isSelected: true, value: 'target', count: 1 },
-          ]
+          ],
         };
         const opt = { isSelected: true, value: 'target', displayValue: 'target option', count: 1 };
 
@@ -214,12 +215,12 @@ describe('SelectorFilterComponent', () => {
 
     expect(component.filterOptions.options.length).toBe(2);
 
-    expect(component.filterOptions.options[0].displayValue).toBe("display 1st option");
+    expect(component.filterOptions.options[0].displayValue).toBe('display 1st option');
     expect(component.filterOptions.options[0].isSelected).toBe(false);
-    expect(component.filterOptions.options[0].value).toBe("1st option");
+    expect(component.filterOptions.options[0].value).toBe('1st option');
 
-    expect(component.filterOptions.options[1].displayValue).toBe("display 2nd option");
+    expect(component.filterOptions.options[1].displayValue).toBe('display 2nd option');
     expect(component.filterOptions.options[1].isSelected).toBe(false);
-    expect(component.filterOptions.options[1].value).toBe("2nd option");
+    expect(component.filterOptions.options[1].value).toBe('2nd option');
   });
 });

@@ -5,7 +5,7 @@
   "sourceRoot": "libs/fmsconnect/feature/src",
   "prefix": "mep",
   "targets": {
-     "test": {
+    "test": {
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/fmsconnect/feature/jest.config.ts",

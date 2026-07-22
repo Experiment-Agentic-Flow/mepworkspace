@@ -1,6 +1,12 @@
 import { Component, Input, Output, EventEmitter, AfterViewChecked, OnDestroy } from '@angular/core';
-import { DisplayCategory, FieldUtils, FocusHelper, TranslationLanguageChanged, ValuesProvider } from "@hcworkspace/ecui/utils-common";
-import { ConditionCriteria, ChangeType, DataType } from "@hcworkspace/ecui/utils-common-model";
+import {
+  DisplayCategory,
+  FieldUtils,
+  FocusHelper,
+  TranslationLanguageChanged,
+  ValuesProvider,
+} from '@hcworkspace/ecui/utils-common';
+import { ConditionCriteria, ChangeType, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
 import { Subject, Subscription } from 'rxjs';
@@ -18,7 +24,7 @@ import { FilterRowComponent } from './filter-row.component';
   selector: 'twineworkspace-filter-panel',
   templateUrl: './filter-panel.component.html',
   styleUrls: ['./filter-panel.component.scss'],
-  imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, NgClass, EmptyStateComponent, FilterRowComponent]
+  imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, NgClass, EmptyStateComponent, FilterRowComponent],
 })
 export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
   @Input('allViewConditionInfo') set setAllViewConditionInfo(value: ViewConditionInfo[]) {
@@ -27,7 +33,7 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
 
   @Input('deleteSortedChip') set setDeleteSortedChip(value: FilterModel) {
     if (value) {
-      this.filters.remove(value)
+      this.filters.remove(value);
     }
   }
 
@@ -38,11 +44,11 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
     // if activating, set focus
     if (newActiveState && newActiveState !== this.isActiveState) {
       this.focusHelper.requestFocusOnId('addNewFilterButton');
-      this.filters.forEach(row=> {
+      this.filters.forEach((row) => {
         if (row.isNewRow) {
           this.filters.remove(row);
         }
-      })
+      });
     }
 
     this.isActiveState = newActiveState;
@@ -61,7 +67,7 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
   @Output() conditionsUpdated = new EventEmitter<ViewConditionInfo[]>();
   @Output() editingInfoAdded = new EventEmitter<FilterModel>();
   @Output() editingInfoUpdated = new EventEmitter<[ViewConditionInfo, boolean]>();
-  @Output() filterChanged = new EventEmitter<{fcEvent: FilterChangeEvent, changedByUser: boolean}>();
+  @Output() filterChanged = new EventEmitter<{ fcEvent: FilterChangeEvent; changedByUser: boolean }>();
   @Output() filterRemoved = new EventEmitter<FilterModel>();
 
   private conditions: ViewConditionInfo[];
@@ -87,13 +93,11 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
 
   // Some filters may be hidden and mess up row numbers, hence filter them out
   get visibleFilters() {
-    return this.filters.filter(fm => !fm.isHidden);
+    return this.filters.filter((fm) => !fm.isHidden);
   }
 
   get hasNewRow(): boolean {
-    return this.filters.some(
-      sortItem => sortItem.isNewRow
-    );
+    return this.filters.some((sortItem) => sortItem.isNewRow);
   }
 
   constructor(private readonly translation: TranslocoService) {
@@ -102,15 +106,21 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
   }
 
   languageChanged() {
-    this.emptyStateData.title = this.translation.translate("filteringPanel.noFiltersApplied");
-    this.emptyStateData.innerText = this.translation.translate("filteringPanel.messageToAddFilter");
+    this.emptyStateData.title = this.translation.translate('filteringPanel.noFiltersApplied');
+    this.emptyStateData.innerText = this.translation.translate('filteringPanel.messageToAddFilter');
   }
-
 
   addNewRow() {
     if (!this.hasNewRow) {
       // Default to EqualTo so that new row will be visible for MEPTW-3675
-      const condition = new ViewConditionInfo(this.recTypeId, undefined, undefined, DataType.String, ConditionCriteria.EqualTo, "");
+      const condition = new ViewConditionInfo(
+        this.recTypeId,
+        undefined,
+        undefined,
+        DataType.String,
+        ConditionCriteria.EqualTo,
+        ''
+      );
       const filter = FilterModel.fromInfo(condition);
       this.filters = [...this.filters, filter];
 
@@ -131,17 +141,19 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
   }
 
   updateRow(editingInfo: FilterModel) {
-    let index = this.filters.findIndex(x => x.condition.fieldDisplayName === editingInfo.condition.fieldDisplayName && x.id === editingInfo.id)
+    let index = this.filters.findIndex(
+      (x) => x.condition.fieldDisplayName === editingInfo.condition.fieldDisplayName && x.id === editingInfo.id
+    );
     if (index === -1) {
-      index = this.filters.findIndex(x => x.isNewRow === true);
+      index = this.filters.findIndex((x) => x.isNewRow === true);
     }
     this.filters[index] = editingInfo;
 
     this.loadSetOfValues(editingInfo);
 
     //Remove the empty data
-    const filters = this.filters.filter(entry => !entry.isNewRow);
-    const conditions: ViewConditionInfo[] = filters.map(x => x.condition);
+    const filters = this.filters.filter((entry) => !entry.isNewRow);
+    const conditions: ViewConditionInfo[] = filters.map((x) => x.condition);
     this.conditionsUpdated.emit(conditions);
 
     editingInfo.name = editingInfo.condition.fieldDisplayName;
@@ -156,12 +168,11 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
   loadSetOfValues(filter: FilterModel) {
     filter.condition.setOfValues = [];
     if (filter.filterSource.filterByValueChecked) {
-      Object.keys(filter.filterSource.filterByValueChecked).forEach(key => {
+      Object.keys(filter.filterSource.filterByValueChecked).forEach((key) => {
         const result = filter.filterSource.filterByValueChecked[key];
         if (result.checked === true) {
           filter.condition.setOfValues.push(result.filterValue.value);
         }
-
       });
     }
   }
@@ -171,7 +182,7 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
     filter.filterSource.checkAll = false;
 
     if (filter.filterSource.filterByValueChecked) {
-      Object.keys(filter.filterSource.filterByValueChecked).forEach(key => {
+      Object.keys(filter.filterSource.filterByValueChecked).forEach((key) => {
         const filterItem = new FilterItem();
         filterItem.checked = filter.filterSource.filterByValueChecked[key].checked;
         filterItem.found = true;
@@ -183,15 +194,15 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
     }
 
     if (filter.condition.dataType === DataType.String) {
-      filterItems.sort((a: FilterItem, b: FilterItem) => FieldUtils.compareStrings(a.value, b.value))
+      filterItems.sort((a: FilterItem, b: FilterItem) => FieldUtils.compareStrings(a.value, b.value));
     } else {
-      filterItems.sort((a: FilterItem, b: FilterItem) => a.value === b.value ? 0 : (a.value < b.value ? -1 : 1));
+      filterItems.sort((a: FilterItem, b: FilterItem) => (a.value === b.value ? 0 : a.value < b.value ? -1 : 1));
     }
 
     return filterItems;
   }
 
-  loadDetails(list : ViewConditionInfo[]) {
+  loadDetails(list: ViewConditionInfo[]) {
     this.filters.clear();
     this.conditions = list;
 
@@ -201,26 +212,31 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
   }
 
   private updateDetails(add: boolean, changeType?: ChangeType) {
-    this.conditions.forEach(vci => {
-      const filter = add ? FilterModel.fromInfo(vci) : this.filters.mustFind(filter => filter.condition.fieldName === vci.fieldName);
+    this.conditions.forEach((vci) => {
+      const filter = add
+        ? FilterModel.fromInfo(vci)
+        : this.filters.mustFind((filter) => filter.condition.fieldName === vci.fieldName);
       filter.filterSource.filterByValueChecked = {};
       const values = this.filterValuesProvider ? this.filterValuesProvider.getValues(vci.fieldName, vci.dataType) : [];
 
       if (vci.setOfValues.length === 0 && values.length > 0) {
         // MEPTW-2927 item 2: Copy values to setOfValues
-        values.forEach(value => {
+        values.forEach((value) => {
           vci.setOfValues.push(value.value);
           filter.filterSource.filterByValueChecked[value.key] = { checked: true, filterValue: value };
         });
         // And fire event to filter if None
         if (filter.condition.criteria === ConditionCriteria.None) {
-          this.filterChanged.emit({fcEvent: new FilterChangeEvent(vci.fieldName, FilterChangeTypes.ItemChecked), changedByUser: false});
+          this.filterChanged.emit({
+            fcEvent: new FilterChangeEvent(vci.fieldName, FilterChangeTypes.ItemChecked),
+            changedByUser: false,
+          });
         }
       } else {
-        values.forEach(value => {
+        values.forEach((value) => {
           let checked = false;
           if ((add || changeType === ChangeType.Delete) && vci.setOfValues.length) {
-            checked = vci.setOfValues.some(v => value.key === v.toString());
+            checked = vci.setOfValues.some((v) => value.key === v.toString());
           }
           filter.filterSource.filterByValueChecked[value.key] = { checked: checked, filterValue: value };
         });
@@ -247,6 +263,6 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
 
   onFilterChanged(filter: FilterModel, event: FilterChangeEvent) {
     filter.updateCondition();
-    this.filterChanged.emit({fcEvent: event, changedByUser: true});
+    this.filterChanged.emit({ fcEvent: event, changedByUser: true });
   }
 }

@@ -69,7 +69,7 @@ function aggregateLegacyToNew(items: IconDecisionPayload['decisions']): {
 
     if (top.length > 1) {
       warnings.push(
-        `[fabui-design icon mode] Tie for legacy "${legacyKey}": ${top.map(([s]) => `${s}(×${max})`).join(', ')} — picked "${winner}"`,
+        `[fabui-design icon mode] Tie for legacy "${legacyKey}": ${top.map(([s]) => `${s}(×${max})`).join(', ')} — picked "${winner}"`
       );
     }
     result.set(legacyKey, winner);

@@ -7,5 +7,5 @@
 export enum ConnectionStatus {
   Connected = 'connected',
   Pending = 'pending',
-  Disconnected = 'disconnected'
+  Disconnected = 'disconnected',
 }

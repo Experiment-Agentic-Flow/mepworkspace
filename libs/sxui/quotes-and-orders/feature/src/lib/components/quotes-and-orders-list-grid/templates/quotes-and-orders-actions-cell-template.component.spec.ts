@@ -11,9 +11,9 @@ describe('QuotesAndOrdersActionsCellTemplateComponent', () => {
   let fixture: ComponentFixture<QuotesAndOrdersActionsCellTemplateComponent>;
 
   @Directive({
-  selector: '[dxTemplate]',
-  standalone: false
-})
+    selector: '[dxTemplate]',
+    standalone: false,
+  })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
@@ -44,7 +44,7 @@ describe('QuotesAndOrdersActionsCellTemplateComponent', () => {
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

@@ -224,7 +224,7 @@ describe('HcuiEstimatesReducer', () => {
           state,
           HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({
             isOnCopyEstimateWithTakeoff: testCase.currentState,
-            estimateName:"test"
+            estimateName: 'test',
           })
         );
 
@@ -353,5 +353,4 @@ describe('HcuiEstimatesReducer', () => {
       expect(result.isOnCopyEstimateWithTakeoff).toBe(true);
     });
   });
-
 });

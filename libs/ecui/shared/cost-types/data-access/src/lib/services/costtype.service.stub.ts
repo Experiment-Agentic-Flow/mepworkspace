@@ -2,7 +2,6 @@ import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
 import { of } from 'rxjs';
 import { CosttypeService } from './costtypes.service';
 
-
 export class CostTypeServiceStub extends CrudServiceStub {
   static provide() {
     return { provide: CosttypeService, useFactory: () => new CostTypeServiceStub() };

@@ -24,7 +24,7 @@ let notificationOptions: MEPCellNotificationOptions;
       [isGroupingApplied]="isGroupingApplied"
     ></mep-sxui-order-items-notification-cell-template>
   </dx-data-grid> `,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -39,7 +39,7 @@ class WrapperComponent {
 @Directive({
   selector: '[mepCellNotification]',
   exportAs: 'mepCellNotification',
-  standalone: false
+  standalone: false,
 })
 export class MEPCellNotificationDirective {
   @Input() set notificationOption(value: MEPCellNotificationOptions) {
@@ -51,18 +51,14 @@ describe('OrderItemsCellTemplateComponent', () => {
   let component: WrapperComponent;
   let fixture: ComponentFixture<WrapperComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      notificationOptions = undefined;
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule],
-        declarations: [WrapperComponent, OrderItemsCellTemplateComponent, MEPCellNotificationDirective],
-        providers: [
-          provideZoneChangeDetection()
-        ]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    notificationOptions = undefined;
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule],
+      declarations: [WrapperComponent, OrderItemsCellTemplateComponent, MEPCellNotificationDirective],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WrapperComponent);

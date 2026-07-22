@@ -7,12 +7,12 @@
         </a>
       </div>
       <ng-content></ng-content>
-      <div class="list-icon" (click)="(hasBasicAccess || hasExtendedAccess) ? openDownloadsPopup() : openSingInPopup()">
+      <div class="list-icon" (click)="hasBasicAccess || hasExtendedAccess ? openDownloadsPopup() : openSingInPopup()">
         <img
           id="download-icon"
           alt="Your Downloads"
           [src]="
-            (hasBasicAccess || hasExtendedAccess)
+            hasBasicAccess || hasExtendedAccess
               ? '/assets/images/icons/downloadable-list-icon.svg'
               : '/assets/images/icons/downloadable-list-no-access-icon.svg'
           "

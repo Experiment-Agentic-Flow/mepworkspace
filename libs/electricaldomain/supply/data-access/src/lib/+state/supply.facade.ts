@@ -4,7 +4,11 @@ import { select, Store } from '@ngrx/store';
 import * as SupplyActions from './supply.actions';
 import * as SupplySelectors from './supply.selectors';
 import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
-import { ElectricalConnectionType, Phase, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import {
+  ElectricalConnectionType,
+  Phase,
+  SpecificPhase,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class SupplyFacade {
@@ -18,8 +22,12 @@ export class SupplyFacade {
 
   fetchedFrequencyOptions$ = this.store.pipe(select(SupplySelectors.fetchedFrequencyOptions));
   isLoaded$ = this.store.pipe(select(SupplySelectors.isLoaded));
-  fetchedNominalThreePhaseVoltageOptions$ = this.store.pipe(select(SupplySelectors.fetchedNominalThreePhaseVoltageOptions));
-  fetchedNominalSinglePhaseVoltageOptions$ = this.store.pipe(select(SupplySelectors.fetchedNominalSinglePhaseVoltageOptions));
+  fetchedNominalThreePhaseVoltageOptions$ = this.store.pipe(
+    select(SupplySelectors.fetchedNominalThreePhaseVoltageOptions)
+  );
+  fetchedNominalSinglePhaseVoltageOptions$ = this.store.pipe(
+    select(SupplySelectors.fetchedNominalSinglePhaseVoltageOptions)
+  );
   fetchedVoltageDropSettingOptions$ = this.store.pipe(select(SupplySelectors.fetchedVoltageDropSettingOptions));
   fetchedNumberInParallelOptions$ = this.store.pipe(select(SupplySelectors.fetchedNumberInParallelOptions));
   fetchedNumberInParallel$ = this.store.pipe(select(SupplySelectors.fetchedNumberInParallel));
@@ -37,9 +45,13 @@ export class SupplyFacade {
   earthFaultLevels$ = this.store.select(SupplySelectors.earthFaultLevels);
   earthFaultLevelsOptions$ = this.store.select(SupplySelectors.earthFaultLevelsOptions);
 
-  hasConnectionAndVoltageValidationErrorsSignal = this.store.selectSignal(SupplySelectors.selectHasConnectionAndVoltageValidationErrors);
-  hasFaultConditionsValidationErrorsSignal = this.store.selectSignal(SupplySelectors.selectHasFaultConditionsValidationErrors);
-  
+  hasConnectionAndVoltageValidationErrorsSignal = this.store.selectSignal(
+    SupplySelectors.selectHasConnectionAndVoltageValidationErrors
+  );
+  hasFaultConditionsValidationErrorsSignal = this.store.selectSignal(
+    SupplySelectors.selectHasFaultConditionsValidationErrors
+  );
+
   inputEnabledSignal = this.store.selectSignal(SupplySelectors.isInputEnabled);
   isApplyEnabledSignal = this.store.selectSignal(SupplySelectors.isApplyEnabled);
   applying$ = this.store.pipe(select(SupplySelectors.isApplying));
@@ -59,31 +71,42 @@ export class SupplyFacade {
     this.store.dispatch(SupplyActions.initPage());
   }
 
-  updateConnectionType(connectionType: ElectricalConnectionType) : void {
-    this.store.dispatch(SupplyActions.setConnectionType({connectionType}));
+  updateConnectionType(connectionType: ElectricalConnectionType): void {
+    this.store.dispatch(SupplyActions.setConnectionType({ connectionType }));
   }
 
   updateSpecificPhase(specificPhase: SpecificPhase): void {
-    this.store.dispatch(SupplyActions.setSpecificPhase({specificPhase}));
+    this.store.dispatch(SupplyActions.setSpecificPhase({ specificPhase }));
   }
 
-  updateConnectionAndVoltageValidationErrors(isValid: boolean, validationGroup:string, validationName: string): void {
+  updateConnectionAndVoltageValidationErrors(isValid: boolean, validationGroup: string, validationName: string): void {
     this.store.dispatch(
-      SupplyActions.validityChecked({ 
-        isValid: isValid, validationSection: CommonConstants.ConnectionAndVoltage, validationGroup: validationGroup, validationName: validationName })
+      SupplyActions.validityChecked({
+        isValid: isValid,
+        validationSection: CommonConstants.ConnectionAndVoltage,
+        validationGroup: validationGroup,
+        validationName: validationName,
+      })
     );
   }
-  
-  updateFaultConditionsValidationErrors(isValid: boolean, validationGroup:string, validationName: string): void {
+
+  updateFaultConditionsValidationErrors(isValid: boolean, validationGroup: string, validationName: string): void {
     this.store.dispatch(
-      SupplyActions.validityChecked({ 
-        isValid: isValid, validationSection: CommonConstants.FaultConditions, validationGroup: validationGroup, validationName: validationName })
+      SupplyActions.validityChecked({
+        isValid: isValid,
+        validationSection: CommonConstants.FaultConditions,
+        validationGroup: validationGroup,
+        validationName: validationName,
+      })
     );
   }
-  
-  clearFaultConditionsValidationErrors(validationGroup:string): void {
+
+  clearFaultConditionsValidationErrors(validationGroup: string): void {
     this.store.dispatch(
-      SupplyActions.groupValidityAsserted({ validationSection: CommonConstants.FaultConditions, validationGroup: validationGroup })
+      SupplyActions.groupValidityAsserted({
+        validationSection: CommonConstants.FaultConditions,
+        validationGroup: validationGroup,
+      })
     );
   }
 

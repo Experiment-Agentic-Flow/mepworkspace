@@ -1,17 +1,17 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 
 import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
-import { TranslocoTestingModule } from "@jsverse/transloco";
-import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
-import { KeyboardEventKey } from "../common/keyboard";
-import { InputLabelComponent } from "../input-label/input-label.component";
-import { TextInputLogic } from "../textinput/logic/text-input-logic";
-import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
-import { TextInputComponent } from "../textinput/textinput.component";
-import { AutoCompleteComponent } from "./auto-complete.component";
-import { ISearchType } from "./search-provider";
-import { UnitSearchProvider } from "./unit-search-provider";
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { KeyboardEventKey } from '../common/keyboard';
+import { InputLabelComponent } from '../input-label/input-label.component';
+import { TextInputLogic } from '../textinput/logic/text-input-logic';
+import { TextInputErrorComponent } from '../textinput/text-input-error/textinput-error.component';
+import { TextInputComponent } from '../textinput/textinput.component';
+import { AutoCompleteComponent } from './auto-complete.component';
+import { ISearchType } from './search-provider';
+import { UnitSearchProvider } from './unit-search-provider';
 import { TestHelper } from '../../test-helper';
 
 class UnitDto {
@@ -25,23 +25,24 @@ describe(AutoCompleteComponent.name, () => {
   let component: AutoCompleteComponent;
   let fixture: ComponentFixture<AutoCompleteComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent,
+        AutoCompleteComponent,
+        TextInputComponent,
+        InputLabelComponent,
+        TextInputErrorComponent,
         FormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -49,45 +50,46 @@ describe(AutoCompleteComponent.name, () => {
     jest.resetAllMocks();
     fixture = TestBed.createComponent(AutoCompleteComponent);
     component = fixture.componentInstance;
-    component.id = "ac";
+    component.id = 'ac';
 
     const provider = new UnitSearchProvider();
     component.searchProvider = provider;
-    component.searchProvider.suggested = new EventEmitter<"ac">();
+    component.searchProvider.suggested = new EventEmitter<'ac'>();
 
     const units: UnitDto[] = [];
     let unit = new UnitDto();
-    unit.id = "1";
-    unit.name = "Feet";
-    unit.code = "ft";
-    unit.aliasCodes = "FT";
+    unit.id = '1';
+    unit.name = 'Feet';
+    unit.code = 'ft';
+    unit.aliasCodes = 'FT';
     units.push(unit);
 
     unit = new UnitDto();
-    unit.id = "2";
-    unit.name = "Meters";
-    unit.code = "m";
+    unit.id = '2';
+    unit.name = 'Meters';
+    unit.code = 'm';
     units.push(unit);
 
     provider.setItems(units);
     provider.reloadSuggestions();
 
     component.textInput = new TextInputLogic();
-    component.placeHolder = "Select a unit...";
+    component.placeHolder = 'Select a unit...';
     component.overrideCss = true;
     component.isCssNoBorder = true;
-    component.height = "37px";
-    component.width = "100%";
-    component.menuWidth = "100%";
-    component.rightIcon = "arrow_drop_down";
+    component.height = '37px';
+    component.width = '100%';
+    component.menuWidth = '100%';
+    component.rightIcon = 'arrow_drop_down';
     component.rightIconIsMaterial = true;
-    component.iconSize = "24px";
+    component.iconSize = '24px';
 
     fixture.detectChanges();
   });
 
   describe('component creation', () => {
-    it("should create", () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeDefined();
     });
 
@@ -97,7 +99,14 @@ describe(AutoCompleteComponent.name, () => {
       expect((component.searchProvider as UnitSearchProvider).hasItems).toBeTruthy();
 
       const helper = new TestHelper(fixture.debugElement);
-      expect(helper.mustHaveIds([`${component.id}Bar`, `${component.id}Button`, `${component.id}DropDown`, `${component.id}Input`])).toEqual([]);
+      expect(
+        helper.mustHaveIds([
+          `${component.id}Bar`,
+          `${component.id}Button`,
+          `${component.id}DropDown`,
+          `${component.id}Input`,
+        ])
+      ).toEqual([]);
       expect(helper.cantHaveIds([`${component.id}Error`])).toEqual([]);
 
       const input = helper.getById<HTMLInputElement>(`${component.id}Input`);
@@ -107,29 +116,29 @@ describe(AutoCompleteComponent.name, () => {
 
   describe('keyboard input handling', () => {
     it('should reload suggestions and clear error when non-action key is pressed with empty value and shouldGetSuggestions is false', () => {
-      component.textInput.value = "";
+      component.textInput.value = '';
       component.shouldGetSuggestions = false;
       const reloadSpy = jest.spyOn(component.searchProvider, 'reloadSuggestions');
-      component.onKeyUp({key: KeyboardEventKey.ArrowLeft} as KeyboardEvent);
+      component.onKeyUp({ key: KeyboardEventKey.ArrowLeft } as KeyboardEvent);
       expect(reloadSpy).toHaveBeenCalled();
-      expect(component.textInput.errorCode).toBe("");
+      expect(component.textInput.errorCode).toBe('');
     });
 
     it('should not set error code when Space is pressed', () => {
-      component.textInput.value = "";
-      component.onKeyUp({key: KeyboardEventKey.Space} as KeyboardEvent);
-      expect(component.textInput.errorCode).toBe("");
+      component.textInput.value = '';
+      component.onKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent);
+      expect(component.textInput.errorCode).toBe('');
     });
 
     it('should set tabPressed to false when Tab key is released', () => {
       component.tabPressed = true;
-      component.onKeyUp({key: KeyboardEventKey.Tab} as KeyboardEvent);
+      component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent);
       expect(component.tabPressed).toBeFalsy();
     });
 
     it('should reflect value has changed when Space is pressed with non-empty value', () => {
-      component.textInput.value = "abc";
-      component.onKeyUp({key: KeyboardEventKey.Space} as KeyboardEvent);
+      component.textInput.value = 'abc';
+      component.onKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent);
       fixture.detectChanges();
       expect(component.textInput.hasValue).toBeTruthy();
     });
@@ -138,30 +147,30 @@ describe(AutoCompleteComponent.name, () => {
       component.shouldGetSuggestions = true;
       component.turnOffError = true;
       component.maxLength = 9;
-      component.textInput.value = "maxlength";
+      component.textInput.value = 'maxlength';
       component.textInput.userTypedSinceLastCommit = true;
-      component.onKeyUp({key: KeyboardEventKey.Space} as KeyboardEvent);
+      component.onKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent);
       expect(component.textInput.errorCode).toBe('');
     });
 
     it('should set special character error when restricted characters are entered', () => {
       component.shouldGetSuggestions = true;
       component.turnOffError = true;
-      component.textInput.setValueDirect("test<><>");
+      component.textInput.setValueDirect('test<><>');
       component.textInput.userTypedSinceLastCommit = true;
       component.specialCharacterValidation = true;
       component.restrictedSpecialCharacter = /[/^|"<>{}\\]/;
       component.fieldName = 'Test';
       component.specialCharacterErrorCode = 'fieldMustBeSpecial3';
       component.specialCharacterErrorArgs = '/^{}\"<>|';
-      component.onKeyDown({key: ">"} as KeyboardEvent);
-      component.onKeyUp({key: ">"} as KeyboardEvent);
+      component.onKeyDown({ key: '>' } as KeyboardEvent);
+      component.onKeyUp({ key: '>' } as KeyboardEvent);
       fixture.detectChanges();
       expect(component.textInput.errorCode).toBe('fieldMustBeSpecial3');
     });
 
     it('should show noMatchesFound error when typed value has no matching suggestions', () => {
-      component.textInput.setValueDirect("a");
+      component.textInput.setValueDirect('a');
       component.textInput.userTypedSinceLastCommit = true;
       component.onKeyDown({ code: 'a' } as KeyboardEvent);
       component.onKeyUp({ code: 'a' } as KeyboardEvent);
@@ -170,7 +179,7 @@ describe(AutoCompleteComponent.name, () => {
     });
 
     it('should clear error and set clickOnEnter to true when Enter is pressed with no error', () => {
-      component.textInput.errorCode = "";
+      component.textInput.errorCode = '';
       component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       fixture.detectChanges();
@@ -179,7 +188,7 @@ describe(AutoCompleteComponent.name, () => {
     });
 
     it('should preserve error when Enter is pressed while error is present', () => {
-      component.textInput.errorCode = "error";
+      component.textInput.errorCode = 'error';
       component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       fixture.detectChanges();
@@ -189,20 +198,20 @@ describe(AutoCompleteComponent.name, () => {
 
   describe('subscribing to search provider suggestions', () => {
     it('should call gotSuggestions handler when suggested event matches component id and tabPressed is false', () => {
-      component.textInput.value = "";
-      component.id = "ac";
+      component.textInput.value = '';
+      component.id = 'ac';
       component.tabPressed = false;
       const reloadSpy = jest.spyOn(component.searchProvider, 'reloadSuggestions');
-      component.searchProvider.suggested.emit("ac");
+      component.searchProvider.suggested.emit('ac');
       expect(reloadSpy).toHaveBeenCalled();
       expect(component.tabPressed).toBeFalsy();
     });
 
     it('should not call gotSuggestions when suggested event id does not match component id', () => {
-      component.id = "ace";
+      component.id = 'ace';
       component.tabPressed = true;
       const reloadSpy = jest.spyOn(component.searchProvider, 'reloadSuggestions');
-      component.searchProvider.suggested.emit("abc");
+      component.searchProvider.suggested.emit('abc');
       expect(reloadSpy).not.toHaveBeenCalled();
       expect(component.searchProvider.suggested).toBeDefined();
     });
@@ -218,26 +227,26 @@ describe(AutoCompleteComponent.name, () => {
     it('should enter first suggestion and preserve keyIndex when Enter is pressed with tabPressed', () => {
       component.keyIndex = -1;
       component.tabPressed = true;
-      component.onKeyDown({key: KeyboardEventKey.Enter} as KeyboardEvent);
+      component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       expect(component.keyIndex).toBe(-1);
       expect(component.textInput.value).toBe(component.searchProvider.suggestions[0].text);
       component.keyIndex = 1;
-      component.onKeyDown({key: KeyboardEventKey.Enter} as KeyboardEvent);
+      component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       expect(component.keyIndex).toBe(1);
     });
 
     it('should set clickOnEnter to true, reset tabPressed, and emit suggestionEntered when Tab is pressed', () => {
       component.tabPressed = true;
       const suggestionEnteredSpy = jest.spyOn(component.suggestionEntered, 'emit');
-      component.onKeyDown({key: KeyboardEventKey.Tab} as KeyboardEvent);
+      component.onKeyDown({ key: KeyboardEventKey.Tab } as KeyboardEvent);
       expect(component.clickOnEnter).toBe(true);
       expect(component.tabPressed).toBe(false);
       expect(suggestionEnteredSpy).toHaveBeenCalledWith(component.id);
     });
 
     it('should preserve error and set clickOnEnter when Tab is pressed with existing error', () => {
-      component.textInput.errorCode = "error";
-      component.onKeyDown({key: KeyboardEventKey.Tab} as KeyboardEvent);
+      component.textInput.errorCode = 'error';
+      component.onKeyDown({ key: KeyboardEventKey.Tab } as KeyboardEvent);
       fixture.detectChanges();
       expect(component.textInput.hasError).toBeTruthy();
       expect(component.clickOnEnter).toBe(true);
@@ -245,18 +254,18 @@ describe(AutoCompleteComponent.name, () => {
 
     it('should return undefined when Space is pressed with undefined value', () => {
       component.textInput.value = undefined;
-      expect(component.onKeyDown({key: KeyboardEventKey.Space} as KeyboardEvent)).toBeUndefined();
+      expect(component.onKeyDown({ key: KeyboardEventKey.Space } as KeyboardEvent)).toBeUndefined();
     });
 
     it('should return falsy when Space is pressed with existing value', () => {
       component.textInput.value = 'test';
-      expect(component.onKeyDown({key: KeyboardEventKey.Space} as KeyboardEvent)).toBeFalsy();
+      expect(component.onKeyDown({ key: KeyboardEventKey.Space } as KeyboardEvent)).toBeFalsy();
     });
 
     it('should return undefined when Space is pressed with undefined nativeElement', () => {
       component.textInput.value = 'test';
       component.searchTextInput.input.nativeElement = undefined;
-      expect(component.onKeyDown({key: KeyboardEventKey.Space} as KeyboardEvent)).toBeUndefined();
+      expect(component.onKeyDown({ key: KeyboardEventKey.Space } as KeyboardEvent)).toBeUndefined();
     });
   });
 
@@ -283,7 +292,7 @@ describe(AutoCompleteComponent.name, () => {
       component.searchProvider.suggestions.push('abc');
       component.onFocusOut({} as FocusEvent);
       expect(component.textInput.focused).toBeFalsy();
-      expect(component.textInput.errorCode).toBe("noMatchesFound");
+      expect(component.textInput.errorCode).toBe('noMatchesFound');
     });
 
     it('should clear noMatchesFound error when component receives focus again', () => {
@@ -292,7 +301,7 @@ describe(AutoCompleteComponent.name, () => {
       component.searchProvider.suggestions.push('abc');
       component.onFocusOut({} as FocusEvent);
       component.onFocus();
-      expect(component.textInput.errorCode).toBe("");
+      expect(component.textInput.errorCode).toBe('');
     });
 
     it('should clear error when focused out with turnOffError enabled', () => {
@@ -300,7 +309,7 @@ describe(AutoCompleteComponent.name, () => {
       component.turnOffError = true;
       component.onFocusOut({} as FocusEvent);
       expect(component.textInput.focused).toBeFalsy();
-      expect(component.textInput.errorCode).toBe("");
+      expect(component.textInput.errorCode).toBe('');
     });
 
     it('should set dropdownFocused to true and clear error when dropdown receives focus', () => {
@@ -308,7 +317,7 @@ describe(AutoCompleteComponent.name, () => {
       component.dropdownFocused = false;
       component.textInput.errorCode = 'someError';
       component.onFocusDropdown();
-      expect(component.textInput.errorCode).toBe("");
+      expect(component.textInput.errorCode).toBe('');
       expect(component.dropdownFocused).toBe(true);
     });
 
@@ -326,7 +335,7 @@ describe(AutoCompleteComponent.name, () => {
       component.usedByFlexGrid = false;
       component.isSelected = true;
       component.onBlurDropdown();
-      expect(component.textInput.errorCode).toBe("noMatchesFound");
+      expect(component.textInput.errorCode).toBe('noMatchesFound');
       expect(component.isSelected).toBe(false);
       expect(component.dropdownFocused).toBe(false);
     });
@@ -334,7 +343,7 @@ describe(AutoCompleteComponent.name, () => {
     it('should set noMatchesFound when blurring dropdown with a value that has no match', () => {
       component.textInput.value = 'test';
       component.onBlurDropdown();
-      expect(component.textInput.errorCode).toBe("noMatchesFound");
+      expect(component.textInput.errorCode).toBe('noMatchesFound');
     });
 
     it('should not emit suggestionEntered when usedByFlexGrid causes dropdown focus', () => {
@@ -350,7 +359,11 @@ describe(AutoCompleteComponent.name, () => {
     it('should not emit suggestionEntered when dropdown list is clicked while usedByFlexGrid', () => {
       const spy = jest.spyOn(component.suggestionEntered, 'emit');
       component.usedByFlexGrid = true;
-      component.onKeyDown({ key: KeyboardEventKey.ArrowDown, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent);
+      component.onKeyDown({
+        key: KeyboardEventKey.ArrowDown,
+        stopPropagation: () => {},
+        preventDefault: () => {},
+      } as KeyboardEvent);
       component.onMouseDownList({} as MouseEvent);
       expect(spy).not.toHaveBeenCalled();
     });
@@ -373,14 +386,14 @@ describe(AutoCompleteComponent.name, () => {
     });
 
     it('should return custom inputDivHeight when it is explicitly set', () => {
-      component.inputDivHeight = "30";
-      expect(component.inputDivHeight).toBe("30");
+      component.inputDivHeight = '30';
+      expect(component.inputDivHeight).toBe('30');
     });
 
     it('should return 48px for inputDivHeight when overrideCss is false and no custom height is set', () => {
       component.inputDivHeight = undefined;
       component.overrideCss = false;
-      expect(component.inputDivHeight).toBe("48px");
+      expect(component.inputDivHeight).toBe('48px');
     });
   });
 
@@ -399,24 +412,27 @@ describe(AutoCompleteComponent.name, () => {
 
       provider.setItems([unit1, unit]);
       component.searchProvider = provider;
-      const item: ISearchType = { toString: ()=>'meter', getValue: ()=> unit, getValueText: ()=> unit.code };
+      const item: ISearchType = { toString: () => 'meter', getValue: () => unit, getValueText: () => unit.code };
       component.onRowEnter(item);
       component.onRowLeave(item);
       component.onWheel(undefined as WheelEvent);
       component.onKeyDownItem({ key: KeyboardEventKey.End } as KeyboardEvent, item);
 
       const selectSpy = jest.spyOn(component, 'selectSuggestion');
-      component.onKeyDownItem(({ key: KeyboardEventKey.Enter }) as KeyboardEvent, item);
+      component.onKeyDownItem({ key: KeyboardEventKey.Enter } as KeyboardEvent, item);
       fixture.detectChanges();
       expect(component.clickOnEnter).toBe(false);
       expect(selectSpy).toHaveBeenCalledWith(item);
 
-      component.onKeyDownItem(({ key: KeyboardEventKey.Space }) as KeyboardEvent, item);
+      component.onKeyDownItem({ key: KeyboardEventKey.Space } as KeyboardEvent, item);
       fixture.detectChanges();
       expect(component.clickOnEnter).toBe(false);
 
       component.onKeyDownItem({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent, item);
-      component.onKeyDownItem({ key: KeyboardEventKey.ArrowUp, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent, item);
+      component.onKeyDownItem(
+        { key: KeyboardEventKey.ArrowUp, stopPropagation: () => {}, preventDefault: () => {} } as KeyboardEvent,
+        item
+      );
 
       component.escapeKeyReverts = true;
       const escapeEvent = { key: KeyboardEventKey.Escape } as KeyboardEvent;
@@ -539,7 +555,11 @@ describe(AutoCompleteComponent.name, () => {
   describe('onKeyUpItem', () => {
     it('should revert text input and emit editingComplete when Escape is pressed and escapeKeyReverts is true', () => {
       component.escapeKeyReverts = true;
-      const event = { key: KeyboardEventKey.Escape, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Escape,
+        stopPropagation: () => {},
+        preventDefault: () => {},
+      } as KeyboardEvent;
       const revertSpy = jest.spyOn(component.textInput, 'revertToOriginal');
       const editingCompleteSpy = jest.spyOn(component.editingComplete, 'emit');
       component.onKeyUpItem(event);
@@ -548,7 +568,11 @@ describe(AutoCompleteComponent.name, () => {
     });
 
     it('should call preventDefault and stopPropagation when ArrowUp is pressed on dropdown item', () => {
-      const event = { key: KeyboardEventKey.ArrowUp, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.ArrowUp,
+        stopPropagation: () => {},
+        preventDefault: () => {},
+      } as KeyboardEvent;
       const preventDefaultSpy = jest.spyOn(event, 'preventDefault');
       const stopPropagationSpy = jest.spyOn(event, 'stopPropagation');
       component.onKeyUpItem(event);
@@ -563,9 +587,9 @@ describe(AutoCompleteComponent.name, () => {
       unit.id = '2';
       unit.name = 'meter';
       unit.code = 'meter';
-      const item: ISearchType = { toString: ()=>'sqft', getValue: ()=> unit, getValueText: ()=> unit.code };
+      const item: ISearchType = { toString: () => 'sqft', getValue: () => unit, getValueText: () => unit.code };
       const suggestionSelectedSpy = jest.spyOn(component.suggestionSelected, 'emit');
-      component.selectSuggestion(item, {stopPropagation: ()=>{} } as MouseEvent);
+      component.selectSuggestion(item, { stopPropagation: () => {} } as MouseEvent);
       expect(component.isSelected).toBeTruthy();
       expect(component.textInput.errorCode).toEqual('');
       expect(component.textInput.value).toBe(unit.code);
@@ -577,7 +601,7 @@ describe(AutoCompleteComponent.name, () => {
       unit.id = '2';
       unit.name = 'meter';
       unit.code = 'meter';
-      const item: ISearchType = { toString: ()=>'sqft', getValue: ()=> unit, getValueText: ()=> unit.code };
+      const item: ISearchType = { toString: () => 'sqft', getValue: () => unit, getValueText: () => unit.code };
       component.selectSuggestion(item, {} as MouseEvent);
       expect(component.isSelected).toBeTruthy();
     });

@@ -2,18 +2,19 @@ import { CloseoutFacade, CloseoutActionTypes } from '@hcworkspace/hcui/closeout/
 import { Injectable } from '@angular/core';
 
 import { take, switchMapTo, filter, switchMap } from 'rxjs/operators';
-import { Actions, ofType } from "@ngrx/effects";
-import { throwError, merge } from "rxjs";
+import { Actions, ofType } from '@ngrx/effects';
+import { throwError, merge } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-export class BreakdownResolverService    {
-
-  constructor(private closeoutFacade: CloseoutFacade, private actions$: Actions) { }
+export class BreakdownResolverService {
+  constructor(
+    private closeoutFacade: CloseoutFacade,
+    private actions$: Actions
+  ) {}
 
   resolve() {
-
     //devnote: our resolver here is holding off the rendering of the closeout component until this is loaded
 
     //note loaded$ will always have a value so need to verify it is true first
@@ -24,11 +25,13 @@ export class BreakdownResolverService    {
     const success$ = this.actions$.pipe(
       ofType(CloseoutActionTypes.BreakdownLoaded),
       switchMapTo(this.closeoutFacade.loadedBreakdown$),
-      filter(loaded => loaded === true),
+      filter((loaded) => loaded === true)
     );
 
-    const error$ = this.actions$.pipe(ofType(CloseoutActionTypes.BreakdownLoadError), switchMap((error) => throwError(error)));
+    const error$ = this.actions$.pipe(
+      ofType(CloseoutActionTypes.BreakdownLoadError),
+      switchMap((error) => throwError(error))
+    );
     return merge(success$, error$).pipe(take(1));
   }
 }
-

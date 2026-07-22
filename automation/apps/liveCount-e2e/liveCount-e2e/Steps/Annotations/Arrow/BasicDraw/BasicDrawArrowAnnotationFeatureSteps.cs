@@ -197,7 +197,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     [When(@"the estimator draws an arrow annotation on custom layer with custom style")]
     public void WhenTheEstimatorDrawsAnArrowAnnotationOnCustomLayerWithCustomStyle()
     {
-      PointCoords[] selectArrowCoords = { new(85, 85) };
+      PointCoords[] selectArrowCoords = { new(80, 80) };
 
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();

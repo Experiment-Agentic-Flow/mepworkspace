@@ -1,12 +1,12 @@
-import { EMPTY, ReplaySubject } from "rxjs";
+import { EMPTY, ReplaySubject } from 'rxjs';
 import * as ErpRegistrationActions from './erp-registration.actions';
-import { TestBed } from "@angular/core/testing";
-import { ErpRegistrationFacade } from "./erp-registration.facade";
-import { Store } from "@ngrx/store";
-import { provideMockActions } from "@ngrx/effects/testing";
-import { getTestScheduler, hot } from "jasmine-marbles";
-import { LoadDistributorErpRegistration } from "./erp-registration.actions";
-import { erpRegistrationQuery } from "./erp-registration.selector";
+import { TestBed } from '@angular/core/testing';
+import { ErpRegistrationFacade } from './erp-registration.facade';
+import { Store } from '@ngrx/store';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { LoadDistributorErpRegistration } from './erp-registration.actions';
+import { erpRegistrationQuery } from './erp-registration.selector';
 
 describe('ErpRegistrationFacade', () => {
   let actions$: ReplaySubject<any>;

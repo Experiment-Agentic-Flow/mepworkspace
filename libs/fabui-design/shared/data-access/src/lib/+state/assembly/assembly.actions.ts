@@ -172,19 +172,19 @@ export const getSuggestedAssembliesFailure = createAction(
 export const clearSuggestedAssemblies = createAction('[Assembly] Clear Suggested Assemblies');
 
 // ============================================
-// ASSEMBLY VISUALIZATION
+// ELEMENT ID MIGRATION (viewer identity, §8.3)
 // ============================================
 
-export const highlightAssembly = createAction(
-  '[Assembly] Highlight Assembly',
-  props<{ assemblyId: string; color?: string }>()
+/**
+ * Re-key element ids across every record that holds them (assembly/work-package
+ * itemIds, selected elements). Used by the federated viewer integration to
+ * lazily migrate legacy numeric composite ids (`<fileId>.trb-<entityId>`) to
+ * canonical GUID composites as the viewer reports {entityId, guid} pairs.
+ */
+export const remapElementIds = createAction(
+  '[Assembly] Remap Element Ids',
+  props<{ aliases: { from: string; to: string }[] }>()
 );
-
-export const clearHighlight = createAction('[Assembly] Clear Highlight');
-
-export const isolateAssembly = createAction('[Assembly] Isolate Assembly', props<{ assemblyId: string }>());
-
-export const showAllAssemblies = createAction('[Assembly] Show All Assemblies');
 
 // ============================================
 // ASSEMBLY VIEW MODE

@@ -187,14 +187,16 @@ describe('DistributorPricingService', () => {
       const distributorPricingService = TestBed.inject(DistributorPricingService);
       const mockData = [{ id: 123, itemDescription: 'itemDescription' }];
 
-      jest.spyOn(AspNetData, 'createStore').mockReturnValue(new CustomStore({
-        key: 'id',
-        load: () => Promise.resolve(mockData),
-        byKey: jest.fn(),
-        insert: jest.fn(),
-        update: jest.fn(),
-        remove: jest.fn(),
-      }));
+      jest.spyOn(AspNetData, 'createStore').mockReturnValue(
+        new CustomStore({
+          key: 'id',
+          load: () => Promise.resolve(mockData),
+          byKey: jest.fn(),
+          insert: jest.fn(),
+          update: jest.fn(),
+          remove: jest.fn(),
+        })
+      );
 
       const dataSource: any = distributorPricingService.getPricingResultsDataSource({
         pricingRequestId: 'pricingRequest-id',

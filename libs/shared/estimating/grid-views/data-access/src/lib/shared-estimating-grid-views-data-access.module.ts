@@ -14,9 +14,6 @@ import { GridViewsApiService } from './api-services/grid-views-api.service';
     StoreModule.forFeature(fromGridViews.GRID_VIEWS_FEATURE_KEY, fromGridViews.gridViewsReducer),
     EffectsModule.forFeature([GridViewsEffects]),
   ],
-  providers: [
-    GridViewsFacade,
-    { provide: GridViewsApi, useExisting: GridViewsApiService }
-  ],
+  providers: [GridViewsFacade, { provide: GridViewsApi, useExisting: GridViewsApiService }],
 })
 export class SharedEstimatingGridViewsDataAccessModule {}

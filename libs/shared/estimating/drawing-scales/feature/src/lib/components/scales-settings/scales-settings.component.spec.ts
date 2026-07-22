@@ -79,7 +79,7 @@ describe('ScalesSettingsComponent', () => {
         { provide: TranslocoService },
         { provide: MepDialogService, useValue: dialogServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

@@ -13,9 +13,7 @@ describe('MultiSelectCheckboxComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [MultiSelectCheckboxComponent],
       imports: [DxCheckBoxModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MultiSelectCheckboxComponent);

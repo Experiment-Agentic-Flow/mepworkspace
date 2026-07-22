@@ -129,7 +129,7 @@ describe('DownloadsPopupComponent', () => {
         { provide: Store, useFactory: () => storeStub },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         DownloadService,
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -369,7 +369,14 @@ describe('DownloadsPopupComponent', () => {
 
     component.addSelectedFilesToDownloadList();
 
-    expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(ActionType.AddToDownload, 2, '720px', true, 1, 3);
+    expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
+      ActionType.AddToDownload,
+      2,
+      '720px',
+      true,
+      1,
+      3
+    );
     expect(component.addedFiles).toEqual(mockFiles);
     expect(component.toastFilesCount).toBe(mockFiles.length);
     expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(mockFiles, DownloadScreenType.DownloadPopup);

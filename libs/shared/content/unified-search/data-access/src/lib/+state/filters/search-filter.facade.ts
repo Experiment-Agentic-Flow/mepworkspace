@@ -13,8 +13,14 @@ export class SearchFilterFacade {
   selectedFilterCategories$ = this.store.select(SearchFilterQuery.getSelectedFilterCategories);
   combinedSelectedFilterCategories$: Observable<SearchFilterCategory[]>;
 
-  constructor(private store: ScopedStore, private resultFilterFacade: ResultFilterFacade, ) {
-    this.combinedSelectedFilterCategories$ = combineLatest([this.selectedFilterCategories$, this.resultFilterFacade.selectedFilterCategories$]).pipe(      
+  constructor(
+    private store: ScopedStore,
+    private resultFilterFacade: ResultFilterFacade
+  ) {
+    this.combinedSelectedFilterCategories$ = combineLatest([
+      this.selectedFilterCategories$,
+      this.resultFilterFacade.selectedFilterCategories$,
+    ]).pipe(
       map(([selectedFilterCategories, resultFilterCategories]) => {
         const combinedFilterCategories: SearchFilterCategory[] = [];
 
@@ -24,19 +30,20 @@ export class SearchFilterFacade {
         }
 
         if (resultFilterCategories) {
-          const resultFilterCategoriesAsSearchFilterCategories =
-            resultFilterCategories.map((filterCategory) => ({
-              filterKey: filterCategory.filterKey,
-              filterValue: filterCategory.filterItems
-            } as SearchFilterCategory));
+          const resultFilterCategoriesAsSearchFilterCategories = resultFilterCategories.map(
+            (filterCategory) =>
+              ({
+                filterKey: filterCategory.filterKey,
+                filterValue: filterCategory.filterItems,
+              }) as SearchFilterCategory
+          );
 
           combinedFilterCategories.push(...resultFilterCategoriesAsSearchFilterCategories);
         }
         return combinedFilterCategories;
-    }));
+      })
+    );
   }
-
-  
 
   updateSelectedFilterCategories(filterIds: string[]) {
     this.store.dispatch(SearchFilterActions.filterCategoriesSelected({ selectedFilterIds: filterIds }));

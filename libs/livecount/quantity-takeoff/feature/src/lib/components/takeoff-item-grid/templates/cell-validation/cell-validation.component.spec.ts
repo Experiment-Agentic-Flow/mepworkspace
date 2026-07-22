@@ -1,5 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ConnectFileItem, QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  ConnectFileItem,
+  QuantityTakeoffManagerFacade,
+  CustomPropertiesFacade,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale } from '@jsverse/transloco-locale';
@@ -14,6 +18,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../../../services/quantity-takeoff-grids-new-row-management.service';
+import { PropertyType as ModelPropertyType } from '@hcworkspace/livecount/models/model';
 
 describe('CellValidationComponent', () => {
   let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
@@ -28,13 +33,13 @@ describe('CellValidationComponent', () => {
     quantityTakeoffGridsNewRowManagementService = MockService(QuantityTakeoffGridsNewRowManagementService);
     spyOnAllFunctions(quantityTakeoffGridsNewRowManagementService);
     drawingsApi = MockService(DrawingsApi, {
-      selectedDrawing: signal({ 
-        id: 'drawing-123', 
-        connectFileId: 'file-456', 
+      selectedDrawing: signal({
+        id: 'drawing-123',
+        connectFileId: 'file-456',
         name: 'Sample Drawing',
         scale: {
           id: 'scale-456',
-        } as Scale
+        } as Scale,
       } as Drawing),
     });
 
@@ -54,7 +59,11 @@ describe('CellValidationComponent', () => {
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacade },
         { provide: QuantityTakeoffGridsNewRowManagementService, useValue: quantityTakeoffGridsNewRowManagementService },
         { provide: DrawingsApi, useFactory: () => drawingsApi },
-        provideZoneChangeDetection()
+        {
+          provide: CustomPropertiesFacade,
+          useValue: MockService(CustomPropertiesFacade, { customProperties: signal([]) }),
+        },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -109,6 +118,23 @@ describe('CellValidationComponent', () => {
       expect(result).toBe(true);
     });
 
+    it('should return true when property type is Count', () => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'cp-count' },
+        data: {},
+      };
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+        getQuantityCellPropertyType: jest.fn().mockReturnValue(PropertyType.Count),
+      };
+
+      // Act
+      const result = component.shouldShowAnnotationLinkIcon(cellMock);
+
+      // Assert
+      expect(result).toBe(true);
+    });
+
     it('should return true when property type is AreaMeasure', () => {
       // Arrange
       const cellMock = {
@@ -152,11 +178,11 @@ describe('CellValidationComponent', () => {
       component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
         getQuantityCellPropertyType: jest.fn().mockReturnValue(PropertyType.Number),
       };
-      
+
       // Update only scale property while preserving existing properties
-      drawingsApi.selectedDrawing.set({ 
+      drawingsApi.selectedDrawing.set({
         ...drawingsApi.selectedDrawing(),
-        scale: null
+        scale: null,
       } as Drawing);
 
       // Act
@@ -406,6 +432,31 @@ describe('CellValidationComponent', () => {
       });
     });
 
+    it('should link annotation to count field when property type is Count', (done) => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'cp-count' },
+        data: {},
+        component: mockGrid,
+      };
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+        getQuantityCellPropertyType: jest.fn().mockReturnValue(PropertyType.Count),
+      };
+
+      // Act
+      component.onAnnotationLinkIconClick(cellMock);
+
+      // Assert
+      expect(quantityTakeoffGridsNewRowManagementService.linkAnnotationToField).toHaveBeenCalledWith(
+        'cp-count',
+        QuantityAnnotationType.count
+      );
+      requestAnimationFrame(() => {
+        expect(mockGrid.closeEditCell).toHaveBeenCalled();
+        done();
+      });
+    });
+
     it('should default to count annotation type for unsupported property types', (done) => {
       // Arrange
       const cellMock = {
@@ -459,6 +510,39 @@ describe('CellValidationComponent', () => {
         'count',
         annotationId
       );
+    });
+  });
+
+  describe('isCustomProperty', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('should return true when column name matches a custom property ID', () => {
+      // Arrange
+      const customPropertiesFacade = TestBed.inject(CustomPropertiesFacade);
+      (customPropertiesFacade.customProperties as any) = signal([
+        { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: ModelPropertyType.LengthMeasure },
+      ]);
+
+      // Act & Assert
+      expect(component.isCustomProperty('cp-001')).toBe(true);
+    });
+
+    it('should return false when column name does not match any custom property', () => {
+      // Arrange
+      const customPropertiesFacade = TestBed.inject(CustomPropertiesFacade);
+      (customPropertiesFacade.customProperties as any) = signal([
+        { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: ModelPropertyType.LengthMeasure },
+      ]);
+
+      // Act & Assert
+      expect(component.isCustomProperty('some-3d-property')).toBe(false);
+    });
+
+    it('should return false when there are no custom properties', () => {
+      // Act & Assert
+      expect(component.isCustomProperty('cp-001')).toBe(false);
     });
   });
 });

@@ -85,7 +85,7 @@ describe('SysqueGaugeComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
   };
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -93,18 +93,14 @@ describe('SysqueGaugeComponent', () => {
         SysqueGaugeComponent,
         MockComponent(DxButtonComponent),
         MockComponent(DxCircularGaugeComponent),
-        MockComponent(DxNumberBoxComponent)
+        MockComponent(DxNumberBoxComponent),
       ],
-      imports: [
-        CommonModule,
-        SysqueFrameModule,
-        SysqueAlertModule
-      ],
+      imports: [CommonModule, SysqueFrameModule, SysqueAlertModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
       providers: [
         { provide: SYSQUE_GAUGE_FACADE_TOKEN, useValue: mockFacade },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -210,7 +206,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
 
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
@@ -230,7 +226,7 @@ describe('SysqueGaugeComponent', () => {
     await component.applyGaugeValue();
 
     // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
-    expect(getSystemState).toHaveBeenCalled();   
+    expect(getSystemState).toHaveBeenCalled();
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
@@ -279,7 +275,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
 
     fittingItem1.fittingType = GlobalConstants.UNION;
@@ -351,7 +347,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
 
     fittingItem1.fittingType = GlobalConstants.UNION;
@@ -423,7 +419,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
 
     fittingItem1.fittingType = 'LadderCableTrayElbow';
@@ -495,7 +491,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
 
     fittingItem1.fittingType = GlobalConstants.LadderCableTray;
@@ -567,7 +563,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
 
     fittingItem1.fittingType = GlobalConstants.LadderCableTray;
@@ -639,7 +635,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
 
     fittingItem1.fittingType = GlobalConstants.LadderCableTray;
@@ -711,7 +707,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
 
     fittingItem1.fittingType = GlobalConstants.Conduit;
@@ -783,7 +779,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
 
     fittingItem1.fittingType = GlobalConstants.Conduit;
@@ -855,7 +851,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
 
     fittingItem1.fittingType = GlobalConstants.Conduit;
@@ -927,7 +923,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
 
     fittingItem1.fittingType = GlobalConstants.MultiPort;
@@ -1000,7 +996,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
 
     fittingItem1.fittingType = 'LadderCableTrayElbow';

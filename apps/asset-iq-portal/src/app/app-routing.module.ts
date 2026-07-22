@@ -11,16 +11,18 @@ const routes: Routes = [
     pathMatch: 'full',
   },
 
- {
-     path: AssetIQPortalRoutes.Login,
-     loadChildren: () => import('@hcworkspace/asset-iq-portal/login/feature').then(m => m.AssetIqPortalLoginFeatureModule),
-     data: { hideLayoutElements: true }
-   },
-   {
-     path: AssetIQPortalRoutes.Transition,
-     loadChildren: () => import('@hcworkspace/asset-iq-portal/transition/feature').then(m => m.AssetIqPortalTransitionFeatureModule),
-     data: { hideLayoutElements: true }
-   },
+  {
+    path: AssetIQPortalRoutes.Login,
+    loadChildren: () =>
+      import('@hcworkspace/asset-iq-portal/login/feature').then((m) => m.AssetIqPortalLoginFeatureModule),
+    data: { hideLayoutElements: true },
+  },
+  {
+    path: AssetIQPortalRoutes.Transition,
+    loadChildren: () =>
+      import('@hcworkspace/asset-iq-portal/transition/feature').then((m) => m.AssetIqPortalTransitionFeatureModule),
+    data: { hideLayoutElements: true },
+  },
 
   {
     path: AssetIQPortalRoutes.Home,

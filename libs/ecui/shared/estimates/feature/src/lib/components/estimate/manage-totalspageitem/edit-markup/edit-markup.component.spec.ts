@@ -4,7 +4,15 @@ import { TotalsPageEditItem } from '../totals-page-edit-item';
 import { ConditionCriteria, DataType, ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { EditMarkupComponent } from './edit-markup.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { NameSearchProvider, NameSearchType, SuggestionSelection, TextInputLogic, ViewConditionInfo, FilterModel, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import {
+  NameSearchProvider,
+  NameSearchType,
+  SuggestionSelection,
+  TextInputLogic,
+  ViewConditionInfo,
+  FilterModel,
+  UiCommonModule,
+} from '@hcworkspace/ecui/ui-common';
 import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
 import { MarkupCalcType, TotalsPageItem, TotalsPageItemType } from '../../../../data/totalspageitem';
@@ -14,7 +22,7 @@ describe('EditMarkupComponent', () => {
   let component: EditMarkupComponent;
   let fixture: ComponentFixture<EditMarkupComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
@@ -23,16 +31,13 @@ describe('EditMarkupComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        UiCommonModule
+        UiCommonModule,
       ],
-      declarations: [ EditMarkupComponent ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      declarations: [EditMarkupComponent],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -47,12 +52,13 @@ describe('EditMarkupComponent', () => {
     let te2 = new TotalsPageEditItem(t2);
     let te3 = new TotalsPageEditItem(t3);
     let te4 = new TotalsPageEditItem(t4);
-    component.totalsPageItemList = [ te1, te2, te3, te4 ];
+    component.totalsPageItemList = [te1, te2, te3, te4];
     fixture.detectChanges();
   });
 
   describe('input change handling', () => {
-    it('should handle all code paths when various inputs are provided', () => { // COVERAGE_ONLY
+    it('should handle all code paths when various inputs are provided', () => {
+      // COVERAGE_ONLY
       const item = new TotalsPageEditItem();
       item.totalsPageItem.name = 'name';
       item.totalsPageItem.applyToMarkupsAndTotals = ['subtotal'];
@@ -60,12 +66,12 @@ describe('EditMarkupComponent', () => {
 
       component.markup = item;
       component.totalsPageItemList = [item];
-      component.focusByFieldName = "name";
+      component.focusByFieldName = 'name';
 
       component.ngOnChanges({
         totalsPageItemList: new SimpleChange(null, component.totalsPageItems, null),
         focusByFieldName: new SimpleChange(null, component.focusByFieldName, null),
-        markupToEdit: new SimpleChange(null, component.markup, null)
+        markupToEdit: new SimpleChange(null, component.markup, null),
       });
       fixture.detectChanges();
 
@@ -74,13 +80,13 @@ describe('EditMarkupComponent', () => {
       component.ngOnChanges({
         totalsPageItemList: new SimpleChange(null, undefined, null),
         focusByFieldName: new SimpleChange(null, undefined, null),
-        markupToEdit: new SimpleChange(null, component.markup, null)
+        markupToEdit: new SimpleChange(null, component.markup, null),
       });
 
       component.ngOnChanges({
         totalsPageItemList: new SimpleChange(null, undefined, null),
         focusByFieldName: new SimpleChange(null, undefined, null),
-        markupToEdit: new SimpleChange(null, undefined, null)
+        markupToEdit: new SimpleChange(null, undefined, null),
       });
     });
   });
@@ -90,10 +96,12 @@ describe('EditMarkupComponent', () => {
       const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.nameLogic.value = 'new name';
       component.onNameChange();
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({
-        fieldName: 'name',
-        newValue: 'new name'
-      }));
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fieldName: 'name',
+          newValue: 'new name',
+        })
+      );
     });
 
     it('should not emit fieldChanged when name has an error', () => {
@@ -107,10 +115,12 @@ describe('EditMarkupComponent', () => {
       const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.tagLogic.value = 'new-tag';
       component.onTagChange();
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({
-        fieldName: 'tag',
-        newValue: 'new-tag'
-      }));
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fieldName: 'tag',
+          newValue: 'new-tag',
+        })
+      );
 
       spy.mockClear();
       component.tagLogic.errorCode = 'error';
@@ -124,10 +134,12 @@ describe('EditMarkupComponent', () => {
       const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.valueLogic.value = '1';
       component.onValueChange();
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({
-        fieldName: 'value',
-        newValue: 1
-      }));
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fieldName: 'value',
+          newValue: 1,
+        })
+      );
       expect(component.valueLogic.validateKey()).toBe(true);
     });
   });
@@ -139,13 +151,13 @@ describe('EditMarkupComponent', () => {
       component.nameLogic = new TextInputLogic();
 
       const totalPageItem = new TotalsPageEditItem();
-      totalPageItem.totalsPageItem.id = '2'
+      totalPageItem.totalsPageItem.id = '2';
       totalPageItem.totalsPageItem.name = 'name1';
 
       component.totalsPageItemList = [totalPageItem];
       expect(component.totalsPageItems.length).toBeGreaterThan(0);
 
-      component.focusByFieldName = "name";
+      component.focusByFieldName = 'name';
       component.setFieldValues(totalPageItem);
     });
   });
@@ -175,7 +187,7 @@ describe('EditMarkupComponent', () => {
         { id: '1', name: 'Per Hour' },
         { id: '2', name: 'Lump Sum' },
       ];
-      component.calcTypes.forEach(ct => {
+      component.calcTypes.forEach((ct) => {
         component.calcTypeChanged(ct.id);
         expect(component.selectedCalcType.id).toBe(ct.id);
         expect(component.selectedCalcType.name).toBe(ct.name);
@@ -195,7 +207,7 @@ describe('EditMarkupComponent', () => {
     it('should update markupApplyToLogic value and emit fieldChanged when a non-circular selection is made', () => {
       const spy = jest.spyOn(component.fieldChanged, 'emit');
       const dummyItems: TotalsPageItem[] = [
-        new TotalsPageItem('estimate', 'subtotal3', 'Total', TotalsPageItemType.Markup, 0, 0, ['markup'])
+        new TotalsPageItem('estimate', 'subtotal3', 'Total', TotalsPageItemType.Markup, 0, 0, ['markup']),
       ];
       const selection = new SuggestionSelection();
       selection.suggestion = new NameSearchType<TotalsPageItem>(dummyItems[0]);
@@ -204,18 +216,23 @@ describe('EditMarkupComponent', () => {
       component.onMarkupApplyToSelected(selection);
       expect(component.markupApplyToLogic.hasError).toBeFalsy();
       expect(component.markupApplyToLogic.value).toBe('Total');
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({
-        fieldName: 'applyToMarkupsAndTotals',
-        newValue: ['subtotal3']
-      }));
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fieldName: 'applyToMarkupsAndTotals',
+          newValue: ['subtotal3'],
+        })
+      );
     });
   });
 
   describe('onMarkupApplyToEntered', () => {
     it('should clear error and resolve entered value when called with various inputs', () => {
-      const applyTolist = [{id :'1', name: 'service'}, {id :'2', name: 'tax'}];
+      const applyTolist = [
+        { id: '1', name: 'service' },
+        { id: '2', name: 'tax' },
+      ];
 
-      component.markupSearchProvider = new NameSearchProvider<{id: string; name: string}>();
+      component.markupSearchProvider = new NameSearchProvider<{ id: string; name: string }>();
       component.markupSearchProvider.setItems(applyTolist, true);
       component.onMarkupApplyToEntered();
 
@@ -247,15 +264,15 @@ describe('EditMarkupComponent', () => {
       let te2 = new TotalsPageEditItem(t2);
       let te3 = new TotalsPageEditItem(t3);
       let te4 = new TotalsPageEditItem(t4);
-      component.totalsPageItemList = [ te1, te2, te3, te4 ];
+      component.totalsPageItemList = [te1, te2, te3, te4];
       component.markup = te2;
-      let circle = component.causesCircularReference("3");
+      let circle = component.causesCircularReference('3');
       expect(circle).toBe(false);
 
-      t2.applyToMarkupsAndTotals = ["3"];
+      t2.applyToMarkupsAndTotals = ['3'];
 
       component.markup = te3;
-      circle = component.causesCircularReference("2");
+      circle = component.causesCircularReference('2');
       expect(circle).toBe(true);
     });
   });
@@ -265,9 +282,9 @@ describe('EditMarkupComponent', () => {
       const mockCostTypes = CostTypeTemplates.getMockCostTypes();
       component.costTypes = mockCostTypes;
       const totalPageItem = new TotalsPageEditItem();
-      totalPageItem.totalsPageItem.id = '2'
+      totalPageItem.totalsPageItem.id = '2';
       totalPageItem.totalsPageItem.name = 'name1';
-      totalPageItem.totalsPageItem.restrictToCostTypes = ["Labor"];
+      totalPageItem.totalsPageItem.restrictToCostTypes = ['Labor'];
       component.totalsPageItemList = [];
       component.totalsPageItemList.push(totalPageItem);
       component.markup = totalPageItem;
@@ -281,16 +298,18 @@ describe('EditMarkupComponent', () => {
       component.onRestrictToComboChanged();
       expect(component.restrictToCheckedItemCodes.length).toBe(1);
       expect(component.restrictToCheckedItemCodes[0]).toBe('Labor');
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({
-        fieldName: 'restrictToCostTypes',
-        newValue: ['Labor']
-      }));
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fieldName: 'restrictToCostTypes',
+          newValue: ['Labor'],
+        })
+      );
 
       // Coverage
       component.translateFrom('prefix', 'key');
       component.checkboxClicked('printOrReport');
-      const labor = mockCostTypes.mustFind(ct => ct.code === 'Labor');
-      totalPageItem.totalsPageItem.restrictToCostTypes.push('Material')
+      const labor = mockCostTypes.mustFind((ct) => ct.code === 'Labor');
+      totalPageItem.totalsPageItem.restrictToCostTypes.push('Material');
       totalPageItem.setupCostTypeDisplay([labor]);
       // else path
       labor.isDeleted = true;
@@ -305,7 +324,7 @@ describe('EditMarkupComponent', () => {
 
     it('should produce empty restrictToCheckedItemCodes and emit empty list when restrictToCostTypes is empty', () => {
       const totalPageItem = new TotalsPageEditItem();
-      totalPageItem.totalsPageItem.id = '2'
+      totalPageItem.totalsPageItem.id = '2';
       totalPageItem.totalsPageItem.name = 'name1';
       totalPageItem.totalsPageItem.restrictToCostTypes = [];
       component.totalsPageItemList = [];
@@ -318,16 +337,26 @@ describe('EditMarkupComponent', () => {
       const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.onRestrictToComboChanged();
       expect(component.restrictToCheckedItemCodes.length).toBe(0);
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({
-        fieldName: 'restrictToCostTypes',
-        newValue: []
-      }));
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fieldName: 'restrictToCostTypes',
+          newValue: [],
+        })
+      );
     });
   });
 
   describe('onAddCondition', () => {
     it('should add a condition to allViewConditionInfo and emit fieldChanged when conditions are updated', () => {
-      const condition = new ViewConditionInfo('1','test','test name',DataType.String,ConditionCriteria.IsAssigned,'','');
+      const condition = new ViewConditionInfo(
+        '1',
+        'test',
+        'test name',
+        DataType.String,
+        ConditionCriteria.IsAssigned,
+        '',
+        ''
+      );
       component.allViewConditonInfo = [];
       const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.onAddCondition([condition]);
@@ -336,13 +365,13 @@ describe('EditMarkupComponent', () => {
       // Coverage
       condition.booleanOr = false;
       component.onUpdateCondition([condition, true]);
-      component.filterChanged({fcEvent: undefined, changedByUser: true});
+      component.filterChanged({ fcEvent: undefined, changedByUser: true });
       // else path
       condition.booleanOr = true;
       component.markup.totalsPageItem.conditions = undefined;
       component.onAddCondition([condition]);
       component.onUpdateCondition([condition, false]);
-      component.filterChanged({fcEvent: undefined, changedByUser: true});
+      component.filterChanged({ fcEvent: undefined, changedByUser: true });
       component.markup.totalsPageItem.restrictToCostTypes = undefined;
       component.onRestrictToComboChanged();
     });
@@ -350,12 +379,19 @@ describe('EditMarkupComponent', () => {
 
   describe('onRemoveCondition', () => {
     it('should remove a condition from allViewConditionInfo and emit fieldChanged when the matching condition is found', () => {
-      const condition = new ViewConditionInfo('1','test','test name',DataType.String,ConditionCriteria.IsAssigned,'','');
+      const condition = new ViewConditionInfo(
+        '1',
+        'test',
+        'test name',
+        DataType.String,
+        ConditionCriteria.IsAssigned,
+        '',
+        ''
+      );
       component.allViewConditonInfo = [condition];
 
       const fm = new FilterModel();
-      fm.id = '1',
-      fm.name = 'test'
+      ((fm.id = '1'), (fm.name = 'test'));
       fm.condition = condition;
 
       const spy = jest.spyOn(component.fieldChanged, 'emit');
@@ -374,8 +410,8 @@ describe('EditMarkupComponent', () => {
       component.undoRedoStack = undoRedoStack;
       const item = new TotalsPageEditItem();
       item.totalsPageItem.id = '1';
-      item.totalsPageItem.name = "markup";
-      item.totalsPageItem.tag = "tag";
+      item.totalsPageItem.name = 'markup';
+      item.totalsPageItem.tag = 'tag';
       item.totalsPageItem.value = 1;
       item.totalsPageItem.calcType = MarkupCalcType.PerHour;
       component.markup = item;
@@ -393,12 +429,36 @@ describe('EditMarkupComponent', () => {
       undoRedoStack.entryUndone.emit({ id: item.totalsPageItem.id, fieldName: 'calcType', method: ChangeMethod.Undo });
       expect(component.selectedCalcType.id).toBe('1');
 
-      undoRedoStack.entryUndone.emit({ id: item.totalsPageItem.id, fieldName: 'applyToOnlyTaxableItems', method: ChangeMethod.Undo });
-      undoRedoStack.entryUndone.emit({ id: item.totalsPageItem.id, fieldName: 'allocatable', method: ChangeMethod.Undo });
-      undoRedoStack.entryUndone.emit({ id: item.totalsPageItem.id, fieldName: 'excludeFromReports', method: ChangeMethod.Undo });
-      undoRedoStack.entryUndone.emit({ id: item.totalsPageItem.id, fieldName: 'restrictToCostTypes', method: ChangeMethod.Undo });
-      undoRedoStack.entryUndone.emit({ id: item.totalsPageItem.id, fieldName: 'applyToMarkupsAndTotals', method: ChangeMethod.Undo });
-      undoRedoStack.entryUndone.emit({ id: item.totalsPageItem.id, fieldName: 'conditions', method: ChangeMethod.Undo });
+      undoRedoStack.entryUndone.emit({
+        id: item.totalsPageItem.id,
+        fieldName: 'applyToOnlyTaxableItems',
+        method: ChangeMethod.Undo,
+      });
+      undoRedoStack.entryUndone.emit({
+        id: item.totalsPageItem.id,
+        fieldName: 'allocatable',
+        method: ChangeMethod.Undo,
+      });
+      undoRedoStack.entryUndone.emit({
+        id: item.totalsPageItem.id,
+        fieldName: 'excludeFromReports',
+        method: ChangeMethod.Undo,
+      });
+      undoRedoStack.entryUndone.emit({
+        id: item.totalsPageItem.id,
+        fieldName: 'restrictToCostTypes',
+        method: ChangeMethod.Undo,
+      });
+      undoRedoStack.entryUndone.emit({
+        id: item.totalsPageItem.id,
+        fieldName: 'applyToMarkupsAndTotals',
+        method: ChangeMethod.Undo,
+      });
+      undoRedoStack.entryUndone.emit({
+        id: item.totalsPageItem.id,
+        fieldName: 'conditions',
+        method: ChangeMethod.Undo,
+      });
     });
   });
 });

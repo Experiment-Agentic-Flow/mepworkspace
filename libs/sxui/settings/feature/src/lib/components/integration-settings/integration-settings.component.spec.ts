@@ -175,16 +175,16 @@ describe('IntegrationSettingsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -216,7 +216,9 @@ describe('IntegrationSettingsComponent', () => {
         component.procurementControl.setValue(testData.procurement);
         expect(setupIntegrationSettingsFormSpy).toHaveBeenCalled();
         expect(component.pricingIntegrationStatusText).toEqual(testData.expected.pricingIntegrationStatusText);
-        expect(component.stockQuantityIntegrationStatusText).toEqual(testData.expected.stockQuantityIntegrationStatusText);
+        expect(component.stockQuantityIntegrationStatusText).toEqual(
+          testData.expected.stockQuantityIntegrationStatusText
+        );
         expect(component.quotesIntegrationStatusText).toEqual(testData.expected.quotesIntegrationStatusText);
         expect(component.ordersIntegrationStatusText).toEqual(testData.expected.ordersIntegrationStatusText);
         expect(component.isProcurementFieldsDisabled).toEqual(testData.expected.isProcurementFieldsDisabled);
@@ -253,7 +255,7 @@ describe('IntegrationSettingsComponent', () => {
       component.onStockQuantityToggleChanged(testData);
       expect(onStockQuantityToggleChangedSpy).toHaveBeenCalled();
     });
-  })
+  });
 
   it('should call onOrderingDisable method', () => {
     createComponent();
@@ -296,8 +298,8 @@ describe('IntegrationSettingsComponent', () => {
       const onQuotesToggleChangedSpy = spyOn(component, 'onQuotesToggleChanged').and.callThrough();
       component.onQuotesToggleChanged(testData);
       expect(onQuotesToggleChangedSpy).toHaveBeenCalled();
-    })
-  })
+    });
+  });
 
   describe('onDirectPricingToggleChanged', () => {
     it(`should call the method onDirectPricingToggleChanged `, () => {
@@ -378,19 +380,19 @@ describe('IntegrationSettingsComponent', () => {
   }));
 
   describe('onCheckParentForSxItemMatchChange', () => {
-   [true, false].forEach((flag) => {
-     it(`should set/remove required validator to xRefMatch dropdown based on flag`, () => {
+    [true, false].forEach((flag) => {
+      it(`should set/remove required validator to xRefMatch dropdown based on flag`, () => {
         createComponent();
         const xRefMatchControl = component.xRefMatchControl;
         spyOn(component, 'onCheckParentForSxItemMatchChange').and.callThrough();
         component.onCheckParentForSxItemMatchChange(flag);
-        if(flag) {
+        if (flag) {
           expect(xRefMatchControl.hasError('required')).toBeFalsy();
         } else {
           expect(xRefMatchControl.hasError('required')).toBeTruthy();
         }
       });
-   })
+    });
   });
 
   it('should get checkParentForSxItemMatchControl', () => {

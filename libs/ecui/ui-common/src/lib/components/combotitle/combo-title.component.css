@@ -1,31 +1,31 @@
 .project-header {
-    height: 65px;
-    border: 0.5px solid #B8C1CB;
+  height: 65px;
+  border: 0.5px solid #b8c1cb;
 }
 
 .project-header-text {
-    color: #005F9E;
-    font-size: 24px;
-    font-weight: 300;
-    margin: 16px;
-    max-width: 75%;
+  color: #005f9e;
+  font-size: 24px;
+  font-weight: 300;
+  margin: 16px;
+  max-width: 75%;
 }
 
 .searchicon {
-    color: #7B7A86;
-    cursor: pointer;
-    height: 32px;
-    width: 32px;
+  color: #7b7a86;
+  cursor: pointer;
+  height: 32px;
+  width: 32px;
 }
 
 /* HAVE to use this */
 ::ng-deep .searchicon svg use,
 ::ng-deep .searchicon svg g {
-    fill: currentColor;
+  fill: currentColor;
 }
 
-.header-alignment{
-    border: none !important;
-    justify-content: center !important;
-    height: 45px;
+.header-alignment {
+  border: none !important;
+  justify-content: center !important;
+  height: 45px;
 }

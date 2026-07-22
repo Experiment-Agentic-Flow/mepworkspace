@@ -29,7 +29,9 @@ import { featureScopeFactory } from './transloco.scope';
   ],
 })
 export class SharedEstimatingDrawingCompareDataAccessModule {
-  static forRoot(config: DrawingCompareServiceConfig): ModuleWithProviders<SharedEstimatingDrawingCompareDataAccessModule> {
+  static forRoot(
+    config: DrawingCompareServiceConfig
+  ): ModuleWithProviders<SharedEstimatingDrawingCompareDataAccessModule> {
     return {
       ngModule: SharedEstimatingDrawingCompareDataAccessModule,
       providers: [{ provide: DrawingCompareServiceConfig, useValue: config }],

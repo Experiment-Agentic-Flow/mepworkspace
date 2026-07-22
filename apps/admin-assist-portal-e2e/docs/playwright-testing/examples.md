@@ -14,20 +14,15 @@ worker-shared estimate. Other seeds in the suite:
 Create Project modal) and `CreateEstimate.seed.spec.ts`.
 
 ```ts
-import { test } from "../../Fixtures/index";
-import { AllEstimatesPage } from "../../Pages/all-estimates.page";
-import { EstimatePage } from "../../Pages/estimate.page";
+import { test } from '../../Fixtures/index';
+import { AllEstimatesPage } from '../../Pages/all-estimates.page';
+import { EstimatePage } from '../../Pages/estimate.page';
 
-test.describe("Estimate detail page seed", () => {
-  test("lands on the Estimate Item tab of the shared takeoff Estimate", async ({
-    page,
-    sharedTakeoffEstimate,
-  }) => {
+test.describe('Estimate detail page seed', () => {
+  test('lands on the Estimate Item tab of the shared takeoff Estimate', async ({ page, sharedTakeoffEstimate }) => {
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
     await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);
@@ -56,10 +51,10 @@ Key ideas:
 guarantees cleanup even on test failure.
 
 ```ts
-import { test, expect } from "../../Fixtures/index";
-import type { ICreateProjectRequest } from "../../Core/Configuration/types";
-import { readConnectLicenseId } from "../../Auth/token-helper";
-import { AUTH_FILE } from "../../Auth/constants";
+import { test, expect } from '../../Fixtures/index';
+import type { ICreateProjectRequest } from '../../Core/Configuration/types';
+import { readConnectLicenseId } from '../../Auth/token-helper';
+import { AUTH_FILE } from '../../Auth/constants';
 
 let PROJECT_PAYLOAD: ICreateProjectRequest;
 const RUN_ID = Date.now().toString(36);
@@ -75,14 +70,14 @@ test.beforeAll(() => {
   PROJECT_PAYLOAD = {
     id: null,
     name: `E2E Test Project ${RUN_ID}`,
-    description: "Created by automated e2e test — safe to delete",
+    description: 'Created by automated e2e test — safe to delete',
     startDate: today.toISOString(),
     endDate: oneYear.toISOString(),
     licenseId,
   };
 });
 
-test.describe("Project lifecycle (API)", () => {
+test.describe('Project lifecycle (API)', () => {
   let projectId: string | undefined;
 
   test.beforeEach(async ({ projectsApi }) => {
@@ -97,15 +92,16 @@ test.describe("Project lifecycle (API)", () => {
     }
   });
 
-  test("GET project returns the created project", async ({ projectsApi }) => {
+  test('GET project returns the created project', async ({ projectsApi }) => {
     const project = await projectsApi.getProject(projectId!);
     expect(project.id).toBe(projectId);
-    expect(project.name).toContain("E2E Test Project");
+    expect(project.name).toContain('E2E Test Project');
   });
 });
 ```
 
 Notes:
+
 - `PROJECT_PAYLOAD` is built in `beforeAll`, not at module scope, so
   `readConnectLicenseId` runs after the `loggedInContext` worker
   fixture has persisted `AUTH_FILE`.
@@ -119,7 +115,7 @@ gesture, network capture provides the resource ID for guaranteed
 cleanup.
 
 ```ts
-test("Create Project via UI and verify round-trip", async ({ page }) => {
+test('Create Project via UI and verify round-trip', async ({ page }) => {
   const form = buildFormFields();
   const projectsPage = new ProjectsPage(page);
   await projectsPage.goto();
@@ -140,17 +136,13 @@ test("Create Project via UI and verify round-trip", async ({ page }) => {
   // Listener registered BEFORE clickCreate to avoid the race where the
   // response returns before waitForResponse subscribes.
   const postResponse = page.waitForResponse(
-    (resp) =>
-      resp.url().includes("/tc/api/2.0/projects") &&
-      resp.request().method() === "POST" &&
-      resp.ok(),
+    (resp) => resp.url().includes('/tc/api/2.0/projects') && resp.request().method() === 'POST' && resp.ok(),
     { timeout: 30_000 }
   );
   await createModal.clickCreate();
   const created = (await (await postResponse).json()) as IProject;
-  expect(created.id, "POST /projects must return an id for cleanup")
-    .toBeTruthy();
-  createdProjectId = created.id;            // captured in describe-scope let
+  expect(created.id, 'POST /projects must return an id for cleanup').toBeTruthy();
+  createdProjectId = created.id; // captured in describe-scope let
 
   await expect(createModal.modal).toBeHidden();
 
@@ -162,10 +154,8 @@ test("Create Project via UI and verify round-trip", async ({ page }) => {
 
   // Re-open the Edit modal and assert every field round-trips.
   const editModal = await projectsPage.openEditModalFor(form.name);
-  await expect.poll(async () => editModal.nameInput.inputValue())
-    .toBe(form.name);
-  await expect.poll(async () => editModal.descriptionInput.inputValue())
-    .toBe(form.description);
+  await expect.poll(async () => editModal.nameInput.inputValue()).toBe(form.name);
+  await expect.poll(async () => editModal.descriptionInput.inputValue()).toBe(form.description);
   // …
 });
 ```
@@ -260,12 +250,12 @@ async createEstimate(data: ICreateEstimateRequest): Promise<IEstimate> {
 
 ## Where to look first when writing something new
 
-| New thing | Look at |
-|-----------|---------|
-| New POM | `projects.page.ts` (full grid + modal interactions) or `project-modal.page.ts` (modal-only) |
-| New API client | `Projects.ts` (canonical) or `Estimates.ts` (with saga polling) |
-| New worker fixture | `sharedTakeoffEstimate` in `Fixtures/index.ts` |
-| New UI test | `CreateProject.spec.ts` |
-| New API test | `Project.spec.ts` |
-| New seed | `Estimate.seed.spec.ts` (page-level seed for takeoff scenarios) or `CreateProject.seed.spec.ts` (modal-entry seed) |
+| New thing                          | Look at                                                                                                                                                                                                   |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| New POM                            | `projects.page.ts` (full grid + modal interactions) or `project-modal.page.ts` (modal-only)                                                                                                               |
+| New API client                     | `Projects.ts` (canonical) or `Estimates.ts` (with saga polling)                                                                                                                                           |
+| New worker fixture                 | `sharedTakeoffEstimate` in `Fixtures/index.ts`                                                                                                                                                            |
+| New UI test                        | `CreateProject.spec.ts`                                                                                                                                                                                   |
+| New API test                       | `Project.spec.ts`                                                                                                                                                                                         |
+| New seed                           | `Estimate.seed.spec.ts` (page-level seed for takeoff scenarios) or `CreateProject.seed.spec.ts` (modal-entry seed)                                                                                        |
 | Grid dblclick → navigation gesture | `BasePage.resilientDblClickRow` (in `base.page.ts`) — call it from your POM as in `all-estimates.page.ts::goToEstimate`. See [assertions.md §10](assertions.md) for the failure modes it defends against. |

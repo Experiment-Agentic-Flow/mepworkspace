@@ -15,17 +15,17 @@ describe('SingleLineDiagramComponent', () => {
   let fixture: ComponentFixture<SingleLineDiagramComponent>;
   let authService: Partial<ElectricalDomainAuthService> = {
     getAccessToken: () => 'test-token',
-    
-  }
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SingleLineDiagramComponent],
-      imports: [StoreModule.forRoot({}), RouterModule.forRoot([]),BrowserAnimationsModule],
-      providers: [ProjectFacade, 
-        {  provide: ElectricalDomainAuthService, useValue: authService },
-        provideZoneChangeDetection()
-      ]
+      imports: [StoreModule.forRoot({}), RouterModule.forRoot([]), BrowserAnimationsModule],
+      providers: [
+        ProjectFacade,
+        { provide: ElectricalDomainAuthService, useValue: authService },
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SingleLineDiagramComponent);

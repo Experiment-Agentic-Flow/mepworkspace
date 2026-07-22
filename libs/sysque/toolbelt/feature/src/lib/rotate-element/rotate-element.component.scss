@@ -1,68 +1,66 @@
 @use '../../../../../shared/ui/src/lib/libraries/sysque-themes.scss' as *;
 
 .rotate-container {
-    @media screen and (max-height: 800px) {
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        font-size: 5px !important;
-        font-weight: 50;
-        line-height: 1px;
-
-        ::ng-deep .dx-button .dx-button-content{
-            padding-top: 0px !important;
-        }
-
-        ::ng-deep .dx-texteditor.dx-editor-outlined {
-            margin-top: 0px !important;
-        }
-    }     
-
+  @media screen and (max-height: 800px) {
+    overflow: hidden;
     display: flex;
     flex-direction: column;
+    font-size: 5px !important;
+    font-weight: 50;
+    line-height: 1px;
+
+    ::ng-deep .dx-button .dx-button-content {
+      padding-top: 0px !important;
+    }
+
+    ::ng-deep .dx-texteditor.dx-editor-outlined {
+      margin-top: 0px !important;
+    }
+  }
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  .label-title {
+    color: rgba(0, 0, 0, 0.61);
+    font-size: 13px;
+    font-family: $primary-font;
+    font-weight: 400;
+    line-height: 15px;
+    word-wrap: break-word;
+  }
+
+  .shift-container {
+    @media screen and (max-height: 800px) {
+      margin-bottom: 0px !important;
+      margin-top: 0px !important;
+    }
+
+    width: 95%;
+    display: flex;
     justify-content: center;
 
-    .label-title {
-        color: rgba(0, 0, 0, 0.61);
-        font-size: 13px;
-        font-family: $primary-font;
-        ;
-        font-weight: 400;
-        line-height: 15px;
-        word-wrap: break-word;
+    ::ng-deep .dx-button-mode-contained {
+      background-color: #f3f3f3;
+      color: #333;
+      border: none !important;
     }
 
-    .shift-container {
-        @media screen and (max-height: 800px) {
-            margin-bottom: 0px !important;
-            margin-top: 0px !important;
-        }
-
-        width: 95%;
-        display: flex;
-        justify-content: center;
-
-        ::ng-deep .dx-button-mode-contained {
-            background-color: #f3f3f3;
-            color: #333;
-            border: none !important;
-        }
-
-        ::ng-deep .dx-texteditor.dx-editor-outlined {
-            height: 24px;
-            width: 75px;
-            margin: 8px 0;
-        }
-
-        .centered-number ::ng-deep .dx-texteditor-input {
-          padding-bottom: 20px;
-          padding-left: 3px;
-          transform: translateX(9px);
-        }
-
-        .input-padding {
-          padding: 0 0.15rem;
-        }
+    ::ng-deep .dx-texteditor.dx-editor-outlined {
+      height: 24px;
+      width: 75px;
+      margin: 8px 0;
     }
+
+    .centered-number ::ng-deep .dx-texteditor-input {
+      padding-bottom: 20px;
+      padding-left: 3px;
+      transform: translateX(9px);
+    }
+
+    .input-padding {
+      padding: 0 0.15rem;
+    }
+  }
 }
-

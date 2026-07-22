@@ -1,6 +1,6 @@
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { SortCompareMode, SortInfo } from "@hcworkspace/ecui/utils-common-model";
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { SortCompareMode, SortInfo } from '@hcworkspace/ecui/utils-common-model';
 
 export class SortingColumnHeadersLogic<T extends object> {
   private _rows: T[] | undefined;
@@ -26,8 +26,7 @@ export class SortingColumnHeadersLogic<T extends object> {
   }
 
   addSort(fieldName: string, dataType: DataType, descendingOptional?: boolean) {
-
-    const foundElem = this.sortInfos.find(si => si.fieldName === fieldName);
+    const foundElem = this.sortInfos.find((si) => si.fieldName === fieldName);
     const ix = this.sortInfos.indexOf(foundElem);
     if (ix === 0) {
       if (descendingOptional !== undefined) {
@@ -47,7 +46,13 @@ export class SortingColumnHeadersLogic<T extends object> {
       foundElem.descending = newDescending;
     } else {
       const newDescending = descendingOptional === undefined ? false : descendingOptional;
-      const sortInfo: SortInfo = { fieldName: fieldName, fieldDisplayName: fieldName, dataType: dataType, descending: newDescending, compareMode: SortCompareMode.Normal };
+      const sortInfo: SortInfo = {
+        fieldName: fieldName,
+        fieldDisplayName: fieldName,
+        dataType: dataType,
+        descending: newDescending,
+        compareMode: SortCompareMode.Normal,
+      };
       this.sortInfos.splice(0, 0, sortInfo);
     }
 

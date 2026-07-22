@@ -12,9 +12,7 @@ import { DxButtonModule } from 'devextreme-angular';
 import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
 
 @NgModule({
-  declarations: [
-    AddFittingModeComponent
-  ],
+  declarations: [AddFittingModeComponent],
   imports: [
     CommonModule,
     AddFittingTabModule,
@@ -24,6 +22,6 @@ import { AlertModule } from '../../../../../../shared/ui/src/lib/components/aler
     DxButtonModule,
   ],
   exports: [AddFittingModeComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class AddFittingModeModule { }
+export class AddFittingModeModule {}

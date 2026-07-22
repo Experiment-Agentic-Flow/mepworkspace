@@ -22,7 +22,7 @@ describe('AddBomPopupComponent', () => {
     applicationName: 'Dummy App',
     createDate: new Date(),
     createdBy: 'Dummy User',
-    lastUpdatedDate: new Date()
+    lastUpdatedDate: new Date(),
   };
 
   const mockedAddNewBom = {
@@ -31,7 +31,7 @@ describe('AddBomPopupComponent', () => {
     description: 'Dummy Description',
     applicationName: 'Dummy App',
     createdBy: 'Dummy User',
-    lastUpdatedDate: new Date()
+    lastUpdatedDate: new Date(),
   };
 
   const stateServiceStub = {
@@ -55,7 +55,7 @@ describe('AddBomPopupComponent', () => {
     },
     loadAllBoms: (projectId, pageNumber = 1, pageSize = 100) => {
       return of(projectId, pageNumber, pageSize);
-    }
+    },
   };
 
   beforeEach(() => {
@@ -65,17 +65,17 @@ describe('AddBomPopupComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [AddBomPopupComponent],
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: StateService, useFactory: () => stateServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-      schemas: [NO_ERRORS_SCHEMA]
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
   });
 

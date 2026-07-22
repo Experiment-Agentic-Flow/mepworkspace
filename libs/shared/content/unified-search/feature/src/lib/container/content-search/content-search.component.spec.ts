@@ -87,9 +87,7 @@ describe('ContentSearchComponent', () => {
         MockDirective(SpinnerDirective),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     TestBed.overrideProvider(ContentSearchService, { useFactory: () => contentSearchServiceStub });
@@ -283,8 +281,6 @@ describe('ContentSearchComponent', () => {
     });
   });
 
-
-
   describe('Search Toolbar', () => {
     it('should display the search toolbar when results list is not empty', () => {
       const searchFacade = TestBed.inject(SearchFacade);
@@ -294,9 +290,7 @@ describe('ContentSearchComponent', () => {
       component = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      const searchResultsToobarComponent = testFixture.debugElement.query(
-        By.directive(SearchResultsToobarComponent)
-      );
+      const searchResultsToobarComponent = testFixture.debugElement.query(By.directive(SearchResultsToobarComponent));
       expect(searchResultsToobarComponent).not.toBeNull();
     });
 
@@ -308,9 +302,7 @@ describe('ContentSearchComponent', () => {
       component = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      const searchResultsToobarComponent = testFixture.debugElement.query(
-        By.directive(SearchResultsToobarComponent)
-      );
+      const searchResultsToobarComponent = testFixture.debugElement.query(By.directive(SearchResultsToobarComponent));
       expect(searchResultsToobarComponent).toBeNull();
     });
   });
@@ -547,11 +539,9 @@ describe('ContentSearchComponent', () => {
     });
   });
 
-
-
   describe('onDragEnd', () => {
     it('should set the currentSliderWidth and save the new size to local storage', () => {
-      jest.spyOn(Storage.prototype, 'setItem')
+      jest.spyOn(Storage.prototype, 'setItem');
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
       component.currentSliderWidth = '100';

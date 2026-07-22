@@ -1,8 +1,8 @@
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
-import { WbsItem, WbsType } from "./wbs-hierarchy";
+import { WbsItem, WbsType } from './wbs-hierarchy';
 
 export class BrowserListWbsItem extends WbsItem {
-  static defaultTitleSeparator = " - ";
+  static defaultTitleSeparator = ' - ';
 
   static compare(wbsItem1: { code: string; name: string }, wbsItem2: { code: string; name: string }): number {
     return FieldUtils.compareCodeAndName(wbsItem1, wbsItem2);

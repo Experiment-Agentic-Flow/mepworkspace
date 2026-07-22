@@ -42,7 +42,7 @@ export class AutomaticFittingsApiService implements AutomaticFittingsApi {
   setNextConnector(nextConnector: LengthTakeoffCircleAnnotation): void {
     this.facade.setNextConnector(nextConnector);
   }
-  
+
   clearSolutionsFromState(): void {
     this.facade.clearSolutionsFromState();
   }

@@ -6,10 +6,10 @@ export interface IExceptionLogger {
 // TODO: May use whatever loggers available in MEP/monorepo
 export class ConsoleLogger implements IExceptionLogger {
   logException(ex: any, showAlert: boolean): void {
-    console.log("TwnEx", ex);
+    console.log('TwnEx', ex);
 
-    if (showAlert && TwineException.environment_env === "dev") {
-      alert("TwineException:\r\n" + JSON.stringify(ex));
+    if (showAlert && TwineException.environment_env === 'dev') {
+      alert('TwineException:\r\n' + JSON.stringify(ex));
     }
   }
 }

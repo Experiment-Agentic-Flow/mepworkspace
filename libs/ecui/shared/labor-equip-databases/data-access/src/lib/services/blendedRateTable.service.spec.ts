@@ -21,7 +21,7 @@ describe('BlendedRateTableService', () => {
     name,
     rateTableBlends,
     isDeleted,
-    lastModified
+    lastModified,
   });
 
   const config: LaborEquipDatabasesConfig = <any>{ laborEquipDatabasesURI: 'https://dev-labeqCrewsTest' };
@@ -33,7 +33,7 @@ describe('BlendedRateTableService', () => {
     jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [{ provide: LaborEquipDatabasesConfig, useFactory: () => config }]
+      providers: [{ provide: LaborEquipDatabasesConfig, useFactory: () => config }],
     });
     subject = TestBed.inject(BlendedRateTableService);
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -44,7 +44,8 @@ describe('BlendedRateTableService', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(subject).toBeTruthy();
     });
   });
@@ -53,11 +54,11 @@ describe('BlendedRateTableService', () => {
     it('should return all blended rate tables when called', () => {
       const expectedTables = [
         createBlendedRateTable('1', 'db1', 'Table 1'),
-        createBlendedRateTable('2', 'db2', 'Table 2')
+        createBlendedRateTable('2', 'db2', 'Table 2'),
       ];
       let results: LabEqBlendedRateTableDto[];
 
-      subject.getAllBlendedRateTables().subscribe(result => {
+      subject.getAllBlendedRateTables().subscribe((result) => {
         results = result;
       });
 
@@ -74,18 +75,25 @@ describe('BlendedRateTableService', () => {
   describe('getDbBlendedRateTables', () => {
     it('should return blended rate tables for a specific database when called with a databaseId', () => {
       const databaseId = '1';
-      const blendedRateTables = [createBlendedRateTable('1', databaseId, 'Test 1'), createBlendedRateTable('2', databaseId, 'Test 2')];
+      const blendedRateTables = [
+        createBlendedRateTable('1', databaseId, 'Test 1'),
+        createBlendedRateTable('2', databaseId, 'Test 2'),
+      ];
       let results: LabEqBlendedRateTableDto[];
 
-      subject.getDbBlendedRateTables(databaseId).subscribe(result => {
+      subject.getDbBlendedRateTables(databaseId).subscribe((result) => {
         results = result;
       });
 
-      const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/blendedratetable/GetByDbId/${databaseId}`);
+      const testRequest = httpTestingController.expectOne(
+        `${config.laborEquipDatabasesURI}/blendedratetable/GetByDbId/${databaseId}`
+      );
       testRequest.flush(blendedRateTables);
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/blendedratetable/GetByDbId/${databaseId}`);
+      expect(testRequest.request.url).toEqual(
+        `${config.laborEquipDatabasesURI}/blendedratetable/GetByDbId/${databaseId}`
+      );
       expect(results).toHaveLength(2);
       expect(results[0]).toEqual(expect.objectContaining({ id: '1', databaseId, name: 'Test 1' }));
       expect(results[1]).toEqual(expect.objectContaining({ id: '2', databaseId, name: 'Test 2' }));
@@ -98,7 +106,7 @@ describe('BlendedRateTableService', () => {
       const blendedRateTable = createBlendedRateTable('1', databaseId, 'Test 1');
       let results: LabEqBlendedRateTableDto;
 
-      subject.createBlendRateTable(blendedRateTable).subscribe(result => {
+      subject.createBlendRateTable(blendedRateTable).subscribe((result) => {
         results = result;
       });
 
@@ -118,7 +126,7 @@ describe('BlendedRateTableService', () => {
       const blendedRateTable = createBlendedRateTable('1', databaseId, 'Test 1');
       let results: LabEqBlendedRateTableDto;
 
-      subject.updateBlendedRateTable(blendedRateTable).subscribe(result => {
+      subject.updateBlendedRateTable(blendedRateTable).subscribe((result) => {
         results = result;
       });
 
@@ -137,7 +145,7 @@ describe('BlendedRateTableService', () => {
       const blendedRateTable = createBlendedRateTable('1', 'db1', 'Test 1');
       let results: boolean;
 
-      subject.deleteBlendedRateTable(blendedRateTable.id).subscribe(result => {
+      subject.deleteBlendedRateTable(blendedRateTable.id).subscribe((result) => {
         results = result;
       });
 
@@ -151,7 +159,8 @@ describe('BlendedRateTableService', () => {
   });
 
   describe('general', () => {
-    it('should BlendedRateTableServiceStub', () => { // COVERAGE_ONLY
+    it('should BlendedRateTableServiceStub', () => {
+      // COVERAGE_ONLY
       const stub = new BlendedRateTableServiceStub();
       const provide = BlendedRateTableServiceStub.provide();
       provide.useFactory();

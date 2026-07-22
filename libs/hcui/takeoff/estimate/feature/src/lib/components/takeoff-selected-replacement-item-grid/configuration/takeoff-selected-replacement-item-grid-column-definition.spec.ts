@@ -9,7 +9,6 @@ import { ReplaceSizeEditCellTemplateComponent } from '../../templates/replace-si
 import { TakeoffSelectedReplacementItemGridColumnDefinition } from './takeoff-selected-replacement-item-grid-column-definition';
 
 describe('TakeoffSelectedReplacementItemGridColumnDefinition', () => {
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -21,9 +20,7 @@ describe('TakeoffSelectedReplacementItemGridColumnDefinition', () => {
           },
         }),
       ],
-      providers: [
-        TakeoffSelectedReplacementItemGridColumnDefinition
-      ],
+      providers: [TakeoffSelectedReplacementItemGridColumnDefinition],
     });
   });
 

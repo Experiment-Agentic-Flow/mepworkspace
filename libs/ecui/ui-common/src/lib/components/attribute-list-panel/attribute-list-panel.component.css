@@ -1,31 +1,32 @@
 /* Set row and column margins/padding to 0 by default */
-.row, .col, [class*="col-"] {
-    padding: 0;
-    margin: 0;
+.row,
+.col,
+[class*='col-'] {
+  padding: 0;
+  margin: 0;
 }
 
 .attribute-row {
-    margin-bottom: 1.5em;
+  margin-bottom: 1.5em;
 }
 
-    .attribute-row:last-child {
-         margin-bottom: 0;
-    }
-
+.attribute-row:last-child {
+  margin-bottom: 0;
+}
 
 .label {
-    color: #6A6976;
-    font-family: 'Open Sans', sans-serif;
-    font-size: 12px;
-    line-height: 16px;
-    white-space: nowrap;
+  color: #6a6976;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
 .value {
-    color: #363545;
-    font-family: 'Open Sans', sans-serif;
-    font-size: 12px;
-    line-height: 16px;
-    white-space: nowrap;
-    text-align: right;
+  color: #363545;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  text-align: right;
 }

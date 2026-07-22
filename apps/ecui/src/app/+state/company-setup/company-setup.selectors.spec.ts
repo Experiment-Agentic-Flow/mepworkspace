@@ -15,8 +15,8 @@ describe('CompanySetupSelectors', () => {
         costLibraryImportStatus: ImportStatus.COMPLETED,
         unitsImportStatus: ImportStatus.COMPLETED,
         importCompleted: true,
-        showSpinner: false
-      }
+        showSpinner: false,
+      },
     };
   });
 
@@ -42,8 +42,8 @@ describe('CompanySetupSelectors', () => {
       state = {
         [COMPANY_SETUP_FEATURE_KEY]: {
           ...state[COMPANY_SETUP_FEATURE_KEY],
-          importCompleted: false
-        }
+          importCompleted: false,
+        },
       };
 
       const result = CompanySetupSelectors.selectImportCompleted(state);
@@ -51,5 +51,4 @@ describe('CompanySetupSelectors', () => {
       expect(result).toBe(false);
     });
   });
-
 });

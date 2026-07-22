@@ -7,7 +7,7 @@ disable-model-invocation: false
 handoffs:
   - label: Return to Orchestrator
     agent: Specs Workflow Orchestrator
-    prompt: "Spec quality review complete. Continue workflow with quality decision."
+    prompt: 'Spec quality review complete. Continue workflow with quality decision.'
     send: false
 ---
 
@@ -28,6 +28,7 @@ Spec document completeness, accuracy of file paths and component names relative 
 ## Scope
 
 Operates over:
+
 - Spec files: `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}.md` (Story/Task/Bug/Regression Bug) or `SPEC-{JIRA_KEY}-{Epic|Spike}.md`
 - Technical Context: `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md`
 

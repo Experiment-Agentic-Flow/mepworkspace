@@ -23,9 +23,7 @@ describe('RequestStatusPopupGridComponent', () => {
       declarations: [RequestStatusPopupGridComponent],
       imports: [DxDataGridModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RequestStatusPopupGridComponent);

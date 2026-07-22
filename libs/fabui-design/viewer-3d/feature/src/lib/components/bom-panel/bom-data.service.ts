@@ -69,7 +69,7 @@ export class BomDataService {
   prefetchWestminsterBomIfNeeded(loadedModels: { modelId: string; modelName: string }[]): void {
     const projectId = this.modelClassification.getProjectId();
     const corsaWestminster = loadedModels.some((m) =>
-      this.modelClassification.isWestminsterCorsaModel(projectId, m.modelId, m.modelName),
+      this.modelClassification.isWestminsterCorsaModel(projectId, m.modelId, m.modelName)
     );
     if (!corsaWestminster) {
       return;
@@ -77,7 +77,9 @@ export class BomDataService {
     if (this.cache.has(WESTMINSTER_PIPE_DEMO_MODEL_ID)) {
       return;
     }
-    this.loadBomPayload(loadedModels).pipe(take(1)).subscribe({ error: () => undefined });
+    this.loadBomPayload(loadedModels)
+      .pipe(take(1))
+      .subscribe({ error: () => undefined });
   }
 
   /**
@@ -88,12 +90,12 @@ export class BomDataService {
    */
   loadBomPayload(
     loadedModels: { modelId: string; modelName: string }[],
-    options?: LoadBomPayloadOptions,
+    options?: LoadBomPayloadOptions
   ): Observable<BomDataPayload> {
     const preferFull = options?.preferFullWestminsterAsset === true;
     const projectId = this.modelClassification.getProjectId();
     const hasCorsaWestminsterLoaded = loadedModels.some((m) =>
-      this.modelClassification.isWestminsterCorsaModel(projectId, m.modelId, m.modelName),
+      this.modelClassification.isWestminsterCorsaModel(projectId, m.modelId, m.modelName)
     );
     const cached = this.cache.get(WESTMINSTER_PIPE_DEMO_MODEL_ID);
     if (cached) {
@@ -115,8 +117,8 @@ export class BomDataService {
               // eslint-disable-next-line no-console -- perf diagnostics (dev only)
               console.debug(`[BOM] Westminster worker ready: ${Math.round(performance.now() - t0)}ms`);
             }
-          }),
-        ),
+          })
+        )
       ),
       map((payload) => {
         this.cache.set(WESTMINSTER_PIPE_DEMO_MODEL_ID, payload);
@@ -126,7 +128,7 @@ export class BomDataService {
       finalize(() => {
         this.westminsterLoad$ = null;
       }),
-      shareReplay({ bufferSize: 1, refCount: false }),
+      shareReplay({ bufferSize: 1, refCount: false })
     );
     return this.westminsterLoad$;
   }
@@ -151,7 +153,7 @@ export class BomDataService {
           },
           (err: unknown) => {
             subscriber.error(err);
-          },
+          }
         );
       }, 0);
       return () => clearTimeout(timerId);

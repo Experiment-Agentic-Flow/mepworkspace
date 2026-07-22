@@ -4,11 +4,7 @@ import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Observable, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
-import {
-  FILTER_DATA_ADAPTED_MOCK,
-  Filters,
-  FILTERS_TEST_DATA_MOCK,
-} from '@hcworkspace/vendorweb3d/search/model';
+import { FILTER_DATA_ADAPTED_MOCK, Filters, FILTERS_TEST_DATA_MOCK } from '@hcworkspace/vendorweb3d/search/model';
 import { ActivatedRoute } from '@angular/router';
 import { QueryParamsService } from '@hcworkspace/vendorweb3d/shared/feature';
 
@@ -23,7 +19,7 @@ describe('FiltersComponent', () => {
     mockSearchFacade = {
       filtersData$: of<Filters>(FILTERS_TEST_DATA_MOCK),
     };
-    
+
     mockActivatedRoute = {
       queryParams: of({ showCategories: true }),
     };
@@ -43,7 +39,7 @@ describe('FiltersComponent', () => {
           useValue: mockActivatedRoute,
         },
         { provide: QueryParamsService, useValue: mockQueryParamsService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -107,7 +103,7 @@ describe('FiltersComponent', () => {
     expect(component.showClearBtn).toBeFalsy();
   });
 
-   describe('formatCamelCaseToSpaces', () => {
+  describe('formatCamelCaseToSpaces', () => {
     it('should format single word with first letter capitalized', () => {
       const result = component['formatCamelCaseToSpaces']('materials');
       expect(result).toBe('Materials');
@@ -168,7 +164,7 @@ describe('FiltersComponent', () => {
     it('should use formatted camelCase key for filter labels', () => {
       const items = [
         { name: 'Item1', value: 'val1', count: 5 },
-        { name: 'Item2', value: 'val2', count: 3 }
+        { name: 'Item2', value: 'val2', count: 3 },
       ];
 
       const result = component['createFilterData']('manufacturers', items);
@@ -181,9 +177,7 @@ describe('FiltersComponent', () => {
     });
 
     it('should use formatted key for installTypes', () => {
-      const items = [
-        { name: 'Type1', value: 'type1', count: 2 }
-      ];
+      const items = [{ name: 'Type1', value: 'type1', count: 2 }];
 
       const result = component['createFilterData']('installTypes', items);
 
@@ -192,9 +186,7 @@ describe('FiltersComponent', () => {
     });
 
     it('should use formatted key for single word filter types', () => {
-      const items = [
-        { name: 'Material1', value: 'mat1', count: 1 }
-      ];
+      const items = [{ name: 'Material1', value: 'mat1', count: 1 }];
 
       const result = component['createFilterData']('materials', items);
 

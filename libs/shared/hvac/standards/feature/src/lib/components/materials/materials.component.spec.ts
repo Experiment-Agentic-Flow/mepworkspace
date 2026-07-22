@@ -14,7 +14,7 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: true
+  standalone: true,
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -26,9 +26,8 @@ describe('MaterialsComponent', () => {
   let fixture: ComponentFixture<MaterialsComponent>;
   let hvacFacade: HvacStandardsFacade;
   beforeEach(waitForAsync(() => {
-
     hvacFacade = MockService(HvacStandardsFacade);
- 
+
     hvacFacade.selectedShopId$ = new Observable<string>();
     hvacFacade.selectedMaterialId$ = new Observable<string>();
     hvacFacade.materials$ = new Observable<Material[]>();
@@ -52,21 +51,21 @@ describe('MaterialsComponent', () => {
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
         SharedUserInterfaceMepCardModule,
         DxTemplateModule,
         MaterialsComponent,
-        MepSpinnerDirectiveStub
+        MepSpinnerDirectiveStub,
       ],
       declarations: [DxPopupTestDoubleComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -87,7 +86,7 @@ describe('MaterialsComponent', () => {
     it('should call hvacStandardsFacade.setSelectedMaterial with undefined', () => {
       const materialId = 'materialId';
       hvacFacade.selectedMaterialId$ = of(materialId);
-      hvacFacade.setSelectedMaterial = (materialId) => { };
+      hvacFacade.setSelectedMaterial = (materialId) => {};
       jest.spyOn(hvacFacade, 'setSelectedMaterial');
 
       component.ngOnInit();
@@ -99,7 +98,7 @@ describe('MaterialsComponent', () => {
     it('should call hvacStandardsFacade.loadMaterials with shopId', () => {
       const testShopId = 'shopId';
       hvacFacade.selectedShopId$ = of(testShopId);
-      hvacFacade.loadMaterials = (shopId) => { };
+      hvacFacade.loadMaterials = (shopId) => {};
       jest.spyOn(hvacFacade, 'loadMaterials');
 
       component.ngOnInit();
@@ -135,14 +134,17 @@ describe('MaterialsComponent', () => {
     });
 
     it(`should set the selectedMaterialItem when the materials list changes and an item is selected, then call the tree's selectItem`, fakeAsync(() => {
-      component.mepTree = { treeView: { instance: { selectItem(materialId) { } } } } as any;
+      component.mepTree = { treeView: { instance: { selectItem(materialId) {} } } } as any;
       const selectItemSpy = jest.spyOn(component.mepTree.treeView.instance, 'selectItem');
       const testId = 'testId';
       const testName = 'testName';
-      const testValue = [{ id: testId, name: testName }, { id: 'testId2', name: 'testName2' }] as Material[];
+      const testValue = [
+        { id: testId, name: testName },
+        { id: 'testId2', name: 'testName2' },
+      ] as Material[];
       hvacFacade.selectedMaterialId$ = of(testId);
       hvacFacade.materials$ = of(testValue);
-      component.selectedMaterialItem = { id: testId, name: 'oldName' };;
+      component.selectedMaterialItem = { id: testId, name: 'oldName' };
 
       component.ngOnInit();
       tick();
@@ -168,16 +170,18 @@ describe('MaterialsComponent', () => {
 
   describe('setupBreadcrumbs', () => {
     it('should set the breadcrumbs to have two items: landing and materials', () => {
-      const expectedBreadcrumbs: Breadcrumb[] = [{
-        id: 'landingPageBreadcrumb',
-        name: 'hvacStandards.navigation.landing',
-        path: '/'
-      },
-      {
-        id: 'materialsPageBreadcrumb',
-        name: 'hvacStandards.navigation.materials',
-        path: '/materials'
-      }];
+      const expectedBreadcrumbs: Breadcrumb[] = [
+        {
+          id: 'landingPageBreadcrumb',
+          name: 'hvacStandards.navigation.landing',
+          path: '/',
+        },
+        {
+          id: 'materialsPageBreadcrumb',
+          name: 'hvacStandards.navigation.materials',
+          path: '/materials',
+        },
+      ];
       component.breadcrumbs = [];
 
       component.setupBreadcrumbs();
@@ -188,14 +192,14 @@ describe('MaterialsComponent', () => {
 
   describe('dialog', () => {
     beforeEach(() => {
-      component.dialog = { instance: { show() { }, hide() { } } } as any;
+      component.dialog = { instance: { show() {}, hide() {} } } as any;
     });
 
     describe('openManageDialog', () => {
       it('should set the expected dialog parameters and show the dialog', () => {
         const showSpy = jest.spyOn(component.dialog.instance, 'show');
         const selectedMaterialItemName = 'selectedMaterialItemName';
-        component.selectedMaterialItem = { name: selectedMaterialItemName, id: "DummyId" };
+        component.selectedMaterialItem = { name: selectedMaterialItemName, id: 'DummyId' };
 
         const expectedParameters = {
           action: 'edit',
@@ -207,7 +211,7 @@ describe('MaterialsComponent', () => {
             label: 'hvacStandards.materials.manageMaterialDialog.materialName',
             maxLength: 50,
             duplicateNameErrorMessage: 'hvacStandards.materials.manageMaterialDialog.duplicateNameMessage',
-          }
+          },
         };
 
         component.openManageDialog();
@@ -219,7 +223,9 @@ describe('MaterialsComponent', () => {
         expect(component.dialogParameters.inputField.input).toBe(expectedParameters.inputField.input);
         expect(component.dialogParameters.inputField.label).toBe(expectedParameters.inputField.label);
         expect(component.dialogParameters.inputField.maxLength).toBe(expectedParameters.inputField.maxLength);
-        expect(component.dialogParameters.inputField.duplicateNameErrorMessage).toBe(expectedParameters.inputField.duplicateNameErrorMessage);
+        expect(component.dialogParameters.inputField.duplicateNameErrorMessage).toBe(
+          expectedParameters.inputField.duplicateNameErrorMessage
+        );
         expect(showSpy).toHaveBeenCalledTimes(1);
       });
     });
@@ -240,11 +246,11 @@ describe('MaterialsComponent', () => {
     describe('dialogCallback', () => {
       it('should call editMaterial with the input string and call dialogHide', () => {
         const editSpy = jest.spyOn(component, 'editMaterial').mockImplementation();
-        const hideSpy = jest.spyOn(component, 'dialogHide').mockImplementation();;
+        const hideSpy = jest.spyOn(component, 'dialogHide').mockImplementation();
         const data = {
           inputField: {
-            input: 'materialName'
-          }
+            input: 'materialName',
+          },
         };
 
         component.dialogCallback(data);
@@ -281,7 +287,7 @@ describe('MaterialsComponent', () => {
           { id: 'Material 2', name: 'Material 2' },
           { id: 'Material 3', name: 'Material 3' },
         ] as Material[];
-        component.selectedMaterialItem = { id: 'Material 2', name: "DummyMaterial" };
+        component.selectedMaterialItem = { id: 'Material 2', name: 'DummyMaterial' };
 
         hvacFacade.materials$ = of(materials);
 
@@ -299,7 +305,7 @@ describe('MaterialsComponent', () => {
         const materialId = 'materialId';
         const materialName = 'materialName';
         const request = { name: materialName };
-        component.selectedMaterialItem = { id: materialId, name: "DummyMaterial" };
+        component.selectedMaterialItem = { id: materialId, name: 'DummyMaterial' };
         jest.spyOn(hvacFacade, 'editMaterial').mockImplementation();
 
         component.editMaterial(materialName);
@@ -312,7 +318,7 @@ describe('MaterialsComponent', () => {
       let componentStub;
 
       beforeEach(() => {
-        componentStub = { unselectAll() { }, selectItem(data) { } };
+        componentStub = { unselectAll() {}, selectItem(data) {} };
       });
 
       it('should re-select the item', fakeAsync(() => {
@@ -338,9 +344,9 @@ describe('MaterialsComponent', () => {
       }));
 
       it('should not set selectedMaterialItem when the selectedMaterialItem.materialId and event.materialId have the same value', fakeAsync(() => {
-        let event = { itemData: { id: 'materialId', name: "DummyMaterialItem" }, component: componentStub };
+        let event = { itemData: { id: 'materialId', name: 'DummyMaterialItem' }, component: componentStub };
 
-        let material = { id: 'materialId', name: "DummyMaterial" };
+        let material = { id: 'materialId', name: 'DummyMaterial' };
         component.selectedMaterialItem = material;
 
         component.onItemClick(event);
@@ -363,7 +369,7 @@ describe('MaterialsComponent', () => {
       it('should set selectedMaterialItem when selectedMaterialItem.materialId has a different value than event.materialId', fakeAsync(() => {
         let event = { itemData: { id: 'newMaterialId' }, component: componentStub };
 
-        component.selectedMaterialItem = { id: 'materialId', name: "DummyMaterial" };
+        component.selectedMaterialItem = { id: 'materialId', name: 'DummyMaterial' };
 
         component.onItemClick(event);
         tick();
@@ -398,7 +404,7 @@ describe('MaterialsComponent', () => {
     it('should call hvacStandardsFacade.setSelectedMaterial with undefined', () => {
       const materialId = 'materialId';
       hvacFacade.selectedMaterialId$ = of(materialId);
-      hvacFacade.setSelectedMaterial = (materialId) => { };
+      hvacFacade.setSelectedMaterial = (materialId) => {};
       jest.spyOn(hvacFacade, 'setSelectedMaterial');
 
       component.ngOnDestroy();

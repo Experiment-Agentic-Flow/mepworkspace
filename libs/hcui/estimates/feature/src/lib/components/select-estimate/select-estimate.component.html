@@ -1,5 +1,5 @@
 <div *transloco="let t">
-    <ng-select
+  <ng-select
     #estimateSelector
     id="copyEstimate"
     class="estimate-select"
@@ -11,12 +11,15 @@
     [searchable]="true"
     [virtualScroll]="true"
     (change)="onEstimateSelectionChanged($event)"
-    >
-        <ng-template ng-footer-tmp>
-            <button id="btnDoNotCopyFromEstimateOption" class="theme-button-ghost"
-            (click)="onDoNotCopyFromEstimateOptionClicked()">
-            <span>{{ t('mepEstimates.estimates.doNotCopy') }}</span>
-            </button>
-        </ng-template>
-    </ng-select>
+  >
+    <ng-template ng-footer-tmp>
+      <button
+        id="btnDoNotCopyFromEstimateOption"
+        class="theme-button-ghost"
+        (click)="onDoNotCopyFromEstimateOptionClicked()"
+      >
+        <span>{{ t('mepEstimates.estimates.doNotCopy') }}</span>
+      </button>
+    </ng-template>
+  </ng-select>
 </div>

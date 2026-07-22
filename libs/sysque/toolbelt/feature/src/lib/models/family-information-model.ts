@@ -122,17 +122,17 @@ export interface ServiceType {
 }
 
 export enum AddFamilyInformationReturnCodes {
-    Success = 0,
-    InvalidFamilies = 1,
-    NoMessage = 2,
-    IdError = 3,
-    NameAlreadyExistsInSystem = 4,
-    NameAlreadyExistsInRevit = 5,
-    FamilyAlreadyAddedInSystem = 6,
-    PdfDoesNotExist = 7,
-    HangerDiameterAlreadyExists = 8,
-    HangerWidthAndDepthAlreadyExists = 9,
-    HangerAddedSuccess = 10
+  Success = 0,
+  InvalidFamilies = 1,
+  NoMessage = 2,
+  IdError = 3,
+  NameAlreadyExistsInSystem = 4,
+  NameAlreadyExistsInRevit = 5,
+  FamilyAlreadyAddedInSystem = 6,
+  PdfDoesNotExist = 7,
+  HangerDiameterAlreadyExists = 8,
+  HangerWidthAndDepthAlreadyExists = 9,
+  HangerAddedSuccess = 10,
 }
 
 //Conectors data structure

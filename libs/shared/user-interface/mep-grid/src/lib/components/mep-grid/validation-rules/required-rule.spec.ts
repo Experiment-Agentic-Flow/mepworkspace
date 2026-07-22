@@ -1,4 +1,4 @@
-import { createRequiredRule } from "./required-rule";
+import { createRequiredRule } from './required-rule';
 
 describe('RequiredRule', () => {
   it('should provide default required rule', () => {
@@ -9,7 +9,7 @@ describe('RequiredRule', () => {
   it('should maintain configured required rule over their defaults', () => {
     const rule = createRequiredRule({
       message: 'Required Rule Message',
-      trim: true
+      trim: true,
     });
     expect(rule.type).toEqual('required');
     expect(rule.message).toEqual('Required Rule Message');

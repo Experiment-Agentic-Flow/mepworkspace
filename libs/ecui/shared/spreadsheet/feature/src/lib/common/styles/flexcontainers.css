@@ -1,5 +1,4 @@
-﻿
-/*
+﻿/*
     Some notes about using the flex layout.
 
     If you want to use a container within a fill row/column,
@@ -24,31 +23,31 @@
 */
 
 .flexRowContainer {
-    display: flex;
-    flex-flow: column;
-    height: 100%;
+  display: flex;
+  flex-flow: column;
+  height: 100%;
 }
 
 .flexRowContainer .flexRowStatic {
-    flex: 0 0 auto;
+  flex: 0 0 auto;
 }
 
 .flexRowContainer .flexRowFill {
-    flex: 1 1 auto;
-    min-height:0;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .flexColumnContainer {
-    display: flex;
-    flex-flow: row;
-    height: 100%;
+  display: flex;
+  flex-flow: row;
+  height: 100%;
 }
 
 .flexColumnContainer .flexColumnStatic {
-    flex: 0 0 auto;
+  flex: 0 0 auto;
 }
 
 .flexColumnContainer .flexColumnFill {
-    flex: 1 1 auto;
-    min-width: 0;
+  flex: 1 1 auto;
+  min-width: 0;
 }

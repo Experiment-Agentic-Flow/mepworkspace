@@ -1,29 +1,28 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 import { Injectable } from '@angular/core';
 import { StorageType } from '../../../src/app/models/storage-type';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class MockStorageService {
-
   public readonly keyReportRoleChoice: string = 'reportRoleChoice';
   public readonly keyReportParentCustomerId: string = 'reportParentCustomerId';
   public readonly keyRedirectUrl: string = 'redirectUrl';
@@ -32,8 +31,7 @@ export class MockStorageService {
   public childCustomerId: string = null;
   public isClientStorageSupported = true;
 
-  constructor() {
-  }
+  constructor() {}
 
   // ReportRoleChoice
 
@@ -41,11 +39,9 @@ export class MockStorageService {
     return 'getReportRoleChoice';
   }
 
-  public setReportRoleChoice(value: string): void {
-  }
+  public setReportRoleChoice(value: string): void {}
 
-  public clearReportRoleChoice(): void {
-  }
+  public clearReportRoleChoice(): void {}
 
   // ReportParentCustomerId
 
@@ -88,23 +84,19 @@ export class MockStorageService {
     return 'getReportRoleChoice';
   }
 
-  public setRedirectUrl(value: string): void {
-  }
+  public setRedirectUrl(value: string): void {}
 
-  public clearRedirectUrl(): void {
-  }
+  public clearRedirectUrl(): void {}
 
   // Base methods
 
-  public clear(key: string, type: StorageType): void {
-  }
+  public clear(key: string, type: StorageType): void {}
 
   public read(key: string, type: StorageType): string {
     return 'getReportRoleChoice';
   }
 
-  public write(key: string, value: string, type: StorageType): void {
-  }
+  public write(key: string, value: string, type: StorageType): void {}
 
   public getStorageFromType(type: StorageType): Storage {
     return {} as Storage;

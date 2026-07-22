@@ -26,7 +26,10 @@ describe('ContentList Reducer', () => {
       initialState.categories = ['Favorites', 'Electrical'];
       const state = Object.freeze({ ...initialState });
 
-      const newState = contentListReducer(state, ContentListActions.loadLists({ categories: ['Mechanical'], entityId: 'entity123' }));
+      const newState = contentListReducer(
+        state,
+        ContentListActions.loadLists({ categories: ['Mechanical'], entityId: 'entity123' })
+      );
       expect(newState).toEqual({
         ...state,
         categories: ['Mechanical'],

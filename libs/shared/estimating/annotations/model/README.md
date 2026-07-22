@@ -3,6 +3,7 @@
 This library includes models (types, enums, etc.) defined in either the `client` or the `server` folder.
 
 The intent is that models defined in the `server` folder either:
+
 - have an equivalent model defined on the server side,
   - for example `AnnotationGroup` directly relates to `AnnotationDomain` defined in the service.
 - or, they are models that only change depending on what data we permanently store on the server.

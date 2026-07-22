@@ -10,7 +10,6 @@ import {
   ProjectsFilterState,
   SearchCriteria,
 } from '@hcworkspace/fabui/projects/models';
-import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import {
   ActiveFilterChip,
   applyFiltersExcept,
@@ -26,6 +25,7 @@ import {
   FilterSelectAllEvent,
   SectionExpandedChangeEvent,
 } from '@hcworkspace/fabui/shared/filter-panel';
+import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { combineLatest, debounceTime, skip, take } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
@@ -42,6 +42,7 @@ import {
 } from './projects-filter-state.adapter';
 
 type ProjectFilterData = Project & {};
+type SectionOption = { value: string; label: string; count: number };
 
 @Component({
   selector: 'fabui-projects-filter-panel-content',
@@ -129,22 +130,19 @@ export class ProjectsFilterPanelContentComponent {
   constructor() {
     this.pickListFacade.getPickList(['status', 'projectType']);
 
-    this.pickListFacade.picklist$
-      .pipe(takeUntilDestroyed())
-      .subscribe((picklists) => {
-        const statusPicklist =
-          picklists.find((picklist) => picklist?.name?.toLowerCase() === 'status')?.items ?? [];
-        this.statusPicklist.set(
-          statusPicklist.map((item) => ({ value: item.value ?? '', label: item.label ?? item.value ?? '' }))
-        );
+    this.pickListFacade.picklist$.pipe(takeUntilDestroyed()).subscribe((picklists) => {
+      const statusPicklist = picklists.find((picklist) => picklist?.name?.toLowerCase() === 'status')?.items ?? [];
+      this.statusPicklist.set(
+        statusPicklist.map((item) => ({ value: item.value ?? '', label: item.label ?? item.value ?? '' }))
+      );
 
-        const projectTypePicklist =
-          picklists.find((picklist) => picklist?.name?.toLowerCase() === 'projecttype')?.items ?? [];
+      const projectTypePicklist =
+        picklists.find((picklist) => picklist?.name?.toLowerCase() === 'projecttype')?.items ?? [];
 
-        this.projectTypePicklist.set(
-          projectTypePicklist.map((item) => ({ value: item.value ?? '', label: item.label ?? '' }))
-        );
-      });
+      this.projectTypePicklist.set(
+        projectTypePicklist.map((item) => ({ value: item.value ?? '', label: item.label ?? '' }))
+      );
+    });
 
     // Initialize internal state from currentFilterState input
     effect(() => {
@@ -207,14 +205,23 @@ export class ProjectsFilterPanelContentComponent {
       const options = picklist.map((entry) => ({
         value: entry.value,
         label: this.translocoService.translate(`${picklistConfig.labelPrefix}.${entry.value}`),
-        count: counts[entry.value] ?? 0,
+        count: this.resolveCountForOption(counts, entry.value),
       }));
+      const visibleOptions = this.resolveVisiblePicklistOptions(
+        options,
+        picklistConfig.showZeroCountOptions,
+        cachedCounts !== undefined,
+        cascadedItems.length
+      );
+      if (visibleOptions.length === 0) {
+        continue;
+      }
       const insertAfter = undefined; // Section Id to insert section after (e.g. 'projectType')
       const insertIdx = insertAfter ? sections.findIndex((s) => s.id === insertAfter) : -1;
       const newSection: FilterSectionConfig = {
         id: picklistConfig.id,
         title: this.translocoService.translate(picklistConfig.titleKey),
-        options,
+        options: visibleOptions,
         selectedValues: this.getMultiSelectedValues(
           picklistConfig.id,
           this.normalizeSelectedValue(this.currentFilterState()?.[picklistConfig.selectedKey])
@@ -322,32 +329,85 @@ export class ProjectsFilterPanelContentComponent {
     accessor: (project: ProjectFilterData) => string | null | undefined,
     picklist: Array<{ value: string; label: string }>,
     labelPrefix: string,
-    sectionId: string
-  ): { value: string; label: string; count: number }[] {
+    sectionId: string,
+    showZeroCountOptions?: boolean
+  ): SectionOption[] {
     // Use API counts when available; fall back to local project counts so the section is always
     // visible (buildCascadingCheckboxSections drops sections that return no options).
     const cachedCounts = this.picklistCountsCache()[sectionId];
     const counts = cachedCounts ?? this.countByAccessor(projects, accessor);
-    return picklist.map((entry) => ({
+    const options = picklist.map((entry) => ({
       value: entry.value,
       label: this.translocoService.translate(`${labelPrefix}.${entry.value}`),
-      count: counts[entry.value] ?? 0,
+      count: this.resolveCountForOption(counts, entry.value),
     }));
+
+    return this.resolveVisiblePicklistOptions(
+      options,
+      showZeroCountOptions,
+      cachedCounts !== undefined,
+      projects.length
+    );
+  }
+
+  private resolveVisiblePicklistOptions(
+    options: SectionOption[],
+    showZeroCountOptions: boolean | undefined,
+    hasApiCounts: boolean,
+    sourceItemCount: number
+  ): SectionOption[] {
+    const visibleOptions = this.filterZeroCountOptions(options, showZeroCountOptions);
+    if (visibleOptions.length > 0 || showZeroCountOptions) {
+      return visibleOptions;
+    }
+
+    // Keep the accordion visible on the initial empty-data render before counts are reliable.
+    const allOptionsZero = options.length > 0 && options.every((option) => (option.count ?? 0) <= 0);
+    const isInitialLoadState = !hasApiCounts && sourceItemCount === 0 && this.projects().length === 0 && allOptionsZero;
+    if (isInitialLoadState) {
+      return options;
+    }
+
+    return visibleOptions;
+  }
+
+  private normalizeCountKey(value: string): string {
+    return value
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '');
+  }
+
+  private resolveCountForOption(counts: Record<string, number>, optionValue: string): number {
+    const exactMatch = counts[optionValue];
+    if (exactMatch !== undefined) {
+      return exactMatch;
+    }
+
+    const normalizedTarget = this.normalizeCountKey(optionValue);
+    for (const [key, count] of Object.entries(counts)) {
+      if (this.normalizeCountKey(key) === normalizedTarget) {
+        return count;
+      }
+    }
+
+    return 0;
   }
 
   private buildUniqueOptions(
     projects: ProjectFilterData[],
     accessor: (project: ProjectFilterData) => string | null | undefined,
     sectionId: string
-  ): { value: string; label: string; count: number }[] {
+  ): SectionOption[] {
     const sectionConfig = UNIQUE_SECTION_CONFIG.find((section) => section.id === sectionId);
+    const showZeroCountOptions = sectionConfig?.showZeroCountOptions;
 
     // Check cache first if section has an API field
     if (sectionConfig?.apiField) {
       const cached = this.uniqueSectionOptionsCache()[sectionId];
       if (cached !== undefined) {
         // Unique section counts are sourced from uniqueSectionOptionsCache refreshes.
-        return cached;
+        return this.filterZeroCountOptions(cached, showZeroCountOptions);
       }
       // Not yet loaded � return placeholder so section is visible and clickable.
       // When the accordion is expanded, fetchUniqueOptions will be called to fetch from the API,
@@ -357,7 +417,7 @@ export class ProjectsFilterPanelContentComponent {
 
     // Fallback for sections without API field: compute options from input projects
     const counts = this.countByAccessor(projects, accessor);
-    return Object.entries(counts)
+    const options = Object.entries(counts)
       .filter(([value]) => !!this.normalizeText(value))
       .map(([value, count]) => ({
         value,
@@ -365,6 +425,16 @@ export class ProjectsFilterPanelContentComponent {
         count,
       }))
       .sort((left, right) => left.label.localeCompare(right.label));
+
+    return this.filterZeroCountOptions(options, showZeroCountOptions);
+  }
+
+  private filterZeroCountOptions(options: SectionOption[], showZeroCountOptions?: boolean): SectionOption[] {
+    if (showZeroCountOptions) {
+      return options;
+    }
+
+    return options.filter((option) => option.count > 0);
   }
 
   /**
@@ -568,16 +638,14 @@ export class ProjectsFilterPanelContentComponent {
             this.getAccessor(section.accessorKey),
             this.getPicklist(section.picklistKey),
             section.labelPrefix,
-            section.id
+            section.id,
+            section.showZeroCountOptions
           ),
         collapseOnSelect: false,
       })
     );
 
-    return [
-      ...picklistDefinitions,
-      ...uniqueDefinitions,
-    ];
+    return [...picklistDefinitions, ...uniqueDefinitions];
   }
 
   private getPicklist(key: PicklistKey): Array<{ value: string; label: string }> {

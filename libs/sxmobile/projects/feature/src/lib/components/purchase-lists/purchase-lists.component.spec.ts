@@ -141,7 +141,7 @@ describe('PurchaseListsComponent', () => {
         { provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: ElementRef, useValue: elementRef },
         { provide: PopupControlService, useValue: mockPopupControlService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

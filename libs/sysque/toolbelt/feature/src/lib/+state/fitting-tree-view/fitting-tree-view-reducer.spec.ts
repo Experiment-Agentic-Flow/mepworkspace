@@ -1,4 +1,7 @@
-import { GetResultInformationFromTreeViewFolderSuccess, GetTreeViewRootDirectorySucces } from './fitting-tree-view-actions';
+import {
+  GetResultInformationFromTreeViewFolderSuccess,
+  GetTreeViewRootDirectorySucces,
+} from './fitting-tree-view-actions';
 import { FittingTreeViewReducer, initialFittingTreeViewState } from './fitting-tree-view-reducer';
 
 describe('FittingTreeViewReducer', () => {
@@ -6,8 +9,7 @@ describe('FittingTreeViewReducer', () => {
     expect(initialFittingTreeViewState).toEqual({
       treeViewItems: [],
       updatedTreeViewItem: {},
-      treeViewResultInformation:  [],
-    
+      treeViewResultInformation: [],
     });
   });
 
@@ -23,7 +25,7 @@ describe('FittingTreeViewReducer', () => {
   });
 
   it('should update treeViewItems on GetTreeViewRootDirectorySucces action', () => {
-    const response = { };
+    const response = {};
     const action = GetTreeViewRootDirectorySucces({ response });
     const state = FittingTreeViewReducer(initialFittingTreeViewState, action);
 
@@ -32,5 +34,4 @@ describe('FittingTreeViewReducer', () => {
       treeViewItems: response,
     });
   });
-
 });

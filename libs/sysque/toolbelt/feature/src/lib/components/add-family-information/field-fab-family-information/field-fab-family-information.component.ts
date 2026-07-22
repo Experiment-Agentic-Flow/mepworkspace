@@ -33,7 +33,7 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
   selector: 'field-fab-family-information',
   templateUrl: './field-fab-family-information.component.html',
   styleUrls: ['./field-fab-family-information.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   //#region Public members
@@ -412,7 +412,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   public onConnectorValueChanged($event: { value: string; label: string }): void {
     const index = Number($event.label.replace('C', '')) - 1;
     let selectedConnectors;
-    if(this.item.connectors === null) {
+    if (this.item.connectors === null) {
       selectedConnectors = [];
     } else {
       selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
@@ -667,23 +667,25 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
    */
   public openLineGraphicsDialog(): void {
     // Get patterns from facade
-        let patterns;
-        this.addFamilyInformationFacade.getPatterns().pipe(filter(data => data !== undefined))
-        .subscribe((data) => {
-          patterns = data;
-          // Set dialog config here
-          this.lineGraphicsDialogConfig = {
-            color: this.item.serviceTypeColor ? this.item.serviceTypeColor : '#000000',
-            patterns: patterns,
-            currentPattern: this.item.linePattern ? this.item.linePattern : patterns[0],
-            lineWeight: this.item.lineWeight ? Number(this.item.lineWeight) : 1,
-            apply: () => this.applyChanges(),
-            close: () => this.closeLineGraphicsDialog(),
-          };
-          
-          // Open dialog
-          this.isLineGraphicsDialogOpen = true;
-        });
+    let patterns;
+    this.addFamilyInformationFacade
+      .getPatterns()
+      .pipe(filter((data) => data !== undefined))
+      .subscribe((data) => {
+        patterns = data;
+        // Set dialog config here
+        this.lineGraphicsDialogConfig = {
+          color: this.item.serviceTypeColor ? this.item.serviceTypeColor : '#000000',
+          patterns: patterns,
+          currentPattern: this.item.linePattern ? this.item.linePattern : patterns[0],
+          lineWeight: this.item.lineWeight ? Number(this.item.lineWeight) : 1,
+          apply: () => this.applyChanges(),
+          close: () => this.closeLineGraphicsDialog(),
+        };
+
+        // Open dialog
+        this.isLineGraphicsDialogOpen = true;
+      });
   }
 
   /**

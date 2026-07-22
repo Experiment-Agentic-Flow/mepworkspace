@@ -1,13 +1,13 @@
-import { Action } from "@ngrx/store";
-import { Integration } from "../models/responses/integration.model";
-import { GenerateReport } from "../models/requests/generate-report.model";
-import { Report } from "../models/responses/report.model";
-import { IntegrationDetails } from "../models/responses/integration-details.model";
-import { CreateComment } from "../models/requests/create-comment.model";
-import { PatchOperation } from "../models/requests/patch-operation.model";
-import { Activity } from "../models/responses/activity.model";
-import { CreateTransition } from "../models/requests/create-transition.model";
-import { CreateTransitionStep } from "../models/requests/create-transition-step.model";
+import { Action } from '@ngrx/store';
+import { Integration } from '../models/responses/integration.model';
+import { GenerateReport } from '../models/requests/generate-report.model';
+import { Report } from '../models/responses/report.model';
+import { IntegrationDetails } from '../models/responses/integration-details.model';
+import { CreateComment } from '../models/requests/create-comment.model';
+import { PatchOperation } from '../models/requests/patch-operation.model';
+import { Activity } from '../models/responses/activity.model';
+import { CreateTransition } from '../models/requests/create-transition.model';
+import { CreateTransitionStep } from '../models/requests/create-transition-step.model';
 
 export enum DistributorOnboardingActionTypes {
   LoadIntegrations = '[Distributor Onboarding] Load Integrations',
@@ -50,7 +50,7 @@ export enum DistributorOnboardingActionTypes {
   GenerateIntegrationsReportSuccess = '[Distributor Onboarding] Generate Integrations Report Success',
   GenerateIntegrationsReportFailure = '[Distributor Onboarding] Generate Integrations Report Failure',
 
-  ClearCache = '[Distributor Onboarding] Clear Cache'
+  ClearCache = '[Distributor Onboarding] Clear Cache',
 }
 
 export class LoadIntegrations implements Action {
@@ -144,7 +144,10 @@ export class AddTransitionStepFailure implements Action {
 
 export class ModifyComment implements Action {
   readonly type = DistributorOnboardingActionTypes.ModifyComment;
-  constructor(public commentId: string, public request: Array<PatchOperation>) {}
+  constructor(
+    public commentId: string,
+    public request: Array<PatchOperation>
+  ) {}
 }
 
 export class ModifyCommentSuccess implements Action {
@@ -158,7 +161,10 @@ export class ModifyCommentFailure implements Action {
 
 export class ModifyTransition implements Action {
   readonly type = DistributorOnboardingActionTypes.ModifyTransition;
-  constructor(public transitionId: string, public request: Array<PatchOperation>) {}
+  constructor(
+    public transitionId: string,
+    public request: Array<PatchOperation>
+  ) {}
 }
 
 export class ModifyTransitionSuccess implements Action {
@@ -172,7 +178,10 @@ export class ModifyTransitionFailure implements Action {
 
 export class ModifyTransitionStep implements Action {
   readonly type = DistributorOnboardingActionTypes.ModifyTransitionStep;
-  constructor(public transitionStepId: string, public request: Array<PatchOperation>) {}
+  constructor(
+    public transitionStepId: string,
+    public request: Array<PatchOperation>
+  ) {}
 }
 
 export class ModifyTransitionStepSuccess implements Action {

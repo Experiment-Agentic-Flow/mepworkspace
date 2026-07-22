@@ -2,9 +2,8 @@ import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-
 export class MockInternalNotificationService {
   constructor() {}
 
@@ -13,5 +12,5 @@ export class MockInternalNotificationService {
     return of('');
   }
 
-  public showRequestPremiumSuccess(){}
+  public showRequestPremiumSuccess() {}
 }

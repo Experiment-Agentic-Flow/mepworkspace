@@ -14,11 +14,6 @@ import { AutomaticFittingsFacade } from './+state/automatic-fittings.facade';
     StoreModule.forFeature(fromAutomaticFittings.AUTOMATIC_FITTINGS_FEATURE_KEY, fromAutomaticFittings.reducer),
     EffectsModule.forFeature([AutomaticFittingsEffects]),
   ],
-  providers: [
-  AutomaticFittingsFacade,
-  { provide: AutomaticFittingsApi, useExisting: AutomaticFittingsApiService }
-  ]
+  providers: [AutomaticFittingsFacade, { provide: AutomaticFittingsApi, useExisting: AutomaticFittingsApiService }],
 })
-export class HcuiAutomaticFittingsDataAccessModule {
-  
-}
+export class HcuiAutomaticFittingsDataAccessModule {}

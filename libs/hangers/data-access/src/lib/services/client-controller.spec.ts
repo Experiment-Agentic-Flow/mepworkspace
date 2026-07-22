@@ -30,18 +30,22 @@ describe('HangersConfigService', () => {
   describe('getEstimate', () => {
     it('should return null', () => {
       const subject = TestBed.inject(ClientController);
-      subject.getTransferStatus().pipe(map((status) => {
-        expect(status).toEqual(null);
-      }));
+      subject.getTransferStatus().pipe(
+        map((status) => {
+          expect(status).toEqual(null);
+        })
+      );
     });
   });
 
   describe('getSessionid', () => {
     it('should return null', () => {
       const subject = TestBed.inject(ClientController);
-      subject.getSessionId().pipe(map((sessionId) => {
-        expect(sessionId).toEqual(null);
-      }))
+      subject.getSessionId().pipe(
+        map((sessionId) => {
+          expect(sessionId).toEqual(null);
+        })
+      );
     });
   });
 
@@ -61,7 +65,9 @@ describe('HangersConfigService', () => {
     it('should send Request', () => {
       const subject = TestBed.inject(ClientController);
       const messageService = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-      const spyMessageService = jest.spyOn(messageService, 'sendRequestAsync').mockReturnValue(Promise.resolve('response'));
+      const spyMessageService = jest
+        .spyOn(messageService, 'sendRequestAsync')
+        .mockReturnValue(Promise.resolve('response'));
 
       subject.applyModel();
 

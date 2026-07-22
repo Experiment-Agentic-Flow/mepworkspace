@@ -3,12 +3,15 @@ import { ActivatedRouteSnapshot, ResolveFn, RouterStateSnapshot, RedirectCommand
 import { Observable, of, firstValueFrom, lastValueFrom } from 'rxjs';
 import { WbsNodesLazyResolver } from './wbs-nodes-lazy-resolver';
 
-
 const mockRealResolver: jest.Mock<ReturnType<ResolveFn<boolean>>> = jest.fn();
 
-jest.mock('@hcworkspace/hcui/wbs/feature', () => ({
-  WbsNodesResolver: mockRealResolver,
-}), { virtual: true });
+jest.mock(
+  '@hcworkspace/hcui/wbs/feature',
+  () => ({
+    WbsNodesResolver: mockRealResolver,
+  }),
+  { virtual: true }
+);
 
 describe('WbsNodesLazyResolver', () => {
   const dummyRoute = {} as ActivatedRouteSnapshot;

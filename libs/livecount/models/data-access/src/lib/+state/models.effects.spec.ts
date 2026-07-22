@@ -1,6 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { AddModelDetails, AddModelVersionDetails, ConnectFileVersion, Model3D } from '@hcworkspace/livecount/models/model';
+import {
+  AddModelDetails,
+  AddModelVersionDetails,
+  ConnectFileVersion,
+  Model3D,
+} from '@hcworkspace/livecount/models/model';
 import { ApplicationSettingsGroupService } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { CustomerApi, LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
@@ -13,7 +18,6 @@ import { ModelsService } from '../services/models.service';
 import * as ModelsActions from './models.actions';
 import { ModelsEffects, ngrxSignalr } from './models.effects';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { DeleteModelsStatus } from '../models/delete-models-status.model';
 
 describe(ModelsEffects.name, () => {
   let actions$: ReplaySubject<any>;
@@ -60,10 +64,6 @@ describe(ModelsEffects.name, () => {
   beforeEach(() => {
     actions$ = new ReplaySubject<any>(1);
     service = MockService(ModelsService);
-    jest.spyOn(service, 'getDeleteModelsHub').mockReturnValue({
-      url: 'model3dQuantityTakeoffBaseURI/deletemodelshub?groupId=customerId_userId_estimateId_DELETE_MODELS',
-      hubName: 'DeleteModelsHub',
-    });
     applicationSettingsGroupService = MockService(ApplicationSettingsGroupService);
     licenseApi = MockService(LicenseApi, {
       get licenseAccountId$() {
@@ -125,7 +125,11 @@ describe(ModelsEffects.name, () => {
       const getFileVersionsSpy = jest.spyOn(serviceStub, 'getFileVersions').mockReturnValue(of(tcVersions));
       const includeFileDownloadURL = true;
       actions$.next(
-        ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: includeFileDownloadURL, checkNewVersionAvailability: true })
+        ModelsActions.loadModels({
+          estimateId: 'estimateId',
+          includeFileDownloadURL: includeFileDownloadURL,
+          checkNewVersionAvailability: true,
+        })
       );
 
       const emits = [];
@@ -148,7 +152,13 @@ describe(ModelsEffects.name, () => {
       const serviceStub = TestBed.inject(ModelsService);
       jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of([]));
 
-      actions$.next(ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true, checkNewVersionAvailability: true }));
+      actions$.next(
+        ModelsActions.loadModels({
+          estimateId: 'estimateId',
+          includeFileDownloadURL: true,
+          checkNewVersionAvailability: true,
+        })
+      );
 
       const emits = [];
       const effects = TestBed.inject(ModelsEffects);
@@ -212,7 +222,13 @@ describe(ModelsEffects.name, () => {
       jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
       const getFileVersionsSpy = jest.spyOn(serviceStub, 'getFileVersions').mockReturnValue(of(tcVersions));
 
-      actions$.next(ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true, checkNewVersionAvailability: true }));
+      actions$.next(
+        ModelsActions.loadModels({
+          estimateId: 'estimateId',
+          includeFileDownloadURL: true,
+          checkNewVersionAvailability: true,
+        })
+      );
 
       const emits = [];
       const effects = TestBed.inject(ModelsEffects);
@@ -275,7 +291,13 @@ describe(ModelsEffects.name, () => {
         return throwError('version-check-error');
       });
 
-      actions$.next(ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true, checkNewVersionAvailability: true }));
+      actions$.next(
+        ModelsActions.loadModels({
+          estimateId: 'estimateId',
+          includeFileDownloadURL: true,
+          checkNewVersionAvailability: true,
+        })
+      );
 
       const emits = [];
       const effects = TestBed.inject(ModelsEffects);
@@ -318,7 +340,11 @@ describe(ModelsEffects.name, () => {
       const getFileVersionsSpy = jest.spyOn(serviceStub, 'getFileVersions');
 
       actions$.next(
-        ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true, checkNewVersionAvailability: false })
+        ModelsActions.loadModels({
+          estimateId: 'estimateId',
+          includeFileDownloadURL: true,
+          checkNewVersionAvailability: false,
+        })
       );
 
       const emits = [];
@@ -359,7 +385,13 @@ describe(ModelsEffects.name, () => {
       jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
       jest.spyOn(serviceStub, 'getFileVersions').mockReturnValue(of(singleVersion));
 
-      actions$.next(ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true, checkNewVersionAvailability: true }));
+      actions$.next(
+        ModelsActions.loadModels({
+          estimateId: 'estimateId',
+          includeFileDownloadURL: true,
+          checkNewVersionAvailability: true,
+        })
+      );
 
       const emits = [];
       const effects = TestBed.inject(ModelsEffects);
@@ -368,15 +400,17 @@ describe(ModelsEffects.name, () => {
       });
 
       expect(emits[0]).toEqual(ModelsActions.modelsLoaded({ models: modelList }));
-      expect(emits[1]).toEqual(
-        ModelsActions.checkVersionAvailability({ fileVersions: [] })
-      );
+      expect(emits[1]).toEqual(ModelsActions.checkVersionAvailability({ fileVersions: [] }));
     });
 
     it('should emit an error action when there has been error retrieving models', () => {
       const includeFileDownloadURL = true;
       actions$.next(
-        ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: includeFileDownloadURL, checkNewVersionAvailability: true })
+        ModelsActions.loadModels({
+          estimateId: 'estimateId',
+          includeFileDownloadURL: includeFileDownloadURL,
+          checkNewVersionAvailability: true,
+        })
       );
 
       const serviceStub = TestBed.inject(ModelsService);
@@ -399,13 +433,13 @@ describe(ModelsEffects.name, () => {
           isModelConverted: false,
         },
       };
-      
+
       jest.spyOn(serviceStub, 'loadConnectFileThumbnail').mockReturnValue(Promise.resolve(thumbnailBlob));
       const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(addModelResponse));
-      
+
       const effects = TestBed.inject(ModelsEffects);
       actions$.next(ModelsActions.addModel({ model: addModel }));
-      
+
       const expected = ModelsActions.addModelSuccess({ isSuccess: true, model: addModelResponse });
 
       effects.add3DModelAndTakeoffItems$.subscribe((result) => {
@@ -426,10 +460,10 @@ describe(ModelsEffects.name, () => {
           isModelConverted: true,
         },
       };
-      
+
       jest.spyOn(serviceStub, 'loadConnectFileThumbnail').mockReturnValue(Promise.resolve(thumbnailBlob));
       const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(addModelResponse));
-      
+
       const effects = TestBed.inject(ModelsEffects);
       actions$.next(ModelsActions.addModel({ model: addModel }));
 
@@ -452,10 +486,10 @@ describe(ModelsEffects.name, () => {
       const thumbnailBlob = new Blob(['fake-image'], { type: 'image/png' });
       jest.spyOn(serviceStub, 'loadConnectFileThumbnail').mockReturnValue(Promise.resolve(thumbnailBlob));
       const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(null));
-      
+
       const effects = TestBed.inject(ModelsEffects);
       actions$.next(ModelsActions.addModel({ model: addModel }));
-      
+
       const expected = ModelsActions.addModelSuccess({ isSuccess: false, model: null });
 
       effects.add3DModelAndTakeoffItems$.subscribe((result) => {
@@ -470,7 +504,7 @@ describe(ModelsEffects.name, () => {
       const thumbnailBlob = new Blob(['fake-image'], { type: 'image/png' });
       jest.spyOn(serviceStub, 'loadConnectFileThumbnail').mockReturnValue(Promise.resolve(thumbnailBlob));
       jest.spyOn(serviceStub, 'addModel').mockReturnValue(throwError('test-error'));
-      
+
       const effects = TestBed.inject(ModelsEffects);
       actions$.next(ModelsActions.addModel({ model: addModel }));
 
@@ -483,10 +517,10 @@ describe(ModelsEffects.name, () => {
     it('should emit an error action when FileReader fails to convert blob', (done) => {
       const serviceStub = TestBed.inject(ModelsService);
       const thumbnailBlob = new Blob(['fake-image'], { type: 'image/png' });
-      
+
       jest.spyOn(serviceStub, 'loadConnectFileThumbnail').mockReturnValue(Promise.resolve(thumbnailBlob));
       jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(model));
-      
+
       // Mock FileReader to simulate error
       const originalFileReader = global.FileReader;
       (global as any).FileReader = class MockFileReader {
@@ -529,10 +563,10 @@ describe(ModelsEffects.name, () => {
           isModelConverted: false,
         },
       };
-      
+
       jest.spyOn(serviceStub, 'loadConnectFileThumbnail').mockReturnValue(Promise.resolve(thumbnailBlob));
       const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(addModelResponse));
-      
+
       const effects = TestBed.inject(ModelsEffects);
       // addModel with model that doesn't have estimateId/customerId
       const modelWithoutIds: AddModelDetails = {
@@ -589,113 +623,6 @@ describe(ModelsEffects.name, () => {
     });
   });
 
-  describe('createDeleteModelsConnection$', () => {
-    it('should dispatch createSignalRHub action when createDeleteModelsSignalRConnection action is dispatched', () => {
-      // Arrange
-      const expectedGroupId = 'customerId_userId_estimateId_DELETE_MODELS';
-      const expectedHubUrl = `model3dQuantityTakeoffBaseURI/deletemodelshub?groupId=${expectedGroupId}`;
-      const effects = TestBed.inject(ModelsEffects);
-
-      // Act
-      actions$.next(ModelsActions.createDeleteModelsSignalRConnection());
-
-      // Assert
-      effects.createDeleteModelsConnection$.subscribe((result) => {
-        expect(result.type).toContain('createHub');
-        expect(result.url).toBe(expectedHubUrl);
-        expect(result.hubName).toBe('DeleteModelsHub');
-        expect(result.automaticReconnect).toBe(true);
-      });
-    });
-  });
-
-  describe('listenToDeleteModelsEvents$', () => {
-    it('should emit deleteModelsSuccess action when DeleteModelsSuccess event is received', () => {
-      // Arrange
-      const modelIds = ['model1', 'model2'];
-      const hub = {
-        hubName: 'DeleteModelsHub',
-        url: 'test-url',
-      };
-      const signalRHub: any = {
-        on: jest.fn(),
-      };
-      signalRHub.on.mockImplementation((eventName) => {
-        if (eventName === DeleteModelsStatus.DeleteModelsSuccess) {
-          return of(modelIds);
-        }
-        return EMPTY;
-      });
-      const switchMapHubToActionSpyOn = jest.spyOn(ngrxSignalr, 'switchMapHubToAction');
-      const effects = TestBed.inject(ModelsEffects);
-      const emits: any[] = [];
-
-      // Act
-      effects.listenToDeleteModelsEvents$.subscribe();
-      actions$.next(ngrxSignalr.signalrHubUnstarted(hub));
-      switchMapHubToActionSpyOn.mock.calls[0]
-        [0]({ hub: signalRHub } as any)
-        .subscribe((response) => emits.push(response));
-
-      // Assert
-      expect(emits[0]).toEqual(ModelsActions.deleteModelsSuccess({ modelIds }));
-    });
-
-    it('should emit deleteModelsFailure action when DeleteModelsFailure event is received', () => {
-      // Arrange
-      const error = 'Failed to delete models';
-      const hub = {
-        hubName: 'DeleteModelsHub',
-        url: 'test-url',
-      };
-      const signalRHub: any = {
-        on: jest.fn(),
-      };
-      signalRHub.on.mockImplementation((eventName) => {
-        if (eventName === DeleteModelsStatus.DeleteModelsFailure) {
-          return of(error);
-        }
-        return EMPTY;
-      });
-      const switchMapHubToActionSpyOn = jest.spyOn(ngrxSignalr, 'switchMapHubToAction');
-      const effects = TestBed.inject(ModelsEffects);
-      const emits: any[] = [];
-
-      // Act
-      effects.listenToDeleteModelsEvents$.subscribe();
-      actions$.next(ngrxSignalr.signalrHubUnstarted(hub));
-      switchMapHubToActionSpyOn.mock.calls[0]
-        [0]({ hub: signalRHub } as any)
-        .subscribe((response) => emits.push(response));
-
-      // Assert
-      expect(emits[0]).toEqual(ModelsActions.deleteModelsFailure({ error }));
-    });
-  });
-
-  describe('disconnectDeleteModels$', () => {
-    it('should dispatch stopSignalRHub action when disconnectDeleteModelsSignalR is dispatched', () => {
-      // Arrange
-      const expectedGroupId = 'customerId_userId_estimateId_DELETE_MODELS';
-      const expectedHub = {
-        url: `model3dQuantityTakeoffBaseURI/deletemodelshub?groupId=${expectedGroupId}`,
-        hubName: 'DeleteModelsHub',
-      };
-      const expected = ngrxSignalr.stopSignalRHub(expectedHub);
-      const effects = TestBed.inject(ModelsEffects);
-      const emits: any[] = [];
-
-      // Act
-      effects.disconnectDeleteModels$.subscribe((result) => {
-        emits.push(result);
-      });
-      actions$.next(ModelsActions.disconnectDeleteModelsSignalR());
-
-      // Assert
-      expect(emits[0]).toEqual(expected);
-    });
-  });
-
   describe('addModelVersion$', () => {
     const versionDetails: AddModelVersionDetails = {
       modelId: 'existing-model-id',
@@ -716,13 +643,13 @@ describe(ModelsEffects.name, () => {
           isModelConverted: false,
         },
       };
-      
+
       jest.spyOn(serviceStub, 'loadConnectFileThumbnail').mockReturnValue(Promise.resolve(thumbnailBlob));
       const serviceSpy = jest.spyOn(serviceStub, 'addModelVersion').mockReturnValue(of(addModelVersionResponse));
-      
+
       const effects = TestBed.inject(ModelsEffects);
       actions$.next(ModelsActions.addModelVersion({ details: versionDetails }));
-      
+
       const expected = ModelsActions.addModelVersionSuccess({ model: addModelVersionResponse });
 
       effects.addModelVersion$.subscribe((result) => {
@@ -743,10 +670,10 @@ describe(ModelsEffects.name, () => {
           isModelConverted: true,
         },
       };
-      
+
       jest.spyOn(serviceStub, 'loadConnectFileThumbnail').mockReturnValue(Promise.resolve(thumbnailBlob));
       jest.spyOn(serviceStub, 'addModelVersion').mockReturnValue(of(addModelVersionResponse));
-      
+
       actions$.next(ModelsActions.addModelVersion({ details: versionDetails }));
 
       const emits = [];
@@ -767,7 +694,7 @@ describe(ModelsEffects.name, () => {
       const thumbnailBlob = new Blob(['fake-image'], { type: 'image/png' });
       jest.spyOn(serviceStub, 'loadConnectFileThumbnail').mockReturnValue(Promise.resolve(thumbnailBlob));
       jest.spyOn(serviceStub, 'addModelVersion').mockReturnValue(throwError('version-error'));
-      
+
       const effects = TestBed.inject(ModelsEffects);
       actions$.next(ModelsActions.addModelVersion({ details: versionDetails }));
 
@@ -780,10 +707,10 @@ describe(ModelsEffects.name, () => {
     it('should emit an error action when FileReader fails to convert blob for version', (done) => {
       const serviceStub = TestBed.inject(ModelsService);
       const thumbnailBlob = new Blob(['fake-image'], { type: 'image/png' });
-      
+
       jest.spyOn(serviceStub, 'loadConnectFileThumbnail').mockReturnValue(Promise.resolve(thumbnailBlob));
       jest.spyOn(serviceStub, 'addModelVersion').mockReturnValue(of(model));
-      
+
       // Mock FileReader to simulate error
       const originalFileReader = global.FileReader;
       (global as any).FileReader = class MockFileReader {

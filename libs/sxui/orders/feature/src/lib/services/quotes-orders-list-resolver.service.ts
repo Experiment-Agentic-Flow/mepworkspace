@@ -1,17 +1,20 @@
 import { mapTo } from 'rxjs/operators';
-import { Injectable } from "@angular/core";
-import { QuotesOrdersService } from "./quotes-orders.service";
-import { StateService } from "../application-services/state.service";
-import { merge, take } from "rxjs";
-import { Actions, ofType } from "@ngrx/effects";
-import { OrdersActions } from "@hcworkspace/sxui/orders/data-access";
+import { Injectable } from '@angular/core';
+import { QuotesOrdersService } from './quotes-orders.service';
+import { StateService } from '../application-services/state.service';
+import { merge, take } from 'rxjs';
+import { Actions, ofType } from '@ngrx/effects';
+import { OrdersActions } from '@hcworkspace/sxui/orders/data-access';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-
 export class QuotesOrdersListResolver {
-  constructor(private service: QuotesOrdersService, private stateService: StateService, private actions$: Actions) { }
+  constructor(
+    private service: QuotesOrdersService,
+    private stateService: StateService,
+    private actions$: Actions
+  ) {}
 
   resolve() {
     this.stateService.selectedProject$.pipe(take(1)).subscribe((selectedProject) => {

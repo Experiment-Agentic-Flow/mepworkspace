@@ -8,11 +8,7 @@ import { StoreModule } from '@ngrx/store';
 
 import { cold, hot } from 'jasmine-marbles';
 import { EstimateItemService } from '../../services/estimate-items.service';
-import {
-  EstimateItemsSelected,
-  SelectEstimateItems,
-  SelectEstimateItemsError,
-} from './estimate-items.actions';
+import { EstimateItemsSelected, SelectEstimateItems, SelectEstimateItemsError } from './estimate-items.actions';
 import { EstimateItemsEffects } from './estimate-items.effects';
 
 describe('EstimateItemsEffects', () => {
@@ -52,14 +48,15 @@ describe('EstimateItemsEffects', () => {
 
   describe('selectEstimateItems$', () => {
     it('should emit EstimateItemsSelected with mapped items when getByEstimateId succeeds', () => {
-      const mockItems = [{ id: 'item-1', name: 'Item One' }, { id: 'item-2', name: 'Item Two' }] as any[];
+      const mockItems = [
+        { id: 'item-1', name: 'Item One' },
+        { id: 'item-2', name: 'Item Two' },
+      ] as any[];
       jest.spyOn(estimateItemService, 'getByEstimateId').mockReturnValue(of(mockItems));
 
       actions = hot('-a-|', { a: new SelectEstimateItems('estimate-42') });
 
-      expect(effects.selectEstimateItems$).toBeObservable(
-        hot('-a-|', { a: new EstimateItemsSelected(mockItems) })
-      );
+      expect(effects.selectEstimateItems$).toBeObservable(hot('-a-|', { a: new EstimateItemsSelected(mockItems) }));
       expect(estimateItemService.getByEstimateId).toHaveBeenCalledWith('estimate-42');
       expect(estimateItemService.getByEstimateId).toHaveBeenCalledTimes(1);
     });
@@ -71,9 +68,7 @@ describe('EstimateItemsEffects', () => {
 
       actions = hot('-a-|', { a: new SelectEstimateItems('estimate-42') });
 
-      expect(effects.selectEstimateItems$).toBeObservable(
-        hot('-a-|', { a: new SelectEstimateItemsError(mockError) })
-      );
+      expect(effects.selectEstimateItems$).toBeObservable(hot('-a-|', { a: new SelectEstimateItemsError(mockError) }));
       expect(estimateItemService.getByEstimateId).toHaveBeenCalledWith('estimate-42');
       expect(estimateItemService.getByEstimateId).toHaveBeenCalledTimes(1);
     });

@@ -1,4 +1,4 @@
-import { BaseModalData } from "../base-modal-data";
+import { BaseModalData } from '../base-modal-data';
 
 export class ConfirmModalData extends BaseModalData {
   // May switch back to TI when it supports not firing editComplete when clicking out

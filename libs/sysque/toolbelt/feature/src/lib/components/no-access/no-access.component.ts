@@ -8,6 +8,6 @@ import { Component } from '@angular/core';
   selector: 'sysque-no-access',
   templateUrl: './no-access.html',
   styleUrls: ['./no-access.scss'],
-  standalone: false
+  standalone: false,
 })
 export class NoAccessComponent {}

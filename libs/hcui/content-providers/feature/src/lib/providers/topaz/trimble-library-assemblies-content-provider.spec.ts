@@ -79,7 +79,7 @@ describe('TrimbleLibraryAssembliesContentProvider', () => {
     const children = [{ itemId: 'child-1' } as ContentItem];
     const contentItem: ContentItem = { itemId: assemblyId, children: children } as ContentItem;
     featureFlagsApi.getFlagStatus = () => signal(true);
-    
+
     jest.spyOn(assembliesContentProvider, 'getAssemblySeededDetails').mockReturnValue(of(contentItem));
 
     await firstValueFrom(subject.getContentDetails(assemblyId));
@@ -95,9 +95,9 @@ describe('TrimbleLibraryAssembliesContentProvider', () => {
 
     jest.spyOn(assembliesContentProvider, 'getContentDetails').mockReturnValue(of(contentItem));
 
-    const updateSpy = jest.spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').mockReturnValue(
-      Promise.resolve(children)
-    );
+    const updateSpy = jest
+      .spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties')
+      .mockReturnValue(Promise.resolve(children));
 
     await firstValueFrom(subject.getContentDetails('id-1'));
 
@@ -114,9 +114,9 @@ describe('TrimbleLibraryAssembliesContentProvider', () => {
 
     jest.spyOn(assembliesContentProvider, 'getContentDetails').mockReturnValue(of(contentItem));
 
-    jest.spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').mockReturnValue(
-      Promise.reject(new Error('update failed'))
-    );
+    jest
+      .spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties')
+      .mockReturnValue(Promise.reject(new Error('update failed')));
 
     let threw = false;
     try {

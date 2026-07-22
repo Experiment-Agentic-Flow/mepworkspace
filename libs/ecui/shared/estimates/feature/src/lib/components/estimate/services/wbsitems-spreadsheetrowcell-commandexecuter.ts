@@ -1,27 +1,42 @@
-
-import { ConfirmModalData, SnackbarService, UserAppSettingManager, ViewState } from "@hcworkspace/ecui/ui-common";
-import { FormatParse, RepositoryById, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
-import { ChangeMethod, ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
-import { ViewRow, ViewGroupRow, ViewGroupEndRow } from "@hcworkspace/ecui/ui-common";
+import { ConfirmModalData, SnackbarService, UserAppSettingManager, ViewState } from '@hcworkspace/ecui/ui-common';
+import { FormatParse, RepositoryById, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod, ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
+import { ViewRow, ViewGroupRow, ViewGroupEndRow } from '@hcworkspace/ecui/ui-common';
 import { ToolbarHelper } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { CommandState, ViewRec } from "@hcworkspace/ecui/ui-common";
+import { CommandState, ViewRec } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetClipboard, SpreadsheetClipboardCell } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { EstimatingEntity } from '../../../data/estimating-entity';
-import { WbsItem } from "../../../data/WbsItem";
-import { EstimateViewRecManager } from "../../../data/EstimateViewRecManager";
-import { Estimate } from "../../../data/estimate";
-import { TranslocoService } from "@jsverse/transloco";
+import { WbsItem } from '../../../data/WbsItem';
+import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
+import { Estimate } from '../../../data/estimate';
+import { TranslocoService } from '@jsverse/transloco';
 import { ViewSelection } from '@hcworkspace/ecui/ui-common';
-import { ModalAdapter } from "@hcworkspace/ecui/ui-common";
+import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
   private readonly _modalAdapters: ModalAdapter[];
 
   constructor(
-    viewState: ViewState, clipboard: SpreadsheetClipboard, undoRedoStack: UndoRedoStack, snackbarService: SnackbarService, translation: TranslocoService, modalAdapters: ModalAdapter[], userAppSettingManager: UserAppSettingManager) {
-    super("spreadsheetRowCell", SpreadsheetRowCellCommandNames, viewState, clipboard, undoRedoStack, snackbarService, translation, userAppSettingManager);
+    viewState: ViewState,
+    clipboard: SpreadsheetClipboard,
+    undoRedoStack: UndoRedoStack,
+    snackbarService: SnackbarService,
+    translation: TranslocoService,
+    modalAdapters: ModalAdapter[],
+    userAppSettingManager: UserAppSettingManager
+  ) {
+    super(
+      'spreadsheetRowCell',
+      SpreadsheetRowCellCommandNames,
+      viewState,
+      clipboard,
+      undoRedoStack,
+      snackbarService,
+      translation,
+      userAppSettingManager
+    );
     this.viewState = viewState;
     this._modalAdapters = modalAdapters;
     this.clipboard = clipboard;
@@ -30,7 +45,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
   }
 
   public executeFilldown(arg?: any): boolean {
-    if (! this.queryFilldown(undefined)) {
+    if (!this.queryFilldown(undefined)) {
       return false;
     }
 
@@ -48,10 +63,9 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
 
     if (allow) {
       allow =
-      //fieldName === WbsItem.nameof("code") ||
-      //fieldName === WbsItem.nameof("name") ||
-        fieldName === WbsItem.nameof("quantity") ||
-            fieldName === WbsItem.nameof("unit");
+        //fieldName === WbsItem.nameof("code") ||
+        //fieldName === WbsItem.nameof("name") ||
+        fieldName === WbsItem.nameof('quantity') || fieldName === WbsItem.nameof('unit');
     }
 
     if (state) {
@@ -64,13 +78,12 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
   public deleteRows(rows: ViewRow[]): RepositoryById<ViewRec> {
     // RepositoryById: we can add the same item multiple times to RepositoryById and it we will only get added once
     const repository = new RepositoryById<ViewRec>();
-    rows = rows.filter(row => ViewRow.isDataItemRow(row));
-    rows.forEach(row => {
+    rows = rows.filter((row) => ViewRow.isDataItemRow(row));
+    rows.forEach((row) => {
       if (row.dataItem) {
         const viewRec = row.dataItem as ViewRec;
 
-        if ( ! (row instanceof ViewGroupRow) && ! (row instanceof ViewGroupEndRow)) {
-
+        if (!(row instanceof ViewGroupRow) && !(row instanceof ViewGroupEndRow)) {
           if (row.dataItem instanceof WbsItem) {
             if (row.dataItem.recordDeleteAllowed(ChangeMethod.RowDelete)) {
               repository.add(viewRec);
@@ -86,7 +99,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     const wbsItemsInUse: WbsItem[] = [];
     const evrm = this.viewState.viewRecManager as EstimateViewRecManager;
     const estimate = evrm.estimate;
-    rows.forEach(row => {
+    rows.forEach((row) => {
       const wbsItemToRemove = row.dataItem as WbsItem;
       //const isUsedBy = totalsPageItems.find(tpi => tpi.applyToMarkupsAndTotals[0] === totalsPageItemToRemove.id);
       //if (isUsedBy && !totalsPageItemsInUse.find(tpi => tpi.id === totalsPageItemToRemove.id)) {
@@ -100,7 +113,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
   private cleanupAfterDeleteOrCutRows(isCut: boolean, rows: ViewRow[]) {
     const evrm = this.viewState.viewRecManager as EstimateViewRecManager;
     const estimate = evrm.estimate;
-    rows = rows.filter(row => ! ViewRow.isDummyRow(row));
+    rows = rows.filter((row) => !ViewRow.isDummyRow(row));
 
     if (rows.length == 0) {
       return;
@@ -109,39 +122,49 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     if (rows[0].dataItem instanceof WbsItem) {
       const wbsItemsInUse = this.getWbsItemsInUse(rows);
       const wbsItems = estimate.wbsItems.getAll();
-      wbsItems.forEach(tpi => {
-      });
+      wbsItems.forEach((tpi) => {});
     }
   }
 
   private showDeleteOrCutConfirmation(isCut: boolean, selection: ViewSelection): boolean {
-    const modalAdapter = this._modalAdapters?.find(mw => mw.id == "wbsItems");
+    const modalAdapter = this._modalAdapters?.find((mw) => mw.id == 'wbsItems');
 
     if (modalAdapter && selection.isRowSelection) {
-      const rows = this.viewState.getSelectedRows().filter(row => ! ViewRow.isDummyRow(row));
+      const rows = this.viewState.getSelectedRows().filter((row) => !ViewRow.isDummyRow(row));
       if (rows.length && rows[0].dataItem instanceof WbsItem) {
         const confirmRowCount = this.getWbsItemsInUse(rows).length;
 
         if (confirmRowCount > 0) {
           const data = new ConfirmModalData();
-          const prefix = "estimates.estimate.manageTotalsPage.modalPopup.";
+          const prefix = 'estimates.estimate.manageTotalsPage.modalPopup.';
           data.width = '500px';
 
-          data.title = this.translation.translate(prefix + (isCut ? "cutConfirmationTitle" : "deleteConfirmationTitle"));
+          data.title = this.translation.translate(
+            prefix + (isCut ? 'cutConfirmationTitle' : 'deleteConfirmationTitle')
+          );
           if (confirmRowCount > 1) {
-            data.paragraphs = [this.translation.translate(prefix + (isCut ? "cutConfirmationDescriptionInUseMultiple" : "deleteConfirmationDescriptionInUseMultiple"))];
+            data.paragraphs = [
+              this.translation.translate(
+                prefix +
+                  (isCut ? 'cutConfirmationDescriptionInUseMultiple' : 'deleteConfirmationDescriptionInUseMultiple')
+              ),
+            ];
           } else {
-            data.paragraphs = [this.translation.translate(prefix + (isCut ? "cutConfirmationDescriptionInUse" : "deleteConfirmationDescriptionInUse"))];
+            data.paragraphs = [
+              this.translation.translate(
+                prefix + (isCut ? 'cutConfirmationDescriptionInUse' : 'deleteConfirmationDescriptionInUse')
+              ),
+            ];
           }
 
           data.confirmText = '';
-          data.cancelText = this.translation.translate("cancel");
-          data.okText = this.translation.translate(isCut ? "cut" : "delete");
+          data.cancelText = this.translation.translate('cancel');
+          data.okText = this.translation.translate(isCut ? 'cut' : 'delete');
 
           if (isCut) {
-            modalAdapter.confirmClicked = () => setTimeout(() => this.executeClipboardCut("noConfirm"));
+            modalAdapter.confirmClicked = () => setTimeout(() => this.executeClipboardCut('noConfirm'));
           } else {
-            modalAdapter.confirmClicked = () => setTimeout(() => this.executeDelete("noConfirm"));
+            modalAdapter.confirmClicked = () => setTimeout(() => this.executeDelete('noConfirm'));
           }
 
           modalAdapter.init(data);
@@ -160,7 +183,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     if (this.queryDelete(undefined, arg)) {
       const selection = this.viewState.getSelection();
 
-      if (arg !== "noConfirm") {
+      if (arg !== 'noConfirm') {
         if (this.showDeleteOrCutConfirmation(false, selection)) {
           return;
         }
@@ -216,13 +239,13 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     } else if (selection.isSingleCell) {
       const cells = this.viewState.getSelectedCellIndexes();
       // Select a cell and double click a row header then cells will be undef
-      if (! cells || ! cells.length || ! cells[0]) {
+      if (!cells || !cells.length || !cells[0]) {
         return canDelete;
       }
 
       // isSingleCell means cells.length === 1
       const row = this.viewState.viewTable.getRowByIndex(cells[0].rowIndex);
-      canDelete = (row && ! ViewRow.isDummyRow(row));
+      canDelete = row && !ViewRow.isDummyRow(row);
       if (canDelete) {
         const column = this.viewState?.columns[cells[0].colIndex];
         const wbsItem = row.dataItem as WbsItem;
@@ -231,7 +254,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     }
 
     if (state) {
-      state.isDisabled = ! canDelete;
+      state.isDisabled = !canDelete;
     }
 
     return canDelete;
@@ -244,7 +267,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
       const cells = this.viewState.getSelectedCellIndexes();
 
       // Select a cell and double click a row header then cells will be undef
-      if (! cells || ! cells.length || ! cells[0]) {
+      if (!cells || !cells.length || !cells[0]) {
         return canCut;
       }
 
@@ -253,8 +276,8 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
       }
 
       const row = this.viewState.viewTable.getRowByIndex(cells[0].rowIndex);
-      canCut = (row && ! ViewRow.isDummyRow(row));
-      if (canCut && (row.dataItem instanceof WbsItem)) {
+      canCut = row && !ViewRow.isDummyRow(row);
+      if (canCut && row.dataItem instanceof WbsItem) {
         const column = this.viewState?.columns[cells[0].colIndex];
         const wbsItem = row.dataItem as WbsItem;
         canCut = wbsItem.fieldChangeAllowed(column.fieldName, ChangeMethod.CellDelete);
@@ -262,7 +285,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     }
 
     if (state) {
-      state.isDisabled = ! canCut;
+      state.isDisabled = !canCut;
     }
 
     return canCut;
@@ -272,7 +295,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     let actionCompleted = false;
     const selection = this.viewState.getSelection();
 
-    if (arg != "noConfirm") {
+    if (arg != 'noConfirm') {
       if (this.showDeleteOrCutConfirmation(true, selection)) {
         return;
       }
@@ -299,7 +322,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     const selection = this.viewState.getSelection();
 
     if (selection.isRowSelection) {
-      const rows = this.viewState.getSelectedRows().filter(row => ! ViewRow.isDummyRow(row));
+      const rows = this.viewState.getSelectedRows().filter((row) => !ViewRow.isDummyRow(row));
       actionCompleted = this.doClipboardCopyRows(this.clipboard, rows);
     } else if (selection.isCellOrCellsSelection) {
       const cells = this.viewState.getSelectedCellIndexes();
@@ -320,18 +343,18 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
     const estimate = vrm.viewRecParent as Estimate;
 
-    rows = rows.filter(row => ! ViewRow.isDummyRow(row));
+    rows = rows.filter((row) => !ViewRow.isDummyRow(row));
     if (rows.length) {
       try {
         this.clipboard.startClipboardChange(WbsItem.typeId);
-        rows.forEach((row,index) => {
+        rows.forEach((row, index) => {
           // don't copy any grouping rows
-          let copyThisRow = ! ((row instanceof ViewGroupRow) || (row instanceof ViewGroupEndRow));
+          let copyThisRow = !(row instanceof ViewGroupRow || row instanceof ViewGroupEndRow);
 
           // copy only certain rows on totals page
-          if (copyThisRow && row.dataItem && (row.dataItem instanceof WbsItem)) {
+          if (copyThisRow && row.dataItem && row.dataItem instanceof WbsItem) {
             const wbsItem = row.dataItem as WbsItem;
-            copyThisRow = true
+            copyThisRow = true;
           }
 
           let entity = row.dataItem as EstimatingEntity;
@@ -343,11 +366,11 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
             }
 
             let asText = [];
-            this.viewState.columns.forEach(col => {
+            this.viewState.columns.forEach((col) => {
               asText.push(this.viewState.getFormattedGridText(row, col));
             });
 
-            clipboard.addRow(SpreadsheetClipboard.createRowDataEntry(row.index, entity, asText.join("\t")));
+            clipboard.addRow(SpreadsheetClipboard.createRowDataEntry(row.index, entity, asText.join('\t')));
             actionCompleted = true;
           }
         });
@@ -359,22 +382,33 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     return actionCompleted;
   }
 
-  public doClipboardCopyCells(clipboard: SpreadsheetClipboard, viewState: ViewState, cells: {rowIndex: number; colIndex: number}[]): boolean {
+  public doClipboardCopyCells(
+    clipboard: SpreadsheetClipboard,
+    viewState: ViewState,
+    cells: { rowIndex: number; colIndex: number }[]
+  ): boolean {
     let actionCompleted = false;
     clipboard.clear();
     if (cells.length) {
       try {
         this.clipboard.startClipboardChange(WbsItem.typeId);
 
-        cells.forEach(cell => {
+        cells.forEach((cell) => {
           const row = viewState.getRowAtIndex(cell.rowIndex);
-          if (row && ! ViewRow.isDummyRow(row) && cell.colIndex < viewState.columns.length) {
+          if (row && !ViewRow.isDummyRow(row) && cell.colIndex < viewState.columns.length) {
             const columnInfo = viewState.columns[cell.colIndex];
             const dataType = columnInfo.dataType;
             const fieldName = columnInfo.fieldName;
             const textValue = this.viewState.getFormattedGridText(row, columnInfo);
             let value = viewState.getFieldValue(row.dataItem as object, fieldName);
-            const entry = SpreadsheetClipboard.createCellDataEntry(cell.rowIndex, cell.colIndex, fieldName, dataType, value, textValue);
+            const entry = SpreadsheetClipboard.createCellDataEntry(
+              cell.rowIndex,
+              cell.colIndex,
+              fieldName,
+              dataType,
+              value,
+              textValue
+            );
             //entry.cellData.actualValue = value;
             //entry.cellData.displayValue = value;
             actionCompleted = true;
@@ -393,7 +427,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     let canCopy = false;
     const selection = this.viewState.getSelection();
     if (selection.isRowSelection) {
-      const rows = this.viewState.getSelectedRows().filter(row => ViewRow.isDataItemRow(row));
+      const rows = this.viewState.getSelectedRows().filter((row) => ViewRow.isDataItemRow(row));
 
       if (rows) {
         if (state) {
@@ -403,8 +437,9 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
         canCopy = rows.length > 0;
         if (canCopy) {
           const row = rows[0];
-          if (row.dataItem instanceof WbsItem) { //pre-flight check: don't do this loop unless in Totals View
-            rows.forEach(row => {
+          if (row.dataItem instanceof WbsItem) {
+            //pre-flight check: don't do this loop unless in Totals View
+            rows.forEach((row) => {
               const wbsItem = row.dataItem as WbsItem;
               if (canCopy) {
                 canCopy = true;
@@ -416,7 +451,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     } else if (selection.isSingleCell) {
       const cells = this.viewState.getSelectedCellIndexes();
       // Select a cell and double click a row header then cells will be undef
-      if (! cells || ! cells.length || ! cells[0]) {
+      if (!cells || !cells.length || !cells[0]) {
         return canCopy;
       }
 
@@ -431,13 +466,13 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
         const tpRow = row.dataItem as WbsItem;
         // Sometimes dataItem is EstimateItem
         if (row.dataItem instanceof WbsItem) {
-          canCopy = (row && ! ViewRow.isDummyRow(row));
+          canCopy = row && !ViewRow.isDummyRow(row);
         }
       }
     }
 
     if (state) {
-      state.isDisabled = ! canCopy;
+      state.isDisabled = !canCopy;
     }
 
     return canCopy;
@@ -460,7 +495,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
         const selection = this.viewState.getSelection();
 
         if (selection.isSingleCell) {
-          if (typeof entry.value !== "object" || entry.value instanceof Date) {
+          if (typeof entry.value !== 'object' || entry.value instanceof Date) {
             pasteCompleted = this.checkAndPasteValueToCell(estimate, entry);
           }
           //}
@@ -478,16 +513,16 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     return pasteCompleted;
   }
 
-  public checkAndPasteValueToCell(estimate :Estimate, entryOrString: SpreadsheetClipboardCell | string): boolean {
+  public checkAndPasteValueToCell(estimate: Estimate, entryOrString: SpreadsheetClipboardCell | string): boolean {
     const selection = this.viewState.getSelection();
     const row = this.viewState.getRowAtIndex(selection.ranges[0].row1);
 
-    if ( ! ViewRow.isDataItemRow(row)) {
+    if (!ViewRow.isDataItemRow(row)) {
       return false;
     }
 
     const range = selection.ranges[0];
-    if ( ! range) {
+    if (!range) {
       return false;
     }
 
@@ -495,7 +530,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     const columnInfo = this.viewState.columns[selection.ranges[0].column1];
     let entry: SpreadsheetClipboardCell;
 
-    if (typeof entryOrString === "string") {
+    if (typeof entryOrString === 'string') {
       let value: string | number | boolean | Date = entryOrString;
       if (columnInfo.dataType == DataType.Number) {
         value = FormatParse.parseFloatFromFormat(entryOrString, columnInfo.format);
@@ -505,7 +540,14 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
         value = FormatParse.parseBoolean(entryOrString, columnInfo.format);
       }
 
-      entry = SpreadsheetClipboard.createCellDataEntry(selection.ranges[0].row1,selection.ranges[0].column1, columnInfo.fieldName, columnInfo.dataType, value, entryOrString);
+      entry = SpreadsheetClipboard.createCellDataEntry(
+        selection.ranges[0].row1,
+        selection.ranges[0].column1,
+        columnInfo.fieldName,
+        columnInfo.dataType,
+        value,
+        entryOrString
+      );
     } else {
       entry = entryOrString;
     }
@@ -525,7 +567,6 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
   }
 
   public queryClipboardPaste(state: CommandState, arg?: any): boolean {
-
     // assume disabled
     if (state) {
       state.isDisabled = true;
@@ -540,7 +581,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     const selection = viewState.getSelection();
     const range = selection.ranges[0];
 
-    if ( ! range) {
+    if (!range) {
       return false;
     }
 
@@ -562,12 +603,13 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
         const copiedCell = cells[0];
         const column = this.viewState?.columns[cells[0].columnIndex];
 
-        canPaste = ViewRow.isDataItemRow(row)
-                            && selection.isSingleCell
-                            && range.column1 != -1
-                            && col.dataType === copiedCell.dataType;
+        canPaste =
+          ViewRow.isDataItemRow(row) &&
+          selection.isSingleCell &&
+          range.column1 != -1 &&
+          col.dataType === copiedCell.dataType;
         //&& (copiedCell.fieldName === WbsItem.nameof("name") && col.fieldName !== "tag");
-        if (canPaste && (row.dataItem instanceof WbsItem)) {
+        if (canPaste && row.dataItem instanceof WbsItem) {
           const wbsItem = row.dataItem as WbsItem;
 
           canPaste = wbsItem.fieldChangeAllowed(col.fieldName, ChangeMethod.CellPaste);
@@ -584,7 +626,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     }
 
     if (state) {
-      state.isDisabled = ! canPaste;
+      state.isDisabled = !canPaste;
     }
 
     return canPaste;
@@ -595,11 +637,11 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     let canPaste: boolean;
     if (column?.dataType === DataType.Number) {
       const parsedValue = FormatParse.parseFloatFromFormat(text, column.format, true);
-      canPaste = ! isNaN(parsedValue);
+      canPaste = !isNaN(parsedValue);
     } else if (column?.dataType === DataType.String) {
       canPaste = true;
     } else if (column?.dataType === DataType.Boolean) {
-      canPaste = (text === JSON.stringify(true) || text === JSON.stringify(false)) ? true : false;
+      canPaste = text === JSON.stringify(true) || text === JSON.stringify(false) ? true : false;
     }
 
     return canPaste;

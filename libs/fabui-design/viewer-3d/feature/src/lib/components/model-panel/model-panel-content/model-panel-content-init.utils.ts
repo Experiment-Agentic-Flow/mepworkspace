@@ -180,11 +180,7 @@ export function wireModelPanelEffects(context: EffectContext): void {
       } else if (view === 'workPackages' && !isWpSubState) {
         sm.enterWorkPackageMode();
         context.applyCurrentVisualRules();
-      } else if (
-        view !== 'assemblies' &&
-        view !== 'workPackages' &&
-        (isAsmSubState || isWpSubState)
-      ) {
+      } else if (view !== 'assemblies' && view !== 'workPackages' && (isAsmSubState || isWpSubState)) {
         if (isAsmSubState) sm.exitAssemblyMode();
         else sm.exitWorkPackageMode();
         context.setColorByMode('default');

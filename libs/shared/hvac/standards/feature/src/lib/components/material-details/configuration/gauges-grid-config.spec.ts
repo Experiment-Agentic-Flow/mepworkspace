@@ -7,20 +7,22 @@ import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 
 describe('GaugesGridConfig', () => {
-
   beforeEach(() => {
     const translocoLocaleServiceStub = <any>{
-      localizeNumber() { },
-      getLocale() { return 'en-US' },
+      localizeNumber() {},
+      getLocale() {
+        return 'en-US';
+      },
     };
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule.forRoot({
+      imports: [
+        TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       providers: [
         GaugesGridConfig,
@@ -30,13 +32,14 @@ describe('GaugesGridConfig', () => {
           useFactory: () => translocoLocaleServiceStub,
         },
         {
-          provide: StateService, useValue: {
+          provide: StateService,
+          useValue: {
             userSettings$: of({
-              measurementUnit: "MetricScale"
+              measurementUnit: 'MetricScale',
             }),
-            region$: of('US')
-          }
-        }
+            region$: of('US'),
+          },
+        },
       ],
     });
   });

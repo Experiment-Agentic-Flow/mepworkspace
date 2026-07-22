@@ -16,9 +16,7 @@ describe('AlertComponent', () => {
     TestBed.configureTestingModule({
       declarations: [AlertComponent],
       imports: [CommonModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     });
 
     fixture = TestBed.createComponent(AlertComponent);
@@ -153,10 +151,10 @@ describe('AlertComponent', () => {
     it('should emit alertClosed event when hideAlert() is called', () => {
       // Arrange
       const spy = jest.spyOn(component.alertClosed, 'emit');
-  
+
       // Act
       component.hideAlert();
-  
+
       // Assert
       expect(spy).toHaveBeenCalled();
     });
@@ -168,7 +166,7 @@ describe('AlertComponent', () => {
       component.alert = {
         type: AlertStatus.Info,
         message: 'This is an info alert',
-        maxHeight: "300px" // maxHeight is defined
+        maxHeight: '300px', // maxHeight is defined
       };
 
       // Act
@@ -182,7 +180,7 @@ describe('AlertComponent', () => {
       // Arrange
       component.alert = {
         type: AlertStatus.Warning,
-        message: 'This is a warning alert'
+        message: 'This is a warning alert',
         // maxHeight is not defined
       };
 
@@ -193,6 +191,4 @@ describe('AlertComponent', () => {
       expect(result).toBe(false);
     });
   });
-
 });
-

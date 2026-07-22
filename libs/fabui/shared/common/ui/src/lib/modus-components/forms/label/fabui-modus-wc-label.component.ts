@@ -32,7 +32,8 @@ import { ModusWcInputLabel } from '@trimble-oss/moduswebcomponents-angular';
       [required]="required()"
       [size]="size()"
       [subLabelText]="subLabelText()"
-    ><ng-content /></modus-wc-input-label>
+      ><ng-content
+    /></modus-wc-input-label>
   `,
   styleUrls: ['./fabui-modus-wc-label.component.scss'],
 })

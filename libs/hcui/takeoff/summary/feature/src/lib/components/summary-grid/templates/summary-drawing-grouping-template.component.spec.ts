@@ -17,7 +17,7 @@ describe('SummaryDrawingGroupingTemplateComponent', () => {
           provide: TranslocoService,
           useFactory: () => translocoServiceStub,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

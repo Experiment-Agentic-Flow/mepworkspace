@@ -25,7 +25,7 @@ describe('ReplaceSizeEditCellTemplateComponent', () => {
       providers: [
         ReplaceSizeEditCellTemplateComponent,
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -92,9 +92,9 @@ describe('ReplaceSizeEditCellTemplateComponent', () => {
     it('should set "showMultipleSizes" to true if selectedItem has multiple sizes and it is not a Custom item and to false otherwise', () => {
       const estimateLineItem: EstimateLineItem = <EstimateLineItem>{ id: '1' };
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      jest.spyOn(estimateTakeoffFacade, 'selectedLineItem$', 'get').mockReturnValue(
-        of(testCase.selectedItemData as EstimateLineItem)
-      );
+      jest
+        .spyOn(estimateTakeoffFacade, 'selectedLineItem$', 'get')
+        .mockReturnValue(of(testCase.selectedItemData as EstimateLineItem));
 
       const fixture = TestBed.createComponent(ReplaceSizeEditCellTemplateComponent);
       const component = fixture.componentInstance;

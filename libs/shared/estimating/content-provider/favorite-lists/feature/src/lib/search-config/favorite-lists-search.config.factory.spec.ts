@@ -20,7 +20,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 describe('FavoriteListsSearchConfigFactory', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let authenticateApi: AuthenticateApi;
-  let localStorage: {getItem: jest.Mock; setItem: jest.Mock};
+  let localStorage: { getItem: jest.Mock; setItem: jest.Mock };
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -41,12 +41,12 @@ describe('FavoriteListsSearchConfigFactory', () => {
       getItem: jest.fn().mockImplementation(() => {
         return JSON.stringify('favorite-lists-content-search-grid-user-state-user_123');
       }),
-      setItem: jest.fn()
+      setItem: jest.fn(),
     };
 
-     Object.defineProperty(window, 'localStorage', {
+    Object.defineProperty(window, 'localStorage', {
       value: localStorage,
-      writable: true
+      writable: true,
     });
 
     TestBed.configureTestingModule({
@@ -125,7 +125,7 @@ describe('FavoriteListsSearchConfigFactory', () => {
       subject.getSearchConfig('NA' as Region).subscribe((result) => (searchConfig = result));
 
       // Assert
-      expect(createAdapterSpy).toHaveBeenCalledWith(['Estimating:Favorites', 'NA'], [], undefined, "orderKey");
+      expect(createAdapterSpy).toHaveBeenCalledWith(['Estimating:Favorites', 'NA'], [], undefined, 'orderKey');
       expect(searchConfig.searchAdapter).toEqual(searchAdapter);
     });
 
@@ -145,7 +145,12 @@ describe('FavoriteListsSearchConfigFactory', () => {
       subject.getSearchConfig('NA' as Region, sourceFilters).subscribe((result) => (searchConfig = result));
 
       // Assert
-      expect(createAdapterSpy).toHaveBeenCalledWith(['Estimating:Favorites', 'NA'], sourceFilters, undefined, "orderKey");
+      expect(createAdapterSpy).toHaveBeenCalledWith(
+        ['Estimating:Favorites', 'NA'],
+        sourceFilters,
+        undefined,
+        'orderKey'
+      );
       expect(searchConfig.searchAdapter).toEqual(searchAdapter);
     });
   });
@@ -260,14 +265,16 @@ describe('FavoriteListsSearchConfigFactory', () => {
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
 
-      subject.getSearchConfig('NA' as Region).subscribe((result) => (
-        searchConfig = result
-      ));
+      subject.getSearchConfig('NA' as Region).subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.enabled).toBeTruthy();
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.type).toBe('custom');
-      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customSave).toBeDefined();
-      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad).toBeDefined();
+      expect(
+        searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customSave
+      ).toBeDefined();
+      expect(
+        searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad
+      ).toBeDefined();
     }));
 
     it('should load grid state from local storage', () => {
@@ -276,7 +283,7 @@ describe('FavoriteListsSearchConfigFactory', () => {
 
       const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
-      
+
       subject.getSearchConfig('NA' as Region).subscribe((config) => (searchConfig = config));
 
       searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad();
@@ -284,15 +291,15 @@ describe('FavoriteListsSearchConfigFactory', () => {
       expect(spy).toHaveBeenCalledWith('favorite-lists-content-search-grid-user-state-user_123');
     });
 
-     it('should call local storage for saving grid state with specific key and empty selected row keys', () => {
+    it('should call local storage for saving grid state with specific key and empty selected row keys', () => {
       jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
       const spy = jest.spyOn(localStorage, 'setItem');
 
       const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
-      
-      subject.getSearchConfig('NA' as Region).subscribe((config) => (searchConfig = config));      
-      
+
+      subject.getSearchConfig('NA' as Region).subscribe((config) => (searchConfig = config));
+
       const gridState = { columns: [{ dataField: 'column1' }], selectedRowKeys: ['row1', 'row2'] };
 
       searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customSave(gridState);
@@ -309,7 +316,7 @@ describe('FavoriteListsSearchConfigFactory', () => {
       const mockState = {
         columns: [{ dataField: 'column1' }],
         selectedRowKeys: ['row1'],
-        pageIndex: 2
+        pageIndex: 2,
       };
 
       localStorage.getItem.mockImplementation(() => {
@@ -318,12 +325,12 @@ describe('FavoriteListsSearchConfigFactory', () => {
 
       const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
-      
+
       subject.getSearchConfig('NA' as Region).subscribe((config) => (searchConfig = config));
 
       const customLoadFn = searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad;
       const loadedState = customLoadFn() as any;
-      
+
       expect(localStorage.getItem).toHaveBeenCalledWith('favorite-lists-content-search-grid-user-state-user_123');
       expect(loadedState).toBeDefined();
       expect(loadedState.columns).toBeDefined();

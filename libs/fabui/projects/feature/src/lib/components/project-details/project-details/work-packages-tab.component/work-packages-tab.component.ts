@@ -1,4 +1,3 @@
-
 import { Component, DestroyRef, computed, inject, signal, input } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -22,7 +21,15 @@ import { WorkPackageListComponent, WorkPackageListControlsComponent } from '@hcw
 @Component({
   selector: 'fabui-work-packages-tab',
   standalone: true,
-  imports: [CommonModule, TranslocoModule, WorkPackageListControlsComponent, WorkPackageListComponent, FabuiLayoutComponent, FabuiModusWcModal, ModusWcButton],
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    WorkPackageListControlsComponent,
+    WorkPackageListComponent,
+    FabuiLayoutComponent,
+    FabuiModusWcModal,
+    ModusWcButton,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -37,7 +44,7 @@ export class WorkPackagesTabComponent {
   private readonly defaultSearchFields: KeywordSearchField[] = [
     ...WORKPACKAGE_KEYWORD_SEARCH_FIELDS.filter(
       (f): f is KeywordSearchField =>
-        f === 'name' || f === 'description' || f === 'project.name' || f === 'status' || f === 'workshop.name'
+        f === 'name' || f === 'description' || f === 'project.name' || f === 'workshop.name'
     ),
   ];
 

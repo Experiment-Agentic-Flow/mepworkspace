@@ -19,17 +19,8 @@ import { Subject, Subscription } from 'rxjs';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { IsChoosable, UiCommonModule, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
-import {
-  FieldPath,
-  TranslationLanguageChanged,
-  FocusHelper,
-  UndoRedoStack,
-} from '@hcworkspace/ecui/utils-common';
-import {
-  DataEntryMode,
-  DataType,
-  ChangeMethod,
-} from '@hcworkspace/ecui/utils-common-model';
+import { FieldPath, TranslationLanguageChanged, FocusHelper, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { DataEntryMode, DataType, ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import {
   FindCommandNames,
   FindState,
@@ -49,30 +40,37 @@ import {
   ViewOperationData,
   ViewRow,
   ViewState,
-  ModalAdapter
+  ModalAdapter,
 } from '@hcworkspace/ecui/ui-common';
 import { ItemLookupTableSpreadsheetRowCellCommandExecuter } from './item-lookup-table-spreadsheetrowcell-commandexecuter';
 import { ItemLookupTableViewRecManager } from './item-lookup-table-viewrec-manager';
 import { UserAppSettingsItemLookupTable, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
-import { AssemblyMember, Item, BrowserListItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import {
+  AssemblyMember,
+  Item,
+  BrowserListItem,
+  BrowserSingleSelectData,
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
-import { ContextMenu, ContextMenuCommand, FindCommandExecuter, SpreadsheetComponent, SpreadsheetRowCellCommandNames, ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import {
+  ContextMenu,
+  ContextMenuCommand,
+  FindCommandExecuter,
+  SpreadsheetComponent,
+  SpreadsheetRowCellCommandNames,
+  ToolbarHelper,
+  ToolbarItem,
+} from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { ItemLookupTable } from './item-lookup-table';
 import { ItemLookupTableRow } from './item-lookup-table-row';
 import { ItemLookupTableItemCell } from './item-lookup-table-item-cell';
-import { ItemLookupTableCommands } from "./item-lookup-table-commands";
+import { ItemLookupTableCommands } from './item-lookup-table-commands';
 
 @Component({
-  selector: "twineworkspace-item-lookup-table",
-  templateUrl: "./item-lookup-table.component.html",
-  styleUrls: ["./item-lookup-table.component.scss"],
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    UiCommonModule,
-    TwineSharedComponentsModule,
-    SpreadsheetComponent,
-  ],
+  selector: 'twineworkspace-item-lookup-table',
+  templateUrl: './item-lookup-table.component.html',
+  styleUrls: ['./item-lookup-table.component.scss'],
+  imports: [CommonModule, TranslocoModule, UiCommonModule, TwineSharedComponentsModule, SpreadsheetComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterViewChecked {
@@ -86,16 +84,11 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
 
   // The template references the #spreadsheet / #changeItemBrowserModal template
   // variables, not these properties, so the view-child handles are private.
-  @ViewChild("spreadsheet") private spreadsheet: SpreadsheetComponent;
-  @ViewChild("changeItemBrowserModal") private changeItemBrowserModal: BsComponentModalComponent;
+  @ViewChild('spreadsheet') private spreadsheet: SpreadsheetComponent;
+  @ViewChild('changeItemBrowserModal') private changeItemBrowserModal: BsComponentModalComponent;
 
   private itemLookupTable = new ItemLookupTable();
   protected showingUpdateItemBrowserDialog: boolean;
-  // Stable empty array for the item-browser dialog's attributeWbsTypeIds input.
-  // Binding an inline "[]" literal would allocate a new array on every change
-  // detection pass, making the dialog's @Input setter fire every cycle and
-  // keeping change detection churning. A single shared reference avoids that.
-  protected readonly emptyAttributeWbsTypeIds: string[] = [];
   private itemLookupTableCommands: ItemLookupTableCommands;
   private focusHelper = new FocusHelper();
   private unsubscribe = new Subject<void>();
@@ -109,7 +102,7 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
   private readonly defaultItemColumnWidth = 250;
 
   private setActiveTabIndex = -1;
-  private backgroundColor = "#FFFFFF";
+  private backgroundColor = '#FFFFFF';
 
   protected selectionMode = SelectionMode.CellRange;
   protected findState: FindState;
@@ -117,21 +110,23 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
   private modalAdapters: ModalAdapter[] = [];
 
   private specificationVariables: Variable[] = [];
-  protected specificationVariablesSource: { id: string, name: string}[];
+  protected specificationVariablesSource: { id: string; name: string }[];
   protected specificationVariablesCheckedItemIds: string[] = [];
 
   private viewInfo: ViewInfo;
   private rateTableIsLoading = false;
   protected disabled = false;
 
+  protected browserSingleSelectData = new BrowserSingleSelectData();
+
   private memberSpreadCmdExecuter: ItemLookupTableSpreadsheetRowCellCommandExecuter;
 
   private findCmdExecuter: FindCommandExecuter;
   private translationLanguageChanged: TranslationLanguageChanged;
-  protected variablesLabel = "";
-  protected variablesPlaceholder = "";
-  protected chooseItemDialogLabel = "";
-  private itemColumnName = "";
+  protected variablesLabel = '';
+  protected variablesPlaceholder = '';
+  protected chooseItemDialogLabel = '';
+  private itemColumnName = '';
 
   // Input of menu cmd results to view-manager, which just add/delete/renames view but doesn"t select current view if these ops need to.
   private viewMenuResult: ViewOperationData;
@@ -140,18 +135,18 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
   private undoRedoActiveEntryChangedSubject: Subscription;
 
   private readonly toolbarItems = [
-    new ToolbarItem("undo", "undo", SpreadsheetRowCellCommandNames.Undo),
-    new ToolbarItem("redo", "redo", SpreadsheetRowCellCommandNames.Redo),
-    new ToolbarItem("filldown", "arrow_downward_outline", SpreadsheetRowCellCommandNames.Filldown),
-    new ToolbarItem("delete", "delete", SpreadsheetRowCellCommandNames.Delete),
-    new ToolbarItem("copy", "content_copy", SpreadsheetRowCellCommandNames.ClipboardCopy),
-    new ToolbarItem("paste", "content_paste", SpreadsheetRowCellCommandNames.ClipboardPaste),
+    new ToolbarItem('undo', 'undo', SpreadsheetRowCellCommandNames.Undo),
+    new ToolbarItem('redo', 'redo', SpreadsheetRowCellCommandNames.Redo),
+    new ToolbarItem('filldown', 'arrow_downward_outline', SpreadsheetRowCellCommandNames.Filldown),
+    new ToolbarItem('delete', 'delete', SpreadsheetRowCellCommandNames.Delete),
+    new ToolbarItem('copy', 'content_copy', SpreadsheetRowCellCommandNames.ClipboardCopy),
+    new ToolbarItem('paste', 'content_paste', SpreadsheetRowCellCommandNames.ClipboardPaste),
   ];
 
   protected readonly toolbarHelper: ToolbarHelper;
 
-  @HostListener("window:focus", ["$event"])
-  protected onFocus(event: FocusEvent): void {
+  @HostListener('window:focus', ['$event'])
+  public onFocus(event: FocusEvent): void {
     this.gridSelectionChanged();
     this.itemLookupTableCommands.spreadSheetSelectionChanged();
   }
@@ -163,7 +158,7 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     private changeDetectionRef: ChangeDetectorRef,
     private readonly clipboard: SpreadsheetClipboard,
     private commandRouter: CommandRouter,
-    private userAppSettingManager: UserAppSettingManager,
+    private userAppSettingManager: UserAppSettingManager
   ) {
     this.loadUserSettings();
     this.toolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
@@ -177,7 +172,7 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
 
     this.viewRecManager.saveChanges = () => {
       this.saveChangesToAssemblyMember();
-    }
+    };
 
     this.viewState.viewRecManager = this.viewRecManager;
 
@@ -209,7 +204,8 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
       this.commandRouter,
       // OnPush: the command helper mutates toolbar state from deferred (setTimeout)
       // callbacks, so it must mark this view for re-check when it does.
-      () => this.changeDetectionRef.markForCheck());
+      () => this.changeDetectionRef.markForCheck()
+    );
 
     this.commandRouter.addCommandExecuter(this.memberSpreadCmdExecuter);
     this.selectionChangedSubscription = this.viewState.selectionChanged$.subscribe(() => {
@@ -244,21 +240,20 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
       SpreadsheetRowCellCommandNames.ClipboardCopy,
       SpreadsheetRowCellCommandNames.ClipboardPaste,
     ];
-    this.spreadsheet.menu.menuItemFilter = (item: ContextMenuCommand) =>
-      keepers.includes(item.name);
+    this.spreadsheet.menu.menuItemFilter = (item: ContextMenuCommand) => keepers.includes(item.name);
 
     this.gridSelectionChanged(true);
   }
 
   private translate(key: string, params?: Record<string, any>): string {
-    return this.translation.translate("costLibrary.createAssembly.itemLookupTable." + key, params);
+    return this.translation.translate('costLibrary.createAssembly.itemLookupTable.' + key, params);
   }
 
   private languageChanged() {
-    this.chooseItemDialogLabel = this.translate("chooseItemToUpdateForSpecTable");
-    this.variablesLabel = this.translate("variablesLabel");
-    this.variablesPlaceholder = this.translate("variablesPlaceholder");
-    this.itemColumnName = this.translate("itemColumnName");
+    this.chooseItemDialogLabel = this.translate('chooseItemToUpdateForSpecTable');
+    this.variablesLabel = this.translate('variablesLabel');
+    this.variablesPlaceholder = this.translate('variablesPlaceholder');
+    this.itemColumnName = this.translate('itemColumnName');
     this.updateToolbarButtonTooltips(undefined);
     // Fired from the translation-change subscription, outside any template event.
     this.changeDetectionRef.markForCheck();
@@ -341,8 +336,7 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
   private gridSelectionChanged(forceRefresh = false) {
     const selection = this.viewState.getSelection();
     this.updateToolbarButtonTooltips(selection);
-    if (this.spreadsheet)
-      this.spreadsheet.updateMenuForSelection(selection);
+    if (this.spreadsheet) this.spreadsheet.updateMenuForSelection(selection);
 
     const row = this.viewState.getActiveRow();
     const changed = row != this.activeGridRow;
@@ -359,8 +353,7 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
 
   private setFocusOnGrid() {
     const element = document.activeElement as HTMLElement;
-    if (element)
-      element.blur();
+    if (element) element.blur();
 
     this.viewState.setFocusOnGrid();
   }
@@ -373,18 +366,23 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     const obj = { isChoosableColumn: isItemCell, canOpenChooser: isItemCell, isReadOnly: false };
 
     return obj;
-  }
+  };
 
   private createItemColumnInfo(): ViewColumnInfo {
-    const fieldName = FieldPath.nameof<ItemLookupTableRow>("itemCell");
+    const fieldName = FieldPath.nameof<ItemLookupTableRow>('itemCell');
     const fieldDisplayName = this.itemColumnName;
-    const itemColumnInfo = new ViewColumnInfo(fieldName, fieldDisplayName, DataType.Object, this.itemCellColumnWidth ?? this.defaultItemColumnWidth);
+    const itemColumnInfo = new ViewColumnInfo(
+      fieldName,
+      fieldDisplayName,
+      DataType.Object,
+      this.itemCellColumnWidth ?? this.defaultItemColumnWidth
+    );
     itemColumnInfo.dataEntryMode = DataEntryMode.None;
     return itemColumnInfo;
-    }
+  }
 
   private createVariableColumnInfo(index: number, variableName: string): ViewColumnInfo {
-    const fieldName = FieldPath.nameof<ItemLookupTableRow>("variableCells") + "[" + index + "]";
+    const fieldName = FieldPath.nameof<ItemLookupTableRow>('variableCells') + '[' + index + ']';
     const fieldDisplayName = variableName;
     const specColumnInfo = new ViewColumnInfo(fieldName, fieldDisplayName, DataType.Object, 120);
     specColumnInfo.dataEntryMode = DataEntryMode.None;
@@ -393,8 +391,10 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
 
   private initializeVariablesSourceItemLookupTable(itemLookupTable: ItemLookupTable, variables: Variable[]) {
     const allSpecVariables = variables.filter((variable) => variable.choices?.length > 0);
-    this.specificationVariablesSource = allSpecVariables.map((variable) => { return {id: variable.name, name: variable.name }});
-    this.specificationVariablesCheckedItemIds = itemLookupTable.variables.map(v => v.name);
+    this.specificationVariablesSource = allSpecVariables.map((variable) => {
+      return { id: variable.name, name: variable.name };
+    });
+    this.specificationVariablesCheckedItemIds = itemLookupTable.variables.map((v) => v.name);
   }
 
   private initializeColumnsFromItemLookupTable(itemLookupTable: ItemLookupTable) {
@@ -404,25 +404,25 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
       columns.push(this.createVariableColumnInfo(index, variable.name));
     });
 
-    this.viewInfo = new ViewInfo(ItemLookupTable.typeId, "Assembly Member Lookup Table", "", undefined, columns);
+    this.viewInfo = new ViewInfo(ItemLookupTable.typeId, 'Assembly Member Lookup Table', '', undefined, columns);
 
     this.viewState.setViewInfo(this.viewInfo);
     this.viewState.setFrozenColumnCount(1);
   }
 
   protected onSpecificationVariablesChanged() {
-    const currentIds = this.itemLookupTable.variables.map(v => v.name);
+    const currentIds = this.itemLookupTable.variables.map((v) => v.name);
     let unCheckedIds: string[] = [];
     let checkedIds: string[] = [];
 
     currentIds.forEach((id) => {
-      if ( ! this.specificationVariablesCheckedItemIds.includes(id)) {
-        unCheckedIds.push(id)
+      if (!this.specificationVariablesCheckedItemIds.includes(id)) {
+        unCheckedIds.push(id);
       }
     });
 
     this.specificationVariablesCheckedItemIds.forEach((id) => {
-      if ( ! currentIds.includes(id)) {
+      if (!currentIds.includes(id)) {
         checkedIds.push(id);
       }
     });
@@ -435,7 +435,7 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     if (checkedIds.length) {
       // we are adding variables
       checkedIds.forEach((variableName) => {
-        if (! this.assemblyMember.lookupVariables.find(name => name == variableName)) {
+        if (!this.assemblyMember.lookupVariables.find((name) => name == variableName)) {
           this.assemblyMember.lookupVariables.push(variableName);
           changed = true;
         }
@@ -448,16 +448,18 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     } else if (unCheckedIds.length) {
       // we are removing variables
       unCheckedIds.forEach((variableName) => {
-        if (this.assemblyMember.lookupVariables.find(name => name == variableName)) {
+        if (this.assemblyMember.lookupVariables.find((name) => name == variableName)) {
           // variableName is sourced from itemLookupTable.variables, so the lookup always resolves
           const variable = this.itemLookupTable.variables.find((v) => v.name == variableName)!;
           this.assemblyMember.lookupVariables.remove(variableName);
 
           // find the table rows that use the first choice code for this variable - we'll keep those rows.  And remove cells associated with this variable
           if (variable.choices.length) {
-            const newTableRows:ItemLookupTableRow[] = [];
+            const newTableRows: ItemLookupTableRow[] = [];
             this.itemLookupTable.tableRows.forEach((row) => {
-              const firstCellRow = row.variableCells.find((cell) => (cell.variableName === variableName && cell.getChoiceCode() === variable.choices[0].code));
+              const firstCellRow = row.variableCells.find(
+                (cell) => cell.variableName === variableName && cell.getChoiceCode() === variable.choices[0].code
+              );
               if (firstCellRow) {
                 const cell = row.variableCells.find((c) => c.variableName == variableName);
                 row.variableCells.remove(cell);
@@ -507,8 +509,12 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     }
   }
 
-  private showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None) {
-    this.snackbarService.show("twineworkspace-estimates", messageType, message, actionType, undefined, undefined);
+  private showSnackbar(
+    message: string,
+    messageType = SnackbarEntryMessageType.Success,
+    actionType = SnackbarEntryActionType.None
+  ) {
+    this.snackbarService.show('twineworkspace-estimates', messageType, message, actionType, undefined, undefined);
   }
 
   protected onSpreadSheetSelectionChanged() {
@@ -585,12 +591,10 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
 
   protected get chooseItemButtonIsDisabled(): boolean {
     // give the user a chance to click the button whenthere os no data so we can give them advice
-    if (this.itemLookupTable.tableRows.length === 0)
-      return false;
+    if (this.itemLookupTable.tableRows.length === 0) return false;
 
     const selection = this.viewState.getSelection();
-    if ( ! (selection.isSingleCell || selection.isSingleRowSelection))
-      return true;
+    if (!(selection.isSingleCell || selection.isSingleRowSelection)) return true;
 
     const row = this.viewState.getRowAtIndex(selection.range.row1);
 
@@ -600,12 +604,18 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
   protected chooseItemForRow() {
     if (this.changeItemBrowserModal) {
       if (this.itemLookupTable.tableRows.length === 0) {
-        const message = this.translate("selectOneOrMoreSpecVariable", { variablesLabel: this.variablesLabel });
+        const message = this.translate('selectOneOrMoreSpecVariable', { variablesLabel: this.variablesLabel });
         this.showSnackbar(message, SnackbarEntryMessageType.Warning);
       } else {
         const itemLookupTableRow = this.getSelectedRow();
 
         if (itemLookupTableRow) {
+          this.browserSingleSelectData.initializeToItemId = itemLookupTableRow.itemCell?.itemId;
+          this.browserSingleSelectData.costLibraryItems = this.costLibraryItems;
+          this.browserSingleSelectData.dialogTitle = this.translation.translate(
+            'addFromCostLibraryBrowser.chooseLookupItemForAssembly'
+          );
+
           this.showingUpdateItemBrowserDialog = true;
           this.changeItemBrowserModal.show();
         }
@@ -623,29 +633,35 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
       const takeoffItem = takeoffItems[0];
       const itemLookupTableRow = this.getSelectedRow();
       const itemCell = new ItemLookupTableItemCell(takeoffItem.id, takeoffItem.code, takeoffItem.description);
-      this.viewState.applyUserChange(itemLookupTableRow, FieldPath.nameof<ItemLookupTableRow>("itemCell"), itemCell, ChangeMethod.AddItemFromBrowser);
+      this.viewState.applyUserChange(
+        itemLookupTableRow,
+        FieldPath.nameof<ItemLookupTableRow>('itemCell'),
+        itemCell,
+        ChangeMethod.AddItemFromBrowser
+      );
       this.saveChangesToAssemblyMember();
     }
   }
 
   private loadUserSettings() {
-    this.userAppSettingManager.getSettingByKeys(
-      FieldPath.nameof<UserDataModelValue>("itemLookupTable"),
-      FieldPath.nameof<UserAppSettingsItemLookupTable>("itemCellColumnWidth"))
+    this.userAppSettingManager
+      .getSettingByKeys(
+        FieldPath.nameof<UserDataModelValue>('itemLookupTable'),
+        FieldPath.nameof<UserAppSettingsItemLookupTable>('itemCellColumnWidth')
+      )
       .subscribe((width: number) => {
-        if (width)
-          this.itemCellColumnWidth = width;
+        if (width) this.itemCellColumnWidth = width;
       });
   }
 
   private writeUserSettings() {
     if (this.viewInfo && this.viewInfo.changedByUser && this.viewInfo.columns.length) {
       const width = this.viewInfo.columns[0].width;
-      if (typeof width === "number" && width != this.defaultItemColumnWidth) {
+      if (typeof width === 'number' && width != this.defaultItemColumnWidth) {
         this.userAppSettingManager.setSettingByKeys(
           width,
-          FieldPath.nameof<UserDataModelValue>("itemLookupTable"),
-          FieldPath.nameof<UserAppSettingsItemLookupTable>("itemCellColumnWidth")
+          FieldPath.nameof<UserDataModelValue>('itemLookupTable'),
+          FieldPath.nameof<UserAppSettingsItemLookupTable>('itemCellColumnWidth')
         );
       }
     }
