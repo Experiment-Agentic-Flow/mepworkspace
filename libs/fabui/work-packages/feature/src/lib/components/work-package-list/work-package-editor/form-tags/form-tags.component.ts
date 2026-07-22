@@ -69,6 +69,23 @@ export class WpFormTagsComponent {
       .slice(0, 10);
   });
 
+  readonly showCreateOption = computed(() => {
+    const query = this.tagQuery();
+    if (!query) return false;
+    return !this.tags().includes(query) && !this.suggestions().includes(query);
+  });
+
+  private readonly navigableOptionsCount = computed(
+    () => this.suggestions().length + (this.showCreateOption() ? 1 : 0)
+  );
+
+  readonly highlightedIndex = signal(-1);
+  private readonly suggestionsDismissed = signal(false);
+  readonly suggestionsOpen = computed(
+    () =>
+      !this.isTagLimitReached() && !this.suggestionsDismissed() && (this.suggestions().length > 0 || !!this.tagQuery())
+  );
+
   private _touchedEmitted = false;
 
   constructor() {
@@ -85,6 +102,8 @@ export class WpFormTagsComponent {
           return;
         }
         this.tagQuery.set(value);
+        this.suggestionsDismissed.set(false);
+        this.highlightedIndex.set(-1);
         if (value.length > 0) {
           this.tagsFacade.getTags({ tagType: TagType.WorkPackage, query: value, pageIndex: 0, pageSize: 10 });
         }
@@ -128,11 +147,13 @@ export class WpFormTagsComponent {
     if (current.some((t) => t.toLowerCase() === value.toLowerCase())) {
       this.form.controls.tag.setValue('');
       this.tagQuery.set('');
+      this.closeSuggestions();
       return;
     }
     this.tags.set([...current, value]);
     this.form.controls.tag.setValue('');
     this.tagQuery.set('');
+    this.closeSuggestions();
     this.emitTouchedOnce();
     this.emitChange();
   }
@@ -140,6 +161,10 @@ export class WpFormTagsComponent {
   selectSuggestion(tag: string): void {
     this.form.controls.tag.setValue(tag, { emitEvent: false });
     this.addTag();
+  }
+
+  setHighlightedIndex(index: number): void {
+    this.highlightedIndex.set(index);
   }
 
   removeTag(tag: string): void {
@@ -165,10 +190,48 @@ export class WpFormTagsComponent {
   }
 
   onTagInputKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      this.addTag();
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault();
+        this.suggestionsDismissed.set(false);
+        this.moveHighlight(1);
+        return;
+      case 'ArrowUp':
+        event.preventDefault();
+        this.suggestionsDismissed.set(false);
+        this.moveHighlight(-1);
+        return;
+      case 'Escape':
+        event.preventDefault();
+        this.suggestionsDismissed.set(true);
+        this.highlightedIndex.set(-1);
+        return;
+      case 'Enter': {
+        event.preventDefault();
+        const index = this.highlightedIndex();
+        const suggestions = this.suggestions();
+        if (index >= 0 && index < suggestions.length) {
+          this.selectSuggestion(suggestions[index]);
+          return;
+        }
+        this.addTag();
+        return;
+      }
     }
+  }
+
+  private moveHighlight(direction: 1 | -1): void {
+    const count = this.navigableOptionsCount();
+    if (count === 0) return;
+    const current = this.highlightedIndex();
+    const next =
+      current === -1 ? (direction === 1 ? 0 : count - 1) : Math.min(Math.max(current + direction, 0), count - 1);
+    this.highlightedIndex.set(next);
+  }
+
+  private closeSuggestions(): void {
+    this.highlightedIndex.set(-1);
+    this.suggestionsDismissed.set(false);
   }
 
   private areTagsEqual(a: string[], b: string[]): boolean {
