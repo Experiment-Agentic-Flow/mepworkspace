@@ -18,7 +18,7 @@ import {
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ViewDistributionBoard } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
 import { firstValueFrom } from 'rxjs';
-import { filter, skipWhile, take } from 'rxjs/operators';
+import { filter, skipWhile, take, pairwise } from 'rxjs/operators';
 
 @Component({
   selector: 'ed-bulkedit-distributionboard',
@@ -71,7 +71,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
     this.bulkEditFacade.batchUpdateDistributionBoardsSignal
   );
   private readonly distributionBoardRowOptions$ = toObservable(this.bulkEditFacade.distributionBoardRowOptionsSignal);
-
+  private readonly batchApplyingDistributionBoards$ = toObservable(this.bulkEditFacade.batchApplyDistributionBoardsSignal);
   private readonly baseGridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
     columnFixing: {
@@ -163,6 +163,22 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
         this.loadBulkDistributionBoards();
       }
     });
+
+    this.batchApplyingDistributionBoards$
+      .pipe(
+        pairwise(),
+        filter(([prev, curr]) => prev === true && curr === false),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => this.bulkEditGrid()?.repaint());
+
+    this.batchUpdatingDistributionBoards$
+      .pipe(
+        pairwise(),
+        filter(([prev, curr]) => prev === true && curr === false),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => this.bulkEditGrid()?.repaint());
   }
 
   ngOnInit(): void {
