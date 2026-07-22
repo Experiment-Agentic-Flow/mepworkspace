@@ -599,7 +599,7 @@ export class AssembliesEffects {
 
             return AssembliesActions.loadDesignationsSuccess({
               assemblies,
-              selectedDesignationInUse: response.selectedListInUse,
+              selectedListInUse: response.selectedListInUse,
             });
           }),
           catchError((error) => {

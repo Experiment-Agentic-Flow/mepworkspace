@@ -203,7 +203,7 @@ export class AssembliesService {
     let params = new HttpParams().set('listId', listId);
 
     descendantListIds.forEach((id) => {
-      params = params.append('listIds', id);
+      params = params.append('descendantListIds', id);
     });
 
     if (orderBy) {
@@ -211,8 +211,8 @@ export class AssembliesService {
     }
 
     return this.httpClient.get<DesignationsResponse>(
-      `${this.assemblyBaseURI}/assemblies/designations`,
-      { params }
+    `${this.assemblyBaseURI}/designations/get-designations`,
+    { params }
     );
   }
 }

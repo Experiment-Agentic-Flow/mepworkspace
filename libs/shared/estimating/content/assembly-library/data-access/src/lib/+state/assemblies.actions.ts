@@ -177,7 +177,7 @@ export const loadDesignations = createAction(
 
 export const loadDesignationsSuccess = createAction(
   '[Assemblies] Load Designations Success',
-  props<{ assemblies: Assembly[]; selectedDesignationInUse: boolean }>()
+  props<{ assemblies: Assembly[]; selectedListInUse: boolean }>()
 );
 
 export const loadDesignationsFailure = createAction(

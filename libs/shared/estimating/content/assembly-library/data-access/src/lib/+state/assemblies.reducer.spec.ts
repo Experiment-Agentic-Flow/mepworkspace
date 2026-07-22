@@ -33,7 +33,8 @@ describe('Assemblies Reducer', () => {
       assembliesLoaded: false,
       splitterConfigurations: [],
       showOrderedContent: false,
-      selectedDesignationInUse: undefined,
+      selectedDesignationInUse: false,
+      selectedListInUse: false,
     };
   });
 
@@ -1215,7 +1216,11 @@ describe('Assemblies Reducer', () => {
 
     describe('isDesignationInUseSuccess', () => {
       it('should set selected designation in use', () => {
-        const state = Object.freeze({ ...initialState, selectedDesignationInUse: false });
+        const state = Object.freeze({
+        ...initialState, 
+        selectedDesignationInUse: false,
+        selectedListInUse: true,
+       });
 
         const newState = reducer(state, AssembliesActions.isDesignationInUseSuccess({ inUse: true }));
         expect(newState).toEqual({
@@ -1226,21 +1231,44 @@ describe('Assemblies Reducer', () => {
     });
 
     describe('loadDesignationsSuccess', () => {
-      it('should set designations', () => {
-        const state = Object.freeze({ ...initialState, designations: [] });
-        const assemblies = [
-        { id: '123', description: 'Dimmer Assembly' },
-        { id: '2345', description: 'Pipe Assembly' },
-      ] as Assembly[];
-        const newState = reducer(state, AssembliesActions.loadDesignationsSuccess({ assemblies: assemblies, selectedDesignationInUse: true }));
+      it('should set selectedListInUse', () => {
+        const assemblies = [{ id: '1', description: 'Designation 1' } as Assembly];
+        const state = Object.freeze({
+          ...initialState,
+          selectedListInUse: false,
+          isSpinnerVisible: true,
+        });
+
+        const newState = reducer(
+          state,
+          AssembliesActions.loadDesignationsSuccess({
+            assemblies,
+            selectedListInUse: true,
+          })
+        );
+
         expect(newState).toEqual({
           ...state,
-          assemblies: assemblies,
-          selectedDesignationInUse: true,
-          assembliesLoaded: true,
+          assemblies,
+          selectedListInUse: true,
           isSpinnerVisible: false,
+          assembliesLoaded: true,
         });
       });
+    });
+
+    it('selectAssembly should not overwrite selectedListInUse', () => {
+      const selectedAssembly = { id: '123' } as Assembly;
+      const state = Object.freeze({
+        ...initialState,
+        selectedListInUse: true,
+        selectedDesignationInUse: false,
+      });
+
+      const newState = reducer(state, AssembliesActions.selectAssembly({ assembly: selectedAssembly }));
+
+      expect(newState.selectedListInUse).toBe(true);
+      expect(newState.selectedAssembly).toEqual(selectedAssembly);
     });
   });
 });
