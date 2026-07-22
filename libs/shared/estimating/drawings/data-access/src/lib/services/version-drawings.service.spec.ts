@@ -32,28 +32,28 @@ describe('VersionDrawingsService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const subject: VersionDrawingsService = TestBed.inject(VersionDrawingsService);
-      const versionDrawingRequests = [{
-        correlationId: 'correlation-id',
-        originalDrawingId: 'drawing1',
-        revisedDrawingId: 'drawing2',
-        transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        estimateId: 'estimate-id'
-      }]
-      subject
-        .orchestrateCopyAnnotationsToNewDrawing(
-          versionDrawingRequests
-        )
-        .subscribe((drawings) => {});
+      const versionDrawingRequests = [
+        {
+          correlationId: 'correlation-id',
+          originalDrawingId: 'drawing1',
+          revisedDrawingId: 'drawing2',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          estimateId: 'estimate-id',
+        },
+      ];
+      subject.orchestrateCopyAnnotationsToNewDrawing(versionDrawingRequests).subscribe((drawings) => {});
 
       const req = httpTestingController.expectOne(`${drawingsBaseUri}/v2/drawing/versions`);
       expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual([{
-        originalDrawingId: 'drawing1',
-        revisedDrawingId: 'drawing2',
-        transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        estimateId: 'estimate-id',
-        correlationId: 'correlation-id',
-      }]);
+      expect(req.request.body).toEqual([
+        {
+          originalDrawingId: 'drawing1',
+          revisedDrawingId: 'drawing2',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          estimateId: 'estimate-id',
+          correlationId: 'correlation-id',
+        },
+      ]);
 
       req.flush([]);
     });
@@ -67,18 +67,13 @@ describe('VersionDrawingsService', () => {
       const correlationIds = ['correlationId1', 'correlationId2'];
       const estimateId = 'estimateId';
 
-      subject
-        .orchestrateCopyAnnotationsCancelRequested(
-          correlationIds,
-          estimateId
-        )
-        .subscribe((cancel) => {});
+      subject.orchestrateCopyAnnotationsCancelRequested(correlationIds, estimateId).subscribe((cancel) => {});
 
       const req = httpTestingController.expectOne(`${drawingsBaseUri}/v2/drawing/cancelVersions`);
       expect(req.request.method).toEqual('POST');
       expect(req.request.body).toEqual({
         correlationIds,
-        estimateId
+        estimateId,
       });
 
       req.flush([]);
@@ -106,5 +101,4 @@ describe('VersionDrawingsService', () => {
       req.flush({});
     });
   });
-
 });

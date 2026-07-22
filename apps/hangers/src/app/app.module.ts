@@ -31,7 +31,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
     { provide: 'calculationApiURL', useValue: environment.apiUrl },
     provideTransloco({
       config: getTranslocoConfig(),
-      loader: TranslocoHttpLoader
+      loader: TranslocoHttpLoader,
     }),
     provideTranslocoLocale(),
   ],

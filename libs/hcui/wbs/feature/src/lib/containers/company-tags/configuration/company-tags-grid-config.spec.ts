@@ -42,8 +42,8 @@ describe('CompanyTagsGridConfig', () => {
     const dataFields = ['name'];
     const columnsConfig = TestBed.inject(WbsTagsGridColumnDefinition);
     columnsConfig.name = <any>{
-      dataField: 'name'
-    }
+      dataField: 'name',
+    };
 
     const config = TestBed.inject(CompanyTagsGridConfig);
 

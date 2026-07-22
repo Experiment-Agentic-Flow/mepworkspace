@@ -264,7 +264,11 @@ export class AutomateSearchCategoryComponent {
     }
   }
 
-  private createSchedulesAndContentList(schedules: AISchedule[], listCategory: string, assemblyCategory: AssemblyCategory) {
+  private createSchedulesAndContentList(
+    schedules: AISchedule[],
+    listCategory: string,
+    assemblyCategory: AssemblyCategory
+  ) {
     this.aiScheduleReaderComponentRef.instance.showInProgressSpinner = true;
     const estimateId = this.estimatesApi.selectedEstimateId();
 

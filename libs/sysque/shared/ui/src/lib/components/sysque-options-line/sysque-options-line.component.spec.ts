@@ -16,14 +16,11 @@ describe('SysqueOptionsLineComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ SysqueOptionsLineComponent ],
-      imports: [ CommonModule, FormsModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-    .compileComponents();
+      declarations: [SysqueOptionsLineComponent],
+      imports: [CommonModule, FormsModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -33,13 +30,23 @@ describe('SysqueOptionsLineComponent', () => {
 
   it('should create items from sysqueOption array', () => {
     component.sysqueOption = [
-      { title: 'title1', content: CableTrayComponent, expanded:false, enabled: true},
-      { title: 'title2', content: CableTrayComponent, expanded:true, enabled: false }
+      { title: 'title1', content: CableTrayComponent, expanded: false, enabled: true },
+      { title: 'title2', content: CableTrayComponent, expanded: true, enabled: false },
     ];
     component.ngOnInit();
     expect(component.items.length).toBe(2);
-    expect(component.items[0]).toEqual({title: 'title1', content: CableTrayComponent, expanded: false, enabled: true});
-    expect(component.items[1]).toEqual({title: 'title2', content: CableTrayComponent, expanded: true, enabled: false});
+    expect(component.items[0]).toEqual({
+      title: 'title1',
+      content: CableTrayComponent,
+      expanded: false,
+      enabled: true,
+    });
+    expect(component.items[1]).toEqual({
+      title: 'title2',
+      content: CableTrayComponent,
+      expanded: true,
+      enabled: false,
+    });
   });
 
   it('should not expand a disabled item', () => {
@@ -84,12 +91,16 @@ describe('SysqueOptionsLineComponent', () => {
 
   it('should update value and emit event when onValueChanged is called', () => {
     component.sysqueOption = [
-      { title: 'title1', content: CableTrayComponent, expanded:false, enabled: true},
-      { title: 'title2', content: CableTrayComponent, expanded:true, enabled: false }
+      { title: 'title1', content: CableTrayComponent, expanded: false, enabled: true },
+      { title: 'title2', content: CableTrayComponent, expanded: true, enabled: false },
     ] as SysqueOptionLineVM[];
     jest.spyOn(component.switchClicked, 'emit');
     component.onSwitchClick(component.sysqueOption[0]);
-    expect(component.switchClicked.emit).toHaveBeenCalledWith({ title: 'title1', content: CableTrayComponent, expanded:false, enabled: true});
+    expect(component.switchClicked.emit).toHaveBeenCalledWith({
+      title: 'title1',
+      content: CableTrayComponent,
+      expanded: false,
+      enabled: true,
+    });
   });
-
 });

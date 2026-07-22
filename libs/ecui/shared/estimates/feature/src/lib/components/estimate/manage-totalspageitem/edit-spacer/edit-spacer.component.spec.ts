@@ -11,7 +11,7 @@ describe('EditSpacerComponent', () => {
   let component: EditSpacerComponent;
   let fixture: ComponentFixture<EditSpacerComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -19,14 +19,12 @@ describe('EditSpacerComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        UiCommonModule
+        UiCommonModule,
       ],
       declarations: [EditSpacerComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -37,7 +35,8 @@ describe('EditSpacerComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       const spacer = new TotalsPageEditItem();
       spacer.totalsPageItem.name = 'name';
       fixture.detectChanges();
@@ -46,13 +45,13 @@ describe('EditSpacerComponent', () => {
       // Coverage
       component.ngOnChanges({
         focusByFieldName: new SimpleChange(undefined, true, true),
-        spacerToEdit: new SimpleChange(undefined, new TotalsPageEditItem(), true)
+        spacerToEdit: new SimpleChange(undefined, new TotalsPageEditItem(), true),
       });
       // else path
       component.focusByFieldName = '';
       component.ngOnChanges({
         focusByFieldName: new SimpleChange(undefined, undefined, true),
-        spacerToEdit: new SimpleChange(undefined, undefined, true)
+        spacerToEdit: new SimpleChange(undefined, undefined, true),
       });
     });
   });
@@ -75,10 +74,12 @@ describe('EditSpacerComponent', () => {
       component.spacerNameLogic.value = 'Spacer 1';
       const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.onNameChange();
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({
-        fieldName: 'name',
-        newValue: 'Spacer 1'
-      }));
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fieldName: 'name',
+          newValue: 'Spacer 1',
+        })
+      );
     });
 
     it('should not emit fieldChanged when there is a validation error on the name field', () => {

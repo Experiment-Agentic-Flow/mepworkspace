@@ -1,4 +1,4 @@
-import { BrowserSingleSelectData } from "./browser-singleselectdata"
+import { BrowserSingleSelectData } from './browser-singleselectdata';
 
 describe(BrowserSingleSelectData.name, () => {
   let subject: BrowserSingleSelectData;
@@ -22,19 +22,19 @@ describe(BrowserSingleSelectData.name, () => {
   describe('setPickUnitMismatchStatus', () => {
     it('should clear on match', () => {
       subject.unitTypeName = 'Length';
-      subject.setPickUnitMismatchStatus('ft', [{ code: 'ft', unitTypeDisplayName: 'Length'}], (key) => key);
+      subject.setPickUnitMismatchStatus('ft', [{ code: 'ft', unitTypeDisplayName: 'Length' }], (key) => key);
       expect(subject.singleSelectStatusMessage).toBeFalsy();
     });
 
     it('should clear if unitTypeName not set', () => {
       subject.unitTypeName = '';
-      subject.setPickUnitMismatchStatus('ft', [{ code: 'ft', unitTypeDisplayName: 'Length'}], (key) => key);
+      subject.setPickUnitMismatchStatus('ft', [{ code: 'ft', unitTypeDisplayName: 'Length' }], (key) => key);
       expect(subject.singleSelectStatusMessage).toBeFalsy();
     });
 
     it('should set on mismatch', () => {
       subject.unitTypeName = 'Area';
-      subject.setPickUnitMismatchStatus('ft', [{ code: 'ft', unitTypeDisplayName: 'Length'}], (key) => key);
+      subject.setPickUnitMismatchStatus('ft', [{ code: 'ft', unitTypeDisplayName: 'Length' }], (key) => key);
       expect(subject.singleSelectStatusMessage).toBeTruthy();
     });
   });

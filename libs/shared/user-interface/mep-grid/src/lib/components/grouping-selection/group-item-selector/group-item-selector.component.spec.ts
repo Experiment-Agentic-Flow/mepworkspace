@@ -12,9 +12,7 @@ describe('GroupItemSelectorComponent', () => {
     jest.clearAllMocks();
     TestBed.configureTestingModule({
       declarations: [GroupItemSelectorComponent, MockComponent(DxSelectBoxComponent)],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 

@@ -28,16 +28,16 @@ describe('AuthenticatedHeaderComponent', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [AuthenticatedHeaderComponent],
-      imports: [ModalModule.forRoot(),  HttpClientModule, RouterModule.forRoot([])],
+      imports: [ModalModule.forRoot(), HttpClientModule, RouterModule.forRoot([])],
       providers: [
         BsModalService,
         { provide: IdentityService, useClass: MockIdentityService },
         { provide: UserService, useClass: MockUserService },
         { provide: StateService, useValue: mockStateService },
-        { provide: ModalService, useClass: MockModalService},
+        { provide: ModalService, useClass: MockModalService },
         { provide: CustomerService, useClass: MockCustomerService },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     });
   });
 
@@ -92,8 +92,9 @@ describe('AuthenticatedHeaderComponent', () => {
   });
 
   it('should set hasChildren to true if there are children for the users company', () => {
-    jest.spyOn(component.customerService, 'getAllChildrenForCustomer').mockReturnValue(
-      of([MockFactory.getMockCustomerManufacturer(), MockFactory.getMockCustomerContractor()]));
+    jest
+      .spyOn(component.customerService, 'getAllChildrenForCustomer')
+      .mockReturnValue(of([MockFactory.getMockCustomerManufacturer(), MockFactory.getMockCustomerContractor()]));
     component.checkHasChildren();
     expect(component.hasChildren).toBe(true);
   });

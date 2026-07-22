@@ -1,7 +1,11 @@
 import { of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { ProjectEstimateService } from './project-estimate.service';
-import { WbsTypeClients, WbsLoadSaveService, WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import {
+  WbsTypeClients,
+  WbsLoadSaveService,
+  WbsLoadSaveServiceStub,
+} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EstimateService } from './estimate.service';
 
 describe('ProjectEstimateService', () => {
@@ -64,15 +68,19 @@ describe('ProjectEstimateService', () => {
     it('should delete all estimates matching the project id when multiple estimates exist', async () => {
       const eid2 = 'eid2';
       const wbsId2 = 'wid2';
-      estimateServiceSpy.get.mockReturnValue(of([
-        { projectId: pid, id: eid },
-        { projectId: pid, id: eid2 },
-        { projectId: 'other-pid', id: 'other-eid' },
-      ] as any));
-      jest.spyOn(wbsLoadSaveStub, 'getWbsHierarchies').mockReturnValue(of([
-        { id: wbsId, wbsTypeClient: WbsTypeClients.estimate, clientId: eid },
-        { id: wbsId2, wbsTypeClient: WbsTypeClients.estimate, clientId: eid2 },
-      ]));
+      estimateServiceSpy.get.mockReturnValue(
+        of([
+          { projectId: pid, id: eid },
+          { projectId: pid, id: eid2 },
+          { projectId: 'other-pid', id: 'other-eid' },
+        ] as any)
+      );
+      jest.spyOn(wbsLoadSaveStub, 'getWbsHierarchies').mockReturnValue(
+        of([
+          { id: wbsId, wbsTypeClient: WbsTypeClients.estimate, clientId: eid },
+          { id: wbsId2, wbsTypeClient: WbsTypeClients.estimate, clientId: eid2 },
+        ])
+      );
       const service = TestBed.inject(ProjectEstimateService);
 
       const result = await service.deleteEstimatesForProject(pid);

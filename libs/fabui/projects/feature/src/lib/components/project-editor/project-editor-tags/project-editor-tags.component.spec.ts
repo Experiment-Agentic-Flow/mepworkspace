@@ -7,7 +7,7 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
   }
   return {
     ModusWcButton: makeStub('modus-wc-button'),
-		ModusWcAlert: makeStub('modus-wc-alert'),
+    ModusWcAlert: makeStub('modus-wc-alert'),
     ModusWcCheckbox: makeStub('modus-wc-checkbox'),
     ModusWcDate: makeStub('modus-wc-date'),
     ModusWcFileDropzone: makeStub('modus-wc-file-dropzone'),
@@ -29,38 +29,38 @@ import { ProjectEditorTagsComponent } from './project-editor-tags.component';
 import { TagsFacade } from '@hcworkspace/fabui/shared/tags/data-access';
 
 describe('ProjectEditorTagsComponent', () => {
-	let component: ProjectEditorTagsComponent;
-	let fixture: ComponentFixture<ProjectEditorTagsComponent>;
+  let component: ProjectEditorTagsComponent;
+  let fixture: ComponentFixture<ProjectEditorTagsComponent>;
 
-	beforeEach(async () => {
-		await TestBed.configureTestingModule({
-			imports: [
-				ProjectEditorTagsComponent,
-				TranslocoTestingModule.forRoot({
-					langs: { en: {} },
-					translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
-				}),
-			],
-			providers: [
-				{
-					provide: TagsFacade,
-					useValue: {
-						tags$: of([]),
-						loading$: of(false),
-						error$: of(null),
-						getTags: jest.fn(),
-					},
-				},
-			],
-		}).compileComponents();
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        ProjectEditorTagsComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
+      ],
+      providers: [
+        {
+          provide: TagsFacade,
+          useValue: {
+            tags$: of([]),
+            loading$: of(false),
+            error$: of(null),
+            getTags: jest.fn(),
+          },
+        },
+      ],
+    }).compileComponents();
 
-		fixture = TestBed.createComponent(ProjectEditorTagsComponent);
-		fixture.componentRef.setInput('project', {});
-		component = fixture.componentInstance;
-		fixture.detectChanges();
-	});
+    fixture = TestBed.createComponent(ProjectEditorTagsComponent);
+    fixture.componentRef.setInput('project', {});
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
 
-	it('should create', () => {
-		expect(component).toBeTruthy();
-	});
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
 });

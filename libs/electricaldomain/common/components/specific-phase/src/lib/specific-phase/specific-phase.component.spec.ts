@@ -9,14 +9,14 @@ describe('SpecificPhaseComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SpecificPhaseComponent,
+      imports: [
+        SpecificPhaseComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
         }),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SpecificPhaseComponent);
@@ -27,7 +27,7 @@ describe('SpecificPhaseComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-    it('should return false if isInputEnabledSignal is undefined', () => {
+  it('should return false if isInputEnabledSignal is undefined', () => {
     component.isInputEnabledValue = undefined;
 
     expect(component.isInputEnabled).toBe(true);
@@ -41,7 +41,7 @@ describe('SpecificPhaseComponent', () => {
 
   it('should return false if isInputEnabledSignal returns false', () => {
     component.isInputEnabledValue = false;
-    
+
     expect(component.isInputEnabled).toBe(false);
   });
 });

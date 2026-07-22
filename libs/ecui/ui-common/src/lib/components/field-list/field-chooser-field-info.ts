@@ -8,11 +8,13 @@ export class FieldChooserFieldInfo {
   //For multi select
   isChecked = false;
 
-  constructor(public key: string, public displayName: string) {
-  }
+  constructor(
+    public key: string,
+    public displayName: string
+  ) {}
 }
 
 export enum FieldInfoSelectionMode {
   Single,
-  Multiple
+  Multiple,
 }

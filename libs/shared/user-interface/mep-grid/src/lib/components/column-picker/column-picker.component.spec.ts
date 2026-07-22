@@ -54,19 +54,17 @@ describe('MEPColumnPickerComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         CommonModule,
-        DevextremeTestDoublesModule, 
+        DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       declarations: [MEPColumnPickerComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MEPColumnPickerComponent);

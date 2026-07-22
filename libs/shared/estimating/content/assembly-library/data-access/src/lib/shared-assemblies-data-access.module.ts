@@ -23,11 +23,7 @@ import { SignalREffects } from 'ngrx-signalr-core';
     StoreModule.forFeature(fromAssemblies.ASSEMBLIES_FEATURE_KEY, fromAssemblies.reducer, {
       initialState: fromAssemblies.initialState,
     }),
-    EffectsModule.forFeature([
-      AssembliesEffects,
-      AssembliesOrchestratorEffects,
-      SignalREffects,
-    ]),
+    EffectsModule.forFeature([AssembliesEffects, AssembliesOrchestratorEffects, SignalREffects]),
   ],
   providers: [
     AssembliesService,

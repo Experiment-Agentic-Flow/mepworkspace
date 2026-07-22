@@ -115,7 +115,7 @@ describe('QuickListComponent', () => {
           useFactory: () => quickListFacadeStub,
         },
         { provide: MepToastService, useValue: mepToastService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -184,7 +184,7 @@ describe('QuickListComponent', () => {
       expect(component.showSpinner).toBe(false);
     });
   });
-  
+
   describe('onSearchClick', () => {
     let popupControlServiceSpy;
     let projectsFacade: SxmobileProjectsFacade;
@@ -498,17 +498,17 @@ describe('QuickListComponent', () => {
   describe('navigateFormBack', () => {
     it('should set isSecondFormPart to false', () => {
       component.isSecondFormPart = true;
-  
+
       component.navigateFormBack();
-  
+
       expect(component.isSecondFormPart).toBe(false);
     });
-  
+
     it('should not change isSecondFormPart if it is already false', () => {
       component.isSecondFormPart = false;
-  
+
       component.navigateFormBack();
-  
+
       expect(component.isSecondFormPart).toBe(false);
     });
   });

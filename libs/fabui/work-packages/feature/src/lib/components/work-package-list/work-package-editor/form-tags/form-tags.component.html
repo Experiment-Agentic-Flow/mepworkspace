@@ -7,9 +7,7 @@
       [size]="'md'"
       [bordered]="true"
       [placeholder]="
-        isTagLimitReached()
-          ? t('editor.tags.maxTagsPlaceholder', { max: maxTags })
-          : t('editor.tags.addTagPlaceholder')
+        isTagLimitReached() ? t('editor.tags.maxTagsPlaceholder', { max: maxTags }) : t('editor.tags.addTagPlaceholder')
       "
       [maxLength]="maxTagLength"
       (inputFocus)="onTagInputFocusChange(true)"
@@ -17,7 +15,7 @@
       (keydown)="onTagInputKeydown($event)"
     />
 
-    @if (!isTagLimitReached() && (suggestions().length > 0 || tagQuery())) {
+    @if (suggestionsOpen()) {
       <div class="wp-form-tags__suggestions-container">
         <ul class="wp-form-tags__suggestions suggestions-title">
           <li class="wp-form-tags__suggestion" role="presentation">
@@ -33,12 +31,14 @@
           </li>
         </ul>
         <ul class="wp-form-tags__suggestions suggestions-list" role="listbox">
-          @for (suggestion of suggestions(); track suggestion) {
-            <li class="wp-form-tags__suggestion" role="option">
+          @for (suggestion of suggestions(); track suggestion; let i = $index) {
+            <li class="wp-form-tags__suggestion" role="option" [attr.aria-selected]="highlightedIndex() === i">
               <button
                 type="button"
                 class="wp-form-tags__suggestion-button"
+                [class.active]="highlightedIndex() === i"
                 (click)="selectSuggestion(suggestion)"
+                (mouseenter)="setHighlightedIndex(i)"
               >
                 <span class="wp-form-tags__suggestion-icon modus-icons">tag</span>
                 <span class="wp-form-tags__suggestion-text">{{ suggestion }}</span>
@@ -46,10 +46,20 @@
             </li>
           }
         </ul>
-        @if (tagQuery() && !tags().includes(tagQuery()) && !suggestions().includes(tagQuery())) {
+        @if (showCreateOption()) {
           <ul class="wp-form-tags__suggestions suggestions-controls" role="listbox">
-            <li class="wp-form-tags__suggestion" role="option">
-              <button type="button" class="wp-form-tags__suggestion-button add-new" (click)="addTag()">
+            <li
+              class="wp-form-tags__suggestion"
+              role="option"
+              [attr.aria-selected]="highlightedIndex() === suggestions().length"
+            >
+              <button
+                type="button"
+                class="wp-form-tags__suggestion-button add-new"
+                [class.active]="highlightedIndex() === suggestions().length"
+                (click)="addTag()"
+                (mouseenter)="setHighlightedIndex(suggestions().length)"
+              >
                 <span class="wp-form-tags__suggestion-icon add modus-icons">add</span>
                 <span class="wp-form-tags__suggestion-text add">{{ t('editor.tags.create') }}</span>
                 <span class="wp-form-tags__tag-query">&quot;{{ tagQuery() }}&quot;</span>

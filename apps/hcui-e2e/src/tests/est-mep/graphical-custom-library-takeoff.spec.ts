@@ -6,12 +6,12 @@
 //       drawing-bearing estimate provisioned by drawing-seed.spec.ts
 // seed: src/tests/est-mep/drawing-seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
-import { EstimatePage } from "../../pages/estimate.page";
-import { generateRunId } from "../../utils/run-id";
-import { GraphicalTakeoffCanvasPage } from "../../pages/graphical-takeoff-canvas.page";
+import { test, expect } from '../../fixtures/index';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { AuditTrailGridPage } from '../../pages/audit-trail-grid.page';
+import { EstimatePage } from '../../pages/estimate.page';
+import { generateRunId } from '../../utils/run-id';
+import { GraphicalTakeoffCanvasPage } from '../../pages/graphical-takeoff-canvas.page';
 
 /**
  * Scans the audit-trail grid backwards (newest-first) for a row that
@@ -30,37 +30,18 @@ import { GraphicalTakeoffCanvasPage } from "../../pages/graphical-takeoff-canvas
  * Returns the matched row index, or -1 if not found.
  * Extracted at module scope to keep test-body nesting depth ≤ 4.
  */
-async function findTargetRowIndex(
-  auditTrail: AuditTrailGridPage,
-  expectedItemDescription: string
-): Promise<number> {
+async function findTargetRowIndex(auditTrail: AuditTrailGridPage, expectedItemDescription: string): Promise<number> {
   const normalize = AuditTrailGridPage.normalizeCellText;
-  const catalogs = await auditTrail.grid
-    .locator('[data-test-field="catalog"]')
-    .allInnerTexts();
-  const itemDescriptions = await auditTrail.grid
-    .locator('[data-test-field="itemDescription"]')
-    .allInnerTexts();
-  const drawingIds = await auditTrail.grid
-    .locator('[data-test-field="drawingId"]')
-    .allInnerTexts();
-  const counts = await auditTrail.grid
-    .locator('[data-test-field="count"]')
-    .allInnerTexts();
-  const lengths = await auditTrail.grid
-    .locator('[data-test-field="length"]')
-    .allInnerTexts();
+  const catalogs = await auditTrail.grid.locator('[data-test-field="catalog"]').allInnerTexts();
+  const itemDescriptions = await auditTrail.grid.locator('[data-test-field="itemDescription"]').allInnerTexts();
+  const drawingIds = await auditTrail.grid.locator('[data-test-field="drawingId"]').allInnerTexts();
+  const counts = await auditTrail.grid.locator('[data-test-field="count"]').allInnerTexts();
+  const lengths = await auditTrail.grid.locator('[data-test-field="length"]').allInnerTexts();
 
   // Include all five arrays in the guard so no column can be read past its
   // own bounds (lengths was previously excluded, allowing undefined → "" → 0
   // to silently satisfy the length ≈ 0 criterion).
-  const rowCount = Math.min(
-    catalogs.length,
-    itemDescriptions.length,
-    drawingIds.length,
-    counts.length,
-    lengths.length
-  );
+  const rowCount = Math.min(catalogs.length, itemDescriptions.length, drawingIds.length, counts.length, lengths.length);
 
   // Scan from the last row backwards so we always prefer the most
   // recently committed row. Orphaned rows from prior failed runs
@@ -70,16 +51,16 @@ async function findTargetRowIndex(
     const catalog = normalize(catalogs[i]);
     const itemDescription = normalize(itemDescriptions[i]);
     const drawingId = normalize(drawingIds[i]);
-    const countRaw = counts[i] ?? "";
-    const countNum = countRaw === "" ? 0 : Number(countRaw.replace(/,/g, ""));
-    const lengthRaw = lengths[i] ?? "";
-    const lengthNum = lengthRaw === "" ? 0 : Number(lengthRaw.replace(/,/g, ""));
+    const countRaw = counts[i] ?? '';
+    const countNum = countRaw === '' ? 0 : Number(countRaw.replace(/,/g, ''));
+    const lengthRaw = lengths[i] ?? '';
+    const lengthNum = lengthRaw === '' ? 0 : Number(lengthRaw.replace(/,/g, ''));
 
     if (
-      catalog === "Custom Library" &&
+      catalog === 'Custom Library' &&
       itemDescription === expectedItemDescription &&
-      drawingId !== "" &&
-      drawingId !== "No drawing" &&
+      drawingId !== '' &&
+      drawingId !== 'No drawing' &&
       Number.isFinite(countNum) &&
       countNum === 2 &&
       Number.isFinite(lengthNum) &&
@@ -91,7 +72,7 @@ async function findTargetRowIndex(
   return -1;
 }
 
-test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing Estimate (UI)", () => {
+test.describe('Graphical Custom Library Count-Based Takeoff — Drawing-Bearing Estimate (UI)', () => {
   // 10-minute budget: drawing background load can take up to 60 s on first
   // entry; canvas annotation + commit + Two-Stage audit-trail polling add
   // another ~90 s worst-case. The remaining headroom covers API setup /
@@ -147,9 +128,7 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
       } catch (error) {
         console.error(
           `[graphical-custom-library-takeoff] afterEach cleanup failed — ` +
-            `deleteList(${createdCustomLibraryListId}): ${
-              error instanceof Error ? error.message : String(error)
-            }`
+            `deleteList(${createdCustomLibraryListId}): ${error instanceof Error ? error.message : String(error)}`
         );
       }
     }
@@ -160,7 +139,7 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
     createdCustomLibraryListId = undefined;
   });
 
-  test("take off a count-based Custom Library item via canvas on the seeded drawing estimate and verify audit trail", async ({
+  test('take off a count-based Custom Library item via canvas on the seeded drawing estimate and verify audit trail', async ({
     page,
     estimatesApi,
     customLibrariesApi,
@@ -179,7 +158,7 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
     // `deleteResidualLists` rejects accidental empty / single-char passes so
     // a typo cannot wipe every list the user owns.
     // -------------------------------------------------------------------------
-    await customLibrariesApi.deleteResidualLists("E2E-CustomLibrary-");
+    await customLibrariesApi.deleteResidualLists('E2E-CustomLibrary-');
 
     // Step 1b — Provision a fresh list + single count-based item, both named
     // `customLibraryName`. Using the same name for list and item lets the
@@ -188,34 +167,28 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
     const runId = generateRunId();
     const customLibraryName = `E2E-CustomLibrary-${runId}`;
     const catalogNumber = `CL-CAT-${runId}`;
-    const sizeString = "1/2 in";
+    const sizeString = '1/2 in';
     const unitPrice = 25.5;
     const discountMultiplier = 1;
     const priceQuantity = 1;
     const netPrice = (unitPrice * discountMultiplier) / priceQuantity;
     const laborHours = 0.5;
 
-    const { list, item } =
-      await customLibrariesApi.createCountBasedCustomLibrary(
-        customLibraryName,
-        {
-          catalogNumber,
-          size: sizeString,
-          unitPrice,
-          netPrice,
-          laborHours,
-        }
-      );
+    const { list, item } = await customLibrariesApi.createCountBasedCustomLibrary(customLibraryName, {
+      catalogNumber,
+      size: sizeString,
+      unitPrice,
+      netPrice,
+      laborHours,
+    });
 
     expect(
       list.id,
-      `Custom Library list creation must return a non-empty id. ` +
-        `Response: ${JSON.stringify(list)}`
+      `Custom Library list creation must return a non-empty id. ` + `Response: ${JSON.stringify(list)}`
     ).toBeTruthy();
     expect(
       item.id,
-      `Custom Library item creation must return a non-empty id. ` +
-        `Response: ${JSON.stringify(item)}`
+      `Custom Library item creation must return a non-empty id. ` + `Response: ${JSON.stringify(item)}`
     ).toBeTruthy();
     // Assign AFTER truthy check so afterEach only attempts DELETE when the
     // POST actually returned an id.
@@ -233,12 +206,8 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
     // -------------------------------------------------------------------------
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedDrawingTakeoffEstimate.estimateName
-    );
-    await allEstimatesPage.goToEstimate(
-      sharedDrawingTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedDrawingTakeoffEstimate.estimateName);
+    await allEstimatesPage.goToEstimate(sharedDrawingTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);
     await estimatePage.waitForReady();
@@ -258,7 +227,7 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
     // Step 4: Select 'Custom Library' from the provider dropdown.
     // -------------------------------------------------------------------------
     const itemsTab = await estimatePage.openLibraryTab();
-    await itemsTab.ensureProvider("Custom Library");
+    await itemsTab.ensureProvider('Custom Library');
 
     // -------------------------------------------------------------------------
     // Step 5: Enter the created Custom Library name and click 'Search'.
@@ -276,9 +245,8 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
     // before any click that could trigger the request).
     const orchestratorResponse = page.waitForResponse(
       (resp) =>
-        /\/takeofforchestrators\/takeofforchestrator\/component-line-items/.test(
-          resp.url()
-        ) && resp.request().method() === "POST",
+        /\/takeofforchestrators\/takeofforchestrator\/component-line-items/.test(resp.url()) &&
+        resp.request().method() === 'POST',
       { timeout: 90_000 }
     );
 
@@ -316,7 +284,7 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
     // Await the orchestrator 202 response.
     const orchResp = await orchestratorResponse;
     if (orchResp.status() !== 202 || !orchResp.ok()) {
-      const body = await orchResp.text().catch(() => "<unreadable body>");
+      const body = await orchResp.text().catch(() => '<unreadable body>');
       throw new Error(
         `[graphical-custom-library-takeoff] component-line-items orchestrator returned ` +
           `${orchResp.status()} ${orchResp.statusText()} — ${body}`
@@ -333,14 +301,11 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
     } catch {
       // Empty or non-JSON 202 body — IDs not available inline.
     }
-    console.log(
-      `[graphical-custom-library-takeoff] Orchestrator response: ${JSON.stringify(orchBody)}`
-    );
-    const rawId =
-      orchBody?.id ?? orchBody?.lineItemId ?? orchBody?.estimateLineItemId;
-    if (typeof rawId === "string" && rawId) createdLineItemId = rawId;
+    console.log(`[graphical-custom-library-takeoff] Orchestrator response: ${JSON.stringify(orchBody)}`);
+    const rawId = orchBody?.id ?? orchBody?.lineItemId ?? orchBody?.estimateLineItemId;
+    if (typeof rawId === 'string' && rawId) createdLineItemId = rawId;
     const rawAnnotationGroupId = orchBody?.annotationGroupId;
-    if (typeof rawAnnotationGroupId === "string" && rawAnnotationGroupId) {
+    if (typeof rawAnnotationGroupId === 'string' && rawAnnotationGroupId) {
       createdAnnotationGroupId = rawAnnotationGroupId;
     }
 
@@ -366,15 +331,12 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
 
     // Stage 1: Row-count delta gate.
     await expect
-      .poll(
-        async () => auditTrail.itemDescriptionCells.count(),
-        {
-          timeout: 60_000,
-          message:
-            `[graphical-custom-library-takeoff] Audit trail did not gain a new ` +
-            `row within 60 s after canvas commit (baseline=${rowCountBefore}).`,
-        }
-      )
+      .poll(async () => auditTrail.itemDescriptionCells.count(), {
+        timeout: 60_000,
+        message:
+          `[graphical-custom-library-takeoff] Audit trail did not gain a new ` +
+          `row within 60 s after canvas commit (baseline=${rowCountBefore}).`,
+      })
       .toBeGreaterThanOrEqual(rowCountBefore + 1);
 
     // Stage 2: Find the specific row for this commit.
@@ -406,49 +368,41 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
     // assert that the audit-trail API scan still populates `createdLineItemId`.
     if (!createdLineItemId) {
       console.log(
-        `[graphical-custom-library-takeoff] Orchestrator returned no id — ` +
-          `resolving from audit trail API...`
+        `[graphical-custom-library-takeoff] Orchestrator returned no id — ` + `resolving from audit trail API...`
       );
       const auditItems = await estimatesApi.getAuditTrailItems(estimateId);
       const normalize = AuditTrailGridPage.normalizeCellText;
       for (const auditItem of auditItems as Record<string, unknown>[]) {
-        const catalog =
-          typeof auditItem["catalog"] === "string"
-            ? normalize(auditItem["catalog"])
-            : "";
-        const drawingId =
-          typeof auditItem["drawingId"] === "string"
-            ? auditItem["drawingId"]
-            : "";
+        const catalog = typeof auditItem['catalog'] === 'string' ? normalize(auditItem['catalog']) : '';
+        const drawingId = typeof auditItem['drawingId'] === 'string' ? auditItem['drawingId'] : '';
         // The API may return count under `count` or `quantity`; check both.
         const resolvedCount =
-          typeof auditItem["count"] === "number"
-            ? auditItem["count"]
-            : typeof auditItem["quantity"] === "number"
-            ? auditItem["quantity"]
-            : -1;
+          typeof auditItem['count'] === 'number'
+            ? auditItem['count']
+            : typeof auditItem['quantity'] === 'number'
+              ? auditItem['quantity']
+              : -1;
         // The API stores the raw catalog key; "ItemLibrary" maps to the
         // UI-rendered "Custom Library". Accept both forms here.
-        const isCustomLibrary =
-          catalog === "Custom Library" || catalog === "ItemLibrary";
+        const isCustomLibrary = catalog === 'Custom Library' || catalog === 'ItemLibrary';
         if (
           isCustomLibrary &&
-          drawingId !== "" &&
+          drawingId !== '' &&
           resolvedCount === 2 &&
-          typeof auditItem["id"] === "string" &&
-          auditItem["id"]
+          typeof auditItem['id'] === 'string' &&
+          auditItem['id']
         ) {
-          createdLineItemId = auditItem["id"] as string;
+          createdLineItemId = auditItem['id'] as string;
           if (
             !createdAnnotationGroupId &&
-            typeof auditItem["annotationGroupId"] === "string" &&
-            auditItem["annotationGroupId"]
+            typeof auditItem['annotationGroupId'] === 'string' &&
+            auditItem['annotationGroupId']
           ) {
-            createdAnnotationGroupId = auditItem["annotationGroupId"] as string;
+            createdAnnotationGroupId = auditItem['annotationGroupId'] as string;
           }
           console.log(
             `[graphical-custom-library-takeoff] Resolved id: "${createdLineItemId}" ` +
-              `(annotationGroupId="${createdAnnotationGroupId ?? "n/a"}")`
+              `(annotationGroupId="${createdAnnotationGroupId ?? 'n/a'}")`
           );
           break;
         }
@@ -457,16 +411,12 @@ test.describe("Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
 
     // Assert the drawingId cell shows the shared drawing name (not "No
     // drawing"), confirming the canvas annotation was linked to the line item.
-    const drawingIdCells = auditTrail.grid.locator(
-      '[data-test-field="drawingId"]'
-    );
+    const drawingIdCells = auditTrail.grid.locator('[data-test-field="drawingId"]');
     await expect
       .poll(
         async () => {
           const texts = await drawingIdCells.allInnerTexts();
-          return texts.some((t) =>
-            t.includes(sharedDrawingTakeoffEstimate.drawingName)
-          );
+          return texts.some((t) => t.includes(sharedDrawingTakeoffEstimate.drawingName));
         },
         { timeout: 15_000 }
       )

@@ -260,8 +260,6 @@ describe('CostAllocationGridComponent', () => {
     });
   });
 
-
-
   describe('selectedItemsChanged output', () => {
     it('should emit selectedItemsChanged with the matching CostAllocation objects for the selected row keys', () => {
       fixture.componentRef.setInput('costAllocations', mockCostAllocations);
@@ -376,7 +374,9 @@ describe('CostAllocationGridComponent', () => {
       component.onCostCategoryClick(event, CostGroupType.IndirectLabor);
 
       expect(event.stopPropagation).toHaveBeenCalled();
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/estimate-closeout/labor'], { state: { laborSubSection: 'IndirectLabor' } });
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/estimate-closeout/labor'], {
+        state: { laborSubSection: 'IndirectLabor' },
+      });
     });
 
     it('should navigate to /estimate-closeout/general-expenses for Overhead', () => {
@@ -694,7 +694,11 @@ describe('CostAllocationGridComponent', () => {
       // Use multiple setTimeout ticks to ensure the deferred columnOption call executes
       setTimeout(() => {
         setTimeout(() => {
-          expect(mockMepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('costGroupName', 'filterValue', 'Quotes');
+          expect(mockMepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+            'costGroupName',
+            'filterValue',
+            'Quotes'
+          );
           expect(mockMepGrid.dxGrid.instance.clearFilter).not.toHaveBeenCalled();
           done();
         }, 0);
@@ -868,8 +872,6 @@ describe('CostAllocationGridComponent', () => {
       }, 10);
     });
   });
-
-
 
   describe('handleReadOnlyCellClick', () => {
     let mockGridInstance: any;

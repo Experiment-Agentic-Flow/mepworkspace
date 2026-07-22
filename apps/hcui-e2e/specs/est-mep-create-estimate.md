@@ -8,16 +8,16 @@ a modal dialog opened via the **Create Estimate** button in the grid toolbar.
 
 The Create Estimate modal exposes the following fields:
 
-| Field               | Required | Notes                                                                    |
-|---------------------|----------|--------------------------------------------------------------------------|
-| Name                | Yes      | Free text. Unique per run — `Date.now()` suffix prevents collisions.     |
-| Estimate ID         | No       | User-defined identifier string.                                          |
-| Measurement Units   | Yes      | Radio buttons: `Imperial (feet, inches)` or `Metric (centimeters, meters)`. |
-| Submit By Date      | No       | `MM/DD/YYYY` via `dx-date-box`.                                          |
-| Industry            | No       | ng-select dropdown. Defaults to first available option.                  |
-| Labor Units         | No       | ng-select dropdown. Defaults to first available option.                  |
-| Status              | No       | ng-select dropdown. Defaults to `Draft`.                                 |
-| Project             | No       | ng-select — leave blank to auto-create a Connect project via orchestrator.|
+| Field             | Required | Notes                                                                       |
+| ----------------- | -------- | --------------------------------------------------------------------------- |
+| Name              | Yes      | Free text. Unique per run — `Date.now()` suffix prevents collisions.        |
+| Estimate ID       | No       | User-defined identifier string.                                             |
+| Measurement Units | Yes      | Radio buttons: `Imperial (feet, inches)` or `Metric (centimeters, meters)`. |
+| Submit By Date    | No       | `MM/DD/YYYY` via `dx-date-box`.                                             |
+| Industry          | No       | ng-select dropdown. Defaults to first available option.                     |
+| Labor Units       | No       | ng-select dropdown. Defaults to first available option.                     |
+| Status            | No       | ng-select dropdown. Defaults to `Draft`.                                    |
+| Project           | No       | ng-select — leave blank to auto-create a Connect project via orchestrator.  |
 
 When no project is selected the orchestrator provisions a new Trimble Connect
 project in the background. The grid row will temporarily show

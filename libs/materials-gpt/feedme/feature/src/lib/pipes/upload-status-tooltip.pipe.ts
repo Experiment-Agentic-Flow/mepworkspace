@@ -7,7 +7,7 @@ import { UploadStatus, UploadStatusTooltips } from '@hcworkspace/materials-gpt/f
 })
 export class UploadStatusTooltipPipe implements PipeTransform {
   transform(status: UploadStatus, statusDetail?: string): string {
-    if (status === UploadStatus.Failed && statusDetail ) {
+    if (status === UploadStatus.Failed && statusDetail) {
       return statusDetail;
     }
     if (status === UploadStatus.Processing && statusDetail) {

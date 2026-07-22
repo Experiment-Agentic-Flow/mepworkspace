@@ -21,7 +21,9 @@ describe('BulkEditEffects', () => {
   let webViewServiceMock: jest.Mocked<Pick<WebViewService, 'postMessage'>>;
   let subscription: Subscription;
 
-  const createApplyResponse = (overrides: Partial<ApplyResponseForMultipleProtectiveDevices> = {}): ApplyResponseForMultipleProtectiveDevices => ({
+  const createApplyResponse = (
+    overrides: Partial<ApplyResponseForMultipleProtectiveDevices> = {}
+  ): ApplyResponseForMultipleProtectiveDevices => ({
     success: true,
     errors: [],
     eventIds: [],
@@ -67,13 +69,13 @@ describe('BulkEditEffects', () => {
   afterEach(() => {
     subscription?.unsubscribe();
   });
-  
+
   it('should work', () => {
     actions = hot('-a-|', { a: BulkEditActions.initBulkEdit() });
 
     const expected = hot('-a-|', { a: BulkEditActions.loadBulkEditSuccess({ bulkEdit: [] }) });
 
-      expect(effects.init$).toBeObservable(expected);
+    expect(effects.init$).toBeObservable(expected);
   });
 
   describe('batchApplyCablesSuccess$', () => {
@@ -200,7 +202,6 @@ describe('BulkEditEffects', () => {
       expect(effects.batchApplyProtectiveDevices$).toBeObservable(expected);
     });
 
-  
     it('should call batchApplyProtectiveDevices with the correct projectId and proposedStates', async () => {
       // Arrange
       const response = createApplyResponse();
@@ -214,8 +215,6 @@ describe('BulkEditEffects', () => {
       expect(bulkEditServiceMock.batchApplyProtectiveDevices).toHaveBeenCalledWith(projectId, proposedStates);
     });
   });
-
-  
 
   describe('batchApplyProtectiveDevicesSuccess$', () => {
     it('should dispatch emitProtectiveDeviceTriggeredEvents from the apply response', () => {

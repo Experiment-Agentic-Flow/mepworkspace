@@ -144,12 +144,12 @@ Same as HON-38340 / HON-38341. Additionally:
 
 - That parent row's cells reflect the typed Count and the absent Length:
 
-  | Column      | Expected value | Why                                                      |
-  |-------------|----------------|----------------------------------------------------------|
-  | `length`    | `0`            | Empty cell normalised to 0 — no length for count-only.   |
-  | `count`     | `5`            | Count typed in step 9.                                   |
-  | `origin`    | `Manual`       | No graphical takeoff. Mirrors HON-38253 / HON-38322.     |
-  | `drawingId` | `No drawing`   | No drawing linked.                                       |
+  | Column      | Expected value | Why                                                    |
+  | ----------- | -------------- | ------------------------------------------------------ |
+  | `length`    | `0`            | Empty cell normalised to 0 — no length for count-only. |
+  | `count`     | `5`            | Count typed in step 9.                                 |
+  | `origin`    | `Manual`       | No graphical takeoff. Mirrors HON-38253 / HON-38322.   |
+  | `drawingId` | `No drawing`   | No drawing linked.                                     |
 
   The `catalog` column and derived columns (`netPrice`, `priceTotal`,
   `laborTotal`, `discountMultiplier`) are **not** asserted — same rationale

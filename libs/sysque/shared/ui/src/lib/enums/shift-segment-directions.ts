@@ -3,8 +3,8 @@
  */
 
 export enum ShiftElementDirections {
-    MoveRight,
-    MoveLeft,
-    MoveRightEnd,
-    MoveLeftEnd
-  }
+  MoveRight,
+  MoveLeft,
+  MoveRightEnd,
+  MoveLeftEnd,
+}

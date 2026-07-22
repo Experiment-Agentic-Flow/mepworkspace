@@ -17,8 +17,10 @@ import { MEPSummaryOptions } from './summary-options';
 import { createToolbarOptions, MEPToolbarOptions } from './toolbar-options';
 
 // https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
-export interface MEPGridOptions
-  extends Omit<dxDataGridOptions, 'columns' | 'summary' | 'selection' | 'grouping' | 'editing'> {
+export interface MEPGridOptions extends Omit<
+  dxDataGridOptions,
+  'columns' | 'summary' | 'selection' | 'grouping' | 'editing'
+> {
   currencySymbol?: string;
   editing?: MEPEditingOptions;
   extensionMethods?: MEPExtensionMethods;

@@ -19,14 +19,14 @@ describe('FinalmaterialcalculatorComponent', () => {
   let featureFlagsApi: FeatureFlagsApi;
 
   const dummyMaterialPricingModel: MaterialPricingModel = {
-      subtotal: 0,
-      tax: 0,
-      overhead: 0,
-      markup: 0,
-      total: 0,
-      pricedItemsTotalCost: 0,
-      quotedItemsTotalCost: 0,
-    };
+    subtotal: 0,
+    tax: 0,
+    overhead: 0,
+    markup: 0,
+    total: 0,
+    pricedItemsTotalCost: 0,
+    quotedItemsTotalCost: 0,
+  };
 
   const featureToggleData = {
     TruEst_UKLicense: false,
@@ -51,9 +51,7 @@ describe('FinalmaterialcalculatorComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [FinalmaterialcalculatorComponent, MockComponent(FinalmaterialdetailComponent)],
-      providers: [{ provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: FeatureFlagsApi, useValue: featureFlagsApi }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FinalmaterialcalculatorComponent);

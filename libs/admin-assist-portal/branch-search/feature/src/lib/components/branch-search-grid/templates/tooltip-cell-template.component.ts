@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'mep-tooltip-cell-template',
@@ -9,20 +9,22 @@ import { Component } from "@angular/core";
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-       <modus-wc-tooltip [content]="cell.data[cell.column.dataField]" position="bottom">
-          <span class="truncate-text">{{ cell.data[cell.column.dataField] }}</span>
-       </modus-wc-tooltip>
+      <modus-wc-tooltip [content]="cell.data[cell.column.dataField]" position="bottom">
+        <span class="truncate-text">{{ cell.data[cell.column.dataField] }}</span>
+      </modus-wc-tooltip>
     </div>
   `,
-  styles: [`
-    .truncate-text {
-      white-space: nowrap !important;       
-      overflow: hidden;         
-      text-overflow: ellipsis;
-      display: block;
-    }
-  `],
-  standalone: false
+  styles: [
+    `
+      .truncate-text {
+        white-space: nowrap !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+      }
+    `,
+  ],
+  standalone: false,
 })
 export class TooltipCellTemplateComponent {
   constructor() {}

@@ -14,7 +14,6 @@ export class PublishAutocountEventsEffects {
       map((action) => {
         return AutocountEvents.runAIForSelectedDrawingsV2();
       })
-    ));
-
-  
+    )
+  );
 }

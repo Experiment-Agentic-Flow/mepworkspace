@@ -39,12 +39,7 @@
               },
               {
                 "sourceTag": "type:data-access",
-                "onlyDependOnLibsWithTags": [
-                  "type:model",
-                  "type:data-access",
-                  "type:api",
-                  "scope:shared"
-                ]
+                "onlyDependOnLibsWithTags": ["type:model", "type:data-access", "type:api", "scope:shared"]
               }
             ]
           }

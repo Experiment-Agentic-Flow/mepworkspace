@@ -14,7 +14,7 @@ export class DrawingCompareEffects {
       ofType(DrawingCompareActions.manuallyAlignDrawings),
       concatMap((action) =>
         this.drawingCompareService.manuallyAlignDrawings(action.drawingPoints).pipe(
-          map((matrix: []) => DrawingCompareActions.manuallyAlignDrawingsSuccess({matrix})),
+          map((matrix: []) => DrawingCompareActions.manuallyAlignDrawingsSuccess({ matrix })),
           catchError((_) => {
             this.toastService.error(
               this.translocoService.translate('sharedDrawingCompareDataAccess.drawingCompareFailed')
@@ -40,7 +40,7 @@ export class DrawingCompareEffects {
             action.rotation
           )
           .pipe(
-            map((matrix: []) => DrawingCompareActions.automaticallyAlignDrawingsSuccess({matrix})),
+            map((matrix: []) => DrawingCompareActions.automaticallyAlignDrawingsSuccess({ matrix })),
             catchError((_) => {
               this.toastService.error(
                 this.translocoService.translate('sharedDrawingCompareDataAccess.drawingCompareFailed')

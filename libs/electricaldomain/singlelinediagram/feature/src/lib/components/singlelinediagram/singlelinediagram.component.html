@@ -1,8 +1,14 @@
 <form class="marginLeft">
-    <h1>Single Line Diagram for the Electrical Domain - It's Nearly Done...</h1>
-    <h4>Project Id : {{projectId}}</h4>
-    <button (click)="refresh()">Refresh</button>
-    <a [routerLink]="['/project',projectId]">Project Summary</a>
-    <br/>
-    <canvas id="ourCanvas" width="2000" height="2000" style="border:1px solid #000000;" (click)="canvasclick($event)"></canvas>
+  <h1>Single Line Diagram for the Electrical Domain - It's Nearly Done...</h1>
+  <h4>Project Id : {{ projectId }}</h4>
+  <button (click)="refresh()">Refresh</button>
+  <a [routerLink]="['/project', projectId]">Project Summary</a>
+  <br />
+  <canvas
+    id="ourCanvas"
+    width="2000"
+    height="2000"
+    style="border: 1px solid #000000"
+    (click)="canvasclick($event)"
+  ></canvas>
 </form>

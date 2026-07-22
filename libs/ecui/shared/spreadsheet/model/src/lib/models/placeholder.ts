@@ -1,2 +1,2 @@
 // Placeholder type
-export function nothingSS_Spreadsheet() {};
+export function nothingSS_Spreadsheet() {}

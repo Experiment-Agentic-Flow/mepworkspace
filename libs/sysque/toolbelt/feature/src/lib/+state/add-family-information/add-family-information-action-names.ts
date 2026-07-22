@@ -36,5 +36,6 @@ export class AddFamilyInformationActionsNames {
   static ValidateAndGetDataSuccess = (): string => '[AddFamilyInformation] ValidateAndGetData Success';
 
   static ApplyDeviceEquipmentDetails = (): string => '[AddFamilyInformation] ApplyDeviceEquipmentDetails';
-  static ApplyDeviceEquipmentDetailsSuccess = (): string => '[AddFamilyInformation] ApplyDeviceEquipmentDetails Success';
+  static ApplyDeviceEquipmentDetailsSuccess = (): string =>
+    '[AddFamilyInformation] ApplyDeviceEquipmentDetails Success';
 }

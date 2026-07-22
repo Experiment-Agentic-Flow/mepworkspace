@@ -13,15 +13,12 @@ describe('SignedDecimalPipe', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        SignedDecimalPipe,
-        provideTranslocoLocale(),
-      ]
+      providers: [SignedDecimalPipe, provideTranslocoLocale()],
     });
     pipe = TestBed.inject(SignedDecimalPipe);
   });

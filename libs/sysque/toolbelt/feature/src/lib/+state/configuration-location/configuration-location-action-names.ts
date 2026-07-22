@@ -3,8 +3,7 @@
  */
 
 export class ConfigurationLocationActionNames {
+  static GetFolder = (): string => '[Configuration Location] GetFolderPath';
 
-    static GetFolder = (): string => '[Configuration Location] GetFolderPath';
-
-    static GetFolderSuccess = (): string => '[Configuration Location] GetFolder Success';
+  static GetFolderSuccess = (): string => '[Configuration Location] GetFolder Success';
 }

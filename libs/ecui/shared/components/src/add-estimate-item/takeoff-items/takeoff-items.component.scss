@@ -3,7 +3,8 @@
   flex-wrap: nowrap;
   outline: none;
 
-  &:hover, &:focus {
+  &:hover,
+  &:focus {
     background-color: #cfe1ee;
   }
 }
@@ -21,15 +22,15 @@
 }
 
 .takeoff-item-icon {
-  font-size: 18px; 
-  color: #6A6976;
+  font-size: 18px;
+  color: #6a6976;
   cursor: pointer;
 }
 
 .highlight {
-  background-color: #BCD5E7 !important;
+  background-color: #bcd5e7 !important;
 }
 
 .row-disabled {
-  pointer-events: none
+  pointer-events: none;
 }

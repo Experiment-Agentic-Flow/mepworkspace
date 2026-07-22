@@ -1,6 +1,6 @@
 import { TranslocoService } from '@jsverse/transloco';
-import { FilterCondition, FilterConditionTypes } from "./filter-condition";
-import { FilterConditionTypeUtils } from "./filter-condition-type-utils";
+import { FilterCondition, FilterConditionTypes } from './filter-condition';
+import { FilterConditionTypeUtils } from './filter-condition-type-utils';
 import { FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FilterItem } from './filter-item';
@@ -8,23 +8,31 @@ import { IFilterComponent } from './filter-component.interface';
 import { ValueChecked } from './value-checked';
 
 // condition may be undefined
-export type FilterFunc = (item: any, columnName: string, filterColumnValues: any[], condition: FilterCondition) => boolean;
+export type FilterFunc = (
+  item: any,
+  columnName: string,
+  filterColumnValues: any[],
+  condition: FilterCondition
+) => boolean;
 
 export class FilterSource {
-  static blanks = "(Blanks)";
+  static blanks = '(Blanks)';
 
   filterComponent: IFilterComponent;
 
   // These two apply to FilterComponent.recordSrc
-  constructor(public columnName: string, public displayName: string) {}
+  constructor(
+    public columnName: string,
+    public displayName: string
+  ) {}
 
   // It may be different than recordSrc
   source: any[] = [];
   // These two apply to source
   // Property name of value, e.g. Role/Division/CostType's id; allows different prop like User's email/firstname
-  valueName = "id";
+  valueName = 'id';
   // Property name of text display, e.g. Role/Division/CostType's name; allows different prop like Item's code
-  textName = "name";
+  textName = 'name';
   dataType = DataType.String;
   isDataNullable = true;
   // Check all boxes by default?
@@ -44,7 +52,7 @@ export class FilterSource {
   private _foundItems: FilterItem[] = [];
 
   get filterCount(): number {
-    const fCount = this.dispalySource.filter(filter => filter.checked === true);
+    const fCount = this.dispalySource.filter((filter) => filter.checked === true);
     return fCount.length;
   }
 
@@ -68,16 +76,16 @@ export class FilterSource {
     // Store value from valueName prop
     filter.value = item[this.valueName];
     const value = FieldPath.getValueFromPropertyPath(item, this.textName);
-    filter.text = (value !== undefined && value !== null) ? value.toString() : FilterSource.blanks;
-    if (item.hasOwnProperty("checked")) {
-      filter.checked = item["checked"]
+    filter.text = value !== undefined && value !== null ? value.toString() : FilterSource.blanks;
+    if (item.hasOwnProperty('checked')) {
+      filter.checked = item['checked'];
     }
     return filter;
   }
 
   initDisplaySource() {
     this.dispalySource.clear();
-    this.source.forEach(item => this.dispalySource.push(this.toFilterItem(item)));
+    this.source.forEach((item) => this.dispalySource.push(this.toFilterItem(item)));
     this.updateFoundItems();
   }
 
@@ -85,7 +93,7 @@ export class FilterSource {
   // And by "find filters", we mean mark the FilterByValue items (that are bound to the checkboxes) as 'found' or not by
   // the text search capability.  This will restrict which checkboxes are visible to the user
   findItems(inputLowerCase: string) {
-    this.dispalySource.forEach(i => {
+    this.dispalySource.forEach((i) => {
       i.found = FieldUtils.toLocaleLowerCase(i.text).indexOf(inputLowerCase) > -1;
     });
     this.updateFoundItems();
@@ -97,11 +105,11 @@ export class FilterSource {
   }
 
   updateFoundItems() {
-    let filtered = this.dispalySource.filter(i => i.found);
+    let filtered = this.dispalySource.filter((i) => i.found);
     if (this.isUnique) {
       const map = new Map();
       const temp = [];
-      filtered.forEach(fi => {
+      filtered.forEach((fi) => {
         if (!map.has(fi.text)) {
           map.set(fi.text, true); // set any value to Map
           temp.push(fi);
@@ -114,7 +122,7 @@ export class FilterSource {
 
   getCheckedValues(): (string | number | boolean | Date)[] {
     const values: (string | number | boolean | Date)[] = [];
-    Object.keys(this.filterByValueChecked).forEach(key => {
+    Object.keys(this.filterByValueChecked).forEach((key) => {
       const value = this.filterByValueChecked[key];
       if (value.checked) {
         values.push(value.filterValue.value);

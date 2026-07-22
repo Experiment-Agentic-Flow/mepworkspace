@@ -2,15 +2,15 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { expect, type Locator, type Page } from "@playwright/test";
-import { BasePage } from "./base.page";
-import { EstimateItemsTabPage } from "./estimate-items-tab.page";
-import { AuditTrailGridPage } from "./audit-trail-grid.page";
-import { AssembliesTabPage } from "./assemblies-tab.page";
-import { EstimateAssembliesTabPage } from "./estimate-assemblies-tab.page";
-import { FavoritesTabPage } from "./favorites-tab.page";
-import { LibraryTabPage } from "./library-tab.page";
-import { OVERLAY_WAIT_TIMEOUT_MS } from "../utils/timeouts";
+import { expect, type Locator, type Page } from '@playwright/test';
+import { BasePage } from './base.page';
+import { EstimateItemsTabPage } from './estimate-items-tab.page';
+import { AuditTrailGridPage } from './audit-trail-grid.page';
+import { AssembliesTabPage } from './assemblies-tab.page';
+import { EstimateAssembliesTabPage } from './estimate-assemblies-tab.page';
+import { FavoritesTabPage } from './favorites-tab.page';
+import { LibraryTabPage } from './library-tab.page';
+import { OVERLAY_WAIT_TIMEOUT_MS } from '../utils/timeouts';
 
 /**
  * Page Object Model for the Estimate detail page (`/estimate-takeoff`).
@@ -112,15 +112,13 @@ export class EstimatePage extends BasePage {
     // IDs are stable in the HCUI takeoff sidebar (Priority 1 of the locator
     // hierarchy), so we use them directly rather than role+name to avoid
     // ambiguity with translated labels in non-English locales.
-    this.estimateItemsTabLink = page.locator("#estimateTakeoffCustomItem");
-    this.itemsTabLink = page.locator("#estimateTakeoffSearch");
-    this.auditTrailTabLink = page.locator("#estimateTakeoffAuditTrail");
-    this.assembliesTabLink = page.locator("#assembliesTakeoff");
-    this.favoritesTabLink = page.locator("#favoritesTakeoff");
-    this.estimateAssembliesTabLink = page.locator(
-      "#estimateAssembliesTakeoff"
-    );
-    this.continueWithoutDrawingsButton = page.locator("#btnNavigateAuditTrail");
+    this.estimateItemsTabLink = page.locator('#estimateTakeoffCustomItem');
+    this.itemsTabLink = page.locator('#estimateTakeoffSearch');
+    this.auditTrailTabLink = page.locator('#estimateTakeoffAuditTrail');
+    this.assembliesTabLink = page.locator('#assembliesTakeoff');
+    this.favoritesTabLink = page.locator('#favoritesTakeoff');
+    this.estimateAssembliesTabLink = page.locator('#estimateAssembliesTakeoff');
+    this.continueWithoutDrawingsButton = page.locator('#btnNavigateAuditTrail');
   }
 
   /**
@@ -130,10 +128,10 @@ export class EstimatePage extends BasePage {
    */
   async goto(): Promise<void> {
     throw new Error(
-      "EstimatePage is not reachable via direct navigation. " +
-        "Open it via AllEstimatesPage.goToEstimate(estimateName) — the resilient " +
-        "dblclick + resolver chain primes selectedEstimate state before the " +
-        "router lands on /estimate-takeoff."
+      'EstimatePage is not reachable via direct navigation. ' +
+        'Open it via AllEstimatesPage.goToEstimate(estimateName) — the resilient ' +
+        'dblclick + resolver chain primes selectedEstimate state before the ' +
+        'router lands on /estimate-takeoff.'
     );
   }
 
@@ -178,11 +176,11 @@ export class EstimatePage extends BasePage {
     // time out — that still surfaces as the AggregateError caught
     // below and reported with a diagnostic-rich message.
     const sidebarReady = this.estimateItemsTabLink
-      .waitFor({ state: "visible", timeout: 60_000 })
-      .then(() => "sidebar" as const);
+      .waitFor({ state: 'visible', timeout: 60_000 })
+      .then(() => 'sidebar' as const);
     const optionsLanding = this.continueWithoutDrawingsButton
-      .waitFor({ state: "visible", timeout: 60_000 })
-      .then(() => "options" as const);
+      .waitFor({ state: 'visible', timeout: 60_000 })
+      .then(() => 'options' as const);
 
     // Attach rejection swallowers BEFORE the `await Promise.any(...)`
     // below so the losing leg's eventual rejection has a handler in
@@ -200,7 +198,7 @@ export class EstimatePage extends BasePage {
     sidebarReady.catch(() => undefined);
     optionsLanding.catch(() => undefined);
 
-    let winner: "sidebar" | "options" | null;
+    let winner: 'sidebar' | 'options' | null;
     try {
       winner = await Promise.any([sidebarReady, optionsLanding]);
     } catch {
@@ -221,24 +219,22 @@ export class EstimatePage extends BasePage {
       );
     }
 
-    if (winner === "options") {
+    if (winner === 'options') {
       await this.continueWithoutDrawingsButton.click();
       // Match the main race's diagnostic-rich pattern: a bare 30 s
       // timeout here would surface as "Locator.waitFor: Timeout 30000ms
       // exceeded" with no context about which transition failed. Wrap
       // with the same URL-aware error shape.
-      await this.estimateItemsTabLink
-        .waitFor({ state: "visible", timeout: 30_000 })
-        .catch(() => {
-          const url = this.page.url();
-          throw new Error(
-            `[EstimatePage] After clicking "Continue without drawings" ` +
-              `(#btnNavigateAuditTrail), the takeoff sidebar ` +
-              `(#estimateTakeoffCustomItem) did not appear within 30 s. ` +
-              `Current URL: ${url}. The /estimate-takeoff resolver chain may ` +
-              `be stalled — check NgRx state for the selected estimate.`
-          );
-        });
+      await this.estimateItemsTabLink.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => {
+        const url = this.page.url();
+        throw new Error(
+          `[EstimatePage] After clicking "Continue without drawings" ` +
+            `(#btnNavigateAuditTrail), the takeoff sidebar ` +
+            `(#estimateTakeoffCustomItem) did not appear within 30 s. ` +
+            `Current URL: ${url}. The /estimate-takeoff resolver chain may ` +
+            `be stalled — check NgRx state for the selected estimate.`
+        );
+      });
     }
   }
 
@@ -361,17 +357,14 @@ export class EstimatePage extends BasePage {
     // (Playwright treats a non-existent element as hidden). In the legacy tab
     // layout they prevent the spinner from intercepting the tab click.
     await this.page
-      .locator(".mep-spinner-background")
+      .locator('.mep-spinner-background')
       .first()
-      .waitFor({ state: "hidden", timeout: OVERLAY_WAIT_TIMEOUT_MS });
+      .waitFor({ state: 'hidden', timeout: OVERLAY_WAIT_TIMEOUT_MS });
+    await this.page.locator('.dx-loadpanel').first().waitFor({ state: 'hidden', timeout: OVERLAY_WAIT_TIMEOUT_MS });
     await this.page
-      .locator(".dx-loadpanel")
+      .locator('mep-connection-interrupted')
       .first()
-      .waitFor({ state: "hidden", timeout: OVERLAY_WAIT_TIMEOUT_MS });
-    await this.page
-      .locator("mep-connection-interrupted")
-      .first()
-      .waitFor({ state: "hidden", timeout: OVERLAY_WAIT_TIMEOUT_MS });
+      .waitFor({ state: 'hidden', timeout: OVERLAY_WAIT_TIMEOUT_MS });
 
     const usedTab = await this.auditTrailTabLink.isVisible();
     if (usedTab) {
@@ -380,7 +373,7 @@ export class EstimatePage extends BasePage {
       // class sets `pointer-events: none`, causing the parent
       // `dx-toolbar-item-content` wrapper to intercept the click. Wait for
       // the class to be removed before clicking.
-      await expect(this.auditTrailTabLink).not.toHaveClass("disabled", {
+      await expect(this.auditTrailTabLink).not.toHaveClass('disabled', {
         timeout: 30_000,
       });
       await this.auditTrailTabLink.click();
@@ -396,7 +389,7 @@ export class EstimatePage extends BasePage {
       throw new Error(
         `[EstimatePage] #auditTrailGrid did not appear within the expected ` +
           `timeout. Current URL: ${url}. Layout branch: ` +
-          `${usedTab ? "legacy tab (clicked #estimateTakeoffAuditTrail)" : "adaptive split-pane (no tab click)"}. ` +
+          `${usedTab ? 'legacy tab (clicked #estimateTakeoffAuditTrail)' : 'adaptive split-pane (no tab click)'}. ` +
           `Ensure waitForReady() completed before calling openAuditTrailTab().`
       );
     });

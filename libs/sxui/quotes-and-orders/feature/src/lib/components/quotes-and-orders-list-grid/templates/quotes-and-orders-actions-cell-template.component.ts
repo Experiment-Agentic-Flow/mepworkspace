@@ -22,7 +22,9 @@ import { TranslocoService } from '@jsverse/transloco';
         (onItemClick)="onItemClick()"
         [attr.data-test-field]="'actionButton'"
       >
-        <dxo-drop-down-button-drop-down-options [wrapperAttr]="{ id: 'quotesAndOrdersActionOptionsWrapper' }"></dxo-drop-down-button-drop-down-options>
+        <dxo-drop-down-button-drop-down-options
+          [wrapperAttr]="{ id: 'quotesAndOrdersActionOptionsWrapper' }"
+        ></dxo-drop-down-button-drop-down-options>
         <div *dxTemplate="let item of 'dataItems'" class="quotes-and-orders-action-btn-options">
           <div class="fx-layout-row">
             <div class="item-icon">
@@ -36,13 +38,16 @@ import { TranslocoService } from '@jsverse/transloco';
       </dx-drop-down-button>
     </div>
   `,
-  standalone: false
+  standalone: false,
 })
 export class QuotesAndOrdersActionsCellTemplateComponent {
   private readonly translationBaseSelector = 'quotesAndOrders.quotesAndOrdersListGrid';
   actionItems: ActionItem[] = [];
 
-  constructor(private translocoService: TranslocoService, private toastService: MepToastService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private toastService: MepToastService
+  ) {}
 
   ngOnInit() {
     this.assignActionItems();

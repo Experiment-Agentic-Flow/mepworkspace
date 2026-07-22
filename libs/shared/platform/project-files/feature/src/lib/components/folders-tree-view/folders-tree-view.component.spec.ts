@@ -12,9 +12,7 @@ describe('FoldersTreeViewComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [FoldersTreeViewComponent, MockDirective(DxTemplateDirective), MockComponent(DxTreeViewComponent)],
-      providers: [
-        provideZoneChangeDetection()
-      ],
+      providers: [provideZoneChangeDetection()],
     });
   });
 

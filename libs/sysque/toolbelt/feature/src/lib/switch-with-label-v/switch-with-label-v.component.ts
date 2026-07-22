@@ -8,7 +8,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
   selector: 'sysque-switch-with-label-v',
   templateUrl: './switch-with-label-v.component.html',
   styleUrls: ['./switch-with-label-v.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SwitchWithLabelVComponent {
   @Input() label;

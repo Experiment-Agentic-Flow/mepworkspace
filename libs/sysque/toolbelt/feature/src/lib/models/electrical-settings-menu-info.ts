@@ -3,11 +3,11 @@
  */
 
 export class ElectricalSettingsShortcutInformation {
-   optionMenu : string;
-   modifiers : string;
-   key1 : string;
-   key2 : string;
-   defaultModifier?: string;
-   defaultKey1?: string;
-   defaultKey2?: string;
+  optionMenu: string;
+  modifiers: string;
+  key1: string;
+  key2: string;
+  defaultModifier?: string;
+  defaultKey1?: string;
+  defaultKey2?: string;
 }

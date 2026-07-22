@@ -4,7 +4,7 @@ import { HcuiMcaaFeatureModule } from './hcui-mcaa-feature.module';
 describe('HcuiMcaaFeatureModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiMcaaFeatureModule]
+      imports: [HcuiMcaaFeatureModule],
     }).compileComponents();
   }));
 

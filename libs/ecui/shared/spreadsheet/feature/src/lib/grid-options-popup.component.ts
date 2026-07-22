@@ -7,17 +7,15 @@ import { GridOptions, RowHeight } from '@hcworkspace/ecui/ui-common-model';
 @Component({
   selector: 'grid-options-popup',
   templateUrl: './grid-options-popup.component.html',
-  styleUrls: [
-    '../../../../../ui-common/src/lib/components/modals/bs-modal.css'
-  ],
-  imports: [TranslocoDirective, PrimaryButtonComponent]
+  styleUrls: ['../../../../../ui-common/src/lib/components/modals/bs-modal.css'],
+  imports: [TranslocoDirective, PrimaryButtonComponent],
 })
 export class GridOptionsPopupComponent implements OnDestroy {
   private _gridOptions: GridOptions = new GridOptions();
   @Input()
   set gridOptions(options: GridOptions) {
     this._gridOptions = {
-      ...options
+      ...options,
     };
   }
   get gridOptions() {
@@ -28,13 +26,13 @@ export class GridOptionsPopupComponent implements OnDestroy {
 
   private translationLanguageChanged: TranslationLanguageChanged;
 
-  okText = "OK";
-  cancelText = "Cancel";
-  titleText = "Grid Options";
-  rowHeightText = "Row Height";
-  thinText = "Thin";
-  mediumText = "Medium";
-  tallText = "Tall";
+  okText = 'OK';
+  cancelText = 'Cancel';
+  titleText = 'Grid Options';
+  rowHeightText = 'Row Height';
+  thinText = 'Thin';
+  mediumText = 'Medium';
+  tallText = 'Tall';
   rowHeightThinEnum = RowHeight.thin.toString();
   rowHeightMediumEnum = RowHeight.medium.toString();
   rowHeightTallEnum = RowHeight.tall.toString();
@@ -45,13 +43,13 @@ export class GridOptionsPopupComponent implements OnDestroy {
   }
 
   loadTranslations() {
-    this.okText = this.translation.translate("okButton");
-    this.cancelText = this.translation.translate("cancelButton");
-    this.titleText = this.translation.translate("gridOptions.gridOptions");
-    this.rowHeightText = this.translation.translate("gridOptions.rowHeight");
-    this.thinText = this.translation.translate("gridOptions.thin");
-    this.mediumText = this.translation.translate("gridOptions.medium");
-    this.tallText = this.translation.translate("gridOptions.tall");
+    this.okText = this.translation.translate('okButton');
+    this.cancelText = this.translation.translate('cancelButton');
+    this.titleText = this.translation.translate('gridOptions.gridOptions');
+    this.rowHeightText = this.translation.translate('gridOptions.rowHeight');
+    this.thinText = this.translation.translate('gridOptions.thin');
+    this.mediumText = this.translation.translate('gridOptions.medium');
+    this.tallText = this.translation.translate('gridOptions.tall');
   }
 
   languageChanged() {

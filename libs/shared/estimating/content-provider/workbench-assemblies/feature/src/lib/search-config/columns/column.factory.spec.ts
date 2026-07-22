@@ -1,10 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  ProviderScope,
-  TranslocoService,
-  TranslocoTestingModule,
-  TRANSLOCO_SCOPE,
-} from '@jsverse/transloco';
+import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { ColumnFactory } from './column.factory';
 import { featureScopeName } from '../../transloco.scope';
@@ -24,13 +19,10 @@ describe('ColumnFactory', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      providers: [
-        ColumnFactory,
-        { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-      ],
+      providers: [ColumnFactory, { provide: TRANSLOCO_SCOPE, useFactory: () => scopes }],
     });
   });
 
@@ -74,7 +66,7 @@ describe('ColumnFactory', () => {
       let columns: MEPColumnOptions[];
       subject.getColumns().subscribe((result) => (columns = result));
 
-      const assemblyTypeColumn = columns.find(c => c.dataField === 'assemblyType');
+      const assemblyTypeColumn = columns.find((c) => c.dataField === 'assemblyType');
       expect(assemblyTypeColumn.width).toBe('25%');
       expect(assemblyTypeColumn.visible).toBe(true);
       expect((assemblyTypeColumn as any).customizeText).toBeDefined();
@@ -88,18 +80,22 @@ describe('ColumnFactory', () => {
         jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of('Caption'));
         jest.spyOn(transloco, 'translate').mockImplementation((key) => {
           switch (key) {
-            case `${featureScopeName}.designation.assemblyType.count`: return 'Count';
-            case `${featureScopeName}.designation.assemblyType.length`: return 'Length';
-            case `${featureScopeName}.designation.assemblyType.countAndLength`: return 'Count and Length';
-            default: return key;
+            case `${featureScopeName}.designation.assemblyType.count`:
+              return 'Count';
+            case `${featureScopeName}.designation.assemblyType.length`:
+              return 'Length';
+            case `${featureScopeName}.designation.assemblyType.countAndLength`:
+              return 'Count and Length';
+            default:
+              return key;
           }
         });
 
         const subject = TestBed.inject(ColumnFactory);
         let columns: MEPColumnOptions[];
         subject.getColumns().subscribe((result) => (columns = result));
-        
-        const assemblyTypeColumn = columns.find(c => c.dataField === 'assemblyType');
+
+        const assemblyTypeColumn = columns.find((c) => c.dataField === 'assemblyType');
         customizeTextFn = (assemblyTypeColumn as any).customizeText;
       });
 

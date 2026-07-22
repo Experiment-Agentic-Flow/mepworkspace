@@ -1,11 +1,12 @@
 ---
-applyTo: "**/*.ts, **/*.html"
+applyTo: '**/*.ts, **/*.html'
 ---
 
 > Security and coding guidelines for the MEP Workspace Angular monorepo.
 > For comprehensive security patterns, load: `.github/skills/security-practices/SKILL.md`
 
 ## Core Security Rules (Always Apply)
+
 - **Never** hardcode tokens, passwords, or API keys in source code (Critical).
 - **Never** store secrets or JWTs in `environment.ts` (Critical) — non-negotiable; XSS can exfiltrate `environment.ts`, and `environment.ts` is bundled into client-side JS.
 - **Always** use `takeUntilDestroyed()` or explicit unsubscribe for RxJS subscriptions to prevent memory leaks (Medium).

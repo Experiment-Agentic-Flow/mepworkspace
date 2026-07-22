@@ -15,7 +15,7 @@ export class TakeoffEstimateAssembliesStateService extends StateService {
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
   ) {
     super();
 

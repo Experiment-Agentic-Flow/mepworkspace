@@ -13,14 +13,12 @@ describe('PdfAnnotator', () => {
 
   beforeEach(() => {
     pdfLoader = MockService(PdfLoader);
-    jest
-      .spyOn(pdfLoader, 'loadPdfDoc')
-      .mockImplementation(async function <T>(
-        pdfFilePath: string,
-        callback: (page: PDFDocumentProxy) => T | Promise<T>
-      ) {
-        return callback(pdfDocumentProxy);
-      });
+    jest.spyOn(pdfLoader, 'loadPdfDoc').mockImplementation(async function <T>(
+      pdfFilePath: string,
+      callback: (page: PDFDocumentProxy) => T | Promise<T>
+    ) {
+      return callback(pdfDocumentProxy);
+    });
 
     (libs as any).pdfjsLib = {
       GlobalWorkerOptions: {

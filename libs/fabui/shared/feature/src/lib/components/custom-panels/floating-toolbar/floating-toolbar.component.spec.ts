@@ -10,12 +10,12 @@ describe('ModusWcFloatingToolbarComponent', () => {
     { id: 'item1', icon: 'home', label: 'Home', tooltip: 'Go to home' },
     { id: 'item2', icon: 'settings', label: 'Settings', disabled: false },
     { id: 'item3', icon: 'help', label: 'Help', active: true },
-    { id: 'filters', icon: 'filter', label: 'Filters', badge: 2 }
+    { id: 'filters', icon: 'filter', label: 'Filters', badge: 2 },
   ];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ModusWcFloatingToolbarComponent]
+      imports: [ModusWcFloatingToolbarComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ModusWcFloatingToolbarComponent);
@@ -358,9 +358,9 @@ describe('ModusWcFloatingToolbarComponent', () => {
       testComponent.componentRef.setInput('customX', 100);
       testComponent.componentRef.setInput('customY', 200);
       testComponent.detectChanges();
-      
+
       testComponent.componentInstance.ngOnInit();
-      
+
       expect(testComponent.componentInstance.currentX()).toBe(100);
       expect(testComponent.componentInstance.currentY()).toBe(200);
     });
@@ -369,9 +369,9 @@ describe('ModusWcFloatingToolbarComponent', () => {
       const testComponent = TestBed.createComponent(ModusWcFloatingToolbarComponent);
       testComponent.componentRef.setInput('position', 'top-left');
       testComponent.detectChanges();
-      
+
       testComponent.componentInstance.ngOnInit();
-      
+
       expect(testComponent.componentInstance.currentX()).toBe(0);
       expect(testComponent.componentInstance.currentY()).toBe(0);
     });
@@ -381,9 +381,9 @@ describe('ModusWcFloatingToolbarComponent', () => {
     it('should emit itemClick event when item is clicked and not disabled', () => {
       const testItem: FloatingToolbarItem = mockItems[0];
       const emitSpy = jest.spyOn(component.itemClick, 'emit');
-      
+
       component.onItemClick(testItem);
-      
+
       expect(emitSpy).toHaveBeenCalledWith(testItem);
     });
 
@@ -392,12 +392,12 @@ describe('ModusWcFloatingToolbarComponent', () => {
         id: 'disabled',
         icon: 'test',
         label: 'Disabled',
-        disabled: true
+        disabled: true,
       };
       const emitSpy = jest.spyOn(component.itemClick, 'emit');
-      
+
       component.onItemClick(disabledItem);
-      
+
       expect(emitSpy).not.toHaveBeenCalled();
     });
   });
@@ -452,45 +452,45 @@ describe('ModusWcFloatingToolbarComponent', () => {
     beforeEach(() => {
       fixture.componentRef.setInput('draggable', true);
       fixture.detectChanges();
-      
+
       mockMouseEvent = new MouseEvent('mousedown', {
         clientX: 100,
         clientY: 100,
         bubbles: true,
-        cancelable: true
+        cancelable: true,
       });
     });
 
     it('should not start dragging when draggable is false', () => {
       fixture.componentRef.setInput('draggable', false);
       fixture.detectChanges();
-      
+
       component.onDragStart(mockMouseEvent);
-      
+
       expect(component['isDragging']).toBe(false);
     });
 
     it('should not start dragging when clicking on a toolbar item', () => {
       const mockElement = document.createElement('div');
       mockElement.classList.add('toolbar-item');
-      
+
       const mockTarget = document.createElement('span');
       jest.spyOn(mockMouseEvent, 'target', 'get').mockReturnValue(mockTarget);
       jest.spyOn(mockTarget, 'closest').mockReturnValue(mockElement);
-      
+
       component.onDragStart(mockMouseEvent);
-      
+
       expect(component['isDragging']).toBe(false);
     });
 
     it('should not update position during mouse move if not dragging', () => {
       const moveEvent = new MouseEvent('mousemove', { clientX: 150, clientY: 175 });
-      
+
       // Ensure we're not dragging
       expect(component['isDragging']).toBe(false);
-      
+
       component['onMouseMove'](moveEvent);
-      
+
       // Position should remain unchanged
       expect(component.currentX()).toBe(0);
       expect(component.currentY()).toBe(0);
@@ -499,7 +499,7 @@ describe('ModusWcFloatingToolbarComponent', () => {
     it('should start dragging and prevent default event', () => {
       const preventDefaultSpy = jest.spyOn(mockMouseEvent, 'preventDefault');
       const stopPropagationSpy = jest.spyOn(mockMouseEvent, 'stopPropagation');
-      
+
       const mockToolbar = document.createElement('div');
       mockToolbar.classList.add('floating-toolbar');
       Object.defineProperty(mockToolbar, 'getBoundingClientRect', {
@@ -512,10 +512,10 @@ describe('ModusWcFloatingToolbarComponent', () => {
           height: 0,
           x: 0,
           y: 0,
-          toJSON: () => ({})
-        }))
+          toJSON: () => ({}),
+        })),
       });
-      
+
       const mockDiv = document.createElement('div');
       jest.spyOn(mockMouseEvent, 'target', 'get').mockReturnValue(mockDiv);
       let closestCallCount = 0;
@@ -525,9 +525,9 @@ describe('ModusWcFloatingToolbarComponent', () => {
         // Second call gets .floating-toolbar (should return mockToolbar)
         return closestCallCount === 1 ? null : mockToolbar;
       });
-      
+
       component.onDragStart(mockMouseEvent);
-      
+
       expect(preventDefaultSpy).toHaveBeenCalled();
       expect(stopPropagationSpy).toHaveBeenCalled();
       expect(component['isDragging']).toBe(true);
@@ -535,22 +535,30 @@ describe('ModusWcFloatingToolbarComponent', () => {
       expect(component['dragStartY']).toBe(100);
       expect(component['initialX']).toBe(50);
       expect(component['initialY']).toBe(75);
-      
+
       // Cleanup
       component['stopDrag']();
     });
 
     it('should add event listeners and update cursor on drag start', () => {
       const addEventListenerSpy = jest.spyOn(document, 'addEventListener');
-      
+
       const mockToolbar = document.createElement('div');
       mockToolbar.classList.add('floating-toolbar');
       Object.defineProperty(mockToolbar, 'getBoundingClientRect', {
         value: jest.fn(() => ({
-          left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({})
-        }))
+          left: 0,
+          top: 0,
+          right: 0,
+          bottom: 0,
+          width: 0,
+          height: 0,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        })),
       });
-      
+
       const mockDiv = document.createElement('div');
       jest.spyOn(mockMouseEvent, 'target', 'get').mockReturnValue(mockDiv);
       let closestCallCount = 0;
@@ -558,14 +566,14 @@ describe('ModusWcFloatingToolbarComponent', () => {
         closestCallCount++;
         return closestCallCount === 1 ? null : mockToolbar;
       });
-      
+
       component.onDragStart(mockMouseEvent);
-      
+
       expect(addEventListenerSpy).toHaveBeenCalledWith('mousemove', expect.any(Function));
       expect(addEventListenerSpy).toHaveBeenCalledWith('mouseup', expect.any(Function));
       expect(document.body.style.userSelect).toBe('none');
       expect(document.body.style.cursor).toBe('grabbing');
-      
+
       // Cleanup
       component['stopDrag']();
     });
@@ -576,8 +584,16 @@ describe('ModusWcFloatingToolbarComponent', () => {
       mockToolbar.classList.add('floating-toolbar');
       Object.defineProperty(mockToolbar, 'getBoundingClientRect', {
         value: jest.fn(() => ({
-          left: 50, top: 75, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({})
-        }))
+          left: 50,
+          top: 75,
+          right: 0,
+          bottom: 0,
+          width: 0,
+          height: 0,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        })),
       });
       const mockDiv = document.createElement('div');
       jest.spyOn(mockMouseEvent, 'target', 'get').mockReturnValue(mockDiv);
@@ -586,16 +602,16 @@ describe('ModusWcFloatingToolbarComponent', () => {
         closestCallCount++;
         return closestCallCount === 1 ? null : mockToolbar;
       });
-      
+
       component.onDragStart(mockMouseEvent);
-      
+
       // Simulate mouse move
       const moveEvent = new MouseEvent('mousemove', { clientX: 150, clientY: 175 });
       component['onMouseMove'](moveEvent);
-      
+
       expect(component.currentX()).toBe(100); // 50 + (150 - 100)
       expect(component.currentY()).toBe(150); // 75 + (175 - 100)
-      
+
       // Cleanup
       component['stopDrag']();
     });
@@ -604,13 +620,21 @@ describe('ModusWcFloatingToolbarComponent', () => {
       // Mock window dimensions
       Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 1000 });
       Object.defineProperty(window, 'innerHeight', { writable: true, configurable: true, value: 800 });
-      
+
       const mockToolbar = document.createElement('div');
       mockToolbar.classList.add('floating-toolbar');
       Object.defineProperty(mockToolbar, 'getBoundingClientRect', {
         value: jest.fn(() => ({
-          left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({})
-        }))
+          left: 0,
+          top: 0,
+          right: 0,
+          bottom: 0,
+          width: 0,
+          height: 0,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        })),
       });
       const mockDiv = document.createElement('div');
       jest.spyOn(mockMouseEvent, 'target', 'get').mockReturnValue(mockDiv);
@@ -619,16 +643,16 @@ describe('ModusWcFloatingToolbarComponent', () => {
         closestCallCount++;
         return closestCallCount === 1 ? null : mockToolbar;
       });
-      
+
       component.onDragStart(mockMouseEvent);
-      
+
       // Try to move beyond max bounds
       const moveEvent = new MouseEvent('mousemove', { clientX: 2000, clientY: 2000 });
       component['onMouseMove'](moveEvent);
-      
+
       expect(component.currentX()).toBe(950); // maxX = 1000 - 50
       expect(component.currentY()).toBe(750); // maxY = 800 - 50
-      
+
       // Cleanup
       component['stopDrag']();
     });
@@ -639,8 +663,16 @@ describe('ModusWcFloatingToolbarComponent', () => {
       mockToolbar.classList.add('floating-toolbar');
       Object.defineProperty(mockToolbar, 'getBoundingClientRect', {
         value: jest.fn(() => ({
-          left: 50, top: 75, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({})
-        }))
+          left: 50,
+          top: 75,
+          right: 0,
+          bottom: 0,
+          width: 0,
+          height: 0,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        })),
       });
       const mockDiv = document.createElement('div');
       jest.spyOn(mockMouseEvent, 'target', 'get').mockReturnValue(mockDiv);
@@ -649,14 +681,14 @@ describe('ModusWcFloatingToolbarComponent', () => {
         closestCallCount++;
         return closestCallCount === 1 ? null : mockToolbar;
       });
-      
+
       component.onDragStart(mockMouseEvent);
-      
+
       const moveEvent = new MouseEvent('mousemove', { clientX: 150, clientY: 175 });
       component['onMouseMove'](moveEvent);
-      
+
       component['onMouseUp']();
-      
+
       expect(emitSpy).toHaveBeenCalledWith({ x: 100, y: 150 });
     });
 
@@ -666,8 +698,16 @@ describe('ModusWcFloatingToolbarComponent', () => {
       mockToolbar.classList.add('floating-toolbar');
       Object.defineProperty(mockToolbar, 'getBoundingClientRect', {
         value: jest.fn(() => ({
-          left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({})
-        }))
+          left: 0,
+          top: 0,
+          right: 0,
+          bottom: 0,
+          width: 0,
+          height: 0,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        })),
       });
       const mockDiv = document.createElement('div');
       jest.spyOn(mockMouseEvent, 'target', 'get').mockReturnValue(mockDiv);
@@ -676,10 +716,10 @@ describe('ModusWcFloatingToolbarComponent', () => {
         closestCallCount++;
         return closestCallCount === 1 ? null : mockToolbar;
       });
-      
+
       component.onDragStart(mockMouseEvent);
       component['onMouseUp']();
-      
+
       expect(removeEventListenerSpy).toHaveBeenCalledWith('mousemove', expect.any(Function));
       expect(removeEventListenerSpy).toHaveBeenCalledWith('mouseup', expect.any(Function));
       expect(document.body.style.userSelect).toBe('');
@@ -693,8 +733,16 @@ describe('ModusWcFloatingToolbarComponent', () => {
       mockToolbar.classList.add('floating-toolbar');
       Object.defineProperty(mockToolbar, 'getBoundingClientRect', {
         value: jest.fn(() => ({
-          left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({})
-        }))
+          left: 0,
+          top: 0,
+          right: 0,
+          bottom: 0,
+          width: 0,
+          height: 0,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        })),
       });
       const mockDiv = document.createElement('div');
       jest.spyOn(mockMouseEvent, 'target', 'get').mockReturnValue(mockDiv);
@@ -703,11 +751,11 @@ describe('ModusWcFloatingToolbarComponent', () => {
         closestCallCount++;
         return closestCallCount === 1 ? null : mockToolbar;
       });
-      
+
       component.onDragStart(mockMouseEvent);
       // Don't move, just mouse up
       component['onMouseUp']();
-      
+
       expect(emitSpy).not.toHaveBeenCalled();
     });
 
@@ -715,7 +763,7 @@ describe('ModusWcFloatingToolbarComponent', () => {
       // First call
       component['stopDrag']();
       expect(component['isDragging']).toBe(false);
-      
+
       // Second call should not throw
       expect(() => component['stopDrag']()).not.toThrow();
     });
@@ -724,9 +772,9 @@ describe('ModusWcFloatingToolbarComponent', () => {
   describe('ngOnDestroy', () => {
     it('should call stopDrag to cleanup event listeners', () => {
       const stopDragSpy = jest.spyOn(component as any, 'stopDrag');
-      
+
       component.ngOnDestroy();
-      
+
       expect(stopDragSpy).toHaveBeenCalled();
     });
   });
@@ -737,9 +785,9 @@ describe('ModusWcFloatingToolbarComponent', () => {
       const onItemClickSpy = jest.spyOn(component, 'onItemClick');
       const event = new KeyboardEvent('keydown', { key: 'Enter' });
       const preventDefaultSpy = jest.spyOn(event, 'preventDefault');
-      
+
       component.onKeyDown(event, testItem);
-      
+
       expect(preventDefaultSpy).toHaveBeenCalled();
       expect(onItemClickSpy).toHaveBeenCalledWith(testItem);
     });
@@ -749,9 +797,9 @@ describe('ModusWcFloatingToolbarComponent', () => {
       const onItemClickSpy = jest.spyOn(component, 'onItemClick');
       const event = new KeyboardEvent('keydown', { key: ' ' });
       const preventDefaultSpy = jest.spyOn(event, 'preventDefault');
-      
+
       component.onKeyDown(event, testItem);
-      
+
       expect(preventDefaultSpy).toHaveBeenCalled();
       expect(onItemClickSpy).toHaveBeenCalledWith(testItem);
     });
@@ -761,9 +809,9 @@ describe('ModusWcFloatingToolbarComponent', () => {
       const onItemClickSpy = jest.spyOn(component, 'onItemClick');
       const event = new KeyboardEvent('keydown', { key: 'Tab' });
       const preventDefaultSpy = jest.spyOn(event, 'preventDefault');
-      
+
       component.onKeyDown(event, testItem);
-      
+
       expect(preventDefaultSpy).not.toHaveBeenCalled();
       expect(onItemClickSpy).not.toHaveBeenCalled();
     });
@@ -778,7 +826,7 @@ describe('ModusWcFloatingToolbarComponent', () => {
     it('should allow updating currentX and currentY', () => {
       component.currentX.set(100);
       component.currentY.set(200);
-      
+
       expect(component.currentX()).toBe(100);
       expect(component.currentY()).toBe(200);
     });

@@ -17,7 +17,7 @@ import { SysqueTabComponent } from '../../../../../../shared/ui/src/lib/componen
   selector: 'sysque-add-fitting-tab',
   templateUrl: './add-fitting-tab.component.html',
   styleUrls: ['./add-fitting-tab.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AddFittingTabComponent implements OnInit {
   @ViewChild('tabPanel') addFittingtabPanel: SysqueTabComponent;
@@ -34,9 +34,7 @@ export class AddFittingTabComponent implements OnInit {
     },
   ];
 
-  constructor(@Inject(ADD_FITTING_TAB_FACADE_TOKEN) public addFittingTabFacade: IAddFittingTabFacade) {
-
-  }
+  constructor(@Inject(ADD_FITTING_TAB_FACADE_TOKEN) public addFittingTabFacade: IAddFittingTabFacade) {}
   ngOnInit(): void {
     this.titleClick = this.titleClick.bind(this);
     this.addFittingTabFacade.initializeRootPath();

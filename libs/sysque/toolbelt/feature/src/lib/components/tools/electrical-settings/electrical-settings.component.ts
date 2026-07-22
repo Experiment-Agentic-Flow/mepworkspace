@@ -78,7 +78,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   private alertHeight = 740;
   private nonAlertHeight = 650;
   private isSuccess = true;
-  
+
   //#endregion
 
   //#region HTML properties
@@ -168,7 +168,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
 
     this.state = this.electricalSettingsFacade.getState();
     this.releaseVersion = this.state.releaseVersion;
-    if(this.isVersionGreaterThan1201(this.releaseVersion)){
+    if (this.isVersionGreaterThan1201(this.releaseVersion)) {
       this.isConduitRunSelectionVisible = true;
     }
   }
@@ -188,10 +188,10 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   }
 
   /**
-  * Check if the release version is greater than 12.0.1
-  * @param version - the version string to check
-  * @returns - true if the version is greater than 12.0.1, otherwise false
-  */
+   * Check if the release version is greater than 12.0.1
+   * @param version - the version string to check
+   * @returns - true if the version is greater than 12.0.1, otherwise false
+   */
   public isVersionGreaterThan1201(version: string, target: string = '12.0.1'): boolean {
     const [major, minor, patch] = version.split('.').map(Number);
     const [targetMajor, targetMinor, targetPatch] = target.split('.').map(Number);
@@ -209,7 +209,6 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
 
     return false;
   }
-
 
   /**
    * Sets the modifier
@@ -278,12 +277,12 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     this.isNominalSize = !this.isNominalSize;
   }
 
-    /**
+  /**
    * This method is used to handle the conduit run selection change event
    */
-    public onConduitRunSelectionClick(): void {
-      this.isConduitRunSelection = !this.isConduitRunSelection;
-    }
+  public onConduitRunSelectionClick(): void {
+    this.isConduitRunSelection = !this.isConduitRunSelection;
+  }
 
   /**
    * This method is used to handle the fitting rotation change event

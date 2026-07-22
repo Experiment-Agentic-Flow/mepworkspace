@@ -88,5 +88,3 @@ describe('ApplyPanelDataState', () => {
     expect(result.validSelection).toEqual(response);
   });
 });
-
-  

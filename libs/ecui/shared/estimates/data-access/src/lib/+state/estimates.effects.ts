@@ -130,5 +130,8 @@ export class EstimatesEffects {
     )
   );
 
-  constructor(private actions$: Actions, private estimateService: EstimateService) {}
+  constructor(
+    private actions$: Actions,
+    private estimateService: EstimateService
+  ) {}
 }

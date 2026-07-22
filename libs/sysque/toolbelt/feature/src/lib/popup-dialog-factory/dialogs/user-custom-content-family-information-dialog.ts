@@ -2,7 +2,6 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-
 import { UserCustomContentFamilyInformation } from '../../components/add-family-information/user-custom-content-family-information/user-custom-content-family-information.component';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { PopupDialog } from '../popup-dialog.interface';

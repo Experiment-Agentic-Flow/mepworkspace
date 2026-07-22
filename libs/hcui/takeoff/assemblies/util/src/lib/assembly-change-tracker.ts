@@ -44,7 +44,7 @@ export function trackComponentUpdated(
 
   const updatedChanges = { ...currentChanges };
   var newlyAddedComponent = updatedChanges.newComponents?.[componentUpdate.lineItemId];
-  
+
   // If the component was newly added, merge updates into newComponents
   if (newlyAddedComponent) {
     updatedChanges.newComponents = {
@@ -54,7 +54,9 @@ export function trackComponentUpdated(
         // conditional spreading to only map update fields that are defined
         ...(componentUpdate.itemQuantity !== undefined && { quantity: componentUpdate.itemQuantity }),
         ...(componentUpdate.itemFrequency !== undefined && { frequency: componentUpdate.itemFrequency }),
-        ...(componentUpdate.calculationBaseType !== undefined && { calculationBase: componentUpdate.calculationBaseType }),
+        ...(componentUpdate.calculationBaseType !== undefined && {
+          calculationBase: componentUpdate.calculationBaseType,
+        }),
       },
     };
     return updatedChanges;
@@ -99,7 +101,7 @@ export function trackComponentRemoved(
     updatedChanges.componentUpdates = componentUpdates;
   }
   updatedChanges.deletedComponentIds = [...(updatedChanges.deletedComponentIds ?? []), deletedAsemblyItemId];
-  
+
   return updatedChanges;
 }
 

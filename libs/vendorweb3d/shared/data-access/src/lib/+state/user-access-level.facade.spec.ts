@@ -33,7 +33,10 @@ describe('UserAccessLevelFacade', () => {
         UserAccessLevelFacade,
         { provide: MepAuthenticateFacade, useValue: mockAuthenticateFacade },
         { provide: LicenseFacade, useValue: mockLicenseFacade },
-        { provide: ALLOW_BASIC_ACCESS_FOR_USERS_WITHOUT_LICENSE, useFactory: () => allowBasicAccessForUsersWithoutLicense },
+        {
+          provide: ALLOW_BASIC_ACCESS_FOR_USERS_WITHOUT_LICENSE,
+          useFactory: () => allowBasicAccessForUsersWithoutLicense,
+        },
       ],
     });
 
@@ -210,7 +213,7 @@ describe('UserAccessLevelFacade', () => {
       setTimeout(() => {
         // First emission: initial state
         expect(emissions[0]).toEqual({
-          hasBasicAccess: false,         
+          hasBasicAccess: false,
           hasExtendedAccess: false,
           isAuthenticated: false,
         });

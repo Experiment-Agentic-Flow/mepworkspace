@@ -9,7 +9,7 @@ import { Activity } from '@hcworkspace/admin-assist-portal/distributor-integrati
   templateUrl: './update-history-grid.component.html',
   styleUrls: ['./update-history-grid.component.scss'],
   providers: [UpdateHistoryGridConfig, UpdateHistoryGridColumnDefinition],
-  standalone: false
+  standalone: false,
 })
 export class UpdateHistoryGridComponent implements OnInit {
   @Input() activities: Array<Activity>;

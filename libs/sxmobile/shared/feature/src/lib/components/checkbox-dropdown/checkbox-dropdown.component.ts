@@ -6,7 +6,7 @@ import { isEqual } from 'lodash';
   selector: 'mep-checkbox-dropdown',
   templateUrl: './checkbox-dropdown.component.html',
   styleUrl: './checkbox-dropdown.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class CheckboxDropdownComponent {
   allSelected: boolean = true;
@@ -31,11 +31,11 @@ export class CheckboxDropdownComponent {
     );
   }
 
-get selectedItemsText() {
-  if (this.allItemsActive || this.allItemsNotActive) return 'All';
-  if (this.activeItems?.length === 1) return this.activeItems[0]?.name;
-  return this.activeItems?.length || 0;
-}
+  get selectedItemsText() {
+    if (this.allItemsActive || this.allItemsNotActive) return 'All';
+    if (this.activeItems?.length === 1) return this.activeItems[0]?.name;
+    return this.activeItems?.length || 0;
+  }
 
   get allItemsActive() {
     return this.config?.items?.every((item) => item.active);

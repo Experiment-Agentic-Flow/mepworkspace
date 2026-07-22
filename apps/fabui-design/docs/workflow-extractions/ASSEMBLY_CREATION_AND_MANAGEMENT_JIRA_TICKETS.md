@@ -8,51 +8,51 @@
 
 ## Published Tickets Table
 
-| US | Summary | Jira Key | Type | Priority | Epic | Status |
-|---|---|---|---|---|---|---|
-| US-1 | Create Assembly with Prefix and Number | FAB-316 | Story | Critical | FAB-112 | Backlog |
-| US-2 | Assembly Creation Mode Part Isolation | FAB-317 | Story | Critical | FAB-112 | Backlog |
-| US-3 | Standard and Multi-Select in Creation Mode | FAB-318 | Story | Critical | FAB-112 | Backlog |
-| US-4 | Automatic Color Assignment | FAB-319 | Story | Critical | FAB-112 | Backlog |
-| US-5 | Material Group Assignment During Assembly Creation | FAB-320 | Story | High | FAB-112 | Backlog |
-| US-6 | Assembly Information Display | FAB-321 | Story | High | FAB-112 | Backlog |
-| US-7 | View Assembly List and Cards | FAB-322 | Story | Critical | FAB-314 | Backlog |
-| US-8 | Search and Filter Assembly List | FAB-323 | Story | High | FAB-314 | Backlog |
-| US-9 | Assembly Selection and Zoom-to-Fit | FAB-324 | Story | Critical | FAB-314 | Backlog |
-| US-10 | Edit Existing Assembly | FAB-325 | Story | Critical | FAB-314 | Backlog |
-| US-11 | Delete Assembly | FAB-326 | Story | Critical | FAB-314 | Backlog |
-| US-12 | Material Group Display on Assembly Cards | FAB-327 | Story | Medium | FAB-314 | Backlog |
-| US-13 | End-to-End Selection (Shift Key) | FAB-328 | Story | Critical | FAB-315 | Backlog |
-| US-14 | Sequential Part Selection (Tab / Shift+Tab) | FAB-329 | Story | Critical | FAB-315 | Backlog |
-| US-15 | Colorize Assemblies | FAB-330 | Story | High | FAB-113 | Backlog |
-| US-16 | Assembly Tags in 3D Viewer | FAB-331 | Story | High | FAB-113 | Backlog |
-| US-17 | Assembly vs Parts Selection Mode | FAB-332 | Story | High | FAB-113 | Backlog |
-| US-18 | Visual Bounding Box Display | FAB-333 | Story | High | FAB-113 | Backlog |
-| US-19 | Import Assemblies from Revit | FAB-334 | Story | Critical | FAB-115 | Backlog |
-| US-20 | Spike — Revit Write-Back Investigation | FAB-335 | Story | Critical | FAB-115 | Backlog |
-| US-21 | Push Assembly Changes to Revit (Corsa → Revit) | FAB-336 | Story | Critical | FAB-115 | Backlog |
+| US    | Summary                                            | Jira Key | Type  | Priority | Epic    | Status  |
+| ----- | -------------------------------------------------- | -------- | ----- | -------- | ------- | ------- |
+| US-1  | Create Assembly with Prefix and Number             | FAB-316  | Story | Critical | FAB-112 | Backlog |
+| US-2  | Assembly Creation Mode Part Isolation              | FAB-317  | Story | Critical | FAB-112 | Backlog |
+| US-3  | Standard and Multi-Select in Creation Mode         | FAB-318  | Story | Critical | FAB-112 | Backlog |
+| US-4  | Automatic Color Assignment                         | FAB-319  | Story | Critical | FAB-112 | Backlog |
+| US-5  | Material Group Assignment During Assembly Creation | FAB-320  | Story | High     | FAB-112 | Backlog |
+| US-6  | Assembly Information Display                       | FAB-321  | Story | High     | FAB-112 | Backlog |
+| US-7  | View Assembly List and Cards                       | FAB-322  | Story | Critical | FAB-314 | Backlog |
+| US-8  | Search and Filter Assembly List                    | FAB-323  | Story | High     | FAB-314 | Backlog |
+| US-9  | Assembly Selection and Zoom-to-Fit                 | FAB-324  | Story | Critical | FAB-314 | Backlog |
+| US-10 | Edit Existing Assembly                             | FAB-325  | Story | Critical | FAB-314 | Backlog |
+| US-11 | Delete Assembly                                    | FAB-326  | Story | Critical | FAB-314 | Backlog |
+| US-12 | Material Group Display on Assembly Cards           | FAB-327  | Story | Medium   | FAB-314 | Backlog |
+| US-13 | End-to-End Selection (Shift Key)                   | FAB-328  | Story | Critical | FAB-315 | Backlog |
+| US-14 | Sequential Part Selection (Tab / Shift+Tab)        | FAB-329  | Story | Critical | FAB-315 | Backlog |
+| US-15 | Colorize Assemblies                                | FAB-330  | Story | High     | FAB-113 | Backlog |
+| US-16 | Assembly Tags in 3D Viewer                         | FAB-331  | Story | High     | FAB-113 | Backlog |
+| US-17 | Assembly vs Parts Selection Mode                   | FAB-332  | Story | High     | FAB-113 | Backlog |
+| US-18 | Visual Bounding Box Display                        | FAB-333  | Story | High     | FAB-113 | Backlog |
+| US-19 | Import Assemblies from Revit                       | FAB-334  | Story | Critical | FAB-115 | Backlog |
+| US-20 | Spike — Revit Write-Back Investigation             | FAB-335  | Story | Critical | FAB-115 | Backlog |
+| US-21 | Push Assembly Changes to Revit (Corsa → Revit)     | FAB-336  | Story | Critical | FAB-115 | Backlog |
 
 ## Epics
 
-| Epic | Jira Key | Status | Stories |
-|---|---|---|---|
-| Defining assemblies (spooling) | FAB-112 | Backlog | FAB-316 – FAB-321 (6 stories) |
-| Assembly list and management UI | FAB-314 | Backlog | FAB-322 – FAB-327 (6 stories) |
-| Advanced 3D selection mechanics | FAB-315 | Backlog | FAB-328 – FAB-329 (2 stories) |
-| Assembly 3D viewer interaction | FAB-113 | Backlog | FAB-330 – FAB-333 (4 stories) |
-| Bidirectional Revit Sync | FAB-115 | Backlog | FAB-334 – FAB-336 (3 stories) |
+| Epic                            | Jira Key | Status  | Stories                       |
+| ------------------------------- | -------- | ------- | ----------------------------- |
+| Defining assemblies (spooling)  | FAB-112  | Backlog | FAB-316 – FAB-321 (6 stories) |
+| Assembly list and management UI | FAB-314  | Backlog | FAB-322 – FAB-327 (6 stories) |
+| Advanced 3D selection mechanics | FAB-315  | Backlog | FAB-328 – FAB-329 (2 stories) |
+| Assembly 3D viewer interaction  | FAB-113  | Backlog | FAB-330 – FAB-333 (4 stories) |
+| Bidirectional Revit Sync        | FAB-115  | Backlog | FAB-334 – FAB-336 (3 stories) |
 
 ## Dependency Links
 
-| Blocking Story | Blocked Story | Link |
-|---|---|---|
-| FAB-316 (US-1) | FAB-320 (US-5) | Blocks |
-| FAB-322 (US-7) | FAB-323 (US-8) | Blocks |
-| FAB-316 (US-1) | FAB-325 (US-10) | Blocks |
-| FAB-320 (US-5) | FAB-327 (US-12) | Blocks |
+| Blocking Story  | Blocked Story   | Link   |
+| --------------- | --------------- | ------ |
+| FAB-316 (US-1)  | FAB-320 (US-5)  | Blocks |
+| FAB-322 (US-7)  | FAB-323 (US-8)  | Blocks |
+| FAB-316 (US-1)  | FAB-325 (US-10) | Blocks |
+| FAB-320 (US-5)  | FAB-327 (US-12) | Blocks |
 | FAB-334 (US-19) | FAB-327 (US-12) | Blocks |
-| FAB-319 (US-4) | FAB-330 (US-15) | Blocks |
-| FAB-316 (US-1) | FAB-333 (US-18) | Blocks |
+| FAB-319 (US-4)  | FAB-330 (US-15) | Blocks |
+| FAB-316 (US-1)  | FAB-333 (US-18) | Blocks |
 | FAB-335 (US-20) | FAB-336 (US-21) | Blocks |
 | FAB-334 (US-19) | FAB-336 (US-21) | Blocks |
 

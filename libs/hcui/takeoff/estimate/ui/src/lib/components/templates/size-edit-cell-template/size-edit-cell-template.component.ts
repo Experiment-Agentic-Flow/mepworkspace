@@ -4,7 +4,7 @@ import { Component } from '@angular/core';
   selector: 'mep-size-edit-cell-template',
   templateUrl: './size-edit-cell-template.component.html',
   styleUrls: ['./size-edit-cell-template.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SizeEditCellTemplateComponent {
   private sizeFirstIndex = 0;

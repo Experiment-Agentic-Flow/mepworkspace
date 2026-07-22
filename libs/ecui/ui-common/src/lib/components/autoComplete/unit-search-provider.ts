@@ -2,7 +2,10 @@ import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { ISearchType, SearchProvider, SuggestionSelection } from './search-provider';
 
 export class UnitSearchType implements ISearchType {
-  constructor(public readonly namedValue: { code: string }, public readonly text: string) {
+  constructor(
+    public readonly namedValue: { code: string },
+    public readonly text: string
+  ) {
     this.namedValue = namedValue;
   }
 
@@ -31,8 +34,8 @@ export class UnitSearchProvider extends SearchProvider {
     this.suggestions.clear();
 
     // Sort units (by unit:() here; may sort here by type/system
-    value.sort((a, b)=> FieldUtils.compareStrings(a.code, b.code));
-    value.forEach(v => {
+    value.sort((a, b) => FieldUtils.compareStrings(a.code, b.code));
+    value.forEach((v) => {
       const nst = new UnitSearchType(v, v.code);
       this.items.push(nst);
       this.suggestions.push(nst);
@@ -41,18 +44,18 @@ export class UnitSearchProvider extends SearchProvider {
   }
 
   findItem(name: string): UnitSearchType {
-    return this.items.find(i => i.toString().includes(name));
+    return this.items.find((i) => i.toString().includes(name));
   }
 
   matchItem(name: string): UnitSearchType {
     // It returns the matched item
-    return this.items.find(i => i.toString() === name);
+    return this.items.find((i) => i.toString() === name);
   }
 
   // Reload suggestions for showing them all
   reloadSuggestions(noSortNeeded: boolean = false) {
     this.suggestions.clear();
-    this.items.forEach(item => this.suggestions.push(item));
+    this.items.forEach((item) => this.suggestions.push(item));
     // And there
   }
 
@@ -93,7 +96,7 @@ export class UnitSearchProvider extends SearchProvider {
   }
 
   matchItemText(item: UnitSearchType, input: string) {
-    if ( ! item) {
+    if (!item) {
       return false;
     }
 

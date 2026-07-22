@@ -10,7 +10,7 @@ import {
   effect,
   Signal,
   inject,
-  PLATFORM_ID
+  PLATFORM_ID,
 } from '@angular/core';
 import { CommonModule, DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
@@ -40,7 +40,6 @@ import { CustomDesignAllowanceEditorComponent } from '../custom-editors/design-a
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 
-
 @Component({
   selector: 'bulkedit-grid',
   imports: [
@@ -51,7 +50,7 @@ import DataSource from 'devextreme/data/data_source';
     CustomEuroClassEditorComponent,
     CustomCpcEditorComponent,
     CustomDesignAllowanceEditorComponent,
-    TranslocoDirective
+    TranslocoDirective,
   ],
   templateUrl: './bulkedit-grid.component.html',
   styleUrl: './bulkedit-grid.component.scss',
@@ -106,23 +105,30 @@ export class BulkEditGridComponent implements OnDestroy {
     return {
       ...column,
       ...(childColumns ? { columns: childColumns } : {}),
-      ...(needsCustomFilterExpression ? {
-        calculateFilterExpression: function (this: any, filterValue: any, selectedFilterOperation: string | null, target: string) {
-          if (target === 'headerFilter' && shouldUseDisplayValueHeaderFilter) {
-            return (rowData: any) => {
-              const displayValue = component.resolveColumnDisplayValue(rowData, column);
+      ...(needsCustomFilterExpression
+        ? {
+            calculateFilterExpression: function (
+              this: any,
+              filterValue: any,
+              selectedFilterOperation: string | null,
+              target: string
+            ) {
+              if (target === 'headerFilter' && shouldUseDisplayValueHeaderFilter) {
+                return (rowData: any) => {
+                  const displayValue = component.resolveColumnDisplayValue(rowData, column);
 
-              if (component.isBlankValue(filterValue)) {
-                return component.isBlankValue(displayValue);
+                  if (component.isBlankValue(filterValue)) {
+                    return component.isBlankValue(displayValue);
+                  }
+
+                  return String(displayValue) === String(filterValue);
+                };
               }
 
-              return String(displayValue) === String(filterValue);
-            };
+              return originalCalculateFilterExpression?.call(this, filterValue, selectedFilterOperation, target);
+            },
           }
-
-          return originalCalculateFilterExpression?.call(this, filterValue, selectedFilterOperation, target);
-        },
-      } : {}),
+        : {}),
       headerFilter: {
         ...originalHeaderFilter,
         dataSource: (options: any) => {
@@ -184,56 +190,54 @@ export class BulkEditGridComponent implements OnDestroy {
     return typeof column.calculateDisplayValue === 'function' && !column.headerFilter?.dataSource;
   }
 
-private buildDisplayValueHeaderFilterItems(column: BulkEditColumnOptions): Array<Record<string, string | null>> {
-  const seen = new Set<string>();
-  let hasBlank = false;
-  const valueField = column.lookup?.valueExpr || 'value';
-  const displayField = typeof column.lookup?.displayExpr === 'string'
-    ? column.lookup.displayExpr
-    : 'text';
-  const blankLabel = this.getBlankHeaderFilterLabel();
+  private buildDisplayValueHeaderFilterItems(column: BulkEditColumnOptions): Array<Record<string, string | null>> {
+    const seen = new Set<string>();
+    let hasBlank = false;
+    const valueField = column.lookup?.valueExpr || 'value';
+    const displayField = typeof column.lookup?.displayExpr === 'string' ? column.lookup.displayExpr : 'text';
+    const blankLabel = this.getBlankHeaderFilterLabel();
 
-  // Handle both plain array and DevExtreme DataSource
-  const rows = this.getRawRows();
+    // Handle both plain array and DevExtreme DataSource
+    const rows = this.getRawRows();
 
-  for (const row of rows) {
-    const displayValue = this.resolveColumnDisplayValue(row, column);
+    for (const row of rows) {
+      const displayValue = this.resolveColumnDisplayValue(row, column);
 
-    if (this.isBlankValue(displayValue)) {
-      hasBlank = true;
-      continue;
+      if (this.isBlankValue(displayValue)) {
+        hasBlank = true;
+        continue;
+      }
+
+      seen.add(String(displayValue));
     }
 
-    seen.add(String(displayValue));
+    const items = Array.from(seen)
+      .sort((left, right) => left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' }))
+      .map((value) => ({
+        text: value,
+        [valueField]: value,
+        [displayField]: value,
+      }));
+
+    if (hasBlank) {
+      items.push({
+        text: blankLabel,
+        [valueField]: null,
+        [displayField]: blankLabel,
+      });
+    }
+
+    return items;
   }
 
-  const items = Array.from(seen)
-    .sort((left, right) => left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' }))
-    .map((value) => ({
-      text: value,
-      [valueField]: value,
-      [displayField]: value,
-    }));
-
-  if (hasBlank) {
-    items.push({
-      text: blankLabel,
-      [valueField]: null,
-      [displayField]: blankLabel,
-    });
+  private getRawRows(): any[] {
+    const source = this.dataSource();
+    if (!source) return [];
+    // If it's a plain array, use it directly
+    if (Array.isArray(source)) return source;
+    // If it's a DevExtreme DataSource, get the last loaded items
+    return (source as any).items?.() ?? [];
   }
-
-  return items;
-}
-
-private getRawRows(): any[] {
-  const source = this.dataSource();
-  if (!source) return [];
-  // If it's a plain array, use it directly
-  if (Array.isArray(source)) return source;
-  // If it's a DevExtreme DataSource, get the last loaded items
-  return (source as any).items?.() ?? [];
-}
 
   private resolveColumnDisplayValue(rowData: any, column: BulkEditColumnOptions): any {
     if (!rowData || !column.dataField) return '';
@@ -259,9 +263,7 @@ private getRawRows(): any[] {
         return item;
       }
 
-      const displayField = typeof column.lookup?.displayExpr === 'string'
-        ? column.lookup.displayExpr
-        : 'text';
+      const displayField = typeof column.lookup?.displayExpr === 'string' ? column.lookup.displayExpr : 'text';
       const blankLabel = this.getBlankHeaderFilterLabel();
 
       return {
@@ -278,9 +280,7 @@ private getRawRows(): any[] {
       return false;
     }
 
-    const displayField = typeof column.lookup?.displayExpr === 'string'
-      ? column.lookup.displayExpr
-      : 'text';
+    const displayField = typeof column.lookup?.displayExpr === 'string' ? column.lookup.displayExpr : 'text';
     const itemText = String(item.text ?? item[displayField] ?? item.description ?? '').trim();
 
     if (!this.isBlankValue(item.value)) {
@@ -296,17 +296,9 @@ private getRawRows(): any[] {
 
   private isKnownBlankHeaderFilterLabel(label: string): boolean {
     const normalizedLabel = this.normalizeBlankHeaderFilterLabel(label);
-    const knownBlankLabels = [
-      this.getBlankHeaderFilterLabel(),
-      '(Blanks)',
-      '(Leeg)',
-      '(Leer)',
-      '(Leerwerte)',
-    ];
+    const knownBlankLabels = [this.getBlankHeaderFilterLabel(), '(Blanks)', '(Leeg)', '(Leer)', '(Leerwerte)'];
 
-    return knownBlankLabels.some(
-      (knownLabel) => this.normalizeBlankHeaderFilterLabel(knownLabel) === normalizedLabel
-    );
+    return knownBlankLabels.some((knownLabel) => this.normalizeBlankHeaderFilterLabel(knownLabel) === normalizedLabel);
   }
 
   private normalizeBlankHeaderFilterLabel(label: string | null | undefined): string {
@@ -393,7 +385,7 @@ private getRawRows(): any[] {
         if (originalOnValueChanged) {
           originalOnValueChanged(args);
         }
-        
+
         // Only validate inline when triggered by a spin button click.
         // Manual typing is validated by handleRowValidating when editing ends.
         const isSpinButtonClick = !!args.event?.target?.closest?.('.dx-numberbox-spin-button');
@@ -431,15 +423,14 @@ private getRawRows(): any[] {
     this.onRowClick.emit(event);
   }
 
-  handleCellClick(event: CellClickEvent): void {    
+  handleCellClick(event: CellClickEvent): void {
     this.gridOptions()?.onCellClick?.(event);
     this.onCellClick.emit(event);
   }
 
   handleSelectionChanged(event: SelectionChangedEvent): void {
-
     if (this.locked()) return;
-    
+
     this.selectedRowKeys.set(event.selectedRowKeys as (string | number)[]);
     this.gridOptions()?.onSelectionChanged?.(event);
     this.onSelectionChanged.emit(event);
@@ -455,7 +446,6 @@ private getRawRows(): any[] {
     this.gridOptions()?.onContentReady?.(event);
     this.onContentReady.emit(event);
   }
-
 
   handleOptionChanged(event: OptionChangedEvent): void {
     if (event.fullName?.startsWith('columns') || event.fullName?.includes('filter')) {
@@ -500,9 +490,7 @@ private getRawRows(): any[] {
   readonly loadPanelPosition = {
     my: 'center' as const,
     at: 'center' as const,
-    of: isPlatformBrowser(this._platformId)
-      ? (this._document.defaultView ?? undefined)
-      : undefined,
+    of: isPlatformBrowser(this._platformId) ? (this._document.defaultView ?? undefined) : undefined,
   };
 
   //
@@ -523,7 +511,7 @@ private getRawRows(): any[] {
     this.onValidationErrorsChanged.emit(false);
   }
 
-  handleContextMenuPreparing(event: { target: string, items?: unknown[] }): void {
+  handleContextMenuPreparing(event: { target: string; items?: unknown[] }): void {
     if (event.target === 'header') {
       event.items = [];
     }
@@ -543,7 +531,10 @@ private getRawRows(): any[] {
     this.onValidationErrorsChanged.emit(!isValid);
   }
 
-  private findColumnByDataField(columns: BulkEditColumnOptions[], dataField: string): BulkEditColumnOptions | undefined {
+  private findColumnByDataField(
+    columns: BulkEditColumnOptions[],
+    dataField: string
+  ): BulkEditColumnOptions | undefined {
     for (const col of columns) {
       if (col.dataField === dataField) return col;
       if (col.columns) {
@@ -555,12 +546,10 @@ private getRawRows(): any[] {
   }
 
   private readonly selectionRestorationEffect = effect(() => {
-    if(!this.locked())
-    {
+    if (!this.locked()) {
       const keys = this.selectedRowKeys();
-      if(keys.length > 0)
-      {
-        Promise.resolve().then(() =>{
+      if (keys.length > 0) {
+        Promise.resolve().then(() => {
           this.dataGrid?.instance?.selectRows(keys as string[], false);
         });
       }

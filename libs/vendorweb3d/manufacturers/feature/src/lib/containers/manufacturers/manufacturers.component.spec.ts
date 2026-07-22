@@ -9,7 +9,7 @@ import { of } from 'rxjs';
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: false
+  standalone: false,
 })
 class MepSpinnerStubDirective {
   @Input() mepSpinner;
@@ -21,7 +21,7 @@ describe('ManufacturerComponent', () => {
   let fixture: ComponentFixture<ManufacturersComponent>;
   let searchFacade: Vendorweb3dSearchFacade;
   let router: Router;
-  
+
   const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
     loadProducts: jest.fn(),
     loadProductSuggestions: jest.fn(),
@@ -44,7 +44,7 @@ describe('ManufacturerComponent', () => {
         { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
         { provide: Vendorweb3dManufacturersFacade, useFactory: () => manufacturersFacadeStub },
         { provide: Router, useValue: routerStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -53,9 +53,9 @@ describe('ManufacturerComponent', () => {
       get: () => of([]),
       configurable: true,
     });
-    
+
     jest.clearAllMocks();
-    
+
     fixture = TestBed.createComponent(ManufacturersComponent);
     component = fixture.componentInstance;
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
@@ -93,10 +93,7 @@ describe('ManufacturerComponent', () => {
 
   describe('subscribeToProductSuggestions', () => {
     it('should set productSuggestions from productSuggestions$ observable', () => {
-      const mockSuggestions = [
-        { description: 'Product 1' },
-        { description: 'Product 2' }
-      ];
+      const mockSuggestions = [{ description: 'Product 1' }, { description: 'Product 2' }];
       Object.defineProperty(searchFacadeStub, 'productSuggestions$', {
         get: () => of(mockSuggestions),
         configurable: true,

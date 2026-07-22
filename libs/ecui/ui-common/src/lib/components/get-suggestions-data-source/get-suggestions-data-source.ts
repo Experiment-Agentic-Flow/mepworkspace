@@ -1,13 +1,8 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  Input,
-} from "@angular/core";
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input } from '@angular/core';
 
 @Component({
-  selector: "get-suggestions-data-source",
-  template: "",
+  selector: 'get-suggestions-data-source',
+  template: '',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GetSuggestionsDataSourceComponent {
@@ -18,16 +13,16 @@ export class GetSuggestionsDataSourceComponent {
   private _suggestions: any[];
   get suggestions(): any[] {
     if (!this._suggestions) {
-      this.updateSuggestionsFor("");
+      this.updateSuggestionsFor('');
     }
 
     return this._suggestions;
   }
 
   /**
-     * Updates the suggestions for the provided string value.
-     * @param value The string value to get suggestions for.
-     */
+   * Updates the suggestions for the provided string value.
+   * @param value The string value to get suggestions for.
+   */
   updateSuggestionsFor(value: string) {
     this._suggestions = this.getSuggestions(value);
     this._cdr.markForCheck();

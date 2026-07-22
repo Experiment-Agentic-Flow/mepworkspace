@@ -12,6 +12,6 @@ import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/
   declarations: [SystemManagerRowTemplateComponent],
   imports: [CommonModule, FormsModule, SysqueContextMenuModule],
   exports: [SystemManagerRowTemplateComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SystemManagerRowTemplateModule {}

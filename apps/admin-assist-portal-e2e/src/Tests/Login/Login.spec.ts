@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { test, expect } from "../../Fixtures";
-import { loginToSite } from "../../Auth/login-helper";
+import { test, expect } from '../../Fixtures';
+import { loginToSite } from '../../Auth/login-helper';
 
 /**
  * Credential resolution priority (controlled by app-execution-env.json):
@@ -21,14 +21,14 @@ import { loginToSite } from "../../Auth/login-helper";
 test.setTimeout(90000);
 
 test.afterEach(async ({ page }, testInfo) => {
-  if (testInfo.status === "passed" || testInfo.status === "skipped") {
+  if (testInfo.status === 'passed' || testInfo.status === 'skipped') {
     await page.close();
   }
 });
 
-test.describe("Admin Assist Portal – Login", () => {
-  test("should log in successfully and reach the app shell", async ({ page, getLogin, envConfig }) => {
-    const login = getLogin("AdminUser");
+test.describe('Admin Assist Portal – Login', () => {
+  test('should log in successfully and reach the app shell', async ({ page, getLogin, envConfig }) => {
+    const login = getLogin('AdminUser');
 
     // Direct loginToSite call is intentional — this spec tests the login flow itself
     // and must not reuse a pre-authenticated context from loggedInPage/loggedInContext.
@@ -43,6 +43,6 @@ test.describe("Admin Assist Portal – Login", () => {
     // Post-login readiness is signalled by the user profile element being visible.
     // #userProfile is rendered inside @if (showLayout) — only present when Angular
     // has bootstrapped and the authenticated layout is active.
-    await expect(page.locator("#userProfile")).toBeVisible({ timeout: 30000 });
+    await expect(page.locator('#userProfile')).toBeVisible({ timeout: 30000 });
   });
 });

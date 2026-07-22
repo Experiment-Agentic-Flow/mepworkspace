@@ -13,7 +13,10 @@ describe('RepositoryById', () => {
     jest.resetAllMocks();
     connectOnAddMock = jest.fn();
     disconnectOnRemoveMock = jest.fn();
-    repositoryById = new RepositoryById<{ id: string; name: string; quantity: number }>(connectOnAddMock, disconnectOnRemoveMock);
+    repositoryById = new RepositoryById<{ id: string; name: string; quantity: number }>(
+      connectOnAddMock,
+      disconnectOnRemoveMock
+    );
 
     recs = [];
     recs.push({ id: '1', name: 'hello5', quantity: 10 });
@@ -22,11 +25,12 @@ describe('RepositoryById', () => {
     recs.push({ id: '4', name: 'hello3', quantity: 20 });
     recs.push({ id: '5', name: 'hello1', quantity: 30 });
 
-    recs.forEach(rec => repositoryById.add(rec));
+    recs.forEach((rec) => repositoryById.add(rec));
   });
 
   describe('constructor', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(repositoryById).toBeTruthy();
     });
   });
@@ -83,7 +87,10 @@ describe('RepositoryById', () => {
       repositoryById.fieldNameOfKey = 'code';
       expect(repositoryById.add(rec)).toBeFalsy();
 
-      repositoryById = new RepositoryById(() => {}, () => {});
+      repositoryById = new RepositoryById(
+        () => {},
+        () => {}
+      );
       repositoryById.addByKey(rec2, undefined);
       expect(repositoryById.length).toEqual(0);
     });
@@ -105,7 +112,7 @@ describe('RepositoryById', () => {
       repositoryById.clear();
 
       expect(repositoryById.length).toEqual(0);
-      expect(repositoryById.find(rec => rec.id === '1')).toBeUndefined();
+      expect(repositoryById.find((rec) => rec.id === '1')).toBeUndefined();
       repositoryById.forEach(() => {});
 
       repositoryById.load([{ id: '1', name: 'hello5', quantity: 10 }]);
@@ -116,13 +123,13 @@ describe('RepositoryById', () => {
 
   describe('find', () => {
     it('should return the matching record with all its fields when a matching predicate is provided', () => {
-      const found = repositoryById.find(rec => rec.id === '1');
+      const found = repositoryById.find((rec) => rec.id === '1');
 
       expect(found).toEqual({ id: '1', name: 'hello5', quantity: 10 });
     });
 
     it('should return undefined when no record matches the provided predicate', () => {
-      const found = repositoryById.find(rec => rec.id === '99');
+      const found = repositoryById.find((rec) => rec.id === '99');
 
       expect(found).toBeUndefined();
     });
@@ -145,7 +152,7 @@ describe('RepositoryById', () => {
       expect(repositoryByCode.getByCode('hello')).toBeUndefined();
 
       const collectedItems: { id: string; name: string; quantity: number }[] = [];
-      repositoryById.forEach(item => collectedItems.push(item));
+      repositoryById.forEach((item) => collectedItems.push(item));
       expect(collectedItems.length).toBe(recs.length);
       expect(collectedItems).toEqual(expect.arrayContaining(recs));
 
@@ -157,7 +164,8 @@ describe('RepositoryById', () => {
   });
 
   describe('general', () => {
-    it('should create TextInputRules instances when constructed', () => { // COVERAGE_ONLY
+    it('should create TextInputRules instances when constructed', () => {
+      // COVERAGE_ONLY
       let text = new TextInputRules(1, 5, TextInputRulesCharacterTest.isAlphaNumericSpecials);
       expect(text).toBeDefined();
 

@@ -1,6 +1,6 @@
-import { SessionResponse } from "../models/session-response.model";
-import { MepChatBotState } from "./mep-chat-bot.reducer";
-import { mepChatBotQuery } from "./mep-chat-bot.selectors";
+import { SessionResponse } from '../models/session-response.model';
+import { MepChatBotState } from './mep-chat-bot.reducer';
+import { mepChatBotQuery } from './mep-chat-bot.selectors';
 
 describe('MepChatBotSelectors', () => {
   let storeState: {
@@ -10,15 +10,15 @@ describe('MepChatBotSelectors', () => {
   let mockSessionResponse = {
     conversationId: 'conv123',
     expiresIn: 3600,
-    token: 'token-test'
+    token: 'token-test',
   } as SessionResponse;
 
   beforeEach(() => {
     storeState = {
-      chatBot: <any> {
+      chatBot: <any>{
         isChatBotOpen: false,
-        sessionResponse: undefined
-      }
+        sessionResponse: undefined,
+      },
     };
   });
 
@@ -57,4 +57,4 @@ describe('MepChatBotSelectors', () => {
       });
     });
   });
-})
+});

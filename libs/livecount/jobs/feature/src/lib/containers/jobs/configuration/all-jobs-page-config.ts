@@ -49,7 +49,6 @@ export class AllJobsPageConfig implements JobsPageConfig {
     const lastOpenedDate = this.columnDefinitions.lastOpenedDate;
     this.allowReorderingResizingAndSorting(lastOpenedDate);
 
-
     return [name, projectName, createdBy, createdDate, lastOpenedDate];
   }
 

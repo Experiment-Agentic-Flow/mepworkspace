@@ -73,7 +73,7 @@ describe('ManageModeComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
   };
 
   const srcState: SysqueElectricalState = {
@@ -100,7 +100,7 @@ describe('ManageModeComponent', () => {
     wirefillSpec: '',
     panelName: '',
     releaseVersion: '',
-    isLicenseValid: false
+    isLicenseValid: false,
   };
 
   const destState: SysqueElectricalState = {
@@ -127,7 +127,7 @@ describe('ManageModeComponent', () => {
     wirefillSpec: '',
     panelName: '',
     releaseVersion: '',
-    isLicenseValid: false
+    isLicenseValid: false,
   };
 
   beforeEach(async () => {
@@ -145,11 +145,9 @@ describe('ManageModeComponent', () => {
         MockComponent(ManageModeDestPanelFrameComponent),
         MockComponent(ManageModeSrcPanelFrameComponent),
         MockComponent(AlertComponent),
-        MockComponent(DxButtonComponent)
+        MockComponent(DxButtonComponent),
       ],
-      imports: [
-        CommonModule
-      ],
+      imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
@@ -161,7 +159,7 @@ describe('ManageModeComponent', () => {
           },
         },
         { provide: SysQueCopyPasteService, useValue: copyPasteService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -435,7 +433,7 @@ describe('ManageModeComponent', () => {
     component.replaceAll = true;
     component.duplicateItemList = [];
     const updateItemsOnReplaceAllCheckSpy = jest.spyOn(component, 'updateItemsOnReplaceAllCheck');
-    const spy = jest.spyOn(facade,'executePasteItemsAction');
+    const spy = jest.spyOn(facade, 'executePasteItemsAction');
 
     // Act
     component.onReplaceClick();
@@ -566,7 +564,7 @@ describe('ManageModeComponent', () => {
     const executePasteLogicSpy = jest.spyOn(component, 'executePasteLogic');
     component.duplicateItemList = [];
     jest.spyOn(facade, 'executePasteItemsAction');
-    const spy = jest.spyOn(facade,'executePasteItemsAction');
+    const spy = jest.spyOn(facade, 'executePasteItemsAction');
     // Act
     component.updateItemsOnReplaceAllCheck();
 
@@ -725,9 +723,9 @@ describe('ManageModeComponent', () => {
     // Arrange
     component.showHangerAlert = true;
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
-    jest.spyOn(facade,'getManageModeSourceState').mockReturnValue(srcState);
-    jest.spyOn(facade,'getManageModeDestinationState').mockReturnValue(destState);
-    jest.spyOn(facade,'logicToExecuteForHangerCopyCategory');
+    jest.spyOn(facade, 'getManageModeSourceState').mockReturnValue(srcState);
+    jest.spyOn(facade, 'getManageModeDestinationState').mockReturnValue(destState);
+    jest.spyOn(facade, 'logicToExecuteForHangerCopyCategory');
     // Act
     component.onNoClick();
 
@@ -740,9 +738,9 @@ describe('ManageModeComponent', () => {
     // Arrange
     component.showHangerAlert = true;
     const spy = jest.spyOn(facade, 'updateLocalStorage');
-    jest.spyOn(facade,'getManageModeSourceState').mockReturnValue(srcState);
-    jest.spyOn(facade,'getManageModeDestinationState').mockReturnValue(destState);
-    jest.spyOn(facade,'openHangerSpecification');
+    jest.spyOn(facade, 'getManageModeSourceState').mockReturnValue(srcState);
+    jest.spyOn(facade, 'getManageModeDestinationState').mockReturnValue(destState);
+    jest.spyOn(facade, 'openHangerSpecification');
     // Act
     component.onYesClick();
 

@@ -29,12 +29,12 @@ describe('TableComponent', () => {
   // Create a real canvas element but mock its getContext method
   const canvas = document.createElement('canvas');
   Object.defineProperty(canvas, 'getContext', {
-    value: mockGetContext
+    value: mockGetContext,
   });
 
   // Mock document.createElement only for canvas
   const originalCreateElement = document.createElement;
-  document.createElement = function(tagName: string): HTMLElement {
+  document.createElement = function (tagName: string): HTMLElement {
     if (tagName === 'canvas') {
       return canvas;
     }
@@ -44,33 +44,36 @@ describe('TableComponent', () => {
   const eventStub = <any>{
     stopPropagation: () => {},
     stopImmediatePropagation: () => {},
-    preventDefault: () => {}
+    preventDefault: () => {},
   };
 
   const translocoServiceStub: TranslocoService = <any>{
     translate() {
-      return ""
+      return '';
     },
   };
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        TableComponent, SectionHeaderComponent, PrimaryButtonComponent,
+        TableComponent,
+        SectionHeaderComponent,
+        PrimaryButtonComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule, RouterTestingModule
+        TranslocoLocaleModule,
+        RouterTestingModule,
       ],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: Event, useFactory: () => eventStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -85,7 +88,8 @@ describe('TableComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
 
@@ -136,7 +140,7 @@ describe('TableComponent', () => {
 
   describe('setRowCollection', () => {
     it('should update rowCollection and reflect selectedRow when row is set', () => {
-      const rowData = { id: "1", data: 'abc' };
+      const rowData = { id: '1', data: 'abc' };
       component.setRowCollection = [];
       expect(component.rowCollection.length).toBe(0);
 
@@ -172,10 +176,16 @@ describe('TableComponent', () => {
       component.columnHeadersLogic.rows = [{ id: '3' }, { id: '4' }];
       const spy = jest.spyOn(component.onRowOrderChange, 'emit');
 
-      component.dropRow({ previousIndex: 0, currentIndex: 1 } as CdkDragDrop<{id: string}[]>);
+      component.dropRow({ previousIndex: 0, currentIndex: 1 } as CdkDragDrop<{ id: string }[]>);
 
       expect(component.columnHeadersLogic.rows.length).toBe(2);
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ previousIndex: 0, currentIndex: 1, updatedTableRows: component.columnHeadersLogic.rows }));
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          previousIndex: 0,
+          currentIndex: 1,
+          updatedTableRows: component.columnHeadersLogic.rows,
+        })
+      );
     });
   });
 
@@ -189,7 +199,10 @@ describe('TableComponent', () => {
       const item1 = { id: '3' };
       const item2 = { id: '4' };
       component.columnHeadersLogic.rows = [item1, item2];
-      component.onRowKeyUp({ key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent, item2);
+      component.onRowKeyUp(
+        { key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
+        item2
+      );
       expect(component.columnHeadersLogic.rows.length).toBe(2);
       expect(component.columnHeadersLogic.rows[0]).toBe(item1);
       expect(component.columnHeadersLogic.rows[1]).toBe(item2);
@@ -215,7 +228,7 @@ describe('TableComponent', () => {
 
   describe('getMoremenuVisible', () => {
     it('should return false when there are no menu items, regardless of getRowInfo being configured or not', () => {
-      const item = {id: ""};
+      const item = { id: '' };
 
       component.moreMenuItems = [];
 
@@ -230,20 +243,20 @@ describe('TableComponent', () => {
     });
 
     it('should check rowinfo when there are menu items, and return true if getRowInfo is not configured', () => {
-      const item = {id: ""};
+      const item = { id: '' };
 
-      const deleteItem = new DropdownItem("delete");
-      deleteItem.key = "delete";
+      const deleteItem = new DropdownItem('delete');
+      deleteItem.key = 'delete';
       component.moreMenuItems.push(deleteItem);
 
       expect(component.getMoremenuVisible(item)).toBeTruthy();
     });
 
     it('should check rowinfo when there are menu items, and return !hideToggle', () => {
-      const item = {id: ""};
+      const item = { id: '' };
 
-      const deleteItem = new DropdownItem("delete");
-      deleteItem.key = "delete";
+      const deleteItem = new DropdownItem('delete');
+      deleteItem.key = 'delete';
       component.moreMenuItems.push(deleteItem);
 
       component.getRowInfo = new TableGetRowInfo();
@@ -321,7 +334,7 @@ describe('TableComponent', () => {
     it('should emit TurnOff when toggle is on and not hidden or disabled, and TurnOn when toggle is off', () => {
       const item = {
         id: 'Dummy',
-        totalsPageItem: { active: false }
+        totalsPageItem: { active: false },
       };
       component.columnHeadersLogic.rows = [item];
       component.getRowInfo = new TableGetRowInfo();
@@ -344,7 +357,7 @@ describe('TableComponent', () => {
 
   describe('isDraggable', () => {
     it('should return false when row index is out of bounds and true when row has drag info', () => {
-      const rowData = { id: "1", data: 'abc' };
+      const rowData = { id: '1', data: 'abc' };
       component.setRowCollection = [];
       component.setRowCollection = [rowData];
 
@@ -359,7 +372,7 @@ describe('TableComponent', () => {
 
   describe('getDragCursor', () => {
     it('should return move cursor when row is draggable and empty string when not draggable', () => {
-      const rowData = { id: "1", data: 'abc' };
+      const rowData = { id: '1', data: 'abc' };
       component.setRowCollection = [];
       component.setRowCollection = [rowData];
 
@@ -416,8 +429,9 @@ describe('TableComponent', () => {
   });
 
   describe('initializeSortHeader', () => {
-    it('initializeSortHeader', () => { // COVERAGE_ONLY
-      const rowData = { id: "1", data: 'abc' };
+    it('initializeSortHeader', () => {
+      // COVERAGE_ONLY
+      const rowData = { id: '1', data: 'abc' };
       component.setRowCollection = [];
 
       component.initializeSortHeader();
@@ -427,7 +441,7 @@ describe('TableComponent', () => {
       component.initializeSortHeader();
       expect(component.rowCollection.length).toBe(1);
 
-      const colData: ColumnInfo = new ViewColumnInfo("data", 'A B C', DataType.String, 20);
+      const colData: ColumnInfo = new ViewColumnInfo('data', 'A B C', DataType.String, 20);
       component.setColumnInfos = [];
 
       component.initializeSortHeader();
@@ -441,9 +455,10 @@ describe('TableComponent', () => {
       expect(component.columnInfos.length).toBe(1);
     });
 
-    it('initializeSortHeader (caller)', () => { // COVERAGE_ONLY
+    it('initializeSortHeader (caller)', () => {
+      // COVERAGE_ONLY
       component.columnInfos = [];
-      component.initialSortFieldName = "1";
+      component.initialSortFieldName = '1';
       component.initializeSortHeader();
       component.initializeSortHeader(true);
     });
@@ -457,10 +472,10 @@ describe('TableComponent', () => {
     });
 
     it('should initialize text input logic for each row when rows, columns, and field names are all set', () => {
-      const rowData = { id: "1", data: 'abc' };
+      const rowData = { id: '1', data: 'abc' };
       component.setRowCollection = [rowData];
-      component.textInputFieldNames = ["data"];
-      const colData: ColumnInfo = new ViewColumnInfo("data", 'A B C', DataType.String, 20);
+      component.textInputFieldNames = ['data'];
+      const colData: ColumnInfo = new ViewColumnInfo('data', 'A B C', DataType.String, 20);
       component.setColumnInfos = [colData];
       component.initializeTextInputRows();
       expect(component.rowCollection.length).toBe(1);
@@ -470,10 +485,10 @@ describe('TableComponent', () => {
 
   describe('textColumnMaxLength', () => {
     it('should return undefined when column has no maxLengthOrValue set', () => {
-      const rowData = { id: "1", data: 'abc' };
+      const rowData = { id: '1', data: 'abc' };
       component.setRowCollection = [rowData];
-      component.textInputFieldNames = ["data"];
-      const colData: ColumnInfo = new ViewColumnInfo("data", 'A B C', DataType.String, 20);
+      component.textInputFieldNames = ['data'];
+      const colData: ColumnInfo = new ViewColumnInfo('data', 'A B C', DataType.String, 20);
       component.setColumnInfos = [colData];
       component.initializeTextInputRows();
       expect(component.textColumnMaxLength(0)).toBe(undefined);
@@ -487,34 +502,35 @@ describe('TableComponent', () => {
 
   describe('getTextInputId', () => {
     it('should return formatted text input id with row id and column index', () => {
-      const rowData = { id: "xyz", data: 'abc' };
+      const rowData = { id: 'xyz', data: 'abc' };
       component.setRowCollection = [rowData];
 
       const id = component.getTextInputId(0, 1);
-      expect(id).toBe("text-input-rowid-xyz-columnIndex-1");
+      expect(id).toBe('text-input-rowid-xyz-columnIndex-1');
     });
   });
 
   describe('textInputEditComplete', () => {
-    it('textInputEditComplete', () => { // COVERAGE_ONLY
-      const rowData = { id: "xyz", data: 'abc', dataLogic: new TextInputLogic() };
-      const colData: ColumnInfo = new ViewColumnInfo("data", 'Data', DataType.String, 20);
+    it('textInputEditComplete', () => {
+      // COVERAGE_ONLY
+      const rowData = { id: 'xyz', data: 'abc', dataLogic: new TextInputLogic() };
+      const colData: ColumnInfo = new ViewColumnInfo('data', 'Data', DataType.String, 20);
       component.setRowCollection = [rowData];
-      component.textInputFieldNames = ["data"];
+      component.textInputFieldNames = ['data'];
       component.setColumnInfos = [colData];
       component.initializeTextInputRows();
 
       component.textInputEditComplete(true, 0, 0);
       component.validateInputField = new TableValidateInputField();
 
-      let error = { errorCode: "", errorArgs: {}};
-      component.validateInputField.testChangedValue = (item: object, fieldName: string, newValue: "def") => {
+      let error = { errorCode: '', errorArgs: {} };
+      component.validateInputField.testChangedValue = (item: object, fieldName: string, newValue: 'def') => {
         return error;
       };
 
       component.textInputEditComplete(true, 0, 0);
 
-      error = { errorCode: "oops", errorArgs: {}};
+      error = { errorCode: 'oops', errorArgs: {} };
       component.textInputEditComplete(true, 0, 0);
     });
   });
@@ -522,10 +538,10 @@ describe('TableComponent', () => {
   describe('isDisabledRow', () => {
     it('should return false and emit isRowHasError false when no text input errors exist', () => {
       const spy = jest.spyOn(component.isRowHasError, 'emit');
-      const rowData = { id: "xyz", data: 'abc', dataLogic: new TextInputLogic() };
-      const colData: ColumnInfo = new ViewColumnInfo("data", 'Data', DataType.String, 20);
+      const rowData = { id: 'xyz', data: 'abc', dataLogic: new TextInputLogic() };
+      const colData: ColumnInfo = new ViewColumnInfo('data', 'Data', DataType.String, 20);
       component.setRowCollection = [rowData];
-      component.textInputFieldNames = ["data"];
+      component.textInputFieldNames = ['data'];
       component.setColumnInfos = [colData];
       component.initializeTextInputRows();
 
@@ -550,8 +566,8 @@ describe('TableComponent', () => {
     });
 
     it('should emit rowClick with row and fieldName when textInputFocus is called with rows and columns set', () => {
-      const rowData = { id: "xyz", data: 'abc' };
-      const colData: ColumnInfo = new ViewColumnInfo("data", 'Data', DataType.String, 20);
+      const rowData = { id: 'xyz', data: 'abc' };
+      const colData: ColumnInfo = new ViewColumnInfo('data', 'Data', DataType.String, 20);
       component.setRowCollection = [rowData];
       component.setColumnInfos = [colData];
       const spy = jest.spyOn(component.rowClick, 'emit');
@@ -567,7 +583,7 @@ describe('TableComponent', () => {
     });
 
     it('should return column placeholder when it is explicitly set on the column info', () => {
-      const colData: ColumnInfo = new ViewColumnInfo("data", 'Data', DataType.String, 20);
+      const colData: ColumnInfo = new ViewColumnInfo('data', 'Data', DataType.String, 20);
       (colData as any).placeholder = 'Enter data...';
       component.setColumnInfos = [colData];
       const result = component.textColumnPlaceholder(0);
@@ -577,13 +593,13 @@ describe('TableComponent', () => {
 
   describe('isTextColumn', () => {
     it('should return true when column is not a text input column and false when it is', () => {
-      const colData: ColumnInfo = new ViewColumnInfo("data", 'A B C', DataType.String, 20);
+      const colData: ColumnInfo = new ViewColumnInfo('data', 'A B C', DataType.String, 20);
 
       component.setColumnInfos = [colData];
       let result = component.isTextColumn(colData);
       expect(result).toBeTruthy();
 
-      component.setTextInputFieldNames = ["data"];
+      component.setTextInputFieldNames = ['data'];
       result = component.isTextColumn(colData);
       expect(result).toBeFalsy();
     });
@@ -591,8 +607,8 @@ describe('TableComponent', () => {
 
   describe('onRowClick', () => {
     it('should emit rowClick with row when row is not disabled and not emit when row is disabled', () => {
-      const row = { id: "1"};
-      const event: Event = new MouseEvent("click");
+      const row = { id: '1' };
+      const event: Event = new MouseEvent('click');
       const spy = jest.spyOn(component.rowClick, 'emit');
       const index = 1;
       component.onRowClick(event, row, index, 0);
@@ -610,8 +626,8 @@ describe('TableComponent', () => {
 
   describe('onDoubleClick', () => {
     it('should emit rowDoubleClick with row when not disabled and not emit when disabled', () => {
-      const row = { id: "1"};
-      const event: Event = new MouseEvent("click");
+      const row = { id: '1' };
+      const event: Event = new MouseEvent('click');
       const spy = jest.spyOn(component.rowDoubleClick, 'emit');
       const index = 1;
       component.onDoubleClick(event, row, index, 0);
@@ -629,7 +645,7 @@ describe('TableComponent', () => {
 
   describe('onClickTableDiv', () => {
     it('should emit nonRowClick when table div is clicked', () => {
-      const event: Event = new MouseEvent("click");
+      const event: Event = new MouseEvent('click');
       const spy = jest.spyOn(component.nonRowClick, 'emit');
       component.onClickTableDiv(event);
       expect(spy).toHaveBeenCalled();
@@ -641,7 +657,7 @@ describe('TableComponent', () => {
   describe('onRowKeyDown', () => {
     it('should focus find input when Ctrl+F is pressed', () => {
       let event: KeyboardEvent;
-      event = new KeyboardEvent("keydown", {key: "f", ctrlKey: true});
+      event = new KeyboardEvent('keydown', { key: 'f', ctrlKey: true });
       component.findState = new FindState(undefined);
       const spy = jest.spyOn(component.findState, 'setFocusToTextInput');
       component.onRowKeyDown(event);
@@ -650,7 +666,7 @@ describe('TableComponent', () => {
 
     it('should not emit rowClick when focus is on text input and Enter is pressed', () => {
       let event: KeyboardEvent;
-      event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Enter});
+      event = new KeyboardEvent('keydown', { key: KeyboardEventKey.Enter });
       const spy = jest.spyOn(component.rowClick, 'emit');
       component.focusOnTextInput = true;
       component.onRowKeyDown(event);
@@ -659,7 +675,7 @@ describe('TableComponent', () => {
 
     it('should emit rowClick when Space key is pressed', () => {
       let event: KeyboardEvent;
-      event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Space});
+      event = new KeyboardEvent('keydown', { key: KeyboardEventKey.Space });
       const spy = jest.spyOn(component.rowClick, 'emit');
       component.onRowKeyDown(event);
       expect(spy).toHaveBeenCalled();
@@ -667,7 +683,7 @@ describe('TableComponent', () => {
 
     it('should emit rowClick when Enter key is pressed', () => {
       let event: KeyboardEvent;
-      event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Enter});
+      event = new KeyboardEvent('keydown', { key: KeyboardEventKey.Enter });
       const spy = jest.spyOn(component.rowClick, 'emit');
       component.onRowKeyDown(event);
       expect(spy).toHaveBeenCalled();
@@ -675,7 +691,7 @@ describe('TableComponent', () => {
 
     it('should emit Delete menu item when Delete key is pressed', () => {
       let event: KeyboardEvent;
-      event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Delete});
+      event = new KeyboardEvent('keydown', { key: KeyboardEventKey.Delete });
       const spy = jest.spyOn(component.onMoreMenuItem, 'emit');
       component.onRowKeyDown(event);
       expect(spy).toHaveBeenCalledWith({ row: undefined, menuItem: MoreKeys.Delete });
@@ -683,7 +699,7 @@ describe('TableComponent', () => {
 
     it('should emit Up menu item when ArrowUp key is pressed', () => {
       let event: KeyboardEvent;
-      event = new KeyboardEvent("keydown", {key: KeyboardEventKey.ArrowUp});
+      event = new KeyboardEvent('keydown', { key: KeyboardEventKey.ArrowUp });
       const spy = jest.spyOn(component.onMoreMenuItem, 'emit');
       component.onRowKeyDown(event);
       expect(spy).toHaveBeenCalledWith({ row: undefined, menuItem: MoreKeys.Up });
@@ -691,7 +707,7 @@ describe('TableComponent', () => {
 
     it('should emit Down menu item when ArrowDown key is pressed', () => {
       let event: KeyboardEvent;
-      event = new KeyboardEvent("keydown", {key: KeyboardEventKey.ArrowDown});
+      event = new KeyboardEvent('keydown', { key: KeyboardEventKey.ArrowDown });
       const spy = jest.spyOn(component.onMoreMenuItem, 'emit');
       component.onRowKeyDown(event);
       expect(spy).toHaveBeenCalledWith({ row: undefined, menuItem: MoreKeys.Down });
@@ -701,7 +717,7 @@ describe('TableComponent', () => {
   describe('onKeyPress', () => {
     it('should prevent default when Space is pressed and focus is not on text input', () => {
       let event: KeyboardEvent;
-      event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Space});
+      event = new KeyboardEvent('keydown', { key: KeyboardEventKey.Space });
       const spy = jest.spyOn(event, 'preventDefault');
       component.focusOnTextInput = false;
       component.onKeyPress(event);
@@ -710,7 +726,7 @@ describe('TableComponent', () => {
 
     it('should do nothing when Space is pressed and focus is on text input', () => {
       let event: KeyboardEvent;
-      event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Space});
+      event = new KeyboardEvent('keydown', { key: KeyboardEventKey.Space });
       const spy = jest.spyOn(event, 'preventDefault');
       component.focusOnTextInput = true;
       component.onKeyPress(event);
@@ -719,8 +735,9 @@ describe('TableComponent', () => {
   });
 
   describe('setInitialSortFieldName', () => {
-    it('setInitialSortFieldName', () => { // COVERAGE_ONLY
-      component.setInitialSortFieldName = "test";
+    it('setInitialSortFieldName', () => {
+      // COVERAGE_ONLY
+      component.setInitialSortFieldName = 'test';
       component.setInitialSortFieldName = undefined;
     });
   });

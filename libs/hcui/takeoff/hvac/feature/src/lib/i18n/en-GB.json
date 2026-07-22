@@ -9,5 +9,4 @@
   "dimensionRowComponment": {
     "minMaxError": "{{shortName}} must be between {{minValue}} and {{maxValue}}"
   }
-
 }

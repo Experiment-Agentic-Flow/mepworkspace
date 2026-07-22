@@ -107,7 +107,8 @@ describe('costLibrariesQuery', () => {
   });
 
   describe('getUpdated', () => {
-    it("getUpdated() should return the updated 'Library' storeState", () => { // COVERAGE_ONLY
+    it("getUpdated() should return the updated 'Library' storeState", () => {
+      // COVERAGE_ONLY
       let result = costLibrariesQuery.getUpdated(storeState);
       storeState = {
         costlibraries: {

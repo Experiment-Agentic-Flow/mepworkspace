@@ -24,9 +24,9 @@ const routes: Routes = [{ path: 'dialog/assign-project-data', component: AssignP
     DxListModule,
     AlertModule,
     DxButtonModule,
-    RouterModule.forChild(routes)
+    RouterModule.forChild(routes),
   ],
   exports: [AssignProjectParameterValuesComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AssignProjectParameterValuesModule {}

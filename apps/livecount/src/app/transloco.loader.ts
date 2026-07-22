@@ -5,9 +5,9 @@ import { EMPTY, Observable, of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class TranslocoHttpLoader implements TranslocoLoader {
-  constructor(private readonly http: HttpClient) { }
+  constructor(private readonly http: HttpClient) {}
 
-  getTranslation(lang: string) : Observable<Translation> {
+  getTranslation(lang: string): Observable<Translation> {
     try {
       return this.http.get<Translation>(`/assets/i18n/${lang}.json`);
     } catch (error) {

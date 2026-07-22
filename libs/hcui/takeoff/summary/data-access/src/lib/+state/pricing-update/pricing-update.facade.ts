@@ -18,15 +18,11 @@ export class PricingUpdateFacade {
   }
 
   createPricingUpdateConnection(pricingUpdateId: string) {
-    this.store.dispatch(
-      PricingUpdateActions.createPricingUpdateConnection({ pricingUpdateId: pricingUpdateId })
-    );
+    this.store.dispatch(PricingUpdateActions.createPricingUpdateConnection({ pricingUpdateId: pricingUpdateId }));
   }
 
   disconnectPricingUpdate(pricingUpdateId: string) {
-    this.store.dispatch(
-      PricingUpdateActions.disconnectPricingUpdate({ pricingUpdateId: pricingUpdateId })
-    );
+    this.store.dispatch(PricingUpdateActions.disconnectPricingUpdate({ pricingUpdateId: pricingUpdateId }));
   }
 
   applyPricingUpdates(pricingUpdateId: string, estimateId: string, overwriteEstimatePrices: boolean) {

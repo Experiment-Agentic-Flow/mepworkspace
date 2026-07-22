@@ -22,7 +22,7 @@ import { LocalizationFnsType } from '@hcworkspace/shared/legacy/util';
   selector: 'mep-layout',
   templateUrl: './layout.component.html',
   styleUrls: ['./layout.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class LayoutComponent implements OnInit, OnDestroy {
   @Input() isActiveDevBreadcrumbs = false;
@@ -47,11 +47,11 @@ export class LayoutComponent implements OnInit, OnDestroy {
     private router: Router,
     private translation: TranslocoService,
     private activatedRoute: ActivatedRoute,
-    private navigationFacade: NavigationFacade,
+    private navigationFacade: NavigationFacade
   ) {
     this.router.events
       .pipe(
-        filter((event: any) => event instanceof NavigationEnd || event?.url?.includes("create-estimate")),
+        filter((event: any) => event instanceof NavigationEnd || event?.url?.includes('create-estimate')),
         map((event) => {
           let child = this.activatedRoute.firstChild;
           while (child) {
@@ -69,16 +69,14 @@ export class LayoutComponent implements OnInit, OnDestroy {
             }
           }
 
-          if (event.url.includes("create-estimate")) {
+          if (event.url.includes('create-estimate')) {
             const menuType = 'Projects';
             const activeMenu = ['menuEstimates'];
 
-            return {...this.defaultDataConfiguration, menuType, activeMenu};
-          }
-          else{
+            return { ...this.defaultDataConfiguration, menuType, activeMenu };
+          } else {
             return this.defaultDataConfiguration;
           }
-
         })
       )
       .subscribe((data: any) => {
@@ -111,10 +109,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
   ngOnInit() {
     const routeStarted$ = this.router.events.pipe(filter((event) => event instanceof ActivationStart));
     const routeFinished$ = this.router.events.pipe(
-      filter(
-        (event) =>
-          event instanceof NavigationEnd || event instanceof NavigationError
-      ),
+      filter((event) => event instanceof NavigationEnd || event instanceof NavigationError),
       mapTo(false)
     );
 

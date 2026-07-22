@@ -301,7 +301,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
     it('should reject net price values above the derived discount multiplier cap', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      
+
       jest.spyOn(translocoLocaleService, 'localizeNumber').mockReturnValue('40.00' as any);
       const translateSpy = jest.spyOn(translocoService, 'translate').mockImplementation((key, params) => {
         if (key === 'itemLibrary.columns.netPrice.netPriceDiscountMultiplierRange') {
@@ -798,7 +798,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
           expect(upcColumn).toEqual(
             expect.objectContaining({
               validationRules: [
-                { type: 'stringLength', max:20, message: 'itemLibrary.columns.priceCodeMaxLengthError' },
+                { type: 'stringLength', max: 20, message: 'itemLibrary.columns.priceCodeMaxLengthError' },
               ],
             })
           );

@@ -9,8 +9,8 @@ describe('SpinnerSelectors', () => {
   beforeEach(() => {
     storeState = {
       spinner: <any>{
-        showSpinner: undefined
-      }
+        showSpinner: undefined,
+      },
     };
   });
 

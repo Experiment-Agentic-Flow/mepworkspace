@@ -163,52 +163,52 @@
 
   <!-- Summary Bar -->
   @if (!isProjectDetailsLayout()) {
-  <div class="summary-bar">
-    <div class="summary-item">
-      <span class="summary-value">{{ summary().totalItems | number }}</span>
-      <span class="summary-label">Items</span>
-    </div>
-    <div class="summary-divider"></div>
-    <div class="summary-item">
-      <span class="summary-value">{{ summary().totalQuantity | number }}</span>
-      <span class="summary-label">Total Qty</span>
-    </div>
-    <div class="summary-divider"></div>
-    <div class="summary-item">
-      <span class="summary-value">{{ formatWeight(summary().totalWeight) }}</span>
-      <span class="summary-label">Total Weight</span>
-    </div>
-
-    @if (selectedItems().length > 0) {
+    <div class="summary-bar">
+      <div class="summary-item">
+        <span class="summary-value">{{ summary().totalItems | number }}</span>
+        <span class="summary-label">Items</span>
+      </div>
       <div class="summary-divider"></div>
-      <div class="summary-item selected">
-        <span class="summary-value">{{ selectedItems().length }}</span>
-        <span class="summary-label">Selected</span>
+      <div class="summary-item">
+        <span class="summary-value">{{ summary().totalQuantity | number }}</span>
+        <span class="summary-label">Total Qty</span>
       </div>
-      <div class="selected-actions">
-        <modus-wc-button
-          variant="borderless"
-          color="primary"
-          size="sm"
-          title="Create Assembly from Selected"
-          (buttonClick)="createAssembly()"
-        >
-          <modus-wc-icon name="add_circle" size="sm"></modus-wc-icon>
-          <span>Create Assembly</span>
-        </modus-wc-button>
-        <modus-wc-button
-          variant="borderless"
-          color="primary"
-          size="sm"
-          title="Create Work Package from Selected"
-          (buttonClick)="createWorkPackage()"
-        >
-          <modus-wc-icon name="folder_new" size="sm"></modus-wc-icon>
-          <span>Create Work Package</span>
-        </modus-wc-button>
+      <div class="summary-divider"></div>
+      <div class="summary-item">
+        <span class="summary-value">{{ formatWeight(summary().totalWeight) }}</span>
+        <span class="summary-label">Total Weight</span>
       </div>
-    }
-  </div>
+
+      @if (selectedItems().length > 0) {
+        <div class="summary-divider"></div>
+        <div class="summary-item selected">
+          <span class="summary-value">{{ selectedItems().length }}</span>
+          <span class="summary-label">Selected</span>
+        </div>
+        <div class="selected-actions">
+          <modus-wc-button
+            variant="borderless"
+            color="primary"
+            size="sm"
+            title="Create Assembly from Selected"
+            (buttonClick)="createAssembly()"
+          >
+            <modus-wc-icon name="add_circle" size="sm"></modus-wc-icon>
+            <span>Create Assembly</span>
+          </modus-wc-button>
+          <modus-wc-button
+            variant="borderless"
+            color="primary"
+            size="sm"
+            title="Create Work Package from Selected"
+            (buttonClick)="createWorkPackage()"
+          >
+            <modus-wc-icon name="folder_new" size="sm"></modus-wc-icon>
+            <span>Create Work Package</span>
+          </modus-wc-button>
+        </div>
+      }
+    </div>
   }
 
   <!-- Data Grid -->
@@ -288,7 +288,11 @@
 
       <!-- Summary -->
       <dxo-data-grid-summary>
-        <dxi-data-grid-total-item column="quantity" summaryType="sum" displayFormat="Qty: {0}"></dxi-data-grid-total-item>
+        <dxi-data-grid-total-item
+          column="quantity"
+          summaryType="sum"
+          displayFormat="Qty: {0}"
+        ></dxi-data-grid-total-item>
         <dxi-data-grid-total-item
           column="totalWeight"
           summaryType="sum"
@@ -349,7 +353,14 @@
       >
       </dxi-data-grid-column>
 
-      <dxi-data-grid-column dataField="quantity" caption="Qty" dataType="number" [width]="80" [minWidth]="70" alignment="left">
+      <dxi-data-grid-column
+        dataField="quantity"
+        caption="Qty"
+        dataType="number"
+        [width]="80"
+        [minWidth]="70"
+        alignment="left"
+      >
       </dxi-data-grid-column>
 
       <dxi-data-grid-column dataField="size" caption="Size" [width]="100" [minWidth]="75"> </dxi-data-grid-column>
@@ -423,7 +434,13 @@
       >
       </dxi-data-grid-column>
 
-      <dxi-data-grid-column dataField="spoolName" caption="Assembly" [width]="130" [minWidth]="120" [allowGrouping]="true">
+      <dxi-data-grid-column
+        dataField="spoolName"
+        caption="Assembly"
+        [width]="130"
+        [minWidth]="120"
+        [allowGrouping]="true"
+      >
       </dxi-data-grid-column>
 
       <dxi-data-grid-column
@@ -466,9 +483,16 @@
       >
       </dxi-data-grid-column>
 
-      <dxi-data-grid-column dataField="upcCode" caption="UPC Code" [width]="140" [minWidth]="120" [visible]="false"> </dxi-data-grid-column>
+      <dxi-data-grid-column dataField="upcCode" caption="UPC Code" [width]="140" [minWidth]="120" [visible]="false">
+      </dxi-data-grid-column>
 
-      <dxi-data-grid-column dataField="alpriserCode" caption="Alpriser Code" [width]="140" [minWidth]="120" [visible]="false">
+      <dxi-data-grid-column
+        dataField="alpriserCode"
+        caption="Alpriser Code"
+        [width]="140"
+        [minWidth]="120"
+        [visible]="false"
+      >
       </dxi-data-grid-column>
 
       <dxi-data-grid-column
@@ -514,7 +538,14 @@
       >
       </dxi-data-grid-column>
 
-      <dxi-data-grid-column dataField="zone" caption="Zone" [width]="80" [minWidth]="70" [visible]="false" [allowGrouping]="true">
+      <dxi-data-grid-column
+        dataField="zone"
+        caption="Zone"
+        [width]="80"
+        [minWidth]="70"
+        [visible]="false"
+        [allowGrouping]="true"
+      >
       </dxi-data-grid-column>
 
       <dxi-data-grid-column

@@ -30,21 +30,29 @@ export class FieldInfo implements FieldInfoBase {
   // valueToTextMap = [{ value: "left", "left_icon" }, { value: "right", "right_icon" }, { value: "center", "middle_icon" }, ];
   valueToTextMap: ValueToText[];
 
-  constructor(fieldName: string, fieldDisplayName: string, dataType: DataType, align?: AlignText, width?: number, format?: string, readOnly: boolean = false) {
+  constructor(
+    fieldName: string,
+    fieldDisplayName: string,
+    dataType: DataType,
+    align?: AlignText,
+    width?: number,
+    format?: string,
+    readOnly: boolean = false
+  ) {
     this.fieldName = fieldName;
     this.fieldDisplayName = fieldDisplayName;
     this.dataType = dataType;
 
     if (align === undefined) {
-      align = (dataType === DataType.Number) ? "right" : "left";
+      align = dataType === DataType.Number ? 'right' : 'left';
     }
 
     if (width === undefined) {
-      width = (dataType === DataType.Number) ? 100 : 200;
+      width = dataType === DataType.Number ? 100 : 200;
     }
 
     if (format === undefined) {
-      format = (dataType === DataType.Number) ? "N" : "";
+      format = dataType === DataType.Number ? 'N' : '';
     }
 
     this.align = align;
@@ -58,7 +66,9 @@ export class FieldInfo implements FieldInfoBase {
     const cloned = new FieldInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType);
     Object.assign(cloned, fieldInfo);
     if (fieldInfo.valueToTextMap) {
-      cloned.valueToTextMap = fieldInfo.valueToTextMap.map(elem => new ValueToText(elem.value, elem.text, elem.translationKey));
+      cloned.valueToTextMap = fieldInfo.valueToTextMap.map(
+        (elem) => new ValueToText(elem.value, elem.text, elem.translationKey)
+      );
     }
 
     return cloned;

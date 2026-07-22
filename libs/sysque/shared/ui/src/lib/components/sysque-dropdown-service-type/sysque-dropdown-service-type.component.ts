@@ -9,7 +9,7 @@ import { getMaxContentWidth } from '../../utils/common.utils';
   selector: 'sysque-dropdown-service-type',
   templateUrl: './sysque-dropdown-service-type.component.html',
   styleUrls: ['./sysque-dropdown-service-type.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SysqueDropdownServiceTypeComponent {
   @Input() data: string[];
@@ -27,12 +27,12 @@ export class SysqueDropdownServiceTypeComponent {
     this.calculatedWidth = getMaxContentWidth(this.data);
   }
 
-  public handleContextMenu(item: string): void{
+  public handleContextMenu(item: string): void {
     this.openContextMenu.emit(item);
   }
 
   public onValueChanged($event: string): void {
-    this.calculatedWidth = getMaxContentWidth(this.data)
+    this.calculatedWidth = getMaxContentWidth(this.data);
     this.valueChanged.emit($event);
   }
 }

@@ -17,8 +17,8 @@ import { loader } from '../../transloco.scope';
       loader: loader,
     }),
     provideTranslocoScope({
-        scope: 'common',
-        loader: loader,
+      scope: 'common',
+      loader: loader,
     }),
   ],
 })
@@ -28,15 +28,17 @@ export class BulkEditComponent {
   private readonly route = inject(ActivatedRoute);
   public readonly translocoService = inject(TranslocoService);
 
-  readonly applying = computed(() =>
-    this.bulkEditFacade.batchApplyingSignal() ||
-    this.bulkEditFacade.batchApplyingProtectiveDevicesSignal() ||
-    this.bulkEditFacade.batchApplyingLoadsSignal()
+  readonly applying = computed(
+    () =>
+      this.bulkEditFacade.batchApplyingSignal() ||
+      this.bulkEditFacade.batchApplyingProtectiveDevicesSignal() ||
+      this.bulkEditFacade.batchApplyingLoadsSignal()
   );
-  readonly updating = computed(() =>
-    this.bulkEditFacade.batchUpdatingSignal() ||
-    this.bulkEditFacade.batchUpdatingProtectiveDevicesSignal() ||
-    this.bulkEditFacade.batchUpdatingLoadsSignal()
+  readonly updating = computed(
+    () =>
+      this.bulkEditFacade.batchUpdatingSignal() ||
+      this.bulkEditFacade.batchUpdatingProtectiveDevicesSignal() ||
+      this.bulkEditFacade.batchUpdatingLoadsSignal()
   );
   readonly modifiedCableIds = this.bulkEditFacade.modifiedCableIdsSignal;
   readonly hasValidationErrors = this.bulkEditFacade.hasValidationErrorsSignal;
@@ -44,15 +46,14 @@ export class BulkEditComponent {
   readonly modifiedLoadIds = this.bulkEditFacade.modifiedLoadIdsSignal;
 
   // Disable Apply only when there are no pending cable, protective-device, or load changes.
-  readonly applyDisabled = computed(() =>
-    this.applying() ||
-    this.updating() ||
-    (
-      this.modifiedCableIds().length === 0 &&
-      this.modifiedProtectiveDeviceKeys().length === 0 &&
-      this.modifiedLoadIds().length === 0
-    ) ||
-    this.hasValidationErrors()
+  readonly applyDisabled = computed(
+    () =>
+      this.applying() ||
+      this.updating() ||
+      (this.modifiedCableIds().length === 0 &&
+        this.modifiedProtectiveDeviceKeys().length === 0 &&
+        this.modifiedLoadIds().length === 0) ||
+      this.hasValidationErrors()
   );
 
   constructor() {

@@ -105,9 +105,7 @@
       <mep-form-block-title
         [numberValue]="2"
         [title]="'Select number of licenses you want to request'"
-        [description]="
-          'Choose at least one to enable a model based procurement workflow.'
-        "
+        [description]="'Choose at least one to enable a model based procurement workflow.'"
       >
       </mep-form-block-title>
 
@@ -122,10 +120,7 @@
         ></mep-form-license-block>
       </div>
 
-      @if (
-        formSubmitAction &&
-        (requestLicenseForm.invalid || numberOfVdcLicenses.value < 1)
-      ) {
+      @if (formSubmitAction && (requestLicenseForm.invalid || numberOfVdcLicenses.value < 1)) {
         <div class="error-message">
           <modus-alert message="Please fill in all fields to proceed" type="error"></modus-alert>
         </div>

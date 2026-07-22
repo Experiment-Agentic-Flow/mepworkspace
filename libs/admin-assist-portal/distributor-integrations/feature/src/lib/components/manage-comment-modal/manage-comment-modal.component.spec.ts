@@ -2,7 +2,7 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { ManageCommentModalComponent } from './manage-comment-modal.component';
 import { StateService } from '../../application-services/state.service';
 import { EMPTY, Subject } from 'rxjs';
-import { TranslocoService } from "@jsverse/transloco";
+import { TranslocoService } from '@jsverse/transloco';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DistributorOnboardingFacade } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, NO_ERRORS_SCHEMA } from '@angular/core';
@@ -13,11 +13,11 @@ describe('ManageCommentModalComponent', () => {
   let fixture: ComponentFixture<ManageCommentModalComponent>;
 
   const stateServiceStub = {
-    showToastMessage: jest.fn()
+    showToastMessage: jest.fn(),
   } as Partial<StateService>;
 
   const translocoServiceStub = {
-    translate: jest.fn()
+    translate: jest.fn(),
   } as Partial<TranslocoService>;
 
   const facadeStub = {
@@ -26,7 +26,7 @@ describe('ManageCommentModalComponent', () => {
     isAddCommentSuccess$: EMPTY,
     isAddCommentFailure$: EMPTY,
     isModifyCommentSuccess$: EMPTY,
-    isModifyCommentFailure$: EMPTY
+    isModifyCommentFailure$: EMPTY,
   } as Partial<DistributorOnboardingFacade>;
 
   beforeEach(async () => {
@@ -36,9 +36,9 @@ describe('ManageCommentModalComponent', () => {
       providers: [
         { provide: StateService, useValue: stateServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
-        { provide: DistributorOnboardingFacade, useValue: facadeStub }
+        { provide: DistributorOnboardingFacade, useValue: facadeStub },
       ],
-      schemas:[CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManageCommentModalComponent);
@@ -50,7 +50,7 @@ describe('ManageCommentModalComponent', () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks(); 
+    jest.clearAllMocks();
   });
 
   it('component should be created', () => {
@@ -71,11 +71,11 @@ describe('ManageCommentModalComponent', () => {
 
     ['', '   ', null, undefined].forEach((value) => {
       it(`should mark comment as required if value is ${value}`, () => {
-          const commentControl = component.formGroup.get('comment');
-          commentControl?.setValue(value);
-      
-          expect(commentControl?.valid).toBeFalsy();
-          expect(commentControl?.hasError('required')).toBeTruthy();
+        const commentControl = component.formGroup.get('comment');
+        commentControl?.setValue(value);
+
+        expect(commentControl?.valid).toBeFalsy();
+        expect(commentControl?.hasError('required')).toBeTruthy();
       });
     });
 
@@ -89,7 +89,7 @@ describe('ManageCommentModalComponent', () => {
       expect(commentControl?.hasError('maxlength')).toBeTruthy();
     });
 
-    [ '', '  ', null, undefined, 'a'.repeat(501)].forEach((value) => {
+    ['', '  ', null, undefined, 'a'.repeat(501)].forEach((value) => {
       it(`the formGroup should be invalid when comment is ${value}`, () => {
         const commentControl = component.formGroup.get('comment');
         commentControl?.setValue(value);
@@ -113,10 +113,7 @@ describe('ManageCommentModalComponent', () => {
   describe('isInvalid', () => {
     beforeEach(() => {
       component.formGroup = new FormGroup({
-        comment: new FormControl('', [
-          Validators.required,
-          Validators.maxLength(5),
-        ]),
+        comment: new FormControl('', [Validators.required, Validators.maxLength(5)]),
       });
     });
 
@@ -185,12 +182,10 @@ describe('ManageCommentModalComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const translations: Record<string, string> = {
         'distributorIntegrations.manageCommentModal.add': 'Create Comment',
-        'distributorIntegrations.manageCommentModal.addOperation': 'Add'
+        'distributorIntegrations.manageCommentModal.addOperation': 'Add',
       };
 
-      jest.spyOn(translocoService, 'translate').mockImplementation(
-        (key: string) => translations[key] ?? key
-      );
+      jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => translations[key] ?? key);
 
       component.openModalEvent.emit({ operation: OperationEnum.Add, integrationId: '123' });
 
@@ -202,12 +197,10 @@ describe('ManageCommentModalComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const translations: Record<string, string> = {
         'distributorIntegrations.manageCommentModal.edit': 'Edit Comment',
-        'distributorIntegrations.manageCommentModal.saveOperation': 'Save'
+        'distributorIntegrations.manageCommentModal.saveOperation': 'Save',
       };
 
-      jest.spyOn(translocoService, 'translate').mockImplementation(
-        (key: string) => translations[key] ?? key
-      );
+      jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => translations[key] ?? key);
 
       component.openModalEvent.emit({ operation: OperationEnum.Edit });
 
@@ -335,7 +328,7 @@ describe('ManageCommentModalComponent', () => {
 
       expect(createCommentSpy).toHaveBeenCalledWith({
         integrationId: integrationId,
-        comment: commentText
+        comment: commentText,
       });
     });
 
@@ -364,7 +357,7 @@ describe('ManageCommentModalComponent', () => {
         message: 'Comment added successfully.',
         position: 'bottom-center',
         type: 'success',
-        delay: 3000
+        delay: 3000,
       });
     }));
 
@@ -388,7 +381,7 @@ describe('ManageCommentModalComponent', () => {
         message: 'Failed to add comment.',
         position: 'bottom-center',
         type: 'error',
-        delay: 3000
+        delay: 3000,
       });
     }));
   });
@@ -418,9 +411,9 @@ describe('ManageCommentModalComponent', () => {
 
       component['editComment']();
 
-      expect(updateCommentSpy).toHaveBeenCalledWith(
-        commentId, [{ op: "add", path: "/CommentText",value: commentText } as any]
-      );
+      expect(updateCommentSpy).toHaveBeenCalledWith(commentId, [
+        { op: 'add', path: '/CommentText', value: commentText } as any,
+      ]);
     });
 
     it('should show a green toast message when comment was updated successfully', fakeAsync(() => {
@@ -447,7 +440,7 @@ describe('ManageCommentModalComponent', () => {
         message: 'Comment updated successfully.',
         position: 'bottom-center',
         type: 'success',
-        delay: 3000
+        delay: 3000,
       });
     }));
 
@@ -471,7 +464,7 @@ describe('ManageCommentModalComponent', () => {
         message: 'Failed to update comment.',
         position: 'bottom-center',
         type: 'error',
-        delay: 3000
+        delay: 3000,
       });
     }));
   });

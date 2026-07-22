@@ -47,12 +47,7 @@ describe('WbsItemsEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientModule,
-        StoreModule.forRoot({}),
-        EffectsModule.forRoot([]),
-        HttpClientTestingModule,
-      ],
+      imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
       providers: [
         WbsItemsEffects,
         provideMockActions(() => actions),

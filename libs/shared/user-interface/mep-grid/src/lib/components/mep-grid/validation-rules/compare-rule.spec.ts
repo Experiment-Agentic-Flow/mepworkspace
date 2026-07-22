@@ -10,7 +10,7 @@ describe('CompareRule', () => {
     const rule = createCompareRule(<any>{
       message: 'Compare Rule Message',
       ignoreEmptyValue: false,
-      reevaluate: true
+      reevaluate: true,
     });
     expect(rule.type).toEqual('compare');
     expect(rule.message).toEqual('Compare Rule Message');

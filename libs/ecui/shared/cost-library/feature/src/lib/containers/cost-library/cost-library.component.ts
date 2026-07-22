@@ -30,7 +30,7 @@ import {
   WbsTypeClients,
   WbsHierarchy,
   WbsType,
-  WbsLoadSaveService
+  WbsLoadSaveService,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { FocusHelper, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { Expanded } from '../../components/items/ItemsContainer/expanded';
@@ -43,15 +43,11 @@ import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-librar
 import { FieldPath, FieldUtils, DisplayCategory } from '@hcworkspace/ecui/utils-common';
 import { DataType, FieldInfo, FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { FilterSource } from "@hcworkspace/ecui/ui-common";
+import { FilterSource } from '@hcworkspace/ecui/ui-common';
 import { TitleBarMode, TitleBarService, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
-import { ChipPanelService } from "@hcworkspace/ecui/ui-common";
-import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
-import {
-  FilterChipConfig,
-  ChipSelection,
-  CostCenterErrorCodes,
-} from "@hcworkspace/ecui/ui-common";
+import { ChipPanelService } from '@hcworkspace/ecui/ui-common';
+import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { FilterChipConfig, ChipSelection, CostCenterErrorCodes } from '@hcworkspace/ecui/ui-common';
 import { nameof, FileHelper, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import {
   BreadcrumbItem,
@@ -67,30 +63,24 @@ import {
   DropdownItem,
   ImportOptions,
   ImportPopupComponent,
-  SearchState
+  SearchState,
 } from '@hcworkspace/ecui/ui-common';
-import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
-import {
-  UserAppSettingsCostLibraryItemsOrAssemblies,
-  UserDataModelValue,
-} from '@hcworkspace/ecui/ui-common-model';
-import {
-  ItemFormCostRowColumns
-} from '@hcworkspace/ecui/shared/components';
+import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { UserAppSettingsCostLibraryItemsOrAssemblies, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
+import { ItemFormCostRowColumns } from '@hcworkspace/ecui/shared/components';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { EstimateFieldInfoTemplates, EstimateFieldsLoader } from "@hcworkspace/ecui/shared/estimates/feature";
-import { KeyQuantityTypeService, KeyQuantityType} from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
+import { EstimateFieldInfoTemplates, EstimateFieldsLoader } from '@hcworkspace/ecui/shared/estimates/feature';
+import { KeyQuantityTypeService, KeyQuantityType } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { AssembliesContainerComponent } from '../assemblies-container/assemblies-container.component';
 import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { LabEqAllData, LabEqDataLoader } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
+import { LabEqAllData, LabEqDataLoader } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { ItemRow } from '../../item-row';
 import { WbsItem } from '../../wbs-type.interface';
 
-
 export enum ItemsOrAssembliesRadio {
-  items = "items",
-  assemblies = "assemblies"
+  items = 'items',
+  assemblies = 'assemblies',
 }
 
 @Component({
@@ -98,7 +88,7 @@ export enum ItemsOrAssembliesRadio {
   templateUrl: './cost-library.component.html',
   styleUrls: ['./cost-library.component.scss'],
   host: { class: 'h-100' },
-  standalone: false
+  standalone: false,
 })
 export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked {
   readonly itemsRadio = ItemsOrAssembliesRadio.items;
@@ -174,18 +164,18 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
   costLibraries: CostLibraryDto[] = [];
   loadLibraries = true;
   selectedItem;
-  costTypes:CostTypeVM[];
+  costTypes: CostTypeVM[];
   assemblies: AssemblyDto[] = [];
   labEqData: LabEqAllData;
 
-  leafWbsHierarchyId = "";
+  leafWbsHierarchyId = '';
   showingWbsListSearchResults = false;
   showingItemsAndAssembliesListSearchResults = false;
 
-  browseItemsByWbsHierarchyId = "";
-  browseAssembliesByWbsHierarchyId = "";
-  selectedItemsWbsItemId = "";
-  selectedAssembliesWbsItemId = "";
+  browseItemsByWbsHierarchyId = '';
+  browseAssembliesByWbsHierarchyId = '';
+  selectedItemsWbsItemId = '';
+  selectedAssembliesWbsItemId = '';
 
   set selectedWbsItemId(value: string) {
     if (this.itemSelected) {
@@ -196,7 +186,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   get selectedWbsItemId(): string {
-    return (this.itemSelected) ? this.selectedItemsWbsItemId : this.selectedAssembliesWbsItemId;
+    return this.itemSelected ? this.selectedItemsWbsItemId : this.selectedAssembliesWbsItemId;
   }
 
   set browseByWbsHierarchyId(value: string) {
@@ -208,13 +198,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   get browseByWbsHierarchyId(): string {
-    return (this.itemSelected) ? this.browseItemsByWbsHierarchyId : this.browseAssembliesByWbsHierarchyId;
+    return this.itemSelected ? this.browseItemsByWbsHierarchyId : this.browseAssembliesByWbsHierarchyId;
   }
-
 
   private unsubscribe = new Subject<void>();
 
-  costLibraryItemsImportOptions: ImportOptions = new ImportOptions([FieldPath.nameof<Item>("code")]);
+  costLibraryItemsImportOptions: ImportOptions = new ImportOptions([FieldPath.nameof<Item>('code')]);
 
   private static filterByProp(
     item: { id: string }, // ItemVM aka Item
@@ -301,7 +290,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     private readonly _snackbarService: SnackbarService,
     private costLibraryFacade: CostLibrariesFacade,
     private labEqDbsFacade: LabEqDbsFacade,
-    private labEqDataLoader: LabEqDataLoader,
+    private labEqDataLoader: LabEqDataLoader
   ) {
     this.library = new LibraryDataVM();
 
@@ -318,7 +307,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     this.unitRepository.reset();
     this.formulaRepository.reset();
 
-    this.costLibraryItemsImportOptions = new ImportOptions([FieldPath.nameof<Item>("code")]);
+    this.costLibraryItemsImportOptions = new ImportOptions([FieldPath.nameof<Item>('code')]);
     this.costLibraryItemsImportOptions.title = this.translation.translate(
       'costLibrary.importItems.importCostLibraryItems'
     );
@@ -343,7 +332,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
       .subscribe((settings: UserAppSettingsCostLibraryItemsOrAssemblies[]) => {
         this.itemsOrAssembliesSelections = Array.isArray(settings) ? cloneDeep(settings) : [];
         const itemsOrAssemblies = this.itemsOrAssembliesSelections?.find(
-          (i) => i.selectedCostLibraryId === this.costLibraryId );
+          (i) => i.selectedCostLibraryId === this.costLibraryId
+        );
 
         if (itemsOrAssemblies) {
           this.itemSelected = itemsOrAssemblies.itemsSelected;
@@ -384,7 +374,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
       units: this.unitRepository.getUnits(),
       formulas: this.formulaRepository.getFormulas(),
       assemblies: this.costLibraryService.getCostLibraryAssemblies(this.costLibraryId),
-      labEqData: this.labEqDataLoader.loadAll()
+      labEqData: this.labEqDataLoader.loadAll(),
     })
       .pipe(
         catchError((error) => {
@@ -418,10 +408,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
           const labEqCrews = labEqData.crews;
           const labEqRateTables = labEqData.rateTables;
           //const labEqRateTableMembers = labEqData.rateTableMembers;
-          const laborDatabaseIds = labEqDatabases.filter(db => db.type === LabEqType.Labor).map(db => db.id);
-          const equipmentDatabaseIds = labEqDatabases.filter(db => db.type === LabEqType.Equipment).map(db => db.id);
-          const laborRateTables = labEqRateTables.filter(rt => laborDatabaseIds.includes(rt.databaseId));
-          const equipmentRateTables = labEqRateTables.filter(rt => equipmentDatabaseIds.includes(rt.databaseId));
+          const laborDatabaseIds = labEqDatabases.filter((db) => db.type === LabEqType.Labor).map((db) => db.id);
+          const equipmentDatabaseIds = labEqDatabases
+            .filter((db) => db.type === LabEqType.Equipment)
+            .map((db) => db.id);
+          const laborRateTables = labEqRateTables.filter((rt) => laborDatabaseIds.includes(rt.databaseId));
+          const equipmentRateTables = labEqRateTables.filter((rt) => equipmentDatabaseIds.includes(rt.databaseId));
 
           let costTypes = costTypeDtos.map((ctDto) => CostTypeVM.fromDto(ctDto));
           CostTypeVM.cleanupCostTypes(costTypes);
@@ -435,7 +427,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
           this.library = LibraryDataVM.fromDto(
             library,
             library.items,
-            wbsHierarchies.filter(wh => wh.wbsTypeClient == WbsTypeClients.system),
+            wbsHierarchies.filter((wh) => wh.wbsTypeClient == WbsTypeClients.system),
             costTypes,
             keyQuantityTypes,
             labEqDatabases,
@@ -450,8 +442,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
           this.titleBarService.setTitleBarItem(this.library);
 
           this.selectedChipWbsHierarchies = [...this.library.wbsHierarchies];
-          if ( ! this.selectedChipWbsHierarchies.some(wh => wh.id === this.browseByWbsHierarchyId)) {
-            this.browseByWbsHierarchyId = this.selectedChipWbsHierarchies.length ? this.selectedChipWbsHierarchies[0].id : "";
+          if (!this.selectedChipWbsHierarchies.some((wh) => wh.id === this.browseByWbsHierarchyId)) {
+            this.browseByWbsHierarchyId = this.selectedChipWbsHierarchies.length
+              ? this.selectedChipWbsHierarchies[0].id
+              : '';
           }
 
           this.setBreadcrumbs(this.library.name);
@@ -500,13 +494,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     costTypes.forEach((ct) => {
       let importableFieldNames: string[];
       if (ct.costCategory === CostCategory.Material) {
-        importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibMat.map(costItem => costItem.fieldName);
+        importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibMat.map((costItem) => costItem.fieldName);
       } else if (ct.costCategory === CostCategory.Labor) {
-        importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibLabor.map(costItem => costItem.fieldName);
+        importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibLabor.map((costItem) => costItem.fieldName);
       } else if (ct.costCategory === CostCategory.Equipment) {
-        importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibEquipment.map(costItem => costItem.fieldName);
+        importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibEquipment.map(
+          (costItem) => costItem.fieldName
+        );
       } else {
-        importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLib.map(costItem => costItem.fieldName);
+        importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLib.map((costItem) => costItem.fieldName);
       }
 
       members = [];
@@ -581,10 +577,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
 
   itemBreadcrumbClicked(event: string) {
     // are we returning from the edit item view?
-    if (event === "library") {
+    if (event === 'library') {
       this.itemsContainerComponent.itemRowContainer.onEditingDone();
 
-      if ( !this.expandedRow) {
+      if (!this.expandedRow) {
         this.expandedRow = new Expanded();
       } else {
         this.expandedRow.itemRow = undefined;
@@ -598,30 +594,32 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
 
   setBreadcrumbs(libName: string) {
     let labelKey: string;
-    let label : string;
+    let label: string;
 
     this.breadcrumbItems.clear();
-    labelKey = "costLibrary.title"
+    labelKey = 'costLibrary.title';
     label = this.translation.translate(labelKey);
-    this.breadcrumbItems.push(BreadcrumbItem.createRouteItem(label, "/libraries"));
+    this.breadcrumbItems.push(BreadcrumbItem.createRouteItem(label, '/libraries'));
     if (this.itemSelected) {
-      this.breadcrumbItems.push(BreadcrumbItem.createClickItem(libName, "library"));
+      this.breadcrumbItems.push(BreadcrumbItem.createClickItem(libName, 'library'));
       if (this.expandedRow.isExpanded) {
-        labelKey = this.creatingItem ? "costLibrary.createItemBreadCrumb" : "costLibrary.editItemBreadCrumb";
+        labelKey = this.creatingItem ? 'costLibrary.createItemBreadCrumb' : 'costLibrary.editItemBreadCrumb';
         label = this.translation.translate(labelKey);
         this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(label));
       }
     } else {
       this.breadcrumbItems.push(BreadcrumbItem.createClickItem(this.library.name, this.library.id));
       if (this.isEditAssembly || this.addAssembly) {
-        labelKey = this.isEditAssembly ? "costLibrary.editAssembly" : "costLibrary.createAssembly.createAssemblyBreadCrumb"
+        labelKey = this.isEditAssembly
+          ? 'costLibrary.editAssembly'
+          : 'costLibrary.createAssembly.createAssemblyBreadCrumb';
         label = this.translation.translate(labelKey);
         this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(label));
       }
     }
 
     this.setFilterSource();
-    const element = document.getElementById("add-item");
+    const element = document.getElementById('add-item');
     if (element) {
       element.focus();
     }
@@ -766,9 +764,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     }
   }
 
-  private loadWbsItemsByCode(wbsItemsByCode: { [wbsTypeCode: string]: WbsItem}, wbsItemId: string) {
+  private loadWbsItemsByCode(wbsItemsByCode: { [wbsTypeCode: string]: WbsItem }, wbsItemId: string) {
     for (let wbsHierarchy of this.library.wbsHierarchies) {
-      let wbsItem = wbsHierarchy.wbsTypes.last().wbsItems?.find(wi => wi.id === wbsItemId);
+      let wbsItem = wbsHierarchy.wbsTypes.last().wbsItems?.find((wi) => wi.id === wbsItemId);
       if (wbsItem && !wbsItem.isUnassigedWbsItem) {
         wbsItemsByCode[wbsItem.wbsType.code] = wbsItem;
         while (wbsItem.parentWbsItem) {
@@ -793,14 +791,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
       return;
     }
 
-    const empty = { fieldName: "", fieldDisplayName: "", dataType: DataType.String} as FieldInfoBase;
+    const empty = { fieldName: '', fieldDisplayName: '', dataType: DataType.String } as FieldInfoBase;
     const mappedItems: FieldInfoBase[] = [];
     const availableItems = options.availableItems as FieldInfoBase[];
     for (let ix = 0; ix < options.mappedItems.length; ix++) {
       const mf = options.mappedItems[ix] as FieldInfoBase;
       let ixdisplay = -1;
       if (mf) {
-        ixdisplay = availableItems.findIndex(fdn => fdn.fieldName === mf.fieldName);
+        ixdisplay = availableItems.findIndex((fdn) => fdn.fieldName === mf.fieldName);
       }
 
       if (ixdisplay >= 0) {
@@ -808,12 +806,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
       } else {
         mappedItems.push(empty); // to maintain column order - this means don't import this column
       }
-    };
-
+    }
 
     const formData: FormData = new FormData();
     formData.append('file', options.file, options.file.name);
-    formData.append('columns', mappedItems.map(item => item.fieldName).join('\t')); //tab separated list of field names. An empty column means don't import this column.
+    formData.append('columns', mappedItems.map((item) => item.fieldName).join('\t')); //tab separated list of field names. An empty column means don't import this column.
     formData.append('hasHeaders', options.hasColumnHeadings.toString());
 
     this.busy = true;
@@ -984,7 +981,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
 
     this.library.wbsHierarchies.remove(seletedWbsHierarchyToRemove);
 
-    this.library.wbsHierarchies.forEach(wh => wh.wbsTypes.forEach(wt => wbsTypes.push(wt)));
+    this.library.wbsHierarchies.forEach((wh) => wh.wbsTypes.forEach((wt) => wbsTypes.push(wt)));
 
     ids.push(id);
 
@@ -1101,7 +1098,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
       this.addingCostCenter = false;
 
       if (this.library.items) {
-        this.library.items.forEach((item) => CostTypeVM.costCenterAddToItemCosts(item.costItemsByCode, vm, () => new CostVM()));
+        this.library.items.forEach((item) =>
+          CostTypeVM.costCenterAddToItemCosts(item.costItemsByCode, vm, () => new CostVM())
+        );
       }
 
       if (this.itemsContainerComponent) {
@@ -1140,7 +1139,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
           // Due to some breakage in 2942 commented here but updated in assembly radiobutton.
           // this._chipCostCenters = undefined;
           if (this.library.items) {
-            this.library.items.forEach((item) => CostTypeVM.costCenterDeleteFromItemCosts(item.costItemsByCode, cc.name));
+            this.library.items.forEach((item) =>
+              CostTypeVM.costCenterDeleteFromItemCosts(item.costItemsByCode, cc.name)
+            );
           }
 
           if (this.itemsContainerComponent) {
@@ -1301,9 +1302,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   // Filtering stuff is disabled for now
-  updateFilterResult() {
-
-  }
+  updateFilterResult() {}
 
   private updateItemCostTypesForFilter(initSource: boolean = true) {
     this.library.updateItemCostTypes();
@@ -1336,7 +1335,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     this.focusHelper.setFocus();
   }
 
-  onItemEditingDone(done: { itemRow: ItemRow; lastTabIndex: number; }) {
+  onItemEditingDone(done: { itemRow: ItemRow; lastTabIndex: number }) {
     this.expandedRow.itemRow = undefined;
     this.expandedRow.lastTabIndex = done.lastTabIndex;
 
@@ -1469,12 +1468,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     this.itemsOrAssembliesSelection.search = {
       matchCase: this.searchState.matchCase,
       matchWholeWord: this.searchState.matchWholeWord,
-      recentTexts: this.searchState.recentTexts
+      recentTexts: this.searchState.recentTexts,
     };
 
     this.itemsOrAssembliesSelections.push(this.itemsOrAssembliesSelection);
 
-    this.userAppSettingManager.setSettingByKeys(cloneDeep(this.itemsOrAssembliesSelections), FieldPath.nameof<UserDataModelValue>("itemsOrAssembliesSelections"));
+    this.userAppSettingManager.setSettingByKeys(
+      cloneDeep(this.itemsOrAssembliesSelections),
+      FieldPath.nameof<UserDataModelValue>('itemsOrAssembliesSelections')
+    );
   }
 
   onKeyUpRadioButtonSelection(event: KeyboardEvent, radio: ItemsOrAssembliesRadio) {
@@ -1623,7 +1625,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
       width: width + 'px',
       left: 'calc(50% - ' + width / 2 + 'px)',
       height: 'auto',
-      top: 'calc(50% - ' + 360 + 'px)'
+      top: 'calc(50% - ' + 360 + 'px)',
     };
   }
 
@@ -1753,4 +1755,3 @@ export enum importStatus {
   imported = 0,
   error = 1,
 }
-

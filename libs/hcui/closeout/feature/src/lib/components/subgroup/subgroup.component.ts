@@ -5,24 +5,18 @@ import { SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
   selector: 'mep-subgroup',
   templateUrl: './subgroup.component.html',
   styleUrls: ['./subgroup.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SubgroupComponent implements OnInit {
   @Input() subGroup: SubContractorGroup;
   @Input() isEditing: boolean;
   @Input() index: number;
 
-
-  @Output() beginEdit = new EventEmitter<SubContractorGroup>(); 
+  @Output() beginEdit = new EventEmitter<SubContractorGroup>();
   @Output() acceptEdit = new EventEmitter<SubContractorGroup>();
   @Output() deleteSubGroup = new EventEmitter<string>();
 
-  constructor() { }
+  constructor() {}
 
-  ngOnInit() {
-
-  }
-
- 
-
+  ngOnInit() {}
 }

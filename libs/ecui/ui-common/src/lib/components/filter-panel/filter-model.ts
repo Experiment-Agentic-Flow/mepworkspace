@@ -1,9 +1,9 @@
-import { FormatParse as LocaleFormats } from "@hcworkspace/ecui/utils-common";
-import { ConditionCriteria, ConditionInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
-import { FilterCondition, FilterConditionTypes } from "../../components/filters/filter-conditions/filter-condition";
-import { FilterSource } from "../../components/filters/filter-conditions/filter-source";
-import { FieldListDropdownComponent } from "../../components/field-list-dropdown/field-list-dropdown.component";
-import { ViewConditionInfo } from "../../view/view-condition-info";
+import { FormatParse as LocaleFormats } from '@hcworkspace/ecui/utils-common';
+import { ConditionCriteria, ConditionInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
+import { FilterCondition, FilterConditionTypes } from '../../components/filters/filter-conditions/filter-condition';
+import { FilterSource } from '../../components/filters/filter-conditions/filter-source';
+import { FieldListDropdownComponent } from '../../components/field-list-dropdown/field-list-dropdown.component';
+import { ViewConditionInfo } from '../../view/view-condition-info';
 
 export class FilterModel {
   condition: ViewConditionInfo;
@@ -41,16 +41,16 @@ export class FilterModel {
     let value: string;
     let value2: string;
     if (vci.dataType === DataType.Number) {
-      value = LocaleFormats.getFormattedNumberText(vci.value as number, "V8:S-:Z+");
-      value2 = LocaleFormats.getFormattedNumberText(vci.value2 as number, "V8:S-:Z+");
+      value = LocaleFormats.getFormattedNumberText(vci.value as number, 'V8:S-:Z+');
+      value2 = LocaleFormats.getFormattedNumberText(vci.value2 as number, 'V8:S-:Z+');
     } else if (vci.dataType === DataType.Date) {
-      value = LocaleFormats.getFormattedDateText(vci.value as Date, "");
-      value2 = LocaleFormats.getFormattedDateText(vci.value2 as Date, "");
+      value = LocaleFormats.getFormattedDateText(vci.value as Date, '');
+      value2 = LocaleFormats.getFormattedDateText(vci.value2 as Date, '');
     } else if (vci.dataType === DataType.Boolean) {
       value = vci.value ? LocaleFormats.getTrueText() : LocaleFormats.getFalseText();
     } else if (vci.dataType === DataType.String) {
-      value = vci.value ? vci.value as string : "";
-      value2 = vci.value2 ? vci.value2 as string : "";
+      value = vci.value ? (vci.value as string) : '';
+      value2 = vci.value2 ? (vci.value2 as string) : '';
     }
 
     // Map ViewConditionInfo.criteria (except InSetOfValues) to editingInfo's
@@ -94,7 +94,7 @@ export class FilterModel {
         /*if (vci.dataType === DataType.String) {
                     model.filterSource.conditionId = vci.not? 'NotEqual' : 'Exact';
                 } else*/ if (vci.dataType === DataType.Boolean) {
-          const isTrue = vci.not ? ! vci.value : vci.value;
+          const isTrue = vci.not ? !vci.value : vci.value;
           model.filterSource.conditionId = isTrue ? 'IsTrue' : 'IsFalse';
         } else {
           model.filterSource.conditionId = vci.not ? 'NotEqual' : 'Equal';
@@ -127,13 +127,13 @@ export class FilterModel {
       input1 = LocaleFormats.parseFloat(filter.input1);
       input2 = LocaleFormats.parseFloat(filter.input2);
     } else if (condition.dataType === DataType.Date) {
-      input1 = LocaleFormats.parseDate(filter.input1, "");
-      input2 = LocaleFormats.parseDate(filter.input2, "");
+      input1 = LocaleFormats.parseDate(filter.input1, '');
+      input2 = LocaleFormats.parseDate(filter.input2, '');
     } else if (condition.dataType === DataType.Boolean) {
-      input1 = filter.input1 === "true" ? true : false; // TODO: localize
+      input1 = filter.input1 === 'true' ? true : false; // TODO: localize
     } else if (condition.dataType === DataType.String) {
-      input1 = filter.input1 ? filter.input1 : "";
-      input2 = filter.input2 ? filter.input2 : "";
+      input1 = filter.input1 ? filter.input1 : '';
+      input2 = filter.input2 ? filter.input2 : '';
     }
 
     condition.not = false;
@@ -169,7 +169,7 @@ export class FilterModel {
         condition.criteria = ConditionCriteria.EndsWith;
         condition.value = input1;
         break;
-        /*case FilterConditionTypes.Exact:
+      /*case FilterConditionTypes.Exact:
                 condition.criteria = ConditionCriteria.EqualTo;
                 condition.value = input1;
                 break;*/

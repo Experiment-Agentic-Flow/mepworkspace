@@ -1,12 +1,12 @@
-import { Component, OnInit } from "@angular/core";
-import { Router } from "@angular/router";
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { AdminAssistPortalConstants } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants';
-import { CompanySummary, UserProfile, UserRoleTypeEnum } from "@hcworkspace/admin-assist-portal/app";
-import { StateService } from "../../../application-services/state.service";
-import { SharedApiService } from "@hcworkspace/admin-assist-portal/shared/data-access";
-import { InfoModal, StatusEnum } from "@hcworkspace/admin-assist-portal/shared/model";
-import { TranslocoService } from "@jsverse/transloco";
+import { CompanySummary, UserProfile, UserRoleTypeEnum } from '@hcworkspace/admin-assist-portal/app';
+import { StateService } from '../../../application-services/state.service';
+import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
+import { InfoModal, StatusEnum } from '@hcworkspace/admin-assist-portal/shared/model';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-actions-cell-template',
@@ -16,23 +16,42 @@ import { TranslocoService } from "@jsverse/transloco";
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <modus-wc-dropdown-menu button-color="tertiary" button-size="xs" button-variant="filled" menu-offset="1" menu-placement="bottom-start" menu-size="md">
+      <modus-wc-dropdown-menu
+        button-color="tertiary"
+        button-size="xs"
+        button-variant="filled"
+        menu-offset="1"
+        menu-placement="bottom-start"
+        menu-size="md"
+      >
         <div slot="button">
           <modus-wc-icon name="more_vertical" size="xs"></modus-wc-icon>
         </div>
 
         <div slot="menu">
-          <modus-wc-menu-item id='viewBranchConfig' label="View Branch Configuration" (click)="navigateToBranchConfig(cell.data)"></modus-wc-menu-item>
+          <modus-wc-menu-item
+            id="viewBranchConfig"
+            label="View Branch Configuration"
+            (click)="navigateToBranchConfig(cell.data)"
+          ></modus-wc-menu-item>
           @if (isInternalDeveloper) {
-            <modus-wc-menu-item id='viewDeveloperBranchConfig' label="View Developer Branch Configuration" (click)="navigateToBranchConfig(cell.data, true)"></modus-wc-menu-item>
+            <modus-wc-menu-item
+              id="viewDeveloperBranchConfig"
+              label="View Developer Branch Configuration"
+              (click)="navigateToBranchConfig(cell.data, true)"
+            ></modus-wc-menu-item>
           }
-          <modus-wc-menu-item id='startNewIntegration' label="Start Distributor Integration" (click)="startNewIntegration(cell.data)"></modus-wc-menu-item>
+          <modus-wc-menu-item
+            id="startNewIntegration"
+            label="Start Distributor Integration"
+            (click)="startNewIntegration(cell.data)"
+          ></modus-wc-menu-item>
         </div>
       </modus-wc-dropdown-menu>
     </div>
   `,
   styles: [],
-  standalone: false
+  standalone: false,
 })
 export class ActionsCellTemplateComponent implements OnInit {
   isInternalDeveloper: boolean = false;
@@ -56,19 +75,21 @@ export class ActionsCellTemplateComponent implements OnInit {
       companyName: data.companyName,
       companyStatus: data.companyStatus,
       shippingAddress: data.shippingAddress,
-      billingAddress: data.billingAddress
+      billingAddress: data.billingAddress,
     };
     localStorage.setItem(AdminAssistPortalConstants.COMPANY_BASE_DETAIL_KEY, JSON.stringify(companyBaseDetail));
 
-    if(isDeveloper) {
-      this.router.navigate(['/', AdminAssistPortalRoutes.BranchConfig, data.companyId], { queryParams: { devMode: true } });
+    if (isDeveloper) {
+      this.router.navigate(['/', AdminAssistPortalRoutes.BranchConfig, data.companyId], {
+        queryParams: { devMode: true },
+      });
     } else {
       this.router.navigate(['/', AdminAssistPortalRoutes.BranchConfig, data.companyId]);
     }
   }
 
   startNewIntegration(data: CompanySummary) {
-    if(data.companyStatus === StatusEnum.Active) {
+    if (data.companyStatus === StatusEnum.Active) {
       this.stateService.openCreateIntegrationModal(data);
     } else {
       let infoModal = new InfoModal();
@@ -78,7 +99,7 @@ export class ActionsCellTemplateComponent implements OnInit {
         subtitle: this.translocoService.translate('branchSearch.warningModal.message'),
         primaryBtnText: this.translocoService.translate('branchSearch.warningModal.closeBtn'),
         secondaryBtnText: undefined,
-        useEvents: false
+        useEvents: false,
       } as InfoModal;
 
       this.sharedApiService.showModal(infoModal);

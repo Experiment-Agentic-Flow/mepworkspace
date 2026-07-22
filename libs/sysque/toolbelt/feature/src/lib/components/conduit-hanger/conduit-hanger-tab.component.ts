@@ -10,7 +10,7 @@ import { ConduitHangerAttributesComponent } from './conduit-hanger-attributes/co
   selector: 'sysque-conduit-hanger-tab',
   templateUrl: './conduit-hanger-tab.component.html',
   styleUrls: ['./conduit-hanger-tab.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ConduitHangerTabComponent {
   public content: SysqueTabModel[] = [];
