@@ -1140,7 +1140,7 @@ describe('TakeoffItemDataSourceConfig', () => {
           value: 25,
           hasAnnotation: false,
           propertyType: PropertyType.AreaMeasure, // Resolved from model-1
-          unit: 'mÂ²', // Metric area unit
+          unit: 'm²', // Metric area unit
         });
 
         expect(element['Length,Dimensions_model-1']).toEqual({

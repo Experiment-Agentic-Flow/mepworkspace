@@ -6,7 +6,7 @@ import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selecto
 import { map, merge } from 'rxjs';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { PropertyResetRequest, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Injectable()
 export class QuantityTakeoffManagerFacade {
@@ -81,7 +81,7 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.setCurrentGridState({ gridState }));
   }
 
-  resetProperty(propertyResetRequest: any) {
+  resetProperty(propertyResetRequest: PropertyResetRequest) {
     this.store.dispatch(quantityTakeoffManagerAction.resetProperty({ propertyResetRequest }));
   }
 
@@ -137,10 +137,6 @@ export class QuantityTakeoffManagerFacade {
         parentToUpdate,
       })
     );
-  }
-
-  elementResetCompleted() {
-    // No-op: reset lifecycle is now owned entirely by the resetProperty$ effect.
   }
 
   loadTakeoffManager(parentId?: string) {
