@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, signal } from '@angular/core';
 
 import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, Observable, Subject, map, takeUntil } from 'rxjs';
@@ -8,6 +8,7 @@ import {
   MEPGridComponent,
   MEPToolbarOptions,
   MepGridApi,
+  RowMove,
   createToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -23,12 +24,22 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
   styleUrls: ['./wbs-tags-grid.component.scss'],
   imports: [SharedUserInterfaceMepGridModule],
 })
-export class WbsTagsGridComponent implements OnInit, OnDestroy {
+export class WbsTagsGridComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() gridOptions: MEPGridOptions;
 
+  /**
+   * Gates the grid's reorder mode (drag affordance + reorder toolbar item). When `false`, the reorder
+   * toolbar item is hidden entirely and tags display in natural-sort order (AC7).
+   */
+  @Input() reorderEnabled = false;
+
+  /** Emits the moved row's neighbor bounds whenever a drag-to-reorder completes. */
+  @Output() onRowMoved = new EventEmitter<RowMove>();
+
   readonly createTagDisabled$ = new BehaviorSubject(false);
   readonly disableDeleteTag$ = new BehaviorSubject(true);
+  private readonly reorderEnabledState = signal(false);
   private readonly unsubscribe$ = new Subject<void>();
   private mepGridApi: MepGridApi;
   isCellEditing = false;
@@ -40,8 +51,15 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
+    this.reorderEnabledState.set(this.reorderEnabled);
     this.setGridOptions();
     this.setupNoDataInfoGraphic();
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['reorderEnabled']) {
+      this.reorderEnabledState.set(this.reorderEnabled);
+    }
   }
 
   private setupNoDataInfoGraphic() {
@@ -132,6 +150,11 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
       ],
       showColumnPicker: false,
       showColumnGrouping: false,
+      reorderItems: {
+        isVisible: this.reorderEnabledState.asReadonly(),
+        isDisabled: signal(false),
+        disabledText: signal(this.translocoService.translate('wbs.grid.toolbar.reorderDisabledHint')),
+      },
     });
     return toolBarOptions;
   }

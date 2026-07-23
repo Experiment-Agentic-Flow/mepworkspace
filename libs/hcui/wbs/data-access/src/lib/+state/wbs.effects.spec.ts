@@ -487,6 +487,43 @@ describe('WbsEffects', () => {
       expect(wbsService.loadTags).toHaveBeenCalledTimes(1);
     });
 
+    it('should carry the orderKey through for tags that already have one assigned', () => {
+      const forestId = 'testForest';
+      const treeId = 'testtreeId';
+      const expectedPayload = [{ forestId: forestId, treeId: treeId, deletedNodes: true }];
+
+      actions$ = hot('a', { a: WbsActions.loadNodes({ treesInformation: expectedPayload }) });
+
+      const tags = [
+        <WbsNode>{
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'testNodeName',
+          id: 'testNodeId',
+          deleted: false,
+          orderKey: 2.5,
+        },
+      ];
+
+      const wbsService = TestBed.inject(WbsService);
+      jest.spyOn(wbsService, 'loadTags').mockReturnValue(of(tags));
+
+      effects = TestBed.inject(WbsEffects);
+      const expectedTags: WbsNode[] = [
+        {
+          forestId: tags[0].forestId,
+          treeId: tags[0].treeId,
+          nodeName: tags[0].nodeName,
+          id: tags[0].id,
+          deleted: false,
+          isDefaultNodeCopy: false,
+          orderKey: 2.5,
+        },
+      ];
+
+      expect(effects.loadNodes$).toBeObservable(hot('a', { a: WbsActions.loadNodesSuccess({ tags: expectedTags }) }));
+    });
+
     it('should return loadNodesError action when there is an error on load nodes', () => {
       const expectedPayload = [{ forestId: 'ForestTest', treeId: 'TreeTest', deletedNodes: false }];
 
@@ -1416,6 +1453,93 @@ describe('WbsEffects', () => {
       );
 
       expect(wbsService.updateWbsTags).toHaveBeenCalledTimes(1);
+      expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
+    });
+
+    it('should carry isReorder and orderKey through to the success action for a reorder-only bulk update', () => {
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      jest.spyOn(wbsFacade, 'defaultNodeCopies$', 'get').mockReturnValue(of([]));
+
+      const wbsTags: WbsNode[] = [
+        {
+          forestId: 'forestId',
+          treeId: 'treeId',
+          id: 'tagId',
+          nodeName: 'tagName',
+          deleted: false,
+          orderKey: 1.5,
+        },
+      ];
+
+      const tagsResponse: WbsNode[] = [
+        <WbsNode>{
+          forestId: 'forestId',
+          treeId: 'treeId',
+          id: 'tagId',
+          nodeName: 'tagName',
+          orderKey: 1.5,
+        },
+      ];
+
+      const wbsService = TestBed.inject(WbsService);
+      jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(of(tagsResponse));
+
+      actions$ = hot('a', {
+        a: WbsActions.bulkUpdateNodes({ nodes: wbsTags, forestId: 'forestId', treeId: 'treeId', isReorder: true }),
+      });
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.bulkUpdateNodes$).toBeObservable(
+        hot('a', {
+          a: WbsActions.bulkUpdateNodesSuccess({
+            nodes: wbsTags,
+            defaultDeletedNodes: [],
+            forestId: 'forestId',
+            treeId: 'treeId',
+            isReorder: true,
+          }),
+        })
+      );
+
+      expect(wbsService.updateWbsTags).toHaveBeenCalledTimes(1);
+    });
+
+    it('should show a distinct reorder-failure toaster and dispatch bulkUpdateNodesFailure with isReorder set when a reorder save fails (AC6)', () => {
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      jest.spyOn(wbsFacade, 'defaultNodeCopies$', 'get').mockReturnValue(of([]));
+
+      const wbsTags: WbsNode[] = [
+        {
+          forestId: 'forestId',
+          treeId: 'treeId',
+          id: 'tagId',
+          nodeName: 'tagName',
+          deleted: false,
+          orderKey: 1.5,
+        },
+      ];
+
+      const wbsService = TestBed.inject(WbsService);
+      jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(throwError({ error: 400 }));
+      const toasterService = TestBed.inject(ToastService);
+      const toasterServiceSpy = jest.spyOn(toasterService, 'error');
+
+      actions$ = hot('a', {
+        a: WbsActions.bulkUpdateNodes({ nodes: wbsTags, forestId: 'forestId', treeId: 'treeId', isReorder: true }),
+      });
+
+      const fakeError = 'Failed to reorder tag';
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockReturnValue(fakeError);
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.bulkUpdateNodes$).toBeObservable(
+        hot('a', { a: WbsActions.bulkUpdateNodesFailure({ nodes: wbsTags, isReorder: true }) })
+      );
+
+      expect(translocoService.translate).toHaveBeenCalledWith('workBreakdownStructure.workBreakdownData.reorderTagFail');
       expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
     });
   });

@@ -113,6 +113,12 @@ describe('Wbs Actions', () => {
     );
   });
 
+  it('should return bulkUpdateNodes action with isReorder set', () => {
+    const action = fromWbs.bulkUpdateNodes({ nodes: [], forestId: 'forestId', treeId: 'testTree', isReorder: true });
+    expect(action.type).toBe('[Wbs] Bulk Update Nodes');
+    expect(action.isReorder).toBe(true);
+  });
+
   it('should return bulkUpdateNodesSuccess action', () => {
     expect(fromWbs.bulkUpdateNodesSuccess({ nodes: [], defaultDeletedNodes: [], forestId: '', treeId: '' }).type).toBe(
       '[Wbs] Bulk Update Nodes Success'
