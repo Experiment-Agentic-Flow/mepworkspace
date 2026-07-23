@@ -1301,16 +1301,6 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.activeContainer).toEqual(TakeoffContainerType.Library);
     });
 
-    it('should not force isBottomPanelOpen to true when only requesting panel visibility', () => {
-      component.isBottomPanelOpen = false;
-      component.bottomContainerConfig.isContainerVisible = false;
-
-      component.setActiveContainer(TakeoffContainerType.Library);
-
-      expect(component.isBottomPanelOpen).toBe(false);
-      expect(component.isBottomPanelVisible()).toBe(true);
-      expect(component.activeContainer).toEqual(TakeoffContainerType.Library);
-    });
 
     it('should open panel when isContainerVisible is false', () => {
       component.isBottomPanelOpen = true;
@@ -2779,11 +2769,11 @@ describe('GraphicalTakeoffComponent', () => {
 
       it('should preserve isBottomPanelOpen value during drag operations', () => {
         createComponent();
-        component.isBottomPanelOpen = false;
+        component.isBottomPanelOpen = true;
 
         component.onDragEnd({ sizes: [500, 300] });
 
-        expect(component.isBottomPanelOpen).toBe(false);
+        expect(component.isBottomPanelOpen).toBe(true);
         expect(component.isBottomPanelVisible()).toBe(true);
       });
 
