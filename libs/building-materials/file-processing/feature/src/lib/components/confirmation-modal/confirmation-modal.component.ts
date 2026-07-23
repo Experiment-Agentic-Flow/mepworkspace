@@ -6,6 +6,9 @@
   templateUrl: './confirmation-modal.component.html',
   styleUrls: ['./confirmation-modal.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  host: {
+    '[style.--bm-modal-width]': 'width()',
+  },
 })
 export class ConfirmationModalComponent {
   private readonly modalElement = viewChild<ElementRef<HTMLElement>>('modalElement');
@@ -15,6 +18,7 @@ export class ConfirmationModalComponent {
   readonly confirmButtonText = input<string>('OK');
   readonly cancelButtonText = input<string>('Cancel');
   readonly confirmButtonColor = input<string>('danger');
+  readonly width = input<string>('383px');
   readonly confirmed = output<boolean>();
 
   open(): void {
