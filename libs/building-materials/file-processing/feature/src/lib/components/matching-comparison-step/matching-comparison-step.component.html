@@ -90,7 +90,7 @@
       </div>
 
       <dxo-data-grid-paging [pageSize]="pageSize" />
-      <dxo-data-grid-pager [showNavigationButtons]="true" [visible]="totalItems() > 0" />
+      <dxo-data-grid-pager [showNavigationButtons]="true" [visible]="!!totalItems()" />
     </dx-data-grid>
   </div>
 
