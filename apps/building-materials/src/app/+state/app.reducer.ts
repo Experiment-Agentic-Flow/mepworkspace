@@ -7,7 +7,6 @@ import {
   MEP_AUTHENTICATE_FEATURE_KEY,
   MepAuthenticateActionTypes,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { HOME_PAGE_FEATURE_KEY } from '@hcworkspace/materials-gpt/home-page/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -26,6 +25,7 @@ export const reducers: ActionReducerMap<AppState> = {
 const STORAGE = '@ngrx/store/storage';
 const UPDATE_REDUCERS = '@ngrx/store/update-reducers';
 const RECOMPUTE = '@ngrx/store-devtools/recompute';
+const HOME_PAGE_FEATURE_KEY = 'homePage';
 
 export class Storage implements Action {
   readonly type = STORAGE;
