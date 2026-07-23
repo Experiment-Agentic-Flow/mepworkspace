@@ -293,19 +293,6 @@
     }
   }
 
-  .formula-select-invalid {
-    ::ng-deep .dx-texteditor-container {
-      border-color: $col_red_dark;
-    }
-  }
-
-  .formula-validation-error {
-    color: $col_red_dark;
-    font-size: $font-size-12;
-    font-weight: $font-weight-regular;
-    line-height: 1.4;
-  }
-
   .formula-readonly-box {
     display: flex;
     align-items: center;
