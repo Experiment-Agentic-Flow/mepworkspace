@@ -1422,7 +1422,7 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       expect(component.canDeactivate()).toBe(true);
     });
 
-    it('should return Observable and open modal when hasBusinessRulesChanged is true', async () => {
+    it('should call window.confirm and return true when user confirms leaving', async () => {
       TestBed.resetTestingModule();
       const hasBusinessRulesChanged$ = of(true);
       await TestBed.configureTestingModule({
@@ -1485,19 +1485,15 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       const testComponent = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      const result = testComponent.canDeactivate();
-      expect(typeof result).not.toBe('boolean');
+      const confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(true);
 
-      // Simulate user confirming to leave
-      let emittedValue: boolean | undefined;
-      (result as Observable<boolean>).subscribe((value) => {
-        emittedValue = value;
-      });
-      testComponent.onLeaveConfirmation(true);
-      expect(emittedValue).toBe(true);
+      const result = testComponent.canDeactivate();
+
+      expect(confirmSpy).toHaveBeenCalledWith('You have unsaved changes. Are you sure you want to leave?');
+      expect(result).toBe(true);
     });
 
-    it('should emit false from Observable when user cancels leaving', async () => {
+    it('should return false when user cancels leaving via window.confirm', async () => {
       TestBed.resetTestingModule();
       const hasBusinessRulesChanged$ = of(true);
       await TestBed.configureTestingModule({
@@ -1560,17 +1556,65 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       const testComponent = testFixture.componentInstance;
       testFixture.detectChanges();
 
+      const confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(false);
+
       const result = testComponent.canDeactivate();
-      let emittedValue: boolean | undefined;
-      (result as Observable<boolean>).subscribe((value) => {
-        emittedValue = value;
-      });
-      testComponent.onLeaveConfirmation(false);
-      expect(emittedValue).toBe(false);
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(result).toBe(false);
     });
 
     afterEach(() => {
       jest.restoreAllMocks();
+    });
+  });
+
+  describe('onLeaveConfirmation()', () => {
+    it('should emit value and complete leaveConfirmation$ subject when it exists', async () => {
+      const { component: c } = await setupComponent();
+
+      // Access private property via casting for testing
+      const subject = new Subject<boolean>();
+      const nextSpy = jest.spyOn(subject, 'next');
+      const completeSpy = jest.spyOn(subject, 'complete');
+      (c as any).leaveConfirmation$ = subject;
+
+      c.onLeaveConfirmation(true);
+
+      expect(nextSpy).toHaveBeenCalledWith(true);
+      expect(completeSpy).toHaveBeenCalled();
+      expect((c as any).leaveConfirmation$).toBeNull();
+    });
+
+    it('should emit false when called with false', async () => {
+      const { component: c } = await setupComponent();
+
+      const subject = new Subject<boolean>();
+      const nextSpy = jest.spyOn(subject, 'next');
+      (c as any).leaveConfirmation$ = subject;
+
+      c.onLeaveConfirmation(false);
+
+      expect(nextSpy).toHaveBeenCalledWith(false);
+    });
+
+    it('should not throw when leaveConfirmation$ is null', async () => {
+      const { component: c } = await setupComponent();
+
+      (c as any).leaveConfirmation$ = null;
+
+      expect(() => c.onLeaveConfirmation(true)).not.toThrow();
+    });
+
+    it('should set leaveConfirmation$ to null after being called', async () => {
+      const { component: c } = await setupComponent();
+
+      const subject = new Subject<boolean>();
+      (c as any).leaveConfirmation$ = subject;
+
+      c.onLeaveConfirmation(true);
+
+      expect((c as any).leaveConfirmation$).toBeNull();
     });
   });
 
@@ -1908,7 +1952,7 @@ describe('BusinessRulesConfigurationStepComponent', () => {
   });
 
   describe('isReadOnly affecting isContinueDisabled', () => {
-    it('should return false for isContinueDisabled when isReadOnly is true regardless of PK', async () => {
+    it('should return true for isContinueDisabled when isReadOnly is true and step is not completed', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -1970,7 +2014,83 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       const testComponent = testFixture.componentInstance;
       testFixture.detectChanges();
 
+      expect(testComponent.isContinueDisabled()).toBe(true);
+    });
+
+    it('should return false for isContinueDisabled when isReadOnly is true and step is completed', async () => {
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          {
+            provide: FileProcessingFacade,
+            useValue: {
+              calculations$: of([]),
+              getCalculations: jest.fn(),
+              togglePrimaryKey: jest.fn(),
+              getCalculationsSuccess$: EMPTY,
+              getCalculationsFailure$: EMPTY,
+              getCalculationChanges: jest.fn(),
+              getCalculationChangesSuccess$: EMPTY,
+              getCalculationChangesFailure$: EMPTY,
+              confirmCalculationsSuccess$: EMPTY,
+              confirmCalculationsFailure$: EMPTY,
+              calculationChanges$: of(null),
+              primaryKeyTargetFields$: of([]),
+              targetFields$: of([]),
+              setPendingCalculationFields: jest.fn(),
+              getTargetFields: jest.fn(),
+              fileProcessingJob$: of(null),
+              addedCalculationRows$: of([]),
+              dismissedCalculationFields$: of([]),
+              saveAndConfirmCalculations: jest.fn(),
+              saveAndConfirmCalculationsSuccess$: EMPTY,
+              saveAndConfirmCalculationsFailure$: EMPTY,
+              saveCalculationsFailure$: EMPTY,
+              saveCalculationsSuccess$: EMPTY,
+              hasBusinessRulesChanged$: of(false),
+              addCalculationRow: jest.fn(),
+              removeCalculationRow: jest.fn(),
+              saveCalculations: jest.fn(),
+              confirmCalculations: jest.fn(),
+            },
+          },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(true) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(true) } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
       expect(testComponent.isContinueDisabled()).toBe(false);
+    });
+
+    it('should return true for isContinueDisabled when isSaving is true', async () => {
+      const { component: c } = await setupComponent(mockCalculations, {
+        primaryKeyTargetFields$: of(['UPC']),
+        calculations$: of([{ targetField: 'UPC', dataType: 'String', formula: 'CONCAT(A)', sourceFields: [] }]),
+      });
+
+      c.isSaving.set(true);
+
+      expect(c.isContinueDisabled()).toBe(true);
     });
   });
 
