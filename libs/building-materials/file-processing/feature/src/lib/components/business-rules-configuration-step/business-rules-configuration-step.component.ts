@@ -86,7 +86,10 @@ export class BusinessRulesConfigurationStepComponent
     initialValue: [],
   });
   readonly isContinueDisabled = computed(
-    () => !this.isReadOnly() && (!this.primaryKeyTargetFields().length || !!this.pendingRows().length)
+    () =>
+      this.isSaving() ||
+      (this.isReadOnly() && !this.isStepCompleted()) ||
+      (!this.isReadOnly() && (!this.primaryKeyTargetFields().length || !!this.pendingRows().length))
   );
   readonly hasDraftSave = signal(true);
 
@@ -204,9 +207,7 @@ export class BusinessRulesConfigurationStepComponent
     if (!this.hasBusinessRulesChanged()) {
       return true;
     }
-    this.leaveConfirmation$ = new Subject<boolean>();
-    this.leaveConfirmationModal()?.open();
-    return this.leaveConfirmation$.asObservable();
+    return window.confirm('You have unsaved changes. Are you sure you want to leave?');
   }
 
   onLeaveConfirmation(confirmed: boolean): void {
