@@ -5,7 +5,7 @@
 // spec: specs/est-mep-estimate-trade-service-item-replace.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect, DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL } from '../../fixtures/index';
+import { test, expect } from '../../fixtures/index';
 import { AllEstimatesPage } from '../../pages/all-estimates.page';
 import { AuditTrailGridPage } from '../../pages/audit-trail-grid.page';
 import { EstimatePage } from '../../pages/estimate.page';
@@ -75,7 +75,8 @@ test.describe('Audit trail - Trade Service Replace Item (Single instance)', asyn
       request,
       estimatesApi.token,
       envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl,
-      envConfig.topazDiscoveryApiBaseUrl ?? DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL
+      envConfig.topazComponentDiscoveryBaseUrl ?? envConfig.baseUrl
+
     );
     // We create a fresh estimate for this test rather than reusing
     // sharedTakeoffEstimate directly — only its projectId/projectName are

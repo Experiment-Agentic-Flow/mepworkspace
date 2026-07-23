@@ -46,7 +46,7 @@ export class DimensionAnnotationToolHandler extends CanvasToolHandler {
       return;
     }
 
-    this.decoration.showSegmentLengthsDuringCreation = true;
+    this.decoration.setSessionOverrides({ showSegmentLengths: 'always' });
 
     if (this.runStarted) {
       this.utilities.moveObjectsToMainCanvas(this.objectsToSave);
@@ -177,7 +177,7 @@ export class DimensionAnnotationToolHandler extends CanvasToolHandler {
   }
 
   protected resetToolState() {
-    this.decoration.showSegmentLengthsDuringCreation = false;
+    this.decoration.clearSessionOverrides();
     this.runStarted = false;
     this.objectsToSave.length = 0;
     super.resetToolState();

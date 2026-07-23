@@ -15,6 +15,7 @@ export type IconButtonTooltipPosition = 'bottom' | 'left' | 'right' | 'top';
   host: {
     '[style.--size]': 'size() + "px"',
     '[style.--ticons-size]': 'ticonsSize() + "px"',
+    '[style.--modus-icon-size]': 'modusIconSize() + "px"',
   },
   template: `
     <button
@@ -31,6 +32,8 @@ export type IconButtonTooltipPosition = 'bottom' | 'left' | 'right' | 'top';
           <svg-icon [src]="ico.svgSrc" [svgStyle]="{ width: svgIconSize() + 'px', height: svgIconSize() + 'px' }" />
         } @else if ('ticons' in ico) {
           <i class="ticons" [class]="ico.ticons"></i>
+        } @else if ('modusIcon' in ico) {
+          <i class="modus-icons">{{ ico.modusIcon }}</i>
         }
       }
       @if (tooltip(); as _tooltip) {
@@ -60,7 +63,7 @@ export class IconButtonComponent {
   readonly variant = input<IconButtonComponentVariant>('secondary-ghost');
   readonly size = input<32 | 24>(32);
   readonly selected = input(false);
-  readonly icon = input.required<{ svgSrc: string } | { ticons: string[] }>();
+  readonly icon = input.required<{ svgSrc: string } | { ticons: string[] } | { modusIcon: string }>();
   readonly isDisabled = input(false);
   readonly dataTestId = input.required<string>();
   readonly dataProductId = input<string>();
@@ -83,6 +86,14 @@ export class IconButtonComponent {
         return 18;
       case 24:
         return 16;
+    }
+  });
+  readonly modusIconSize = computed(() => {
+    switch (this.size()) {
+      case 32:
+        return 24;
+      case 24:
+        return 18;
     }
   });
 }

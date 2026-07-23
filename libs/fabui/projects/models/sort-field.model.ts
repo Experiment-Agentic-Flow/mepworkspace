@@ -1,6 +1,5 @@
 export const PROJECT_SORT_FIELDS = [
   'actualcompletion',
-  'assignedshop',
   'company',
   'createdat',
   'description',

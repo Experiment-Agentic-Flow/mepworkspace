@@ -1,9 +1,10 @@
-import { Injectable, Signal, signal } from '@angular/core';
+import { computed, Injectable, Signal, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   AiDrawing,
   AiScheduleItem,
   AISymbolsPatch,
+  AutocountReviewPanelData,
   Count,
   CreateAISymbolsRequest,
   Match,
@@ -15,14 +16,14 @@ import {
   RepeatSearchSource,
   RepeatSearchTarget,
   ResultsToDraw,
-  AutocountReviewPanelData,
   SearchPatch,
   SearchTemplate,
   SecondarySearchArea,
   SubSearchPatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
@@ -53,6 +54,7 @@ export class AutocountFacade {
   resultsToReviewOnDrawing$ = this.store.select(AutocountSelectors.getResultsToReviewOnDrawing);
   selectedSearch = this.store.selectSignal(AutocountSelectors.getSelectedSearch);
   selectedSearchId = this.store.selectSignal(AutocountSelectors.getSelectedSearchId);
+  reviewDraft = this.store.selectSignal(AutocountSelectors.getStyleAndLayerIdDraft);
   uncountedMatches$ = this.store.select(AutocountSelectors.getUncountedMatches);
   aiDetections$ = this.store.select(AutocountSelectors.getAiDetections);
   aiDetections = toSignal(this.aiDetections$);
@@ -64,12 +66,27 @@ export class AutocountFacade {
   private readonly _reviewPanelData = signal<AutocountReviewPanelData | null>(null);
   readonly reviewPanelData: Signal<AutocountReviewPanelData | null> = this._reviewPanelData.asReadonly();
 
+  readonly autocountAiToggleFlag = this.sgtoFeatures.aiAutoCountToggle;
+  readonly autocountAiToggleSetting = this.userSettingsApi.linkedSetting('autocountAiToggle', false);
+  readonly autocountAiEnabled = computed(() =>
+    this.autocountAiToggleFlag() ? this.autocountAiToggleSetting() : this.sgtoFeatures.aiAutoCount()
+  );
+
+  readonly symbolLibraryEnabled = computed(() =>
+    this.autocountAiToggleFlag() ? this.autocountAiToggleSetting() : this.sgtoFeatures.aiSymbolLibrary()
+  );
+
   constructor(
     private readonly store: Store<AutocountPartialState>,
     private readonly actions$: Actions,
     private readonly drawingsApi: DrawingsApi,
-    private readonly featureFlagsApi: FeatureFlagsApi
+    private readonly sgtoFeatures: SharedGraphicalTakeoffFeatures,
+    private readonly userSettingsApi: UserSettingsApi
   ) {}
+
+  saveStyleAndLayerId(searchId: string, styleId: string, layerId: string) {
+    this.store.dispatch(AutocountActions.saveStyleAndLayerId({ searchId, styleId, layerId }));
+  }
 
   toggleListingResults() {
     this.store.dispatch(AutocountActions.toggleListingResults());
@@ -96,9 +113,9 @@ export class AutocountFacade {
   }
 
   definePrimarySearch(area: PatternSearchArea) {
-    const autocountAI = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoCountAI');
+    const autocountAI = this.autocountAiEnabled();
 
-    if (autocountAI()) {
+    if (autocountAI) {
       const activeDrawing = this.drawingsApi.selectedDrawing();
       const url = activeDrawing.pngPath;
 

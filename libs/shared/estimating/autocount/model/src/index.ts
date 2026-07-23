@@ -15,6 +15,7 @@ export * from './lib/missed-symbol';
 export * from './lib/repeat-search-options.model';
 export * from './lib/repeat-search-source.model';
 export * from './lib/repeat-search-target.model';
+export * from './lib/review-style-and-layer-draft.model';
 export * from './lib/results-to-draw.model';
 export * from './lib/review-panel-data.model';
 export * from './lib/search-area.model';

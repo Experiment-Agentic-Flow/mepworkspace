@@ -59,7 +59,7 @@
     <dxi-data-grid-column caption="Status" cellTemplate="statusTemplate" dataField="status" [minWidth]="250" />
     <div *dxTemplate="let cell of 'statusTemplate'">
       @let tooltip = cell.data | fileJobStatusTooltip;
-      <modus-wc-tooltip position="right" [content]="tooltip" [disabled]="!tooltip">
+      <modus-wc-tooltip position="bottom" [content]="tooltip" [disabled]="!tooltip">
         <div [class]="'status-cell ' + (cell.data | fileJobStatusClass)" [id]="'file-name-' + cell.data.fileId">
           <modus-wc-icon
             custom-class="status-icon mr-1"
@@ -162,7 +162,50 @@
       format="MM/dd/yyyy"
       [minWidth]="200"
     />
-    <dxi-data-grid-column caption="Assign to" dataField="assignedTo" />
+    <dxi-data-grid-column caption="Assign to" cellTemplate="assigneeTemplate" dataField="assignedTo" [minWidth]="200" />
+    <div *dxTemplate="let cell of 'assigneeTemplate'">
+      <modus-wc-tooltip
+        position="bottom"
+        [content]="'No editing allowed. Job is ' + cell.data.status"
+        [disabled]="!priorityReadOnlyStatuses.has(cell.data.status)"
+      >
+        @let assigneeValue = getAssigneeValue(cell.value);
+        <dx-select-box
+          [class]="'assignee-select' + (!assigneeValue ? ' assignee-unassigned' : '')"
+          placeholder=""
+          [displayExpr]="getUserDisplayName"
+          itemTemplate="assigneeItemTpl"
+          noDataText="No Results Found"
+          [acceptCustomValue]="true"
+          [dataSource]="assigneeOptions()"
+          [readOnly]="priorityReadOnlyStatuses.has(cell.data.status)"
+          [searchEnabled]="true"
+          [searchExpr]="['firstName', 'lastName', 'email']"
+          [searchMode]="'contains'"
+          [dropDownOptions]="assigneeDropDownOptions"
+          [value]="assigneeValue"
+          (onCustomItemCreating)="onAssigneeCustomItemCreating($event)"
+          (onValueChanged)="onAssigneeChange(cell.data, $event)"
+        >
+          <dxo-select-box-field-addons afterTemplate="assigneeAfterAddon" />
+          <div *dxTemplate="let val of 'assigneeAfterAddon'">
+            <modus-wc-icon custom-class="assignee-caret" name="caret_down" size="xs"></modus-wc-icon>
+          </div>
+          <div *dxTemplate="let user of 'assigneeItemTpl'">
+            @if (user) {
+              <div class="assignee-item">
+                <span class="assignee-item-name">{{ user.firstName }} {{ user.lastName }}</span>
+                <span class="assignee-item-email">{{ user.email }}</span>
+              </div>
+            } @else {
+              <div class="assignee-item unassigned">
+                <span class="assignee-item-name">{{ unassignedLabel }}</span>
+              </div>
+            }
+          </div>
+        </dx-select-box>
+      </modus-wc-tooltip>
+    </div>
     <dxi-data-grid-column
       caption="Last Modified Date"
       dataField="updatedAt"

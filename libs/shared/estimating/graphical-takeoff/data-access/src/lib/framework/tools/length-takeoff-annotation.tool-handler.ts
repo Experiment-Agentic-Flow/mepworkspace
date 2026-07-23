@@ -95,7 +95,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       return;
     }
 
-    this.decoration.showSegmentLengthsDuringCreation = true;
+    this.decoration.setSessionOverrides({ showSegmentLengths: 'always' });
 
     const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as LengthTakeoffAnnotationTool;
 
@@ -350,7 +350,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     args.notify ??= !args.continueRun;
 
     this.runStarted = false;
-    this.decoration.showSegmentLengthsDuringCreation = false;
+    this.decoration.clearSessionOverrides();
 
     this.objectsToSave.forEach((obj) => {
       if ('decorations' in obj) {
@@ -586,7 +586,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   }
 
   resetToolState() {
-    this.decoration.showSegmentLengthsDuringCreation = false;
+    this.decoration.clearSessionOverrides();
     this.additionStarts = 0;
     this.checkedDetailScale = false;
     this.isoLengthEntries.length = 0;
