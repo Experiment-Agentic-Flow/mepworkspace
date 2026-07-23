@@ -52,24 +52,6 @@ export class DrawingsTextSearchEffects {
               boundingBox: r.boundingBox,
             }));
 
-            // If we got 0 results right after scanning, backend might still be processing the scan.
-            // Retry with polling delay until we get results or hit max retries.
-            if (matches.length === 0 && isPostScanning && retryCount < MAX_TEXT_NOT_READY_RETRIES) {
-              return of(null).pipe(
-                delay(TEXT_NOT_READY_RETRY_DELAY_MS),
-                map(() =>
-                  TextSearchActions.searchDrawing({
-                    drawingId,
-                    fileKey,
-                    pdfPath,
-                    query,
-                    retryCount: retryCount + 1,
-                    isPostScanning: true,
-                  })
-                )
-              );
-            }
-
             return of(TextSearchActions.searchDrawingSuccess({ drawingId, matches }));
           }),
           catchError((error: unknown) => {
