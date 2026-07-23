@@ -27,6 +27,7 @@
 
   &.failed {
     color: $col_red_dark;
+    cursor: not-allowed;
   }
 
   &.terminated {
