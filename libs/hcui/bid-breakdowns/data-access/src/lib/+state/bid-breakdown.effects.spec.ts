@@ -15,7 +15,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { ISignalRHub, signalrConnected, signalrHubUnstarted } from 'ngrx-signalr-core';
-import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { EMPTY, Observable, Subject, of, throwError } from 'rxjs';
 import { BidBreakdownService } from '../services/bid-breakdown.service';
 import * as BidBreakdownActions from './bid-breakdown.actions';
 import { BidBreakdownEffects, ngrxSignalr } from './bid-breakdown.effects';
@@ -348,6 +348,48 @@ describe('BidBreakdownEffects', () => {
       // Assert
       expect(emits).toEqual([]);
     });
+
+    it('should stop dispatching hub events after the hub is stopped', () => {
+      // Arrange
+      const completedEvents$ = new Subject<{
+        estimateId: string;
+        applicationId: string;
+        customerId: string;
+      }>();
+      const failedEvents$ = new Subject<{
+        estimateId: string;
+        applicationId: string;
+        customerId: string;
+        result: string;
+      }>();
+      const hub = {
+        on: jest.fn((eventName: string) =>
+          eventName === 'BidBreakdownCalculationCompleted' ? completedEvents$ : failedEvents$
+        ),
+      } as unknown as ISignalRHub;
+      (ngrxSignalr.findHub as jest.Mock).mockReturnValue(hub);
+
+      const subject = getEffects();
+      const hubActions$ = new Subject<Action>();
+      actions$ = hubActions$.asObservable();
+      const emits: Action[] = [];
+      subject.listenToBidBreakdownCalculationEvents$.subscribe((action) => emits.push(action));
+      hubActions$.next(signalrConnected(hubConfig));
+      completedEvents$.next({ estimateId: 'est-1', applicationId: 'app-1', customerId: 'customer-1' });
+
+      // Act
+      hubActions$.next(ngrxSignalr.stopSignalRHub(hubConfig));
+      completedEvents$.next({ estimateId: 'est-2', applicationId: 'app-2', customerId: 'customer-2' });
+
+      // Assert
+      expect(emits).toEqual([
+        BidBreakdownActions.bidBreakdownCalculationCompleted({
+          estimateId: 'est-1',
+          applicationId: 'app-1',
+          customerId: 'customer-1',
+        }),
+      ]);
+    });
   });
 
   describe('startHubAfterCreation$', () => {
@@ -382,6 +424,27 @@ describe('BidBreakdownEffects', () => {
     it('should dispatch stopSignalRHub with configured bid breakdown hub', (done) => {
       // Arrange
       const subject = getEffects();
+      actions$ = of(BidBreakdownActions.stopBidBreakdownCalculationHub());
+
+      // Act
+      subject.stopBidBreakdownCalculationHub$.subscribe((action) => {
+        // Assert
+        expect(action).toEqual(
+          ngrxSignalr.stopSignalRHub({
+            url: `${hubConfig.url}?estimateId=estimate-123`,
+            hubName: hubConfig.hubName,
+          })
+        );
+        done();
+      });
+    });
+
+    it('should stop the active hub using its original estimate id', (done) => {
+      // Arrange
+      const subject = getEffects();
+      actions$ = of(BidBreakdownActions.createBidBreakdownCalculationHub());
+      subject.createBidBreakdownCalculationHub$.subscribe();
+      estimatesApi.selectedEstimateId = signal('estimate-456');
       actions$ = of(BidBreakdownActions.stopBidBreakdownCalculationHub());
 
       // Act
@@ -471,6 +534,22 @@ describe('BidBreakdownEffects', () => {
       // Assert
       expect(translocoService.translate).toHaveBeenCalledWith('bidBreakdownDataAccess.calculationFailed');
       expect(toastService.error).toHaveBeenCalledWith('Bid breakdown calculation failed.');
+    });
+  });
+
+  describe('toastOnLoadError$', () => {
+    it('should show translated load error toast', () => {
+      // Arrange
+      const subject = getEffects();
+      translocoService.translate = jest.fn().mockReturnValue('Bid breakdown load failed.');
+      actions$ = of(BidBreakdownActions.bidBreakdownsLoadError({ error: { message: 'Network error' } }));
+
+      // Act
+      subject.toastOnLoadError$.subscribe();
+
+      // Assert
+      expect(translocoService.translate).toHaveBeenCalledWith('bidBreakdownDataAccess.loadError');
+      expect(toastService.error).toHaveBeenCalledWith('Bid breakdown load failed.');
     });
   });
 
@@ -676,6 +755,20 @@ describe('BidBreakdownEffects', () => {
           result: 'Failure',
         })
       );
+
+      // Act
+      subject.stopHubOnTerminalState$.subscribe((action) => {
+        // Assert
+        expect(action).toEqual(BidBreakdownActions.stopBidBreakdownCalculationHub());
+        done();
+      });
+    });
+
+    it('should dispatch stopBidBreakdownCalculationHub when loading breakdowns fails', (done) => {
+      // Arrange
+      const subject = getEffects();
+      const error = { message: 'Network error' };
+      actions$ = of(BidBreakdownActions.bidBreakdownsLoadError({ error }));
 
       // Act
       subject.stopHubOnTerminalState$.subscribe((action) => {
