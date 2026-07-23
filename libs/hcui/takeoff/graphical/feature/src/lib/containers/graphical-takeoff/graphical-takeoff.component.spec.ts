@@ -1299,6 +1299,17 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.activeContainer).toEqual(TakeoffContainerType.Library);
     });
 
+    it('should not force isBottomPanelOpen to true when only requesting panel visibility', () => {
+      component.isBottomPanelOpen = false;
+      component.bottomContainerConfig.isContainerVisible = false;
+
+      component.setActiveContainer(TakeoffContainerType.Library);
+
+      expect(component.isBottomPanelOpen).toBe(false);
+      expect(component.isBottomPanelVisible()).toBe(true);
+      expect(component.activeContainer).toEqual(TakeoffContainerType.Library);
+    });
+
     it('should open panel when isContainerVisible is false', () => {
       component.isBottomPanelOpen = true;
       component.bottomContainerConfig.isContainerVisible = false;
@@ -2742,6 +2753,16 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.bottomContainerConfig.isContainerVisible).toBe(false);
         expect(component.isBottomPanelVisible()).toBe(false);
         expect(localStorageSpy).toHaveBeenCalled();
+      });
+
+      it('should preserve isBottomPanelOpen value during drag operations', () => {
+        createComponent();
+        component.isBottomPanelOpen = false;
+
+        component.onDragEnd({ sizes: [500, 300] });
+
+        expect(component.isBottomPanelOpen).toBe(false);
+        expect(component.isBottomPanelVisible()).toBe(true);
       });
 
       it('should refresh grid only for audit trail container with intermediate sizes', () => {
