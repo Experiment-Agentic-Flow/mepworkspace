@@ -1,6 +1,13 @@
 @use 'trimbleThemes/core/colors.scss' as *;
 @use 'trimbleThemes/core/font.scss' as *;
 
+.source-field-header {
+  .source-field-count {
+    color: $col_neutral_gray_6; // Mode/dynamic/content low contrast
+    margin-left: 4px;
+  }
+}
+
 .source-field-cell {
   display: flex;
   flex-direction: column;
