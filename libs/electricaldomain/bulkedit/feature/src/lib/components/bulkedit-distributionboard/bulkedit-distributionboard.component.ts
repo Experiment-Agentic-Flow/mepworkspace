@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, signal, viewChild, computed } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, viewChild, computed, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BulkEditFacade } from 'libs/electricaldomain/bulkedit/data-access/src/lib/+state/bulkedit.facade';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -32,6 +32,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly filterProvider = inject(BulkEditFilterProviderService);
   private readonly applyService = inject(BulkEditApplyService);
+  private readonly destroyRef = inject(DestroyRef);
 
   bulkDistributionBoardsSignal = this.bulkEditFacade.bulkDistributionBoardsSignal;
   bulkDistributionBoardsLoadedSignal = this.bulkEditFacade.bulkDistributionBoardsLoadedSignal;
@@ -151,7 +152,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
   constructor() {
     this.filterProvider.requestFilter('distributionBoard');
 
-    this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
+    this.filterProvider.filter$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((filter) => {
       this.bulkEditFilterSignal.set(filter?.include as string[] | undefined);
 
       if (
@@ -454,7 +455,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
       .pipe(
         pairwise(),
         filter(([prev, curr]) => prev === true && curr === false),
-        takeUntilDestroyed()
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(() => this.bulkEditGrid()?.repaint());
   }
