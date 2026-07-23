@@ -134,6 +134,7 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       hasBusinessRulesChanged$: of(false),
       addCalculationRow: jest.fn(),
       removeCalculationRow: jest.fn(),
+      updateCalculationFormula: jest.fn(),
       saveCalculations: jest.fn(),
       confirmCalculations: jest.fn(),
     } as unknown as jest.Mocked<FileProcessingFacade>;
@@ -884,6 +885,81 @@ describe('BusinessRulesConfigurationStepComponent', () => {
 
     afterEach(() => {
       jest.restoreAllMocks();
+    });
+  });
+
+  describe('availableFormulas', () => {
+    it('should return unique formulas from all calculation rows', async () => {
+      const { component: c } = await setupComponent([
+        { targetField: 'Field1', dataType: 'string', sourceFields: [], formula: 'CONCAT(A, B)', isPrimaryKey: false },
+        { targetField: 'Field2', dataType: 'string', sourceFields: [], formula: 'TRIM(X)', isPrimaryKey: false },
+        { targetField: 'Field3', dataType: 'string', sourceFields: [], formula: 'CONCAT(A, B)', isPrimaryKey: false },
+      ]);
+
+      expect(c.availableFormulas()).toEqual(['CONCAT(A, B)', 'TRIM(X)']);
+    });
+
+    it('should exclude null/undefined formulas', async () => {
+      const { component: c } = await setupComponent([
+        { targetField: 'Field1', dataType: 'string', sourceFields: [], formula: 'FORMULA1', isPrimaryKey: false },
+        { targetField: 'Field2', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
+      ]);
+
+      expect(c.availableFormulas()).toEqual(['FORMULA1']);
+    });
+
+    it('should return empty array when no formulas exist', async () => {
+      const { component: c } = await setupComponent([
+        { targetField: 'Field1', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
+      ]);
+
+      expect(c.availableFormulas()).toEqual([]);
+    });
+  });
+
+  describe('selectFormula()', () => {
+    it('should call updateCalculationFormula with targetField and formula', async () => {
+      const { component: c, mockFacade } = await setupComponent();
+
+      c.selectFormula('GTIN', 'NEW_FORMULA');
+
+      expect(mockFacade.updateCalculationFormula).toHaveBeenCalledWith('GTIN', 'NEW_FORMULA');
+    });
+
+    it('should close the formula dropdown after selection', async () => {
+      const { component: c } = await setupComponent();
+      const mockDropdown = document.createElement('div') as unknown as HTMLElement & { menuVisible: boolean };
+      mockDropdown.setAttribute('data-formula-field', 'GTIN');
+      mockDropdown.menuVisible = true;
+      jest.spyOn(document, 'querySelector').mockReturnValue(mockDropdown);
+
+      c.selectFormula('GTIN', 'FORMULA');
+
+      expect(mockDropdown.menuVisible).toBe(false);
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+  });
+
+  describe('clearFormula()', () => {
+    it('should call updateCalculationFormula with null', async () => {
+      const { component: c, mockFacade } = await setupComponent();
+      const mockEvent = { stopPropagation: jest.fn() } as unknown as Event;
+
+      c.clearFormula('GTIN', mockEvent);
+
+      expect(mockFacade.updateCalculationFormula).toHaveBeenCalledWith('GTIN', null);
+    });
+
+    it('should stop event propagation', async () => {
+      const { component: c } = await setupComponent();
+      const mockEvent = { stopPropagation: jest.fn() } as unknown as Event;
+
+      c.clearFormula('GTIN', mockEvent);
+
+      expect(mockEvent.stopPropagation).toHaveBeenCalled();
     });
   });
 
