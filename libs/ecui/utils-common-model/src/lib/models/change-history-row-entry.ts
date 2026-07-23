@@ -1,11 +1,15 @@
 export class ChangeHistoryRowEntry {
   isFromToEntry: boolean;
   isLabelEntry: boolean;
-  toText: string = "to";
+  toText: string = 'to';
   // See comments in ChangeHistoryRowComponent
-  valuesHtml: string = "";
+  valuesHtml: string = '';
 
-  constructor(public labelText: string, public fromValueText: string, public toValueText?: string) {
+  constructor(
+    public labelText: string,
+    public fromValueText: string,
+    public toValueText?: string
+  ) {
     this.isLabelEntry = this.labelText != undefined;
     if (fromValueText != undefined && toValueText == undefined) {
       this.isFromToEntry = false;
@@ -13,9 +17,9 @@ export class ChangeHistoryRowEntry {
       this.isFromToEntry = true;
     }
 
-    this.valuesHtml = "";
+    this.valuesHtml = '';
     if (this.isLabelEntry) {
-      this.valuesHtml = "&bullet;&nbsp;";
+      this.valuesHtml = '&bullet;&nbsp;';
       // Ditto on <i>
       this.valuesHtml += `<i>${this.labelText}:</i>&nbsp;&nbsp;`;
     }

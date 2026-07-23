@@ -7,11 +7,7 @@ import dxDataGrid from 'devextreme/ui/data_grid';
 export class MEPGridHelperService {
   constructor() {}
 
-  replaceNoDataElement(
-    gridInstance: dxDataGrid,
-    viewContainerRef: ViewContainerRef,
-    templateToAdd: TemplateRef<any>
-  ) {
+  replaceNoDataElement(gridInstance: dxDataGrid, viewContainerRef: ViewContainerRef, templateToAdd: TemplateRef<any>) {
     const noDataSpan = gridInstance?.element().querySelector('.dx-datagrid-nodata');
     noDataSpan.classList.remove('dx-hidden');
     noDataSpan.innerHTML = '';

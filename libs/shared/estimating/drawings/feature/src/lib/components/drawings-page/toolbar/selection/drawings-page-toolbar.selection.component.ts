@@ -10,11 +10,17 @@ import { TranslocoPipe } from '@jsverse/transloco';
       <input
         type="checkbox"
         data-test-id="select-all-drawings-checkbox"
-        [checked]="selectedDrawingIds().size === allDrawingIds().length"
-        [indeterminate]="selectedDrawingIds().size > 0 && selectedDrawingIds().size < allDrawingIds().length"
+        [checked]="filteredSelectedCount() === filteredDrawingIds().length"
+        [indeterminate]="filteredSelectedCount() > 0 && filteredSelectedCount() < filteredDrawingIds().length"
         (change)="toggleAllDrawingsSelection()"
       />
-      {{ selectedDrawingIds().size }} {{ 'drawingsFeature.drawings.selected' | transloco }}
+      <span>
+        <b [class.zeroSelected]="selectedDrawingIds().size === 0">{{ selectedDrawingIds().size }}</b>
+        {{ 'drawingsFeature.drawings.selected' | transloco }}
+        @if (hiddenSelectedCount(); as hiddenCount) {
+          ({{ hiddenCount }} {{ 'drawingsFeature.drawings.hidden' | transloco }})
+        }
+      </span>
     </label>
   `,
   styleUrl: './drawings-page-toolbar.selection.component.scss',
@@ -23,17 +29,28 @@ import { TranslocoPipe } from '@jsverse/transloco';
 export class DrawingsPageToolbarSelectionComponent {
   private readonly drawingsFacade = inject(DrawingsFacade);
 
-  readonly allDrawingIds = computed(() => {
-    return this.drawingsFacade
-      .allActiveDrawings()
-      .filter((drawing) => drawing.id /* filter out "No drawing" (id is null) */)
-      .map((drawing) => drawing.id);
-  });
   readonly selectedDrawingIds = this.drawingsFacade.selectedDrawingIds;
 
+  readonly filteredDrawingIds = computed(() => {
+    return this.drawingsFacade
+      .filteredActiveDrawings()
+      .map((drawing) => drawing.id)
+      .filter(Boolean /* filter out "No drawing" (id is null) */);
+  });
+
+  readonly filteredSelectedCount = computed(() => {
+    return [...this.selectedDrawingIds()].filter((id) => this.filteredDrawingIds().includes(id)).length;
+  });
+
+  readonly hiddenSelectedCount = computed(() => {
+    return this.selectedDrawingIds().size - this.filteredSelectedCount();
+  });
+
   toggleAllDrawingsSelection() {
-    const allSelected = this.selectedDrawingIds().size === this.allDrawingIds().length;
-    const selectedDrawingIds = new Set(allSelected ? [] : this.allDrawingIds());
+    const allFilteredSelected = this.filteredSelectedCount() === this.filteredDrawingIds().length;
+    const selectedDrawingIds = allFilteredSelected
+      ? new Set([...this.selectedDrawingIds()].filter((id) => !this.filteredDrawingIds().includes(id)))
+      : new Set([...this.selectedDrawingIds(), ...this.filteredDrawingIds()]);
     this.drawingsFacade.setSelectedDrawingIds(selectedDrawingIds);
   }
 }

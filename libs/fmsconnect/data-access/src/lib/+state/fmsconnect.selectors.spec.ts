@@ -1,7 +1,6 @@
-
-import { ExplorerConfig } from "@hcworkspace/fmsconnect/model";
-import * as fromSelectors from "./fmsconnect.selectors";
-import { FmsconnectState, FMSCONNECT_FEATURE_KEY } from "./fmsconnect.reducer";
+import { ExplorerConfig } from '@hcworkspace/fmsconnect/model';
+import * as fromSelectors from './fmsconnect.selectors';
+import { FmsconnectState, FMSCONNECT_FEATURE_KEY } from './fmsconnect.reducer';
 
 describe('Fmsconnect Selectors', () => {
   const explorerConfig: ExplorerConfig = {
@@ -30,4 +29,3 @@ describe('Fmsconnect Selectors', () => {
     });
   });
 });
-

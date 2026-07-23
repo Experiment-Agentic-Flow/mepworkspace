@@ -41,8 +41,8 @@ describe('SharedGraphicalTakeoff Selectors', () => {
         takeoffEditingEnabled: false,
         isInitializedCanvasManager: false,
         isCanvasViewportSet: false,
-        pointText: false,
         areAnnotationsHidden: false,
+        isPointTextHidden: false,
         takeoffInProgress: {} as TakeoffInProgress,
         multiPageRunInfo: {} as MultiPageRunInfo,
         selectionRectangles: [{ id: '123456' } as any],
@@ -191,11 +191,6 @@ describe('SharedGraphicalTakeoff Selectors', () => {
     expect(result).toEqual(false);
   });
 
-  it('getPointText() should return pointText value', () => {
-    const result = SharedGraphicalTakeoffSelectors.getPointText(state);
-    expect(result).toEqual(false);
-  });
-
   it('getLoadedAnnotationGroups() should return loadedAnnotationGroups', () => {
     const result = SharedGraphicalTakeoffSelectors.getLoadedAnnotationGroups(state);
     expect(result).toEqual([]);
@@ -203,6 +198,11 @@ describe('SharedGraphicalTakeoff Selectors', () => {
 
   it('getAreAnnotationsHidden() should return areAnnotationsHidden', () => {
     const result = SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden(state);
+    expect(result).toEqual(false);
+  });
+
+  it('getIsPointTextHidden() should return isPointTextHidden', () => {
+    const result = SharedGraphicalTakeoffSelectors.getIsPointTextHidden(state);
     expect(result).toEqual(false);
   });
 

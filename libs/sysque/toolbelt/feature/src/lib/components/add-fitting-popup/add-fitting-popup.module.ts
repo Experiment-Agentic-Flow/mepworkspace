@@ -10,24 +10,12 @@ import { AddFittingModeModule } from '../add-fitting-mode';
 import { ManageModeModule } from '../manage-mode';
 import { RouterModule, Routes } from '@angular/router';
 
-const routes: Routes = [
-  { path: 'dialog/add-fitting', component: AddFittingPopupComponent }
-];
+const routes: Routes = [{ path: 'dialog/add-fitting', component: AddFittingPopupComponent }];
 
 @NgModule({
-  declarations: [
-    AddFittingPopupComponent
-  ],
-  imports: [
-    CommonModule,
-    SysqueFrameModule,
-    AddFittingModeModule,
-    ManageModeModule,
-    RouterModule.forChild(routes)
-  ],
-  exports: [
-    AddFittingPopupComponent
-  ],
+  declarations: [AddFittingPopupComponent],
+  imports: [CommonModule, SysqueFrameModule, AddFittingModeModule, ManageModeModule, RouterModule.forChild(routes)],
+  exports: [AddFittingPopupComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class AddFittingPopupModule { }
+export class AddFittingPopupModule {}

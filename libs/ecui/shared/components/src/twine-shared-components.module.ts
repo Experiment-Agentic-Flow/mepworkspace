@@ -21,7 +21,7 @@ import { ContentTreeComponent } from './content-tree/content-tree.component';
 
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { DataEntryComponent } from './data-entry/data-entry.component';
-import { WbsRowComponent } from './wbs-row/wbs-row'
+import { WbsRowComponent } from './wbs-row/wbs-row';
 
 @NgModule({
   imports: [
@@ -61,8 +61,7 @@ import { WbsRowComponent } from './wbs-row/wbs-row'
     ItemFormGrandRowComponent,
     ContentTreeComponent,
     DataEntryComponent,
-    WbsRowComponent
-  ]
+    WbsRowComponent,
+  ],
 })
-export class TwineSharedComponentsModule {
-}
+export class TwineSharedComponentsModule {}

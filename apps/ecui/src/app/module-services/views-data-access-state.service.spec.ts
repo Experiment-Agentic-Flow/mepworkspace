@@ -22,7 +22,8 @@ describe('ViewsDataAccessStateService', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       mepAuthenticateFacadeStub.userId$ = of('user-id');
       mepAuthenticateFacadeStub.userName$ = of('user-name');
       customerFacadeStub.customer$ = of({ accountId: 'accountId' });
@@ -85,5 +86,4 @@ describe('ViewsDataAccessStateService', () => {
       expect(emitted).toEqual([undefined]);
     });
   });
-
 });

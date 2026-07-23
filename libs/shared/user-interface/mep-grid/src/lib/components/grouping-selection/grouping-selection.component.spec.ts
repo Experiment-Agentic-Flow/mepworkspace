@@ -1,11 +1,7 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import {
-  DevExtremeModule,
-  DxListComponent,
-  DxSelectBoxComponent,
-} from 'devextreme-angular';
+import { DevExtremeModule, DxListComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockModule } from 'ng-mocks';
 import { GroupItemSelectorComponent } from './group-item-selector/group-item-selector.component';
 import { GroupingSelectionComponent } from './grouping-selection.component';
@@ -16,11 +12,9 @@ validateDevExtremeLicense();
 describe('GroupingSelectionComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [ DevExtremeModule],
+      imports: [DevExtremeModule],
       declarations: [GroupingSelectionComponent, MockComponent(GroupItemSelectorComponent)],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 

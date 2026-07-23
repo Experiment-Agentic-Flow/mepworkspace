@@ -12,13 +12,13 @@ export const meta: ComponentMeta = {
   accessibility: [
     'Metric tiles should be announced as a group',
     'Work package list items need accessible labels',
-    'Model thumbnails need alt text'
+    'Model thumbnails need alt text',
   ],
   analytics: [
     'project_dashboard_viewed',
     'project_viewer_opened',
     'project_model_opened',
-    'project_wp_view_all_clicked'
+    'project_wp_view_all_clicked',
   ],
-  relatedScenarios: []
+  relatedScenarios: [],
 };

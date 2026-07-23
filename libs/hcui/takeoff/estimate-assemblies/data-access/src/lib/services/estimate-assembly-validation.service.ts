@@ -7,7 +7,7 @@ import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 })
 export class EstimateAssemblyValidationService {
   constructor(
-    @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,    
+    @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
     private httpClient: HttpClient
   ) {}
 

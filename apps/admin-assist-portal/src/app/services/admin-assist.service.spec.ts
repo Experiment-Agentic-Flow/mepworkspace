@@ -35,14 +35,14 @@ describe('AdminAssistService', () => {
     } as UserProfile;
 
     mockDistributorSummary = {
-        lastRefreshedDateTimeUtc: new Date().toString(),
-        summaryCounters: [
-          { counterType: 'TotalDistributors', counterValue: 150 },
-          { counterType: 'ActiveDistributors', counterValue: 120 },
-          { counterType: 'InactiveDistributors', counterValue: 30 },
-        ] as Array<SummaryCounters>,
-      } as DistributorSummary;
-      
+      lastRefreshedDateTimeUtc: new Date().toString(),
+      summaryCounters: [
+        { counterType: 'TotalDistributors', counterValue: 150 },
+        { counterType: 'ActiveDistributors', counterValue: 120 },
+        { counterType: 'InactiveDistributors', counterValue: 30 },
+      ] as Array<SummaryCounters>,
+    } as DistributorSummary;
+
     mockCompanySearchResults = {
       itemCount: 2,
       pageNumber: 1,
@@ -51,8 +51,8 @@ describe('AdminAssistService', () => {
       totalPages: 1,
       items: [
         { companyId: '1', companyBranchCode: '111', companyName: 'test1', tsoCompanyId: 1 } as CompanySummary,
-        { companyId: '2', companyBranchCode: '222', companyName: 'test2', tsoCompanyId: 2 } as CompanySummary
-      ] as CompanySummary[]
+        { companyId: '2', companyBranchCode: '222', companyName: 'test2', tsoCompanyId: 2 } as CompanySummary,
+      ] as CompanySummary[],
     } as CompanySearchResults<CompanySummary>;
 
     mockDetailCompany = {
@@ -64,20 +64,16 @@ describe('AdminAssistService', () => {
       cmsAccountCode: 'CMS123',
       companyLogoUrl: 'http://logo.url',
       companyWebsiteUrl: 'http://website.url',
-      users: []
+      users: [],
     } as CompanyDetail;
 
     mockReportResults = {
       resultSets: [
-        { 
-          fields: [
-            { name: 'CompanyName', type: ExtractFieldEnum.String }
-          ] as ReportExtractField[],
-          rows: [[ 
-            "Test Company",
-          ]] 
-        } as ReportResultsSet
-      ]
+        {
+          fields: [{ name: 'CompanyName', type: ExtractFieldEnum.String }] as ReportExtractField[],
+          rows: [['Test Company']],
+        } as ReportResultsSet,
+      ],
     } as ReportResults;
 
     TestBed.configureTestingModule({
@@ -152,13 +148,13 @@ describe('AdminAssistService', () => {
     const extractRequest = {
       extractType: ExtractTypeEnum.IntegratedDistributors,
       pageNumber: 1,
-      pageSize: 1000
+      pageSize: 1000,
     } as ExtractReport;
     const expectedUrl = `${adminAssistURI}/Reports/Extract`;
     const expectedBody = {
       ExtractType: 'IntegratedDistributors',
       PageNumber: '1',
-      PageSize: '1000'
+      PageSize: '1000',
     };
 
     subject.extractReport(extractRequest).subscribe((result) => results.push(result));

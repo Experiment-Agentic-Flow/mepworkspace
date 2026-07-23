@@ -13,13 +13,13 @@ export const meta: ComponentMeta = {
     'Color-by mode selector needs radio group semantics',
     'Legend items need accessible color descriptions',
     'Toggle switches need descriptive labels',
-    'Opacity slider needs aria-valuemin/max/now'
+    'Opacity slider needs aria-valuemin/max/now',
   ],
   analytics: [
     'appearance_color_by_changed',
     'appearance_tags_toggled',
     'appearance_measurements_toggled',
-    'appearance_transparency_changed'
+    'appearance_transparency_changed',
   ],
-  relatedScenarios: []
+  relatedScenarios: [],
 };

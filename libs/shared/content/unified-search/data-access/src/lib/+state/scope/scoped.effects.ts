@@ -11,7 +11,10 @@ export abstract class ScopedEffects implements OnIdentifyEffects, OnRunEffects, 
   protected readonly scopeActions$: Actions<Action>;
   protected readonly unsubscribe = new Subject<void>();
 
-  constructor(actions$: Actions<Action>, private scopeService: ScopeService) {
+  constructor(
+    actions$: Actions<Action>,
+    private scopeService: ScopeService
+  ) {
     this.scopeActions$ = actions$.pipe(
       withLatestFrom(this.scopeService.registeredScope$),
       filter(([action, scopeKey]) => isScopeAction(action) && action.scopeKey === scopeKey),

@@ -3,7 +3,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ItemLibraryComponentPropertyMapper } from './item-library-component-property-mapper';
 // Using a string enum value to avoid import issues during testing
 enum ItemMeasureType {
-  Count = 'count'
+  Count = 'count',
 }
 
 describe('ItemLibraryComponentPropertyMapper', () => {

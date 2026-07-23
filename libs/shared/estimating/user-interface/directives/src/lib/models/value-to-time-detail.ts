@@ -1,5 +1,5 @@
-export interface ValueToTimeDetail  {
-  value: string,
-  hours: number,
-  minutes: number
+export interface ValueToTimeDetail {
+  value: string;
+  hours: number;
+  minutes: number;
 }

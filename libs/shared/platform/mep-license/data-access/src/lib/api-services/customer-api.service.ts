@@ -24,6 +24,7 @@ export class CustomerApiService implements CustomerApi {
     })
   );
   readonly sku$ = this.customerFacade.sku$;
+  readonly companyName$ = this.customerFacade.customer$.pipe(map((customer) => customer?.accountName));
 
   constructor(private customerFacade: CustomerFacade) {}
 }

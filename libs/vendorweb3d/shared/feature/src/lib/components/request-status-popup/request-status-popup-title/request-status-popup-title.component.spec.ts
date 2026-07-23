@@ -12,9 +12,7 @@ describe('RequestStatusPopupTitleComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [RequestStatusPopupTitleComponent],
       imports: [DxButtonModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RequestStatusPopupTitleComponent);

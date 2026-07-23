@@ -19,9 +19,9 @@ import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../.
     SysqueDropdownOptionsLineModule,
     SysqueNumberBoxOptionsLineModule,
     SysqueCheckBoxOptionsLineModule,
-    SysqueLocationOptionsLineModule
+    SysqueLocationOptionsLineModule,
   ],
   exports: [ConduitSettingsSpoolTagComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ConduitSettingsSpoolTagModule {}

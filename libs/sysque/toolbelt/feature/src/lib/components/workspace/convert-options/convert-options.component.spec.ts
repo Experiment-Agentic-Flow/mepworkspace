@@ -2,7 +2,10 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { CONVERT_OPTIONS_FACADE_TOKEN, IConvertOptionsFacade } from '../../../../../../data-access/src/lib/domain/facades-models/convert-options-facade-interface';
+import {
+  CONVERT_OPTIONS_FACADE_TOKEN,
+  IConvertOptionsFacade,
+} from '../../../../../../data-access/src/lib/domain/facades-models/convert-options-facade-interface';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConvertOptionsComponent } from './convert-options.component';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
@@ -32,9 +35,7 @@ describe('ConvertOptionsComponent', () => {
 
   const state: SysqueElectricalState = {
     systemList: [],
-    categoryList: [
-      { tabName: 'FieldFabConduit', tabType: 'FieldFabConduit', isCustomContent: 'false' }
-    ],
+    categoryList: [{ tabName: 'FieldFabConduit', tabType: 'FieldFabConduit', isCustomContent: 'false' }],
     fittingList: [],
     selectedCategory: '',
     selectedSystem: '',
@@ -52,8 +53,8 @@ describe('ConvertOptionsComponent', () => {
     wirefillSpec: '',
     panelName: '',
     releaseVersion: '',
-    isLicenseValid: false
-  }
+    isLicenseValid: false,
+  };
 
   facade = {} as IConvertOptionsFacade;
   facade.changeHeight = jest.fn();
@@ -72,25 +73,20 @@ describe('ConvertOptionsComponent', () => {
       data: of({}),
     };
     facade.getLocalStorage = jest.fn().mockReturnValue(state);
-    
+
     acrylicSurfaceService = {
       hide: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
 
     await TestBed.configureTestingModule({
       declarations: [ConvertOptionsComponent, SysqueAlertComponent, MockComponent(DxButtonComponent)],
-      imports: [
-        CommonModule,
-        SysqueFrameModule,
-        AlertModule,
-        MatRadioModule
-      ],
+      imports: [CommonModule, SysqueFrameModule, AlertModule, MatRadioModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
-      providers: [ 
+      providers: [
         { provide: CONVERT_OPTIONS_FACADE_TOKEN, useValue: facade },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -99,7 +95,7 @@ describe('ConvertOptionsComponent', () => {
     const data = new ConvertOptions();
     component.dockedState = new SysqueElectricalState();
     component.dockedState.categoryList = [
-      { tabName: 'FieldFabConduit', tabType: 'FieldFabConduit', isCustomContent: 'false' }
+      { tabName: 'FieldFabConduit', tabType: 'FieldFabConduit', isCustomContent: 'false' },
     ];
     component.convertOptionState = new ConvertOptionState();
     data.systemName = 'My System';
@@ -170,7 +166,7 @@ describe('ConvertOptionsComponent', () => {
     component.convertSystemInfo = new ConvertSystemInfo();
     component.convertSystemInfo.systemName = 'Test System';
     component.convertSystemInfo.isIgnoreChecked = true;
-    (component.convertSystemInfo.isRetainChecked = false), (component.convertSystemInfo.showLabel = true);
+    ((component.convertSystemInfo.isRetainChecked = false), (component.convertSystemInfo.showLabel = true));
     component.dockedState = new SysqueElectricalState();
 
     component.dockedState.selectedSystem = 'Test System';
@@ -386,7 +382,10 @@ describe('ConvertOptionsComponent', () => {
       component.facade.getLocalStorage(GlobalConstants.CONVERT_OPTION_TITLE)
     );
     expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, component.componentAlertTitle);
-    expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, GlobalConstants.SelectedStructureDoesNotSupport);
+    expect(setItemSpy).toHaveBeenCalledWith(
+      GlobalConstants.MSG_CONTENT,
+      GlobalConstants.SelectedStructureDoesNotSupport
+    );
   });
 
   it('should update response for other cases', () => {
@@ -407,7 +406,7 @@ describe('ConvertOptionsComponent', () => {
     component.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
     component.facade.getLocalStorage = jest.fn().mockReturnValue(state);
     component.dockedState = state;
-    (component.dockedState.selectedSystem = 'Test System'),
+    ((component.dockedState.selectedSystem = 'Test System'),
       (component.dockedState.cableTrayNumberText = [
         { value: 1, label: 'Left', isMetric: false },
         { value: 2, label: 'Right', isMetric: false },
@@ -422,7 +421,7 @@ describe('ConvertOptionsComponent', () => {
       (component.dockedState.projectAndPanelName = ['Project 1', 'Panel 2']),
       (component.dockedState.projectName = 'Project 1'),
       (component.dockedState.wirefillSpec = 'Spec 1'),
-      (component.dockedState.selectedCategory = 'Category 1');
+      (component.dockedState.selectedCategory = 'Category 1'));
 
     // Act
     component.getDockableVariables();
@@ -486,7 +485,7 @@ describe('ConvertOptionsComponent', () => {
     expect(spy).toHaveBeenCalledWith(true);
   });
 
-   it('should hide acrylic surface if release version is smaller than 12.1', () => {
+  it('should hide acrylic surface if release version is smaller than 12.1', () => {
     // Arrange
     component.shouldHideAcrylicSurface = true;
 

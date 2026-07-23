@@ -20,11 +20,12 @@ describe('EstimateTakeoffApiService', () => {
         lineItemType: AnnotationGroupType.areaTakeoff,
       }),
       toggleTakeoff$: of({ toggleTakeoff: true }),
-      isAssemblyReplaced: signal(false)
+      isAssemblyReplaced: signal(false),
+      isLineItemReplaced$: of(),
+      selectedLineItem$: of(),
     });
 
-
-    selectedItemsSignalService = MockService(SelectedItemsSignalService, {      
+    selectedItemsSignalService = MockService(SelectedItemsSignalService, {
       setSelectedItems: jest.fn(),
       getSelectedItems: jest.fn(),
       deleteSelectedItems: jest.fn(),
@@ -32,9 +33,10 @@ describe('EstimateTakeoffApiService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        EstimateTakeoffApiService, 
+        EstimateTakeoffApiService,
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
-        { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService }],
+        { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService },
+      ],
     });
   });
 
@@ -50,7 +52,7 @@ describe('EstimateTakeoffApiService', () => {
       const api = TestBed.inject(EstimateTakeoffApiService);
       expect(api.toggleTakeoff$).toBe(estimateTakeoffFacade.toggleTakeoff$);
     });
-  });  
+  });
 
   it('should call the getSelectedItems from selectedItemsSignalService', () => {
     const api = TestBed.inject(EstimateTakeoffApiService);
@@ -81,8 +83,22 @@ describe('EstimateTakeoffApiService', () => {
     expect(selectedItemsSignalService.deleteSelectedItems).toHaveBeenCalledWith(deleteItemIds);
   });
 
-   it('should set isAssemblyReplaced', () => {
-     const api = TestBed.inject(EstimateTakeoffApiService);
-     expect(api.isAssemblyReplaced).toBe(estimateTakeoffFacade.isAssemblyReplaced);
-   });
+  it('should set isAssemblyReplaced', () => {
+    const api = TestBed.inject(EstimateTakeoffApiService);
+    expect(api.isAssemblyReplaced).toBe(estimateTakeoffFacade.isAssemblyReplaced);
+  });
+
+  describe('isLineItemReplaced$', () => {
+    it('should return the isLineItemReplaced$ observable from the facade', () => {
+      const api = TestBed.inject(EstimateTakeoffApiService);
+      expect(api.isLineItemReplaced$).toBe(estimateTakeoffFacade.isLineItemReplaced$);
+    });
+  });
+
+  describe('selectedLineItem$', () => {
+    it('should return the selectedLineItem$ observable from the facade', () => {
+      const api = TestBed.inject(EstimateTakeoffApiService);
+      expect(api.selectedLineItem$).toBe(estimateTakeoffFacade.selectedLineItem$);
+    });
+  });
 });

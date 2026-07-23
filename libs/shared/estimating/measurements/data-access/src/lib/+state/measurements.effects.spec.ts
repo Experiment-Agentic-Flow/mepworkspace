@@ -203,16 +203,14 @@ describe('MeasurementsEffects', () => {
     });
 
     it('should include numberText in drawing name if present', () => {
-      const layers: Layer[] = [
-        { id: 'layer1', name: 'Layer 1' } as Layer
-      ];
+      const layers: Layer[] = [{ id: 'layer1', name: 'Layer 1' } as Layer];
       const allActiveDrawings: Drawing[] = [
         {
           id: 'drawing1',
           name: 'Test Drawing',
           numberText: 'X-999',
-          scale: { drawingUoM: { name: 'Feet' } } as Scale
-        } as Drawing
+          scale: { drawingUoM: { name: 'Feet' } } as Scale,
+        } as Drawing,
       ];
       const estimateId = 'estimate-1';
       const result = (effects as any).buildMeasurementReportRequestObject(layers, allActiveDrawings, estimateId);
@@ -221,27 +219,25 @@ describe('MeasurementsEffects', () => {
     });
 
     it('should use only drawing name if numberText is missing or empty', () => {
-      const layers: Layer[] = [
-        { id: 'layer1', name: 'Layer 1' } as Layer
-      ];
+      const layers: Layer[] = [{ id: 'layer1', name: 'Layer 1' } as Layer];
       const allActiveDrawings: Drawing[] = [
         {
           id: 'drawing2',
           name: 'No Number Drawing',
           numberText: '',
-          scale: { drawingUoM: { name: 'Metric' } } as Scale
+          scale: { drawingUoM: { name: 'Metric' } } as Scale,
         } as Drawing,
         {
           id: 'drawing3',
           name: 'Null Number Drawing',
           numberText: null,
-          scale: { drawingUoM: { name: 'Metric' } } as Scale
+          scale: { drawingUoM: { name: 'Metric' } } as Scale,
         } as Drawing,
         {
           id: 'drawing4',
           name: 'Undefined Number Drawing',
-          scale: { drawingUoM: { name: 'Metric' } } as Scale
-        } as Drawing
+          scale: { drawingUoM: { name: 'Metric' } } as Scale,
+        } as Drawing,
       ];
       const estimateId = 'estimate-2';
       const result = (effects as any).buildMeasurementReportRequestObject(layers, allActiveDrawings, estimateId);

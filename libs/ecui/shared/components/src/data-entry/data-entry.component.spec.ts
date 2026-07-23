@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DataEntryMode, DataType } from "@hcworkspace/ecui/utils-common-model";
+import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
 
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -19,14 +19,14 @@ import { TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { DataEntryLogic } from './data-entry-logic';
 import { DataEntryInfo } from './data-entry-info';
 import { DataEntryComponent } from './data-entry.component';
-import { TextInputRules, TextInputRulesCharacterTest } from "@hcworkspace/ecui/utils-common";
+import { TextInputRules, TextInputRulesCharacterTest } from '@hcworkspace/ecui/utils-common';
 
 describe(DataEntryComponent.name, () => {
   let component: DataEntryComponent;
   let fixture: ComponentFixture<DataEntryComponent>;
   function dataChanged(id: string, fieldName: string, dataType: DataType, value: any): void {}
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         TextInputComponent,
@@ -44,16 +44,12 @@ describe(DataEntryComponent.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      declarations: [
-        DataEntryComponent,
-      ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      declarations: [DataEntryComponent],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -71,7 +67,8 @@ describe(DataEntryComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -103,7 +100,15 @@ describe(DataEntryComponent.name, () => {
 
   describe('disabled', () => {
     it('should return false when logic.disabled is false and field is not locked', () => {
-      const dataInfo = new DataEntryInfo(DataEntryMode.TextInput, 'fieldName', DataType.String, 'fieldDisplayName', 60, 'left', 'format');
+      const dataInfo = new DataEntryInfo(
+        DataEntryMode.TextInput,
+        'fieldName',
+        DataType.String,
+        'fieldDisplayName',
+        60,
+        'left',
+        'format'
+      );
       component.logic = new DataEntryLogic('1', 'name', dataInfo, () => {});
       component.logic.required = false;
       component.logic.disabled = false;
@@ -112,7 +117,15 @@ describe(DataEntryComponent.name, () => {
     });
 
     it('should return true when logic.disabled is true', () => {
-      const dataInfo = new DataEntryInfo(DataEntryMode.TextInput, 'fieldName', DataType.String, 'fieldDisplayName', 60, 'left', 'format');
+      const dataInfo = new DataEntryInfo(
+        DataEntryMode.TextInput,
+        'fieldName',
+        DataType.String,
+        'fieldDisplayName',
+        60,
+        'left',
+        'format'
+      );
       component.logic = new DataEntryLogic('1', 'name', dataInfo, () => {});
       component.logic.disabled = true;
 
@@ -120,7 +133,15 @@ describe(DataEntryComponent.name, () => {
     });
 
     it('should return false when logic.disabled is set back to false', () => {
-      const dataInfo = new DataEntryInfo(DataEntryMode.TextInput, 'fieldName', DataType.String, 'fieldDisplayName', 60, 'left', 'format');
+      const dataInfo = new DataEntryInfo(
+        DataEntryMode.TextInput,
+        'fieldName',
+        DataType.String,
+        'fieldDisplayName',
+        60,
+        'left',
+        'format'
+      );
       component.logic = new DataEntryLogic('1', 'name', dataInfo, () => {});
       component.logic.disabled = true;
       expect(component.disabled).toBe(true);
@@ -131,7 +152,15 @@ describe(DataEntryComponent.name, () => {
     });
 
     it('should return the isReadOnly state correctly', () => {
-      const dataInfo = new DataEntryInfo(DataEntryMode.TextInput, 'fieldName', DataType.String, 'fieldDisplayName', 60, 'left', 'format');
+      const dataInfo = new DataEntryInfo(
+        DataEntryMode.TextInput,
+        'fieldName',
+        DataType.String,
+        'fieldDisplayName',
+        60,
+        'left',
+        'format'
+      );
       component.logic = new DataEntryLogic('1', 'name', dataInfo, () => {});
       expect(component.isReadOnly).toBeFalsy();
     });
@@ -176,18 +205,18 @@ describe(DataEntryComponent.name, () => {
   });
 
   describe('isButton', () => {
-    it("should return false when logic is undefined", () => {
+    it('should return false when logic is undefined', () => {
       component.logic = undefined;
       expect(component.isButton).toBe(false);
     });
 
-    it("should return false when dataEntryMode is not Button", () => {
+    it('should return false when dataEntryMode is not Button', () => {
       const dataInfo = new DataEntryInfo(undefined, 'fieldName', undefined, 'fieldDisplayName', 60, 'left', 'format');
       component.logic = new DataEntryLogic('1', 'name', dataInfo, () => {});
       expect(component.isButton).toBe(false);
     });
 
-    it("should return true when dataEntryMode is Button and fieldName is non-empty", () => {
+    it('should return true when dataEntryMode is Button and fieldName is non-empty', () => {
       component.logic = new DataEntryLogic(
         '1',
         'name',
@@ -199,7 +228,8 @@ describe(DataEntryComponent.name, () => {
   });
 
   describe('general', () => {
-    it('shoudl be textInput', () => { // COVERAGE_ONLY
+    it('shoudl be textInput', () => {
+      // COVERAGE_ONLY
       fixture.detectChanges();
       const dataMode: DataEntryMode = undefined;
       const dataType: DataType = undefined;
@@ -234,7 +264,8 @@ describe(DataEntryComponent.name, () => {
       expect(component.logic).toBeUndefined();
     });
 
-    it('verify isCheckBoxComboBox, isComboBox & checkValidLogic', () => { // COVERAGE_ONLY
+    it('verify isCheckBoxComboBox, isComboBox & checkValidLogic', () => {
+      // COVERAGE_ONLY
       const dataMode: DataEntryMode = undefined;
       const dataType: DataType = undefined;
       const dataInfo = new DataEntryInfo(dataMode, 'fieldName', dataType, 'fieldDisplayName', 60, 'left', 'format');
@@ -254,24 +285,23 @@ describe(DataEntryComponent.name, () => {
       const isCheckBoxComboBox = component.isCheckBoxComboBox;
       expect(component.logic.dataEntryInfo.fieldDisplayName).toEqual('4');
     });
-
   });
 
   describe('DataEntryLogic', () => {
-    it('dataentry logic', () => { // COVERAGE_ONLY
-      const formula = {} as { id: string, name: string, unit: string};
+    it('dataentry logic', () => {
+      // COVERAGE_ONLY
+      const formula = {} as { id: string; name: string; unit: string };
       formula.id = '1';
-      formula.name = 'test',
-      formula.unit = 'acre'
+      ((formula.name = 'test'), (formula.unit = 'acre'));
 
-      const formulas: { id: string, name: string, unit: string}[] = [];
+      const formulas: { id: string; name: string; unit: string }[] = [];
       formulas.push(formula);
-      component.logic.setUpFormulas(formulas)
-      component.logic.fieldLostFocus = ()=>true;
-      component.logic.onFocusOut('a')
+      component.logic.setUpFormulas(formulas);
+      component.logic.fieldLostFocus = () => true;
+      component.logic.onFocusOut('a');
       component.logic.fieldLostFocus = undefined;
-      component.logic.onFocusOut('a')
-      component.logic.setUpFormulas(undefined)
+      component.logic.onFocusOut('a');
+      component.logic.setUpFormulas(undefined);
       expect(component.logic.autoCompleteProvider).toBeTruthy();
     });
 
@@ -280,7 +310,17 @@ describe(DataEntryComponent.name, () => {
       const textInput = new DataEntryLogic(
         '1',
         5,
-        new DataEntryInfo(DataEntryMode.TextInput, 'code', DataType.Number, 'Code','75%','center', '', TextInputLogicMode.Text, rules),
+        new DataEntryInfo(
+          DataEntryMode.TextInput,
+          'code',
+          DataType.Number,
+          'Code',
+          '75%',
+          'center',
+          '',
+          TextInputLogicMode.Text,
+          rules
+        ),
         null
       );
 
@@ -289,7 +329,6 @@ describe(DataEntryComponent.name, () => {
       };
       textInput.autoCompleteProvider = new SearchProvider();
 
-
       textInput.textInputLogic = new TextInputLogic();
       textInput.textInputLogic.value = '';
 
@@ -297,13 +336,13 @@ describe(DataEntryComponent.name, () => {
       textInput.textInputLogic.value = '1';
       textInput.validateTextInputOnKey();
       textInput.validateTextInputOnBlur();
-      expect(textInput.textInputLogic.errorCode).toBe('fieldMustBeMoreChars')
+      expect(textInput.textInputLogic.errorCode).toBe('fieldMustBeMoreChars');
 
       textInput.textInputLogic.value = '   \n';
       textInput.validateTextInputOnKey();
       textInput.validateTextInputOnBlur();
       //let seachProvider = TestBed.inject(SearchProvider);
-      jest.spyOn(textInput.autoCompleteProvider,'getEnteredValue').mockReturnValue('hi' as any);
+      jest.spyOn(textInput.autoCompleteProvider, 'getEnteredValue').mockReturnValue('hi' as any);
       textInput.textInputLogic.value = '123';
       textInput.onSuggestionEntered('1');
 
@@ -320,42 +359,72 @@ describe(DataEntryComponent.name, () => {
       let comboBox = new DataEntryLogic(
         '1',
         5,
-        new DataEntryInfo(DataEntryMode.ComboBox, 'code', DataType.String, 'Code', '', 'center', '', TextInputLogicMode.Text, rules),
+        new DataEntryInfo(
+          DataEntryMode.ComboBox,
+          'code',
+          DataType.String,
+          'Code',
+          '',
+          'center',
+          '',
+          TextInputLogicMode.Text,
+          rules
+        ),
         null
       );
-      comboBox.textInputLogic = new TextInputLogic(TextInputLogicMode.Text, '',null, textInput.validateTextInputOnBlur);
-      comboBox.errorStateChanged = ()=>{};
+      comboBox.textInputLogic = new TextInputLogic(
+        TextInputLogicMode.Text,
+        '',
+        null,
+        textInput.validateTextInputOnBlur
+      );
+      comboBox.errorStateChanged = () => {};
       comboBox = new DataEntryLogic(
         '1',
         5,
-        new DataEntryInfo(DataEntryMode.ComboBox, 'code', DataType.String, 'Code', '', 'center', '', TextInputLogicMode.Text, rules),
+        new DataEntryInfo(
+          DataEntryMode.ComboBox,
+          'code',
+          DataType.String,
+          'Code',
+          '',
+          'center',
+          '',
+          TextInputLogicMode.Text,
+          rules
+        ),
         null
       );
 
-      comboBox.comboBoxSource = [{'id':'1'},{ 'id':'2'}];
+      comboBox.comboBoxSource = [{ id: '1' }, { id: '2' }];
       comboBox.dataChanged = () => {
         return dataChanged;
       };
-      comboBox.textInputLogic = new TextInputLogic(TextInputLogicMode.Text, '',null, textInput.validateTextInputOnBlur);
+      comboBox.textInputLogic = new TextInputLogic(
+        TextInputLogicMode.Text,
+        '',
+        null,
+        textInput.validateTextInputOnBlur
+      );
 
       comboBox.autoCompleteProvider = new SearchProvider();
       comboBox.dataEntryInfo.dataType = DataType.Boolean;
-      comboBox.onComboChanged({id:'true', name:'name'});
-      comboBox.onComboChanged({id:'1', name:'name'});
+      comboBox.onComboChanged({ id: 'true', name: 'name' });
+      comboBox.onComboChanged({ id: '1', name: 'name' });
 
       comboBox.dataEntryInfo.dataType = DataType.Array;
-      comboBox.onComboChanged({id:'1', name:'name'});
+      comboBox.onComboChanged({ id: '1', name: 'name' });
 
       comboBox.dataEntryInfo.fieldName = undefined;
-      comboBox.onComboChanged({id:'1', name:'name'});
+      comboBox.onComboChanged({ id: '1', name: 'name' });
 
       comboBox.comboBoxSelectedId = undefined;
-      expect(comboBox.comboBoxText).toBe("");
+      expect(comboBox.comboBoxText).toBe('');
 
       comboBox.comboBoxSelectedId = '1';
-      expect(comboBox.comboBoxText).toBe("");
+      expect(comboBox.comboBoxText).toBe('');
 
-      comboBox.dataEntryInfo.fieldName = "isTaxable";
+      comboBox.dataEntryInfo.fieldName = 'isTaxable';
       comboBox.isCustomCheckBoxChecked = false;
       comboBox.onCustomCheckbox();
       expect(comboBox.isCustomCheckBoxChecked).toBeTruthy();
@@ -364,7 +433,10 @@ describe(DataEntryComponent.name, () => {
       comboBox.onCustomCheckbox();
       expect(comboBox.isCustomCheckBoxChecked).toBeFalsy();
 
-      comboBox.setUpBooleanFieldComboBox([{id: true.toString(), name:"Yes"}, {id: false.toString(), name:"No"}]);
+      comboBox.setUpBooleanFieldComboBox([
+        { id: true.toString(), name: 'Yes' },
+        { id: false.toString(), name: 'No' },
+      ]);
       expect(comboBox.comboBoxSource.length).toBe(2);
       comboBox.setUpBooleanFieldComboBox([]);
 
@@ -372,11 +444,11 @@ describe(DataEntryComponent.name, () => {
       comboBox.update('1');
       comboBox.update(1);
 
-      comboBox.textInputLogic.value = "jhf";
+      comboBox.textInputLogic.value = 'jhf';
       comboBox.validateTextInputOnBlur();
 
       comboBox.validateTextInputOnKey();
-      comboBox.textInputLogic.value = "?{}}";
+      comboBox.textInputLogic.value = '?{}}';
 
       comboBox.validateTextInputOnKey();
       comboBox.validateTextInputOnBlur();
@@ -384,13 +456,23 @@ describe(DataEntryComponent.name, () => {
       comboBox.onEditCompleted('1', true);
       comboBox.onEditCompleted('1', false);
 
-      expect(comboBox.comboBoxText).toBe("");
+      expect(comboBox.comboBoxText).toBe('');
 
       rules = new TextInputRules(2, 4, TextInputRulesCharacterTest.isAlphaNumericSpecials1);
       const checkBoxComboBox = new DataEntryLogic(
         '1',
         5,
-        new DataEntryInfo(DataEntryMode.CheckboxComboBox, 'code', DataType.Array, 'Code', '', 'center', '', TextInputLogicMode.Text, rules),
+        new DataEntryInfo(
+          DataEntryMode.CheckboxComboBox,
+          'code',
+          DataType.Array,
+          'Code',
+          '',
+          'center',
+          '',
+          TextInputLogicMode.Text,
+          rules
+        ),
         null
       );
 
@@ -404,13 +486,13 @@ describe(DataEntryComponent.name, () => {
       checkBoxComboBox.textInputLogic.value = '5';
       checkBoxComboBox.update('01');
       checkBoxComboBox.autoCompleteProvider = new SearchProvider();
-      checkBoxComboBox.textInputLogic.value = "dfgiegqi";
+      checkBoxComboBox.textInputLogic.value = 'dfgiegqi';
 
-      checkBoxComboBox.errorStateChanged = ()=>{}
+      checkBoxComboBox.errorStateChanged = () => {};
       checkBoxComboBox.validateTextInputOnBlur();
       checkBoxComboBox.validateTextInputOnKey();
 
-      checkBoxComboBox.textInputLogic.value = "?{}}";
+      checkBoxComboBox.textInputLogic.value = '?{}}';
       checkBoxComboBox.validateTextInputOnKey();
       checkBoxComboBox.validateTextInputOnBlur();
       checkBoxComboBox.onCheckboxComboChanged('1');
@@ -429,14 +511,24 @@ describe(DataEntryComponent.name, () => {
       checkBoxComboBox.checkBoxComboBoxSelectedIds = ['1'];
       const checkBoxComboBoxSelectedIds = checkBoxComboBox.checkBoxComboBoxSelectedIds;
       checkBoxComboBox.onButtonClicked(true);
-      checkBoxComboBox.comboBoxSource = [{'id':'1'},{ 'id':'2'}];
+      checkBoxComboBox.comboBoxSource = [{ id: '1' }, { id: '2' }];
       expect(checkBoxComboBox.checkBoxComboBoxTexts).toBe('');
 
       rules = new TextInputRules(2, 4, TextInputRulesCharacterTest.isAlphaNumericSpecials2);
       const autoComplete = new DataEntryLogic(
         '1',
         5,
-        new DataEntryInfo(DataEntryMode.AutoComplete, 'code', DataType.String, 'Code', '', 'center', '', TextInputLogicMode.Text, rules),
+        new DataEntryInfo(
+          DataEntryMode.AutoComplete,
+          'code',
+          DataType.String,
+          'Code',
+          '',
+          'center',
+          '',
+          TextInputLogicMode.Text,
+          rules
+        ),
         null
       );
       autoComplete.dataChanged = () => {
@@ -444,24 +536,24 @@ describe(DataEntryComponent.name, () => {
       };
       autoComplete.textInputLogic = new TextInputLogic();
       autoComplete.autoCompleteProvider = new SearchProvider();
-      autoComplete.errorStateChanged = ()=>{}
+      autoComplete.errorStateChanged = () => {};
       autoComplete.update('auto');
-      autoComplete.textInputLogic.value = "new";
+      autoComplete.textInputLogic.value = 'new';
 
       autoComplete.validateTextInputOnKey();
       autoComplete.validateTextInputOnBlur();
 
-      autoComplete.textInputLogic.value = "?{}";
+      autoComplete.textInputLogic.value = '?{}';
 
       autoComplete.validateTextInputOnKey();
       autoComplete.validateTextInputOnBlur();
       autoComplete.setUpUnitAutoComplete(undefined);
 
-      const unit = {code: "sqft"};
-      const unit1 = {code: "metre"};
+      const unit = { code: 'sqft' };
+      const unit1 = { code: 'metre' };
       autoComplete.setUpUnitAutoComplete([unit, unit1]);
 
-      const selection = new UnitSearchType(unit,'value');
+      const selection = new UnitSearchType(unit, 'value');
       const suggestion = new SuggestionSelection();
       suggestion.suggestion = selection;
       autoComplete.onSuggestionSelected(suggestion);
@@ -477,7 +569,17 @@ describe(DataEntryComponent.name, () => {
       let none = new DataEntryLogic(
         '1',
         5,
-        new DataEntryInfo(DataEntryMode.None, 'code', DataType.String, 'Code', '', 'center', '', TextInputLogicMode.Text, rules),
+        new DataEntryInfo(
+          DataEntryMode.None,
+          'code',
+          DataType.String,
+          'Code',
+          '',
+          'center',
+          '',
+          TextInputLogicMode.Text,
+          rules
+        ),
         null
       );
 
@@ -487,13 +589,12 @@ describe(DataEntryComponent.name, () => {
       none.textInputLogic = new TextInputLogic();
       none.autoCompleteProvider = new SearchProvider();
 
-
       none.update('auto');
-      none.textInputLogic.value = "fhgdugof";
+      none.textInputLogic.value = 'fhgdugof';
       expect(none.validateTextInputOnBlur()).toBeFalsy();
       expect(none.validateTextInputOnKey()).toBeFalsy();
 
-      none.textInputLogic.value = "{}>?}";
+      none.textInputLogic.value = '{}>?}';
       expect(none.validateTextInputOnKey()).toBeFalsy();
       expect(none.validateTextInputOnBlur()).toBeFalsy();
 
@@ -501,7 +602,17 @@ describe(DataEntryComponent.name, () => {
       none = new DataEntryLogic(
         '1',
         5,
-        new DataEntryInfo(DataEntryMode.TextInput, 'unit', DataType.Number, 'Unit', '', 'center', '', TextInputLogicMode.Text, rules),
+        new DataEntryInfo(
+          DataEntryMode.TextInput,
+          'unit',
+          DataType.Number,
+          'Unit',
+          '',
+          'center',
+          '',
+          TextInputLogicMode.Text,
+          rules
+        ),
         null
       );
 
@@ -513,9 +624,9 @@ describe(DataEntryComponent.name, () => {
       none.autoCompleteProvider = new SearchProvider();
 
       none.update('auto');
-      none.textInputLogic.value = "fhg";
+      none.textInputLogic.value = 'fhg';
       expect(none.validateTextInputOnKey()).toBeTruthy();
-      expect(none.textInputLogic.errorCode).toBe("");
+      expect(none.textInputLogic.errorCode).toBe('');
     });
 
     it('should initialize DataEntryLogic datepicker', () => {
@@ -539,7 +650,7 @@ describe(DataEntryComponent.name, () => {
 
       logic = new DataEntryLogic(
         '1',
-        "",
+        '',
         new DataEntryInfo(DataEntryMode.DateTimePicker, 'date', DataType.Date, 'date'),
         null
       );

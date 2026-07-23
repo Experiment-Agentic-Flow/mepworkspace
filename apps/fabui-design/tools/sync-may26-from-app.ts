@@ -66,7 +66,10 @@ async function readMay26OverridesFromApp(url: string): Promise<Record<string, un
     const page = await browser.newPage();
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30_000 });
 
-    const rawPresetDefinitions = await page.evaluate((storageKey) => window.localStorage.getItem(storageKey), PRESET_DEFINITIONS_STORAGE_KEY);
+    const rawPresetDefinitions = await page.evaluate(
+      (storageKey) => window.localStorage.getItem(storageKey),
+      PRESET_DEFINITIONS_STORAGE_KEY
+    );
     if (!rawPresetDefinitions) {
       throw new Error(
         `No "${PRESET_DEFINITIONS_STORAGE_KEY}" found in localStorage at ${url}. Save your May26 preset in-app first.`

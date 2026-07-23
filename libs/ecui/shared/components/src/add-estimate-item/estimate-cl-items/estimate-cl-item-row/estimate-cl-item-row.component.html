@@ -1,17 +1,21 @@
 <div
   id="estimate-item-row"
   class="row cl-item-row cursor-pointer align-items-center pl-4"
+  [ngClass]="[disabled ? 'cl-item-row-disabled' : 'cl-item-row', isSelected ? 'highlight' : '']"
   style="height: 35px"
-  tabindex="0"
+  [tabindex]="defaultTabIndex"
+  (click)="onClick($event)"
+  (dblclick)="onDblClick()"
+  (keydown)="onKeyDown($event)"
+  (keypress)="onKeyPress($event)"
   #estimateCLItem
-  [ngClass]="{ highlight: isSelected }"
-  >
+>
   @for (icon of iconNames; track $index) {
-    <div class="col-auto" style="height: 16px;">
+    <div class="col-auto" style="height: 16px">
       @if (showCostTypeIcons) {
         <div>
           @if (icon !== '') {
-            <div><i class="ticons ticons-{{ icon }}" style="font-size: 16px; color:#363545;"></i></div>
+            <div><i class="ticons ticons-{{ icon }}" style="font-size: 16px; color: #363545"></i></div>
           }
           @if (icon === '') {
             <div class="pr-3">&nbsp;</div>
@@ -20,42 +24,33 @@
       }
     </div>
   }
-  <div class="col pl-4" style="width: calc(100% - 32px);">
-    <div id="estimate-item-row-code-desc-unit" [ngClass]="['row', (itemOrAssembly?.isWbsItemHeader ? 'cl-header-text' : 'cl-item-text')]">
+  <div class="col pl-4" style="width: calc(100% - 32px)">
+    <div
+      id="estimate-item-row-code-desc-unit"
+      [ngClass]="['row', itemOrAssembly?.isWbsItemHeader ? 'cl-header-text' : 'cl-item-text']"
+    >
       <div
         id="estimate-item-row-code"
         class="col-auto pr-2 text-truncate"
         [title]="itemOrAssembly?.code"
-        [ngStyle]="{ 'width': itemCodeWidth >= '15' ? '109px': itemCodeStyleWidth + 'px'}"
-        >
+        [ngStyle]="{ width: itemCodeWidth >= 15 ? '109px' : itemCodeStyleWidth + 'px' }"
+      >
         {{ itemOrAssembly?.code }}
       </div>
       <div
         id="estimate-item-row-description"
         class="col-auto pl-2 pr-2 text-truncate"
         [title]="itemOrAssembly?.description"
-        style="width: calc(100% - 180px);"
-        >
+        style="width: calc(100% - 180px)"
+      >
         {{ itemOrAssembly?.description }}
       </div>
-      <!-- <div
-      *ngIf="!isAssembly"
-      id="estimate-item-row-unit"
-      class="col-auto pl-2 pr-3 text-truncate"
-      [title]="itemOrAssembly?.takeoffUnit ? itemOrAssembly?.takeoffUnit : '' "
-      style="width:70px; text-align: end;"
-      >
-      {{ itemOrAssembly?.takeoffUnit }}
-    </div> -->
-    <!-- *ngIf="isAssembly" -->
-    <div
-      id="estimate-item-row-unit"
-      class="col-auto pl-2 pr-3 text-truncate"
-      [title]="itemOrAssembly?.unit ? itemOrAssembly?.unit : ''"
-      style="width:70px; text-align: end;"
-      >
-      {{ itemOrAssembly?.unit }}
+      <div
+        id="estimate-item-row-unit"
+        class="col-auto pl-2 pr-3 text-truncate"
+        [title]="itemOrAssembly?.unit ? itemOrAssembly?.unit : ''"
+        style="width: 70px; text-align: end"
+      ></div>
     </div>
   </div>
-</div>
 </div>

@@ -50,5 +50,5 @@ export const environment: IEnvironment = {
   psetsURI: 'https://pset-api.us-east-1.connect.trimble.com/v1/',
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
   cmsAuthUrl: 'https://services.trimbleplatform.com/cmsauthtokens',
-  agentName: 'LiveCountAssistantAgent'
+  agentName: 'LiveCountAssistantAgent',
 };

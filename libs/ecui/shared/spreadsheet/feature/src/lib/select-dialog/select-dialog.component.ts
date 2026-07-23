@@ -2,7 +2,13 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { selectionInfo } from './selection-info';
 import { SourceInfo } from './source-info';
-import { BsComboBoxComponent, CustomCheckBoxComponent, IconButtonComponent, ModalAdapterComponent, PrimaryButtonComponent } from '@hcworkspace/ecui/ui-common';
+import {
+  BsComboBoxComponent,
+  CustomCheckBoxComponent,
+  IconButtonComponent,
+  ModalAdapterComponent,
+  PrimaryButtonComponent,
+} from '@hcworkspace/ecui/ui-common';
 
 import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
 
@@ -10,7 +16,14 @@ import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
   selector: 'twineworkspace-select-dialogue',
   templateUrl: './select-dialog.component.html',
   styleUrls: ['./select-dialog.component.scss'],
-  imports: [TranslocoDirective, IconButtonComponent, ClickOnEnterOrSpaceDirective, BsComboBoxComponent, CustomCheckBoxComponent, PrimaryButtonComponent]
+  imports: [
+    TranslocoDirective,
+    IconButtonComponent,
+    ClickOnEnterOrSpaceDirective,
+    BsComboBoxComponent,
+    CustomCheckBoxComponent,
+    PrimaryButtonComponent,
+  ],
 })
 export class SelectDialogComponent implements OnInit, ModalAdapterComponent {
   applyDisabled: boolean;
@@ -19,17 +32,17 @@ export class SelectDialogComponent implements OnInit, ModalAdapterComponent {
   popupMessage: string;
   modalInfo: SourceInfo;
   title: string;
-  translationKeyPath = "estimates.estimate.chooseCostCenterPopup.";
+  translationKeyPath = 'estimates.estimate.chooseCostCenterPopup.';
 
   @Input() id: string;
   @Output() close = new EventEmitter();
   @Output() applyClicked = new EventEmitter();
 
-  constructor(public translation: TranslocoService) { }
+  constructor(public translation: TranslocoService) {}
 
-  ngOnInit(): void { }
+  ngOnInit(): void {}
 
-  init(data: { sourceInfo: SourceInfo, translationKeyPath?: string, popupMessage: string }) {
+  init(data: { sourceInfo: SourceInfo; translationKeyPath?: string; popupMessage: string }) {
     this.dropdownSelectionInfo = [];
     this.modalInfo = new SourceInfo();
     if (data.sourceInfo && data.sourceInfo?.itemsSourceList?.length > 0) {
@@ -43,7 +56,7 @@ export class SelectDialogComponent implements OnInit, ModalAdapterComponent {
           this.dropdownSelectionInfo[index].selectedId = itemSource.dropdownList[0].id;
         }
       });
-      this.dropdownSelectionInfo?.forEach(info => info.sourceId = this.modalInfo.sourceId);
+      this.dropdownSelectionInfo?.forEach((info) => (info.sourceId = this.modalInfo.sourceId));
       // if there is an different transloco section, can apply it here
       if (data.translationKeyPath) {
         this.translationKeyPath = data.translationKeyPath;
@@ -65,4 +78,3 @@ export class SelectDialogComponent implements OnInit, ModalAdapterComponent {
     this.dropdownSelectionInfo[index].selectedId = id;
   }
 }
-

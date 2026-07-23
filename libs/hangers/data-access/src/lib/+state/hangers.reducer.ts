@@ -69,11 +69,11 @@ export class HangersOptions {
 
 const reducerHangers = createReducer(
   initialHangersState,
-  on(HangersInitializeActions.InitDistribution, (state, { spinnerLabel, spinnerVisible } ) => {
+  on(HangersInitializeActions.InitDistribution, (state, { spinnerLabel, spinnerVisible }) => {
     return {
       ...state,
       validSelection: false, //disable place button
-      warningVisible: false, //disable warning 
+      warningVisible: false, //disable warning
       spinnerLabel: spinnerLabel,
       spinnerVisible: spinnerVisible,
     };
@@ -114,16 +114,13 @@ const reducerHangers = createReducer(
       progressStatus: 'Canceled',
     };
   }),
-  on(
-    HangersInitializeActions.InitPlaceDistributionSuccess,
-    (state, { accessToken, sessionId }) => {
-      return {
-        ...state,
-        accessToken,
-        sessionId
-      };
-    }
-  ),
+  on(HangersInitializeActions.InitPlaceDistributionSuccess, (state, { accessToken, sessionId }) => {
+    return {
+      ...state,
+      accessToken,
+      sessionId,
+    };
+  }),
   on(HangersApplyModelActions.PollApplyModel, (state, { spinnerLabel, spinnerVisible }) => {
     return {
       ...state,

@@ -55,11 +55,11 @@ export class ReportFittingIssuesPopupFormComponent implements OnInit {
     formData.append('FileType', this.reportFittingIssueProductInfo.fileType);
     issueTypes.forEach((issueType: string) => {
       formData.append('IssueTypes', issueType);
-    })
+    });
     formData.append('Description', description);
     formData.append('Challenge', challenge);
 
-    if(this.reportFittingIssueProductInfo.applicationVersion) {
+    if (this.reportFittingIssueProductInfo.applicationVersion) {
       formData.append('ApplicationVersion', this.reportFittingIssueProductInfo.applicationVersion.toString());
     }
 

@@ -1,21 +1,19 @@
-import { Component, Input, Output, EventEmitter } from "@angular/core";
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { KeyboardEventKey } from '../common/keyboard';
-import { NgStyle } from "@angular/common";
+import { NgStyle } from '@angular/common';
 
 // Custom checkbox that works with Edge, which can't render heavy check mark (U+2714)
 // Its hover and focus states should be like those of icon button
 @Component({
-  selector: "custom-checkbox",
-  inputs: ["id", "value", "checked", "disabled"],
-  outputs: ["onCheckbox"],
-  templateUrl: "./custom-checkbox.component.html",
-  styleUrls: [
-    "./custom-checkbox.component.scss"
-  ],
-  imports: [NgStyle]
+  selector: 'custom-checkbox',
+  inputs: ['id', 'value', 'checked', 'disabled'],
+  outputs: ['onCheckbox'],
+  templateUrl: './custom-checkbox.component.html',
+  styleUrls: ['./custom-checkbox.component.scss'],
+  imports: [NgStyle],
 })
 export class CustomCheckBoxComponent {
-  @Input() dataTestField = "";
+  @Input() dataTestField = '';
   @Input() noFocus = false;
   @Input() paddingLeft = '35';
   @Input() marginLeft: string;
@@ -36,8 +34,8 @@ export class CustomCheckBoxComponent {
   clicking = false;
 
   // And their colors/opacities
-  readonly focusingColor = "#177DB6";
-  readonly hoveringColor = "#E2E2E7";
+  readonly focusingColor = '#177DB6';
+  readonly hoveringColor = '#E2E2E7';
   readonly focusingOpacity = 0.15;
   readonly hoveringOpacity = 0.5;
 

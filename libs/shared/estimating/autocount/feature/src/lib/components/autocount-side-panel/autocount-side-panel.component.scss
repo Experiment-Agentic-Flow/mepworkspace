@@ -107,6 +107,38 @@ details {
 .nameContainer {
   min-width: 0;
   flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+::ng-deep mep-autocount-editable-name {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+}
+
+::ng-deep mep-autocount-editable-name > mep-editable-field {
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+
+::ng-deep mep-autocount-editable-name > mep-editable-field > span {
+  display: flex;
+  width: 100%;
+  max-width: 100% !important;
+  min-width: 0;
+}
+
+::ng-deep mep-autocount-editable-name > mep-editable-field > span > .field-value {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+::ng-deep mep-autocount-editable-name > mep-editable-field > span > button {
+  flex-shrink: 0;
 }
 
 .actionsContainer {
@@ -114,6 +146,7 @@ details {
   display: flex;
   align-items: center;
   gap: $spacing-01;
+  flex-shrink: 0;
 
   .display-grid {
     display: grid;
@@ -137,23 +170,6 @@ details {
 
     &.generic-symbol-recognition-icon {
       background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 12 12' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M5.21607 3.64124C5.33151 3.37188 5.71324 3.3719 5.8287 3.64124L6.30656 4.75582C6.71121 5.69965 7.46358 6.45221 8.40747 6.85673L9.52141 7.33395C9.79068 7.44944 9.79074 7.83115 9.52141 7.94658L8.40747 8.42444L8.23234 8.50452C7.37052 8.92402 6.68581 9.64043 6.30656 10.5254L5.96607 11.3177L5.8287 11.6393C5.7132 11.9084 5.33158 11.9084 5.21607 11.6393L4.73885 10.5254C4.35958 9.64039 3.6743 8.92402 2.81242 8.50452L2.63794 8.42444L1.52336 7.94658C1.25403 7.83112 1.25405 7.44941 1.52336 7.33395L1.84432 7.19592L2.63794 6.85673C3.52288 6.47743 4.23931 5.79219 4.65878 4.9303L4.73885 4.75582L5.21607 3.64124ZM5.52206 5.43616C5.04104 6.38699 4.26912 7.15895 3.31828 7.63993C4.26906 8.12082 5.04098 8.89305 5.52206 9.84371C6.00301 8.8931 6.77523 8.1209 7.72583 7.63993C6.77519 7.15887 6.00294 6.38691 5.52206 5.43616Z' fill='%236A6E79'/%3E%3Cpath d='M1.55266 1.85478C1.61038 1.72009 1.80157 1.72009 1.8593 1.85478L1.97909 2.13538C2.1814 2.60732 2.5579 2.98389 3.02987 3.18616L3.31047 3.3066C3.44505 3.36437 3.44512 3.55488 3.31047 3.61259L3.02987 3.73303L2.85734 3.81702C2.60398 3.95571 2.38517 4.14746 2.21411 4.37757L2.1438 4.47848L2.05526 4.62691C2.02766 4.67785 2.00205 4.73024 1.97909 4.78382L1.92766 4.90361L1.8593 5.06441L1.83195 5.10869C1.76685 5.18441 1.64518 5.18429 1.58 5.10869L1.55266 5.06441L1.48299 4.90296L1.43221 4.78382C1.38631 4.67671 1.33039 4.5748 1.2675 4.47848L1.19719 4.37757C1.02612 4.14745 0.807372 3.9557 0.553957 3.81702L0.382082 3.73303L0.100832 3.61259C-0.0336385 3.55483 -0.033583 3.36442 0.100832 3.3066L0.260989 3.23759L0.382082 3.18616C0.85398 2.98387 1.22992 2.60728 1.43221 2.13538L1.55266 1.85478Z' fill='%236A6E79'/%3E%3Cpath d='M4.22713 0.0605083C4.26177 -0.020208 4.37602 -0.0201309 4.41073 0.0605083L4.54745 0.378868C4.6149 0.536126 4.74042 0.661721 4.89771 0.729128L5.21607 0.865847C5.29674 0.900553 5.29683 1.01483 5.21607 1.04944L5.11906 1.09046L4.89771 1.18616C4.74039 1.2536 4.61487 1.37909 4.54745 1.53642L4.41073 1.85478L4.39445 1.88082C4.35533 1.92631 4.28247 1.9264 4.24341 1.88082L4.22713 1.85478L4.09042 1.53642C4.03145 1.39884 3.92829 1.28549 3.7981 1.21415L3.74081 1.18616L3.4218 1.04944C3.34137 1.01472 3.34143 0.900627 3.4218 0.865847L3.51815 0.82418L3.74081 0.729128C3.89798 0.661693 4.023 0.536056 4.09042 0.378868L4.22713 0.0605083Z' fill='%236A6E79'/%3E%3C/svg%3E ");
-    }
-  }
-
-  .mep-spinner-background {
-    visibility: hidden;
-  }
-
-  .searchItemSpinner {
-    > .mep-spinner {
-      position: relative;
-      left: 0 !important;
-      top: 0 !important;
-      transform: translate(0, 0) !important;
-
-      div {
-        border-width: 3px;
-      }
     }
   }
 
@@ -212,6 +228,33 @@ details {
   }
 }
 
+:host ::ng-deep .searchItemSpinner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+:host ::ng-deep .searchItemSpinner > .mep-spinner-background {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+:host ::ng-deep .searchItemSpinner > .mep-spinner {
+  position: relative;
+  left: 0 !important;
+  top: 0 !important;
+  transform: translate(0, 0) !important;
+  z-index: auto;
+
+  div {
+    border-width: 3px;
+  }
+}
+
 footer {
   border-top: 1px solid $col_neutral_gray_4;
 
@@ -219,6 +262,12 @@ footer {
   justify-content: flex-end;
   padding: $spacing-03;
   gap: $spacing-02;
+}
+
+.read-only-name {
+  flex: 1;
+  font-size: 12px;
+  line-height: 18px;
 }
 
 .search-pattern-image {

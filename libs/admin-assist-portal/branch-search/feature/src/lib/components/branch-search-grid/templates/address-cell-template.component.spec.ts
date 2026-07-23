@@ -15,36 +15,32 @@ class MockAddressFormatPipe implements PipeTransform {
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column
-      dataField="addresses"
-      caption="Address"
-      cellTemplate="addressTemplate"
-    ></dxi-data-grid-column>
+    <dxi-data-grid-column dataField="addresses" caption="Address" cellTemplate="addressTemplate"></dxi-data-grid-column>
     <mep-address-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
     ></mep-address-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
     {
-      billingAddress: { 
+      billingAddress: {
         address1: '123 Main St',
         address2: 'Suite 100',
         city: 'Anytown',
         stateProvince: 'CA',
         postalCode: '12345',
-        country: 'USA'
+        country: 'USA',
       } as CivicAddress,
-      shippingAddress: { 
+      shippingAddress: {
         address1: '456 Elm St',
         address2: 'Apt 2B',
         city: 'New York',
         stateProvince: 'NY',
         postalCode: '145216',
-        country: 'USA'
+        country: 'USA',
       } as CivicAddress,
     } as CompanySummary,
   ];
@@ -53,15 +49,13 @@ class WrapperComponent {
 }
 
 describe('AddressCellTemplate', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, MockAddressFormatPipe],
-        declarations: [WrapperComponent, AddressCellTemplateComponent],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule, MockAddressFormatPipe],
+      declarations: [WrapperComponent, AddressCellTemplateComponent],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
@@ -90,13 +84,13 @@ describe('AddressCellTemplate', () => {
 
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
     const viewBranchConfig = cellTemplate.querySelector('span[id="address"]') as HTMLSpanElement;
-    
+
     expect(viewBranchConfig.textContent).toContain('Fake Address');
   }));
 
   it('should display an empty string if neither address is available', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;  
+    const component = fixture.componentInstance;
 
     component.dataSource[0].billingAddress = null;
     component.dataSource[0].shippingAddress = null;

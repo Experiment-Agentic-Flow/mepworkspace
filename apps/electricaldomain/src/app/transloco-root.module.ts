@@ -13,10 +13,10 @@ import { environment } from '../environments/environment';
         // Remove this option if your application doesn't support changing language in runtime.
         reRenderOnLangChange: true,
         prodMode: environment.production,
-        fallbackLang: 'en'
+        fallbackLang: 'en',
       },
-      loader: TranslocoHttpLoader
+      loader: TranslocoHttpLoader,
     }),
   ],
 })
-export class TranslocoRootModule { }
+export class TranslocoRootModule {}

@@ -8,10 +8,11 @@ import {
   output,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { dateStringToUTC } from '@hcworkspace/fabui/shared/common/util';
 import { IInputFeedbackProp, ModusSize, WeekStartDay } from '@trimble-oss/moduswebcomponents';
 import { ModusWcDate } from '@trimble-oss/moduswebcomponents-angular';
-import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
 import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.component';
+import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
 
 type ModusDateFormat =
   | 'yyyy-mm-dd'
@@ -25,9 +26,10 @@ type ModusDateFormat =
 /**
  * Thin wrapper around `<modus-wc-date>` that implements `ControlValueAccessor`.
  *
- * Form value is always an ISO 8601 date string (`YYYY-MM-DD`) or an empty
- * string when the field is blank or contains an incomplete date — exactly
- * what the underlying web component emits on `inputChange`.
+ * Form value is an ISO 8601 UTC datetime string (`YYYY-MM-DDTHH:mm:ss.sssZ`) or an empty
+ * string when the field is blank or contains an incomplete date. The underlying web component
+ * emits local date strings (`YYYY-MM-DD`), which this wrapper converts to UTC midnight to
+ * account for timezone offsets.
  *
  * Usage with reactive forms:
  * ```html
@@ -49,19 +51,14 @@ type ModusDateFormat =
   ],
   template: `
     @if (customLabel()) {
-      <fabui-modus-wc-label
-        [labelText]="customLabel()"
-        [forId]="inputId()"
-        [required]="required()"
-        [size]="size()"
-      />
+      <fabui-modus-wc-label [labelText]="customLabel()" [forId]="inputId()" [required]="required()" [size]="size()" />
     }
     <modus-wc-date
       [bordered]="bordered()"
       [customClass]="customClass()"
       [disabled]="isDisabled"
       [feedback]="feedback()"
-      [format]="format()"
+      [format]="resolvedFormat()"
       [inputId]="inputId()"
       [inputTabIndex]="inputTabIndex()"
       [label]="label()"
@@ -75,7 +72,8 @@ type ModusDateFormat =
       [value]="currentValue"
       [weekStartDay]="weekStartDay()"
       (inputChange)="onInputChange($event)"
-      (inputBlur)="onInputBlur()"
+      (inputBlur)="onInputBlur($event)"
+      (keydown)="onInputKeydown($event)"
     ></modus-wc-date>
     @if (customFeedback()) {
       <fabui-modus-wc-feedback
@@ -117,6 +115,9 @@ export class FabuiModusWcDate implements ControlValueAccessor {
   // ---- Internal state ----
   currentValue = '';
   isDisabled = false;
+  private pendingValue: string | null = null;
+  private pendingInputType: string | null = null;
+  private hasPendingInput = false;
 
   private readonly cdr = inject(ChangeDetectorRef);
   private onChange: (value: string) => void = () => undefined;
@@ -126,6 +127,9 @@ export class FabuiModusWcDate implements ControlValueAccessor {
 
   writeValue(value: string | null): void {
     this.currentValue = value ?? '';
+    this.pendingValue = null;
+    this.pendingInputType = null;
+    this.hasPendingInput = false;
     this.cdr.markForCheck();
   }
 
@@ -146,13 +150,54 @@ export class FabuiModusWcDate implements ControlValueAccessor {
 
   onInputChange(event: CustomEvent<InputEvent> | Event): void {
     const value = extractIsoValue(event);
-    this.currentValue = value;
-    this.onChange(value);
-    this.valueChange.emit(value);
+    this.pendingValue = value;
+    this.pendingInputType = extractInputType(event);
+    this.hasPendingInput = true;
   }
 
-  onInputBlur(): void {
+  onInputBlur(_event?: FocusEvent | Event): void {
+    if (this.hasPendingInput) {
+      const pendingValue = this.pendingValue;
+      const shouldCommitEmpty = pendingValue === '' && isExplicitClear(this.pendingInputType);
+
+      if (pendingValue !== null && (pendingValue !== '' || shouldCommitEmpty)) {
+        this.commitValue(pendingValue);
+      }
+
+      this.pendingValue = null;
+      this.pendingInputType = null;
+      this.hasPendingInput = false;
+    }
+
     this.onTouched();
+  }
+
+  onInputKeydown(event: KeyboardEvent): void {
+    // Commit the pending value when Enter is pressed, treating it like a blur
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      this.onInputBlur(event);
+    }
+  }
+
+  private commitValue(value: string): void {
+    // Convert local date string (YYYY-MM-DD) to UTC datetime string
+    // This ensures timezone-aware storage on the backend
+    const utcValue = value ? dateStringToUTC(value) : '';
+    this.currentValue = utcValue || value; // Fall back to original for display if conversion fails
+    this.onChange(utcValue || value);
+    this.valueChange.emit(utcValue || value);
+    this.cdr.markForCheck();
+  }
+
+  resolvedFormat(): ModusDateFormat {
+    const configuredFormat = this.format();
+    if (configuredFormat !== undefined) {
+      return configuredFormat;
+    }
+
+    const browserLanguage = typeof navigator !== 'undefined' ? navigator.language : undefined;
+    return browserLanguage === 'en-US' ? 'mm/dd/yyyy' : 'dd/mm/yyyy';
   }
 }
 
@@ -190,4 +235,22 @@ function extractIsoValue(event: CustomEvent<InputEvent> | Event): string {
   }
 
   return '';
+}
+
+function extractInputType(event: CustomEvent<InputEvent> | Event): string | null {
+  if (!(event instanceof CustomEvent)) {
+    return null;
+  }
+
+  const detail = event.detail as InputEvent | null | undefined;
+  if (!detail || typeof detail !== 'object') {
+    return null;
+  }
+
+  const inputType = (detail as { inputType?: unknown }).inputType;
+  return typeof inputType === 'string' ? inputType : null;
+}
+
+function isExplicitClear(inputType: string | null): boolean {
+  return typeof inputType === 'string' && inputType.startsWith('delete');
 }

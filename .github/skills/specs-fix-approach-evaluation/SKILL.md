@@ -22,6 +22,7 @@ Do **not** execute for Story, Task, Epic, or Spike issue types.
 ### Step 1 — Identify the fix concern
 
 From the root cause analysis, extract:
+
 - The specific pattern, logic, or behavior that needs to change (e.g., a null-guard, an API call, a type coercion, an event handler)
 - The affected file(s) and method(s)
 - The core symbol or concept the fix operates on (e.g., a method name, a state property, a shared interface)
@@ -31,11 +32,13 @@ From the root cause analysis, extract:
 Search the codebase for other places that implement the same pattern or solve the same concern. Use all of the following strategies:
 
 **2a. Symbol-level search** — search for the affected method, property, or interface name:
+
 ```bash
 grep -r "{affected_symbol}" apps/ libs/ --include="*.ts" -l
 ```
 
 **2b. Pattern-level search** — search for the structural pattern (e.g., the null-guard idiom, the API call shape, the error handling form):
+
 ```bash
 grep -r "{pattern_snippet}" apps/ libs/ --include="*.ts" -n
 ```
@@ -43,6 +46,7 @@ grep -r "{pattern_snippet}" apps/ libs/ --include="*.ts" -n
 **2c. Semantic search** — use `semantic_search` or `codebase` tool to find conceptually similar implementations across the workspace, even if the symbol names differ.
 
 **2d. Existing abstractions** — check whether a utility, service, pipe, or base class already exists that is responsible for this concern:
+
 - `libs/shared/utilities/` — workspace-wide helpers
 - `libs/shared/user-interface/` — shared UI patterns
 - `libs/shared/platform/` — auth, logging, feature flags
@@ -54,12 +58,12 @@ For each match found, note: file path, line numbers, and how the pattern is impl
 
 A **refactor signal** is present if **any** of the following is true:
 
-| Signal | Description |
-|--------|-------------|
-| **Duplication** | The same logic (≥2 near-identical implementations) already exists in ≥2 other files |
-| **Bypassed abstraction** | An existing utility/service/helper is already responsible for this concern but is not being used at the bug site |
-| **Inline fix clones existing logic** | Applying the fix as a local patch would require copy-pasting logic that is centralized elsewhere |
-| **Pattern inconsistency** | Other parts of the codebase solve the same problem differently — the fix would add a third inconsistent approach |
+| Signal                               | Description                                                                                                      |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| **Duplication**                      | The same logic (≥2 near-identical implementations) already exists in ≥2 other files                              |
+| **Bypassed abstraction**             | An existing utility/service/helper is already responsible for this concern but is not being used at the bug site |
+| **Inline fix clones existing logic** | Applying the fix as a local patch would require copy-pasting logic that is centralized elsewhere                 |
+| **Pattern inconsistency**            | Other parts of the codebase solve the same problem differently — the fix would add a third inconsistent approach |
 
 If **no signal is detected**: proceed to Step 5 (normal single fix).
 
@@ -76,16 +80,17 @@ Produce a `## Fix Options` section in the Technical Context (`CONTEXT-{JIRA_KEY}
 >
 > Select one option before implementation proceeds. Log your choice as a comment on the Jira ticket or reply in the spec review.
 
-| # | Approach | What changes | Trade-offs | Recommended? |
-|---|----------|--------------|------------|--------------|
-| 1 | **Local patch** | Apply the fix inline at `{file}:{line}` only; no structural change | Fastest to ship; introduces duplication with `{other_file(s)}`; future bugs in the same pattern will need fixing in multiple places | No — adds tech debt |
-| 2 | **Reuse existing abstraction** | Route the bug site through the existing `{utility/service/helper}` that already handles this concern | Slightly more effort; eliminates the inconsistency; consistent with how `{other_file}` solves the same problem | Yes |
-| 3 | **Extract shared abstraction** | Refactor the pattern into a new shared utility/service, update all {N} call sites | Most effort; removes all duplication; warranted if ≥3 sites or the concern is cross-domain | If N ≥ 3 or cross-domain |
+| #   | Approach                       | What changes                                                                                         | Trade-offs                                                                                                                          | Recommended?             |
+| --- | ------------------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| 1   | **Local patch**                | Apply the fix inline at `{file}:{line}` only; no structural change                                   | Fastest to ship; introduces duplication with `{other_file(s)}`; future bugs in the same pattern will need fixing in multiple places | No — adds tech debt      |
+| 2   | **Reuse existing abstraction** | Route the bug site through the existing `{utility/service/helper}` that already handles this concern | Slightly more effort; eliminates the inconsistency; consistent with how `{other_file}` solves the same problem                      | Yes                      |
+| 3   | **Extract shared abstraction** | Refactor the pattern into a new shared utility/service, update all {N} call sites                    | Most effort; removes all duplication; warranted if ≥3 sites or the concern is cross-domain                                          | If N ≥ 3 or cross-domain |
 ```
 
 Replace all `{placeholders}` with concrete values from the codebase search in Steps 1–2.
 
 After emitting the Fix Options table:
+
 - **Do not generate an Implementation Plan** in the Technical Context.
 - **Do not proceed to Spec generation**.
 - In `SPEC-{JIRA_KEY}.md` Section 2 (Open Questions), log:
@@ -98,20 +103,24 @@ After emitting the Fix Options table:
 
 If no refactor signal was detected, document the fix in the Technical Context as:
 
-```markdown
+````markdown
 ## Proposed Fix
 
 **Approach**: {one-sentence description}
 
 **Before** (`{file}:{line_range}`):
+
 ```{language}
 {existing code with 5–10 lines of context}
 ```
+````
 
 **After**:
+
 ```{language}
 {fixed code}
 ```
+
 ```
 
 Proceed normally to Implementation Plan and Spec generation.
@@ -124,3 +133,4 @@ Proceed normally to Implementation Plan and Spec generation.
 |---------|------------------|--------------------|--------------------|
 | No refactor signal | Not emitted | Generate normally | Not added |
 | Refactor signal detected | Emitted in CONTEXT | **Blocked** | Added as blocking |
+```

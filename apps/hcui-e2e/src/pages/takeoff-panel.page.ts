@@ -2,9 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { type Locator, type Page } from "@playwright/test";
-import { BasePage } from "./base.page";
-import { DX_NUMBER_BOX_INPUT_SELECTOR } from "./devextreme-selectors";
+import { type Locator, type Page } from '@playwright/test';
+import { BasePage } from './base.page';
+import { DX_NUMBER_BOX_INPUT_SELECTOR } from './devextreme-selectors';
 
 /**
  * Page Object Model for the **Takeoff** side panel (the simpler retakeoff
@@ -49,17 +49,15 @@ export class TakeoffPanelPage extends BasePage {
     // Scope every locator to it so we never collide with the items
     // grid's own quantity column or another panel that might briefly
     // co-exist during animation overlap.
-    this.panel = page.locator("#customItemTakeoffPanel");
+    this.panel = page.locator('#customItemTakeoffPanel');
     // Outer `[data-test-field="quantity"]` lives on the `<dx-number-box>`
     // wrapper, not the inner `<input>`; chain the shared
     // `DX_NUMBER_BOX_INPUT_SELECTOR` constant so typing actions hit the
     // real input. See the constant's JSDoc for the upgrade path
     // (TODO(HON-XXXXX) — add `[inputAttr]` binding to the template)
     // and the centralised DevExtreme-version stamp.
-    this.quantityInput = this.panel
-      .locator('[data-test-field="quantity"]')
-      .locator(DX_NUMBER_BOX_INPUT_SELECTOR);
-    this.commitButton = this.panel.locator("#submitButton");
+    this.quantityInput = this.panel.locator('[data-test-field="quantity"]').locator(DX_NUMBER_BOX_INPUT_SELECTOR);
+    this.commitButton = this.panel.locator('#submitButton');
   }
 
   /**
@@ -70,8 +68,8 @@ export class TakeoffPanelPage extends BasePage {
    */
   async goto(): Promise<void> {
     throw new Error(
-      "TakeoffPanelPage is not reachable via direct navigation. " +
-        "Open via EstimateItemsTabPage.clickTakeoff() (after selectRow)."
+      'TakeoffPanelPage is not reachable via direct navigation. ' +
+        'Open via EstimateItemsTabPage.clickTakeoff() (after selectRow).'
     );
   }
 
@@ -80,7 +78,7 @@ export class TakeoffPanelPage extends BasePage {
    * the only focusable control and a reliable readiness probe.
    */
   async expectVisible(): Promise<void> {
-    await this.quantityInput.waitFor({ state: "visible" });
+    await this.quantityInput.waitFor({ state: 'visible' });
   }
 
   /**
@@ -102,9 +100,9 @@ export class TakeoffPanelPage extends BasePage {
    */
   async fillCount(count: string): Promise<void> {
     await this.quantityInput.click();
-    await this.quantityInput.press("Control+a");
+    await this.quantityInput.press('Control+a');
     await this.quantityInput.pressSequentially(count);
-    await this.quantityInput.press("Tab");
+    await this.quantityInput.press('Tab');
   }
 
   /**

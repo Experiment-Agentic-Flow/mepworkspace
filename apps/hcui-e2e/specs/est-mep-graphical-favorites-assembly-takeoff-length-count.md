@@ -14,12 +14,12 @@ Favorites list via API before the UI flow starts.
 
 The existing coverage matrix leaves one combination untested:
 
-| Spec | Provider | Tab | Canvas | Measure type |
-|------|----------|-----|--------|--------------|
-| `favorites-assembly-takeoff.spec.ts` | Trimble Assemblies | Favorites | No (panel commit) | Length + Count (panel inputs) |
-| `graphical-assembly-takeoff.spec.ts` | Trimble Assemblies | Assemblies | Yes | Count (canvas annotations) |
-| `graphical-favorites-custom-library-takeoff.spec.ts` | Custom Library | Favorites | Yes | Count (canvas annotations) |
-| **`graphical-favorites-assembly-takeoff-length-count.spec.ts`** | **Trimble Assemblies** | **Favorites** | **Yes** | **Count annotations (LnC assembly)** |
+| Spec                                                            | Provider               | Tab           | Canvas            | Measure type                         |
+| --------------------------------------------------------------- | ---------------------- | ------------- | ----------------- | ------------------------------------ |
+| `favorites-assembly-takeoff.spec.ts`                            | Trimble Assemblies     | Favorites     | No (panel commit) | Length + Count (panel inputs)        |
+| `graphical-assembly-takeoff.spec.ts`                            | Trimble Assemblies     | Assemblies    | Yes               | Count (canvas annotations)           |
+| `graphical-favorites-custom-library-takeoff.spec.ts`            | Custom Library         | Favorites     | Yes               | Count (canvas annotations)           |
+| **`graphical-favorites-assembly-takeoff-length-count.spec.ts`** | **Trimble Assemblies** | **Favorites** | **Yes**           | **Count annotations (LnC assembly)** |
 
 This scenario is the graphical equivalent of `favorites-assembly-takeoff.spec.ts`
 (HON-38428): the same Favorites tab + LnC Trimble Assembly combination, but
@@ -62,21 +62,21 @@ selected list. Step 4 in the test plan below describes this action
 
 UI selectors used:
 
-| Component | Selector |
-|-----------|----------|
-| Favorites tab button | `#favoritesTakeoff` |
-| Outer container | `#favoritesTakeoffContainer` |
-| Filter tree (list-picker) | `#categoryFilters → #categoryTreeList` |
-| Filter tree rows | `.dx-treelist-rowsview .dx-data-row` (skip `.dx-freespace-row`) |
-| "Select a List" placeholder | `#begin-your-search` |
-| Results grid | `#resultsGrid` |
-| Results grid rows | `.dx-data-row` (scoped to `#resultsGrid`) |
-| Takeoff button | `#buttonAddItem` |
-| Canvas container | `#canvasContainer` (Fabric.js upper canvas) |
-| Canvas toolbar | `.canvas-toolbar-controls` |
-| Context-menu commit item | `#commitRunMenuItem` |
-| Assembly takeoff panel | `#assemblyTakeoffPanel` |
-| Audit Trail grid | `#auditTrailGrid` |
+| Component                   | Selector                                                        |
+| --------------------------- | --------------------------------------------------------------- |
+| Favorites tab button        | `#favoritesTakeoff`                                             |
+| Outer container             | `#favoritesTakeoffContainer`                                    |
+| Filter tree (list-picker)   | `#categoryFilters → #categoryTreeList`                          |
+| Filter tree rows            | `.dx-treelist-rowsview .dx-data-row` (skip `.dx-freespace-row`) |
+| "Select a List" placeholder | `#begin-your-search`                                            |
+| Results grid                | `#resultsGrid`                                                  |
+| Results grid rows           | `.dx-data-row` (scoped to `#resultsGrid`)                       |
+| Takeoff button              | `#buttonAddItem`                                                |
+| Canvas container            | `#canvasContainer` (Fabric.js upper canvas)                     |
+| Canvas toolbar              | `.canvas-toolbar-controls`                                      |
+| Context-menu commit item    | `#commitRunMenuItem`                                            |
+| Assembly takeoff panel      | `#assemblyTakeoffPanel`                                         |
+| Audit Trail grid            | `#auditTrailGrid`                                               |
 
 ## Backend flow
 
@@ -86,11 +86,11 @@ Two independent resource families are provisioned in `beforeEach`:
 
 **1. Favorites list + assembly item**
 
-| Step | Call | Captures |
-|------|------|----------|
-| 1a | `favoritesApi.deleteRunCreatedListsForCurrentUser()` | — |
-| 1b | `favoritesApi.createList("FavoriteList-<runId>")` | `favoriteListId`, `favoriteListDescription` |
-| 1c | `favoritesApi.addAssemblyByDescription(favoriteListId, ASSEMBLY_NAME)` | — |
+| Step | Call                                                                   | Captures                                    |
+| ---- | ---------------------------------------------------------------------- | ------------------------------------------- |
+| 1a   | `favoritesApi.deleteRunCreatedListsForCurrentUser()`                   | —                                           |
+| 1b   | `favoritesApi.createList("FavoriteList-<runId>")`                      | `favoriteListId`, `favoriteListDescription` |
+| 1c   | `favoritesApi.addAssemblyByDescription(favoriteListId, ASSEMBLY_NAME)` | —                                           |
 
 `ASSEMBLY_NAME = '1 1/2" PVC in Slab - 3 #1 THHN Copper'` — a
 length+count (`LnC`) Trimble Assembly in the NA Electrical catalog. The same
@@ -99,6 +99,7 @@ assembly used by HON-38428 and HON-38494.
 The `addAssemblyByDescription` implementation performs:
 
 - **Step 1c-i** — Topaz catalog search:
+
   ```
   POST {topazAssembliesBaseUrl}/assemblies?pageNumber=1&pageSize=50&api-version=3
   {
@@ -109,6 +110,7 @@ The `addAssemblyByDescription` implementation performs:
     "search": { "mode": "end", "text": "'1 1/2\" PVC in Slab - 3 #1 THHN Copper'" }
   }
   ```
+
   An explicit 60 s timeout is applied; the Topaz catalog search routinely
   exceeds Playwright's default 10 s `actionTimeout` on cold-start workers.
   The POM pins to the row whose `name` equals the description verbatim.
@@ -301,8 +303,8 @@ environment by `drawing-seed.spec.ts`. The drawing must have a
 
 16. **(UI — Step 7)** Assert the located parent row's `drawingId` cell:
 
-    | Column | Expected value | Why |
-    |--------|----------------|-----|
+    | Column      | Expected value                                                         | Why                                                                                            |
+    | ----------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
     | `drawingId` | equals `sharedDrawingTakeoffEstimate.drawingName` (not `"No drawing"`) | Drawing-backed takeoff; confirms graphical context is preserved through the Favorites tab path |
 
     `origin`, `length`, and `count` are **not** separately asserted — the
@@ -361,12 +363,12 @@ drawing, project, and estimate are shared across the entire worker session.
 
 ## Fixtures used
 
-| Fixture | Scope | Purpose |
-|---------|-------|---------|
+| Fixture                        | Scope  | Purpose                                                                                                                                   |
+| ------------------------------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `sharedDrawingTakeoffEstimate` | worker | Reads persistent drawing-bearing Project + Estimate + Drawing + Scale from env config; validates ids present and drawing scale calibrated |
-| `estimatesApi` | test | `getAuditTrailItems`, `deleteLineItems` |
-| `favoritesApi` | test | `deleteRunCreatedListsForCurrentUser`, `createList`, `addAssemblyByDescription`, `deleteList` |
-| `page` | worker | Shared live page with NgRx state preserved (see `loggedInPage` rationale) |
+| `estimatesApi`                 | test   | `getAuditTrailItems`, `deleteLineItems`                                                                                                   |
+| `favoritesApi`                 | test   | `deleteRunCreatedListsForCurrentUser`, `createList`, `addAssemblyByDescription`, `deleteList`                                             |
+| `page`                         | worker | Shared live page with NgRx state preserved (see `loggedInPage` rationale)                                                                 |
 
 ## Non-goals
 
@@ -380,7 +382,7 @@ drawing, project, and estimate are shared across the entire worker session.
   ticket should cover full child-row parity verification (same pattern as
   HON-38428 Step 7b) once the saga response contract is confirmed stable
   for drawing-backed assembly line items.
-- **Multiple annotation sequences.** (3) count points and length polylines are placed. 
+- **Multiple annotation sequences.** (3) count points and length polylines are placed.
 - **WBS-aware audit-trail verification.** Same stop-gap as HON-38344 /
   HON-38417 / HON-38503.
 

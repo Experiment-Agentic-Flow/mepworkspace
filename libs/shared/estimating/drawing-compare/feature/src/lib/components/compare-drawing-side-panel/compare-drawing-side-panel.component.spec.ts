@@ -37,6 +37,10 @@ describe('DrawingCompareSidePanelComponent', () => {
 
     drawingCompareFacade = MockService(DrawingCompareFacade, {
       setDrawingCompareMode: jest.fn(),
+      drawingComparePanelVisible: signal(false),
+      showDrawingCompareSidePanel: jest.fn(),
+      hideDrawingCompareSidePanel: jest.fn(),
+      activeOverlay: signal(null),
     });
 
     drawingsApiStub = MockService(DrawingsApi, {
@@ -81,7 +85,7 @@ describe('DrawingCompareSidePanelComponent', () => {
         { provide: DrawingCompareFacade, useValue: drawingCompareFacade },
         { provide: SharedUserCompanySettingsApi, useFactory: () => sharedUserCompanySettingsApi },
         { provide: UserSettingsApi, useFactory: () => userSettingsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -92,18 +96,6 @@ describe('DrawingCompareSidePanelComponent', () => {
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
-  });
-
-  describe('onPanelClosed', () => {
-    it('should close the panel', () => {
-      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.onPanelClosed();
-
-      expect(drawingCompareFacade.setDrawingCompareMode).toHaveBeenCalledWith(false);
-    });
   });
 
   it('should emit compareDrawingClicked when compare drawings is clicked', () => {
@@ -369,9 +361,7 @@ describe('DrawingCompareSidePanelComponent', () => {
 
     it('should return empty string when drawing name is not present', () => {
       const drawingsApi = TestBed.inject(DrawingsApi);
-      drawingsApi.allActiveAndInactiveDrawings$ = of(<any>[
-        { id: 'drawing-1', name: undefined, numberText: 'A-101' },
-      ]);
+      drawingsApi.allActiveAndInactiveDrawings$ = of(<any>[{ id: 'drawing-1', name: undefined, numberText: 'A-101' }]);
 
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
@@ -488,7 +478,11 @@ describe('DrawingCompareSidePanelComponent', () => {
 
           jest.spyOn(component.overlaySettingsComponent, 'resetSettings').mockReturnValue();
           component.currentOverlay = null;
-          component.activeDrawing = { id: 'test-initial-drawing-id', name: 'active-drawing', numberText: 'A-001' } as Drawing;
+          component.activeDrawing = {
+            id: 'test-initial-drawing-id',
+            name: 'active-drawing',
+            numberText: 'A-001',
+          } as Drawing;
           const expectedOverlay = {
             id: '456',
             name: 'Test2',
@@ -541,7 +535,11 @@ describe('DrawingCompareSidePanelComponent', () => {
 
           jest.spyOn(component.overlaySettingsComponent, 'resetSettings').mockReturnValue();
           component.currentOverlay = null;
-          component.activeDrawing = { id: 'test-revised-drawing-id', name: 'revised-drawing', numberText: 'B-200' } as Drawing;
+          component.activeDrawing = {
+            id: 'test-revised-drawing-id',
+            name: 'revised-drawing',
+            numberText: 'B-200',
+          } as Drawing;
           const expectedOverlay = {
             id: '456',
             name: 'Test2',

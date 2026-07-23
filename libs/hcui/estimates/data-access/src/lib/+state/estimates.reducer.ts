@@ -87,7 +87,7 @@ const estimatesReducer = createReducer(
     isSpinnerVisible: action.isOnCopyEstimateWithTakeoff,
   })),
 
-   on(HcuiEstimateActions.validateMCAAToken, (state, action) => ({
+  on(HcuiEstimateActions.validateMCAAToken, (state, action) => ({
     ...state,
     isOnCopyEstimateWithTakeoff: true,
   })),

@@ -89,6 +89,20 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
+  describe('setPointTextHidden', () => {
+    it('should set point text hidden explicitly', () => {
+      const result = sharedGraphicalTakeoffReducer(
+        {
+          ...initialSharedGraphicalTakeoffState,
+          isPointTextHidden: false,
+        },
+        SharedGraphicalTakeoffActions.setPointTextHidden({ isPointTextHidden: true })
+      );
+
+      expect(result.isPointTextHidden).toBe(true);
+    });
+  });
+
   describe('saveSelectionRectangle', () => {
     it('should remove the rectangle from the list if exists and replace with the changed rectangle', () => {
       const updatedRectangle = <any>{
@@ -386,18 +400,6 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
-  describe('setPointText', () => {
-    it('should set pointText', () => {
-      const action = SharedGraphicalTakeoffActions.setPointText({
-        isActive: true,
-      });
-
-      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
-
-      expect(result.pointText).toBe(true);
-    });
-  });
-
   describe('annotationGroupsLoaded', () => {
     it('should set loadedAnnotationGroups', () => {
       const annotationGroups = [
@@ -421,6 +423,16 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
 
       expect(result.areAnnotationsHidden).toBe(!initialSharedGraphicalTakeoffState.areAnnotationsHidden);
+    });
+  });
+
+  describe('togglePointText', () => {
+    it('should toggle isPointTextHidden', () => {
+      const action = SharedGraphicalTakeoffActions.togglePointText();
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.isPointTextHidden).toBe(!initialSharedGraphicalTakeoffState.isPointTextHidden);
     });
   });
 

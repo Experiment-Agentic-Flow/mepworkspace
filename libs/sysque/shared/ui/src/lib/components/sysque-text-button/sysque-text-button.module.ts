@@ -11,6 +11,6 @@ import { DxButtonModule } from 'devextreme-angular';
   declarations: [SysqueTextButtonComponent],
   imports: [CommonModule, DxButtonModule],
   exports: [SysqueTextButtonComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueTextButtonModule {}

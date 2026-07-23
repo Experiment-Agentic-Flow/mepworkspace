@@ -22,5 +22,5 @@ export const schedulesQuery = {
   getCurrentSchedule,
   getLoadedSchedules,
   getSchedulesLoaded,
-  getLoadingInProgress
+  getLoadingInProgress,
 };

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterTestingModule } from "@angular/router/testing";
+import { RouterTestingModule } from '@angular/router/testing';
 import { createKeyboardEvent, TestHelper } from '../../../test-helper';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -16,17 +16,21 @@ import { FilterConditionComponent } from '../filter-conditions/filter-condition-
 import { BetweenCondition } from '../filter-conditions/between-condition';
 import { FilterSource } from '../filter-conditions/filter-source';
 import { FilterItem } from '../filter-conditions/filter-item';
-import { InnerFilterComponent } from "./inner-filter.component";
+import { InnerFilterComponent } from './inner-filter.component';
 
 describe(InnerFilterComponent.name, () => {
   let component: InnerFilterComponent;
   let fixture: ComponentFixture<InnerFilterComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
-        InnerFilterComponent, FilterConditionComponent,
+        CustomCheckBoxComponent,
+        PrimaryButtonComponent,
+        SecondaryButtonComponent,
+        ComboBoxComponent,
+        InnerFilterComponent,
+        FilterConditionComponent,
         RouterTestingModule,
         FormsModule,
         TranslocoTestingModule.forRoot({
@@ -34,13 +38,11 @@ describe(InnerFilterComponent.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -49,9 +51,13 @@ describe(InnerFilterComponent.name, () => {
     jest.resetAllMocks();
     fixture = TestBed.createComponent(InnerFilterComponent);
     component = fixture.componentInstance;
-    component.id = "fcb";
-    component.filterSource = new FilterSource("role", "Role");
-    component.filterSource.source = [{id:1, name:"ABC"}, {id:2, name:"DEF"}, {id:3, name:"Copy of ABC"}];
+    component.id = 'fcb';
+    component.filterSource = new FilterSource('role', 'Role');
+    component.filterSource.source = [
+      { id: 1, name: 'ABC' },
+      { id: 2, name: 'DEF' },
+      { id: 3, name: 'Copy of ABC' },
+    ];
     component.filterSource.isUnique = true;
 
     component.filterSource.initDisplaySource();
@@ -78,8 +84,8 @@ describe(InnerFilterComponent.name, () => {
 
     it('should have required UI elements', () => {
       const helper = new TestHelper(fixture.debugElement);
-      expect(helper.mustHaveIds(["byvalue", "select-all", "clear", `${component.id}-value-input`])).toEqual([]);
-      expect(helper.cantHaveIds(["bycondition"]) ).toEqual([]);
+      expect(helper.mustHaveIds(['byvalue', 'select-all', 'clear', `${component.id}-value-input`])).toEqual([]);
+      expect(helper.cantHaveIds(['bycondition'])).toEqual([]);
 
       for (let i = 0; i < component.filterSource.source.length; i++) {
         expect(helper.mustHaveIds([`${component.id}-filter${i}-ccb`])).toEqual([]);
@@ -95,7 +101,7 @@ describe(InnerFilterComponent.name, () => {
       component.onExpandCollapseClick();
 
       fixture.detectChanges();
-      expect(helper.cantHaveIds(["select-all", "clear", "value-input"]) ).toEqual([]);
+      expect(helper.cantHaveIds(['select-all', 'clear', 'value-input'])).toEqual([]);
     });
   });
 
@@ -109,7 +115,7 @@ describe(InnerFilterComponent.name, () => {
       fixture.detectChanges();
 
       expect(component.filterSource.filterCount).toBe(component.filterSource.source.length);
-      expect(component.filterSource.foundItems.every(item => item.checked)).toBe(true);
+      expect(component.filterSource.foundItems.every((item) => item.checked)).toBe(true);
       expect(spy).toHaveBeenCalledTimes(1);
       expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'role' }));
     });
@@ -133,7 +139,7 @@ describe(InnerFilterComponent.name, () => {
       fixture.detectChanges();
 
       expect(component.filterSource.filterCount).toBe(0);
-      expect(component.filterSource.foundItems.every(item => !item.checked)).toBe(true);
+      expect(component.filterSource.foundItems.every((item) => !item.checked)).toBe(true);
       expect(spy).toHaveBeenCalledTimes(1);
       expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'role' }));
     });
@@ -141,20 +147,20 @@ describe(InnerFilterComponent.name, () => {
 
   describe('input', () => {
     it('should filter foundItems to matching items when input contains partial match', () => {
-      component.input = "A";
+      component.input = 'A';
       fixture.detectChanges();
       expect(component.filterSource.foundItems.length).toBe(2);
     });
 
     it('should restore all foundItems when input is cleared after a search', () => {
-      component.input = "A";
-      component.input = "";
+      component.input = 'A';
+      component.input = '';
       fixture.detectChanges();
       expect(component.filterSource.foundItems.length).toBe(3);
     });
 
     it('should return empty foundItems when input matches no items', () => {
-      component.input = "X";
+      component.input = 'X';
       fixture.detectChanges();
       expect(component.filterSource.foundItems.length).toBe(0);
     });
@@ -166,7 +172,8 @@ describe(InnerFilterComponent.name, () => {
   });
 
   describe('onKeyUpFilterChecked', () => {
-    it('should handle keyup and keyboard navigation (coverage only)', () => { // COVERAGE_ONLY
+    it('should handle keyup and keyboard navigation (coverage only)', () => {
+      // COVERAGE_ONLY
       //const spy = jest.spyOn(component, 'toggleCondition');
       component.onKeyUpFilterChecked({ key: KeyboardEventKey.Space } as KeyboardEvent, filter as unknown as FilterItem);
       expect(component.filterChecked).toBeTruthy();
@@ -219,14 +226,15 @@ describe(InnerFilterComponent.name, () => {
   });
 
   describe('setClearAndFocus', () => {
-    it('should clear search and focus input (coverage only)', () => { // COVERAGE_ONLY
+    it('should clear search and focus input (coverage only)', () => {
+      // COVERAGE_ONLY
       document.getElementById(`${component.id}-value-input`);
       fixture.detectChanges();
       component.setClearAndFocus();
       fixture.detectChanges();
       expect(component.clearSearch).toBeTruthy();
 
-      document.getElementById(`${component.id}-value-input`).id = "id";
+      document.getElementById(`${component.id}-value-input`).id = 'id';
       fixture.detectChanges();
       component.setClearAndFocus();
       expect(component.clearSearch).toBeTruthy();
@@ -235,7 +243,7 @@ describe(InnerFilterComponent.name, () => {
 
   describe('hideFilterByValue', () => {
     it('should return true when dataType is Boolean', () => {
-      component.filterSource = new FilterSource("role", "Role");
+      component.filterSource = new FilterSource('role', 'Role');
       component.filterSource.dataType = DataType.Boolean;
       expect(component.hideFilterByValue).toBeTruthy();
     });
@@ -260,8 +268,8 @@ describe(InnerFilterComponent.name, () => {
       component.filterSource.useCondition = true;
       component.filterSource.condition = new BetweenCondition();
       component.filterSource.conditionId = 'Between';
-      component.filterSource.conditionValue = "ABC";
-      component.filterSource.conditionValue2 = "DEF";
+      component.filterSource.conditionValue = 'ABC';
+      component.filterSource.conditionValue2 = 'DEF';
       component.filterSource.initDisplaySource();
       fixture.detectChanges();
 
@@ -269,7 +277,7 @@ describe(InnerFilterComponent.name, () => {
 
       const spy = jest.spyOn(component.filterChanged, 'emit');
       component.notifyFilterChanged = true;
-      component.onCondChanged({id: 'Contain', name: 'Contain'});
+      component.onCondChanged({ id: 'Contain', name: 'Contain' });
 
       expect(component.filterSource.conditionId).toBe('Contain');
       expect(component.filterSource.condition).toBeDefined();
@@ -295,21 +303,21 @@ describe(InnerFilterComponent.name, () => {
       component.filterSource.useCondition = true;
       component.filterSource.condition = new BetweenCondition();
       component.filterSource.conditionId = 'Between';
-      component.filterSource.conditionValue = "OLD1";
-      component.filterSource.conditionValue2 = "OLD2";
-      component.filterSource.condition.input1 = "NEW1";
-      component.filterSource.condition.input2 = "NEW2";
+      component.filterSource.conditionValue = 'OLD1';
+      component.filterSource.conditionValue2 = 'OLD2';
+      component.filterSource.condition.input1 = 'NEW1';
+      component.filterSource.condition.input2 = 'NEW2';
       component.filterSource.initDisplaySource();
       fixture.detectChanges();
 
       const spy = jest.spyOn(component.filterChanged, 'emit');
 
       component.onCondInputChanged(1);
-      expect(component.filterSource.conditionValue).toBe("NEW1");
+      expect(component.filterSource.conditionValue).toBe('NEW1');
       expect(spy).not.toHaveBeenCalled(); // notifyFilterChanged is false by default
 
       component.onCondInputChanged(2);
-      expect(component.filterSource.conditionValue2).toBe("NEW2");
+      expect(component.filterSource.conditionValue2).toBe('NEW2');
     });
 
     afterAll(() => {

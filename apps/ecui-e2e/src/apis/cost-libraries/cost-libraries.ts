@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import type { APIRequestContext, APIResponse, Page } from "@playwright/test";
-import { CostLibrariesPage } from "../../pages/cost-libraries.page";
+import type { APIRequestContext, APIResponse, Page } from '@playwright/test';
+import { CostLibrariesPage } from '../../pages/cost-libraries.page';
 
 /**
  * Shape of a Cost Library resource returned by the Cost Libraries API.
@@ -35,7 +35,7 @@ export class CostLibraries {
   private readonly apiBaseUrl: string;
 
   /** Path prefix for the cost libraries collection. */
-  private readonly librariesPath = "/costlibraries/libraries";
+  private readonly librariesPath = '/costlibraries/libraries';
 
   /**
    * Path prefix for the cost library items collection.
@@ -43,36 +43,30 @@ export class CostLibraries {
    * libraries), matching the CostLibraryItemService URL: `${costLibraryURI}/items/{id}`.
    * This is confirmed by the PATCH URL observed in e2e tests: `costlibraries/items/{id}`.
    */
-  private readonly itemsPath = "/costlibraries/items";
+  private readonly itemsPath = '/costlibraries/items';
 
-  constructor(
-    request: APIRequestContext,
-    bearerToken: string,
-    apiBaseUrl: string
-  ) {
+  constructor(request: APIRequestContext, bearerToken: string, apiBaseUrl: string) {
     this.request = request;
     this.bearerToken = bearerToken;
-    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, "");
+    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, '');
   }
 
   private get authHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.bearerToken}`,
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     };
   }
 
   private async assertOk(response: APIResponse, context: string): Promise<APIResponse> {
     if (!response.ok()) {
-      const body = await response.text().catch(() => "<unreadable body>");
+      const body = await response.text().catch(() => '<unreadable body>');
       const hint =
         response.status() === 401
-          ? "\n[Hint] Bearer token has expired or the session was invalidated server-side. " +
-            "Delete .auth/ProjectOwner.json and re-run, or set PLAYWRIGHT_FORCE_REAUTH=1."
-          : "";
-      throw new Error(
-        `[CostLibraries API] ${context} failed with status ${response.status()}: ${body}${hint}`
-      );
+          ? '\n[Hint] Bearer token has expired or the session was invalidated server-side. ' +
+            'Delete .auth/ProjectOwner.json and re-run, or set PLAYWRIGHT_FORCE_REAUTH=1.'
+          : '';
+      throw new Error(`[CostLibraries API] ${context} failed with status ${response.status()}: ${body}${hint}`);
     }
     return response;
   }
@@ -85,13 +79,10 @@ export class CostLibraries {
    */
   async createCostLibrary(name: string): Promise<string> {
     const payload: ICreateCostLibraryRequest = { name };
-    const response = await this.request.post(
-      `${this.apiBaseUrl}${this.librariesPath}`,
-      {
-        headers: this.authHeaders,
-        data: payload,
-      }
-    );
+    const response = await this.request.post(`${this.apiBaseUrl}${this.librariesPath}`, {
+      headers: this.authHeaders,
+      data: payload,
+    });
     await this.assertOk(response, `POST ${this.librariesPath}`);
     const body = (await response.json()) as Partial<ICostLibrary>;
     if (!body.id) {
@@ -109,10 +100,7 @@ export class CostLibraries {
    * @returns An array of all cost libraries accessible to the current user.
    */
   async getAllCostLibraries(): Promise<ICostLibrary[]> {
-    const response = await this.request.get(
-      `${this.apiBaseUrl}${this.librariesPath}`,
-      { headers: this.authHeaders }
-    );
+    const response = await this.request.get(`${this.apiBaseUrl}${this.librariesPath}`, { headers: this.authHeaders });
     await this.assertOk(response, `GET ${this.librariesPath}`);
     const body = (await response.json()) as ICostLibrary[] | { value?: ICostLibrary[] };
 
@@ -132,10 +120,9 @@ export class CostLibraries {
    * @param id - The server-assigned cost library identifier.
    */
   async deleteCostLibrary(id: string): Promise<void> {
-    const response = await this.request.delete(
-      `${this.apiBaseUrl}${this.librariesPath}/${encodeURIComponent(id)}`,
-      { headers: this.authHeaders }
-    );
+    const response = await this.request.delete(`${this.apiBaseUrl}${this.librariesPath}/${encodeURIComponent(id)}`, {
+      headers: this.authHeaders,
+    });
     await this.assertOk(response, `DELETE ${this.librariesPath}/${id}`);
   }
 
@@ -151,10 +138,7 @@ export class CostLibraries {
    */
   async deleteCostLibraryItem(_libraryId: string, itemId: string): Promise<void> {
     const itemPath = `${this.itemsPath}/${encodeURIComponent(itemId)}`;
-    const response = await this.request.delete(
-      `${this.apiBaseUrl}${itemPath}`,
-      { headers: this.authHeaders }
-    );
+    const response = await this.request.delete(`${this.apiBaseUrl}${itemPath}`, { headers: this.authHeaders });
     await this.assertOk(response, `DELETE ${itemPath}`);
   }
 
@@ -191,9 +175,13 @@ export class CostLibraries {
       // Listing page: verify the library row is visible before deleting.
       const exists = await costLibrariesPage.verifyCostLibraryExistsInUI(libraryName);
       if (exists) {
-        console.log(`[CostLibraries API] Verified: Cost Library "${libraryName}" exists in UI. Proceeding with API deletion.`);
+        console.log(
+          `[CostLibraries API] Verified: Cost Library "${libraryName}" exists in UI. Proceeding with API deletion.`
+        );
       } else {
-        console.warn(`[CostLibraries API] Cost Library "${libraryName}" not found in listing UI. Skipping API deletion to avoid orphaning other libraries.`);
+        console.warn(
+          `[CostLibraries API] Cost Library "${libraryName}" not found in listing UI. Skipping API deletion to avoid orphaning other libraries.`
+        );
       }
       return exists;
     } catch (e) {

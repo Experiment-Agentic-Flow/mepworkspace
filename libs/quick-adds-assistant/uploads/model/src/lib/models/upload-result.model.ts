@@ -1,4 +1,4 @@
-import { ReportTypes } from "../enums/report-types.enum";
+import { ReportTypes } from '../enums/report-types.enum';
 
 export interface UploadResult {
   id: number;

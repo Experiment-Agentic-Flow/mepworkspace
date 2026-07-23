@@ -1,3 +1,3 @@
 export enum QuantityNames {
-    count = 'count'
-  }
+  count = 'count',
+}

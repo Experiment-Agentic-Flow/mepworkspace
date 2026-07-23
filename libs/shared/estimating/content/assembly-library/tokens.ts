@@ -7,7 +7,7 @@ export const ASSEMBLY_BASE_URI = new InjectionToken<string>('ASSEMBLY_BASE_URI',
     const platformServicesURI = inject(PLATFORM_SERVICES_URI);
     const serviceHostOverrideURI = inject(ASSEMBLY_HOST_URI_OVERRIDE);
 
-   return `${serviceHostOverrideURI || platformServicesURI}/assemblyservices`;
+    return `${serviceHostOverrideURI || platformServicesURI}/assemblyservices`;
   },
 });
 
@@ -16,15 +16,18 @@ export const ASSEMBLY_HOST_URI_OVERRIDE = new InjectionToken<string>('ASSEMBLY_H
   factory: () => '',
 });
 
-export const ASSEMBLIES_SAGA_HUB_HOST_URI_BASE = new InjectionToken<{ hubName: string; url: string }>('ASSEMBLIES_SAGA_HUB_HOST_URI_BASE', {
-  providedIn: 'root',
-  factory: () => {
-    const platformServicesURI = inject(PLATFORM_SERVICES_URI);
-    const serviceHostOverrideURI = inject(ASSEMBLY_HOST_URI_OVERRIDE);
+export const ASSEMBLIES_SAGA_HUB_HOST_URI_BASE = new InjectionToken<{ hubName: string; url: string }>(
+  'ASSEMBLIES_SAGA_HUB_HOST_URI_BASE',
+  {
+    providedIn: 'root',
+    factory: () => {
+      const platformServicesURI = inject(PLATFORM_SERVICES_URI);
+      const serviceHostOverrideURI = inject(ASSEMBLY_HOST_URI_OVERRIDE);
 
-    return {
-      hubName: 'assemblyHubv2',
-      url: `${serviceHostOverrideURI || platformServicesURI}/assemblyservices/assemblyHubv2`,
-    };
-  },
-});
+      return {
+        hubName: 'assemblyHubv2',
+        url: `${serviceHostOverrideURI || platformServicesURI}/assemblyservices/assemblyHubv2`,
+      };
+    },
+  }
+);

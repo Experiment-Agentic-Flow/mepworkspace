@@ -7,31 +7,35 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from '../../../../../data-access/src/lib/common.models';
+import {
+  EarthFaultDisconnectionTime,
+  EarthFaultDisconnectionTimeOptions,
+  MaxDisconnectionTimeMode,
+} from '../../../../../data-access/src/lib/common.models';
 import { loader } from '../transloco.scope';
 import { NumberWithUnitsPipe } from '../../../../../../common/pipes/numberWithUnits.pipe';
 
 @Component({
-    selector: 'mep-earth-fault-disconnection-limit',
-    imports: [
-        CommonModule,
-        FormsModule,
-        MatChipsModule,
-        MatIconModule,
-        MatInputModule,
-        MatSelectModule,
-        MatTooltipModule,
-        TranslocoDirective,
-        NumberWithUnitsPipe
-    ],
-    templateUrl: './earth-fault-disconnection-limit.component.html',
-    styleUrls: ['./earth-fault-disconnection-limit.component.scss', '../../../../../styles/common.styles.scss'],
-    providers: [
-        provideTranslocoScope({
-            scope: 'common',
-            loader: loader,
-        }),
-    ]
+  selector: 'mep-earth-fault-disconnection-limit',
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatChipsModule,
+    MatIconModule,
+    MatInputModule,
+    MatSelectModule,
+    MatTooltipModule,
+    TranslocoDirective,
+    NumberWithUnitsPipe,
+  ],
+  templateUrl: './earth-fault-disconnection-limit.component.html',
+  styleUrls: ['./earth-fault-disconnection-limit.component.scss', '../../../../../styles/common.styles.scss'],
+  providers: [
+    provideTranslocoScope({
+      scope: 'common',
+      loader: loader,
+    }),
+  ],
 })
 export class EarthFaultDisconnectionLimitComponent implements OnInit {
   @Input() earthFaultDisconnectionTime: EarthFaultDisconnectionTime | undefined;
@@ -44,25 +48,31 @@ export class EarthFaultDisconnectionLimitComponent implements OnInit {
 
   MaxDisconnectionTimeMode = MaxDisconnectionTimeMode;
 
-  constructor() { }
+  constructor() {}
 
-  ngOnInit(): void { }
+  ngOnInit(): void {}
 
   //
   // "Show" region
   //
 
   showEarthFaultDisconnectionLimit(): boolean {
-    return this.earthFaultDisconnectionTimeOptions !== undefined &&
-      this.earthFaultDisconnectionTimeOptions.maxDisconnectionTimeMode !== undefined && this.earthFaultDisconnectionTimeOptions.maxDisconnectionTimeMode.available &&
-      this.earthFaultDisconnectionTimeOptions.disconnectionTime !== undefined && this.earthFaultDisconnectionTimeOptions.disconnectionTime.available;
+    return (
+      this.earthFaultDisconnectionTimeOptions !== undefined &&
+      this.earthFaultDisconnectionTimeOptions.maxDisconnectionTimeMode !== undefined &&
+      this.earthFaultDisconnectionTimeOptions.maxDisconnectionTimeMode.available &&
+      this.earthFaultDisconnectionTimeOptions.disconnectionTime !== undefined &&
+      this.earthFaultDisconnectionTimeOptions.disconnectionTime.available
+    );
   }
 
   showEarthFaultDisconnectionLimitInfo(): boolean {
-    return this.earthFaultDisconnectionTimeOptions !== undefined &&
+    return (
+      this.earthFaultDisconnectionTimeOptions !== undefined &&
       this.earthFaultDisconnectionTimeOptions.earthFaultDisconnectionLimitInfo !== undefined &&
       this.earthFaultDisconnectionTimeOptions.earthFaultDisconnectionLimitInfo !== null &&
-      this.earthFaultDisconnectionTimeOptions.earthFaultDisconnectionLimitInfo != "";
+      this.earthFaultDisconnectionTimeOptions.earthFaultDisconnectionLimitInfo != ''
+    );
   }
 
   //
@@ -70,14 +80,14 @@ export class EarthFaultDisconnectionLimitComponent implements OnInit {
   //
 
   onClickAuto(): void {
-    console.log("Auto chip clicked");
+    console.log('Auto chip clicked');
     this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode = MaxDisconnectionTimeMode.Auto;
 
     this.updateMaxDisconnectionTimeMode.emit();
   }
 
   onClickFixed(): void {
-    console.log("Fixed chip clicked");
+    console.log('Fixed chip clicked');
     this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode = MaxDisconnectionTimeMode.Fixed;
 
     this.updateMaxDisconnectionTimeMode.emit();
@@ -91,7 +101,6 @@ export class EarthFaultDisconnectionLimitComponent implements OnInit {
     return this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode === MaxDisconnectionTimeMode.Fixed;
   }
 
-
   get isInputEnabled(): boolean {
     return this.isInputEnabledValue !== undefined ? this.isInputEnabledValue : true;
   }
@@ -101,7 +110,7 @@ export class EarthFaultDisconnectionLimitComponent implements OnInit {
   //
 
   onUpdateDisconnectionTime(): void {
-    console.log("Entered the \"onUpdateDisconnectionTime\" function");
+    console.log('Entered the "onUpdateDisconnectionTime" function');
     this.updateDisconnectionTime.emit();
   }
 

@@ -9,9 +9,7 @@ describe('ProductPopupFilesComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SkeletonImageLoaderComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SkeletonImageLoaderComponent);

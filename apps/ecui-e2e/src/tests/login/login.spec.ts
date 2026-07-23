@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { test, expect } from "../../fixtures/index";
-import { HomePage } from "../../pages/home.page";
+import { test, expect } from '../../fixtures/index';
+import { HomePage } from '../../pages/home.page';
 
 /**
  * Verifies the authenticated session established by the worker-scoped
@@ -18,7 +18,7 @@ import { HomePage } from "../../pages/home.page";
  */
 test.setTimeout(60_000);
 
-test("Login Test", async ({ page }) => {
+test('Login Test', async ({ page }) => {
   const homePage = new HomePage(page);
   // loggedInPage is already on an authenticated route — #content must be visible.
   await expect(homePage.content).toBeVisible({ timeout: 30_000 });

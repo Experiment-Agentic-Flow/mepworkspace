@@ -28,9 +28,7 @@ describe('FinalquotesComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [FinalquotesComponent],
-      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FinalquotesComponent);

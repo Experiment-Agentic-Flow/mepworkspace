@@ -22,7 +22,7 @@ export const loadManufacturersSuccess = createAction(
 export const loadManufacturersFailure = createAction(
   '[Manufacturers] Load Manufacturers Failure',
   props<{
-     // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     errorMessage: any;
   }>()
 );

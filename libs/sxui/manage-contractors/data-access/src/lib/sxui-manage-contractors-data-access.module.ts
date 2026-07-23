@@ -9,7 +9,10 @@ import { ManageContractorsFacade } from './+state/manage-contractors.facade';
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(fromManageContractors.MANAGE_CONTRACTORS_FEATURE_KEY, fromManageContractors.manageContractorsReducer),
+    StoreModule.forFeature(
+      fromManageContractors.MANAGE_CONTRACTORS_FEATURE_KEY,
+      fromManageContractors.manageContractorsReducer
+    ),
     EffectsModule.forFeature([ManageContractorsEffects]),
   ],
   providers: [ManageContractorsFacade],

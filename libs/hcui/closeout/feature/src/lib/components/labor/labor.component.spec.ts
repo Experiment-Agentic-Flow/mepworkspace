@@ -190,7 +190,7 @@ describe('LaborComponent', () => {
 
     it('should show indirect labor when navigated with laborSubSection state', () => {
       // Arrange
-      component.subSection = "";
+      component.subSection = '';
       const originalState = history.state;
       Object.defineProperty(history, 'state', {
         value: { laborSubSection: 'IndirectLabor' },

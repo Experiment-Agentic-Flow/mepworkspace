@@ -59,7 +59,7 @@ describe('CreateEditLayerTemplateComponent', () => {
         { provide: TranslocoService },
         { provide: StateService, useValue: stateService },
         { provide: IndustriesApi, useValue: industriesApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

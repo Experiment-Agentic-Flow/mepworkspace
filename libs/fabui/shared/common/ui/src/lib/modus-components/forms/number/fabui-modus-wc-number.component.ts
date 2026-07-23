@@ -39,12 +39,7 @@ import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.compon
   ],
   template: `
     @if (customLabel()) {
-      <fabui-modus-wc-label
-        [labelText]="customLabel()"
-        [forId]="inputId()"
-        [required]="required()"
-        [size]="size()"
-      />
+      <fabui-modus-wc-label [labelText]="customLabel()" [forId]="inputId()" [required]="required()" [size]="size()" />
     }
     <modus-wc-number-input
       [autoComplete]="autoComplete()"

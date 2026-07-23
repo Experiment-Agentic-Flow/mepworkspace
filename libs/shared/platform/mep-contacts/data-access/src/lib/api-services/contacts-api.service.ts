@@ -1,5 +1,5 @@
 import { ContactsApi } from '@hcworkspace/shared-platform-mep-contacts-api';
-import { ContactsFacade } from "../+state/contacts.facade";
+import { ContactsFacade } from '../+state/contacts.facade';
 import { inject, Injectable } from '@angular/core';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 
@@ -15,7 +15,7 @@ import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 })
 export class ContactsApiService implements ContactsApi {
   contactsFacade = inject(ContactsFacade);
-  
+
   isBusy$ = this.contactsFacade.isBusy$;
   isPanelOpen$ = this.contactsFacade.isPanelOpen$;
   isPanelOpen = this.contactsFacade.isPanelOpen;

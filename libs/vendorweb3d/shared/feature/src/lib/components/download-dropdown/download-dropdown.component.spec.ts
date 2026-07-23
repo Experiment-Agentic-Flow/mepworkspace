@@ -10,19 +10,20 @@ describe('DownloadDropdownComponent', () => {
   let component: DownloadDropdownComponent;
   let fixture: ComponentFixture<DownloadDropdownComponent>;
 
-   let downloadFilesFacadeMock: Vendorweb3dDownloadFilesFacade;
+  let downloadFilesFacadeMock: Vendorweb3dDownloadFilesFacade;
 
   beforeEach(async () => {
     downloadFilesFacadeMock = MockService(Vendorweb3dDownloadFilesFacade, {
       applicationVersion: jest.fn(),
-      applicationVersion$:of(2025)
+      applicationVersion$: of(2025),
     });
-    
+
     await TestBed.configureTestingModule({
       declarations: [DownloadDropdownComponent],
       imports: [],
-      providers: [{ provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -79,7 +80,7 @@ describe('DownloadDropdownComponent', () => {
     component.applicationVersionButtons[1].isSelected = false;
     component.applicationVersionButtons[2].isSelected = false;
     expect(component.getApplicationVersion()).toBe(2024);
-   
+
     component.applicationVersionButtons[0].isSelected = false;
     component.applicationVersionButtons[1].isSelected = false;
     component.applicationVersionButtons[2].isSelected = true;

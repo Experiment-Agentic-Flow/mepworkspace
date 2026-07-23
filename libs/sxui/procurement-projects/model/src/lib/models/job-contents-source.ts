@@ -1,4 +1,4 @@
 export enum JobContentsSource {
-    Estimation = "Estimation",
-    ModelItem = "ModelItem"
-};
+  Estimation = 'Estimation',
+  ModelItem = 'ModelItem',
+}

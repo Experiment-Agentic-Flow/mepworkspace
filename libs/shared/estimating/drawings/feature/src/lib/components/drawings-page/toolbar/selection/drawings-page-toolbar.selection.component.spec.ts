@@ -12,15 +12,15 @@ describe('DrawingsPageToolbarSelectionComponent', () => {
   let fixture: ComponentFixture<DrawingsPageToolbarSelectionComponent>;
   let drawingsFacade: DrawingsFacade;
   let selectedDrawingIds: WritableSignal<Set<string>>;
-  let allActiveDrawings: WritableSignal<Drawing[]>;
+  let filteredActiveDrawings: WritableSignal<Drawing[]>;
 
   beforeEach(async () => {
     jest.resetAllMocks();
     selectedDrawingIds = signal(new Set<string>());
-    allActiveDrawings = signal([{ id: 'd1' }, { id: 'd2' }, { id: null }] as Drawing[]);
+    filteredActiveDrawings = signal([{ id: 'd1' }, { id: 'd2' }, { id: null }] as Drawing[]);
     drawingsFacade = MockService(DrawingsFacade, {
       selectedDrawingIds,
-      allActiveDrawings,
+      filteredActiveDrawings,
       setSelectedDrawingIds: jest.fn(),
     });
 
@@ -46,13 +46,13 @@ describe('DrawingsPageToolbarSelectionComponent', () => {
     return component;
   }
 
-  it('should exclude drawings without an id when computing all drawing ids', () => {
+  it('should exclude drawings without an id when computing filtered drawing ids', () => {
     const subject = createComponent();
 
-    expect(subject.allDrawingIds()).toEqual(['d1', 'd2']);
+    expect(subject.filteredDrawingIds()).toEqual(['d1', 'd2']);
   });
 
-  it('should select all drawings when none are selected and the checkbox is toggled', () => {
+  it('should select all displayed drawings when none are selected and the checkbox is toggled', () => {
     createComponent();
     const checkbox = fixture.debugElement.query(By.css('input[type="checkbox"]'));
 
@@ -61,17 +61,25 @@ describe('DrawingsPageToolbarSelectionComponent', () => {
     expect(drawingsFacade.setSelectedDrawingIds).toHaveBeenCalledWith(new Set(['d1', 'd2']));
   });
 
-  it('should clear the selection when all drawings are selected and the checkbox is toggled', () => {
-    selectedDrawingIds.set(new Set(['d1', 'd2']));
+  it('should retain hidden selections when all displayed drawings are deselected', () => {
+    selectedDrawingIds.set(new Set(['d1', 'd2', 'hidden-drawing']));
     const subject = createComponent();
 
     subject.toggleAllDrawingsSelection();
 
-    expect(drawingsFacade.setSelectedDrawingIds).toHaveBeenCalledWith(new Set());
+    expect(drawingsFacade.setSelectedDrawingIds).toHaveBeenCalledWith(new Set(['hidden-drawing']));
   });
 
-  it('should check the checkbox when all drawings are selected', () => {
-    selectedDrawingIds.set(new Set(['d1', 'd2']));
+  it('should retain hidden selections when all displayed drawings are selected', () => {
+    selectedDrawingIds.set(new Set(['hidden-drawing']));
+
+    createComponent().toggleAllDrawingsSelection();
+
+    expect(drawingsFacade.setSelectedDrawingIds).toHaveBeenCalledWith(new Set(['hidden-drawing', 'd1', 'd2']));
+  });
+
+  it('should check the checkbox when all displayed drawings are selected', () => {
+    selectedDrawingIds.set(new Set(['d1', 'd2', 'hidden-drawing']));
 
     createComponent();
 
@@ -80,13 +88,43 @@ describe('DrawingsPageToolbarSelectionComponent', () => {
     expect(checkbox.nativeElement.indeterminate).toBe(false);
   });
 
-  it('should mark the checkbox indeterminate when only some drawings are selected', () => {
-    selectedDrawingIds.set(new Set(['d1']));
+  it('should mark the checkbox indeterminate when only some displayed drawings are selected', () => {
+    selectedDrawingIds.set(new Set(['d1', 'hidden-drawing']));
 
     createComponent();
 
     const checkbox = fixture.debugElement.query(By.css('input[type="checkbox"]'));
     expect(checkbox.nativeElement.checked).toBe(false);
     expect(checkbox.nativeElement.indeterminate).toBe(true);
+  });
+
+  it('should leave the checkbox unchecked when only hidden drawings are selected', () => {
+    selectedDrawingIds.set(new Set(['hidden-drawing']));
+
+    createComponent();
+
+    const checkbox = fixture.debugElement.query(By.css('input[type="checkbox"]'));
+    expect(checkbox.nativeElement.checked).toBe(false);
+    expect(checkbox.nativeElement.indeterminate).toBe(false);
+  });
+
+  it('should display the total selected count and hidden selected count when selected drawings are filtered out', () => {
+    selectedDrawingIds.set(new Set(['d1', 'd2', 'hidden-drawing']));
+
+    createComponent();
+
+    const selectionText = fixture.debugElement.query(By.css('label')).nativeElement.textContent;
+    expect(selectionText).toContain('3');
+    expect(selectionText).toContain('drawingsFeature.drawings.selected');
+    expect(selectionText).toContain('(1 drawingsFeature.drawings.hidden)');
+  });
+
+  it('should omit the hidden selected count when all selected drawings are displayed', () => {
+    selectedDrawingIds.set(new Set(['d1', 'd2']));
+
+    createComponent();
+
+    const selectionText = fixture.debugElement.query(By.css('label')).nativeElement.textContent;
+    expect(selectionText).not.toContain('drawingsFeature.drawings.hidden');
   });
 });

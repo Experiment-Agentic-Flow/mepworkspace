@@ -5,8 +5,9 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-  selector: 'dx-tree-view', template: '',
-  standalone: false
+  selector: 'dx-tree-view',
+  template: '',
+  standalone: false,
 })
 export class DxTreeViewTestDoubleComponent {
   @Input() items;
@@ -16,6 +17,6 @@ export class DxTreeViewTestDoubleComponent {
   @Input() noDataText;
   @Input() focusStateEnabled;
   @Input() instance = {
-    expandAll: () => {}
+    expandAll: () => {},
   };
 }

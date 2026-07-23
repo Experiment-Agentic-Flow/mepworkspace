@@ -66,7 +66,7 @@ describe('TopNavigationComponent', () => {
         },
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: Router, useValue: router },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

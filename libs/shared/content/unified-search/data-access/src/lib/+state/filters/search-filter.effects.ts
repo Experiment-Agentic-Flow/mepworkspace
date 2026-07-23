@@ -32,7 +32,7 @@ export class SearchFilterEffects extends ScopedEffects {
     ofType(SearchProviderActions.searchProviderSelected, SearchActions.searchTermUpdated),
     withLatestFrom(this.searchProviderFacade.selectedSearchProvider$),
     takeUntil(this.unsubscribe),
-    map(() =>SearchFilterActions.categorySearchCancelled())
+    map(() => SearchFilterActions.categorySearchCancelled())
   );
 
   beginFilterSearch$ = this.createScopedEffect(() =>

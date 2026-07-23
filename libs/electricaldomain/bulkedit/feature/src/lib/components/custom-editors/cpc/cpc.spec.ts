@@ -126,14 +126,83 @@ describe('CustomCpcEditorComponent', () => {
     expect(component.cpcOpts).toEqual(createCpcOptions());
   });
 
-  it('should call setValue with the full cpc object and close the editor when onSave is called', () => {
+  it('should call setValue with the cpc and a null display name when in auto mode, then close the editor on onSave', () => {
+    component.cpc.separateConductor.isAuto = true;
     component.cpc.separateConductor.sizeId = 99;
 
     component.onSave();
 
     expect(component.showPopup).toBe(false);
-    expect(mockCellInfo.setValue).toHaveBeenCalledWith(component.cpc);
+    expect(mockCellInfo.setValue).toHaveBeenCalledWith({
+      cpc: component.cpc,
+      displayableCpc: { separateConductorSizeDisplayName: null },
+    });
     expect(mockCellInfo.component.closeEditCell).toHaveBeenCalled();
+  });
+
+  it('should resolve the separate conductor size display name when saving a used, non-auto conductor with a matching option', () => {
+    component.cpc.separateConductor.isUsed = true;
+    component.cpc.separateConductor.isAuto = false;
+    component.cpc.separateConductor.sizeId = 99;
+
+    component.onSave();
+
+    expect(mockCellInfo.setValue).toHaveBeenCalledWith({
+      cpc: component.cpc,
+      displayableCpc: { separateConductorSizeDisplayName: '10' },
+    });
+  });
+
+  it('should save a null display name when the selected size has no matching option', () => {
+    component.cpc.separateConductor.isUsed = true;
+    component.cpc.separateConductor.isAuto = false;
+    component.cpc.separateConductor.sizeId = 123;
+
+    component.onSave();
+
+    expect(mockCellInfo.setValue).toHaveBeenCalledWith({
+      cpc: component.cpc,
+      displayableCpc: { separateConductorSizeDisplayName: null },
+    });
+  });
+
+  it('should save a null display name when the separate conductor is not used', () => {
+    component.cpc.separateConductor.isUsed = false;
+    component.cpc.separateConductor.isAuto = false;
+
+    component.onSave();
+
+    expect(mockCellInfo.setValue).toHaveBeenCalledWith({
+      cpc: component.cpc,
+      displayableCpc: { separateConductorSizeDisplayName: null },
+    });
+  });
+
+  it('should save a null display name when the selected size id is missing', () => {
+    component.cpc.separateConductor.isUsed = true;
+    component.cpc.separateConductor.isAuto = false;
+    component.cpc.separateConductor.sizeId = null as any;
+
+    component.onSave();
+
+    expect(mockCellInfo.setValue).toHaveBeenCalledWith({
+      cpc: component.cpc,
+      displayableCpc: { separateConductorSizeDisplayName: null },
+    });
+  });
+
+  it('should save a null display name when the cpc options have no available sizes', () => {
+    component.cpc.separateConductor.isUsed = true;
+    component.cpc.separateConductor.isAuto = false;
+    component.cpc.separateConductor.sizeId = 99;
+    component.cpcOpts = {} as any;
+
+    component.onSave();
+
+    expect(mockCellInfo.setValue).toHaveBeenCalledWith({
+      cpc: component.cpc,
+      displayableCpc: { separateConductorSizeDisplayName: null },
+    });
   });
 
   it('should close popup and cancel edit when onCancel is called', () => {

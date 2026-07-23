@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { BomListGridConfig } from './bom-list-grid-config';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BomListGridColumnDefinition } from './bom-list-grid-column-definition';
-import {createGridOptions} from "@hcworkspace/shared/user-interface/mep-grid";
+import { createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('BomListGridConfig', () => {
   beforeEach(() => {
@@ -12,14 +12,11 @@ describe('BomListGridConfig', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        BomListGridConfig,
-        BomListGridColumnDefinition,
-      ],
+      providers: [BomListGridConfig, BomListGridColumnDefinition],
     });
   });
 
@@ -47,22 +44,26 @@ describe('BomListGridConfig', () => {
       const gridConfig = TestBed.inject(BomListGridConfig);
       const gridOptions = gridConfig.getGridOptions();
 
-      expect(gridOptions).toEqual(createGridOptions({
-        columns: (gridConfig as any).getDefaultGridColumns(),
-        paging: (gridConfig as any).getPagingConfig(),
-        pager: (gridConfig as any).getPagerConfig(),
-      }));
+      expect(gridOptions).toEqual(
+        createGridOptions({
+          columns: (gridConfig as any).getDefaultGridColumns(),
+          paging: (gridConfig as any).getPagingConfig(),
+          pager: (gridConfig as any).getPagerConfig(),
+        })
+      );
     });
 
     it('should return the grid options for My Bombs page', () => {
       const gridConfig = TestBed.inject(BomListGridConfig);
       const gridOptions = gridConfig.getGridOptions(true);
 
-      expect(gridOptions).toEqual(createGridOptions({
-        columns: (gridConfig as any).getMyBomsGridColumns(),
-        paging: (gridConfig as any).getPagingConfig(),
-        pager: (gridConfig as any).getPagerConfig(),
-      }));
+      expect(gridOptions).toEqual(
+        createGridOptions({
+          columns: (gridConfig as any).getMyBomsGridColumns(),
+          paging: (gridConfig as any).getPagingConfig(),
+          pager: (gridConfig as any).getPagerConfig(),
+        })
+      );
     });
   });
 });

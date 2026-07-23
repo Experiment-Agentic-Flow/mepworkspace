@@ -3,7 +3,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import {
+  CircuitProtectionDeviceType,
+  DeviceCombinationEntity,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
@@ -20,7 +23,7 @@ describe('CableProtectionComponent', () => {
   let deviceCombinationEntity: DeviceCombinationEntity | undefined;
   let deviceCombinationEntitySubject: BehaviorSubject<DeviceCombinationEntity | undefined>;
 
-    // Shared test constants
+  // Shared test constants
   const projectId = 'projectId';
   const ownerId = 'ownerId';
   const locationId = 'locationId';
@@ -45,14 +48,15 @@ describe('CableProtectionComponent', () => {
         CableProtectionComponent,
         RouterModule.forRoot([]),
         TranslocoTestingModule.forRoot({
-          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-        })
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
       ],
       providers: [
         { provide: ProtectivedeviceFacade, useValue: protectivedeviceFacadeStub },
         provideMockStore(),
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableProtectionComponent);
@@ -100,9 +104,9 @@ describe('CableProtectionComponent', () => {
           conductor: {
             ownerId: ownerId,
             locationId: locationId,
-            isConnectedUpstream: true
-          }
-        }
+            isConnectedUpstream: true,
+          },
+        },
       } as DeviceCombinationEntity;
       deviceCombinationEntitySubject.next(deviceCombinationEntity);
 
@@ -193,11 +197,13 @@ describe('CableProtectionComponent', () => {
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
     const event = { isExempt: true, deviceType: deviceType };
     component.onUpdateIsExemptFromEarthFaultSelectivityChecks(event);
-    expect(protectivedeviceFacadeStub.updateIsExemptFromEarthFaultSelectivityChecks).toHaveBeenCalledWith(event.isExempt, event.deviceType);
+    expect(protectivedeviceFacadeStub.updateIsExemptFromEarthFaultSelectivityChecks).toHaveBeenCalledWith(
+      event.isExempt,
+      event.deviceType
+    );
   });
 
   it('should saveCableProtection', () => {
-
     component.projectId = projectId;
     component.ownerId = ownerId;
     component.locationId = locationId;

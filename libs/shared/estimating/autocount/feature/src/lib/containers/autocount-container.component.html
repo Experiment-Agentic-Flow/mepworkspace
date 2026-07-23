@@ -40,7 +40,6 @@
   />
 </dx-popup>
 
-
 @if ((autocountContextType$ | async) === AutocountContextType.DefiningRepeatSearch) {
   <dx-popup
     id="{{ autoCountRepeatSearchPopupId }}"
@@ -52,13 +51,11 @@
     [hideOnOutsideClick]="false"
     [showCloseButton]="false"
     [visible]="true"
-    
     (onContentReady)="onContentReady($event)"
   >
     <mep-autocount-repeat-search (close)="closeContext()"></mep-autocount-repeat-search>
   </dx-popup>
 }
-
 
 <ng-template #rightCanvasPanelTemplate>
   <mep-autocount-side-panel
@@ -79,14 +76,16 @@
 }
 
 @if (autoTakeoffReviewConfig$ | async; as featureConfig) {
-  <mep-feature-snackbar
-    *transloco="let t; read: 'autoCount.autoTakeoffReviewOnDrawing'"
-    [config]="featureConfig"
-    (snackbarCancel)="closeContext()"
-    (snackbarOk)="onAutoTakeoffReviewOpened()"
-  >
-    {{ t('weAutomaticallyDetected') }}
-    <b>{{ autoTakeoffSearchResultsCount() }} {{ t('symbols') }}</b>
-    {{ t('onYourDrawingToReview') }}
-  </mep-feature-snackbar>
+  @if (autoTakeoffSearchResultsCount() > 0) {
+    <mep-feature-snackbar
+      *transloco="let t; read: 'autoCount.autoTakeoffReviewOnDrawing'"
+      [config]="featureConfig"
+      (snackbarCancel)="closeContext()"
+      (snackbarOk)="onAutoTakeoffReviewOpened()"
+    >
+      {{ t('weAutomaticallyDetected') }}
+      <b>{{ autoTakeoffSearchResultsCount() }} {{ t('symbols') }}</b>
+      {{ t('onYourDrawingToReview') }}
+    </mep-feature-snackbar>
+  }
 }

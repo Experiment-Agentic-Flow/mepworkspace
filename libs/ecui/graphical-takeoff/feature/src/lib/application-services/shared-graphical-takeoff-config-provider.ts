@@ -5,7 +5,7 @@ import { toObservable } from '@angular/core/rxjs-interop';
 import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoService } from '@jsverse/transloco';
 
-export function provideEcuiSharedGraphicalTakeoffConfig() : Provider {
+export function provideEcuiSharedGraphicalTakeoffConfig(): Provider {
   return provideSharedGraphicalTakeoffConfig(() => {
     const toggler = inject(GraphicalTakeoffCalculatorToggler);
     const translationService = inject(TranslocoService);
@@ -22,14 +22,12 @@ export function provideEcuiSharedGraphicalTakeoffConfig() : Provider {
           isActive$: toObservable(toggler.isTakeoffCalculatorPanelOpen),
           isDisabled$: of(false),
           tooltipText$: translationService.selectTranslate('canvasSidePanel.itemCalculator'),
-          icon$: of({ svgSrc: '../assets/images/takeoff-calculator-side-button.svg'}),
+          icon$: of({ svgSrc: '../assets/images/takeoff-calculator-side-button.svg' }),
           dataTestId: GraphicalTakeoffCalculatorToggler.ecuiTakeoffCalculatorButtonId,
           dataProductId: 'ecuiTakeoffCalculatorToolbarButton',
-          id: GraphicalTakeoffCalculatorToggler.ecuiTakeoffCalculatorButtonId
-        }
+          id: GraphicalTakeoffCalculatorToggler.ecuiTakeoffCalculatorButtonId,
+        },
       ]),
-    }
+    };
   });
 }
-
-

@@ -12,7 +12,7 @@ describe('CustomRule', () => {
       message: 'Custom Rule Message',
       ignoreEmptyValue: false,
       reevaluate: true,
-      validationCallback: callback
+      validationCallback: callback,
     });
     expect(rule.type).toEqual('custom');
     expect(rule.message).toEqual('Custom Rule Message');

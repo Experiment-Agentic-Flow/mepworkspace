@@ -8,7 +8,7 @@ import { Subject } from 'rxjs';
   selector: 'mep-sxui-contractors-relationship-details',
   templateUrl: './relationship-details.component.html',
   styleUrls: ['./relationship-details.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class RelationshipDetailsComponent implements OnInit, OnDestroy {
   @Input() rowData: Contractor;
@@ -18,29 +18,32 @@ export class RelationshipDetailsComponent implements OnInit, OnDestroy {
   readonly translationBaseSelector = 'manageContractors.contractorsListGrid';
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(private manageContractorsFacade: ManageContractorsFacade) {
-  }
+  constructor(private manageContractorsFacade: ManageContractorsFacade) {}
 
   ngOnInit() {
     this.manageContractorsFacade.loadDistributorContacts(1, 100, this.rowData.relationshipId);
 
-    this.manageContractorsFacade.getDistributorContacts$.pipe(takeUntil(this.unsubscribe$)).subscribe((distributorContacts) => {
-      if (distributorContacts !== null) {
-        this.assignedContacts = distributorContacts?.items.map((contact) => {
-          return {
-            attachmentFlag: contact.attachAnalysisToNotification,
-            distributorContactId: contact.id,
-            notificationFlag: contact.notifyOfRequests,
-            userName: contact.distributorUser.name,
-            imageSrc: '/assets/images/profile.svg'
-          };
-        }) as DistributorUserModel[];
+    this.manageContractorsFacade.getDistributorContacts$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((distributorContacts) => {
+        if (distributorContacts !== null) {
+          this.assignedContacts = distributorContacts?.items.map((contact) => {
+            return {
+              attachmentFlag: contact.attachAnalysisToNotification,
+              distributorContactId: contact.id,
+              notificationFlag: contact.notifyOfRequests,
+              userName: contact.distributorUser.name,
+              imageSrc: '/assets/images/profile.svg',
+            };
+          }) as DistributorUserModel[];
 
-        this.showSpinner = false;
-      }
-    });
+          this.showSpinner = false;
+        }
+      });
 
-    this.manageContractorsFacade.isLoadDistributorContactFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => this.showSpinner = false);
+    this.manageContractorsFacade.isLoadDistributorContactFailure$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => (this.showSpinner = false));
   }
 
   relationshipSideModalData: number[] = [0, 1, 2];

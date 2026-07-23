@@ -1,5 +1,5 @@
-import { ProjectDto } from "./project";
-import { ConnectFolderItem } from "./connect-folder-item";
+import { ProjectDto } from './project';
+import { ConnectFolderItem } from './connect-folder-item';
 
 export class ProjectDetails {
   // May not needed if getting from cache

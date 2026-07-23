@@ -42,7 +42,11 @@ import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/mod
 import { DrawingsApi, DrawingsConfigService } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SharedGraphicalTakeoffApi, SharedGraphicalTakeoffFeatures, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffApi,
+  SharedGraphicalTakeoffFeatures,
+  TakeoffInProgress,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -53,7 +57,7 @@ import { AutocountDesignationPanelComponent } from '@hcworkspace/hcui/takeoff/as
 import { TakeoffContainerComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem, TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffContainersStorage, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
@@ -61,6 +65,9 @@ import { cloneDeep } from 'lodash';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { SplitWindowDrawingApi } from '@hcworkspace/hcui/takeoff/split-window/api';
+import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 
 export const GRAPHICAL_CONTAINERS_STORAGE_KEY = 'graphical-takeoff-containers-user-state';
 
@@ -104,9 +111,10 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   private drawingsApi = inject(DrawingsApi);
   private drawingsConfigService = inject(DrawingsConfigService);
   private textSearchApiService = inject(TextSearchApiService);
-  public stateService = inject(StateService);
   private mepAuthenticationApi = inject(AuthenticateApi);
   private gridRefreshService = inject(GridRefreshService);
+  private estimateTakeoffApi = inject(EstimateTakeoffApi);
+  private splitWindowDrawingApi = inject(SplitWindowDrawingApi);
 
   // Pixel values for split panel sizes
   readonly DEFAULT_CANVAS_SIZE = 700;
@@ -122,7 +130,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   canvasSplitSize: number;
   bottomPanelSplitSize: number;
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
-  
   isScaleSet = false;
   selectedEstimateId = null;
   transactionId: string = Guid.create().toString();
@@ -293,8 +300,8 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     this.handleMultiPageRunToolActivation();
 
     combineLatest([
-      this.stateService.isLineItemReplaced$,
-      this.stateService.selectedLineItem$,
+      this.estimateTakeoffApi.isLineItemReplaced$,
+      this.estimateTakeoffApi.selectedLineItem$,
       this.selectedItemIdFromAuditTrail$,
     ])
       .pipe(
@@ -308,20 +315,20 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
           takeoffIds: [selectedItemFromAuditTrail],
           description: selectedLineItem.itemDescription,
         };
-        this.stateService.updateDescriptionsByTakeoffIds(payload);
+        this.annotationsApi.updateDescriptionsByTakeoffIds([payload]);
       });
 
-    this.stateService.selectedEstimateId$
+    this.estimatesApi.selectedEstimateId$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
-    this.stateService.annotationGroups$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroups) => {
+    this.annotationsApi.annotationGroups$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroups) => {
       this.annotationGroups = annotationGroups;
     });
 
     this.setupSaveAnnotations();
 
-    this.stateService.selectedLineItem$
+    this.estimateTakeoffApi.selectedLineItem$
       .pipe(
         filter((item) => !!item),
         takeUntil(this.unsubscribe$)
@@ -330,14 +337,14 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         this.estimateLineItem = cloneDeep(lineItem);
       });
 
-    combineLatest([this.stateService.userId$, this.stateService.userName$])
+    combineLatest([this.mepAuthenticationApi.userId$, this.mepAuthenticationApi.userName$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([userId, username]) => {
         this.userId = userId;
         this.username = username;
       });
 
-    combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
+    combineLatest([this.estimatesApi.selectedEstimateId$, this.mepAuthenticationApi.userId$])
       .pipe(take(1))
       .subscribe(([selectedEstimateId, userId]) => {
         this.userId = userId;
@@ -348,7 +355,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       this.onToggleSpinner(false);
     });
 
-    this.stateService.linkSuccessResult$
+    this.takeoffOrchestratorApi.linkSuccessResult$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((linkSuccessResult) => linkSuccessResult?.success)
@@ -358,7 +365,10 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         this.sharedGraphicalTakeoffApi.clearTakeoffInProgress();
       });
 
-    combineLatest([this.stateService.isDeleteTakeoffSuccessfully$, this.stateService.deleteErrorInformation$])
+    combineLatest([
+      this.takeoffOrchestratorApi.isDeleteTakeoffSuccessfully$,
+      this.takeoffOrchestratorApi.deleteErrorInformation$,
+    ])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
@@ -378,7 +388,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
     this.splitPrimaryDrawingWindow();
 
-    this.stateService.linkAnnotation$.pipe(takeUntil(this.unsubscribe$)).subscribe((linkAnnotation) => {
+    this.estimateTakeoffApi.linkAnnotation$.pipe(takeUntil(this.unsubscribe$)).subscribe((linkAnnotation) => {
       this.selectedLineItemId = linkAnnotation.selectedLineItemId;
       this.itemDescription = linkAnnotation.itemDescription;
 
@@ -399,7 +409,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   private splitPrimaryDrawingWindow() {
-    this.stateService.isPrimaryDrawingDetached$
+    this.splitWindowDrawingApi.isPrimaryDrawingDetached$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((isPrimaryDrawingDetached) => isPrimaryDrawingDetached)
@@ -565,6 +575,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   setActiveContainer(container: TakeoffContainerType) {
     if (!this.isBottomPanelOpen || !this.bottomContainerConfig.isContainerVisible) {
+      this.isBottomPanelOpen = true;
       this.isBottomPanelVisible.set(true);
       this.activeContainer = container;
       return;
@@ -597,7 +608,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   private deleteLinkedAnnotationGroup(estimateLineItemId: string, annotationGroupId: string) {
-    this.stateService.startDeleteTakeoff({
+    this.takeoffOrchestratorApi.startDeleteTakeoff({
       estimateLineItemIdList: [estimateLineItemId],
       annotationGroupIdList: [annotationGroupId],
       estimateId: this.estimatesApi.selectedEstimateId(),
@@ -639,7 +650,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
           }).multiDrawingLink.allCounts[0].revisionId
         : annotationGroup.drawingId;
 
-    this.stateService.linkLineItemAnnotation({
+    this.takeoffOrchestratorApi.linkLineItemAnnotation({
       estimateLineItemId: this.selectedLineItemId,
       measurementId: ('multiPageId' in annotationGroup && annotationGroup.multiPageId) || annotationGroup.id,
       estimateId: annotationGroup.estimateId,
@@ -761,6 +772,10 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     }
 
     this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
+    // Keep isBottomPanelOpen (drives [isPanelOpen] / the h-0 class on the audit trail content)
+    // in sync with the split pane's actual size, otherwise a manual drag-to-expand can leave the
+    // pane sized correctly while its content stays collapsed.
+    this.isBottomPanelOpen = !isMinimized;
     this.isBottomPanelVisible.set(this.bottomContainerConfig.isContainerVisible);
 
     if (!isMinimized && this.activeContainer === TakeoffContainerType.AuditTrail) {
@@ -852,6 +867,16 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
     // Remove window resize listener
     window.removeEventListener('resize', this.handleWindowResize.bind(this));
+    
+    const canvasOnlyTypes = [
+      AutocountContextType.DrawingPrimarySearch,
+      AutocountContextType.DrawingSecondarySearch,
+      AutocountContextType.ReviewingOnDrawing,
+      AutocountContextType.AddingMissedSymbols,
+    ];
+    if (canvasOnlyTypes.includes(this.autocountFacade.activeContext()?.type)) {
+      this.autocountFacade.resetContext();
+    }
   }
 
   /**

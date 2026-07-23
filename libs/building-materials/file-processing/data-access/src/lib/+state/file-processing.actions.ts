@@ -3,6 +3,7 @@ import { FileProcessingState } from './file-processing.reducer';
 import {
   FileProcessingEntity,
   FileJob,
+  User,
   Manufacturer,
   FileMetadata,
   TargetField,
@@ -254,5 +255,15 @@ export const downloadRawFile = createAction(
 export const downloadRawFileSuccess = createAction('[FileProcessing Dashboard] Download Raw File Success');
 export const downloadRawFileFailure = createAction(
   '[FileProcessing Dashboard] Download Raw File Failure',
+  props<{ error: string }>()
+);
+
+export const loadUsers = createAction('[FileProcessing Dashboard] Load Users');
+export const loadUsersSuccess = createAction(
+  '[FileProcessing Dashboard] Load Users Success',
+  props<{ users: User[] }>()
+);
+export const loadUsersFailure = createAction(
+  '[FileProcessing Dashboard] Load Users Failure',
   props<{ error: string }>()
 );

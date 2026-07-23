@@ -30,6 +30,10 @@
   "export": "Export to CSV",
   "noData": "No parts",
   "searchPlaceholder": "Search...",
+  "viewer": {
+    "loading": "Loading 3D viewer...",
+    "error": "The 3D viewer failed to load."
+  },
   "summary": {
     "selected": "{{count}} selected",
     "count": "Count: {{count}}"

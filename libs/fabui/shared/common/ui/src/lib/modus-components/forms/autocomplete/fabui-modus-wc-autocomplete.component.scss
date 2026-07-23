@@ -20,4 +20,53 @@
       color: var(--fab-color-text-inverse) !important;
     }
   }
+
+  // The library sets this class when arrow-key navigation moves the highlighted
+  // item, but ships no CSS for it (only for native `:focus`/`:focus-visible`
+  // pseudo-classes, which never apply here since DOM focus stays on the
+  // `<input>`). Without this rule, keyboard navigation is invisible while the
+  // input has focus. Mirror the existing hover treatment for consistency.
+  .modus-wc-menu-item-focused {
+    background-color: var(--fab-color-interactive-hover) !important;
+
+    .modus-wc-menu-item-labels {
+      color: var(--fab-color-text-inverse) !important;
+    }
+  }
+
+  .autocomplete-create-section {
+    .autocomplete-create-divider {
+      height: 1px;
+      margin: 0.25rem 0;
+      background-color: var(--fab-color-border-default);
+    }
+  }
+
+  .autocomplete-create-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    color: var(--modus-wc-color-trimble-blue, #0063a3);
+    transition: background-color 0.15s ease;
+
+    modus-wc-icon {
+      color: var(--modus-wc-color-trimble-blue, #0063a3);
+      flex-shrink: 0;
+    }
+
+    strong {
+      font-weight: 600;
+    }
+
+    &:hover {
+      background-color: var(--fab-color-interactive-hover) !important;
+      color: var(--fab-color-text-inverse) !important;
+
+      modus-wc-icon {
+        color: var(--fab-color-text-inverse) !important;
+      }
+    }
+  }
 }

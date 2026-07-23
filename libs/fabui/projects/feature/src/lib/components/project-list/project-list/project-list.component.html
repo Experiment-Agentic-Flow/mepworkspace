@@ -20,9 +20,17 @@
     <dxo-data-grid-sorting mode="multiple" [showSortIndexes]="true"></dxo-data-grid-sorting>
 
     <dxo-data-grid-paging [pageSize]="projectListPageSize()"></dxo-data-grid-paging>
-    <dxo-data-grid-pager [showPageSizeSelector]="true" [allowedPageSizes]="[projectListPageSize(), 50, 100]" [showInfo]="true"></dxo-data-grid-pager>
+    <dxo-data-grid-pager
+      [showPageSizeSelector]="true"
+      [allowedPageSizes]="[projectListPageSize(), 50, 100]"
+      [showInfo]="true"
+    ></dxo-data-grid-pager>
 
-    <dxo-data-grid-scrolling mode="infinite" rowRenderingMode="virtual" [preloadEnabled]="true"></dxo-data-grid-scrolling>
+    <dxo-data-grid-scrolling
+      mode="infinite"
+      rowRenderingMode="virtual"
+      [preloadEnabled]="true"
+    ></dxo-data-grid-scrolling>
 
     <dxi-data-grid-column
       dataField="color"
@@ -46,7 +54,7 @@
       [caption]="'projects.viewTable.columns.name' | transloco"
       cellTemplate="nameCell"
     ></dxi-data-grid-column>
-        <dxi-data-grid-column
+    <dxi-data-grid-column
       dataField="generalContractor.name"
       [allowSorting]="false"
       [allowFiltering]="false"
@@ -103,7 +111,7 @@
     </div>
 
     <div *dxTemplate="let cellData of 'statusCell'">
-      <modus-wc-badge size="sm" color="{{ getStatusColor(cellData.value) }}" variant="counter">
+      <modus-wc-badge size="sm" color="{{ getStatusColor(cellData.value) }}" variant="filled">
         <span class="pn-txt-ellipsis">{{ getStatusLabel(cellData.value) }}</span>
       </modus-wc-badge>
     </div>
@@ -124,39 +132,61 @@
         }
       </div>
     </div>
-
-
   </dx-data-grid>
 }
 
 @if (viewMode() === 'list') {
-
   @if (loading() && loadingPageIndex() === 0) {
     <div class="fabui-data-grid-primary vmode--list">
       <div class="dx-list-items">
-      @for (skeleton of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]; track skeleton) {
-      <div class="dx-item dx-list-item">
-        <div class="project-list__list-item">
-          <div class="project-list__list-picture">
-            <modus-wc-skeleton width="100%" height="100%" [style.width.%]="100" [style.height.rem]="'7'"></modus-wc-skeleton>
-          </div>
-          <div class="project-list__list-main">
-            <div class="project-list__list-main--top">
-              <div class="project-list__list-name" [style.height.rem]="'2'" [style.paddingBottom.rem]="'0.5'">
-                <modus-wc-skeleton width="30%" height="100%" [style.width.%]="100" [style.height.rem]="'2'"></modus-wc-skeleton>
+        @for (skeleton of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]; track skeleton) {
+          <div class="dx-item dx-list-item">
+            <div class="project-list__list-item">
+              <div class="project-list__list-picture">
+                <modus-wc-skeleton
+                  width="100%"
+                  height="100%"
+                  [style.width.%]="100"
+                  [style.height.rem]="'7'"
+                ></modus-wc-skeleton>
               </div>
-              <div class="project-list__list-description" [style.height.rem]="'0.8'">
-                <modus-wc-skeleton width="50%" height="100%" [style.width.%]="100" [style.height.rem]="'0.8'"></modus-wc-skeleton>
+              <div class="project-list__list-main">
+                <div class="project-list__list-main--top">
+                  <div class="project-list__list-name" [style.height.rem]="'2'" [style.paddingBottom.rem]="'0.5'">
+                    <modus-wc-skeleton
+                      width="30%"
+                      height="100%"
+                      [style.width.%]="100"
+                      [style.height.rem]="'2'"
+                    ></modus-wc-skeleton>
+                  </div>
+                  <div class="project-list__list-description" [style.height.rem]="'0.8'">
+                    <modus-wc-skeleton
+                      width="50%"
+                      height="100%"
+                      [style.width.%]="100"
+                      [style.height.rem]="'0.8'"
+                    ></modus-wc-skeleton>
+                  </div>
+                </div>
+                <div class="project-list__list-main--bottom" [style.width.%]="10">
+                  <modus-wc-skeleton
+                    width="100%"
+                    height="100%"
+                    [style.width.%]="100"
+                    [style.height.rem]="'0.6'"
+                  ></modus-wc-skeleton>
+                  <modus-wc-skeleton
+                    width="100%"
+                    height="100%"
+                    [style.width.%]="100"
+                    [style.height.rem]="'0.6'"
+                  ></modus-wc-skeleton>
+                </div>
               </div>
             </div>
-            <div class="project-list__list-main--bottom" [style.width.%]="10">
-              <modus-wc-skeleton width="100%" height="100%" [style.width.%]="100" [style.height.rem]="'0.6'"></modus-wc-skeleton>
-              <modus-wc-skeleton width="100%" height="100%" [style.width.%]="100" [style.height.rem]="'0.6'"></modus-wc-skeleton>
-            </div>
           </div>
-        </div>
-      </div>
-      }
+        }
       </div>
     </div>
   }
@@ -168,7 +198,7 @@
     [selectionMode]="'none'"
     [activeStateEnabled]="false"
     [focusStateEnabled]="false"
-    >
+  >
     <div *dxTemplate="let item of 'item'">
       <div
         class="project-list__list-item project-list__list-item--clickable"
@@ -181,30 +211,40 @@
       >
         <div class="project-list__list-color-bar" [style.backgroundColor]="item.color ? item.color : ''"></div>
         <div class="project-list__list-picture">
-          <img [src]="item.projectPhoto ? item.projectPhoto : '/assets/images/project.png'" alt="{{ item.name }}"
-            class="project-list__list-picture--img">
+          <img
+            [src]="item.projectPhoto ? item.projectPhoto : '/assets/images/project.png'"
+            alt="{{ item.name }}"
+            class="project-list__list-picture--img"
+          />
           <div class="project-list__list-picture-pn">
             <button
               title="{{ item.number }}"
               [style.backgroundColor]="item.color ? item.color : ''"
-              class="
-                modus-wc-btn
-                modus-wc-btn-primary
-                modus-wc-btn-block
-                modus-wc-btn-xs
-                modus-wc-btn-filled
-                project-color"
+              class="modus-wc-btn modus-wc-btn-primary modus-wc-btn-block modus-wc-btn-xs modus-wc-btn-filled project-color"
             >
-              <span class="pn-txt-ellipsis" [ngClass]="{'text-light': isLightColor(item.color ?? ''), 'text-dark': !isLightColor(item.color ?? '')}"># {{ item.number }}</span>
+              <span
+                class="pn-txt-ellipsis"
+                [ngClass]="{
+                  'text-light': isLightColor(item.color ?? ''),
+                  'text-dark': !isLightColor(item.color ?? ''),
+                }"
+                ># {{ item.number }}</span
+              >
             </button>
           </div>
           <div class="project-list__list-picture-paction">
-            <a [routerLink]="['./', item.id]" [queryParams]="{ returnUrl: router.url }"
-              class="modus-wc-btn modus-wc-btn-neutral modus-wc-btn-square modus-wc-btn-sm modus-wc-btn-borderless">
+            <a
+              [routerLink]="['./', item.id]"
+              [queryParams]="{ returnUrl: router.url }"
+              class="modus-wc-btn modus-wc-btn-neutral modus-wc-btn-square modus-wc-btn-sm modus-wc-btn-borderless"
+            >
               <modus-wc-icon name="visibility_on" size="sm"></modus-wc-icon>
             </a>
-            <a [routerLink]="['./', item.id, 'editor']" [queryParams]="{ tab: 'basics', returnUrl: router.url }"
-              class="modus-wc-btn modus-wc-btn-neutral modus-wc-btn-square modus-wc-btn-sm modus-wc-btn-borderless">
+            <a
+              [routerLink]="['./', item.id, 'editor']"
+              [queryParams]="{ tab: 'basics', returnUrl: router.url }"
+              class="modus-wc-btn modus-wc-btn-neutral modus-wc-btn-square modus-wc-btn-sm modus-wc-btn-borderless"
+            >
               <modus-wc-icon name="pencil" size="sm"></modus-wc-icon>
             </a>
           </div>
@@ -246,7 +286,7 @@
         </div>
         <div class="project-list__list-actions">
           <div class="project-list__list-actions--top">
-            <modus-wc-badge size="sm" color="{{ getStatusColor(item.status) }}" variant="counter">
+            <modus-wc-badge size="sm" color="{{ getStatusColor(item.status) }}" variant="filled">
               <span class="pn-txt-ellipsis">{{ getStatusLabel(item.status) }}</span>
             </modus-wc-badge>
           </div>
@@ -258,52 +298,111 @@
 }
 
 @if (viewMode() === 'grid') {
-
   @if (loading() && loadingPageIndex() === 0) {
     <div class="fabui-data-grid-primary vmode--grid">
       <div class="dx-list-items">
-      @for (skeleton of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]; track skeleton) {
-      <div class="dx-item dx-list-item">
-        <div class="project-list__card-item">
-          <div class="project-list__card-picture">
-            <modus-wc-skeleton width="100%" height="100%" [style.width.%]="100" [style.height.rem]="6"></modus-wc-skeleton>
-          </div>
-          <div class="project-list__card-main">
-            <div class="project-list__card-main--top" [style.paddingBottom.rem]="'0.5'">
-              <modus-wc-skeleton width="90%" height="100%" [style.width.%]="100" [style.height.rem]="'2'"></modus-wc-skeleton>
+        @for (skeleton of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]; track skeleton) {
+          <div class="dx-item dx-list-item">
+            <div class="project-list__card-item">
+              <div class="project-list__card-picture">
+                <modus-wc-skeleton
+                  width="100%"
+                  height="100%"
+                  [style.width.%]="100"
+                  [style.height.rem]="6"
+                ></modus-wc-skeleton>
+              </div>
+              <div class="project-list__card-main">
+                <div class="project-list__card-main--top" [style.paddingBottom.rem]="'0.5'">
+                  <modus-wc-skeleton
+                    width="90%"
+                    height="100%"
+                    [style.width.%]="100"
+                    [style.height.rem]="'2'"
+                  ></modus-wc-skeleton>
+                </div>
+                <div class="project-list__card-main--middle">
+                  <div class="project-list__card-description" [style.width.%]="100">
+                    <modus-wc-skeleton
+                      width="100%"
+                      height="0.8rem"
+                      [style.width.%]="100"
+                      [style.height.rem]="'0.8'"
+                    ></modus-wc-skeleton>
+                    <div [style.height.rem]="'0.4'"></div>
+                    <modus-wc-skeleton
+                      width="80%"
+                      height="0.8rem"
+                      [style.width.%]="100"
+                      [style.height.rem]="'0.8'"
+                    ></modus-wc-skeleton>
+                  </div>
+                  <div class="project-list__card-summary">
+                    <div class="project-list__card-summary--summary-item" [style.paddingBottom.rem]="'0.5'">
+                      <modus-wc-skeleton
+                        width="50%"
+                        height="100%"
+                        [style.width.%]="100"
+                        [style.height.rem]="'0.8'"
+                      ></modus-wc-skeleton>
+                    </div>
+                    <div class="project-list__card-summary--summary-item" [style.paddingBottom.rem]="'0.5'">
+                      <modus-wc-skeleton
+                        width="60%"
+                        height="100%"
+                        [style.width.%]="100"
+                        [style.height.rem]="'0.8'"
+                      ></modus-wc-skeleton>
+                    </div>
+                    <div class="project-list__card-summary--summary-item">
+                      <modus-wc-skeleton
+                        width="40%"
+                        height="100%"
+                        [style.width.%]="100"
+                        [style.height.rem]="'0.8'"
+                      ></modus-wc-skeleton>
+                    </div>
+                  </div>
+                  <div class="project-list__card-tags">
+                    <modus-wc-skeleton
+                      width="100%"
+                      height="100%"
+                      [style.width.%]="12"
+                      [style.height.rem]="'0.8'"
+                    ></modus-wc-skeleton>
+                    <modus-wc-skeleton
+                      width="100%"
+                      height="100%"
+                      [style.width.%]="28"
+                      [style.height.rem]="'0.8'"
+                    ></modus-wc-skeleton>
+                    <modus-wc-skeleton
+                      width="100%"
+                      height="100%"
+                      [style.width.%]="10"
+                      [style.height.rem]="'0.8'"
+                    ></modus-wc-skeleton>
+                    <modus-wc-skeleton
+                      width="100%"
+                      height="100%"
+                      [style.width.%]="18"
+                      [style.height.rem]="'0.8'"
+                    ></modus-wc-skeleton>
+                  </div>
+                  <div
+                    class="project-list__card-progress"
+                    [style.width.%]="100"
+                    [style.height.rem]="'0.6'"
+                    [style.marginTop.rem]="'0.5'"
+                  >
+                    <modus-wc-skeleton width="100%" height="100%"></modus-wc-skeleton>
+                  </div>
+                </div>
+                <div class="project-list__card-main--bottom" [style.display]="'none'"></div>
+              </div>
             </div>
-            <div class="project-list__card-main--middle">
-              <div class="project-list__card-description" [style.width.%]="100">
-                <modus-wc-skeleton width="100%" height="0.8rem" [style.width.%]="100" [style.height.rem]="'0.8'"></modus-wc-skeleton>
-                <div [style.height.rem]="'0.4'"></div>
-                <modus-wc-skeleton width="80%" height="0.8rem" [style.width.%]="100" [style.height.rem]="'0.8'"></modus-wc-skeleton>
-              </div>
-              <div class="project-list__card-summary">
-                <div class="project-list__card-summary--summary-item" [style.paddingBottom.rem]="'0.5'">
-                  <modus-wc-skeleton width="50%" height="100%" [style.width.%]="100" [style.height.rem]="'0.8'"></modus-wc-skeleton>
-                </div>
-                <div class="project-list__card-summary--summary-item" [style.paddingBottom.rem]="'0.5'">
-                  <modus-wc-skeleton width="60%" height="100%" [style.width.%]="100" [style.height.rem]="'0.8'"></modus-wc-skeleton>
-                </div>
-                <div class="project-list__card-summary--summary-item">
-                  <modus-wc-skeleton width="40%" height="100%" [style.width.%]="100" [style.height.rem]="'0.8'"></modus-wc-skeleton>
-                </div>
-              </div>
-              <div class="project-list__card-tags">
-                <modus-wc-skeleton width="100%" height="100%" [style.width.%]="12" [style.height.rem]="'0.8'"></modus-wc-skeleton>
-                <modus-wc-skeleton width="100%" height="100%" [style.width.%]="28" [style.height.rem]="'0.8'"></modus-wc-skeleton>
-                <modus-wc-skeleton width="100%" height="100%" [style.width.%]="10" [style.height.rem]="'0.8'"></modus-wc-skeleton>
-                <modus-wc-skeleton width="100%" height="100%" [style.width.%]="18" [style.height.rem]="'0.8'"></modus-wc-skeleton>
-              </div>
-              <div class="project-list__card-progress" [style.width.%]="100" [style.height.rem]="'0.6'" [style.marginTop.rem]="'0.5'">
-                <modus-wc-skeleton width="100%" height="100%"></modus-wc-skeleton>
-              </div>
-            </div>
-            <div class="project-list__card-main--bottom" [style.display]="'none'"></div>
           </div>
-        </div>
-      </div>
-      }
+        }
       </div>
     </div>
   }
@@ -314,7 +413,7 @@
     [activeStateEnabled]="false"
     [focusStateEnabled]="false"
     [dataSource]="projectsDataSource()"
-    >
+  >
     <div *dxTemplate="let item of 'item'">
       <div
         class="project-list__card-item project-list__card-item--clickable"
@@ -327,29 +426,40 @@
       >
         <div class="project-list__card-color-bar" [style.backgroundColor]="item.color ? item.color : ''"></div>
         <div class="project-list__card-picture">
-          <img class="project-list__card-picture--img" [src]="item.projectPhoto ? item.projectPhoto : '/assets/images/project.png'" alt="{{ item.name }}">
+          <img
+            class="project-list__card-picture--img"
+            [src]="item.projectPhoto ? item.projectPhoto : '/assets/images/project.png'"
+            alt="{{ item.name }}"
+          />
           <div class="project-list__card-picture-pn">
             <button
               title="{{ item.number }}"
               [style.backgroundColor]="item.color ? item.color : ''"
-              class="
-                modus-wc-btn
-                modus-wc-btn-primary
-                modus-wc-btn-block
-                modus-wc-btn-xs
-                modus-wc-btn-filled
-                project-color"
+              class="modus-wc-btn modus-wc-btn-primary modus-wc-btn-block modus-wc-btn-xs modus-wc-btn-filled project-color"
             >
-              <span class="pn-txt-ellipsis" [ngClass]="{'text-light': isLightColor(item.color ?? ''), 'text-dark': !isLightColor(item.color ?? '')}"># {{ item.number }}</span>
+              <span
+                class="pn-txt-ellipsis"
+                [ngClass]="{
+                  'text-light': isLightColor(item.color ?? ''),
+                  'text-dark': !isLightColor(item.color ?? ''),
+                }"
+                ># {{ item.number }}</span
+              >
             </button>
           </div>
           <div class="project-list__card-picture-paction">
-            <a [routerLink]="['./', item.id]" [queryParams]="{ returnUrl: router.url }"
-              class="modus-wc-btn modus-wc-btn-neutral modus-wc-btn-square modus-wc-btn-sm modus-wc-btn-borderless">
+            <a
+              [routerLink]="['./', item.id]"
+              [queryParams]="{ returnUrl: router.url }"
+              class="modus-wc-btn modus-wc-btn-neutral modus-wc-btn-square modus-wc-btn-sm modus-wc-btn-borderless"
+            >
               <modus-wc-icon name="visibility_on" size="sm"></modus-wc-icon>
             </a>
-            <a [routerLink]="['./', item.id, 'editor']" [queryParams]="{ tab: 'basics', returnUrl: router.url }"
-              class="modus-wc-btn modus-wc-btn-neutral modus-wc-btn-square modus-wc-btn-sm modus-wc-btn-borderless">
+            <a
+              [routerLink]="['./', item.id, 'editor']"
+              [queryParams]="{ tab: 'basics', returnUrl: router.url }"
+              class="modus-wc-btn modus-wc-btn-neutral modus-wc-btn-square modus-wc-btn-sm modus-wc-btn-borderless"
+            >
               <modus-wc-icon name="pencil" size="sm"></modus-wc-icon>
             </a>
           </div>
@@ -362,7 +472,7 @@
               </a>
             </div>
             <div class="project-list__card-actions">
-              <modus-wc-badge size="sm" color="{{ getStatusColor(item.status) }}" variant="counter">
+              <modus-wc-badge size="sm" color="{{ getStatusColor(item.status) }}" variant="filled">
                 <span class="pn-txt-ellipsis">{{ getStatusLabel(item.status) }}</span>
               </modus-wc-badge>
             </div>
@@ -375,23 +485,33 @@
             <div class="project-list__card-summary">
               <div class="project-list__card-summary--summary-item">
                 <modus-wc-icon name="map_marker" size="sm" class="summary-item-icon"></modus-wc-icon>
-                @if (item.jobsiteAddress?.city || item.jobsiteAddress?.stateProvince || item.jobsiteAddress?.addressLine1 || item.jobsiteAddress?.addressLine2) {
+                @if (
+                  item.jobsiteAddress?.city ||
+                  item.jobsiteAddress?.stateProvince ||
+                  item.jobsiteAddress?.addressLine1 ||
+                  item.jobsiteAddress?.addressLine2
+                ) {
                   <span class="pn-txt-ellipsis">
                     {{ item.jobsiteAddress?.addressLine1 }}
                     {{ item.jobsiteAddress?.addressLine1 && item.jobsiteAddress?.addressLine2 ? ', ' : '' }}
                     {{ item.jobsiteAddress?.addressLine2 }}
-                    {{ (item.jobsiteAddress?.addressLine1 || item.jobsiteAddress?.addressLine2) && (item.jobsiteAddress?.city || item.jobsiteAddress?.stateProvince) ? ', ' : '' }}
+                    {{
+                      (item.jobsiteAddress?.addressLine1 || item.jobsiteAddress?.addressLine2) &&
+                      (item.jobsiteAddress?.city || item.jobsiteAddress?.stateProvince)
+                        ? ', '
+                        : ''
+                    }}
                     {{ item.jobsiteAddress?.city }}
                     {{ item.jobsiteAddress?.city && item.jobsiteAddress?.stateProvince ? ', ' : '' }}
                     {{ item.jobsiteAddress?.stateProvince }}
                   </span>
                 } @else {
-                  <span>Location not specified</span>
+                  <span>{{ 'projects.list.locationNotSpecified' | transloco }}</span>
                 }
               </div>
               <div class="project-list__card-summary--summary-item">
                 <modus-wc-icon name="calendar_clock" size="sm" class="summary-item-icon"></modus-wc-icon>
-                <span>{{ item.estimatedCompletion | formatDateTime:'date' }}</span>
+                <span>{{ item.estimatedCompletion | formatDateTime: 'date' }}</span>
               </div>
               @if (getGeneralContractorName(item)) {
                 <div class="project-list__card-summary--summary-item">
@@ -400,12 +520,12 @@
                 </div>
               }
               <div class="project-list__card-summary--summary-item">
-                <span>Type:</span>
+                <span>{{ 'projects.viewTable.columns.projectType' | transloco }}:</span>
                 <span>{{ getProjectTypeLabel(item.projectType) }}</span>
               </div>
             </div>
             <div class="project-list__card-tags">
-              @for(tag of item.tags; track tag ) {
+              @for (tag of item.tags; track tag) {
                 <modus-wc-chip
                   size="xs"
                   show-remove="false"
@@ -420,15 +540,11 @@
             </div>
             <div class="project-list__card-progress">
               <div class="progress-bar-details">
-                <span>Progress</span>
+                <span>{{ 'projects.sidebar.progress' | transloco }}</span>
                 <span>25%</span>
               </div>
-              <modus-wc-progress
-                [value]="'25'"
-                color="primary"
-              ></modus-wc-progress>
+              <modus-wc-progress [value]="'25'" color="primary"></modus-wc-progress>
             </div>
-
           </div>
           <div class="project-list__card-main--bottom" [style.display]="'none'"></div>
         </div>

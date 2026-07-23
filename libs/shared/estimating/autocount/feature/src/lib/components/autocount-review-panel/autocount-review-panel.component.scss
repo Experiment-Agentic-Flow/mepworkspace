@@ -17,7 +17,7 @@ i[role='button'] {
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
- 
+
   &::-webkit-scrollbar {
     width: 5px;
   }
@@ -43,7 +43,6 @@ i[role='button'] {
     padding-top: 24px;
   }
 
-
   > #autoCountSidePanelName {
     padding-top: $spacing-03;
   }
@@ -56,6 +55,9 @@ i[role='button'] {
 #autoCountSidePanelName {
   display: flex;
   align-items: center;
+  min-width: 0;
+  width: 100%;
+  gap: 4px;
 
   .back-btn {
     cursor: pointer;
@@ -64,11 +66,25 @@ i[role='button'] {
   }
 }
 
-#autoCountSidePanelName 
-> ::ng-deep mep-autocount-editable-name > mep-editable-field > span {
+#autoCountSidePanelName > ::ng-deep mep-autocount-editable-name > mep-editable-field > span {
+  display: inline-flex;
+  align-items: center;
+  flex: 1 1 auto;
   font-size: $font-size-14;
   font-weight: $font-weight-bold;
-  margin-left: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
+}
+
+#autoCountSidePanelName > ::ng-deep mep-autocount-editable-name > mep-editable-field {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  gap: 8px;
+  max-width: 100%;
 }
 
 #autocountSidePanelHeaderSection {
@@ -80,51 +96,20 @@ i[role='button'] {
   background-color: $col_neutral_white;
 }
 
-#closeAutoCountSidePanelBtn{
+#closeAutoCountSidePanelBtn {
   margin-left: 8px;
 }
 
-.view-toggle {
-  display: flex;
+.segmented-toggle-button {
   margin-left: auto;
-  border: 1px solid var(--modus-border-color, #d0d0d0);
-  border-radius: 4px;
-  overflow: hidden;
   align-self: center;
   flex-shrink: 0;
-  background: #e0e1e9;
-
-  .view-toggle-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 28px;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    padding: 4px;
-
-    & + .view-toggle-btn {
-      border-left: 1px solid var(--modus-border-color, #d0d0d0);
-    }
-
-    &.active {
-      background: #fff;
-    }
-
-    img {
-      width: 16px;
-      height: 16px;
-    }
-  }
 }
 
 hr {
   border: none;
   border-top: 1px solid $col_neutral_gray_1;
   margin: 16px 16px 0 16px;
-
 }
 
 .section-label {
@@ -148,7 +133,7 @@ hr {
 
   .selection-row {
     display: flex;
-    align-items: center;   
+    align-items: center;
     gap: 16px;
 
     .theme-checkbox-input {
@@ -189,14 +174,14 @@ hr {
   }
 }
 
-#autoCountSearchResultDeleteSelectedResults{
+#autoCountSearchResultDeleteSelectedResults {
   font-size: $font-size-14;
 }
 
 // --- Footer buttons (pinned to bottom) ---
 #autoCountSearchResultButtons {
   display: flex;
-  flex-direction: column;  
+  flex-direction: column;
   flex-shrink: 0;
 
   .ai-library-toggle-row {
@@ -204,7 +189,7 @@ hr {
     align-items: center;
     justify-content: flex-end;
     gap: $spacing-02;
-    padding: 12px 16px;   
+    padding: 12px 16px;
     i {
       font-size: $font-size-16;
       margin: 0;
@@ -236,12 +221,9 @@ hr {
 }
 
 .wbs-designation-card {
-  border: 2px solid #7C3AED;
+  border: 2px solid $col_purple;
   border-radius: 4px;
-  padding: 12px;  
-
-  &--active {   
-  }
+  padding: 12px;
 
   .wbs-designation-toggle {
     display: flex;
@@ -253,7 +235,7 @@ hr {
       width: 16px;
       height: 16px;
       min-width: 16px;
-      border: 2px solid #7C3AED;
+      border: 2px solid $col_purple;
       border-radius: 3px;
       background-color: transparent;
       cursor: pointer;
@@ -261,8 +243,8 @@ hr {
       flex-shrink: 0;
 
       &:checked {
-        background-color: #7C3AED;
-        border-color: #7C3AED;
+        background-color: $col_purple;
+        border-color: $col_purple;
 
         &::after {
           content: '';
@@ -380,24 +362,22 @@ hr {
   font-weight: $font-weight-regular;
 }
 
-
 #autoCountSidePanelCategorySection {
   padding: 16px 16px 8px 16px;
 }
 
 .switch-container {
-    display: flex;
-    align-items: center; /* Vertically centers the text with the switch */
-    gap: 10px;           /* Adds the specific horizontal space between them */
+  display: flex;
+  align-items: center; /* Vertically centers the text with the switch */
+  gap: 10px; /* Adds the specific horizontal space between them */
 }
 
 .switch-label {
-    font-family: "Segoe UI", Roboto, sans-serif; 
-    font-size: $font-size-12; 
-    color: $col_neutral_gray_8;  
-    cursor: pointer;  
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  font-size: $font-size-12;
+  color: $col_neutral_gray_8;
+  cursor: pointer;
 }
-
 
 .dx-field-value {
   display: flex;

@@ -15,11 +15,9 @@ describe('SysqueToggleButtonComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueToggleButtonComponent],
-      imports: [ CommonModule, FormsModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      imports: [CommonModule, FormsModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -31,7 +29,7 @@ describe('SysqueToggleButtonComponent', () => {
       enabled: true,
       labelForEnabled: 'On',
       labelForDisabled: 'Off',
-      hasOptionButton: true
+      hasOptionButton: true,
     };
   });
 
@@ -39,14 +37,14 @@ describe('SysqueToggleButtonComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it("should create item SysqueSwitchButtonVM in ngOnInit", () => {
+  it('should create item SysqueSwitchButtonVM in ngOnInit', () => {
     component.ngOnInit();
     expect(component.buttonInfo).toEqual({
       title: 'title',
       enabled: true,
       labelForEnabled: 'On',
       labelForDisabled: 'Off',
-      hasOptionButton: true
+      hasOptionButton: true,
     });
   });
 

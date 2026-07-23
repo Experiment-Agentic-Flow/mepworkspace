@@ -9,7 +9,7 @@ import * as statusActions from './hangers-status.actions';
 import * as applyModelActions from './hangers-apply-model.actions';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class HangersStatusFacade {
   constructor(

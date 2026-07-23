@@ -19,7 +19,7 @@
         "main": "apps/asset-iq-portal/src/main.ts",
         "polyfills": "apps/asset-iq-portal/src/polyfills.ts",
         "tsConfig": "apps/asset-iq-portal/tsconfig.app.json",
-        "assets": [ "apps/asset-iq-portal/src/assets" ],
+        "assets": ["apps/asset-iq-portal/src/assets"],
         "styles": [
           "node_modules/bootstrap/dist/css/bootstrap.min.css",
           "node_modules/devextreme/dist/css/dx.common.css",

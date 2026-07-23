@@ -77,12 +77,10 @@ export class TakeoffItemGridConfig {
 
     this.estimatesApi.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((estimate) => {
       // Initialize item types with translated display names for dropdown
-      this.itemTypes = getItemTypesByIndustry(estimate.industry, true).map(
-        (itemType) => ({
-          id: itemType,
-          name: this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${itemType}`),
-        })
-      );
+      this.itemTypes = getItemTypesByIndustry(estimate.industry, true).map((itemType) => ({
+        id: itemType,
+        name: this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${itemType}`),
+      }));
     });
 
     this.quantityTakeoffItemDetailColumns = [
@@ -213,6 +211,13 @@ export class TakeoffItemGridConfig {
     if (this.is3DViewerVisible) return undefined;
     // For the count column return Number so callers know it's a count-type quantity
     if (cell.column.name === this.takeoffItemGridColumnDefinition.count.name) return PropertyType.Number;
+
+    // Check custom properties first — column name matches custom property ID
+    const customProperty = this.customPropertiesFacade.customProperties().find((cp) => cp.id === cell.column.name);
+    if (customProperty) {
+      return customProperty.propertyType;
+    }
+
     const propertyInfo = this.findPropertyInfoByColumnName(cell.column.name);
     return propertyInfo?.propertyType;
   };
@@ -228,7 +233,12 @@ export class TakeoffItemGridConfig {
       this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale
     );
     const unitSuffix = unitSymbol ? ` (${unitSymbol})` : '';
-    return this.takeoffItemGridColumnDefinition.getCustomPropertyColumnConfiguration(column.id, column.name, unitSuffix);
+    return this.takeoffItemGridColumnDefinition.getCustomPropertyColumnConfiguration(
+      column.id,
+      column.name,
+      unitSuffix,
+      column.type
+    );
   }
 
   getUnitFor3DPropertyColumn(columnName: string): string {
@@ -302,7 +312,11 @@ export class TakeoffItemGridConfig {
     const customProperties = this.customPropertiesFacade.customProperties();
     customProperties.forEach((cp) => {
       activatedColumns.push({
-        columnOption: this.getCustomPropertyColumnConfig({ id: cp.id!, name: cp.propertyName, type: cp.propertyType } as PropertyInfo),
+        columnOption: this.getCustomPropertyColumnConfig({
+          id: cp.id!,
+          name: cp.propertyName,
+          type: cp.propertyType,
+        } as PropertyInfo),
         activatedDate: new Date(cp.activatedDate),
       });
     });

@@ -32,9 +32,7 @@ describe('AddressComponent', () => {
           },
         }),
       ],
-      providers: [FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder },
-        provideZoneChangeDetection()
-      ],
+      providers: [FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 

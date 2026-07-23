@@ -49,9 +49,7 @@ export class ProjectsToolbarPanelComponent {
   private readonly filtersActiveTranslation = signal('');
 
   constructor() {
-    const translationScopes = Array.isArray(this.translationScopes)
-      ? this.translationScopes
-      : [this.translationScopes];
+    const translationScopes = Array.isArray(this.translationScopes) ? this.translationScopes : [this.translationScopes];
     const translationScope = translationScopes.find(
       (scope): scope is ProviderScope => typeof scope === 'object' && scope !== null && scope.scope === featureScopeName
     );
@@ -118,6 +116,17 @@ export class ProjectsToolbarPanelComponent {
   toolbarTools = computed((): readonly ToolbarToolId[] => ['filter']);
   panelLayoutWidth = computed(() => (this.isOpen() ? this.panelSize() : 0));
   reservedWidth = computed(() => this.toolbarRailWidth + (this.isOpen() ? this.panelSize() : 0));
+
+  // Filter button badge and tooltip overrides
+  filterToolBadges = computed((): Partial<Record<ToolbarToolId, number>> => {
+    const count = this.activeFilterCount();
+    return count > 0 ? { filter: count } : {};
+  });
+
+  filterToolTooltips = computed((): Partial<Record<ToolbarToolId, string>> => {
+    const count = this.activeFilterCount();
+    return count > 0 ? { filter: `${count} ${this.filtersActiveTranslation()}` } : {};
+  });
 
   /**
    * Toggle panel open/close

@@ -13,6 +13,7 @@ import { CellPreparedEvent, OptionChangedEvent, RowClickEvent, RowPreparedEvent 
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
+import { FileProcessingPermissionService } from '../../services/file-processing-permission.service';
 
 const singleUpdatedResponse: GetComparisonResultsResponse = {
   fileId: 'test-file-id',
@@ -127,6 +128,7 @@ describe('MatchingComparisonStepComponent', () => {
           },
         },
         { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
         StepStrategyRegistryService,
         FileProcessingToastService,
         FileProcessingStepLoadingService,
@@ -207,6 +209,7 @@ describe('MatchingComparisonStepComponent', () => {
             },
           },
           { provide: Router, useValue: { navigate: jest.fn() } },
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           StepStrategyRegistryService,
           FileProcessingToastService,
           FileProcessingStepLoadingService,
@@ -398,8 +401,8 @@ describe('MatchingComparisonStepComponent', () => {
   });
 
   describe('panelWidth', () => {
-    it('should initialize to 580', () => {
-      expect(component.panelWidth()).toBe(580);
+    it('should initialize to 576', () => {
+      expect(component.panelWidth()).toBe(576);
     });
 
     it('should update to the new value when set', () => {
@@ -859,6 +862,7 @@ describe('MatchingComparisonStepComponent', () => {
               },
             },
             { provide: Router, useValue: { navigate: jest.fn() } },
+            { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
             StepStrategyRegistryService,
             FileProcessingToastService,
             FileProcessingStepLoadingService,

@@ -1,11 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
-import { 
-  DEFAULT_SEARCH_PLACEHOLDER,
-  PopupState,
-  SearchViewModes
-} from '@hcworkspace/vendorweb3d/shared/model';
+import { DEFAULT_SEARCH_PLACEHOLDER, PopupState, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
@@ -21,7 +17,7 @@ import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 })
 export class HomePageComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
-  
+
   defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
   manufacturersItems$: Observable<Manufacturer[]>;
   areManufacturersLoading$: Observable<boolean>;
@@ -48,7 +44,7 @@ export class HomePageComponent implements OnInit, OnDestroy {
     private readonly router: Router,
     private readonly manufacturersFacade: Vendorweb3dManufacturersFacade,
     private readonly homePageFacade: Vendorweb3dHomePageFacade,
-    private readonly popupControlService: PopupControlService,
+    private readonly popupControlService: PopupControlService
   ) {}
 
   ngOnInit() {
@@ -89,10 +85,8 @@ export class HomePageComponent implements OnInit, OnDestroy {
   }
 
   subscribeToProductSuggestions(): void {
-    this.searchFacade.productSuggestions$
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe(suggestions => {
-      this.productSuggestions = suggestions.map(item => item.description);
+    this.searchFacade.productSuggestions$.pipe(takeUntil(this.unsubscribe$)).subscribe((suggestions) => {
+      this.productSuggestions = suggestions.map((item) => item.description);
     });
   }
 

@@ -1,8 +1,22 @@
-import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { ShopKanbanService, ShopSessionService, CheckpointService } from '@hcworkspace/fabui-design/shop-floor/data-access';
+import {
+  ShopKanbanService,
+  ShopSessionService,
+  CheckpointService,
+} from '@hcworkspace/fabui-design/shop-floor/data-access';
 import { WpFocusContextService } from '@hcworkspace/fabui-design/shared/data-access';
 import { WorkPackage, WorkPackagesService } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {

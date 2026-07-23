@@ -1,5 +1,5 @@
 export class TradePieceListCheckBoxChange {
-  static allCheckBoxId = ""; // static for access outside this component
+  static allCheckBoxId = ''; // static for access outside this component
 
   id: string;
   isChecked: boolean;

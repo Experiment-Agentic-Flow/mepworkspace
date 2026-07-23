@@ -5,10 +5,9 @@ import { HvacTakeoffToolbarOptions } from '../../models/HvacTakeoffToolbarOption
   selector: 'mep-hvac-takeoff-toolbar',
   templateUrl: './hvac-takeoff-toolbar.component.html',
   styleUrls: ['./hvac-takeoff-toolbar.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class HvacTakeoffToolbarComponent implements OnInit {
-
   @Output() activeToolbarOptionChange = new EventEmitter<HvacTakeoffToolbarOptions>();
 
   _activeToolbarOption: HvacTakeoffToolbarOptions;
@@ -16,10 +15,9 @@ export class HvacTakeoffToolbarComponent implements OnInit {
     this._activeToolbarOption = value;
   }
 
-  constructor() { }
+  constructor() {}
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   onHvacTakeoffToolbarItemClick(toolbarItem: HvacTakeoffToolbarOptions) {
     this.activeToolbarOptionChange.emit(toolbarItem);
@@ -28,5 +26,4 @@ export class HvacTakeoffToolbarComponent implements OnInit {
   get toolbarOptions() {
     return HvacTakeoffToolbarOptions;
   }
-
 }

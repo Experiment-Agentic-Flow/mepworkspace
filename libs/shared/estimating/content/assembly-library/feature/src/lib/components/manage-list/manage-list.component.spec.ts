@@ -32,9 +32,7 @@ describe('ManageListComponent', () => {
         MockComponent(DxTooltipComponent),
         MockDirective(DxTemplateDirective),
       ],
-      providers: [{ provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: AssembliesFacade, useFactory: () => assembliesFacadeStub }, provideZoneChangeDetection()],
     }).compileComponents();
 
     TestBed.overrideComponent(ManageListComponent, {

@@ -11,7 +11,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-new-scale',
   templateUrl: './new-scale.component.html',
   styleUrls: ['./new-scale.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class NewScaleComponent implements OnInit {
   @Input() createScaleForm: FormGroup;

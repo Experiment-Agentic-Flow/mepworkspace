@@ -8,6 +8,7 @@ description: Two-stage classifier that assigns minimal/standard/comprehensive re
 Classifies a ticket as **minimal**, **standard**, or **comprehensive** research depth. Classification is two-stage to avoid circularity — shared library involvement is only discoverable during codebase analysis, not before it.
 
 Run this skill at the start of every Tech Researcher agent **before** touching the codebase:
+
 1. Stage 1 (BRIEF-only) → initial classification
 2. Scope-narrow (step 2a) → read `project.json` for each impacted project
 3. Stage 2 (post-scope) → escalate if evidence warrants
@@ -22,38 +23,38 @@ Read `BRIEF-{KEY}.md`. Do not touch the codebase yet. Classify using the signals
 
 ### AC Count and Testability
 
-| ACs | Classification |
-|-----|---------------|
-| ≤2 simple, clearly scoped | minimal |
-| 3–4 ACs | standard (default; other signals may escalate) |
-| ≥5 ACs, or ACs that cross component boundaries | lean comprehensive |
+| ACs                                            | Classification                                 |
+| ---------------------------------------------- | ---------------------------------------------- |
+| ≤2 simple, clearly scoped                      | minimal                                        |
+| 3–4 ACs                                        | standard (default; other signals may escalate) |
+| ≥5 ACs, or ACs that cross component boundaries | lean comprehensive                             |
 
 ### Issue Type
 
-| Issue type | Base classification |
-|-----------|-------------------|
-| Bug with isolated, clearly scoped symptom | minimal |
-| Story / Task | standard |
-| Spike | standard |
-| Epic | comprehensive |
+| Issue type                                | Base classification |
+| ----------------------------------------- | ------------------- |
+| Bug with isolated, clearly scoped symptom | minimal             |
+| Story / Task                              | standard            |
+| Spike                                     | standard            |
+| Epic                                      | comprehensive       |
 
 ### Parent Epic
 
-| Signal | Effect |
-|--------|--------|
-| No parent Epic | lean minimal |
-| Parent Epic exists with a known HLD at `docs/specs/{EPIC_KEY}/high-level-design.md` | standard |
-| Parent Epic exists, no HLD found | standard |
+| Signal                                                                              | Effect       |
+| ----------------------------------------------------------------------------------- | ------------ |
+| No parent Epic                                                                      | lean minimal |
+| Parent Epic exists with a known HLD at `docs/specs/{EPIC_KEY}/high-level-design.md` | standard     |
+| Parent Epic exists, no HLD found                                                    | standard     |
 
 ### Keyword Signals in BRIEF Description
 
 Scan the BRIEF description and summary for these keyword groups:
 
-| Keywords (case-insensitive) | Effect |
-|----------------------------|--------|
-| "new service", "shared", "cross-team", "migration", "cross-cutting", "platform", "infrastructure" | escalate to comprehensive |
-| "api", "endpoint", "backend", "http", "rest", "graphql" | escalate to at least standard |
-| "typo", "label", "colour", "color", "wording", "copy", "text change" | lean minimal |
+| Keywords (case-insensitive)                                                                       | Effect                        |
+| ------------------------------------------------------------------------------------------------- | ----------------------------- |
+| "new service", "shared", "cross-team", "migration", "cross-cutting", "platform", "infrastructure" | escalate to comprehensive     |
+| "api", "endpoint", "backend", "http", "rest", "graphql"                                           | escalate to at least standard |
+| "typo", "label", "colour", "color", "wording", "copy", "text change"                              | lean minimal                  |
 
 ---
 
@@ -66,6 +67,7 @@ After step 2a scope-narrowing has identified the impacted projects, read their `
 ### Shared Library Detection
 
 A project is a shared library if **any** of the following are true:
+
 - Its path starts with `libs/shared/`
 - Its `project.json` `tags` array contains `scope:shared` or `domain:shared`
 
@@ -73,18 +75,18 @@ A project is a shared library if **any** of the following are true:
 
 **Tag parsing note:** Tags may be stored as space-separated tokens within a single string (e.g., `"domain:shared type:model scope:shared"`). Always split on spaces and filter for the target prefix — do not rely on exact full-string matching.
 
-| Shared library in impacted set | Effect |
-|-------------------------------|--------|
-| Yes | escalate to at least standard |
+| Shared library in impacted set | Effect                        |
+| ------------------------------ | ----------------------------- |
+| Yes                            | escalate to at least standard |
 
 ### Domain Count
 
 Count distinct `domain:*` tag values across all impacted projects. Split each tags string on spaces, filter for the `domain:` prefix, collect unique values.
 
-| Distinct domains | Effect |
-|-----------------|--------|
-| ≤2 domains | no escalation |
-| >2 domains | escalate to comprehensive |
+| Distinct domains | Effect                    |
+| ---------------- | ------------------------- |
+| ≤2 domains       | no escalation             |
+| >2 domains       | escalate to comprehensive |
 
 ---
 

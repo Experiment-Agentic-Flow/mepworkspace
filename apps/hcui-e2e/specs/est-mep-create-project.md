@@ -12,13 +12,13 @@ account can access. Users can:
 
 The Create / Edit modal exposes five fields:
 
-| Field                          | Required | Notes                                            |
-|--------------------------------|----------|--------------------------------------------------|
-| Name                           | Yes      | Free text, max 200 chars.                        |
-| Description                    | No       | Up to 1024 chars, multi-line.                    |
-| Start Date                     | No       | `MM/DD/YYYY` via date picker.                    |
-| End Date                       | No       | `MM/DD/YYYY` via date picker.                    |
-| Invite Others To This Project  | No       | Email field. Out of scope for the first test.    |
+| Field                         | Required | Notes                                         |
+| ----------------------------- | -------- | --------------------------------------------- |
+| Name                          | Yes      | Free text, max 200 chars.                     |
+| Description                   | No       | Up to 1024 chars, multi-line.                 |
+| Start Date                    | No       | `MM/DD/YYYY` via date picker.                 |
+| End Date                      | No       | `MM/DD/YYYY` via date picker.                 |
+| Invite Others To This Project | No       | Email field. Out of scope for the first test. |
 
 The grid surface only shows Name, Start Date, End Date, Modification Date,
 Modified By, Project Ownership. Description and Invite Others are **never**

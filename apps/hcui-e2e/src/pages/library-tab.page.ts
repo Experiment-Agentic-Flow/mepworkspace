@@ -2,9 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { expect, type Locator, type Page } from "@playwright/test";
-import { BasePage } from "./base.page";
-import { LibraryTakeoffPanelPage } from "./library-takeoff-panel.page";
+import { expect, type Locator, type Page } from '@playwright/test';
+import { BasePage } from './base.page';
+import { LibraryTakeoffPanelPage } from './library-takeoff-panel.page';
 
 /**
  * Page Object Model for the **Items** tab content within the Estimate
@@ -181,20 +181,16 @@ export class LibraryTabPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.container = page.locator("#contentSearchContainer");
-    this.searchComponent = this.container.locator("#libraryTakeoffSearch");
+    this.container = page.locator('#contentSearchContainer');
+    this.searchComponent = this.container.locator('#libraryTakeoffSearch');
 
-    this.providerDropdown = this.searchComponent.locator(
-      "ng-select#content-sources"
-    );
-    this.searchInput = this.searchComponent.locator("#contentSearchInput");
-    this.searchButton = this.searchComponent.locator("#btnSearch");
-    this.searchSpinner = this.searchComponent.locator(
-      '#searchSpinner [data-test="mep-spinner-background"]'
-    );
-    this.resultsPanel = this.searchComponent.locator("#results-panel-view");
-    this.resultRows = this.resultsPanel.locator(".dx-data-row");
-    this.takeoffButton = this.searchComponent.locator("#buttonAddItem");
+    this.providerDropdown = this.searchComponent.locator('ng-select#content-sources');
+    this.searchInput = this.searchComponent.locator('#contentSearchInput');
+    this.searchButton = this.searchComponent.locator('#btnSearch');
+    this.searchSpinner = this.searchComponent.locator('#searchSpinner [data-test="mep-spinner-background"]');
+    this.resultsPanel = this.searchComponent.locator('#results-panel-view');
+    this.resultRows = this.resultsPanel.locator('.dx-data-row');
+    this.takeoffButton = this.searchComponent.locator('#buttonAddItem');
   }
 
   /**
@@ -205,8 +201,7 @@ export class LibraryTabPage extends BasePage {
    */
   async goto(): Promise<void> {
     throw new Error(
-      "LibraryTabPage is not reachable via direct navigation. " +
-        "Open via EstimatePage.openLibraryTab()."
+      'LibraryTabPage is not reachable via direct navigation. ' + 'Open via EstimatePage.openLibraryTab().'
     );
   }
 
@@ -229,7 +224,7 @@ export class LibraryTabPage extends BasePage {
    * to be enabled is a tighter gate against that race.
    */
   async expectVisible(): Promise<void> {
-    await this.searchInput.waitFor({ state: "visible" });
+    await this.searchInput.waitFor({ state: 'visible' });
     await expect(this.searchButton).toBeEnabled({ timeout: 30_000 });
   }
 
@@ -265,9 +260,7 @@ export class LibraryTabPage extends BasePage {
    */
   async ensureProvider(providerName: string): Promise<void> {
     if (!providerName) {
-      throw new Error(
-        "[LibraryTabPage] ensureProvider requires a non-empty providerName."
-      );
+      throw new Error('[LibraryTabPage] ensureProvider requires a non-empty providerName.');
     }
     // Read the current selection by inspecting the dropdown's value
     // container. ng-select renders the active value inside `.ng-value`,
@@ -285,14 +278,10 @@ export class LibraryTabPage extends BasePage {
     //     surface — wrapping `innerText()` in `.catch(() => "")` would
     //     silently conflate the two and force a no-op re-select every
     //     run.
-    const activeValueText = this.providerDropdown.locator(
-      ".ng-value-container .ng-value"
-    );
+    const activeValueText = this.providerDropdown.locator('.ng-value-container .ng-value');
     const getActiveProviderText = async (): Promise<string> => {
       const count = await activeValueText.count();
-      return count > 0
-        ? (await activeValueText.first().innerText()).trim()
-        : "";
+      return count > 0 ? (await activeValueText.first().innerText()).trim() : '';
     };
 
     if ((await getActiveProviderText()) === providerName) {
@@ -325,47 +314,38 @@ export class LibraryTabPage extends BasePage {
     // ng-select dropdown is open at a time during this step. If a
     // future co-existing listbox ever appears Playwright's
     // strict-mode will fail loudly and we can disambiguate then.
-    const categoryBrowser = this.searchComponent.getByRole("treegrid");
+    const categoryBrowser = this.searchComponent.getByRole('treegrid');
     const readProviderSurfaceFingerprint = async (): Promise<string> => {
-      const treeVisible = await categoryBrowser
-        .isVisible()
-        .catch(() => false);
-      const level1Count = treeVisible
-        ? await categoryBrowser.locator('[role="row"][aria-level="1"]').count()
-        : 0;
+      const treeVisible = await categoryBrowser.isVisible().catch(() => false);
+      const level1Count = treeVisible ? await categoryBrowser.locator('[role="row"][aria-level="1"]').count() : 0;
 
       const resultSnapshot = await this.resultRows.evaluateAll((rows) => {
-        const normalize = (value: string): string =>
-          value.replace(/\s+/g, " ").trim();
+        const normalize = (value: string): string => value.replace(/\s+/g, ' ').trim();
         return {
           count: rows.length,
-          sample: rows
-            .slice(0, 3)
-            .map((row) => normalize((row as HTMLElement).innerText || "")),
+          sample: rows.slice(0, 3).map((row) => normalize((row as HTMLElement).innerText || '')),
         };
       });
 
       return (
         `provider=${await getActiveProviderText()};` +
         `tree=${treeVisible ? 1 : 0}:${level1Count};` +
-        `results=${resultSnapshot.count}:${resultSnapshot.sample.join("||")}`
+        `results=${resultSnapshot.count}:${resultSnapshot.sample.join('||')}`
       );
     };
     const preSelectFingerprint = await readProviderSurfaceFingerprint();
 
-    await this.providerDropdown.locator(".ng-select-container").click();
-    const option = this.page
-      .getByRole("listbox")
-      .getByText(providerName, { exact: true });
+    await this.providerDropdown.locator('.ng-select-container').click();
+    const option = this.page.getByRole('listbox').getByText(providerName, { exact: true });
     await expect(option, {
       message:
         `"${providerName}" provider option not found in #content-sources ` +
         "dropdown. The estimate's region/industry pairing may not " +
-        "include this provider — see the library-takeoff provider " +
-        "configuration in `libs/hcui/takeoff/library/feature/src/lib/" +
-        "application-services/state.service.ts`. Confirm the seeded " +
+        'include this provider — see the library-takeoff provider ' +
+        'configuration in `libs/hcui/takeoff/library/feature/src/lib/' +
+        'application-services/state.service.ts`. Confirm the seeded ' +
         "estimate's region / industry exposes the expected provider " +
-        "and that the spec is using the correct locale string.",
+        'and that the spec is using the correct locale string.',
     }).toBeVisible({ timeout: 10_000 });
     await option.click();
 
@@ -387,7 +367,7 @@ export class LibraryTabPage extends BasePage {
 
     await expect(this.searchButton).toBeEnabled({ timeout: 30_000 });
 
-    let lastFingerprint = "";
+    let lastFingerprint = '';
     let stableSamples = 0;
     await expect
       .poll(
@@ -400,8 +380,7 @@ export class LibraryTabPage extends BasePage {
             lastFingerprint = currentFingerprint;
           }
 
-          const changedFromBaseline =
-            currentFingerprint !== preSelectFingerprint;
+          const changedFromBaseline = currentFingerprint !== preSelectFingerprint;
           const settledWithNoVisibleDiff = stableSamples >= 3;
           return changedFromBaseline || settledWithNoVisibleDiff;
         },
@@ -438,14 +417,14 @@ export class LibraryTabPage extends BasePage {
    *   host) to hide gives a deterministic gate instead of polling row
    *   count; row count alone could pass for "no results" before the
    *   search has even started.
-    *
-    * @param term — The search string to type into `#contentSearchInput`.
+   *
+   * @param term — The search string to type into `#contentSearchInput`.
    */
   async search(term: string): Promise<void> {
     await this.searchInput.click();
     // Select-all so a previous search term (in case the input retained
     // a value across panel re-renders) does not get appended to.
-    await this.searchInput.press("Control+a");
+    await this.searchInput.press('Control+a');
     await this.searchInput.pressSequentially(term);
     await this.searchButton.click();
 
@@ -476,10 +455,8 @@ export class LibraryTabPage extends BasePage {
     // the next line during which an unhandledRejection log entry can
     // appear in CI when the worker is shutting down — low-impact,
     // but cost-free to avoid.
-    await this.searchSpinner
-      .waitFor({ state: "visible", timeout: 2_000 })
-      .catch(() => undefined);
-    await this.searchSpinner.waitFor({ state: "hidden", timeout: 30_000 });
+    await this.searchSpinner.waitFor({ state: 'visible', timeout: 2_000 }).catch(() => undefined);
+    await this.searchSpinner.waitFor({ state: 'hidden', timeout: 30_000 });
   }
 
   /**
@@ -504,30 +481,30 @@ export class LibraryTabPage extends BasePage {
    * this method to select the actual item and gate on the Takeoff button
    * becoming enabled.
    *
-  * Readiness signal
-  *   Spinner retraction alone is NOT sufficient here: a category-row
-  *   click can still be mid-flight on the treegrid / results-panel DOM
-  *   update path even when the overlay never appeared (cache-hit /
-  *   overlay-not-tracked path). Also, `#results-panel-view .dx-data-row`
-  *   is a global count and may already be non-zero from a previous
-  *   interaction. After each click, the walker therefore waits for an
-  *   OBSERVABLE STATE CHANGE relative to pre-click baselines: either
-  *   the acted-on row's DIRECT child changes (DOM-order traversal,
-  *   scoped to that row's subtree), OR the results grid fingerprint
-  *   (count + first few row texts) changes.
+   * Readiness signal
+   *   Spinner retraction alone is NOT sufficient here: a category-row
+   *   click can still be mid-flight on the treegrid / results-panel DOM
+   *   update path even when the overlay never appeared (cache-hit /
+   *   overlay-not-tracked path). Also, `#results-panel-view .dx-data-row`
+   *   is a global count and may already be non-zero from a previous
+   *   interaction. After each click, the walker therefore waits for an
+   *   OBSERVABLE STATE CHANGE relative to pre-click baselines: either
+   *   the acted-on row's DIRECT child changes (DOM-order traversal,
+   *   scoped to that row's subtree), OR the results grid fingerprint
+   *   (count + first few row texts) changes.
    */
   async selectFirstDrilldownItem(): Promise<void> {
     // The Trade Service category browser renders as a DevExtreme Tree List
     // (ARIA role="treegrid") in the left panel of the search component —
     // separate from `#results-panel-view` (the right results panel).
-    const categoryBrowser = this.searchComponent.getByRole("treegrid");
+    const categoryBrowser = this.searchComponent.getByRole('treegrid');
     await expect(categoryBrowser, {
       message:
         "Trade Service category treegrid (role='treegrid') was not visible " +
-        "after opening the Library tab. The category browser may require " +
-        "a different interaction to appear, or the Trade Service provider " +
+        'after opening the Library tab. The category browser may require ' +
+        'a different interaction to appear, or the Trade Service provider ' +
         "config does not expose a category tree for this estimate's region " +
-        "/ industry pairing. Confirm against the live application.",
+        '/ industry pairing. Confirm against the live application.',
     }).toBeVisible({ timeout: 15_000 });
 
     // Walk down the tree level by level (up to MAX_DEPTH), clicking the
@@ -539,41 +516,34 @@ export class LibraryTabPage extends BasePage {
 
     const getResultsFingerprint = async (): Promise<string> => {
       const snapshot = await this.resultRows.evaluateAll((rows) => {
-        const normalize = (value: string): string =>
-          value.replace(/\s+/g, " ").trim();
+        const normalize = (value: string): string => value.replace(/\s+/g, ' ').trim();
         return {
           count: rows.length,
-          sample: rows
-            .slice(0, 3)
-            .map((row) => normalize((row as HTMLElement).innerText || "")),
+          sample: rows.slice(0, 3).map((row) => normalize((row as HTMLElement).innerText || '')),
         };
       });
-      return `count=${snapshot.count};sample=${snapshot.sample.join("||")}`;
+      return `count=${snapshot.count};sample=${snapshot.sample.join('||')}`;
     };
 
     // Resolve the first DIRECT child row of `parentRow` by DOM order.
     // We scan subsequent treegrid rows until we hit a row whose
     // aria-level is <= parentLevel (end of subtree). The first row with
     // level === parentLevel + 1 in that window is the direct child.
-    const getFirstDirectChildRowOrdinal = async (
-      parentRow: Locator
-    ): Promise<number | null> => {
+    const getFirstDirectChildRowOrdinal = async (parentRow: Locator): Promise<number | null> => {
       return parentRow.evaluate((rowEl) => {
         const parent = rowEl as HTMLElement;
         const tree = parent.closest('[role="treegrid"]');
         if (!tree) return null;
 
-        const rows = Array.from(
-          tree.querySelectorAll('[role="row"]')
-        ) as HTMLElement[];
+        const rows = Array.from(tree.querySelectorAll('[role="row"]')) as HTMLElement[];
         const parentOrdinal = rows.indexOf(parent);
         if (parentOrdinal < 0) return null;
 
-        const parentLevel = Number(parent.getAttribute("aria-level") ?? "");
+        const parentLevel = Number(parent.getAttribute('aria-level') ?? '');
         if (!Number.isFinite(parentLevel) || parentLevel <= 0) return null;
 
         for (let i = parentOrdinal + 1; i < rows.length; i++) {
-          const level = Number(rows[i].getAttribute("aria-level") ?? "");
+          const level = Number(rows[i].getAttribute('aria-level') ?? '');
           if (!Number.isFinite(level) || level <= 0) continue;
 
           if (level <= parentLevel) return null;
@@ -583,9 +553,7 @@ export class LibraryTabPage extends BasePage {
       });
     };
 
-    let currentRow = categoryBrowser
-      .locator('[role="row"][aria-level="1"]')
-      .first();
+    let currentRow = categoryBrowser.locator('[role="row"][aria-level="1"]').first();
 
     for (let level = 1; level <= MAX_DEPTH; level++) {
       // Level 1 starts at the first top-level row. Deeper levels are
@@ -601,9 +569,7 @@ export class LibraryTabPage extends BasePage {
           `treegrid DOM against the live application and adjust MAX_DEPTH.`,
       }).toBeVisible({ timeout: 10_000 });
 
-      const rowLevel = Number(
-        (await currentRow.getAttribute("aria-level")) ?? "0"
-      );
+      const rowLevel = Number((await currentRow.getAttribute('aria-level')) ?? '0');
       if (rowLevel !== level) {
         throw new Error(
           `[LibraryTabPage.selectFirstDrilldownItem] Expected current row at level ${level}, ` +
@@ -612,20 +578,16 @@ export class LibraryTabPage extends BasePage {
         );
       }
 
-      const preDirectChildOrdinal = await getFirstDirectChildRowOrdinal(
-        currentRow
-      );
+      const preDirectChildOrdinal = await getFirstDirectChildRowOrdinal(currentRow);
       const preResultsFingerprint = await getResultsFingerprint();
 
-      const preExpandedRaw = await currentRow.getAttribute("aria-expanded");
+      const preExpandedRaw = await currentRow.getAttribute('aria-expanded');
       const preExpanded = preExpandedRaw?.toLowerCase();
-      const expandToggle = currentRow
-        .locator(".dx-treelist-collapsed, .dx-treelist-expanded")
-        .first();
+      const expandToggle = currentRow.locator('.dx-treelist-collapsed, .dx-treelist-expanded').first();
       const hasExpandToggle = (await expandToggle.count()) > 0;
 
       let performedMutatingClick = false;
-      if (hasExpandToggle && preExpanded !== "true") {
+      if (hasExpandToggle && preExpanded !== 'true') {
         // DevExtreme Tree List expansion is driven by the chevron cell,
         // not by generic row selection. Click the toggle explicitly and
         // wait for aria-expanded to flip to true.
@@ -633,19 +595,14 @@ export class LibraryTabPage extends BasePage {
         performedMutatingClick = true;
 
         await expect
-          .poll(
-            async () =>
-              (await currentRow.getAttribute("aria-expanded"))?.toLowerCase() ===
-              "true",
-            {
-              timeout: 10_000,
-              message:
-                `[LibraryTabPage.selectFirstDrilldownItem] Clicked the expand ` +
-                `toggle for aria-level="${level}" row, but aria-expanded did ` +
-                `not become "true" within 10 s. The row may be non-expandable ` +
-                `or the Tree List expand contract changed.`,
-            }
-          )
+          .poll(async () => (await currentRow.getAttribute('aria-expanded'))?.toLowerCase() === 'true', {
+            timeout: 10_000,
+            message:
+              `[LibraryTabPage.selectFirstDrilldownItem] Clicked the expand ` +
+              `toggle for aria-level="${level}" row, but aria-expanded did ` +
+              `not become "true" within 10 s. The row may be non-expandable ` +
+              `or the Tree List expand contract changed.`,
+          })
           .toBe(true);
       } else if (!hasExpandToggle) {
         // Leaf rows do not expose a tree toggle. Click the row itself to
@@ -660,10 +617,8 @@ export class LibraryTabPage extends BasePage {
       }
 
       // Wait for spinner — same belt-and-braces pattern as `search()`.
-      await this.searchSpinner
-        .waitFor({ state: "visible", timeout: 2_000 })
-        .catch(() => undefined);
-      await this.searchSpinner.waitFor({ state: "hidden", timeout: 30_000 });
+      await this.searchSpinner.waitFor({ state: 'visible', timeout: 2_000 }).catch(() => undefined);
+      await this.searchSpinner.waitFor({ state: 'hidden', timeout: 30_000 });
 
       // DOM-level readiness gate — a mutating click is not considered
       // settled until EITHER the results panel changes OR the direct-child
@@ -672,12 +627,10 @@ export class LibraryTabPage extends BasePage {
         await expect
           .poll(
             async () => {
-              const postDirectChildOrdinal =
-                await getFirstDirectChildRowOrdinal(currentRow);
+              const postDirectChildOrdinal = await getFirstDirectChildRowOrdinal(currentRow);
               const postResultsFingerprint = await getResultsFingerprint();
               return (
-                postDirectChildOrdinal !== preDirectChildOrdinal ||
-                postResultsFingerprint !== preResultsFingerprint
+                postDirectChildOrdinal !== preDirectChildOrdinal || postResultsFingerprint !== preResultsFingerprint
               );
             },
             {
@@ -747,26 +700,24 @@ export class LibraryTabPage extends BasePage {
     const firstRow = this.resultRows.first();
     await expect(firstRow, {
       message:
-        "No search results were rendered for the active provider. " +
-        "Check (1) the search term matches a catalog item the active " +
-        "provider can return, (2) the provider was selected correctly " +
-        "via `ensureProvider(...)` before calling `search(...)`, and " +
+        'No search results were rendered for the active provider. ' +
+        'Check (1) the search term matches a catalog item the active ' +
+        'provider can return, (2) the provider was selected correctly ' +
+        'via `ensureProvider(...)` before calling `search(...)`, and ' +
         "(3) the test customer's region / license entitlements expose " +
-        "the provider. Some providers (e.g. Trade Service / Topaz / " +
-        "BuildingData) are license-scoped and return zero results — " +
-        "with no error — for an unlicensed user; a freshly-created " +
-        "Custom Library list propagates asynchronously and may also " +
-        "miss the first query if invoked before the create-list POST " +
-        "completes.",
+        'the provider. Some providers (e.g. Trade Service / Topaz / ' +
+        'BuildingData) are license-scoped and return zero results — ' +
+        'with no error — for an unlicensed user; a freshly-created ' +
+        'Custom Library list propagates asynchronously and may also ' +
+        'miss the first query if invoked before the create-list POST ' +
+        'completes.',
     }).toBeVisible({ timeout: 15_000 });
 
     // DevExtreme grid resiliency: wait for the LoadPanel overlay to
     // detach before clicking, so the click is not swallowed by the
     // in-flight render. Scoped to `this.resultsPanel` so the wait
     // does not see another grid's overlay on the same page.
-    await expect(
-      this.resultsPanel.locator(".dx-loadpanel").first()
-    ).not.toBeVisible({ timeout: 15_000 });
+    await expect(this.resultsPanel.locator('.dx-loadpanel').first()).not.toBeVisible({ timeout: 15_000 });
 
     await firstRow.scrollIntoViewIfNeeded();
     await firstRow.click();
@@ -796,4 +747,3 @@ export class LibraryTabPage extends BasePage {
     return panel;
   }
 }
-

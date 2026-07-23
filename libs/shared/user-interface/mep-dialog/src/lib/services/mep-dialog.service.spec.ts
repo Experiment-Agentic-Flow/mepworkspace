@@ -134,14 +134,23 @@ describe('MepDialogService', () => {
 
     it('should return an observable that emits true when the dialog result is Primary', (done) => {
       const options: MEPDialogOptions = {
-        title: 'title', message: 'message', primaryButtonText: 'primaryButtonText',
-        secondaryButtonText: 'secondaryButtonText', isCloseDisabled: false,
-        dialogWidth: '307px', dialogHeight: 'auto', dialogMinHeight: '120px',
-        useInnerHTML: false, wrapperClass: 'wrapperClass',
+        title: 'title',
+        message: 'message',
+        primaryButtonText: 'primaryButtonText',
+        secondaryButtonText: 'secondaryButtonText',
+        isCloseDisabled: false,
+        dialogWidth: '307px',
+        dialogHeight: 'auto',
+        dialogMinHeight: '120px',
+        useInnerHTML: false,
+        wrapperClass: 'wrapperClass',
       };
 
       mepDialogService.customDialog(options).afterClosed$.subscribe({
-        next: (value) => { expect(value).toBe(true); done(); },
+        next: (value) => {
+          expect(value).toBe(true);
+          done();
+        },
         error: done.fail,
       });
     });
@@ -313,21 +322,33 @@ describe('MepDialogService', () => {
 
     it('should return an observable that emits true when the dialog result is Primary (default options)', (done) => {
       mepDialogService.deleteConfirmation().afterClosed$.subscribe({
-        next: (value) => { expect(value).toBe(true); done(); },
+        next: (value) => {
+          expect(value).toBe(true);
+          done();
+        },
         error: done.fail,
       });
     });
 
     it('should return an observable that emits true when the dialog result is Primary (provided options)', (done) => {
       const options: MEPDialogOptions = {
-        title: 'title', message: 'message', primaryButtonText: 'primaryButtonText',
-        secondaryButtonText: 'secondaryButtonText', isCloseDisabled: false,
-        dialogWidth: '307px', dialogHeight: 'auto', dialogMinHeight: '120px',
-        useInnerHTML: false, wrapperClass: 'wrapperClass',
+        title: 'title',
+        message: 'message',
+        primaryButtonText: 'primaryButtonText',
+        secondaryButtonText: 'secondaryButtonText',
+        isCloseDisabled: false,
+        dialogWidth: '307px',
+        dialogHeight: 'auto',
+        dialogMinHeight: '120px',
+        useInnerHTML: false,
+        wrapperClass: 'wrapperClass',
       };
 
       mepDialogService.deleteConfirmation(options).afterClosed$.subscribe({
-        next: (value) => { expect(value).toBe(true); done(); },
+        next: (value) => {
+          expect(value).toBe(true);
+          done();
+        },
         error: done.fail,
       });
     });
@@ -361,7 +382,10 @@ describe('MepDialogService', () => {
 
     it('should return an observable that emits true when the dialog result is Primary', (done) => {
       mepDialogService.quitEditingConfirmation().afterClosed$.subscribe({
-        next: (value) => { expect(value).toBe(true); done(); },
+        next: (value) => {
+          expect(value).toBe(true);
+          done();
+        },
         error: done.fail,
       });
     });
@@ -395,7 +419,10 @@ describe('MepDialogService', () => {
 
     it('should return an observable that emits true when the dialog result is Primary', (done) => {
       mepDialogService.quitCreatingConfirmation().afterClosed$.subscribe({
-        next: (value) => { expect(value).toBe(true); done(); },
+        next: (value) => {
+          expect(value).toBe(true);
+          done();
+        },
         error: done.fail,
       });
     });
@@ -429,7 +456,10 @@ describe('MepDialogService', () => {
 
     it('should return an observable that emits true when the dialog result is Primary', (done) => {
       mepDialogService.cancelWarningConfirmation().afterClosed$.subscribe({
-        next: (value) => { expect(value).toBe(true); done(); },
+        next: (value) => {
+          expect(value).toBe(true);
+          done();
+        },
         error: done.fail,
       });
     });
@@ -463,7 +493,10 @@ describe('MepDialogService', () => {
 
     it('should return an observable that emits true when the dialog result is Primary', (done) => {
       mepDialogService.discardChangesConfirmation().afterClosed$.subscribe({
-        next: (value) => { expect(value).toBe(true); done(); },
+        next: (value) => {
+          expect(value).toBe(true);
+          done();
+        },
         error: done.fail,
       });
     });

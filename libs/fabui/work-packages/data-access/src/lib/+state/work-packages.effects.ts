@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, mergeMap, of } from 'rxjs';
+import { catchError, map, mergeMap, of, switchMap } from 'rxjs';
 import { WorkPackagesService } from '../services/work-packages.service';
 import * as WorkPackagesActions from './work-packages.actions';
 
@@ -22,7 +22,7 @@ export class WorkPackagesEffects {
   getWorkPackagesByProject$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WorkPackagesActions.getWorkPackagesByProject),
-      mergeMap((action) =>
+      switchMap((action) =>
         this.workPackagesService
           .getWorkPackagesByProject(
             action.projectId,
@@ -30,16 +30,16 @@ export class WorkPackagesEffects {
             action.apiMessagesContext ?? WorkPackagesEffects.API_CONTEXTS.getByProject
           )
           .pipe(
-          map((response) =>
-            WorkPackagesActions.getWorkPackagesByProjectSuccess({
-              workPackages: response.data ?? [],
-              pagination: response.pagination ?? {},
-            })
-          ),
-          catchError((error) =>
-            of(WorkPackagesActions.getWorkPackagesByProjectFailure({ error: error?.message ?? String(error) }))
+            map((response) =>
+              WorkPackagesActions.getWorkPackagesByProjectSuccess({
+                workPackages: response.data ?? [],
+                pagination: response.pagination ?? {},
+              })
+            ),
+            catchError((error) =>
+              of(WorkPackagesActions.getWorkPackagesByProjectFailure({ error: error?.message ?? String(error) }))
+            )
           )
-        )
       )
     )
   );
@@ -47,20 +47,20 @@ export class WorkPackagesEffects {
   getAllWorkPackages$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WorkPackagesActions.getAllWorkPackages),
-      mergeMap((action) =>
+      switchMap((action) =>
         this.workPackagesService
           .getAllWorkPackages(action.request, action.apiMessagesContext ?? WorkPackagesEffects.API_CONTEXTS.getAll)
           .pipe(
-          map((response) =>
-            WorkPackagesActions.getAllWorkPackagesSuccess({
-              workPackages: response.data ?? [],
-              pagination: response.pagination ?? {},
-            })
-          ),
-          catchError((error) =>
-            of(WorkPackagesActions.getAllWorkPackagesFailure({ error: error?.message ?? String(error) }))
+            map((response) =>
+              WorkPackagesActions.getAllWorkPackagesSuccess({
+                workPackages: response.data ?? [],
+                pagination: response.pagination ?? {},
+              })
+            ),
+            catchError((error) =>
+              of(WorkPackagesActions.getAllWorkPackagesFailure({ error: error?.message ?? String(error) }))
+            )
           )
-        )
       )
     )
   );
@@ -108,11 +108,11 @@ export class WorkPackagesEffects {
         this.workPackagesService
           .createWorkPackage(action.request, action.apiMessagesContext ?? WorkPackagesEffects.API_CONTEXTS.create)
           .pipe(
-          map((workPackage) => WorkPackagesActions.createWorkPackageSuccess({ workPackage })),
-          catchError((error) =>
-            of(WorkPackagesActions.createWorkPackageFailure({ error: error?.message ?? String(error) }))
+            map((workPackage) => WorkPackagesActions.createWorkPackageSuccess({ workPackage })),
+            catchError((error) =>
+              of(WorkPackagesActions.createWorkPackageFailure({ error: error?.message ?? String(error) }))
+            )
           )
-        )
       )
     )
   );
@@ -128,11 +128,11 @@ export class WorkPackagesEffects {
             action.apiMessagesContext ?? WorkPackagesEffects.API_CONTEXTS.update
           )
           .pipe(
-          map((workPackage) => WorkPackagesActions.updateWorkPackageSuccess({ workPackage })),
-          catchError((error) =>
-            of(WorkPackagesActions.updateWorkPackageFailure({ error: error?.message ?? String(error) }))
+            map((workPackage) => WorkPackagesActions.updateWorkPackageSuccess({ workPackage })),
+            catchError((error) =>
+              of(WorkPackagesActions.updateWorkPackageFailure({ error: error?.message ?? String(error) }))
+            )
           )
-        )
       )
     )
   );
@@ -144,11 +144,11 @@ export class WorkPackagesEffects {
         this.workPackagesService
           .deleteWorkPackage(action.id, action.apiMessagesContext ?? WorkPackagesEffects.API_CONTEXTS.delete)
           .pipe(
-          map(() => WorkPackagesActions.deleteWorkPackageSuccess({ id: action.id })),
-          catchError((error) =>
-            of(WorkPackagesActions.deleteWorkPackageFailure({ error: error?.message ?? String(error) }))
+            map(() => WorkPackagesActions.deleteWorkPackageSuccess({ id: action.id })),
+            catchError((error) =>
+              of(WorkPackagesActions.deleteWorkPackageFailure({ error: error?.message ?? String(error) }))
+            )
           )
-        )
       )
     )
   );

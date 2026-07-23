@@ -6,7 +6,7 @@ import { TranslocoService } from '@jsverse/transloco';
 export class ImportDialogHandler {
   shopId: string;
   selectedProjectId: string;
-  projectStandars: UiStandard[]
+  projectStandars: UiStandard[];
   standardsDataSource: ShopStandard[];
 
   readonly unsubscribe$ = new Subject();
@@ -14,22 +14,20 @@ export class ImportDialogHandler {
   constructor(
     readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly translocoService: TranslocoService,
-    readonly isDialogVisible$: BehaviorSubject<boolean>,
+    readonly isDialogVisible$: BehaviorSubject<boolean>
   ) {
-
     // take the standards from facade
-    this.hvacStandardsFacade.selectedShopId$
-      .subscribe((shopID) => {
-        this.shopId = shopID;
-      });
+    this.hvacStandardsFacade.selectedShopId$.subscribe((shopID) => {
+      this.shopId = shopID;
+    });
 
     this.hvacStandardsFacade.selectedProjectId$.subscribe((projectId) => {
       this.selectedProjectId = projectId;
-    })
+    });
 
     this.hvacStandardsFacade.standards$.subscribe((projectStandards) => {
       this.projectStandars = projectStandards;
-    })
+    });
   }
 
   createImportDialog(shopStandards: ShopStandard[]): any {
@@ -47,9 +45,11 @@ export class ImportDialogHandler {
         nameLabel: this.translocoService.translate('hvacStandards.standards.importDialog.name'),
         tipLabel: this.translocoService.translate('hvacStandards.standards.importDialog.tipLabel'),
         tipText: this.translocoService.translate('hvacStandards.standards.importDialog.tipText'),
-        dropDonwPlaceholder: this.translocoService.translate('hvacStandards.standards.importDialog.dropDonwPlaceholder'),
-        shopStandardslist$: of(shopStandards)
-      }
+        dropDonwPlaceholder: this.translocoService.translate(
+          'hvacStandards.standards.importDialog.dropDonwPlaceholder'
+        ),
+        shopStandardslist$: of(shopStandards),
+      },
     };
   }
 
@@ -64,26 +64,30 @@ export class ImportDialogHandler {
   private createShopStandardsRequests(shopStandardsIdsToImport: string[]): CreateStandardRequest[] {
     let standardsRequests: CreateStandardRequest[] = [];
 
-    // Create the correct name if are duplicates project standards 
-    shopStandardsIdsToImport.forEach(shopStandardIdToImport => {
-      let shopStandardToImport = this.standardsDataSource.find(shopS => shopStandardIdToImport === shopS.id);
+    // Create the correct name if are duplicates project standards
+    shopStandardsIdsToImport.forEach((shopStandardIdToImport) => {
+      let shopStandardToImport = this.standardsDataSource.find((shopS) => shopStandardIdToImport === shopS.id);
       if (shopStandardToImport) {
         let shopStandardName = shopStandardToImport.name;
         let index = 1;
-        if (this.projectStandars.find(projectStandard => projectStandard.name === shopStandardToImport.name)) {
-          while (this.projectStandars.find(projectStandard => projectStandard.name === `${shopStandardToImport.name} ${index}`)) {
+        if (this.projectStandars.find((projectStandard) => projectStandard.name === shopStandardToImport.name)) {
+          while (
+            this.projectStandars.find(
+              (projectStandard) => projectStandard.name === `${shopStandardToImport.name} ${index}`
+            )
+          ) {
             index++;
           }
-          shopStandardName += " " + index.toString();
+          shopStandardName += ' ' + index.toString();
         }
 
         let standardRequest: CreateStandardRequest = {
           shopId: this.shopId,
           name: shopStandardName,
           projectId: this.selectedProjectId,
-          standardId: shopStandardToImport.id
-        }
-        standardsRequests.push(standardRequest)
+          standardId: shopStandardToImport.id,
+        };
+        standardsRequests.push(standardRequest);
       }
     });
     return standardsRequests;

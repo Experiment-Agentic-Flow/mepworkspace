@@ -1,14 +1,6 @@
 import { TranslocoService } from '@jsverse/transloco';
-import {
-  CommandRouter,
-  KeyboardEventKey,
-  ViewColumnInfo,
-  ViewState
-} from '@hcworkspace/ecui/ui-common';
-import {
-  FindCommandNames,
-  SpreadsheetClipboard
-} from '@hcworkspace/ecui/ui-common';
+import { CommandRouter, KeyboardEventKey, ViewColumnInfo, ViewState } from '@hcworkspace/ecui/ui-common';
+import { FindCommandNames, SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
 import { ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { ItemLookupTableCommands } from './item-lookup-table-commands';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
@@ -30,7 +22,7 @@ describe('ItemLookupTableCommands', () => {
     new ToolbarItem('delete', '', SpreadsheetRowCellCommandNames.Delete),
     new ToolbarItem('filldown', '', SpreadsheetRowCellCommandNames.Filldown),
     new ToolbarItem('undo', '', SpreadsheetRowCellCommandNames.Undo),
-    new ToolbarItem('redo', '', SpreadsheetRowCellCommandNames.Redo)
+    new ToolbarItem('redo', '', SpreadsheetRowCellCommandNames.Redo),
   ];
 
   beforeEach(() => {
@@ -56,25 +48,102 @@ describe('ItemLookupTableCommands', () => {
 
   describe('gridCommandKeyPressed', () => {
     it('should execute mapped commands when keyboard shortcuts are pressed', () => {
-      let all: {keyboardkey: string, ctrlKey: boolean, shiftKey: boolean, command: string, expectsPreventDefault: boolean}[] = [
-        { keyboardkey: 'C', ctrlKey: true, shiftKey: false, command: SpreadsheetRowCellCommandNames.ClipboardCopy, expectsPreventDefault: true },
-        { keyboardkey: 'V', ctrlKey: true, shiftKey: false, command: SpreadsheetRowCellCommandNames.ClipboardPaste, expectsPreventDefault: true },
-        { keyboardkey: 'X', ctrlKey: true, shiftKey: false, command: SpreadsheetRowCellCommandNames.ClipboardCut, expectsPreventDefault: true },
-        { keyboardkey: 'D', ctrlKey: true, shiftKey: false, command: SpreadsheetRowCellCommandNames.Filldown, expectsPreventDefault: true },
-        { keyboardkey: 'Z', ctrlKey: true, shiftKey: false, command: SpreadsheetRowCellCommandNames.Undo, expectsPreventDefault: true },
-        { keyboardkey: 'Y', ctrlKey: true, shiftKey: false, command: SpreadsheetRowCellCommandNames.Redo, expectsPreventDefault: true },
-        { keyboardkey: 'F', ctrlKey: true, shiftKey: false, command: FindCommandNames.ToggleFind, expectsPreventDefault: true },
-        { keyboardkey: KeyboardEventKey.F3, ctrlKey: false, shiftKey: false, command: FindCommandNames.FindNext, expectsPreventDefault: true },
-        { keyboardkey: KeyboardEventKey.F3, ctrlKey: false, shiftKey: true, command: FindCommandNames.FindPrevious, expectsPreventDefault: true },
-        { keyboardkey: KeyboardEventKey.Delete, ctrlKey: false, shiftKey: false, command: SpreadsheetRowCellCommandNames.Delete, expectsPreventDefault: false },
-        { keyboardkey: KeyboardEventKey.Backspace, ctrlKey: false, shiftKey: false, command: SpreadsheetRowCellCommandNames.Delete, expectsPreventDefault: false },
+      let all: {
+        keyboardkey: string;
+        ctrlKey: boolean;
+        shiftKey: boolean;
+        command: string;
+        expectsPreventDefault: boolean;
+      }[] = [
+        {
+          keyboardkey: 'C',
+          ctrlKey: true,
+          shiftKey: false,
+          command: SpreadsheetRowCellCommandNames.ClipboardCopy,
+          expectsPreventDefault: true,
+        },
+        {
+          keyboardkey: 'V',
+          ctrlKey: true,
+          shiftKey: false,
+          command: SpreadsheetRowCellCommandNames.ClipboardPaste,
+          expectsPreventDefault: true,
+        },
+        {
+          keyboardkey: 'X',
+          ctrlKey: true,
+          shiftKey: false,
+          command: SpreadsheetRowCellCommandNames.ClipboardCut,
+          expectsPreventDefault: true,
+        },
+        {
+          keyboardkey: 'D',
+          ctrlKey: true,
+          shiftKey: false,
+          command: SpreadsheetRowCellCommandNames.Filldown,
+          expectsPreventDefault: true,
+        },
+        {
+          keyboardkey: 'Z',
+          ctrlKey: true,
+          shiftKey: false,
+          command: SpreadsheetRowCellCommandNames.Undo,
+          expectsPreventDefault: true,
+        },
+        {
+          keyboardkey: 'Y',
+          ctrlKey: true,
+          shiftKey: false,
+          command: SpreadsheetRowCellCommandNames.Redo,
+          expectsPreventDefault: true,
+        },
+        {
+          keyboardkey: 'F',
+          ctrlKey: true,
+          shiftKey: false,
+          command: FindCommandNames.ToggleFind,
+          expectsPreventDefault: true,
+        },
+        {
+          keyboardkey: KeyboardEventKey.F3,
+          ctrlKey: false,
+          shiftKey: false,
+          command: FindCommandNames.FindNext,
+          expectsPreventDefault: true,
+        },
+        {
+          keyboardkey: KeyboardEventKey.F3,
+          ctrlKey: false,
+          shiftKey: true,
+          command: FindCommandNames.FindPrevious,
+          expectsPreventDefault: true,
+        },
+        {
+          keyboardkey: KeyboardEventKey.Delete,
+          ctrlKey: false,
+          shiftKey: false,
+          command: SpreadsheetRowCellCommandNames.Delete,
+          expectsPreventDefault: false,
+        },
+        {
+          keyboardkey: KeyboardEventKey.Backspace,
+          ctrlKey: false,
+          shiftKey: false,
+          command: SpreadsheetRowCellCommandNames.Delete,
+          expectsPreventDefault: false,
+        },
       ];
 
       let spy = jest.spyOn(subject.commandRouter, 'execute');
 
       all.forEach((entry) => {
         const preventDefaultSpy = jest.fn();
-        let event = { key: entry.keyboardkey, ctrlKey: entry.ctrlKey, shiftKey: entry.shiftKey, preventDefault: preventDefaultSpy } as unknown as KeyboardEvent;
+        let event = {
+          key: entry.keyboardkey,
+          ctrlKey: entry.ctrlKey,
+          shiftKey: entry.shiftKey,
+          preventDefault: preventDefaultSpy,
+        } as unknown as KeyboardEvent;
         subject.gridCommandKeyPressed(event);
         expect(spy).toHaveBeenCalledWith(entry.command, undefined);
         if (entry.expectsPreventDefault) {
@@ -96,7 +165,7 @@ describe('ItemLookupTableCommands', () => {
         subject.onToolbarButton(spydataEntry.id);
         expect(spy).toHaveBeenCalledWith(spydataEntry.cmdName, undefined);
         spy.mockClear();
-      })
+      });
     });
 
     it('should not execute any command for an unknown toolbar button id', () => {
@@ -117,7 +186,13 @@ describe('ItemLookupTableCommands', () => {
     it('should ignore a mapped letter key when no Ctrl/Cmd modifier is held', () => {
       const spy = jest.spyOn(subject.commandRouter, 'execute');
       const preventDefaultSpy = jest.fn();
-      const event = { key: 'c', ctrlKey: false, metaKey: false, shiftKey: false, preventDefault: preventDefaultSpy } as unknown as KeyboardEvent;
+      const event = {
+        key: 'c',
+        ctrlKey: false,
+        metaKey: false,
+        shiftKey: false,
+        preventDefault: preventDefaultSpy,
+      } as unknown as KeyboardEvent;
       subject.gridCommandKeyPressed(event);
       expect(spy).not.toHaveBeenCalled();
       expect(preventDefaultSpy).not.toHaveBeenCalled();
@@ -126,7 +201,13 @@ describe('ItemLookupTableCommands', () => {
     it('should execute a mapped letter command when the Cmd (metaKey) modifier is held', () => {
       const spy = jest.spyOn(subject.commandRouter, 'execute');
       const preventDefaultSpy = jest.fn();
-      const event = { key: 'c', ctrlKey: false, metaKey: true, shiftKey: false, preventDefault: preventDefaultSpy } as unknown as KeyboardEvent;
+      const event = {
+        key: 'c',
+        ctrlKey: false,
+        metaKey: true,
+        shiftKey: false,
+        preventDefault: preventDefaultSpy,
+      } as unknown as KeyboardEvent;
       subject.gridCommandKeyPressed(event);
       expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.ClipboardCopy, undefined);
       expect(preventDefaultSpy).toHaveBeenCalled();
@@ -156,7 +237,6 @@ describe('ItemLookupTableCommands', () => {
 
   describe('spreadSheetSelectionChanged', () => {
     it('should do queries on spreadSheetSelectionChanged', () => {
-
       let spy = jest.spyOn(subject, 'queryCommand');
 
       jest.useFakeTimers();
@@ -175,7 +255,6 @@ describe('ItemLookupTableCommands', () => {
 
   describe('spreadSheetClipboardChanged', () => {
     it('should do queries on spreadSheetClipboardChanged', () => {
-
       let spy = jest.spyOn(subject, 'queryCommand');
 
       jest.useFakeTimers();
@@ -196,7 +275,13 @@ describe('ItemLookupTableCommands', () => {
     it('should notify synchronously on spreadSheetSelectionChanged', () => {
       const notify = jest.fn();
       const subjectWithNotify = new ItemLookupTableCommands(
-        viewState, clipboard, undoRedoStack, toolbarHelper, commandRouter, notify);
+        viewState,
+        clipboard,
+        undoRedoStack,
+        toolbarHelper,
+        commandRouter,
+        notify
+      );
 
       subjectWithNotify.spreadSheetSelectionChanged();
 
@@ -206,7 +291,13 @@ describe('ItemLookupTableCommands', () => {
     it('should notify synchronously on spreadSheetClipboardChanged', () => {
       const notify = jest.fn();
       const subjectWithNotify = new ItemLookupTableCommands(
-        viewState, clipboard, undoRedoStack, toolbarHelper, commandRouter, notify);
+        viewState,
+        clipboard,
+        undoRedoStack,
+        toolbarHelper,
+        commandRouter,
+        notify
+      );
 
       subjectWithNotify.spreadSheetClipboardChanged();
 
@@ -217,7 +308,13 @@ describe('ItemLookupTableCommands', () => {
       jest.useRealTimers();
       const notify = jest.fn();
       const subjectWithNotify = new ItemLookupTableCommands(
-        viewState, clipboard, undoRedoStack, toolbarHelper, commandRouter, notify);
+        viewState,
+        clipboard,
+        undoRedoStack,
+        toolbarHelper,
+        commandRouter,
+        notify
+      );
 
       subjectWithNotify.refreshUndoRedoButtons();
 

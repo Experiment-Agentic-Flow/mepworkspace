@@ -1,12 +1,12 @@
 import { Component, provideZoneChangeDetection } from '@angular/core';
-import { fakeAsync, TestBed, tick, waitForAsync } from "@angular/core/testing";
-import { ProjectNameCellTemplateComponent } from "./project-name-cell-template.component";
+import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { ProjectNameCellTemplateComponent } from './project-name-cell-template.component';
 import { DxDataGridModule, DxTemplateModule, DxTooltipComponent } from 'devextreme-angular';
-import { RouterTestingModule } from "@angular/router/testing";
-import { BomCellTemplateComponent } from "./bom-cell-template.component";
-import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
-import { ProjectsFacade } from "@hcworkspace/shared/platform/projects/data-access";
-import { EMPTY } from "rxjs";
+import { RouterTestingModule } from '@angular/router/testing';
+import { BomCellTemplateComponent } from './bom-cell-template.component';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { EMPTY } from 'rxjs';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -17,17 +17,16 @@ import { EMPTY } from "rxjs";
     ></dxi-data-grid-column>
     <mep-project-name-cell-template></mep-project-name-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
-
 class WrapperComponent {
   dataSource = [
     {
       projectId: 'projectId',
-      projectName: 'test'
-    }
+      projectName: 'test',
+    },
   ];
-};
+}
 
 const projectsFacadeStub = <any>{
   selectedProjectId$: EMPTY,
@@ -35,23 +34,21 @@ const projectsFacadeStub = <any>{
 };
 
 describe('ProjectNameCellTemplateComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [
-          DxDataGridModule,
-          DxTemplateModule,
-          RouterTestingModule.withRoutes([{ path: 'projects/projectId', component: BomCellTemplateComponent }]),
-        ],
-        providers: [
-          { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
-          { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
-        provideZoneChangeDetection()
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        DxDataGridModule,
+        DxTemplateModule,
+        RouterTestingModule.withRoutes([{ path: 'projects/projectId', component: BomCellTemplateComponent }]),
       ],
-        declarations: [ProjectNameCellTemplateComponent, DxTooltipComponent, WrapperComponent]
-      }).compileComponents();
-    })
-  );
+      providers: [
+        { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+        provideZoneChangeDetection(),
+      ],
+      declarations: [ProjectNameCellTemplateComponent, DxTooltipComponent, WrapperComponent],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

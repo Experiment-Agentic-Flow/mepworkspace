@@ -10,7 +10,7 @@ import { from } from 'rxjs';
   selector: 'mep-hangers-selection',
   templateUrl: './selection.component.html',
   styleUrls: ['./selection.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SelectionComponent implements OnInit {
   numberOfSelectedElements: number;
@@ -29,29 +29,31 @@ export class SelectionComponent implements OnInit {
     this.isSystemSelected = false;
   }
 
-  ngOnInit() { }
+  ngOnInit() {}
 
   async sendSelectionMethod(event: any) {
     if (event.selectedItem === null) {
       return;
     }
-    
-    from<Promise<any>>(this.messageHandler.sendRequestAsync('OnSelectionCommand', [event.itemData.ID])).subscribe((requestResponse) => {
-      if (requestResponse === null) {
-        return;
+
+    from<Promise<any>>(this.messageHandler.sendRequestAsync('OnSelectionCommand', [event.itemData.ID])).subscribe(
+      (requestResponse) => {
+        if (requestResponse === null) {
+          return;
+        }
+
+        this.numberOfSelectedElements = requestResponse.result.item1;
+        this.numberOfSelectedSystems = requestResponse.result.item2;
+        if (this.numberOfSelectedSystems > 0) {
+          this.isSystemSelected = true;
+        } else {
+          this.isSystemSelected = false;
+        }
+
+        if (this.numberOfSelectedElements > 0) {
+          this.store.dispatch(UpdateValidSelection({ validSelection: true }));
+        }
       }
-  
-      this.numberOfSelectedElements = requestResponse.result.item1;
-      this.numberOfSelectedSystems = requestResponse.result.item2;
-      if(this.numberOfSelectedSystems > 0) {
-        this.isSystemSelected = true;
-      } else {
-        this.isSystemSelected = false;
-      }
-  
-      if (this.numberOfSelectedElements > 0) {
-        this.store.dispatch(UpdateValidSelection({ validSelection: true }));
-      }
-    })
+    );
   }
 }
