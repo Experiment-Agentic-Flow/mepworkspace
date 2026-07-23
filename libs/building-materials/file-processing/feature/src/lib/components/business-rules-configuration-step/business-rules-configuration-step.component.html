@@ -165,7 +165,11 @@
           <dx-select-box
             class="formula-select"
             [class.formula-select-required]="clearedRequiredFields().has(cellData.data.targetField)"
-            [placeholder]="clearedRequiredFields().has(cellData.data.targetField) ? 'Business Rule is Required' : 'Select Business Rule'"
+            [placeholder]="
+              clearedRequiredFields().has(cellData.data.targetField)
+                ? 'Business Rule is Required'
+                : 'Select Business Rule'
+            "
             displayExpr="label"
             valueExpr="value"
             itemTemplate="formulaItemTemplate"
@@ -221,10 +225,10 @@
             >
               <modus-wc-icon name="add" size="xs"></modus-wc-icon>
               Create New Business Rule
+              @if (cellData.data.isRequiredRule) {
+                <span class="required-asterisk">*</span>
+              }
             </modus-wc-button>
-            @if (cellData.data.isRequiredRule) {
-              <span class="required-asterisk">*</span>
-            }
           </div>
         }
       } @else {
