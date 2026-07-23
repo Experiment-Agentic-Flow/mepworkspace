@@ -12,13 +12,13 @@ const http = require('http');
  * Ordered by likelihood (ASP.NET Core default first)
  */
 const SWAGGER_PATTERNS = [
-  '/swagger/v1/swagger.json',  // ASP.NET Core default - MOST COMMON for HCUI services
-  '/swagger/v2/swagger.json',  // Alternative version
-  '/swagger/swagger.json',     // Alternative path
-  '/swagger.json',             // Minimal path
-  '/openapi.json',             // OpenAPI 3.x convention
-  '/api-docs',                 // Some frameworks
-  '/swagger/index.html',       // Swagger UI page (fallback)
+  '/swagger/v1/swagger.json', // ASP.NET Core default - MOST COMMON for HCUI services
+  '/swagger/v2/swagger.json', // Alternative version
+  '/swagger/swagger.json', // Alternative path
+  '/swagger.json', // Minimal path
+  '/openapi.json', // OpenAPI 3.x convention
+  '/api-docs', // Some frameworks
+  '/swagger/index.html', // Swagger UI page (fallback)
 ];
 
 /**
@@ -103,16 +103,14 @@ function fetchJson(url, options = {}) {
       path: urlObj.pathname + urlObj.search,
       method: 'GET',
       headers: {
-        'Accept': 'application/json',
+        Accept: 'application/json',
         'User-Agent': 'MEP-Workspace-Service-Discovery/1.0',
       },
     };
 
     // Add authentication if provided
     if (authToken) {
-      reqOptions.headers['Authorization'] = authToken.startsWith('Bearer ')
-        ? authToken
-        : `Bearer ${authToken}`;
+      reqOptions.headers['Authorization'] = authToken.startsWith('Bearer ') ? authToken : `Bearer ${authToken}`;
     }
 
     const req = protocol.request(reqOptions, (res) => {
@@ -158,9 +156,7 @@ function fetchJson(url, options = {}) {
  * @returns {boolean} True if valid
  */
 function isValidSwaggerSpec(spec) {
-  return spec &&
-    (spec.swagger === '2.0' || spec.openapi?.startsWith('3.')) &&
-    (spec.paths || spec.components);
+  return spec && (spec.swagger === '2.0' || spec.openapi?.startsWith('3.')) && (spec.paths || spec.components);
 }
 
 /**
@@ -209,7 +205,7 @@ function extractEndpoints(spec, baseUrl) {
 function extractParameters(operationParams, pathParams) {
   const allParams = [...pathParams, ...operationParams];
 
-  return allParams.map(param => ({
+  return allParams.map((param) => ({
     name: param.name,
     in: param.in,
     required: param.required || false,
@@ -290,13 +286,13 @@ function extractSchemas(spec) {
 async function fetchMultipleSpecs(services, options = {}) {
   // Parallelize all fetch operations for better performance (~90% faster)
   // Each service fetch is independent and can happen concurrently
-  const promises = services.map(service =>
+  const promises = services.map((service) =>
     fetchSwaggerSpec(service.devUrl, options)
-      .then(result => ({
+      .then((result) => ({
         ...service,
         swagger: result,
       }))
-      .catch(error => ({
+      .catch((error) => ({
         ...service,
         swagger: {
           success: false,

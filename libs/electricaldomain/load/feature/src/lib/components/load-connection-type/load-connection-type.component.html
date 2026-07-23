@@ -1,9 +1,10 @@
-@let connType = {val: connectionType$ | async, opts:connectionTypeOptions$ | async };
-@if((connType.val !== null && connType.val !== undefined) && connType.opts && connType.opts.available) {
-    <mep-electricaldomain-connection-type
-        [connectionType]="connType.val"
-        [connectionTypeOptions]="connType.opts.availableOptions"
-        [isInputEnabledValue]="isInputEnabledSignal()"  
-        (outConnectionType)="onClickConnectionType($event)">
-    </mep-electricaldomain-connection-type>
+@let connType = { val: connectionType$ | async, opts: connectionTypeOptions$ | async };
+@if (connType.val !== null && connType.val !== undefined && connType.opts && connType.opts.available) {
+  <mep-electricaldomain-connection-type
+    [connectionType]="connType.val"
+    [connectionTypeOptions]="connType.opts.availableOptions"
+    [isInputEnabledValue]="isInputEnabledSignal()"
+    (outConnectionType)="onClickConnectionType($event)"
+  >
+  </mep-electricaldomain-connection-type>
 }

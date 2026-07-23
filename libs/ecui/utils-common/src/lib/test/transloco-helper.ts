@@ -4,7 +4,7 @@ import { of } from 'rxjs';
 export class TranslocoHelper {
   static serviceStub: TranslocoService = <any>{
     translate() {
-      return ''
+      return '';
     },
     getActiveLang() {
       return '';
@@ -12,10 +12,10 @@ export class TranslocoHelper {
     config: {
       availableLangs: ['ro-ro'],
       defaultLang: 'ro-ro',
-      reRenderOnLangChange: false
+      reRenderOnLangChange: false,
     },
     langChanges$: of({}),
-    events$: of({})
+    events$: of({}),
   };
 
   static provide() {

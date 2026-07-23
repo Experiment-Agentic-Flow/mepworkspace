@@ -2,16 +2,9 @@ import { EstimateItem } from '../../data/estimate-item';
 import { Pass, PassType, PassValue } from '../../data/pass';
 import { PassTable } from '../../data/pass-table';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import {
-  FieldPath,
-  FieldUtils,
-} from '@hcworkspace/ecui/utils-common';
-import {
-  ChangeMethod,
-} from '@hcworkspace/ecui/utils-common-model';
-import {
-  ViewState,
-} from '@hcworkspace/ecui/ui-common';
+import { FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
+import { ViewState } from '@hcworkspace/ecui/ui-common';
 
 export const PASS_NOT_FOUND = 'PASS_NOT_FOUND';
 export const CONVERSION_ERROR = 'CONVERSION_ERROR';
@@ -26,11 +19,11 @@ export class EstimateItemPassModifier {
     passNumberReplaced: number,
     unitRepository: UnitRepository,
     viewState: ViewState,
-    uiContext: {components: { component: any; data: any }[]}
-  ) : {
-    failureReason : string | undefined;
-    annotationsBefore? : string[];
-    annotationsAfter? : string[];
+    uiContext: { components: { component: any; data: any }[] }
+  ): {
+    failureReason: string | undefined;
+    annotationsBefore?: string[];
+    annotationsAfter?: string[];
   } {
     const passKey = Pass.composePassNumberFieldName(passNumberReplaced);
     const replacedPass = estimateItem.passesByNumber[passKey];
@@ -43,17 +36,22 @@ export class EstimateItemPassModifier {
     const takeoffUnit = estimateItem.takeoffUnit ?? '';
     const annotationsBefore = EstimateItemPassModifier.getLinkedAnnotationsFromPasses(estimateItem);
     const existingTakeoffQuantity = estimateItem.takeoffQuantity ?? 0;
-    const passResult = new PassValue(
-      '',
-      resultUnit,
-      resultValue
-    );
+    const passResult = new PassValue('', resultUnit, resultValue);
 
     let passTable = new PassTable(estimateItem.passesByNumber);
 
-    const newPass = passTable.replacePass(passNumberReplaced, replacedPass.type, passRemark, replacedPass.formulaId, passValues, passResult);
+    const newPass = passTable.replacePass(
+      passNumberReplaced,
+      replacedPass.type,
+      passRemark,
+      replacedPass.formulaId,
+      passValues,
+      passResult
+    );
 
-    const newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) => unitRepository.doUnitConversion(value, fromUnit, toUnit));
+    const newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) =>
+      unitRepository.doUnitConversion(value, fromUnit, toUnit)
+    );
 
     if (newValue === undefined) {
       return { failureReason: CONVERSION_ERROR };
@@ -94,11 +92,11 @@ export class EstimateItemPassModifier {
     passNumberToRemove: number,
     unitRepository: UnitRepository,
     viewState: ViewState,
-    uiContext: {components: { component: any; data: any }[]}
-  ) : {
-    failureReason : string | undefined;
-    annotationsBefore? : string[];
-    annotationsAfter? : string[];
+    uiContext: { components: { component: any; data: any }[] }
+  ): {
+    failureReason: string | undefined;
+    annotationsBefore?: string[];
+    annotationsAfter?: string[];
   } {
     const passKey = Pass.composePassNumberFieldName(passNumberToRemove);
     const removedPass = estimateItem.passesByNumber[passKey];
@@ -115,7 +113,9 @@ export class EstimateItemPassModifier {
 
     passTable.removePass(passNumberToRemove);
 
-    let newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) => unitRepository.doUnitConversion(value, fromUnit, toUnit));
+    let newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) =>
+      unitRepository.doUnitConversion(value, fromUnit, toUnit)
+    );
     if (newValue === undefined) {
       return { failureReason: CONVERSION_ERROR };
     }
@@ -145,11 +145,11 @@ export class EstimateItemPassModifier {
     changeMethod: ChangeMethod,
     unitRepository: UnitRepository,
     viewState: ViewState,
-    uiContext: {components: { component: any; data: any }[]}
-  ) : {
-    failureReason : string | undefined;
-    annotationsBefore? : string[];
-    annotationsAfter? : string[];
+    uiContext: { components: { component: any; data: any }[] }
+  ): {
+    failureReason: string | undefined;
+    annotationsBefore?: string[];
+    annotationsAfter?: string[];
   } {
     const oldTakeoffQuantity = estimateItem.takeoffQuantity ?? 0;
     const takeoffUnit = estimateItem.takeoffUnit ?? '';
@@ -169,18 +169,16 @@ export class EstimateItemPassModifier {
     const fieldName = EstimateItem.nameof('takeoffQuantity');
     const annotationsBefore = EstimateItemPassModifier.getLinkedAnnotationsFromPasses(estimateItem);
 
-    const passResult = new PassValue(
-      '',
-      resultUnit,
-      resultValue
-    );
+    const passResult = new PassValue('', resultUnit, resultValue);
 
     let passTable = new PassTable(estimateItem.passesByNumber);
 
     const pass = passTable.addPass(passType, passRemark, passValues, passResult);
     pass.formulaId = formulaId;
 
-    const newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) => unitRepository.doUnitConversion(value, fromUnit, toUnit));
+    const newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) =>
+      unitRepository.doUnitConversion(value, fromUnit, toUnit)
+    );
     if (newValue === undefined) {
       return { failureReason: CONVERSION_ERROR };
     }
@@ -211,8 +209,8 @@ export class EstimateItemPassModifier {
   public static getLinkedAnnotationsFromPasses(estimateItem: EstimateItem): string[] {
     const passes = PassTable.loadPassesByNumber(estimateItem.passesByNumber);
     const annotations: { [annotation: string]: boolean } = {};
-    passes.forEach(pass => {
-      pass.values.forEach(pv => {
+    passes.forEach((pass) => {
+      pass.values.forEach((pv) => {
         if (pv.annotationId) {
           annotations[pv.annotationId] = true;
         }

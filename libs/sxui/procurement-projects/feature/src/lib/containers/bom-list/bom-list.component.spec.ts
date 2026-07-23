@@ -20,7 +20,7 @@ describe('BomListComponent', () => {
   const ordersFacadeStub = MockService(OrdersFacade, {
     ordersBreadcrumbs$: EMPTY,
   });
-  
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -28,17 +28,14 @@ describe('BomListComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
         RouterTestingModule.withRoutes([{ path: 'bom', component: MockComponent(BomComponent) }]),
       ],
       declarations: [BomListComponent, MockComponent(MepBreadcrumbComponent), MockComponent(BomListGridComponent)],
-      providers: [
-        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: OrdersFacade, useFactory: () => ordersFacadeStub }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -55,15 +52,15 @@ describe('BomListComponent', () => {
   describe('ngOnInit', () => {
     it('should populate this.breadcrumbs$', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.ordersBreadcrumbs$ = of([{id:'test-id', name:'test-name', path:'test-path'}]);
+      ordersFacade.ordersBreadcrumbs$ = of([{ id: 'test-id', name: 'test-name', path: 'test-path' }]);
 
       fixture = TestBed.createComponent(BomListComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
       const breadCrumbComponent = fixture.debugElement
-          .query(By.directive(MepBreadcrumbComponent))
-          .injector.get(MepBreadcrumbComponent);
+        .query(By.directive(MepBreadcrumbComponent))
+        .injector.get(MepBreadcrumbComponent);
 
       expect(breadCrumbComponent.breadcrumbList.length).toEqual(1);
     });

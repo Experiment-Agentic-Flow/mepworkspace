@@ -1,7 +1,7 @@
-import { ConditionInfo } from "@hcworkspace/ecui/utils-common-model";
+import { ConditionInfo } from '@hcworkspace/ecui/utils-common-model';
 import { EstimatingEntity } from './estimating-entity';
-import { TotalsPageItemType } from "./totals-page-item-type";
-import { MarkupCalcType } from "./markup-calc-type";
+import { TotalsPageItemType } from './totals-page-item-type';
+import { MarkupCalcType } from './markup-calc-type';
 
 export class TotalsPageItemBase extends EstimatingEntity {
   public name: string;

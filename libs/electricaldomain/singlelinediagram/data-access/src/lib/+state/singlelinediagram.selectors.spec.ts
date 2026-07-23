@@ -13,7 +13,7 @@ describe('Singlelinediagram Selectors', () => {
     ({
       id,
       name: name || `name-${id}`,
-    } as SinglelinediagramEntity);
+    }) as SinglelinediagramEntity;
 
   let state: SinglelinediagramPartialState;
 

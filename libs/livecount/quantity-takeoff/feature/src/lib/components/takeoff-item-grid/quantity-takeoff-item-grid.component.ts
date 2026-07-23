@@ -18,7 +18,6 @@ import {
   MEPGridOptions,
   createExtensionMethods,
   createSelectionOptions,
-  rowSelectorColumn,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemDataSourceConfig } from './configuration/takeoff-item-data-source-config';
@@ -37,7 +36,17 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { distinctUntilChanged, filter, map, pairwise, shareReplay, switchMap, take, takeUntil, tap } from 'rxjs/operators';
+import {
+  distinctUntilChanged,
+  filter,
+  map,
+  pairwise,
+  shareReplay,
+  switchMap,
+  take,
+  takeUntil,
+  tap,
+} from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, fromEvent, merge, of, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
@@ -119,13 +128,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() viewInactiveColumnInfo: EventEmitter<{ inactiveColumnInfo?: string[] }> = new EventEmitter();
-  isOnlyRemainingElement: boolean = false;
   show3DView = true;
   activePropertiesList: ActivePropertiesInfo[] = [];
   activePropertyDefinitionsWithIds: ActivePropertiesInfo[];
   groupingDefinitionsChanged: boolean = false;
   minCountValue = 0;
-  readonly isMultiselectEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_Multiselect');
   private  isMergeTakeoffFeatureEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_MergeTakeoffItems');
   readonly isAddTakeoffWorkflowActive = signal(false);
   readonly isTriggeredFromElementGrid = signal(false);
@@ -164,19 +171,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         }
       });
 
-    if (!this.isMultiselectEnabled()) {
-      this.quantityTakeoffManagerFacade.rowsSelected$
-        .pipe(
-          filter(({ parentId }) => !!parentId),
-          takeUntilDestroyed()
-        )
-        .subscribe(() => {
-          this.doNotTriggerSelectionChange.set(true);
-          this.itemsGrid.dxGrid.instance.deselectAll();
-          this.doNotTriggerSelectionChange.set(false);
-        });
-    }
-
     this.quantityTakeoffManagerFacade.clearRowsSelection$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.doNotTriggerSelectionChange.set(true);
       this.itemsGrid.dxGrid.instance.deselectAll();
@@ -186,7 +180,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.gridViewsApi.setGridEdited(false);
-    this.gridViewsApi.updateGridViewSuccessEvent$()
+    this.gridViewsApi
+      .updateGridViewSuccessEvent$()
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(() => {
         this.gridViewsApi.setGridEdited(false);
@@ -536,15 +531,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     const baseColumns = this.gridOptions.columns;
 
     return [
-      ...(!this.isMultiselectEnabled()
-        ? [
-            {
-              ...rowSelectorColumn,
-              fixed: true,
-              visibleIndex: 0,
-            },
-          ]
-        : []),
       ...baseColumns.map((column, index) => {
         const isProductName = is3DProperty(column.name) && column.caption === 'Product Name';
 
@@ -556,7 +542,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           fixed: column.fixed,
           caption: column.caption,
           visible: !isProductName,
-          visibleIndex: index + 1,
+          visibleIndex: index,
         };
 
         return newColumn;
@@ -589,7 +575,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private async deleteRowFromGrid() {
-    const selectedRows = await this.resolveSelectedRows();
+    const selectedRows = this.quantityTakeoffManagerFacade.selectedRows();
     const { selectedItemRows, selectedElementRows } = this.partitionSelectedRows(selectedRows);
     const updatedParents = await this.computeUpdatedParents(selectedElementRows);
 
@@ -601,17 +587,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.quantityTakeoffManagerFacade.deleteTakeoffEntriesResponse$
       .pipe(take(1))
       .subscribe((response) => this.handleDeleteResponse(response));
-  }
-
-  private async resolveSelectedRows(): Promise<ConnectFileItem[]> {
-    const selectedRows = this.quantityTakeoffManagerFacade.selectedRows();
-
-    if (!this.isMultiselectEnabled() && this.isOnlyRemainingElement) {
-      const parentRow = await this.itemsGrid.dxGrid.instance.byKey(selectedRows[0].parentId);
-      selectedRows.splice(0, 0, parentRow);
-    }
-
-    return selectedRows;
   }
 
   private partitionSelectedRows(selectedRows: ConnectFileItem[]): {
@@ -665,10 +640,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     } else {
       this.toastService.error(this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed'));
     }
-  }
-
-  updateIsOnlyRemainingElement(event) {
-    this.isOnlyRemainingElement = event;
   }
 
   viewToggleButtonClicked() {
@@ -783,7 +754,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     this.initializeOnTakeoffManagerLoaded();
 
-    this.gridViewsApi.isApplicationSettingsGroupExists$()
+    this.gridViewsApi
+      .isApplicationSettingsGroupExists$()
       .pipe(
         filter((exists) => exists !== undefined),
         take(1)
@@ -796,7 +768,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.gridViewsApi.isGridViewUpdated$()
+    this.gridViewsApi
+      .isGridViewUpdated$()
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((updated) => updated && !this.selectedView.isDefaultView)
@@ -818,11 +791,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
               // Only include visible columns (not marked as hidden)
               !col.isHidden &&
               // Exclude documentName
-              col.id !== 'documentName' &&
-              // In single-select mode, rowSelector exists in activeColumnsList and must be excluded
-              // from fieldsToProject. When multiselect is enabled, rowSelector is never added.
-              // The below rowSelector check should be removed once the LC_3DQTO_Multiselect flag is removed.
-              (this.isMultiselectEnabled() || col.id !== this.gridConfig.rowSelector)
+              col.id !== 'documentName'
           )
           .map((col) => col.id);
 
@@ -837,7 +806,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.gridViewsApi.selectedView$()
+    this.gridViewsApi
+      .selectedView$()
       .pipe(
         filter((selectedView): selectedView is View => !!selectedView),
         distinctUntilChanged((prev, curr) => prev.id === curr.id),
@@ -1123,16 +1093,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.dataSource = this.takeoffItems;
     this.gridOptions.editing.trimValues = true;
     this.gridOptions.editing.newRowHasExclusivity = false;
-    if (this.isMultiselectEnabled()) {
-      this.gridOptions.selection = createSelectionOptions({
-        mode: 'multiple',
-        selectAllMode: 'allPages',
-        allowSelectAll: true,
-        showCheckBoxesMode: 'onClick',
-      });
-    } else {
-      this.gridOptions.selection.showRowSelector = true;
-    }
+    this.gridOptions.selection = createSelectionOptions({
+      mode: 'multiple',
+      selectAllMode: 'allPages',
+      allowSelectAll: true,
+      showCheckBoxesMode: 'onClick',
+    });
     this.gridOptions.stateStoring.customLoad = () => this.gridViewsApi.loadSelectedViewGridConfig();
     this.gridOptions.stateStoring.customSave = (e) => this.currentGridState(e);
 
@@ -1157,9 +1123,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private onSelectionChanged(e) {
-    this.quantityTakeoffManagerFacade.rowsSelected(e.selectedRowsData, null, this.isMultiselectEnabled());
+    this.quantityTakeoffManagerFacade.rowsSelected(e.selectedRowsData, null);
 
-    if (this.isMultiselectEnabled() && !this.isTriggeredFromElementGrid()) {
+    if (!this.isTriggeredFromElementGrid()) {
       if (e.currentSelectedRowKeys.length > 0) {
         this.quantityTakeoffGridsCoordinatorService.itemsSelected(
           e.currentSelectedRowKeys.map((key) => ({

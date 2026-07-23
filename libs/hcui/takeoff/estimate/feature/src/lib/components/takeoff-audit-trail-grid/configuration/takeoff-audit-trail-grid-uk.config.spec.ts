@@ -16,7 +16,7 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
     currencySymbolSubject = new ReplaySubject(1);
     userIdSubject = new ReplaySubject(1);
 
-    const hcuiEstimatesApiStub = <any> {
+    const hcuiEstimatesApiStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
     };
 
@@ -24,11 +24,11 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
       catalogNumber: { dataField: 'catalogNumber', name: 'catalogNumber' },
       itemDescription: { dataField: 'itemDescription', name: 'itemDescription' },
       size: { dataField: 'sizeString', name: 'sizeString' },
-      installationType: { dataField: 'installationType', name: 'installationType'},
+      installationType: { dataField: 'installationType', name: 'installationType' },
       manufacturer: { dataField: 'manufacturer', name: 'manufacturer' },
-      material: { dataField: 'material', name: 'material'},
-      color: { dataField: 'color', name: 'color'},
-      finish: { dataField: 'finish', name: 'finish'},
+      material: { dataField: 'material', name: 'material' },
+      color: { dataField: 'color', name: 'color' },
+      finish: { dataField: 'finish', name: 'finish' },
       workBreakdownColumns: [
         { dataField: 'wbs-extended-1', name: 'wbs-extended-1' },
         { dataField: 'wbs-extended-2', name: 'wbs-extended-2' },
@@ -54,19 +54,19 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
         TakeoffAuditTrailGridUkConfig,
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApiStub }
+        { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApiStub },
       ],
     });
   });
 
   it('should provide currency to TakeoffAuditTrail grid for UK', fakeAsync(() => {
-    console.log("PUSHING SYMBOL VALUE")
+    console.log('PUSHING SYMBOL VALUE');
     currencySymbolSubject.next('£');
     tick(100);
 
     const config = TestBed.inject(TakeoffAuditTrailGridUkConfig);
-    
-    console.log("ASSERT")
+
+    console.log('ASSERT');
     expect(config.options.currencySymbol).toEqual('£');
   }));
 

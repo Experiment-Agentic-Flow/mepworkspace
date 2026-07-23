@@ -11,9 +11,7 @@ describe('ConfirmationPopupComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ConfirmationPopupComponent],
       imports: [DxPopupModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConfirmationPopupComponent);

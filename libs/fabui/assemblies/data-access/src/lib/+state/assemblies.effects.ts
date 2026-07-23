@@ -18,9 +18,17 @@ export class AssembliesEffects {
   } as const;
 
   private static readonly STORAGE_KEYS = {
-    colorizeEnabled: { key: 'fabui.assemblies.colorizeEnabled', behavior: WebStorageBehavior.Local } as WebStorageContext<boolean>,
-    tagsEnabled: { key: 'fabui.assemblies.tagsEnabled', behavior: WebStorageBehavior.Local } as WebStorageContext<boolean>,
-    selectionMode: { key: 'fabui.assemblies.selectionMode', behavior: WebStorageBehavior.Local } as WebStorageContext<'assemblies' | 'parts'>,
+    colorizeEnabled: {
+      key: 'fabui.assemblies.colorizeEnabled',
+      behavior: WebStorageBehavior.Local,
+    } as WebStorageContext<boolean>,
+    tagsEnabled: {
+      key: 'fabui.assemblies.tagsEnabled',
+      behavior: WebStorageBehavior.Local,
+    } as WebStorageContext<boolean>,
+    selectionMode: { key: 'fabui.assemblies.selectionMode', behavior: WebStorageBehavior.Local } as WebStorageContext<
+      'assemblies' | 'parts'
+    >,
   } as const;
 
   private readonly actions$ = inject(Actions);
@@ -32,10 +40,7 @@ export class AssembliesEffects {
       ofType(AssembliesActions.loadAssemblies),
       mergeMap((action) =>
         this.assembliesService
-          .searchAssemblies(
-            action.request,
-            action.apiMessagesContext ?? AssembliesEffects.API_CONTEXTS.load
-          )
+          .searchAssemblies(action.request, action.apiMessagesContext ?? AssembliesEffects.API_CONTEXTS.load)
           .pipe(
             map((response) =>
               AssembliesActions.loadAssembliesSuccess({
@@ -59,9 +64,7 @@ export class AssembliesEffects {
           .getAssembly(action.id, action.apiMessagesContext ?? AssembliesEffects.API_CONTEXTS.getById)
           .pipe(
             map((assembly) => AssembliesActions.getAssemblySuccess({ assembly })),
-            catchError((error) =>
-              of(AssembliesActions.getAssemblyFailure({ error: error?.message ?? String(error) }))
-            )
+            catchError((error) => of(AssembliesActions.getAssemblyFailure({ error: error?.message ?? String(error) })))
           )
       )
     )
@@ -167,11 +170,20 @@ export class AssembliesEffects {
         tap((action) => {
           const keys = AssembliesEffects.STORAGE_KEYS;
           if (action.type === AssembliesActions.setColorizeEnabled.type) {
-            this.webStorageService.set(keys.colorizeEnabled, (action as ReturnType<typeof AssembliesActions.setColorizeEnabled>).enabled);
+            this.webStorageService.set(
+              keys.colorizeEnabled,
+              (action as ReturnType<typeof AssembliesActions.setColorizeEnabled>).enabled
+            );
           } else if (action.type === AssembliesActions.setTagsEnabled.type) {
-            this.webStorageService.set(keys.tagsEnabled, (action as ReturnType<typeof AssembliesActions.setTagsEnabled>).enabled);
+            this.webStorageService.set(
+              keys.tagsEnabled,
+              (action as ReturnType<typeof AssembliesActions.setTagsEnabled>).enabled
+            );
           } else if (action.type === AssembliesActions.setSelectionMode.type) {
-            this.webStorageService.set(keys.selectionMode, (action as ReturnType<typeof AssembliesActions.setSelectionMode>).mode);
+            this.webStorageService.set(
+              keys.selectionMode,
+              (action as ReturnType<typeof AssembliesActions.setSelectionMode>).mode
+            );
           }
         })
       ),

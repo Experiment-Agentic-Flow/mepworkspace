@@ -7,4 +7,3 @@ jest.mock('@azure/storage-blob', () => {
     __esModule: true,
   };
 });
-

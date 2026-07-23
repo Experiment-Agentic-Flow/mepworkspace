@@ -8,7 +8,7 @@ import { Router } from '@angular/router';
   selector: 'mep-request-license',
   templateUrl: './request-license.component.html',
   styleUrls: ['./request-license.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class RequestLicenseComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();

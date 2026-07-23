@@ -1,6 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { accessTokenConstant, externalAuthenticationConstant } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import {
+  accessTokenConstant,
+  externalAuthenticationConstant,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ElectricalDomainAuthService } from 'libs/electricaldomain/common/data-access/src/lib/auth.services';
 import { Subject, filter, takeUntil } from 'rxjs';
@@ -44,24 +47,25 @@ loadMessages({
   selector: 'mep-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = 'electricaldomain';
-  
+
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade, private aptrinsicService: AptrinsicService,
-    private translocoService: TranslocoService) {}
+  constructor(
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private aptrinsicService: AptrinsicService,
+    private translocoService: TranslocoService
+  ) {}
 
   ngOnInit(): void {
     // Set initial DevExtreme locale
     locale(this.translocoService.getActiveLang());
 
     // Keep DevExtreme locale in sync when Transloco language changes
-    this.translocoService.langChanges$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((lang) => locale(lang));
+    this.translocoService.langChanges$.pipe(takeUntil(this.unsubscribe$)).subscribe((lang) => locale(lang));
 
     this.mepAuthenticateFacade.sessionToken$
       .pipe(
@@ -70,7 +74,6 @@ export class AppComponent implements OnInit, OnDestroy {
       )
       .subscribe((x) => {
         this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
-       
       });
   }
 

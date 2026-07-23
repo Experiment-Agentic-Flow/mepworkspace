@@ -11,9 +11,7 @@ describe('ScalesWithoutDropdownCellTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ScalesWithoutDropdownCellTemplateComponent, DxTemplateTestDoubleDirective],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

@@ -2,7 +2,11 @@ import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { CostType, Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { collectDeepDifferences } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/calculations/object-difference-collector.test-utils';
-import { TakeoffOkClickedPayload, throwOnDifferences, writeTestReportFile } from './add-estimate-item-takeoff-validator.test-utils';
+import {
+  TakeoffOkClickedPayload,
+  throwOnDifferences,
+  writeTestReportFile,
+} from './add-estimate-item-takeoff-validator.test-utils';
 
 /**
  * Second validation layer: converts the okClicked payload to EstimateItems via
@@ -21,17 +25,9 @@ import { TakeoffOkClickedPayload, throwOnDifferences, writeTestReportFile } from
  */
 const RUNTIME_GENERATED_KEY_PATTERNS = ['**.id', '**.parentItemId'];
 
-const KEYS_TO_REMOVE = new Set<string>([
-  'lastModifiedBy',
-  'lastModifiedById',
-  'createdBy',
-  'createdById',
-]);
+const KEYS_TO_REMOVE = new Set<string>(['lastModifiedBy', 'lastModifiedById', 'createdBy', 'createdById']);
 
-export function exportEstimateItemsOutput(
-  emitted: TakeoffOkClickedPayload,
-  fixtureCostTypes: CostTypeDto[]
-): object {
+export function exportEstimateItemsOutput(emitted: TakeoffOkClickedPayload, fixtureCostTypes: CostTypeDto[]): object {
   const estimate = new Estimate('test-estimate', 'Test Estimate');
   (fixtureCostTypes ?? []).forEach((dto) => {
     const costType = new CostType(estimate, dto.id, dto.name, dto.code);

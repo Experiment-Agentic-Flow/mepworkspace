@@ -38,9 +38,7 @@ describe('CountLengthEditCellTemplateComponent', () => {
           },
         }),
       ],
-      providers: [provideNgReflectAttributes(),
-        provideZoneChangeDetection()
-      ],
+      providers: [provideNgReflectAttributes(), provideZoneChangeDetection()],
     }).compileComponents();
   });
 

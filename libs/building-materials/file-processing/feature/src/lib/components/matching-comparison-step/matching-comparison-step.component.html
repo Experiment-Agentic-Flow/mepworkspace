@@ -90,7 +90,7 @@
       </div>
 
       <dxo-data-grid-paging [pageSize]="pageSize" />
-      <dxo-data-grid-pager [showNavigationButtons]="true" [visible]="true" />
+      <dxo-data-grid-pager [showNavigationButtons]="true" [visible]="!!totalItems()" />
     </dx-data-grid>
   </div>
 
@@ -163,10 +163,14 @@
             <div *dxTemplate="let cell of 'columnCellTemplate'">
               @if (!!cell.value) {
                 <modus-wc-tooltip [content]="cell.value" position="bottom" [disabled]="!columnOverflow.isOverflowing()">
-                  <span class="value-tag-text" mepTextOverflow #columnOverflow="textOverflow">{{ cell.value }}</span>
+                  <span class="value-tag column-tag"
+                    ><span class="value-tag-text" mepTextOverflow #columnOverflow="textOverflow">{{
+                      cell.value
+                    }}</span></span
+                  >
                 </modus-wc-tooltip>
               } @else {
-                <span class="value-tag-text">-</span>
+                <span class="value-tag column-tag"><span class="value-tag-text">-</span></span>
               }
             </div>
 

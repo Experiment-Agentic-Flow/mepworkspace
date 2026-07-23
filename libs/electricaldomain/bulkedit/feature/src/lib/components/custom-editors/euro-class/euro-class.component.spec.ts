@@ -4,8 +4,15 @@ import { of } from 'rxjs';
 
 import { CustomEuroClassEditorComponent } from './euro-class.component';
 import { CableService } from 'libs/electricaldomain/cable/data-access/src/lib/services/cable.services';
-import { CableEuroClassification, CableEuroClassificationOptions, EuroClass } from '@hcworkspace/electricaldomain/cable/data-access';
-import { getEuroClassificationDisplayValue, getNormalizedEuroClassification } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import {
+  CableEuroClassification,
+  CableEuroClassificationOptions,
+  EuroClass,
+} from '@hcworkspace/electricaldomain/cable/data-access';
+import {
+  getEuroClassificationDisplayValue,
+  getNormalizedEuroClassification,
+} from '@hcworkspace/electricaldomain/bulkedit/data-access';
 
 describe('CustomEuroClassEditorComponent', () => {
   let component: CustomEuroClassEditorComponent;
@@ -13,54 +20,60 @@ describe('CustomEuroClassEditorComponent', () => {
   let mockCableService: jest.Mocked<CableService>;
 
   const mockCellInfo = {
-    setValue: jest.fn()
+    setValue: jest.fn(),
   };
 
   const mockEc: CableEuroClassification = {
     euroClass: EuroClass.ClassAca,
     smokeProduction: 1,
     acidity: 1,
-    flamingDroplets: 1
+    flamingDroplets: 1,
   };
 
   const mockOpts: CableEuroClassificationOptions = {
     euroClass: {
       available: true,
-      availableOptions: [{
-        value: EuroClass.ClassAca, displayValue: 'Aca',        
-        available: false,
-        notAvailableReason: ''
-      }, {
-        value: EuroClass.ClassB1ca, displayValue: 'B1ca',
-        available: false,
-        notAvailableReason: ''
-      }],
-      notAvailableReason: ''
+      availableOptions: [
+        {
+          value: EuroClass.ClassAca,
+          displayValue: 'Aca',
+          available: false,
+          notAvailableReason: '',
+        },
+        {
+          value: EuroClass.ClassB1ca,
+          displayValue: 'B1ca',
+          available: false,
+          notAvailableReason: '',
+        },
+      ],
+      notAvailableReason: '',
     },
     smokeProduction: {
-      available: true, availableOptions: [],
-      notAvailableReason: ''
+      available: true,
+      availableOptions: [],
+      notAvailableReason: '',
     },
     acidity: {
-      available: true, availableOptions: [],
-      notAvailableReason: ''
+      available: true,
+      availableOptions: [],
+      notAvailableReason: '',
     },
     flamingDroplets: {
-      available: true, availableOptions: [],
-      notAvailableReason: ''
-    }
+      available: true,
+      availableOptions: [],
+      notAvailableReason: '',
+    },
   };
 
   beforeEach(async () => {
     const cableServiceMock = {
-      getCableEuroClassificationOptions: jest.fn()
+      getCableEuroClassificationOptions: jest.fn(),
     } as unknown as jest.Mocked<CableService>;
 
     await TestBed.configureTestingModule({
       imports: [CustomEuroClassEditorComponent],
-      providers: [
-        { provide: CableService, useValue: cableServiceMock }
-      ]
+      providers: [{ provide: CableService, useValue: cableServiceMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CustomEuroClassEditorComponent);
@@ -119,18 +132,23 @@ describe('CustomEuroClassEditorComponent', () => {
     });
 
     it('should set value to "Undefined" when no valid class is selected', () => {
-    component.opts = {
-      euroClass: { available: true, availableOptions: [{ value: EuroClass.Undefined, displayValue: 'Undefined', available: true, notAvailableReason: '' }],
-       notAvailableReason: '' },
-      smokeProduction: { available: false, availableOptions: [], notAvailableReason: '' },
-      flamingDroplets: { available: false, availableOptions: [], notAvailableReason: '' },
-      acidity: { available: false, availableOptions: [], notAvailableReason: '' },
-    };
-    component.ec = { euroClass: EuroClass.Undefined, smokeProduction: 0, flamingDroplets: 0, acidity: 0 };
-    component.onSave();
-    expect(component.value).toBe('Undefined');
+      component.opts = {
+        euroClass: {
+          available: true,
+          availableOptions: [
+            { value: EuroClass.Undefined, displayValue: 'Undefined', available: true, notAvailableReason: '' },
+          ],
+          notAvailableReason: '',
+        },
+        smokeProduction: { available: false, availableOptions: [], notAvailableReason: '' },
+        flamingDroplets: { available: false, availableOptions: [], notAvailableReason: '' },
+        acidity: { available: false, availableOptions: [], notAvailableReason: '' },
+      };
+      component.ec = { euroClass: EuroClass.Undefined, smokeProduction: 0, flamingDroplets: 0, acidity: 0 };
+      component.onSave();
+      expect(component.value).toBe('Undefined');
+    });
   });
-});
 
   describe('onCancel', () => {
     it('should close the popup', () => {
@@ -194,5 +212,4 @@ describe('CustomEuroClassEditorComponent', () => {
       expect(component.opts).toBe(mockOpts);
     });
   });
-
 });

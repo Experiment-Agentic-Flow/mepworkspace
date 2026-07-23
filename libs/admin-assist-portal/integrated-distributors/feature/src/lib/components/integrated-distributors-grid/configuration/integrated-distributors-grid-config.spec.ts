@@ -1,9 +1,9 @@
-import { AuthenticateApi } from "@hcworkspace/shared-platform-mep-authenticate-api";
-import { IntegratedDistributorsGridConfig } from "./integrated-distributors-grid-config";
-import { TranslocoService } from "@jsverse/transloco";
-import { IntegratedDistributorsGridColumnDefinition } from "./integrated-distributors-grid-column-definition";
-import { TestBed } from "@angular/core/testing";
-import { DatePipe } from "@angular/common";
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { IntegratedDistributorsGridConfig } from './integrated-distributors-grid-config';
+import { TranslocoService } from '@jsverse/transloco';
+import { IntegratedDistributorsGridColumnDefinition } from './integrated-distributors-grid-column-definition';
+import { TestBed } from '@angular/core/testing';
+import { DatePipe } from '@angular/common';
 
 describe('IntegratedDistributorsGridConfig', () => {
   let service: IntegratedDistributorsGridConfig;
@@ -16,19 +16,19 @@ describe('IntegratedDistributorsGridConfig', () => {
   const mockColumns = [
     {
       dataField: 'isIntegratedForPricing',
-      customCellTemplate: { templateName: 'badgeCellTemplate' }
+      customCellTemplate: { templateName: 'badgeCellTemplate' },
     },
     {
       dataField: 'itemConfigurationLastProcessedDateTimeUtc',
-      customCellTemplate: { templateName: 'dateTimeCellTemplate' }
+      customCellTemplate: { templateName: 'dateTimeCellTemplate' },
     },
     {
       dataField: 'directConnectUrl',
-      customCellTemplate: { templateName: 'urlCellTemplate' }
+      customCellTemplate: { templateName: 'urlCellTemplate' },
     },
     {
-      dataField: 'companyName'
-    }
+      dataField: 'companyName',
+    },
   ];
 
   beforeEach(() => {
@@ -41,7 +41,7 @@ describe('IntegratedDistributorsGridConfig', () => {
     } as any;
 
     columnDefinitionsMock = {
-      getGridColumns: jest.fn().mockReturnValue(mockColumns)
+      getGridColumns: jest.fn().mockReturnValue(mockColumns),
     } as any;
 
     TestBed.configureTestingModule({
@@ -61,8 +61,9 @@ describe('IntegratedDistributorsGridConfig', () => {
   });
 
   describe('getCustomCellDisplayValue', () => {
-    [ { value: true, translation: "True" },
-      { value: false, translation: "False" }
+    [
+      { value: true, translation: 'True' },
+      { value: false, translation: 'False' },
     ].forEach((cell) => {
       it(`should return translated ${cell.translation} text for badgeCellTemplate when value is ${cell.value}`, () => {
         const translateSpy = jest.spyOn(translocoServiceMock, 'translate');
@@ -76,11 +77,11 @@ describe('IntegratedDistributorsGridConfig', () => {
 
     it(`should return raw value text for badgeCellTemplate when value is not a boolean`, () => {
       const translateSpy = jest.spyOn(translocoServiceMock, 'translate');
-      const gridCell = { value: "string", column: { dataField: 'isIntegratedForPricing' } };
+      const gridCell = { value: 'string', column: { dataField: 'isIntegratedForPricing' } };
       const result = service.getCustomCellDisplayValue(gridCell);
 
       expect(translateSpy).toHaveBeenCalledTimes(0);
-      expect(result).toBe("string");
+      expect(result).toBe('string');
     });
 
     it('should format date correctly for dateTimeCellTemplate', () => {
@@ -155,7 +156,7 @@ describe('IntegratedDistributorsGridConfig', () => {
       expect(options.stateStoring).toMatchObject({
         enabled: true,
         type: 'custom',
-        storageKey: expectedKey
+        storageKey: expectedKey,
       });
     });
 

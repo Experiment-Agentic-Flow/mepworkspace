@@ -18,7 +18,7 @@ describe('DataInitializerService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [DataInitializerService]
+      providers: [DataInitializerService],
     });
     service = TestBed.inject(DataInitializerService);
     dotNetRequestMessageService = TestBed.inject(DotNetRequestMessageService);
@@ -62,7 +62,7 @@ describe('DataInitializerService', () => {
 
   it('should send request and return fittings list', async () => {
     jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockResolvedValue(null);
-  
+
     const data = await service.initializeFittingsList('', '', false);
     expect(data).toEqual(null);
   });
@@ -137,18 +137,18 @@ describe('DataInitializerService', () => {
     service.onProcessFittingsOnly(elementShape, isChecked);
     expect(spy).toHaveBeenCalledWith(GlobalConstants.ProcessFittingsOnly, [isChecked, elementShape]);
     done();
-  });  
+  });
 
   it('should handle error when getFolderPath fails', (done) => {
     const errorResponse = new Error('Failed to fetch folder path');
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockRejectedValue(errorResponse);
-    
+
     service.getFolderPath().subscribe({
       next: () => {},
       error: (error) => {
         expect(error).toEqual(errorResponse);
         done();
-      }
+      },
     });
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.OnFolderPickerClick);

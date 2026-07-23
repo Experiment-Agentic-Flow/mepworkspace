@@ -50,21 +50,23 @@ export class AppComponent implements OnInit, OnDestroy {
     private logRocketService: LogRocketService,
     private estimatesFacade: EstimatesFacade,
     private readonly renderer: Renderer2,
-    private readonly store: Store<AppState>,
+    private readonly store: Store<AppState>
   ) {
     this.wijmoSetup();
 
-    this.router.events.pipe(
-      filter((event) => event instanceof NavigationEnd),
-      takeUntil(this.unsubscribe)
-    ).subscribe((event: NavigationEnd) => {
-      if (event.url.includes('/drawings')) {
-        const estimateId = new URLSearchParams(event.url.split('?')[1]).get('estimateId');
-        if (estimateId) {
-          this.multiWindowManager.scheduleRegisterAsChild(estimateId);
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((event: NavigationEnd) => {
+        if (event.url.includes('/drawings')) {
+          const estimateId = new URLSearchParams(event.url.split('?')[1]).get('estimateId');
+          if (estimateId) {
+            this.multiWindowManager.scheduleRegisterAsChild(estimateId);
+          }
         }
-      }
-    });
+      });
   }
 
   wijmoSetup() {
@@ -140,12 +142,14 @@ export class AppComponent implements OnInit, OnDestroy {
       });
 
     // Listen estimate grid info name changes and update store across windows
-    this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((value: MultiWindowMessage) => {
-      if (value.event === 'renameEstimate') {
-        const estimate: MEPEstimateDto = value.data.estimate;
-        this.estimatesFacade.updateEstimate(cloneDeep(estimate));
-      }
-    });
+    this.multiWindowManager.multiWindowMessage$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((value: MultiWindowMessage) => {
+        if (value.event === 'renameEstimate') {
+          const estimate: MEPEstimateDto = value.data.estimate;
+          this.estimatesFacade.updateEstimate(cloneDeep(estimate));
+        }
+      });
 
     // sync ngrx store on multiple tabs
     this.renderer.listen('window', 'storage', (event) => {
@@ -157,7 +161,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.multiWindowManager.multiWindowRelationStatusChanged$.pipe(takeUntil(this.unsubscribe)).subscribe((status) => {
       this.ngZone.run(() => {
-        if (status.connectionStatus === ConnectionStatus.Connected || status.connectionStatus === ConnectionStatus.Pending) {
+        if (
+          status.connectionStatus === ConnectionStatus.Connected ||
+          status.connectionStatus === ConnectionStatus.Pending
+        ) {
           this.estimatesFacade.openingCanvasTab(false);
         } else if (status.connectionStatus === ConnectionStatus.Disconnected) {
           this.estimatesFacade.openingCanvasTab(false);

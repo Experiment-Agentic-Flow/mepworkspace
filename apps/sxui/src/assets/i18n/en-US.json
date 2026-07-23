@@ -30,8 +30,8 @@
     "mySuppliers": "My Suppliers",
     "contractorManagement": "Manage Contractors",
     "jobAnalysis": "Job Analysis",
-    "quotesAndOrders":"Quotes & Orders",
-    "priceFileProcessing":"Price File Processing",
+    "quotesAndOrders": "Quotes & Orders",
+    "priceFileProcessing": "Price File Processing",
     "settings": "Settings"
   },
   "yesDelete": "Yes, Delete",

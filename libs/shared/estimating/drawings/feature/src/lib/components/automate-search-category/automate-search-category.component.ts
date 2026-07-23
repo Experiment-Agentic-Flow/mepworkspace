@@ -81,7 +81,8 @@ export class AutomateSearchCategoryComponent {
   });
 
   readonly categories = computed(() => {
-    const supportedCategories = [...this.trimbleCategories(), ...this.autocountApi.AISymbolCategories()];
+    const companyCategories = this.autocountApi.symbolLibraryEnabled() ? this.autocountApi.AISymbolCategories() : [];
+    const supportedCategories = [...this.trimbleCategories(), ...companyCategories];
 
     const industry = this.estimatesApi.selectedEstimateIndustry();
     const allIndustryCategories = getAutoCountCategoriesByIndustry(industry);
@@ -264,7 +265,11 @@ export class AutomateSearchCategoryComponent {
     }
   }
 
-  private createSchedulesAndContentList(schedules: AISchedule[], listCategory: string, assemblyCategory: AssemblyCategory) {
+  private createSchedulesAndContentList(
+    schedules: AISchedule[],
+    listCategory: string,
+    assemblyCategory: AssemblyCategory
+  ) {
     this.aiScheduleReaderComponentRef.instance.showInProgressSpinner = true;
     const estimateId = this.estimatesApi.selectedEstimateId();
 

@@ -10,7 +10,7 @@ import { getMaxContentWidth } from '../../../../../../../shared/ui/src/lib/utils
   selector: 'sysque-line-graphics',
   templateUrl: './line-graphics.component.html',
   styleUrl: './line-graphics.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class LineGraphicsComponent implements OnInit {
   @Input() config: LineGraphicsDialogConfig;
@@ -30,7 +30,7 @@ export class LineGraphicsComponent implements OnInit {
     this.patterns = this.config.patterns;
     this.currentPattern = this.config.currentPattern;
     this.currentLineWeight = this.config.lineWeight;
-    this.calculatedWidth = getMaxContentWidth(this.patterns); 
+    this.calculatedWidth = getMaxContentWidth(this.patterns);
   }
 
   /**
@@ -56,7 +56,7 @@ export class LineGraphicsComponent implements OnInit {
    */
   public discardChanges(): void {
     // Reset the values
-    this.currentColor =this.rgbToHex(this.config.color);
+    this.currentColor = this.rgbToHex(this.config.color);
     this.patterns = this.config.patterns;
     this.currentPattern = this.config.currentPattern;
     this.currentLineWeight = this.config.lineWeight;

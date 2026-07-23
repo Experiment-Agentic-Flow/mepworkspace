@@ -1,10 +1,6 @@
 <div class="viewer-page-container">
   <!-- Main 3D viewer area -->
-  <div
-    class="viewer-3d-container"
-    [style.width]="contentWidth()"
-    [style.right.px]="contentRightOffset()"
-  >
+  <div class="viewer-3d-container" [style.width]="contentWidth()" [style.right.px]="contentRightOffset()">
     <fabui-3d-viewer></fabui-3d-viewer>
   </div>
 
@@ -28,7 +24,8 @@
       [positionX]="'center'"
       [positionY]="'top'"
       [fullHeight]="true"
-      [buttonSize]="'sm'"
+      [buttonSize]="'md'"
+      [buttonHasBackground]="false"
       [showActiveState]="true"
       [tools]="panelTools"
       [buttonColor]="'default'"

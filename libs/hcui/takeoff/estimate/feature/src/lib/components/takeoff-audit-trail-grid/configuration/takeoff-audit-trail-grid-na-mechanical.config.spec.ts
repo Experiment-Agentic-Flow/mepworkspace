@@ -17,7 +17,7 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
     currencySymbolSubject = new ReplaySubject(1);
     userIdSubject = new ReplaySubject(1);
 
-    const hcuiEstimatesApiStub = <any> {
+    const hcuiEstimatesApiStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
     };
 
@@ -25,11 +25,11 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       catalogNumber: { dataField: 'catalogNumber', name: 'catalogNumber' },
       itemDescription: { dataField: 'itemDescription', name: 'itemDescription' },
       size: { dataField: 'sizeString', name: 'sizeString' },
-      installationType: { dataField: 'installationType', name: 'installationType'},
+      installationType: { dataField: 'installationType', name: 'installationType' },
       manufacturer: { dataField: 'manufacturer', name: 'manufacturer' },
-      material: { dataField: 'material', name: 'material'},
-      color: { dataField: 'color', name: 'color'},
-      finish: { dataField: 'finish', name: 'finish'},
+      material: { dataField: 'material', name: 'material' },
+      color: { dataField: 'color', name: 'color' },
+      finish: { dataField: 'finish', name: 'finish' },
       workBreakdownColumns: [
         { dataField: 'wbs-extended-1', name: 'wbs-extended-1' },
         { dataField: 'wbs-extended-2', name: 'wbs-extended-2' },
@@ -56,7 +56,6 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApiStub },
-        
       ],
     });
   });
@@ -92,7 +91,7 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       'laborTotal',
       'origin',
       'catalog',
-      'metadata.createdDate'
+      'metadata.createdDate',
     ];
 
     currencySymbolSubject.next('$m');

@@ -1,9 +1,13 @@
-import { Variable, VariableChoice } from "@hcworkspace/ecui/shared/formulas/model";
-import { AssemblyMember, AssemblyMemberItem, AssemblyMemberItemSpecification } from "@hcworkspace/ecui/shared/cost-library/data-access";
-import { ItemLookupTable } from "./item-lookup-table";
-import { ItemLookupTableRow } from "./item-lookup-table-row";
-import { ItemLookupTableItemCell } from "./item-lookup-table-item-cell";
-import { ItemLookupTableVariableCell } from "./item-lookup-table-variable-cell";
+import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/model';
+import {
+  AssemblyMember,
+  AssemblyMemberItem,
+  AssemblyMemberItemSpecification,
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { ItemLookupTable } from './item-lookup-table';
+import { ItemLookupTableRow } from './item-lookup-table-row';
+import { ItemLookupTableItemCell } from './item-lookup-table-item-cell';
+import { ItemLookupTableVariableCell } from './item-lookup-table-variable-cell';
 
 describe(ItemLookupTable.name, () => {
   let subject: ItemLookupTable;
@@ -68,25 +72,32 @@ describe(ItemLookupTable.name, () => {
       let table = new ItemLookupTable();
 
       const variable = new Variable('id');
-      subject.variables = [variable]
+      subject.variables = [variable];
 
       const variable2 = new Variable('id2');
-      table.variables = [variable2]
+      table.variables = [variable2];
 
       expect(subject.same(table)).toBe(false);
     });
   });
 
   describe('loadFromAssemblyMember', () => {
-    const variable1 = new Variable("id1", "twoChoices", "ft", [{ code: 11, name: "one 1" } as VariableChoice, { code: 12, name: "one 2"} as VariableChoice]);
-    const variable2 = new Variable("id2", "threeChoices", "ft", [{ code: 21, name: "two 1"} as VariableChoice, { code: 22, name: "two 2"} as VariableChoice, {code: 23, name: "two 3"} as VariableChoice]);
-    const variable3 = new Variable("id3", "zeroChoices", "ft");
+    const variable1 = new Variable('id1', 'twoChoices', 'ft', [
+      { code: 11, name: 'one 1' } as VariableChoice,
+      { code: 12, name: 'one 2' } as VariableChoice,
+    ]);
+    const variable2 = new Variable('id2', 'threeChoices', 'ft', [
+      { code: 21, name: 'two 1' } as VariableChoice,
+      { code: 22, name: 'two 2' } as VariableChoice,
+      { code: 23, name: 'two 3' } as VariableChoice,
+    ]);
+    const variable3 = new Variable('id3', 'zeroChoices', 'ft');
     const variables = [variable1, variable2, variable3];
-    const costLibraryItem = { id: "itemId1", code: "abc", description: "descr"};
+    const costLibraryItem = { id: 'itemId1', code: 'abc', description: 'descr' };
 
     it('should build the table rows based on the two variables in the lookupVariables of the assembly member', () => {
       const assemblyMember = new AssemblyMember();
-      assemblyMember.lookupVariables = ["twoChoices", "threeChoices"];
+      assemblyMember.lookupVariables = ['twoChoices', 'threeChoices'];
       const itemLookupTable = new ItemLookupTable();
       itemLookupTable.loadFromAssemblyMember(assemblyMember, variables, [costLibraryItem]);
       expect(itemLookupTable.variables.length).toBe(2);
@@ -100,26 +111,34 @@ describe(ItemLookupTable.name, () => {
 
     xit('should build zero rows when there are zero lookupVariables of the assembly member', () => {
       const assemblyMember = new AssemblyMember();
-      assemblyMember.lookupVariables = [];      
-      const itemLookupTable = new ItemLookupTable();      
+      assemblyMember.lookupVariables = [];
+      const itemLookupTable = new ItemLookupTable();
       itemLookupTable.loadFromAssemblyMember(assemblyMember, variables, [costLibraryItem]);
       expect(itemLookupTable.variables.length).toBe(0);
-      expect(itemLookupTable.tableRows.length).toBe(0);      
+      expect(itemLookupTable.tableRows.length).toBe(0);
     });
 
     it('should build the table rows based on the two variables in the lookupVariables of the assembly member', () => {
       const assemblyMember = new AssemblyMember();
       assemblyMember.lookupVariables = [variable1.name, variable2.name];
 
-      const spec1 = new AssemblyMemberItemSpecification(variable1.name, variable1.choices[0].code, variable1.choices[0].name)
-      const spec2 = new AssemblyMemberItemSpecification(variable2.name, variable2.choices[0].code, variable2.choices[0].name)
+      const spec1 = new AssemblyMemberItemSpecification(
+        variable1.name,
+        variable1.choices[0].code,
+        variable1.choices[0].name
+      );
+      const spec2 = new AssemblyMemberItemSpecification(
+        variable2.name,
+        variable2.choices[0].code,
+        variable2.choices[0].name
+      );
 
       const item1 = new AssemblyMemberItem();
-      item1.id = "assymemid1";
-      item1.itemId = "itemId1";
-      item1.specifications = [ spec1, spec2];
+      item1.id = 'assymemid1';
+      item1.itemId = 'itemId1';
+      item1.specifications = [spec1, spec2];
       assemblyMember.items = [item1];
-      
+
       const itemLookupTable = new ItemLookupTable();
       itemLookupTable.loadFromAssemblyMember(assemblyMember, variables, [costLibraryItem]);
       expect(itemLookupTable.variables.length).toBe(2);
@@ -130,13 +149,13 @@ describe(ItemLookupTable.name, () => {
         expect(row.variableCells.length).toBe(2);
       });
 
-      expect(itemLookupTable.tableRows[0].itemCell.itemId).toEqual("itemId1");
+      expect(itemLookupTable.tableRows[0].itemCell.itemId).toEqual('itemId1');
       expect(itemLookupTable.tableRows[0].variableCells[0].variableName).toBe(variable1.name);
       expect(itemLookupTable.tableRows[0].variableCells[0].getChoiceCode()).toBe(variable1.choices[0].code);
       expect(itemLookupTable.tableRows[0].variableCells[0].choiceName).toBe(variable1.choices[0].name);
       expect(itemLookupTable.tableRows[0].variableCells[1].variableName).toBe(variable2.name);
       expect(itemLookupTable.tableRows[0].variableCells[1].getChoiceCode()).toBe(variable2.choices[0].code);
-      expect(itemLookupTable.tableRows[0].variableCells[1].choiceName).toBe(variable2.choices[0].name); 
+      expect(itemLookupTable.tableRows[0].variableCells[1].choiceName).toBe(variable2.choices[0].name);
     });
 
     const variableWithChoices = new Variable('id1', 'twoChoices', 'ft', [
@@ -180,7 +199,11 @@ describe(ItemLookupTable.name, () => {
 
       const table = new ItemLookupTable();
       // costLibraryItems does NOT contain "unknownItemId"
-      table.loadFromAssemblyMember(assemblyMember, [variableWithChoices], [{ id: 'other', code: 'c', description: 'd' }]);
+      table.loadFromAssemblyMember(
+        assemblyMember,
+        [variableWithChoices],
+        [{ id: 'other', code: 'c', description: 'd' }]
+      );
 
       const matchedRow = table.tableRows.find((r) => r.itemCell.itemId === 'unknownItemId');
       expect(matchedRow).toBeDefined();
@@ -198,7 +221,11 @@ describe(ItemLookupTable.name, () => {
       assemblyMember.items = [item];
 
       const table = new ItemLookupTable();
-      table.loadFromAssemblyMember(assemblyMember, [variableWithChoices], [{ id: 'itemNoSpecs', code: 'c', description: 'd' }]);
+      table.loadFromAssemblyMember(
+        assemblyMember,
+        [variableWithChoices],
+        [{ id: 'itemNoSpecs', code: 'c', description: 'd' }]
+      );
 
       expect(table.tableRows.every((r) => r.itemCell.itemId !== 'itemNoSpecs')).toBe(true);
     });
@@ -211,17 +238,17 @@ describe(ItemLookupTable.name, () => {
     const variableCell1 = new ItemLookupTableVariableCell();
     const variableCell2 = new ItemLookupTableVariableCell();
 
-    variableCell1.variableName = "name1"
+    variableCell1.variableName = 'name1';
     variableCell1.setChoiceCode(1);
-    variableCell1.choiceName = "one";
+    variableCell1.choiceName = 'one';
 
-    variableCell2.variableName = "name2"
+    variableCell2.variableName = 'name2';
     variableCell2.setChoiceCode(2);
-    variableCell2.choiceName = "two";
+    variableCell2.choiceName = 'two';
 
-    itemLookupTableRow1.itemCell.itemId = "123"
+    itemLookupTableRow1.itemCell.itemId = '123';
     itemLookupTableRow1.variableCells = [variableCell1];
-    itemLookupTableRow2.itemCell.itemId = "456"
+    itemLookupTableRow2.itemCell.itemId = '456';
     itemLookupTableRow2.variableCells = [variableCell2];
 
     it('should loadIntoAssemblyMember', () => {
@@ -229,17 +256,17 @@ describe(ItemLookupTable.name, () => {
       itemLookupTable.tableRows = [itemLookupTableRow1, itemLookupTableRow2];
       itemLookupTable.loadIntoAssemblyMember(assemblyMember);
       expect(assemblyMember.items.length).toBe(2);
-      expect(assemblyMember.items[0].itemId).toBe("123");
+      expect(assemblyMember.items[0].itemId).toBe('123');
       expect(assemblyMember.items[0].specifications.length).toBe(1);
-      expect(assemblyMember.items[0].specifications[0].variableName).toBe("name1");
+      expect(assemblyMember.items[0].specifications[0].variableName).toBe('name1');
       expect(assemblyMember.items[0].specifications[0].choiceCode).toBe(1);
-      expect(assemblyMember.items[0].specifications[0].choiceName).toBe("one");
+      expect(assemblyMember.items[0].specifications[0].choiceName).toBe('one');
 
-      expect(assemblyMember.items[1].itemId).toBe("456");
+      expect(assemblyMember.items[1].itemId).toBe('456');
       expect(assemblyMember.items[1].specifications.length).toBe(1);
-      expect(assemblyMember.items[1].specifications[0].variableName).toBe("name2");
+      expect(assemblyMember.items[1].specifications[0].variableName).toBe('name2');
       expect(assemblyMember.items[1].specifications[0].choiceCode).toBe(2);
-      expect(assemblyMember.items[1].specifications[0].choiceName).toBe("two");
+      expect(assemblyMember.items[1].specifications[0].choiceName).toBe('two');
     });
 
     it('should skip rows whose itemCell has no itemId', () => {

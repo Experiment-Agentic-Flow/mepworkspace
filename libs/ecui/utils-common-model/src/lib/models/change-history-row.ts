@@ -21,9 +21,9 @@ export class ChangeHistoryRow {
   // UI
   isHidden = false; // allow us to hide certain entries
   changeTypeText: string;
-  changeMethodText: string = "by Editing";
-  toText: string = "to";
-  rowTitle: string = "";
-  changedBaseValueText: string = "";
+  changeMethodText: string = 'by Editing';
+  toText: string = 'to';
+  rowTitle: string = '';
+  changedBaseValueText: string = '';
   baseEntry: ChangeHistoryRowEntry;
 }

@@ -26,11 +26,13 @@ describe('CreateServiceTypeComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [CreateServiceTypeComponent, MockDirective(AngularDraggableDirective), MockComponent(AlertComponent)],
+      declarations: [
+        CreateServiceTypeComponent,
+        MockDirective(AngularDraggableDirective),
+        MockComponent(AlertComponent),
+      ],
       imports: [CommonModule, FormsModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -54,8 +56,7 @@ describe('CreateServiceTypeComponent', () => {
 
     // Assert
     expect(component.currentServiceType).toBe('ServiceType');
-  }
-  );
+  });
   it('should call applyChanges', () => {
     // Arrange
     jest.spyOn(component, 'validateServiceTypeName').mockReturnValue(true);
@@ -77,7 +78,6 @@ describe('CreateServiceTypeComponent', () => {
     // Assert
     expect(component.validateServiceTypeName()).toBe(false);
     expect(component.warningMessage).toBe('Service type name cannot be empty.');
-
   });
 
   it('should call validateServiceTypeName with invalid current service type', () => {
@@ -90,7 +90,6 @@ describe('CreateServiceTypeComponent', () => {
     // Assert
     expect(component.validateServiceTypeName()).toBe(false);
     expect(component.warningMessage).toBe('Name must start with alphabet.');
-
   });
 
   it('should call validateServiceTypeName with existing service type', () => {
@@ -103,7 +102,6 @@ describe('CreateServiceTypeComponent', () => {
     // Assert
     expect(component.validateServiceTypeName()).toBe(false);
     expect(component.warningMessage).toBe('Service type name already exists.');
-
   });
 
   it(' should call discardChanges', () => {
@@ -135,5 +133,4 @@ describe('CreateServiceTypeComponent', () => {
     // Assert
     expect(component.warningMessage).toBe('');
   });
-
 });

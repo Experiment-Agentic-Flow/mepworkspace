@@ -323,7 +323,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
       maximumFractionDigits,
     });
 
-
   validateAssemblyQuantity(eventArg) {
     if (eventArg.data.isAssembly && eventArg.value === 0 && !eventArg.data.assemblyType) {
       return false;

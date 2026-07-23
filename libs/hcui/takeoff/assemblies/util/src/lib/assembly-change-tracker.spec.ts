@@ -117,21 +117,23 @@ describe('assembly-change-tracker', () => {
       expect(result.newComponents['item-1'].quantity).toBe(5);
     });
 
-    it.each([{ currentChanges: null}, { currentChanges: undefined}])
-      ('should return undefined when currentChanges is $currentChanges', (testData) => {
-      const newComponent: AssemblyItem = {
-        assemblyItemId: 'new-item-1',
-        itemDescription: 'New Component',
-        quantity: 1,
-        frequency: 1,
-        calculationBase: CalculationBaseType.Count,
-        totalQuantity: 10,
-      } as AssemblyItem;
+    it.each([{ currentChanges: null }, { currentChanges: undefined }])(
+      'should return undefined when currentChanges is $currentChanges',
+      (testData) => {
+        const newComponent: AssemblyItem = {
+          assemblyItemId: 'new-item-1',
+          itemDescription: 'New Component',
+          quantity: 1,
+          frequency: 1,
+          calculationBase: CalculationBaseType.Count,
+          totalQuantity: 10,
+        } as AssemblyItem;
 
-      const result = trackComponentAdded(testData.currentChanges as any, newComponent);
+        const result = trackComponentAdded(testData.currentChanges as any, newComponent);
 
-      expect(result).toBeUndefined();
-    });
+        expect(result).toBeUndefined();
+      }
+    );
   });
 
   describe('trackComponentRemoved', () => {
@@ -569,21 +571,21 @@ describe('assembly-change-tracker', () => {
       expect(result.headerUpdates.description).toBe('Existing Description');
     });
 
-    it.each([
-      { headerUpdates: null},
-      { headerUpdates: undefined },
-    ])('should handle $headerUpdates headerUpdates', (testData) => {
-      initialChanges.headerUpdates = testData.headerUpdates as any;
+    it.each([{ headerUpdates: null }, { headerUpdates: undefined }])(
+      'should handle $headerUpdates headerUpdates',
+      (testData) => {
+        initialChanges.headerUpdates = testData.headerUpdates as any;
 
-      const headerUpdate = {
-        description: 'New Description',
-        count: 5,
-      };
+        const headerUpdate = {
+          description: 'New Description',
+          count: 5,
+        };
 
-      const result = trackHeaderUpdated(initialChanges, headerUpdate);
+        const result = trackHeaderUpdated(initialChanges, headerUpdate);
 
-      expect(result.headerUpdates.description).toBe('New Description');
-      expect(result.headerUpdates.count).toBe(5);
-    });
+        expect(result.headerUpdates.description).toBe('New Description');
+        expect(result.headerUpdates.count).toBe(5);
+      }
+    );
   });
 });

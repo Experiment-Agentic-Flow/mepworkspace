@@ -1,5 +1,6 @@
 import {
   FileProcessingEntity,
+  User,
   MappingField,
   MappingOrigin,
   TargetField,
@@ -698,9 +699,7 @@ describe('FileProcessing Selectors', () => {
     });
 
     it('should return the original calculations', () => {
-      const originalCalcs = [
-        { targetField: 'UPC', dataType: 'String', formula: 'CONCAT(A, B)', sourceFields: [] },
-      ];
+      const originalCalcs = [{ targetField: 'UPC', dataType: 'String', formula: 'CONCAT(A, B)', sourceFields: [] }];
       const stateWithCalcs: FileProcessingPartialState = {
         fileProcessing: { ...state.fileProcessing, originalCalculations: originalCalcs },
       };
@@ -868,6 +867,22 @@ describe('FileProcessing Selectors', () => {
       const result = FileProcessingSelectors.selectHasBusinessRulesChanged(stateEmpty);
 
       expect(result).toBe(false);
+    });
+  });
+
+  describe('selectUsers', () => {
+    it('should return empty array from initial state', () => {
+      const result = FileProcessingSelectors.selectUsers(state);
+      expect(result).toEqual([]);
+    });
+
+    it('should return users when state is populated', () => {
+      const mockUsers: User[] = [{ userId: 'u1', firstName: 'Alice', lastName: 'Smith', email: 'alice@example.com' }];
+      const populated: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, users: mockUsers },
+      };
+      const result = FileProcessingSelectors.selectUsers(populated);
+      expect(result).toEqual(mockUsers);
     });
   });
 });

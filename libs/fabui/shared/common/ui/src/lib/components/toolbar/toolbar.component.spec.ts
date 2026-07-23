@@ -1,5 +1,8 @@
+/// <reference types="jest" />
+
 jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
-  const { Component, EventEmitter, HostBinding, HostListener, Input, Output } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  const { Component, EventEmitter, HostBinding, HostListener, Input, Output } =
+    jest.requireActual<typeof import('@angular/core')>('@angular/core');
 
   @Component({
     // eslint-disable-next-line @angular-eslint/component-selector
@@ -11,14 +14,18 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
     @Input() @HostBinding('attr.color') color?: string;
     @Input() @HostBinding('attr.variant') variant?: string;
     @Input() customClass = '';
-    @HostBinding('class') get hostClass() { return this.customClass; }
+    @HostBinding('class') get hostClass() {
+      return this.customClass;
+    }
     @Input() disabled = false;
     @Input() fullWidth = false;
     @Input() pressed = false;
     @Input() shape?: string;
     @Input() size?: string;
     @Input() type?: string;
-    @HostListener('click') _onClick() { this.buttonClick.emit(); }
+    @HostListener('click') _onClick() {
+      this.buttonClick.emit();
+    }
     @Output() buttonClick = new EventEmitter<void>();
   }
 
@@ -58,6 +65,8 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiToolbarComponent, ToolbarToolId } from './toolbar.component';
 
 @Component({
@@ -99,6 +108,14 @@ import { FabuiToolbarComponent, ToolbarToolId } from './toolbar.component';
       [tools]="['bill-of-materials']"
       [activeTool]="controlledActiveTool"
     />
+
+    <fabui-toolbar
+      [orientation]="'vertical'"
+      [dock]="'host'"
+      [tools]="['filter']"
+      [toolBadges]="filterBadges"
+      [toolTooltips]="filterTooltips"
+    />
   `,
 })
 class ToolbarHostComponent {
@@ -106,6 +123,8 @@ class ToolbarHostComponent {
   controlledActiveTool: ToolbarToolId | null = null;
   viewportSelection: ToolbarToolId | null = null;
   hostSelection: ToolbarToolId | null = null;
+  filterBadges: Partial<Record<ToolbarToolId, number>> = {};
+  filterTooltips: Partial<Record<ToolbarToolId, string>> = {};
 
   onViewportTool(event: { id: ToolbarToolId } | null): void {
     this.viewportSelection = event?.id ?? null;
@@ -121,8 +140,51 @@ describe('FabuiToolbarComponent', () => {
   let host: ToolbarHostComponent;
 
   beforeEach(async () => {
+    TestBed.overrideComponent(FabuiToolbarComponent, {
+      set: {
+        // Avoid lazy scope loading in unit tests; translations are provided inline via TranslocoTestingModule.
+        providers: [],
+      },
+    });
+
     await TestBed.configureTestingModule({
-      imports: [ToolbarHostComponent],
+      imports: [
+        ToolbarHostComponent,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            en: {
+              sharedUI: {
+                toolbar: {
+                  labels: {
+                    info: 'Info',
+                    filter: 'Filters',
+                    settings: 'Settings',
+                    zoomIn: 'Zoom In',
+                    zoomOut: 'Zoom Out',
+                    pan: 'Pan',
+                    select: 'Select',
+                    add: 'Add',
+                    edit: 'Edit',
+                    delete: 'Delete',
+                    refresh: 'Refresh',
+                    close: 'Close',
+                    detach: 'Detach',
+                    attach: 'Attach',
+                    billOfMaterials: 'Bill of Materials',
+                    workPackages: 'Work Packages',
+                    assemblies: 'Assemblies',
+                    projectModels: 'Project Models',
+                  },
+                },
+              },
+            },
+          },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ToolbarHostComponent);
@@ -226,5 +288,49 @@ describe('FabuiToolbarComponent', () => {
     host.controlledActiveTool = null;
     fixture.detectChanges();
     expect(button.getAttribute('color')).toBe('tertiary');
+  });
+
+  describe('toolBadges and toolTooltips', () => {
+    it('should use the default filter label Filters when no toolTooltips override is provided', () => {
+      const filterToolbar = fixture.debugElement.queryAll(By.directive(FabuiToolbarComponent))[3];
+      const tooltip = filterToolbar.query(By.directive(ModusWcTooltip));
+      expect(tooltip.componentInstance.content).toBe('Filters');
+    });
+
+    it('should apply filter-has-active class to icon wrapper when toolBadges has a count for filter', () => {
+      host.filterBadges = { filter: 2 };
+      fixture.detectChanges();
+
+      const filterToolbar = fixture.debugElement.queryAll(By.directive(FabuiToolbarComponent))[3];
+      const iconWrapper = filterToolbar.query(By.css('.fabui-toolbar-icon-wrapper'));
+      expect(iconWrapper.nativeElement.classList.contains('filter-has-active')).toBe(true);
+    });
+
+    it('should not apply filter-has-active class when toolBadges count is zero', () => {
+      host.filterBadges = { filter: 0 };
+      fixture.detectChanges();
+
+      const filterToolbar = fixture.debugElement.queryAll(By.directive(FabuiToolbarComponent))[3];
+      const iconWrapper = filterToolbar.query(By.css('.fabui-toolbar-icon-wrapper'));
+      expect(iconWrapper.nativeElement.classList.contains('filter-has-active')).toBe(false);
+    });
+
+    it('should use toolTooltips override for tooltip content when provided', () => {
+      host.filterTooltips = { filter: '3 filter(s) active' };
+      fixture.detectChanges();
+
+      const filterToolbar = fixture.debugElement.queryAll(By.directive(FabuiToolbarComponent))[3];
+      const tooltip = filterToolbar.query(By.directive(ModusWcTooltip));
+      expect(tooltip.componentInstance.content).toBe('3 filter(s) active');
+    });
+
+    it('should fall back to default label when toolTooltips does not contain an entry for the tool', () => {
+      host.filterTooltips = {};
+      fixture.detectChanges();
+
+      const filterToolbar = fixture.debugElement.queryAll(By.directive(FabuiToolbarComponent))[3];
+      const tooltip = filterToolbar.query(By.directive(ModusWcTooltip));
+      expect(tooltip.componentInstance.content).toBe('Filters');
+    });
   });
 });

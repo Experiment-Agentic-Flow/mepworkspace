@@ -46,8 +46,8 @@ export class TranslationLanguageChanged {
   }
 
   public translationEvent(e: TranslocoEvents) {
-    const scope = e.payload?.scope ?? "";
-    if ( ! this.isNonEstConScope(scope)) {
+    const scope = e.payload?.scope ?? '';
+    if (!this.isNonEstConScope(scope)) {
       if (this.languageChanged) {
         this.languageChanged(e);
       }
@@ -55,7 +55,16 @@ export class TranslationLanguageChanged {
   }
 
   public isNonEstConScope(scope: string) {
-    const scopes = ["sharedAnnotations", "mepDialog", "mepToolbar", "mepGrid", "projectFilesFeature", "drawingsFeature", "stylesFeature", "layersFeature"];
+    const scopes = [
+      'sharedAnnotations',
+      'mepDialog',
+      'mepToolbar',
+      'mepGrid',
+      'projectFilesFeature',
+      'drawingsFeature',
+      'stylesFeature',
+      'layersFeature',
+    ];
     return scopes.includes(scope);
   }
 

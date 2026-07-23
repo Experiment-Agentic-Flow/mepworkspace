@@ -62,17 +62,13 @@ import {
 } from '@hcworkspace/fabui/shared/settings/data-access';
 import { FabuiTagsDataAccessModule, TagsDataAccessConfig } from '@hcworkspace/fabui/shared/tags/data-access';
 import { FabuiViewer3DDataAccessModule, Viewer3DDataAccessConfig } from '@hcworkspace/fabui/viewer3D/data-access';
-import {
-  SharedApplicationLoginOrchestrationDataAccessModule,
-} from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { AuthCallbackErrorInterceptor } from './interceptors/auth-callback-error.interceptor';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 
 import { API_SERVICE_BASE_URI } from './tokens';
-import {
-  WorkPackagesDataAccessConfig,
-} from '@hcworkspace/fabui/work-packages/data-access';
+import { WorkPackagesDataAccessConfig } from '@hcworkspace/fabui/work-packages/data-access';
 import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { ProjectModelsDataAccessConfig } from '@hcworkspace/fabui/project-models/data-access';
 import { AssembliesDataAccessConfig } from '@hcworkspace/fabui/assemblies/data-access';
@@ -165,13 +161,13 @@ import { AssembliesDataAccessConfig } from '@hcworkspace/fabui/assemblies/data-a
       deps: [API_SERVICE_BASE_URI],
     },
     {
-      provide: AssembliesDataAccessConfig,
-      useFactory: (corsaApiUrl: string): AssembliesDataAccessConfig => ({ corsaApiUrl }),
+      provide: WorkPackagesDataAccessConfig,
+      useFactory: (corsaApiUrl: string): WorkPackagesDataAccessConfig => ({ corsaApiUrl }),
       deps: [API_SERVICE_BASE_URI],
     },
     {
-      provide: WorkPackagesDataAccessConfig,
-      useFactory: (corsaApiUrl: string): WorkPackagesDataAccessConfig => ({ corsaApiUrl }),
+      provide: AssembliesDataAccessConfig,
+      useFactory: (corsaApiUrl: string): AssembliesDataAccessConfig => ({ corsaApiUrl }),
       deps: [API_SERVICE_BASE_URI],
     },
     {
@@ -189,7 +185,7 @@ import { AssembliesDataAccessConfig } from '@hcworkspace/fabui/assemblies/data-a
     },
     {
       provide: LOGIN_ORCHESTRATION_SKU,
-      useValue: 'corsaSku'
+      useValue: 'corsaSku',
     },
     provideWebStorage(webStorageConfig),
   ],

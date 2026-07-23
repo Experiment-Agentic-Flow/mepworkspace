@@ -1,14 +1,14 @@
 .footer__top {
-	font-size: 16px;
-	line-height: 1.4;
-	padding: 48px 0;
-	position: relative;
-	background: linear-gradient(0deg, #e2e2e7 0%, #f3f3f7 100%);
+  font-size: 16px;
+  line-height: 1.4;
+  padding: 48px 0;
+  position: relative;
+  background: linear-gradient(0deg, #e2e2e7 0%, #f3f3f7 100%);
 }
 
 .footer__top-content {
-	position: relative;
-	z-index: 10;
+  position: relative;
+  z-index: 10;
 }
 
 .legal-links__list {
@@ -20,63 +20,76 @@ li.legal-links__list-item {
 }
 
 .footer .trimble-logo {
-	width: 100px;
-	margin-bottom: 12px;
+  width: 100px;
+  margin-bottom: 12px;
   padding-left: 16px;
 }
 
 .footer .trimble-logo svg {
-	fill: #005f9e;
+  fill: #005f9e;
 }
 
 #Layer_1 {
   color: #313c51;
 }
 .font-sans-serif {
-	font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "avenir next", avenir, "helvetica neue", helvetica, ubuntu, roboto, noto, "segoe ui", arial, sans-serif !important;
+  font-family:
+    'Open Sans',
+    -apple-system,
+    BlinkMacSystemFont,
+    'avenir next',
+    avenir,
+    'helvetica neue',
+    helvetica,
+    ubuntu,
+    roboto,
+    noto,
+    'segoe ui',
+    arial,
+    sans-serif !important;
 }
 
 .between-xs {
-	justify-content: space-between;
+  justify-content: space-between;
   max-width: 1200px;
   margin: auto;
 }
 
 .pad-v-sm {
-	padding-top: 24px !important;
-	padding-bottom: 24px !important;
+  padding-top: 24px !important;
+  padding-bottom: 24px !important;
 }
 
-.pad-v-sm hr{
+.pad-v-sm hr {
   border-color: #212529;
-  border-width: 1px
+  border-width: 1px;
 }
 
 .footer .social-links {
-	list-style: none;
-	display: flex;
-	justify-content: center;
-	margin: 0;
-	padding: 32px 0 0 0;
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: 32px 0 0 0;
 }
 
 .footer .social-links__item {
-	padding: 0 12px;
+  padding: 0 12px;
 }
 
 .footer .social-links__item a {
-	position: relative;
-	display: block;
-	height: 20px;
-	height: 2rem;
-	width: 20px;
-	width: 2rem;
+  position: relative;
+  display: block;
+  height: 20px;
+  height: 2rem;
+  width: 20px;
+  width: 2rem;
 }
 
 .footer .social-links__item a svg {
-	fill: #363545;
-	display: block;
-	height: 100%;
-	width: 100%;
-	transition: fill 0.2s ease-in-out;
+  fill: #363545;
+  display: block;
+  height: 100%;
+  width: 100%;
+  transition: fill 0.2s ease-in-out;
 }

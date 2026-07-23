@@ -9,7 +9,10 @@ export class QuantityTakeoffDataAccessStateService extends StateService {
   accessToken$: Observable<string>;
   selectedEstimateId$: Observable<string> = this.estimatesFacade.selectedEstimateId$;
 
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade, private estimatesFacade: EstimatesFacade) {
+  constructor(
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private estimatesFacade: EstimatesFacade
+  ) {
     super();
     this.accessToken$ = this.mepAuthenticateFacade.token$;
   }

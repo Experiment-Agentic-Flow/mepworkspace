@@ -72,6 +72,7 @@ describe('ProjectDetailsPageComponent', () => {
     TestBed.overrideComponent(ProjectDetailsPageComponent, {
       set: {
         imports: [MockProjectDetailsComponent, MockProjectSummaryComponent, MockFabuiPanelToolbarLayoutComponent],
+        schemas: [NO_ERRORS_SCHEMA],
       },
     });
 
@@ -210,10 +211,9 @@ describe('ProjectDetailsPageComponent', () => {
     selectedProject$.next(project);
     fixture.detectChanges();
 
-    expect(workPackagesFacade.getWorkPackagesByProject).toHaveBeenCalledWith(
-      'project-1',
-      { pagination: { pageIndex: 1, pageSize: 500 } }
-    );
+    expect(workPackagesFacade.getWorkPackagesByProject).toHaveBeenCalledWith('project-1', {
+      pagination: { pageIndex: 1, pageSize: 500 },
+    });
   });
 
   xit('should update totalWorkPackages from selector', () => {

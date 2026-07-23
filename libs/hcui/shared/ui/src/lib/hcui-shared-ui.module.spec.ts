@@ -4,7 +4,7 @@ import { HcuiSharedLegacyUiModule } from './hcui-shared-ui.module';
 describe('HcuiSharedLegacyUiModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiSharedLegacyUiModule]
+      imports: [HcuiSharedLegacyUiModule],
     }).compileComponents();
   }));
 

@@ -9,9 +9,7 @@ import {
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-import {
-  SharedApplicationLoginOrchestrationDataAccessModule,
-} from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   NAVIGATION_STATE_SERVICE,
@@ -158,9 +156,9 @@ bootstrapApplication(AppComponent, {
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
     { provide: CONTENT_LIST_ITEM_RESOLVER, useValue: {} },
-    { 
-      provide: LOGIN_ORCHESTRATION_SKU, 
-      useValue: 'workbenchSku' 
-    }
+    {
+      provide: LOGIN_ORCHESTRATION_SKU,
+      useValue: 'workbenchSku',
+    },
   ],
 }).catch((err) => console.error(err));

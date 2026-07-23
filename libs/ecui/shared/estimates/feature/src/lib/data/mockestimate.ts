@@ -6,7 +6,7 @@ import { WbsItem } from './WbsItem';
 import { WbsHierarchy } from './WbsHierarchy';
 import { WbsType } from './WbsType';
 import { CostItem } from './cost-item';
-import { Undefined, FormatParse } from "@hcworkspace/ecui/utils-common";
+import { Undefined, FormatParse } from '@hcworkspace/ecui/utils-common';
 import { EstimateItem } from './estimate-item';
 
 // Some real data exported from from winest
@@ -22,7 +22,7 @@ export class MockEstimate {
         quantity: 2,
         rate: 51.6875,
         unitCost: 10.3375,
-        total: 103.375
+        total: 103.375,
       },
       {
         id: 6,
@@ -32,11 +32,11 @@ export class MockEstimate {
         quantity: 26.4,
         rate: 51.6875,
         unitCost: 2.0675,
-        total: 1364.55
+        total: 1364.55,
       },
       { id: 2, itemId: 3738, costTypeId: '3', quantity: 10, rate: 1.75, unitCost: 1.75, total: 17.5 },
       { id: 3, itemId: 3038, costTypeId: '3', quantity: 63.33333333, rate: 15, unitCost: 15, total: 950 },
-      { id: 4, itemId: 3808, costTypeId: '3', quantity: 0.06018519, rate: 15, unitCost: 15, total: 0.90277778 }
+      { id: 4, itemId: 3808, costTypeId: '3', quantity: 0.06018519, rate: 15, unitCost: 15, total: 0.90277778 },
       /*
             { "id": 6, "itemId": 3030, "costTypeId": "1", "conversion": 1, "quantity": 3, "rate": 51.6875, "unitCost": 12.921875, "total": 155.0625 },
             { "id": 7, "itemId": 3087, "costTypeId": "1", "conversion": 1, "quantity": 4, "rate": 51.6875, "unitCost": 51.6875, "total": 206.75 },
@@ -276,7 +276,13 @@ export class MockEstimate {
       // { "id": 57, "parentWbsTypeId": 0, "name": "Unit", "code": "Unit", "wbsTypeFlags": WbsTypeFlags.None },
       { id: 60, parentWbsTypeId: 0, name: 'Division', code: 'Division', wbsTypeFlags: WbsTypeFlags.None },
       { id: 61, parentWbsTypeId: 60, name: 'Major Section', code: 'Major', wbsTypeFlags: WbsTypeFlags.None },
-      { id: 62, parentWbsTypeId: 61, name: 'Minor Section', code: 'Minor', wbsTypeFlags: WbsTypeFlags.IsDefaultWbsType }
+      {
+        id: 62,
+        parentWbsTypeId: 61,
+        name: 'Minor Section',
+        code: 'Minor',
+        wbsTypeFlags: WbsTypeFlags.IsDefaultWbsType,
+      },
       // { "id": 63, "parentWbsTypeId": 0, "name": "Material Spec 1", "code": "Material_Spec_1", "wbsTypeFlags": WbsTypeFlags.None },
       // { "id": 64, "parentWbsTypeId": 0, "name": "Material Spec 2", "code": "Material_Spec_2", "wbsTypeFlags": WbsTypeFlags.None },
       // { "id": 65, "parentWbsTypeId": 0, "name": "Material Spec 3", "code": "Material_Spec_3", "wbsTypeFlags": WbsTypeFlags.None },
@@ -777,7 +783,7 @@ export class MockEstimate {
         code: '000000',
         name: 'Procurement and Contracting Requirements',
         quantity: 9,
-        unit: 'ft'
+        unit: 'ft',
       },
       //{ "id": 2198, "wbsTypeId": 60, "code": "009500", "name": "Project Clarification Information", "quantity": 9, "unit": "ft" },
       {
@@ -786,7 +792,7 @@ export class MockEstimate {
         code: '010000',
         name: 'General Conditions / General Requirements',
         quantity: 9,
-        unit: 'ft'
+        unit: 'ft',
       },
       { id: 2200, wbsTypeId: 60, code: '020000', name: 'Existing Conditions', quantity: 9, unit: 'ft' },
       /*
@@ -831,7 +837,7 @@ export class MockEstimate {
         code: '013000',
         name: 'Administrative Requirements',
         quantity: 99,
-        unit: 'ft'
+        unit: 'ft',
       },
       {
         id: 2237,
@@ -840,7 +846,7 @@ export class MockEstimate {
         code: '015000',
         name: 'Temporary Facilities and Controls',
         quantity: 99,
-        unit: 'sqft'
+        unit: 'sqft',
       },
       {
         id: 2238,
@@ -849,7 +855,7 @@ export class MockEstimate {
         code: '014000',
         name: 'Quality Requirements',
         quantity: 99,
-        unit: 'sqft'
+        unit: 'sqft',
       },
       {
         id: 2239,
@@ -858,7 +864,7 @@ export class MockEstimate {
         code: '017000',
         name: 'Execution and Closeout',
         quantity: 99,
-        unit: 'sqft'
+        unit: 'sqft',
       },
       {
         id: 2240,
@@ -867,7 +873,7 @@ export class MockEstimate {
         code: '003000',
         name: 'Available Information',
         quantity: 99,
-        unit: 'sqft'
+        unit: 'sqft',
       },
       {
         id: 2243,
@@ -876,7 +882,7 @@ export class MockEstimate {
         code: '022000',
         name: 'Assessment',
         quantity: 99,
-        unit: 'sqft'
+        unit: 'sqft',
       },
       /*
             { "id": 2241, "wbsTypeId": 61, "parentWbsItemId": 2204, "code": "064000", "name": "Architectural Woodwork", "quantity": 99, "unit": "sqft" },
@@ -915,7 +921,7 @@ export class MockEstimate {
         code: '013113',
         name: 'Project Management and Coordination - Personnel',
         quantity: 999,
-        unit: 'cuft'
+        unit: 'cuft',
       },
       {
         id: 2273,
@@ -924,7 +930,7 @@ export class MockEstimate {
         code: '013115',
         name: 'Project Management and Coordination - Housing and Subsistence',
         quantity: 999,
-        unit: 'cuft'
+        unit: 'cuft',
       },
       {
         id: 2274,
@@ -933,7 +939,7 @@ export class MockEstimate {
         code: '015000',
         name: 'Temporary Utilites',
         quantity: 999,
-        unit: 'cuft'
+        unit: 'cuft',
       },
       {
         id: 2275,
@@ -942,7 +948,7 @@ export class MockEstimate {
         code: '014500',
         name: 'Quality Control',
         quantity: 999,
-        unit: 'cuft'
+        unit: 'cuft',
       },
       {
         id: 2276,
@@ -951,7 +957,7 @@ export class MockEstimate {
         code: '013300',
         name: 'Submittal Procedures',
         quantity: 999,
-        unit: 'cuft'
+        unit: 'cuft',
       },
       {
         id: 2277,
@@ -960,8 +966,8 @@ export class MockEstimate {
         code: '017800',
         name: 'Closeout Submittals',
         quantity: 999,
-        unit: 'cuft'
-      }
+        unit: 'cuft',
+      },
       /*
             { "id": 2278, "wbsTypeId": 62, "code": "003116", "name": "Project Budget Information\/Allowances", "quantity": 999, "unit": "cuft" },
             { "id": 2279, "wbsTypeId": 62, "code": "064000", "name": "Interior Architectural Casework ", "quantity": 999, "unit": "cuft" },
@@ -1599,7 +1605,7 @@ export class MockEstimate {
 
       { id: 51382198, itemId: 4008, wbsItemId: 2197 },
       { id: 53479356, itemId: 4008, wbsItemId: 2240 },
-      { id: 63965336, itemId: 4008, wbsItemId: 2276 }
+      { id: 63965336, itemId: 4008, wbsItemId: 2276 },
 
       // { "id": 63965389, "itemId": 4008, "wbsItemId": 2253 },
       // { "id": 66062586, "itemId": 4008, "wbsItemId": 2298 },
@@ -5759,7 +5765,7 @@ export class MockEstimate {
         takeoffQuantity: 10,
         takeoffUnit: 'LF',
         totalUnitCost: 10.3375,
-        total: 103.375
+        total: 103.375,
       },
 
       {
@@ -5770,7 +5776,7 @@ export class MockEstimate {
         takeoffQuantity: 10,
         takeoffUnit: 'LF',
         totalUnitCost: 1.75,
-        total: 17.5
+        total: 17.5,
       },
       {
         id: 3038,
@@ -5780,7 +5786,7 @@ export class MockEstimate {
         takeoffQuantity: 63.33333333,
         takeoffUnit: 'CY',
         totalUnitCost: 15,
-        total: 950
+        total: 950,
       },
 
       {
@@ -5791,7 +5797,7 @@ export class MockEstimate {
         takeoffQuantity: 0.06018519,
         takeoffUnit: 'CY',
         totalUnitCost: 15,
-        total: 0.90277778
+        total: 0.90277778,
       },
       {
         id: 4008,
@@ -5801,8 +5807,8 @@ export class MockEstimate {
         takeoffQuantity: 3.33333333,
         takeoffUnit: 'CY',
         totalUnitCost: 15,
-        total: 50
-      }
+        total: 50,
+      },
       /*
             { "id": 3030, "order": 10, "itemCode": "024119.050", "description": "Miscellaneous Selective Demolition (EA)", "takeoffQuantity": 12, "takeoffUnit": "EA", "totalUnitCost": 12.921875, "total": 155.0625 },
             { "id": 3087, "order": 24, "itemCode": "024119.050", "description": "Miscellaneous Selective Demolition (EA)", "takeoffQuantity": 4, "takeoffUnit": "EA", "totalUnitCost": 51.6875, "total": 206.75 },
@@ -6074,7 +6080,7 @@ export class MockEstimate {
       wbsTypes.push(wbsType);
     }
 
-    wbsHierachies.push(new WbsHierarchy(estimateId, "1"))
+    wbsHierachies.push(new WbsHierarchy(estimateId, '1'));
     wbsHierachies[0].wbsTypes = wbsTypes;
     return wbsHierachies;
   }
@@ -6112,7 +6118,14 @@ export class MockEstimate {
     for (let i = 0; i < jsonWbsItems.length; i++) {
       const jsonWbsItem = jsonWbsItems[i];
       const parentId = Undefined.toValue(jsonWbsItem['parentWbsItemId'], 0);
-      const wbsItem = new WbsItem(estimateId, FormatParse.getFormattedNumberText(jsonWbsItem.id, ''), jsonWbsItem.code, jsonWbsItem.name, '', FormatParse.getFormattedNumberText(parentId, ''));
+      const wbsItem = new WbsItem(
+        estimateId,
+        FormatParse.getFormattedNumberText(jsonWbsItem.id, ''),
+        jsonWbsItem.code,
+        jsonWbsItem.name,
+        '',
+        FormatParse.getFormattedNumberText(parentId, '')
+      );
 
       for (const prop in jsonWbsItem) {
         if (jsonWbsItem.hasOwnProperty(prop)) {
@@ -6131,7 +6144,11 @@ export class MockEstimate {
     const wbsLinks = new Array<WbsLink>();
     const jsonWbsLinks = MockEstimate.getWbsLinks1();
     for (let i = 0; i < jsonWbsLinks.length; i++) {
-      const link = new WbsLink(estimateId, FormatParse.getFormattedNumberText(jsonWbsLinks[i].itemId, ''), FormatParse.getFormattedNumberText(jsonWbsLinks[i].wbsItemId, ''));
+      const link = new WbsLink(
+        estimateId,
+        FormatParse.getFormattedNumberText(jsonWbsLinks[i].itemId, ''),
+        FormatParse.getFormattedNumberText(jsonWbsLinks[i].wbsItemId, '')
+      );
       wbsLinks.push(link);
     }
 
@@ -6139,7 +6156,7 @@ export class MockEstimate {
   }
 
   static getCostTypesMockEstimate(estimateId: string): Array<CostType> {
-    return CostTypeTemplates.getMockCostTypes().map(ct => {
+    return CostTypeTemplates.getMockCostTypes().map((ct) => {
       const costType = new CostType('', '', '', '');
       costType.fromDto(ct);
       return costType;

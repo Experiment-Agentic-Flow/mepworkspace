@@ -4,13 +4,7 @@ import { AlternateItemsFacade } from '@hcworkspace/hcui/takeoff/summary/data-acc
 import { AlternateDialogComponent } from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
 import { ItemInfoComponent } from '@hcworkspace/shared/user-interface/mep-item-info';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import {
-  DxPopupComponent,
-  DxPopupModule,
-  DxTemplateHost,
-  DxDataGridModule,
-  DxTooltipModule,
-} from 'devextreme-angular';
+import { DxPopupComponent, DxPopupModule, DxTemplateHost, DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import { PositionConfig } from 'devextreme/animation/position';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -24,7 +18,7 @@ validateDevExtremeLicense();
     <dxi-data-grid-column dataField="itemDescription" cellTemplate="summaryDescriptionTemplate"></dxi-data-grid-column>
     <mep-summary-description-template></mep-summary-description-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -56,9 +50,15 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
           },
         }),
       ],
-      declarations: [WrapperComponent, SummaryDescriptionCellTemplateComponent, MockComponent(ItemInfoComponent), MockComponent(AlternateDialogComponent)],
-      providers: [{ provide: AlternateItemsFacade, useFactory: () => alternateItemsFacadeStub },
-        provideZoneChangeDetection()
+      declarations: [
+        WrapperComponent,
+        SummaryDescriptionCellTemplateComponent,
+        MockComponent(ItemInfoComponent),
+        MockComponent(AlternateDialogComponent),
+      ],
+      providers: [
+        { provide: AlternateItemsFacade, useFactory: () => alternateItemsFacadeStub },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -129,11 +129,7 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
       const spy = jest.spyOn(alternateItemsFacade, 'alternateItemSelected');
       const cdr = { markForCheck: jest.fn() } as unknown as ChangeDetectorRef;
 
-      const component = new SummaryDescriptionCellTemplateComponent(
-        alternateItemsFacade,
-        {} as any,
-        cdr
-      );
+      const component = new SummaryDescriptionCellTemplateComponent(alternateItemsFacade, {} as any, cdr);
 
       component.onAlternateIconHover('replaced-id-1');
 

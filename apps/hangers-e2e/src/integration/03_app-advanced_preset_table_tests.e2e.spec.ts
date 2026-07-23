@@ -36,9 +36,9 @@ test.describe('Advanced Preset Table tests: ', () => {
 
   test('Check that the Preset dropdown icon is visible on page and clickable', async () => {
     const iconSelect = await pageObject.getPresetDropDownIcon();
-   await expect(iconSelect).toBeVisible();
+    await expect(iconSelect).toBeVisible();
   });
-  
+
   test('Check that when Preset dropdown icon is clicked repeatedly, the dropdown menu appears/disappears', async () => {
     const selectSelect = await pageObject.getPresetDropDownIcon();
 
@@ -57,7 +57,6 @@ test.describe('Advanced Preset Table tests: ', () => {
     await dropdown.waitForElementState('hidden');
     const isHidden = await dropdown.isHidden();
     expect(isHidden).toBeTruthy();
-
   });
 
   test('Check that the Preset dropdown menu has three options', async () => {
@@ -71,11 +70,9 @@ test.describe('Advanced Preset Table tests: ', () => {
     const listItems = ['DIN EN 10220', 'DIN EN 1057', 'PVC-U, DIN 8062'];
 
     for (let i = 0; i < index; i++) {
-      await countPleaseSelectDropDownMenu_Options[i]
-        .textContent()
-        .then(function (text) {
-          expect(text).toBe(listItems[i]);
-        });
+      await countPleaseSelectDropDownMenu_Options[i].textContent().then(function (text) {
+        expect(text).toBe(listItems[i]);
+      });
     }
   });
 
@@ -86,7 +83,7 @@ test.describe('Advanced Preset Table tests: ', () => {
     const index = await countPleaseSelectDropDownMenu_Options.length;
 
     for (let i = 0; i < index; i++) {
-      expect(await countPleaseSelectDropDownMenu_Options[i].textContent()).not.toEqual("");
+      expect(await countPleaseSelectDropDownMenu_Options[i].textContent()).not.toEqual('');
     }
   });
 
@@ -107,7 +104,7 @@ test.describe('Advanced Preset Table tests: ', () => {
       await selectSelect.click();
       await pageObject.page.waitForTimeout(sleepTime_500ms);
     }
-  
+
     //Check the values of the Preset table options
     await countSelectDropDownMenu_Options[1].click();
 
@@ -156,7 +153,6 @@ test.describe('Advanced Preset Table tests: ', () => {
     const countSelectDropDownMenu_Options = await pageObject.getPresetDropDownMenu_Options();
     const listItems = ['DIN EN 10220', 'DIN EN 1057', 'PVC-U, DIN 8062'];
 
-
     for (let i = 0; i < countSelectDropDownMenu_Options.length; i++) {
       await countSelectDropDownMenu_Options[i].hover();
       await pageObject.page.waitForTimeout(sleepTime_500ms);
@@ -170,7 +166,7 @@ test.describe('Advanced Preset Table tests: ', () => {
     await pageObject.page.waitForTimeout(sleepTime_500ms);
 
     const countSelectDropDownMenu_Options = await pageObject.getPresetDropDownMenu_Options();
-    
+
     await pageObject.page.waitForFunction(isPresent, { timeout: 60000, polling: 'raf' });
 
     /// DIN EN 10220
@@ -220,13 +216,15 @@ test.describe('Advanced Preset Table tests: ', () => {
     await countSelectDropDownMenu_Options[0].click();
     await pageObject.page.waitForTimeout(sleepTime_500ms);
 
-    const scrollable = await pageObject.page.$('.dx-datagrid-rowsview.dx-datagrid-nowrap.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated .dx-scrollable-content tr:nth-child(18)');
+    const scrollable = await pageObject.page.$(
+      '.dx-datagrid-rowsview.dx-datagrid-nowrap.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated .dx-scrollable-content tr:nth-child(18)'
+    );
     await scrollable.scrollIntoViewIfNeeded();
     await pageObject.page.waitForTimeout(sleepTime_500ms);
 
     const checkPresetTableDiameterValues = await pageObject.getPresetTableDiameterValues();
     const checkPresetMaximalDistanceValues = await pageObject.getPresetTableMaximalDistanceValues();
-    
+
     /// DIN EN 10220
     /// Diameter & Maximal distance between hangers values
     const check19thDiameterElement = await checkPresetTableDiameterValues.nth(8);
@@ -250,7 +248,7 @@ test.describe('Advanced Preset Table tests: ', () => {
       sleepTime_500ms,
       check39thMaximalDistanceElement,
       '127.00',
-      '6.00', 
+      '6.00',
       pageObject
     );
 
@@ -308,8 +306,6 @@ test.describe('Advanced Preset Table tests: ', () => {
       pageObject
     );
   });
-
-
 });
 
 async function checkTableValues(table: Locator, indexes: number[], expectedValues: string[]) {

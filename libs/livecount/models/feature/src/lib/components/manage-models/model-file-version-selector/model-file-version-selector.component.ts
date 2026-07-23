@@ -207,7 +207,6 @@ export class ModelFileVersionSelectorComponent implements OnInit {
     file: ConnectFileOrFolderItem,
     versions: SelectableFileVersion[]
   ): (FileTreeNode | VersionTreeNode)[] {
-
     const addedFiles = (this.loadedModels() || []).filter((model) => model.activeVersion.connectFileId === file.id);
 
     if (versions.length > 1) {

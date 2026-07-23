@@ -41,7 +41,7 @@ import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui'
     SharedUserInterfaceMepSpinnerModule,
     SharedEstimatingAutoRenameDataAccessModule,
     DrawingFullNameCellTemplateComponent,
-    DrawingFullNamePipe
+    DrawingFullNamePipe,
   ],
   declarations: [
     AutoRenameDrawingsContainerComponent,

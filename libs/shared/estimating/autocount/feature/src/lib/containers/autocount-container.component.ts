@@ -100,7 +100,7 @@ export class AutoCountContainerComponent implements OnDestroy {
         type: 'snack-feature',
         okBtnText: this.translocoService.translate('autoCount.autoTakeoffReviewOnDrawing.review'),
         icon: 'stars',
-        label: this.translocoService.translate('autoCount.autoTakeoffReviewOnDrawing.beta'),
+        label: this.translocoService.translate('autoCount.beta'),
       };
     })
   );
@@ -113,7 +113,7 @@ export class AutoCountContainerComponent implements OnDestroy {
     private translocoService: TranslocoService,
     private drawingsApi: DrawingsApi,
     private annotationsFacade: AnnotationsFacade,
-    private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationObjectInfo: AnnotationObjectInfo
   ) {
     this.autocountFacade.drawAndSaveSearchResults$.pipe(takeUntilDestroyed()).subscribe((action) => {
       this.sharedGraphicalTakeoffApi.drawAndSaveSearchResults(action.resultsToDraw);
@@ -318,10 +318,7 @@ export class AutoCountContainerComponent implements OnDestroy {
             },
           });
           if (context?.type === AutocountContextType.AddingMissedSymbols) {
-            this.sharedGraphicalTakeoffApi.setCanvasTool(
-              { name: MiscFabricGroupType.autocountMissedSymbol },
-              false
-            );
+            this.sharedGraphicalTakeoffApi.setCanvasTool({ name: MiscFabricGroupType.autocountMissedSymbol }, false);
           }
           break;
         }

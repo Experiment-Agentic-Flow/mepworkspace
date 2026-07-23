@@ -5,29 +5,27 @@
   <div class="mat-elevation-z0">
     <div class="mat-table" *transloco="let t">
       <div class="mat-header-row">
-        <div class="mat-header-cell">{{t('distributionboard.circuitList.way')}}</div>
-        <div class="mat-header-cell">{{t('distributionboard.circuitList.phase')}}</div>
-        <div class="mat-header-cell">{{t('distributionboard.circuitList.circuitId')}}</div>
-        <div class="mat-header-cell">{{t('distributionboard.circuitList.circuitComponentDiscriminator')}}</div>
+        <div class="mat-header-cell">{{ t('distributionboard.circuitList.way') }}</div>
+        <div class="mat-header-cell">{{ t('distributionboard.circuitList.phase') }}</div>
+        <div class="mat-header-cell">{{ t('distributionboard.circuitList.circuitId') }}</div>
+        <div class="mat-header-cell">{{ t('distributionboard.circuitList.circuitComponentDiscriminator') }}</div>
         <div *uiconfig="'distributionboard.circuitList.protectiveDevice'" class="mat-header-cell">
-          {{t('distributionboard.circuitList.protectiveDevice')}}
+          {{ t('distributionboard.circuitList.protectiveDevice') }}
         </div>
       </div>
       @for (circuit of circuits; track circuit) {
-<div class="mat-row">
-        <div class="mat-cell">{{circuit.way}}</div>
-        <div class="mat-cell">{{getPhaseDisplayName(circuit)}}</div>
-        <div class="mat-cell">{{circuit.circuitId}}</div>
-        <div class="mat-cell">{{circuit.componentTypeDisplayName}}</div>
-        <div *uiconfig="'distributionboard.circuitList.protectiveDevice'" class="mat-cell">
-          @for (part of getDevicesName(deviceByLocationId, circuit.locationId); track part) {
-
-            <span [ngClass]="{'bold-text': part.isBold}">{{part.text}}</span>
-          
-}
+        <div class="mat-row">
+          <div class="mat-cell">{{ circuit.way }}</div>
+          <div class="mat-cell">{{ getPhaseDisplayName(circuit) }}</div>
+          <div class="mat-cell">{{ circuit.circuitId }}</div>
+          <div class="mat-cell">{{ circuit.componentTypeDisplayName }}</div>
+          <div *uiconfig="'distributionboard.circuitList.protectiveDevice'" class="mat-cell">
+            @for (part of getDevicesName(deviceByLocationId, circuit.locationId); track part) {
+              <span [ngClass]="{ 'bold-text': part.isBold }">{{ part.text }}</span>
+            }
+          </div>
         </div>
-      </div>
-}
+      }
     </div>
   </div>
 }

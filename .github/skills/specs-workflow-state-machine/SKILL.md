@@ -106,6 +106,7 @@ stateDiagram-v2
 ### State Files
 
 Each orchestrator writes its own state file to prevent collision when both run against the same Jira key:
+
 - Specs orchestrator: `docs/specs/{KEY}/specs-workflow-state.yml`
 - Implementation orchestrator: `docs/specs/{KEY}/implementation-workflow-state.yml`
 
@@ -115,24 +116,25 @@ State is written at every step transition. On completion, the state file is arch
 
 At orchestrator startup, check for an existing state file before running Step 2 (Initialize).
 
-| Interrupted at step | Checkpoint reached | Resume action |
-|---|---|---|
-| ANALYZE / ROUTE | BRIEF present | Skip Jira Analyst; proceed to Step 4 (Route Validation) |
-| ANALYZE / ROUTE | BRIEF absent | Re-run from Step 2 (Initialize) |
-| RESEARCH | none / `contextWritten` incomplete | Re-run RESEARCH from start |
-| RESEARCH | `contextWritten` complete, further checkpoints incomplete | Resume from first incomplete checkpoint |
-| RESEARCH | all checkpoints complete | Proceed directly to GENERATE |
-| GENERATE | SPEC draft present | Offer: skip to REVIEW or re-run GENERATE |
-| GENERATE | SPEC draft absent | Re-run GENERATE |
-| VALIDATE | SPEC present | Re-run Spec Reviewer only |
-| VALIDATE | SPEC absent | Re-run GENERATE then VALIDATE |
-| PAUSED | `pauseReason` set | Re-display the pending decision UI from `pendingDecision` payload |
+| Interrupted at step | Checkpoint reached                                        | Resume action                                                     |
+| ------------------- | --------------------------------------------------------- | ----------------------------------------------------------------- |
+| ANALYZE / ROUTE     | BRIEF present                                             | Skip Jira Analyst; proceed to Step 4 (Route Validation)           |
+| ANALYZE / ROUTE     | BRIEF absent                                              | Re-run from Step 2 (Initialize)                                   |
+| RESEARCH            | none / `contextWritten` incomplete                        | Re-run RESEARCH from start                                        |
+| RESEARCH            | `contextWritten` complete, further checkpoints incomplete | Resume from first incomplete checkpoint                           |
+| RESEARCH            | all checkpoints complete                                  | Proceed directly to GENERATE                                      |
+| GENERATE            | SPEC draft present                                        | Offer: skip to REVIEW or re-run GENERATE                          |
+| GENERATE            | SPEC draft absent                                         | Re-run GENERATE                                                   |
+| VALIDATE            | SPEC present                                              | Re-run Spec Reviewer only                                         |
+| VALIDATE            | SPEC absent                                               | Re-run GENERATE then VALIDATE                                     |
+| PAUSED              | `pauseReason` set                                         | Re-display the pending decision UI from `pendingDecision` payload |
 
 **Terminal states** (`complete`, `error`, `terminated`, `aborted`): do not offer resume. Display run history and offer "Start fresh?". On "Start fresh?" after `aborted` or `error`: keep `BRIEF-{KEY}.md` in place (still valid input), delete any stale CONTEXT or SPEC draft created by the interrupted run.
 
 ### Checkpoint Invalidation Rule
 
 Checkpoints are bound to `contextVersion` (the last-modified timestamp of `CONTEXT-{KEY}.md`). On resume, compare the stored `contextVersion` against the current file modification time:
+
 - If they match: checkpoints are valid; resume from the first incomplete checkpoint.
 - If they differ (CONTEXT was rewritten by a fresh research run or localised revision): treat `researchCheckpoints` as `[]` and resume from `contextWritten`.
 
@@ -159,16 +161,16 @@ currentStep: analyze | route | research | generate | validate | complete | error
 # Terminal states (not resumable): complete | error | terminated | aborted
 # Note: 'terminated' is an existing state written on user-initiated stops at the backend validation gate.
 # It is treated identically to 'aborted' in all resume logic. Future cleanup option: rename 'terminated' → 'aborted' throughout.
-previousStep: {completed-step-name | null}
-startedAt: {ISO-8601-timestamp}
-updatedAt: {ISO-8601-timestamp}
+previousStep: { completed-step-name | null }
+startedAt: { ISO-8601-timestamp }
+updatedAt: { ISO-8601-timestamp }
 
 # Ticket Context
 ticket:
-  key: {JIRA_KEY}
+  key: { JIRA_KEY }
   issueType: Epic | Story | Task | Spike | Bug | Regression Bug
-  summary: {ticket-summary}
-  priority: {priority-level}
+  summary: { ticket-summary }
+  priority: { priority-level }
 
 # Routing Decisions
 routing:
@@ -191,46 +193,46 @@ validation:
   backendValidationPassed: true | false | pending
   backendValidationOverride: true | false | pending
   backendValidationDecision: continue | stop | pending
-  backendValidationNotes: {string | null}
+  backendValidationNotes: { string | null }
 
   # Tiered Quality Gates (from RESEARCH step)
   qualityGates: PASSED | PASSED_WITH_WARNINGS | REJECTED | null
-  criticalGatesPassed: {0-5 | null}  # Count of critical gates that passed (Technical Context gates, RESEARCH step)
-  importantGatesPassed: {0-5 | null}  # Count of important gates that passed (Technical Context gates, RESEARCH step)
-  optionalGatesPassed: {0-6 | null}  # Count of optional gates that passed (Technical Context gates, RESEARCH step)
-  failedCriticalGates: [list-of-gate-names | null]  # Which critical gates failed
-  failedImportantGates: [list-of-gate-names | null]  # Which important gates failed
-  warnings: [list-of-quality-warnings | null]  # Quality warnings if PASSED_WITH_WARNINGS
+  criticalGatesPassed: { 0-5 | null } # Count of critical gates that passed (Technical Context gates, RESEARCH step)
+  importantGatesPassed: { 0-5 | null } # Count of important gates that passed (Technical Context gates, RESEARCH step)
+  optionalGatesPassed: { 0-6 | null } # Count of optional gates that passed (Technical Context gates, RESEARCH step)
+  failedCriticalGates: [list-of-gate-names | null] # Which critical gates failed
+  failedImportantGates: [list-of-gate-names | null] # Which important gates failed
+  warnings: [list-of-quality-warnings | null] # Quality warnings if PASSED_WITH_WARNINGS
 
   # Spec Quality (from VALIDATE step)
-  qualityScore: {0-100 | null}  # Overall spec quality
-  qualityBucket: proceed | iterate | abort | null  # Reviewer decision
-  iterationCount: {0-2 | null}  # Number of iterate cycles used (max 2)
-  gatesPassed: [list-of-passed-gates | null]  # Passed spec validation gates
-  gatesFailed: [list-of-failed-gates | null]  # Failed spec validation gates
+  qualityScore: { 0-100 | null } # Overall spec quality
+  qualityBucket: proceed | iterate | abort | null # Reviewer decision
+  iterationCount: { 0-2 | null } # Number of iterate cycles used (max 2)
+  gatesPassed: [list-of-passed-gates | null] # Passed spec validation gates
+  gatesFailed: [list-of-failed-gates | null] # Failed spec validation gates
 
 # Error State
 errors:
   hasErrors: true | false
   errorType: null | hard-stop | recoverable | validation-failure
-  errorMessage: {message | null}
+  errorMessage: { message | null }
   remediationSteps: [list-of-steps | null]
 
 # Session Continuity (populated for resume support)
 resumable: true | false
-interruptedAt: {ISO-8601 | null}
-completedSteps: []  # e.g. [analyze, route, research]
+interruptedAt: { ISO-8601 | null }
+completedSteps: [] # e.g. [analyze, route, research]
 options:
-  reviewContext: false  # mirrors --review-context flag; persisted so it survives interruption
+  reviewContext: false # mirrors --review-context flag; persisted so it survives interruption
 
 # RESEARCH checkpoint tracking (bound to contextVersion to prevent stale resume)
 # Checkpoints in order: contextWritten → researchValidationComplete → backendGateResolved → ambiguityGateResolved → reviewContextGateResolved
 # reviewContextGateResolved only applies when options.reviewContext: true
-researchCheckpoints: []  # list of completed checkpoint names
-contextVersion: null     # last-modified timestamp of CONTEXT-{KEY}.md; checkpoints are invalidated if this changes
+researchCheckpoints: [] # list of completed checkpoint names
+contextVersion: null # last-modified timestamp of CONTEXT-{KEY}.md; checkpoints are invalidated if this changes
 
 # Active pause state (set when currentStep: paused)
-pauseReason: null  # backend-validation-approval | ambiguity-gate | review-context-approval
+pauseReason: null # backend-validation-approval | ambiguity-gate | review-context-approval
 pendingDecision: null
 # pendingDecision shape per pauseReason:
 #   backend-validation-approval:   { validationFailureSummary, affectedServices, notes }
@@ -266,8 +268,8 @@ artifacts:
 validation:
   backendServicesRequired: pending
   backendValidationPassed: pending
-  backendValidationOverride: false  # Boolean gate — defaults false; set true only when user chooses 'continue' after a backend validation failure
-  backendValidationDecision: pending  # Workflow signal — pending until user responds; becomes 'continue' or 'stop'
+  backendValidationOverride: false # Boolean gate — defaults false; set true only when user chooses 'continue' after a backend validation failure
+  backendValidationDecision: pending # Workflow signal — pending until user responds; becomes 'continue' or 'stop'
   backendValidationNotes: null
   qualityGates: null
   criticalGatesPassed: null
@@ -298,7 +300,7 @@ previousStep: analyze
 ticket:
   key: HON-123
   issueType: Story
-  summary: "Add export functionality to reports"
+  summary: 'Add export functionality to reports'
   priority: High
 routing:
   isEpic: false
@@ -318,7 +320,7 @@ previousStep: analyze
 ticket:
   key: HON-456
   issueType: Epic
-  summary: "Modernize estimate export pipeline"
+  summary: 'Modernize estimate export pipeline'
   priority: High
 routing:
   isEpic: true
@@ -338,7 +340,7 @@ previousStep: analyze
 ticket:
   key: HON-789
   issueType: Spike
-  summary: "Evaluate export performance alternatives"
+  summary: 'Evaluate export performance alternatives'
   priority: Medium
 routing:
   isEpic: false
@@ -385,45 +387,45 @@ validation:
   backendValidationPassed: true
   qualityGates: PASSED_WITH_WARNINGS
   criticalGatesPassed: 5
-  importantGatesPassed: 3  # Only 3 of 5 important gates passed (Technical Context gates, RESEARCH step)
+  importantGatesPassed: 3 # Only 3 of 5 important gates passed (Technical Context gates, RESEARCH step)
   optionalGatesPassed: 2
   failedCriticalGates: []
   failedImportantGates:
-    - "Backend service dependencies incomplete"
-    - "Missing before/after code snippets for 1 change"
+    - 'Backend service dependencies incomplete'
+    - 'Missing before/after code snippets for 1 change'
   warnings:
-    - "⚠️ QUALITY WARNING: Only 3 of 5 important validation gates passed (Technical Context gates, RESEARCH step)"
-    - "Backend service dependencies section lacks detail"
-    - "Code snippets are incomplete for some file modifications"
+    - '⚠️ QUALITY WARNING: Only 3 of 5 important validation gates passed (Technical Context gates, RESEARCH step)'
+    - 'Backend service dependencies section lacks detail'
+    - 'Code snippets are incomplete for some file modifications'
   qualityScore: null
 ```
 
 #### After Technical Research — Critical Gates Failed (RESEARCH → GENERATE BLOCKED)
 
 ```yaml
-currentStep: research  # Stays at research, blocked from generating
+currentStep: research # Stays at research, blocked from generating
 previousStep: research
 artifacts:
   requirementBrief: present
-  technicalContext: present  # Present but rejected
+  technicalContext: present # Present but rejected
 validation:
   qualityGates: REJECTED
-  criticalGatesPassed: 2  # Only 2 of 5 critical gates passed (Technical Context gates, RESEARCH step)
+  criticalGatesPassed: 2 # Only 2 of 5 critical gates passed (Technical Context gates, RESEARCH step)
   importantGatesPassed: 3
   failedCriticalGates:
-    - "File path paths missing concrete examples (uses {placeholder})"
-    - "Backend services required declaration missing or ambiguous"
+    - 'File path paths missing concrete examples (uses {placeholder})'
+    - 'Backend services required declaration missing or ambiguous'
   failedImportantGates:
-    - "Code snippets incomplete"
+    - 'Code snippets incomplete'
   warnings: []
 errors:
   hasErrors: true
   errorType: validation-failure
-  errorMessage: "❌ CRITICAL VALIDATION FAILURE: 2 critical quality gates failed. Technical Context must be revised before proceeding to Spec generation."
+  errorMessage: '❌ CRITICAL VALIDATION FAILURE: 2 critical quality gates failed. Technical Context must be revised before proceeding to Spec generation.'
   remediationSteps:
-    - "1. Add concrete file paths with specific module references (e.g., libs/hcui/estimate/feature/src/lib/estimate-list.component.ts)"
-    - "2. Include explicit Backend services required: Yes or No declaration at top of document"
-    - "3. Re-run Tech Researcher agent to produce revised Technical Context"
+    - '1. Add concrete file paths with specific module references (e.g., libs/hcui/estimate/feature/src/lib/estimate-list.component.ts)'
+    - '2. Include explicit Backend services required: Yes or No declaration at top of document'
+    - '3. Re-run Tech Researcher agent to produce revised Technical Context'
 ```
 
 #### Final State (COMPLETE)

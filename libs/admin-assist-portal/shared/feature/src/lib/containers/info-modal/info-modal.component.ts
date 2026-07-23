@@ -1,17 +1,20 @@
-import { ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges } from "@angular/core";
-import { SharedApiService } from "@hcworkspace/admin-assist-portal/shared/data-access";
+import { ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
 import { InfoModal } from '@hcworkspace/admin-assist-portal/shared/model';
 
 @Component({
   selector: 'mep-info-modal',
   templateUrl: './info-modal.component.html',
   styleUrl: './info-modal.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class InfoModalComponent implements OnChanges {
   @Input() infoModal: InfoModal | undefined;
 
-  constructor(private sharedApi: SharedApiService, private cd: ChangeDetectorRef) {}
+  constructor(
+    private sharedApi: SharedApiService,
+    private cd: ChangeDetectorRef
+  ) {}
 
   private submitted = false;
 
@@ -22,7 +25,7 @@ export class InfoModalComponent implements OnChanges {
       this.cd.detectChanges();
       const modalEl = document.querySelector(`modus-wc-modal[modal-id="${infoModal.id}"]`);
       await (modalEl as any)?.componentOnReady?.();
-      
+
       const dialogEl = document.querySelector<HTMLDialogElement>(`#${infoModal.id}`);
       dialogEl?.addEventListener('close', () => this.onDialogClose(), { once: true });
       dialogEl?.showModal();
@@ -30,13 +33,13 @@ export class InfoModalComponent implements OnChanges {
   }
 
   private onDialogClose() {
-    if(this.infoModal?.useEvents) {
-      switch(this.submitted) {
+    if (this.infoModal?.useEvents) {
+      switch (this.submitted) {
         case true:
           this.submitted = false;
           this.sharedApi.onSubmit();
           break;
-        
+
         case false:
           this.sharedApi.onCancel();
           break;

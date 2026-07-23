@@ -16,8 +16,13 @@ import {
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateRow } from './estimate-row';
 import { EstimatesComponent } from './estimates.component';
-import { ProjectDto, ProjectService, ProjectDetails, ConnectFolderItem } from '@hcworkspace/ecui/shared/projects/data-access';
-import { MEPEstimateDto, EstimatesFacade} from '@hcworkspace/ecui/shared/estimates/data-access';
+import {
+  ProjectDto,
+  ProjectService,
+  ProjectDetails,
+  ConnectFolderItem,
+} from '@hcworkspace/ecui/shared/projects/data-access';
+import { MEPEstimateDto, EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Router, ActivatedRoute } from '@angular/router';
 import {
   WbsTypeDto,
@@ -55,117 +60,116 @@ import { HttpErrorResponse } from '@angular/common/http';
 describe('EstimatesComponent', () => {
   let component: EstimatesComponent;
   let fixture: ComponentFixture<EstimatesComponent>;
-  let searchSettings = { recentTexts: ["Concrete"], matchCase: true, matchWholeWord: true };
+  let searchSettings = { recentTexts: ['Concrete'], matchCase: true, matchWholeWord: true };
 
-  beforeEach(
-    async() => {
-      const authFacadeStub = {
-        get userName$() {
-          return of(null);
-        },
-      };
+  beforeEach(async () => {
+    const authFacadeStub = {
+      get userName$() {
+        return of(null);
+      },
+    };
 
-      const estimateServiceStub = <any>{
-        get: () => of([]),
-        delete: () => of(true),
-        update: (dto: MEPEstimateDto) => of(dto)
-      };
-      const costLibrariesFacadeStub = <any>{
-        get loadError$() {
-          return of('error');
-        },
-        clearCostLibraryError() {},
-      };
-      const estimateItemServiceStub = <any>{
-        // IF return undefined, UI MUST handle it properly
-        delete: () => of(),
-        add: (item: any) => of(item),
-        batchaddOldTakeoffService: (item: any) => of(item),
-        batchdelete: () => of(),
-        getByEstimateId: () => of({ estimateItem: [] }),
-        addEstimateItems(value: string[]) {
-          return of([])
-        },
-      };
+    const estimateServiceStub = <any>{
+      get: () => of([]),
+      delete: () => of(true),
+      update: (dto: MEPEstimateDto) => of(dto),
+    };
+    const costLibrariesFacadeStub = <any>{
+      get loadError$() {
+        return of('error');
+      },
+      clearCostLibraryError() {},
+    };
+    const estimateItemServiceStub = <any>{
+      // IF return undefined, UI MUST handle it properly
+      delete: () => of(),
+      add: (item: any) => of(item),
+      batchaddOldTakeoffService: (item: any) => of(item),
+      batchdelete: () => of(),
+      getByEstimateId: () => of({ estimateItem: [] }),
+      addEstimateItems(value: string[]) {
+        return of([]);
+      },
+    };
 
-      const estimateChangeNotifierStub = <any> {
-        itemsAdded$: () => of(),
-        itemsAddFailed$: () => of(),
-        itemsUpdated$: () => of(),
-        itemsUpdateFailed$: () => of(),
-        itemsDeleted$: () => of(),
-        itemsDeleteFailed$: () => of(),
-        historyWriteFailed$: () => of(),
-        estimateWriteFailed$: () => of()
-      }
+    const estimateChangeNotifierStub = <any>{
+      itemsAdded$: () => of(),
+      itemsAddFailed$: () => of(),
+      itemsUpdated$: () => of(),
+      itemsUpdateFailed$: () => of(),
+      itemsDeleted$: () => of(),
+      itemsDeleteFailed$: () => of(),
+      historyWriteFailed$: () => of(),
+      estimateWriteFailed$: () => of(),
+    };
 
-      const projectServiceStub = <any>{
-        getConfigAndProjects: () => of(undefined),
-        getDetails: () => of(undefined),
-      };
-      const activatedRouteStub = <any>{
-        get params() {
-          return of({ projectId: undefined });
-        },
-        get snapshot() {
-          return {
-            queryParamMap: {
-              get: (name: string) => 'false',
-            },
-          };
-        },
-      };
-
-      const userAppSettingManagerStub = <any>{
-        getSettingByKeys(key) {
-          return of(searchSettings);
-        },
-
-        setSettingByKeys(value, key) {},
-      };
-
-      await TestBed.configureTestingModule({
-        imports: [
-          RouterTestingModule,
-          HttpClientTestingModule,
-          FormsModule,
-          UiCommonModule,
-          UtilsCommonModule,
-          FormatDatePipe,
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-              defaultLang: 'en',
-            }
-          }),
-          TranslocoLocaleModule,
-        ],
-        declarations: [EstimatesComponent, ImportEstimateComponent],
-        providers: [
-          { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
-          { provide: EstimateService, useFactory: () => estimateServiceStub },
-          EstimatesFacadeStub.provide(),
-          { provide: ProjectService, useFactory: () => projectServiceStub },
-          WbsTypeServiceStub.provide(),
-          WbsServiceStub.provide(),
-          WbsLoadSaveServiceStub.provide(),
-          { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
-          EstimateTotalsServiceStub.provide(),
-          { provide: EstimateChangeNotifier, useFactory: () => estimateChangeNotifierStub },
-          { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
-          { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
-          { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
-          {
-            provide: CostLibraryConfig,
-            useValue: {
-              estimateURI: 'http://service/estimates',
-            },
+    const projectServiceStub = <any>{
+      getConfigAndProjects: () => of(undefined),
+      getDetails: () => of(undefined),
+    };
+    const activatedRouteStub = <any>{
+      get params() {
+        return of({ projectId: undefined });
+      },
+      get snapshot() {
+        return {
+          queryParamMap: {
+            get: (name: string) => 'false',
           },
-          provideZoneChangeDetection()
-        ],
-      }).compileComponents();
-    });
+        };
+      },
+    };
+
+    const userAppSettingManagerStub = <any>{
+      getSettingByKeys(key) {
+        return of(searchSettings);
+      },
+
+      setSettingByKeys(value, key) {},
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [
+        RouterTestingModule,
+        HttpClientTestingModule,
+        FormsModule,
+        UiCommonModule,
+        UtilsCommonModule,
+        FormatDatePipe,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
+      ],
+      declarations: [EstimatesComponent, ImportEstimateComponent],
+      providers: [
+        { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
+        { provide: EstimateService, useFactory: () => estimateServiceStub },
+        EstimatesFacadeStub.provide(),
+        { provide: ProjectService, useFactory: () => projectServiceStub },
+        WbsTypeServiceStub.provide(),
+        WbsServiceStub.provide(),
+        WbsLoadSaveServiceStub.provide(),
+        { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
+        EstimateTotalsServiceStub.provide(),
+        { provide: EstimateChangeNotifier, useFactory: () => estimateChangeNotifierStub },
+        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+        { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
+        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
+        {
+          provide: CostLibraryConfig,
+          useValue: {
+            estimateURI: 'http://service/estimates',
+          },
+        },
+        provideZoneChangeDetection(),
+      ],
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimatesComponent);
@@ -180,7 +184,8 @@ describe('EstimatesComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeDefined();
     });
     it('should have required UI items', () => {
@@ -229,7 +234,6 @@ describe('EstimatesComponent', () => {
     return dto;
   }
 
-
   // Estimate duplication
   function createEstimateRows() {
     const dto = new EstimateRow();
@@ -244,10 +248,10 @@ describe('EstimatesComponent', () => {
 
   function createProjects() {
     component.projects = [new ProjectDto(), new ProjectDto()];
-    component.projects[0].id = "test id 1";
-    component.projects[0].name = "test project 1";
-    component.projects[1].id = "test id 2";
-    component.projects[1].name = "test project 2";
+    component.projects[0].id = 'test id 1';
+    component.projects[0].name = 'test project 1';
+    component.projects[1].id = 'test id 2';
+    component.projects[1].name = 'test project 2';
   }
 
   describe('ngOnInit', () => {
@@ -374,7 +378,8 @@ describe('EstimatesComponent', () => {
     });
   });
   describe('showSnackbar', () => {
-    it('should show snackbar', () => { // COVERAGE_ONLY
+    it('should show snackbar', () => {
+      // COVERAGE_ONLY
       const estimate = new EstimateRow();
       estimate.id = '2';
       component.showSnackbar(
@@ -390,7 +395,11 @@ describe('EstimatesComponent', () => {
   describe('onKeyPress', () => {
     it('should call preventDefault and stopPropagation when Space key is pressed', () => {
       component.onKeyPress({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+      const event = {
+        key: KeyboardEventKey.Space,
+        preventDefault: () => {},
+        stopPropagation: () => {},
+      } as KeyboardEvent;
       const preventDefaultSpy = jest.spyOn(event, 'preventDefault');
       const stopPropagationSpy = jest.spyOn(event, 'stopPropagation');
       component.onKeyPress(event);
@@ -403,7 +412,7 @@ describe('EstimatesComponent', () => {
       const helper = new TestHelper(fixture.debugElement);
       component.estimates = [createEstimateRow('1', 'Estimate 1')];
 
-      const hier = WbsHierarchy.createSimpleHierarchy("test", 1, component.estimates[0].id);
+      const hier = WbsHierarchy.createSimpleHierarchy('test', 1, component.estimates[0].id);
 
       const wbsSrv = TestBed.inject(WbsLoadSaveService);
       jest.spyOn(wbsSrv, 'getWbsHierarchies').mockReturnValue(of([hier]) as any);
@@ -433,9 +442,11 @@ describe('EstimatesComponent', () => {
     it('should trigger move operation with correct estimateId when Move is clicked', () => {
       createEstimateRows();
       jest.spyOn(component, 'moveEstimateOperation').mockImplementation(() => {});
-      const spy = jest.spyOn(component.projectsRequiredOperation$, "next");
+      const spy = jest.spyOn(component.projectsRequiredOperation$, 'next');
       component.moreClicked(component.estimates[0].id, EstimatesComponent.moveKey);
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ commandKey: EstimatesComponent.moveKey, estimateId: component.estimates[0].id }));
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({ commandKey: EstimatesComponent.moveKey, estimateId: component.estimates[0].id })
+      );
       expect(component.movingEstimateToProject).toBe(true);
     });
     it('should clear duplicatingEstimate when duplicate modal is cancelled', () => {
@@ -457,7 +468,8 @@ describe('EstimatesComponent', () => {
       component.closeDuplicateModal(false);
       expect(component.duplicatingEstimate).toBeUndefined();
     });
-    it('can duplicate - Validation', () => { // COVERAGE_ONLY
+    it('can duplicate - Validation', () => {
+      // COVERAGE_ONLY
       createEstimateRows();
 
       // Click Duplicate
@@ -501,14 +513,14 @@ describe('EstimatesComponent', () => {
       jest.spyOn(TestBed.inject(ActivatedRoute), 'params', 'get').mockReturnValue(of({ projectId: '1' }) as any);
 
       const projectSvc = TestBed.inject(ProjectService);
-      jest.spyOn(projectSvc, 'getConfigAndProjects').mockReturnValue(
-        of({ item1: { isDisabled: false }, item2: [p1, p2] }) as any
-      );
+      jest
+        .spyOn(projectSvc, 'getConfigAndProjects')
+        .mockReturnValue(of({ item1: { isDisabled: false }, item2: [p1, p2] }) as any);
 
       const estimateSvc = TestBed.inject(EstimatesFacade);
-      jest.spyOn(estimateSvc, 'allEstimates$', 'get').mockReturnValue(
-        of([{ id: '1', name: 'Estimate 1', projectId: p1.id } as MEPEstimateDto]) as any
-      );
+      jest
+        .spyOn(estimateSvc, 'allEstimates$', 'get')
+        .mockReturnValue(of([{ id: '1', name: 'Estimate 1', projectId: p1.id } as MEPEstimateDto]) as any);
       const createEstimateSpy = jest.spyOn(estimateSvc, 'createEstimate');
 
       component.ngOnInit();
@@ -534,14 +546,14 @@ describe('EstimatesComponent', () => {
       jest.spyOn(TestBed.inject(ActivatedRoute), 'params', 'get').mockReturnValue(of({ projectId: '1' }) as any);
 
       const projectSvc = TestBed.inject(ProjectService);
-      jest.spyOn(projectSvc, 'getConfigAndProjects').mockReturnValue(
-        of({ item1: { isDisabled: false }, item2: [p1] }) as any
-      );
+      jest
+        .spyOn(projectSvc, 'getConfigAndProjects')
+        .mockReturnValue(of({ item1: { isDisabled: false }, item2: [p1] }) as any);
 
       const estimateSvc = TestBed.inject(EstimatesFacade);
-      jest.spyOn(estimateSvc, 'allEstimates$', 'get').mockReturnValue(
-        of([{ id: '1', name: 'Estimate 1', projectId: p1.id } as MEPEstimateDto]) as any
-      );
+      jest
+        .spyOn(estimateSvc, 'allEstimates$', 'get')
+        .mockReturnValue(of([{ id: '1', name: 'Estimate 1', projectId: p1.id } as MEPEstimateDto]) as any);
       const createEstimateSpy = jest.spyOn(estimateSvc, 'createEstimate');
 
       component.ngOnInit();
@@ -665,7 +677,7 @@ describe('EstimatesComponent', () => {
       createProjects();
 
       component.projectId = undefined;
-      component.estimates[0].projectId = "notinvitedid";
+      component.estimates[0].projectId = 'notinvitedid';
       component.estimates[0].loadingProjectName = true;
       component.updateProjectUIOperation(false);
       expect(component.estimates[0].notInvitedToProject).toBe(true);
@@ -705,8 +717,8 @@ describe('EstimatesComponent', () => {
     it('should update estimate via facade and set isImport to false when move is confirmed', () => {
       createEstimateRows();
       component.projects = [new ProjectDto(), new ProjectDto()];
-      component.projects[0].name = "test project 1";
-      component.projects[1].name = "test project 2";
+      component.projects[0].name = 'test project 1';
+      component.projects[1].name = 'test project 2';
       component.importData = new ImportEstimateData();
       component.moveEstimateOperation(component.estimates[0].id, false);
       expect(component.importData.isImport).toBeFalsy();
@@ -722,7 +734,7 @@ describe('EstimatesComponent', () => {
       expect(component.estimates[0].id).toBe('1');
     });
     it('should showNowhereToMoveToModal', () => {
-      const spy = jest.spyOn(component, "showNowhereToMoveToModal");
+      const spy = jest.spyOn(component, 'showNowhereToMoveToModal');
       createEstimateRows();
       component.moveEstimateOperation(component.estimates[0].id, true);
       expect(spy).toHaveBeenCalled();
@@ -816,7 +828,7 @@ describe('EstimatesComponent', () => {
       const deleteSpy = jest.spyOn(component, 'deleteEstimateOperation');
       const navigateSpy = jest.spyOn(component, 'navigateToEstimateOperation');
       const createSpy = jest.spyOn(component, 'navigateToCreateOperation');
-      const operation = { commandKey: MoreKeys.Pin, estimateId: "1" };
+      const operation = { commandKey: MoreKeys.Pin, estimateId: '1' };
 
       component.performWbsHierarchiesRequiredOperation(operation, []);
 
@@ -826,21 +838,21 @@ describe('EstimatesComponent', () => {
     });
     it('should call deleteEstimateOperation with estimateId and wbsHierarchies when Delete command key is passed', () => {
       const spy = jest.spyOn(component, 'deleteEstimateOperation').mockImplementation(() => {});
-      const operation = { commandKey: MoreKeys.Delete, estimateId: "1" };
+      const operation = { commandKey: MoreKeys.Delete, estimateId: '1' };
 
       component.performWbsHierarchiesRequiredOperation(operation, []);
-      expect(spy).toHaveBeenCalledWith("1", []);
+      expect(spy).toHaveBeenCalledWith('1', []);
     });
     it('should call navigateToEstimateOperation with estimateId when Edit command key is passed', () => {
       const spy = jest.spyOn(component, 'navigateToEstimateOperation');
-      const operation = { commandKey: MoreKeys.Edit, estimateId: "1" };
+      const operation = { commandKey: MoreKeys.Edit, estimateId: '1' };
 
       component.performWbsHierarchiesRequiredOperation(operation, []);
-      expect(spy).toHaveBeenCalledWith("1");
+      expect(spy).toHaveBeenCalledWith('1');
     });
     it('should call navigateToCreateOperation when create command key is passed', () => {
       const spy = jest.spyOn(component, 'navigateToCreateOperation');
-      const operation = { commandKey: EstimatesComponent.createKey, estimateId: "1" };
+      const operation = { commandKey: EstimatesComponent.createKey, estimateId: '1' };
 
       component.performWbsHierarchiesRequiredOperation(operation, []);
       expect(spy).toHaveBeenCalled();
@@ -852,7 +864,9 @@ describe('EstimatesComponent', () => {
       const spy = jest.spyOn(component.wbsHierarchiesRequiredOperation$, 'next');
       component.deleteEstimate(component.estimates[0].id);
       expect(component.deletingEstimate).toBe(true);
-      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ commandKey: MoreKeys.Delete, estimateId: component.estimates[0].id }));
+      expect(spy).toHaveBeenCalledWith(
+        expect.objectContaining({ commandKey: MoreKeys.Delete, estimateId: component.estimates[0].id })
+      );
     });
   });
   describe('resortedRows', () => {
@@ -866,15 +880,19 @@ describe('EstimatesComponent', () => {
   });
   describe('onSearchGo', () => {
     it('should filter displayedEstimates by search text and options when onSearchGo is called', () => {
-      component.estimates = [createEstimateRow('1', 'Concrete Estimate 0'), createEstimateRow('1', 'Roof Estimate 1'), createEstimateRow('2', ' roofestimate2')];
+      component.estimates = [
+        createEstimateRow('1', 'Concrete Estimate 0'),
+        createEstimateRow('1', 'Roof Estimate 1'),
+        createEstimateRow('2', ' roofestimate2'),
+      ];
 
       const entries = [
-        { event: { searchText: "abc", matchCase: false, matchWholeWord: false }, resultsLength: 0 },
-        { event: { searchText: "Estimate", matchCase: false, matchWholeWord: false }, resultsLength: 3 },
-        { event: { searchText: "Estimate", matchCase: true, matchWholeWord: false }, resultsLength: 2 },
-        { event: { searchText: "roof", matchCase: false, matchWholeWord: true }, resultsLength: 1 },
-        { event: { searchText: "roof", matchCase: true, matchWholeWord: true }, resultsLength: 0 },
-        { event: { searchText: "abc", matchCase: false, matchWholeWord: false }, resultsLength: 0 },
+        { event: { searchText: 'abc', matchCase: false, matchWholeWord: false }, resultsLength: 0 },
+        { event: { searchText: 'Estimate', matchCase: false, matchWholeWord: false }, resultsLength: 3 },
+        { event: { searchText: 'Estimate', matchCase: true, matchWholeWord: false }, resultsLength: 2 },
+        { event: { searchText: 'roof', matchCase: false, matchWholeWord: true }, resultsLength: 1 },
+        { event: { searchText: 'roof', matchCase: true, matchWholeWord: true }, resultsLength: 0 },
+        { event: { searchText: 'abc', matchCase: false, matchWholeWord: false }, resultsLength: 0 },
       ];
 
       entries.forEach((entry) => {
@@ -885,7 +903,11 @@ describe('EstimatesComponent', () => {
   });
   describe('onSearchClear', () => {
     it('should reset displayedEstimates to full estimates list when onSearchClear is called', () => {
-      component.estimates = [createEstimateRow('1', 'Concrete Estimate 0'), createEstimateRow('1', 'Roof Estimate 1'), createEstimateRow('2', ' roofestimate2')];
+      component.estimates = [
+        createEstimateRow('1', 'Concrete Estimate 0'),
+        createEstimateRow('1', 'Roof Estimate 1'),
+        createEstimateRow('2', ' roofestimate2'),
+      ];
       component.displayedEstimates = [];
       component.onSearchClear();
       expect(component.displayedEstimates.length).toBe(component.estimates.length);
@@ -893,19 +915,19 @@ describe('EstimatesComponent', () => {
   });
   describe('onSearchSettingsChanged', () => {
     it('should update searchSettings property and save when onSearchSettingsChanged is called', () => {
-      component.searchSettings = { recentTexts: ["Concrete"], matchCase: true, matchWholeWord: true, showSearch: true };
+      component.searchSettings = { recentTexts: ['Concrete'], matchCase: true, matchWholeWord: true, showSearch: true };
 
-      component.onSearchSettingsChanged({property: "recentTexts", value: ["test1", "test2"]});
-      expect(component.searchSettings.recentTexts[0]).toBe("test1");
-      expect(component.searchSettings.recentTexts[1]).toBe("test2");
+      component.onSearchSettingsChanged({ property: 'recentTexts', value: ['test1', 'test2'] });
+      expect(component.searchSettings.recentTexts[0]).toBe('test1');
+      expect(component.searchSettings.recentTexts[1]).toBe('test2');
 
-      component.onSearchSettingsChanged({property: "matchCase", value: false});
+      component.onSearchSettingsChanged({ property: 'matchCase', value: false });
       expect(component.searchSettings.matchCase).toBe(false);
 
-      component.onSearchSettingsChanged({property: "matchWholeWord", value: false});
+      component.onSearchSettingsChanged({ property: 'matchWholeWord', value: false });
       expect(component.searchSettings.matchWholeWord).toBe(false);
 
-      component.onSearchSettingsChanged({property: "showSearch", value: false});
+      component.onSearchSettingsChanged({ property: 'showSearch', value: false });
       expect(component.searchSettings.showSearch).toBe(false);
 
       component.onSearchSettingsChanged(undefined);
@@ -919,7 +941,7 @@ describe('EstimatesComponent', () => {
       expect(component.searchSettings.matchWholeWord).toBe(false);
       expect(component.searchSettings.recentTexts.length).toBe(0);
 
-      searchSettings = { recentTexts: ["Concrete"], matchCase: true, matchWholeWord: true };
+      searchSettings = { recentTexts: ['Concrete'], matchCase: true, matchWholeWord: true };
       component.loadUserAppDataForSearch();
       expect(component.searchSettings.matchCase).toBe(true);
       expect(component.searchSettings.matchWholeWord).toBe(true);
@@ -979,12 +1001,12 @@ describe('EstimatesComponent', () => {
     it('should show error modal duplicateData ', () => {
       const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
       const modalSpy = jest.spyOn(component.confirmFailedDuplicateModal, 'show');
-      const hier = WbsHierarchy.createSimpleHierarchy("test", 1, component.estimates[0].id);
-      const error = new HttpErrorResponse({error: "batchAddWbsHierarchies", status: 400});
+      const hier = WbsHierarchy.createSimpleHierarchy('test', 1, component.estimates[0].id);
+      const error = new HttpErrorResponse({ error: 'batchAddWbsHierarchies', status: 400 });
 
       jest.spyOn(wbsLoadSave, 'batchAddWbsHierarchies').mockReturnValue(throwError(() => error) as any);
       jest.spyOn(wbsLoadSave, 'getWbsHierarchies').mockReturnValue(of([hier]));
-      
+
       //const spyOnprocessDuplicationFailure = spyOn(component, 'processDuplicationFailure').and.callThrough();
 
       component.importData = undefined;
@@ -993,7 +1015,7 @@ describe('EstimatesComponent', () => {
       component.duplicateData.includeTotalsPageItems = true;
       component.duplicateData.clearQuantities = false;
       component.duplicateData.includeWbses = true;
-      
+
       component.duplicateEstimateFromData('new-id-3');
 
       expect(component.duplicatingHasFailed()).toBe(true);
@@ -1003,7 +1025,7 @@ describe('EstimatesComponent', () => {
     it('should show error modal duplicateData when getWbsHierarchies fails', () => {
       const wbsLoadSave = TestBed.inject(WbsLoadSaveService) as WbsLoadSaveServiceStub;
       const modalSpy = jest.spyOn(component.confirmFailedDuplicateModal, 'show');
-      const error = new HttpErrorResponse({error: "getWbsHierarchies", status: 400});
+      const error = new HttpErrorResponse({ error: 'getWbsHierarchies', status: 400 });
       let subject = new BehaviorSubject<HttpErrorResponse>(undefined);
 
       jest.spyOn(wbsLoadSave, 'wbsHierarchiesLoadFailed$', 'get').mockReturnValue(subject as any);
@@ -1023,7 +1045,7 @@ describe('EstimatesComponent', () => {
       component.duplicateData.includeTotalsPageItems = true;
       component.duplicateData.clearQuantities = false;
       component.duplicateData.includeWbses = true;
-      
+
       component.duplicateEstimateFromData('new-id-3');
 
       expect(component.duplicatingHasFailed()).toBe(true);
@@ -1033,7 +1055,7 @@ describe('EstimatesComponent', () => {
     it('should show error modal duplicateData when getAllWbsEstimateIntersects fails ', () => {
       const wbsLoadSave = TestBed.inject(WbsLoadSaveService) as WbsLoadSaveServiceStub;
       const modalSpy = jest.spyOn(component.confirmFailedDuplicateModal, 'show');
-      const error = new HttpErrorResponse({error: "getAllWbsEstimateIntersects", status: 400});
+      const error = new HttpErrorResponse({ error: 'getAllWbsEstimateIntersects', status: 400 });
       let subject = new BehaviorSubject<HttpErrorResponse>(undefined);
 
       jest.spyOn(wbsLoadSave, 'wbsItemIntersectsLoadFailed$', 'get').mockReturnValue(subject as any);
@@ -1053,17 +1075,17 @@ describe('EstimatesComponent', () => {
       component.duplicateData.includeTotalsPageItems = true;
       component.duplicateData.clearQuantities = false;
       component.duplicateData.includeWbses = true;
-      
+
       component.duplicateEstimateFromData('new-id-3');
 
       expect(component.duplicatingHasFailed()).toBe(true);
       expect(modalSpy).toHaveBeenCalled();
-    });    
+    });
 
     it('should show error modal duplicateData when estimateItemService.getByEstimateId fails', () => {
       const estimateItemService = TestBed.inject(EstimateItemService);
       const modalSpy = jest.spyOn(component.confirmFailedDuplicateModal, 'show');
-      const error = new HttpErrorResponse({error: "getByEstimateId", status: 400});
+      const error = new HttpErrorResponse({ error: 'getByEstimateId', status: 400 });
 
       jest.spyOn(estimateItemService, 'getByEstimateId').mockReturnValue(throwError(() => error) as any);
 
@@ -1075,19 +1097,21 @@ describe('EstimatesComponent', () => {
       component.duplicateData.includeTotalsPageItems = true;
       component.duplicateData.clearQuantities = false;
       component.duplicateData.includeWbses = true;
-      
+
       component.duplicateEstimateFromData('new-id-3');
 
       expect(component.duplicatingHasFailed()).toBe(true);
       expect(modalSpy).toHaveBeenCalled();
-    });    
+    });
 
     it('should show error modal duplicateData when estimateTotalsService.getEstimateTotalsByEstimateId fails', () => {
       const estimateTotalsService = TestBed.inject(EstimateTotalsService);
-      const error = new HttpErrorResponse({error: "getEstimateTotalsByEstimateId", status: 400});
+      const error = new HttpErrorResponse({ error: 'getEstimateTotalsByEstimateId', status: 400 });
       const modalSpy = jest.spyOn(component.confirmFailedDuplicateModal, 'show');
 
-      jest.spyOn(estimateTotalsService, 'getEstimateTotalsByEstimateId').mockReturnValue(throwError(() => error) as any);
+      jest
+        .spyOn(estimateTotalsService, 'getEstimateTotalsByEstimateId')
+        .mockReturnValue(throwError(() => error) as any);
 
       component.ngOnInit();
 
@@ -1097,12 +1121,12 @@ describe('EstimatesComponent', () => {
       component.duplicateData.includeTotalsPageItems = true;
       component.duplicateData.clearQuantities = false;
       component.duplicateData.includeWbses = true;
-      
+
       component.duplicateEstimateFromData('new-id-3');
 
       expect(component.duplicatingHasFailed()).toBe(true);
       expect(modalSpy).toHaveBeenCalled();
-    });     
+    });
 
     it('should clear importData and duplicateData after execution', () => {
       component.importData = new ImportEstimateData();

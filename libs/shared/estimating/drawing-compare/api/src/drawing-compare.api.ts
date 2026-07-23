@@ -37,5 +37,4 @@ export abstract class DrawingCompareApi {
   abstract showDrawingCompareSidePanel(): void;
 
   abstract hideDrawingCompareSidePanel(): void;
-
 }

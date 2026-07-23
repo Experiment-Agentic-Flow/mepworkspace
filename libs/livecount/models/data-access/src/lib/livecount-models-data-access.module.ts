@@ -14,8 +14,6 @@ import { SignalREffects } from 'ngrx-signalr-core';
     StoreModule.forFeature(MODELS_FEATURE_KEY, modelsReducer, { initialState: modelsInitialState }),
     EffectsModule.forFeature([SignalREffects, ModelsEffects]),
   ],
-  providers: [
-    { provide: ModelsApi, useExisting: ModelsApiService },
-  ],
+  providers: [{ provide: ModelsApi, useExisting: ModelsApiService }],
 })
 export class LivecountModelsDataAccessModule {}

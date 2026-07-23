@@ -32,7 +32,7 @@ describe('ElectricalSettingsFacade', () => {
   let callsService = <CallsService>(<unknown>{
     messageHandler: {
       sendRequestAsync: jest.fn(),
-    }
+    },
   });
   const localStorage = <LocalStorageService>{};
   let facade: ElectricalSettingsFacade;
@@ -173,17 +173,17 @@ describe('ElectricalSettingsFacade', () => {
     // Assert
     expect(callsService.onWindowResize).toHaveBeenCalled();
   });
-  
-    it('should get state', () => {
-      // Arrange
-      const state = {} as SysqueElectricalState;
-  
-      localStorage.getStorage = jest.fn().mockReturnValue(state);
-  
-      // Act
-      const result = facade.getState();
-  
-      // Assert
-      expect(result).toEqual(state);
-    });
+
+  it('should get state', () => {
+    // Arrange
+    const state = {} as SysqueElectricalState;
+
+    localStorage.getStorage = jest.fn().mockReturnValue(state);
+
+    // Act
+    const result = facade.getState();
+
+    // Assert
+    expect(result).toEqual(state);
+  });
 });

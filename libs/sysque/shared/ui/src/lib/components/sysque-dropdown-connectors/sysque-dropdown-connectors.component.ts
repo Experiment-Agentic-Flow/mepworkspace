@@ -11,12 +11,16 @@ import { getMaxContentWidth } from '../../utils/common.utils';
   selector: 'sysque-dropdown-connectors',
   templateUrl: './sysque-dropdown-connectors.component.html',
   styleUrls: ['./sysque-dropdown-connectors.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SysqueDropdownConnectorsComponent implements OnChanges {
   @Input() title: string;
   @Input() connectors: SysqueDropdownConnectorsVM[];
-  @Output() valueChanged: EventEmitter<{ value: string, label: string, index: number }> = new EventEmitter<{ value: string, label: string, index: number }>();
+  @Output() valueChanged: EventEmitter<{ value: string; label: string; index: number }> = new EventEmitter<{
+    value: string;
+    label: string;
+    index: number;
+  }>();
   @Output() getLink = new EventEmitter<string>();
   public items: SysqueDropdownConnectorsVM[] = [];
   public dropDownOptions: DropDownOptions;
@@ -26,12 +30,12 @@ export class SysqueDropdownConnectorsComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['connectors'] && this.connectors) {
       this.hasTitle = this.title !== undefined && this.title !== '';
-      this.items = this.connectors.map(item => {
+      this.items = this.connectors.map((item) => {
         this.calculatedWidth = getMaxContentWidth(item.data);
         this.dropDownOptions = {
           width: this.calculatedWidth,
           resizeEnabled: true,
-          maxWidth: 500
+          maxWidth: 500,
         };
         return {
           label: item.label,
@@ -39,7 +43,7 @@ export class SysqueDropdownConnectorsComponent implements OnChanges {
           placeholder: item?.placeholder !== undefined ? item.placeholder : 'Connector',
           selectedValue: item?.selectedValue !== undefined ? item.selectedValue : item.data[0],
           width: item?.width !== undefined ? item.width : '100%',
-          height: item?.height !== undefined ? item.height : '30px'
+          height: item?.height !== undefined ? item.height : '30px',
         };
       });
     }

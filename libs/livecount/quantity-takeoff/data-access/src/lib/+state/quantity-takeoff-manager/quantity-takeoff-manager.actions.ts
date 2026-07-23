@@ -50,7 +50,7 @@ export enum QuantityTakeoffManagerActionTypes {
 
 export const rowsSelected = createAction(
   QuantityTakeoffManagerActionTypes.RowsSelected,
-  props<{ items: Array<QuantityTakeoffItem>; parentId: string; multiselectEnabled: boolean }>()
+  props<{ items: Array<QuantityTakeoffItem>; parentId: string }>()
 );
 
 export const clearRowsSelection = createAction(QuantityTakeoffManagerActionTypes.ClearRowsSelection);
@@ -209,9 +209,7 @@ export const deleteTakeoffEntries = createAction(
   props<{ entriesToDelete: ConnectFileItem[]; updatedParents: ConnectFileItem[] }>()
 );
 
-export const deleteTakeoffEntriesSuccess = createAction(
-  QuantityTakeoffManagerActionTypes.DeleteTakeoffEntriesSuccess
-);
+export const deleteTakeoffEntriesSuccess = createAction(QuantityTakeoffManagerActionTypes.DeleteTakeoffEntriesSuccess);
 
 export const deleteTakeoffEntriesFailure = createAction(
   QuantityTakeoffManagerActionTypes.DeleteTakeoffEntriesFailure,

@@ -339,7 +339,7 @@ describe('AutoCountContainerComponent', () => {
         type: 'snack-feature',
         okBtnText: 'autoCount.autoTakeoffReviewOnDrawing.review',
         icon: 'stars',
-        label: 'autoCount.autoTakeoffReviewOnDrawing.beta',
+        label: 'autoCount.beta',
       };
 
       createComponent();
@@ -547,38 +547,38 @@ describe('AutoCountContainerComponent', () => {
       });
     });
 
-    describe.each([
-      AutocountContextType.DrawingPrimarySearch,
-      AutocountContextType.DefiningPrimarySearch,
-    ])('on %s', (contextType) => {
-      it('should keep the autocount search active even when the panel is closed', () => {
-        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
-        autocountFacade.activeContext$ = activeContext$;
-        const activeContext = signal<AutocountContext>({ type: AutocountContextType.None });
-        autocountFacade.activeContext = activeContext;
+    describe.each([AutocountContextType.DrawingPrimarySearch, AutocountContextType.DefiningPrimarySearch])(
+      'on %s',
+      (contextType) => {
+        it('should keep the autocount search active even when the panel is closed', () => {
+          const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+          autocountFacade.activeContext$ = activeContext$;
+          const activeContext = signal<AutocountContext>({ type: AutocountContextType.None });
+          autocountFacade.activeContext = activeContext;
 
-        createComponent();
+          createComponent();
 
-        activeContext$.next({ type: AutocountContextType.ListingResults });
-        activeContext.set({ type: AutocountContextType.ListingResults });
+          activeContext$.next({ type: AutocountContextType.ListingResults });
+          activeContext.set({ type: AutocountContextType.ListingResults });
 
-        const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.calls[0][0].onClose;
+          const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.calls[0][0].onClose;
 
-        if (contextType === AutocountContextType.DefiningPrimarySearch) {
-          const area = { source: 'test' } as PatternSearchArea;
-          activeContext$.next({ type: contextType, area });
-          activeContext.set({ type: contextType, area });
-        } else {
-          const context = { type: contextType } as AutocountContext;
-          activeContext$.next(context);
-          activeContext.set(context);
-        }
+          if (contextType === AutocountContextType.DefiningPrimarySearch) {
+            const area = { source: 'test' } as PatternSearchArea;
+            activeContext$.next({ type: contextType, area });
+            activeContext.set({ type: contextType, area });
+          } else {
+            const context = { type: contextType } as AutocountContext;
+            activeContext$.next(context);
+            activeContext.set(context);
+          }
 
-        onClose();
+          onClose();
 
-        expect(autocountFacade.resetContext).not.toHaveBeenCalled();
-      });
-    });
+          expect(autocountFacade.resetContext).not.toHaveBeenCalled();
+        });
+      }
+    );
 
     describe('on DefiningSecondarySearch', () => {
       it('should close tool and snackbar, and initialize the search popup', () => {
@@ -1229,6 +1229,7 @@ describe('AutoCountContainerComponent', () => {
     it('should show the feature snackbar when autoTakeoffReviewConfig$ emits a value', async () => {
       // Arrange
       autocountFacade.activeContext$ = of({ type: AutocountContextType.NotifyingAutomatedFound } as AutocountContext);
+      autocountFacade.activeDrawingSearches = signal([{ isAutomated: true, matches: [{} as Match] } as SearchResult]);
       annotationsFacade.annotationGroups$ = of([]);
 
       // Act
@@ -1239,6 +1240,21 @@ describe('AutoCountContainerComponent', () => {
       // Assert
       const featureSnackbar = fixture.debugElement.query(By.directive(FeatureSnackbarComponent));
       expect(featureSnackbar).toBeTruthy();
+    });
+
+    it('should not show the feature snackbar when no automated search results exist', async () => {
+      // Arrange
+      autocountFacade.activeContext$ = of({ type: AutocountContextType.NotifyingAutomatedFound } as AutocountContext);
+      annotationsFacade.annotationGroups$ = of([]);
+
+      // Act
+      createComponent();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      // Assert
+      const featureSnackbar = fixture.debugElement.query(By.directive(FeatureSnackbarComponent));
+      expect(featureSnackbar).toBeFalsy();
     });
 
     it('should not show the feature snackbar when autoTakeoffReviewConfig$ emits undefined', async () => {

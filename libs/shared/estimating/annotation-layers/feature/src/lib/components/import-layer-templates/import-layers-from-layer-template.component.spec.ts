@@ -47,7 +47,7 @@ describe('ImportLayersFromLayerTemplateComponent', () => {
       providers: [
         { provide: LayersFacade, useValue: layersFacade },
         { provide: StateService, useValue: stateService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

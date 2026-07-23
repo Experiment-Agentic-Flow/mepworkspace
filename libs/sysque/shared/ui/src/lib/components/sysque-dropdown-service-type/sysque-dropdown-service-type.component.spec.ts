@@ -16,11 +16,9 @@ describe('SysqueDropdownServiceTypeComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueDropdownServiceTypeComponent, MockComponent(SysqueSelectBoxComponent)],
-      imports: [ CommonModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      imports: [CommonModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -60,9 +58,8 @@ describe('SysqueDropdownServiceTypeComponent', () => {
 
   it('should emit onValueChanged event when the value is changed', () => {
     jest.spyOn(component.valueChanged, 'emit');
-    component.data = ["test"];
-    component.onValueChanged("test");
-    expect(component.valueChanged.emit).toHaveBeenCalledWith("test");
+    component.data = ['test'];
+    component.onValueChanged('test');
+    expect(component.valueChanged.emit).toHaveBeenCalledWith('test');
   });
-
 });

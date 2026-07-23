@@ -9,7 +9,7 @@ import { CurateSearchVm } from '../../models/curate-search-vm';
 import {
   getCurateSearchOptionsAction,
   searchForCurateSearchAction,
-  showAddFittingResultPanelAction
+  showAddFittingResultPanelAction,
 } from './curate-search-actions';
 import { ADD_FITTING_TAB_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
 import { selectCreateSearchOptions } from './curate-search-selector';
@@ -37,7 +37,7 @@ describe('CurateSearchFacade', () => {
         provideMockStore(),
         { provide: ADD_FITTING_TAB_FACADE_TOKEN, useValue: addFittingTabFacade },
         { provide: BackendService, useValue: backendService },
-        { provide: LocalStorageService, useValue: { getStorage: jest.fn() } }
+        { provide: LocalStorageService, useValue: { getStorage: jest.fn() } },
       ],
     });
 
@@ -96,6 +96,6 @@ describe('CurateSearchFacade', () => {
       // Assert
       expect(spy).toHaveBeenCalledWith(key);
       expect(result).toEqual('value');
-    })
+    });
   });
 });

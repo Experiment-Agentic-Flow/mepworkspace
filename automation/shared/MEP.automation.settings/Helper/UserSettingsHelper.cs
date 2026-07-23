@@ -1,7 +1,5 @@
 using MEP.automation.core;
-using MEP.automation.core.Helpers;
 using MEP.automation.settings.Pages;
-using System.Threading;
 
 namespace MEP.automation.settings.Helper
 {
@@ -50,25 +48,15 @@ namespace MEP.automation.settings.Helper
       }
     }
 
-    public void Click90DegreePolarIfNotAlreadySelected()
+    public void ClickAngleIntervalOptionIfNotAlreadySelected(string degreeText)
     {
       // 1. Check current state
-      if (!_userSettingsPage.Is90DegreePolarAngleSelected())
+      if (!_userSettingsPage.IsAngleIntervalSelected(degreeText))
       {
         // 2. Select it only if it's not already selected
-        _userSettingsPage.ClickPolarAngleRadioButtonByIndex(5);
-        _userSettingsPage.IsUserSettingsPageSavedToasterVisible();
-        _userSettingsPage.IsUserSettingsPageSavedToasterInvisible();
-      }
-    }
-
-    public void Click45PolarAngleIfNotAlreadySelected()
-    {
-      // 1. Check current state
-      if (!_userSettingsPage.Is45DegreePolarAngleSelected())
-      {
-        // 2. Select it only if it's not already selected
-        _userSettingsPage.ClickPolarAngleRadioButtonByIndex(4);
+        _userSettingsPage.ClickAngleIntervalDropdown();
+        _userSettingsPage.WaitForAngleIntervalDropdownOptions(degreeText);
+        _userSettingsPage.ClickAngleIntervalOption(degreeText);
         _userSettingsPage.IsUserSettingsPageSavedToasterVisible();
         _userSettingsPage.IsUserSettingsPageSavedToasterInvisible();
       }
@@ -76,13 +64,8 @@ namespace MEP.automation.settings.Helper
 
     public void SetIgnoreStatePolarModeCounting(bool shouldBeSelected)
     {
-      // 1. Check current state 
-      bool isSelected = _userSettingsPage.IsSelectedPolarModeCountCheckbox();
-
-      // 2. Only click if the current state is NOT what we want
-      if (isSelected != shouldBeSelected)
+      if (_userSettingsPage.SetPolarModeCountCheckboxIfNotAlreadySet(shouldBeSelected))
       {
-        _userSettingsPage.ClickPolarModeCountCheckbox();
         _userSettingsPage.IsUserSettingsPageSavedToasterVisible();
         _userSettingsPage.IsUserSettingsPageSavedToasterInvisible();
       }

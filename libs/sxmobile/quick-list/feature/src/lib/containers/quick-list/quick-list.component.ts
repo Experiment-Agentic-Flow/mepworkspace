@@ -188,7 +188,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
 
       this.selectedProject = project;
 
-      if (project?.deliveryAddresses?.length > 0) { 
+      if (project?.deliveryAddresses?.length > 0) {
         this.form.get('deliverTo')?.setValue(project?.deliveryAddresses[0].id);
         this.deliveryAddresses = project?.deliveryAddresses;
 
@@ -346,7 +346,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
 
   startEditName(): void {
     this.isNameEditing = true;
-    
+
     if (!this.form.get('name')?.value?.length) {
       this.form.get('name').setValue(this.quickListName);
     }

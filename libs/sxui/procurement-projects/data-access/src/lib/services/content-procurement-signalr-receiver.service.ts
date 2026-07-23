@@ -23,19 +23,13 @@ export class ContentProcurementSignalrReceiverService {
   public createBomRequest$ = this.createBomRequest.asObservable();
   public signalRConnected$ = this.signalRConnectedSubject.asObservable();
 
-  constructor(
-    private signalRService: ContentProcurementSignalrService
-  ) {
-    this.createBomRequest$
-    .pipe(filter((mySubscriptionId) => !!mySubscriptionId))
-    .subscribe((mySubscriptionId) => {
-      this.createHubConnection(mySubscriptionId)
+  constructor(private signalRService: ContentProcurementSignalrService) {
+    this.createBomRequest$.pipe(filter((mySubscriptionId) => !!mySubscriptionId)).subscribe((mySubscriptionId) => {
+      this.createHubConnection(mySubscriptionId);
     });
 
-    this.createBomRequest$
-    .pipe(filter((mySubscriptionId) => !mySubscriptionId))
-    .subscribe(_ =>  {
-      this.stopExistingHubConnection(this.subscriptionId)
+    this.createBomRequest$.pipe(filter((mySubscriptionId) => !mySubscriptionId)).subscribe((_) => {
+      this.stopExistingHubConnection(this.subscriptionId);
     });
   }
 
@@ -46,13 +40,13 @@ export class ContentProcurementSignalrReceiverService {
     this.hubConnection
       .start()
       .then(() => {
-        this.hubConnection.on('BomDefinitionProgressUpdated', progress =>{
+        this.hubConnection.on('BomDefinitionProgressUpdated', (progress) => {
           this.createBomProgressUpdatedSubject.next(progress);
         });
-        this.hubConnection.on('BomDefinitionCompleted', bomId => {
+        this.hubConnection.on('BomDefinitionCompleted', (bomId) => {
           this.createBomSuccessSubject.next(bomId);
         });
-        this.hubConnection.on('BomDefinitionFailed', reason => {
+        this.hubConnection.on('BomDefinitionFailed', (reason) => {
           this.createBomFailedSubject.next(reason);
         });
         this.hubConnection.on('DeleteOrderCompleted', () => {
@@ -67,7 +61,7 @@ export class ContentProcurementSignalrReceiverService {
         this.createBomSuccessSubject.next(undefined);
         this.createBomFailedSubject.next(undefined);
         this.deleteOrderCompletedSubject.next(false);
-    });
+      });
   }
 
   public stopExistingHubConnection(mySubscriptionId: string) {

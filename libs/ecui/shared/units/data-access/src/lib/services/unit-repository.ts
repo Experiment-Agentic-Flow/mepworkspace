@@ -8,11 +8,11 @@ import { UnitBase } from '../models/unit-base';
 import { UnitWithCode } from '../models/unit-with-code';
 import { UnitTypeDto } from '../models/dto/unittype';
 import { UnitOfMeasureAndMetadata } from '../models/dto/unitOfMeasureAndMetadata';
-import { FieldPath } from "@hcworkspace/ecui/utils-common";
+import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class UnitRepository {
   private _unitService = inject(UnitService);
@@ -30,9 +30,9 @@ export class UnitRepository {
   }
 
   languageChanged() {
-    this._unitTypeDisplayNameNumber = this.translation.translate("units.unitType.number") ?? "Number";
+    this._unitTypeDisplayNameNumber = this.translation.translate('units.unitType.number') ?? 'Number';
     if (this._repositoryByKey) {
-      const blankUnit = this._repositoryByKey.getByKey("");
+      const blankUnit = this._repositoryByKey.getByKey('');
       if (blankUnit?.unitBase) {
         blankUnit.unitBase.unitTypeDisplayName = this._unitTypeDisplayNameNumber;
       }
@@ -41,30 +41,34 @@ export class UnitRepository {
 
   public getBaseLengthUnit(): string {
     //TODO: figure out the base unit, should be feet or meters
-    return "ft";
+    return 'ft';
   }
 
   public getBaseAreaUnit(): string {
     //TODO: figure out the base unit, should be square feet or square meters
-    return "sqft"
+    return 'sqft';
   }
 
-  static loadFromUnitsAndTypes(unitDtos: UnitDto[], unitTypes: UnitTypeDto[], unitTypeDisplayNameNumber: string): RepositoryByKey<UnitWithCode> {
+  static loadFromUnitsAndTypes(
+    unitDtos: UnitDto[],
+    unitTypes: UnitTypeDto[],
+    unitTypeDisplayNameNumber: string
+  ): RepositoryByKey<UnitWithCode> {
     const repositoryByKey = new RepositoryByKey<UnitWithCode>(UnitRepository._keyField);
 
-    unitDtos.forEach(u => UnitRepository.addUnitDto(repositoryByKey, u, unitTypes));
+    unitDtos.forEach((u) => UnitRepository.addUnitDto(repositoryByKey, u, unitTypes));
 
     // add a special blank-code unit
     const unitWithCodeBlank = UnitRepository.createBlankCodeUnit(unitTypeDisplayNameNumber);
-    repositoryByKey.addByKey(unitWithCodeBlank, "");
+    repositoryByKey.addByKey(unitWithCodeBlank, '');
 
     return repositoryByKey;
   }
 
   private static createBlankCodeUnit(unitTypeDisplayNameNumber: string): UnitWithCode {
-    const unitTypeDefinitionNumber = "";
-    const unitBaseBlank = new UnitBase("", unitTypeDisplayNameNumber, unitTypeDefinitionNumber, 1, 1);
-    const unitWithCodeBlank = new UnitWithCode("", unitBaseBlank);
+    const unitTypeDefinitionNumber = '';
+    const unitBaseBlank = new UnitBase('', unitTypeDisplayNameNumber, unitTypeDefinitionNumber, 1, 1);
+    const unitWithCodeBlank = new UnitWithCode('', unitBaseBlank);
 
     return unitWithCodeBlank;
   }
@@ -83,7 +87,7 @@ export class UnitRepository {
 
     if (unitDto.aliasCodes) {
       const codes = unitDto.aliasCodes.split(',');
-      codes.forEach(element => {
+      codes.forEach((element) => {
         const aliasCode = element.trim();
         if (aliasCode) {
           const unitByAliasCode = new UnitWithCode(aliasCode, unitBase);
@@ -116,7 +120,11 @@ export class UnitRepository {
     const loadAndCopyToRepository = map((value: UnitOfMeasureAndMetadata) => {
       const unitDtos = value?.uom ?? [];
       const unitTypes = value?.unitType ?? [];
-      const repositoryByKey = UnitRepository.createUnitRepositoryByKey(unitDtos, unitTypes, this._unitTypeDisplayNameNumber);
+      const repositoryByKey = UnitRepository.createUnitRepositoryByKey(
+        unitDtos,
+        unitTypes,
+        this._unitTypeDisplayNameNumber
+      );
 
       this._repositoryByKey = repositoryByKey;
       return repositoryByKey.getAll();
@@ -144,7 +152,7 @@ export class UnitRepository {
 
     this._getFormulaSubject = new Subject<UnitWithCode>();
 
-    this.getUnits().subscribe(unused => {
+    this.getUnits().subscribe((unused) => {
       const found = this._repositoryByKey.getByKey(unitCode);
 
       this._getFormulaSubject.next(found);
@@ -153,15 +161,19 @@ export class UnitRepository {
     return this._getFormulaSubject.asObservable();
   }
 
-  public static createUnitRepositoryByKey(unitDtos: UnitDto[], unitTypes?: UnitTypeDto[], unitTypeDisplayNameNumber = "Number"): RepositoryByKey<UnitWithCode> {
+  public static createUnitRepositoryByKey(
+    unitDtos: UnitDto[],
+    unitTypes?: UnitTypeDto[],
+    unitTypeDisplayNameNumber = 'Number'
+  ): RepositoryByKey<UnitWithCode> {
     const repositoryByKey = new RepositoryByKey<UnitWithCode>(UnitRepository._keyField);
 
-    unitDtos.forEach(unitDto => {
+    unitDtos.forEach((unitDto) => {
       UnitRepository.addUnitDto(repositoryByKey, unitDto, unitTypes);
     });
 
     const unitWithCodeBlank = UnitRepository.createBlankCodeUnit(unitTypeDisplayNameNumber);
-    repositoryByKey.addByKey(unitWithCodeBlank, "");
+    repositoryByKey.addByKey(unitWithCodeBlank, '');
 
     return repositoryByKey;
   }
@@ -178,7 +190,6 @@ export class UnitRepository {
 
     result = value;
     if (value != undefined && unitWithCodeFrom !== unitWithCodeTo) {
-
       if (UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo)) {
         result = UnitWithCode.convertTo(value, unitWithCodeFrom, unitWithCodeTo);
       } else {
@@ -188,5 +199,4 @@ export class UnitRepository {
 
     return result;
   }
-
 }

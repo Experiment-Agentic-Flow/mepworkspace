@@ -9,17 +9,20 @@ import { WbsItemsEffects } from './+state/wbs-items.effects';
 import { WbsItemsFacade } from './+state/wbs-items.facade';
 
 @NgModule({
-  imports: [CommonModule,
+  imports: [
+    CommonModule,
     StoreModule.forFeature(WBSITEMS_FEATURE_KEY, wbsItemsReducer, { initialState: initialStateWbsItems }),
-    EffectsModule.forFeature([WbsItemsEffects])
+    EffectsModule.forFeature([WbsItemsEffects]),
   ],
-  providers: [WbsItemsFacade]
+  providers: [WbsItemsFacade],
 })
 export class SharedWorkBreakdownStructuresDataAccessModule {
-  static forRoot(config: WorkBreakdownStructuresConfig): ModuleWithProviders<SharedWorkBreakdownStructuresDataAccessModule> {
+  static forRoot(
+    config: WorkBreakdownStructuresConfig
+  ): ModuleWithProviders<SharedWorkBreakdownStructuresDataAccessModule> {
     return {
       ngModule: SharedWorkBreakdownStructuresDataAccessModule,
-      providers: [{ provide: WorkBreakdownStructuresConfig, useValue: config }]
+      providers: [{ provide: WorkBreakdownStructuresConfig, useValue: config }],
     };
   }
 }

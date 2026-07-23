@@ -6,7 +6,6 @@ import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 
-
 describe('SupplySpecificPhaseComponent', () => {
   let component: SupplySpecificPhaseComponent;
   let fixture: ComponentFixture<SupplySpecificPhaseComponent>;
@@ -14,22 +13,23 @@ describe('SupplySpecificPhaseComponent', () => {
     available: true,
     availableOptions: [],
     notAvailableReason: '',
-  }
+  };
   let supplyFacade: Partial<SupplyFacade> = {
     specificPhase$: of(SpecificPhase.SingleA),
     specificPhaseOptions$: of(specificPhaseOpts),
     inputEnabledSignal: signal(true),
-  }
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SupplySpecificPhaseComponent,
+      imports: [
+        SupplySpecificPhaseComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-        }),],
-      providers: [{ provide: SupplyFacade, useValue: supplyFacade },
-        provideZoneChangeDetection()
-      ]
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
+      ],
+      providers: [{ provide: SupplyFacade, useValue: supplyFacade }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SupplySpecificPhaseComponent);

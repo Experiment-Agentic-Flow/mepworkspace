@@ -1,20 +1,20 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 // The file contents for the current environment will overwrite these during build.
 // The build system defaults to the dev environment which uses `environment.ts`, but if you do
@@ -93,8 +93,8 @@ export const environment = {
       downloads: '4b22fbf4-0b96-4259-bec8-71e868845364',
       quotes: '58781ed8-f23e-4320-8b8a-0340e899eb86',
       search: '003e47c4-8ba3-423a-9a7e-6de28d25f799',
-      models: 'f10a3ce6-162c-48b7-8ee7-796754594619'
-    }
+      models: 'f10a3ce6-162c-48b7-8ee7-796754594619',
+    },
   },
 
   reportIds: {
@@ -106,13 +106,13 @@ export const environment = {
       estimates: 'cd96219c-4198-4321-b756-f3125c587846',
       quotes: 'ddc69f63-bc24-4dcb-af4b-f0a5783d10f2',
       purchaseRequests: 'f2041910-9c33-4e39-be0d-c5fe6c5bae6a',
-      models: '8f617de0-4739-40bd-894c-ad6b8231e7fd'
+      models: '8f617de0-4739-40bd-894c-ad6b8231e7fd',
     },
     contractor: {
       sysque: '487e8ae1-413e-46f8-a93c-9d2bd0a5acd2',
       fabShop: '9ff081fb-f85c-4767-9bd6-2f279025f842',
       accubid: '19e2d5d7-bc5e-4c56-ab1a-808a415d3b51',
-      connect2fab: 'f841050c-2d18-48f0-a099-0e2726299480'
+      connect2fab: 'f841050c-2d18-48f0-a099-0e2726299480',
     },
     internal: {
       trimbleConstructionContent: '55bcc5d3-1606-4e20-890c-adec04920a0a',
@@ -128,8 +128,8 @@ export const environment = {
       qbr: '7d3c8e6f-586d-40c1-b776-a15c61fa1131',
       sellerMap: 'be4f9a92-acdf-42d1-be69-c29195d7d744',
       contractorPrioritization: 'eb76e353-19e1-4b05-b6a7-ef3c5c2c2f58',
-      sxQuoteAndOrderSupport: 'cf95a459-32e8-4a39-8020-5671b19cf6fd'
+      sxQuoteAndOrderSupport: 'cf95a459-32e8-4a39-8020-5671b19cf6fd',
       //fergusonBuildableContent : 'e3bfbda0-d66c-4e7e-9ea0-f266b90b051a'
-    }
-  }
+    },
+  },
 };

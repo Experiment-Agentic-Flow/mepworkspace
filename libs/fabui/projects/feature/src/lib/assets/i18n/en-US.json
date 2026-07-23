@@ -170,6 +170,15 @@
     "subtitle": "Configure project information and preferences",
     "edit": "Edit settings",
     "workPackages": "Work Packages",
+    "summary": {
+      "title": "Project Info"
+    },
+    "stats": {
+      "progress": "Progress",
+      "workPackages": "Work Packages",
+      "completed": "Completed",
+      "members": "Members"
+    },
     "loading": "Loading project details...",
     "loadError": "Unable to load project details",
     "tabs": {
@@ -385,7 +394,14 @@
       "cancelButton": "Cancel"
     }
   },
-  "viewer3d": {
+  "list": {
+    "locationNotSpecified": "Location not specified",
+    "searchTagsPlaceholder": "Search by tags (comma separated)",
+    "sortAscending": "Sort ascending",
+    "sortDescending": "Sort descending",
+    "loadedOfTotal": "Loaded {{ loaded }} of {{ total }} projects"
+  },
+    "viewer3d": {
     "assembliesPanel": {
       "ariaLabel": "Assemblies panel",
       "title": "Assemblies",

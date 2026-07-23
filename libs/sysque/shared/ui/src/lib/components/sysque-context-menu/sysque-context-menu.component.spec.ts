@@ -15,10 +15,8 @@ describe('ContextMenuComponent', () => {
     TestBed.configureTestingModule({
       declarations: [SysQueContextMenuComponent],
       imports: [CommonModule],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [provideZoneChangeDetection()],
     });
 
     fixture = TestBed.createComponent(SysQueContextMenuComponent);
@@ -56,7 +54,7 @@ describe('ContextMenuComponent', () => {
   it('should hide the context menu when hideContextMenu is called', () => {
     component.contextMenuVisibility(new MouseEvent('click'));
     component.hideContextMenu();
-    
+
     expect(component.isContextMenuVisible).toBeFalsy();
   });
 

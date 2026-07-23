@@ -9,14 +9,13 @@ describe('Project Selectors', () => {
 
   beforeEach(() => {
     state = {
-      project: { ...initialProjectState, loaded: true }
+      project: { ...initialProjectState, loaded: true },
     };
   });
- 
+
   it('isLoaded() should return the current "loaded" status', () => {
     const result = ProjectSelectors.isLoaded(state);
 
     expect(result).toBe(true);
   });
-
 });

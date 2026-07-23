@@ -22,9 +22,9 @@ import { AcrylicSurfaceModule } from '../acrylic-surface';
     DxPopupModule,
     ElectricalToolbeltModule,
     SysqueProgressBarModule,
-    AcrylicSurfaceModule
+    AcrylicSurfaceModule,
   ],
   exports: [AppShellComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AppShellModule {}

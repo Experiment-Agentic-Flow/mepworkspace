@@ -28,7 +28,11 @@ import {
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { MockComponent } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { KeyQuantityTypeDto, KeyQuantityType, KeyQuantityTypeService } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
+import {
+  KeyQuantityTypeDto,
+  KeyQuantityType,
+  KeyQuantityTypeService,
+} from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 import { KeyQuantityTypeRow } from '../../editing-keyquantitytype-row';
 import { KeyQuantityTypeServiceStub } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing';
 
@@ -88,7 +92,7 @@ describe('KeyQuantityTypeTableComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
@@ -101,7 +105,7 @@ describe('KeyQuantityTypeTableComponent', () => {
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costtypes' } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -395,7 +399,8 @@ describe('KeyQuantityTypeTableComponent', () => {
   });
 
   describe('general', () => {
-    it('should execute findState and validateInputField methods', () => { // COVERAGE_ONLY
+    it('should execute findState and validateInputField methods', () => {
+      // COVERAGE_ONLY
       component.findState.getRowCount();
       component.findState.getColumnCount();
       component.findState.getFindStartAt();
@@ -420,7 +425,8 @@ describe('KeyQuantityTypeTableComponent', () => {
   });
 
   describe('showSnackbar', () => {
-    it('should showSnackbar', () => { // COVERAGE_ONLY
+    it('should showSnackbar', () => {
+      // COVERAGE_ONLY
       component.showSnackbar('message', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry, {});
     });
   });

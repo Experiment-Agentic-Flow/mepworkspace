@@ -1,8 +1,14 @@
-import { Injectable, Signal } from '@angular/core';
+import { inject, Injectable, Signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyItem, SpecializedPreviewAssemblyItem, SpecializedStageItem, StageHeader } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import {
+  SpecializedPreviewAssemblyItem,
+  SpecializedStageItem,
+  StageHeader,
+} from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { map, Observable } from 'rxjs';
+import { map, merge, Observable } from 'rxjs';
 import * as AssemblyAction from './assembly.actions';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
@@ -29,6 +35,7 @@ export class AssemblyFacade {
   assemblyCategory: Signal<AssemblyCategory | undefined>;
   selectedStageHeader: Signal<StageHeader | undefined>;
   isBaseAssemblyCreated: Signal<boolean>;
+  readonly stageItemLoading: Signal<boolean>;
 
   /**
    * Indicates whether any pending changes for assembly takeoff exist
@@ -44,9 +51,10 @@ export class AssemblyFacade {
     private store: Store<any>,
     private readonly sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi
   ) {
+    const actions$ = inject(Actions);
+
     this.assemblyCount$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCount);
     this.assemblyLength$ = this.store.select(AssemblyTakeoffQuery.getAssemblyLength);
-    this.assemblyLength = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyLength);
     this.assemblyType = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyType$ = this.store.select(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyCatalog = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCatalog);
@@ -67,6 +75,26 @@ export class AssemblyFacade {
     this.assemblyCategory = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCategory);
     this.selectedStageHeader = this.store.selectSignal(AssemblyTakeoffQuery.getSelectedStageHeader);
     this.isBaseAssemblyCreated = this.store.selectSignal(AssemblyTakeoffQuery.isBaseAssemblyCreated);
+
+    this.stageItemLoading = toSignal(
+      merge(
+        actions$.pipe(
+          ofType(AssemblyAction.specializedStageItemSelected),
+          map(() => true)
+        ),
+        actions$.pipe(
+          ofType(
+            AssemblyAction.specializedStageItemsLoaded,
+            AssemblyAction.specializedStageItemsLoadFailure,
+            AssemblyAction.specializedStageItemDetailsLoaded,
+            AssemblyAction.specializedStageItemDetailsLoadFailure,
+            AssemblyAction.specializedStageItemDeselected
+          ),
+          map(() => false)
+        )
+      ),
+      { initialValue: false }
+    );
   }
 
   assemblySelectedForTakeoff(

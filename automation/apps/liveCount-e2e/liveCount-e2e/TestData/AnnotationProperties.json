@@ -888,7 +888,6 @@
     "lineStyle": "Dashed",
     "strokeWidth": "10",
     "transparency": "20%"
-
   },
   {
     // Scenario : Draw rectangle annotation using custom layer and style - Metric
@@ -915,5 +914,3 @@
     "transparency": "20%"
   }
 ]
-
-

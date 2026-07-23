@@ -8,10 +8,7 @@ import { ImageService } from '@hcworkspace/shared/utilities/image';
 export class AutoRenameDrawingImageService {
   constructor(private imageService: ImageService) {}
 
-  async getCroppedImageDataURLs(
-    patternSearchAreas: PatternSearchArea[],
-    url: string
-  ): Promise<string[]> {
+  async getCroppedImageDataURLs(patternSearchAreas: PatternSearchArea[], url: string): Promise<string[]> {
     const areas = patternSearchAreas.map((patternSearchArea) => ({
       width: patternSearchArea.patternWidth,
       height: patternSearchArea.patternHeight,

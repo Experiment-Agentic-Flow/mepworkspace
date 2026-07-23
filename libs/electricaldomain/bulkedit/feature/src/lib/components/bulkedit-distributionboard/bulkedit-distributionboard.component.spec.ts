@@ -1,7 +1,11 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import {
+  BulkEditApplyService,
+  BulkEditFacade,
+  BulkEditFilterProviderService,
+} from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject, EMPTY } from 'rxjs';
 import { BulkEditDistributionBoardComponent } from './bulkedit-distributionboard.component';
@@ -159,6 +163,23 @@ describe('BulkEditDistributionBoardComponent', () => {
         }),
       ]);
     });
+
+    it('should map numberOfWays from noOfWays', () => {
+      // Arrange
+      bulkDistributionBoardsSignal.set([createDistributionBoard({ noOfWays: 42 })] as any);
+      createComponent();
+
+      // Act
+      const result = component.gridDataSource();
+
+      // Assert
+      expect(result).toEqual([
+        expect.objectContaining({
+          id: 'db-1',
+          numberOfWays: 42,
+        }),
+      ]);
+    });
   });
 
   describe('onEditorPreparing', () => {
@@ -232,7 +253,7 @@ describe('BulkEditDistributionBoardComponent', () => {
       expect(bulkEditFacadeMock.getRowBulkDistributionOptionsWithCurrentState).toHaveBeenCalledWith(
         'proj-1',
         'db-1',
-        JSON.stringify({ connectionType: 1 }),
+        JSON.stringify({ connectionType: 1, noOfWays: null }), // Updated to match component's hash
         expect.objectContaining({
           id: 'db-1',
           connectionType: 1,
@@ -263,7 +284,7 @@ describe('BulkEditDistributionBoardComponent', () => {
       expect(bulkEditFacadeMock.getRowBulkDistributionOptionsWithCurrentState).toHaveBeenCalledWith(
         'proj-1',
         'db-1',
-        JSON.stringify({ connectionType: 2 }),
+        JSON.stringify({ connectionType: 2, noOfWays: null }), // Updated to match component's hash
         expect.objectContaining({
           id: 'db-1',
           connectionType: 2,
@@ -313,8 +334,12 @@ describe('BulkEditDistributionBoardComponent', () => {
       component['onRowUpdating'](event);
 
       // Assert
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(1, 'db-1', { connectionType: 2 });
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(2, 'db-2', { connectionType: 2 });
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(1, 'db-1', {
+        connectionType: 2,
+      });
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(2, 'db-2', {
+        connectionType: 2,
+      });
       expect(bulkEditFacadeMock.batchUpdateDistributionBoards).toHaveBeenCalledWith(
         'proj-1',
         [
@@ -322,6 +347,59 @@ describe('BulkEditDistributionBoardComponent', () => {
           expect.objectContaining({ id: 'db-2', connectionType: 1 }),
         ],
         { connectionType: 2 }
+      );
+    });
+
+    it('should update current row and dispatch batch update patch with noOfWays for numberOfWays edit', () => {
+      // Arrange
+      bulkDistributionBoardsSignal.set([createDistributionBoard({ noOfWays: 12 })] as any);
+      createComponent();
+
+      const event = {
+        key: 'db-1',
+        newData: { numberOfWays: 24 },
+      } as any;
+
+      // Act
+      component['onRowUpdating'](event);
+
+      // Assert
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenCalledWith('db-1', { numberOfWays: 24 });
+      expect(bulkEditFacadeMock.batchUpdateDistributionBoards).toHaveBeenCalledWith(
+        'proj-1',
+        [expect.objectContaining({ id: 'db-1', noOfWays: 12 })],
+        { noOfWays: 24 }
+      );
+    });
+
+    it('should propagate numberOfWays multi edit to selected rows and dispatch one batch update', () => {
+      // Arrange
+      bulkDistributionBoardsSignal.set([
+        createDistributionBoard({ id: 'db-1', noOfWays: 8 }),
+        createDistributionBoard({ id: 'db-2', noOfWays: 16, name: 'DB 2' }),
+      ] as any);
+      createComponent();
+      component.selectedRowKeys.set(['db-1', 'db-2']);
+
+      const event = {
+        key: 'db-1',
+        newData: { numberOfWays: 20 },
+      } as any;
+
+      // Act
+      component['onRowUpdating'](event);
+
+      // Assert
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(1, 'db-1', {
+        numberOfWays: 20,
+      });
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(2, 'db-2', {
+        numberOfWays: 20,
+      });
+      expect(bulkEditFacadeMock.batchUpdateDistributionBoards).toHaveBeenCalledWith(
+        'proj-1',
+        [expect.objectContaining({ id: 'db-1', noOfWays: 8 }), expect.objectContaining({ id: 'db-2', noOfWays: 16 })],
+        { noOfWays: 20 }
       );
     });
   });
@@ -433,5 +511,56 @@ describe('BulkEditDistributionBoardComponent', () => {
 
     // Assert
     expect(bulkEditFacadeMock.setValidationErrors).toHaveBeenCalledWith(true);
+  });
+
+  it('should not dispatch batchApplyDistributionBoards if there are no modified distribution board IDs', async () => {
+    // Arrange
+    bulkEditFacadeMock.modifiedDistributionBoardIdsSignal.set([]);
+    createComponent();
+
+    (component as any).bulkEditGrid = signal({
+      gridInstance: {
+        hasEditData: jest.fn().mockReturnValue(false),
+      },
+    });
+
+    // Act
+    await registeredApplyHandler();
+
+    // Assert
+    expect(bulkEditFacadeMock.batchApplyDistributionBoards).not.toHaveBeenCalled();
+  });
+
+  it('should strip display properties from proposed states before applying', async () => {
+    // Arrange
+    const board = createDistributionBoard({
+      id: 'db-1',
+      connectionTypeDisplayName: 'Single Phase',
+      diversityModeDisplayName: 'Auto',
+      diversityBreakdownByPhaseDisplayName: 'Breakdown',
+      demandThresholdDisplayName: 'Threshold',
+    });
+    bulkEditFacadeMock.modifiedDistributionBoardIdsSignal.set(['db-1']);
+    bulkEditFacadeMock.bulkDistributionBoardsSignal.set([board] as any);
+    createComponent();
+
+    (component as any).bulkEditGrid = signal({
+      gridInstance: {
+        hasEditData: jest.fn().mockReturnValue(false),
+      },
+    });
+
+    // Act
+    await registeredApplyHandler();
+
+    // Assert
+    expect(bulkEditFacadeMock.batchApplyDistributionBoards).toHaveBeenCalledWith('proj-1', [
+      expect.not.objectContaining({
+        connectionTypeDisplayName: expect.anything(),
+        diversityModeDisplayName: expect.anything(),
+        diversityBreakdownByPhaseDisplayName: expect.anything(),
+        demandThresholdDisplayName: expect.anything(),
+      }),
+    ]);
   });
 });

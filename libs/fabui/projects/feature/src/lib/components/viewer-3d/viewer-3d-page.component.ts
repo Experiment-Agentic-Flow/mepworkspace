@@ -22,6 +22,7 @@ import { IModel, SearchModelsRequest } from '@hcworkspace/fabui/project-models/m
 import { Viewer3DComponent } from '@hcworkspace/fabui/viewer3D/feature';
 import { Fab3DSelectionRef, Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
+import { CommonModule } from '@angular/common';
 
 interface SelectedPartItem {
   modelId: string;
@@ -54,6 +55,7 @@ const PROJECT_MODELS_REQUEST: SearchModelsRequest = {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CommonModule,
     TranslocoModule,
     FabuiPanelToolbarLayoutComponent,
     Viewer3DComponent,
@@ -75,7 +77,6 @@ const PROJECT_MODELS_REQUEST: SearchModelsRequest = {
   styleUrl: './viewer-3d-page.component.scss',
 })
 export class Viewer3DPageComponent {
-
   private readonly route = inject(ActivatedRoute);
   private readonly modelsService = inject(ProjectModelsService);
   private readonly assembliesFacade = inject(AssembliesFacade);
@@ -87,7 +88,7 @@ export class Viewer3DPageComponent {
   //--- modelId from URL query params - passed to project-models-list as initial loaded state
   readonly initialLoadedModelIds = toSignal(
     this.route.queryParamMap.pipe(
-      map(params => {
+      map((params) => {
         const raw = params.get('modelId') ?? '';
         return raw ? raw.split(',').filter(Boolean) : [];
       })

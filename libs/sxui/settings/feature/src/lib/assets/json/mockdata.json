@@ -99,7 +99,7 @@
       "type": "contractorRequestDistributorRelationship",
       "typeValue": false,
       "selectedFrequency": null,
-      "contactList":["contact1@gmail.com", "contact2@gmail.com","contact3@gmail.com"],
+      "contactList": ["contact1@gmail.com", "contact2@gmail.com", "contact3@gmail.com"],
       "selectedContacts": []
     },
     {
@@ -107,7 +107,7 @@
       "type": "contractorPriceRequest",
       "typeValue": false,
       "selectedFrequency": null,
-      "contactList":["contact1@gmail.com", "contact2@gmail.com","contact3@gmail.com"],
+      "contactList": ["contact1@gmail.com", "contact2@gmail.com", "contact3@gmail.com"],
       "selectedContacts": []
     },
     {
@@ -115,7 +115,7 @@
       "type": "distributorPriceUpdateReceived",
       "typeValue": false,
       "selectedFrequency": null,
-      "contactList":["contact1@gmail.com", "contact2@gmail.com","contact3@gmail.com"],
+      "contactList": ["contact1@gmail.com", "contact2@gmail.com", "contact3@gmail.com"],
       "selectedContacts": []
     },
     {
@@ -123,15 +123,15 @@
       "type": "manualReminder",
       "typeValue": false,
       "selectedFrequency": null,
-      "contactList":["contact1@gmail.com", "contact2@gmail.com","contact3@gmail.com"],
-      "selectedContacts":[]
+      "contactList": ["contact1@gmail.com", "contact2@gmail.com", "contact3@gmail.com"],
+      "selectedContacts": []
     },
     {
       "id": 5,
       "type": "suspiciousPriceChanges",
       "typeValue": false,
       "selectedFrequency": null,
-      "contactList":["contact1@gmail.com", "contact2@gmail.com","contact3@gmail.com"],
+      "contactList": ["contact1@gmail.com", "contact2@gmail.com", "contact3@gmail.com"],
       "selectedContacts": []
     }
   ]

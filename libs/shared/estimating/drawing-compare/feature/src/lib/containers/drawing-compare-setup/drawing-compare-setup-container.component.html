@@ -1,15 +1,3 @@
-@if (showNewVersionToast()) {
-  <mep-feature-snackbar
-    id="newVersionSnackbar"
-    *transloco="let t; read: 'sharedDrawingCompareFeature.drawingNewVersion'"
-    [config]="newVersionConfig"
-    (snackbarCancel)="closeContext()"
-    (snackbarOk)="onNewVersionOverlayCompare()"
-  >
-    {{ t('toastContent') }}
-  </mep-feature-snackbar>
-}
-
 <mep-scale-change-notification-pop-up
   [visible]="showScaleChangeNotificationPopUp"
   (scaleChangeNotificationOk)="onScaleChangeNotificationOk()"

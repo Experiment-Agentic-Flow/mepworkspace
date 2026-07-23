@@ -7,8 +7,8 @@ import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { BomsAllResolverService } from './boms-all-resolver.service';
-import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
-import { Router } from "@angular/router";
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { Router } from '@angular/router';
 import { BomsService } from './boms.services';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
@@ -25,11 +25,10 @@ describe('BomsAllResolverService', () => {
   const bomsServiceStub = {
     loadAllBoms: (projectId, pageNumber = 1, pageSize = 100) => {
       return of(projectId, pageNumber, pageSize);
-    }
-  }
-
-  const featureFlagsApiStub = {
+    },
   };
+
+  const featureFlagsApiStub = {};
 
   beforeEach(() => {
     actions$ = new Subject();
@@ -48,7 +47,6 @@ describe('BomsAllResolverService', () => {
     bomsService = TestBed.inject(BomsService);
     featureFlagsApi = TestBed.inject(FeatureFlagsApi);
   });
-
 
   it('should be created', () => {
     expect(service).toBeTruthy();

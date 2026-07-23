@@ -10,13 +10,11 @@ export const InitDistribution = createAction(
   '[HangersInitialize] InitDistribution',
   props<{
     spinnerLabel: string;
-    spinnerVisible: boolean
+    spinnerVisible: boolean;
   }>()
 );
 
-export const InitPreferences = createAction(
-  '[HangersInitialize] InitPreferences'
-);
+export const InitPreferences = createAction('[HangersInitialize] InitPreferences');
 
 export const InitPreferencesSuccess = createAction(
   '[HangersInitialize] InitPreferencesSuccess',
@@ -39,9 +37,7 @@ export const InitTableSuccess = createAction(
   }>()
 );
 
-export const InitTables = createAction(
-  '[HangersInitialize] InitTables'
-);
+export const InitTables = createAction('[HangersInitialize] InitTables');
 
 export const InitTablesSuccess = createAction(
   '[HangersInitialize] InitTablesSuccess',
@@ -75,27 +71,27 @@ export const InitDistributionNoAction = createAction('[HangersInitialize] InitDi
 export const UpdateValidSelection = createAction(
   '[HangersInitialize] UpdateValidSelection',
   props<{
-    validSelection:boolean;
+    validSelection: boolean;
   }>()
 );
 
 export const UpdateEqualDistance = createAction(
   '[HangersInitialize] UpdateEqualDistance',
   props<{
-    useEqualDistance:boolean;
+    useEqualDistance: boolean;
   }>()
 );
 
 export const UpdateDistanceFromFitting = createAction(
   '[HangersInitialize] UpdateDistanceFromFitting',
   props<{
-    distance:number;
+    distance: number;
   }>()
 );
 
 export const UpdateTableId = createAction(
   '[HangersInitialize] UpdateTableId',
   props<{
-    tableId:string;
+    tableId: string;
   }>()
 );

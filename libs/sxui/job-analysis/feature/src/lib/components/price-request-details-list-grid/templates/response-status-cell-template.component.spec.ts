@@ -7,9 +7,9 @@ describe('ResponseStatusCellTemplateComponent', () => {
   let fixture: ComponentFixture<ResponseStatusCellTemplateComponent>;
 
   @Directive({
-  selector: '[dxTemplate]',
-  standalone: false
-})
+    selector: '[dxTemplate]',
+    standalone: false,
+  })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
@@ -17,9 +17,7 @@ describe('ResponseStatusCellTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ResponseStatusCellTemplateComponent, DxTemplateStubDirective],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ResponseStatusCellTemplateComponent);

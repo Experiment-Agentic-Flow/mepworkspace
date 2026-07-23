@@ -11,9 +11,7 @@
     <div id="featureCards" class="cards-container fx-flex fx-layout-column-wrap">
       <div id="quotesAndOrdersCard" class="card">
         <div class="quotes-orders-container">
-          <mep-sxui-order-list-grid
-            [defaultConfiguration]="false">
-          </mep-sxui-order-list-grid>
+          <mep-sxui-order-list-grid [defaultConfiguration]="false"> </mep-sxui-order-list-grid>
         </div>
       </div>
 
@@ -33,7 +31,8 @@
   >
     <mep-manage-procurement-project
       [loadErpProjectsEvent]="loadErpProjectsEvent"
-      manageProjectSecondColumnAdditionalFields>
+      manageProjectSecondColumnAdditionalFields
+    >
     </mep-manage-procurement-project>
   </mep-manage-project>
 </div>

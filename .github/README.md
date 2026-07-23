@@ -8,18 +8,33 @@ Central hub for AI-assisted development workflows, code templates, workspace sta
 .github/
 ├── README.md                                         # This file
 ├── copilot-instructions.md                           # Main Copilot config (Versions, Naming, Paths)
-├── agents/                                           # Specialized AI agent definitions (14 harness agents + 3 Playwright)
+├── agents/                                           # Specialized AI agent definitions (14 harness agents + 5 Playwright)
 ├── instructions/                                     # Scoped coding standards & guardrails
 │   ├── security.instructions.md                      # Security practices (scoped to .ts/.html)
 │   ├── testing.instructions.md                       # Prohibited rules & 100% coverage mandate (full conventions in skills/unit-testing/SKILL.md)
 │   ├── spec-companion.instructions.md                # New/changed production classes must have a co-located *.spec.ts (scoped to **/*.ts)
 │   └── fabui.instructions.md                         # FabUI app/lib rules (scoped to apps/fabui, libs/fabui)
-├── prompts/                                          # Entry prompts / slash commands (12 commands)
+├── prompts/                                          # Entry prompts / slash commands (14 commands)
 └── skills/                                           # Domain-specific knowledge modules (22 skills)
 ```
 
 ## 🤖 AI-Powered Workflows
 
+| Feature            | Command                                                   | Purpose                                                                                                                                                                                                 |
+| ------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Impact Map**     | `/create-impact-map <JIRA-EPIC-KEY>`                      | Generate architecture impact map from Jira Epic requirements and child issues                                                                                                                           |
+| **HLD + ADRs**     | `/create-high-level-design <JIRA-EPIC-KEY>`               | Produce high-level design and ADRs aligned to the existing impact map                                                                                                                                   |
+| **Specs Gen**      | `/create-specs <JIRA-KEY> [--review-context]`             | Run multi-agent Jira → Spec workflow; `--review-context` triggers a full context refresh or targeted revision of an existing spec                                                                       |
+| **Unit Tests**     | `/create-unit-tests [base-branch]`                        | Generate/update/delete unit tests from branch changes and validate via Nx tests                                                                                                                         |
+| **Implementation** | `/start-implementation [JIRA_KEY]`                        | Orchestrate PREFLIGHT → IMPLEMENT → REVIEW → COMMIT from a validated Spec document; surfaces relevant lessons from the lessons system at PREFLIGHT and captures new lessons after confirmed corrections |
+| **Accept Spec**    | `/accept-spec <JIRA_KEY>`                                 | Mark a validated Spec as accepted; logs signal to `docs/specs/METRICS.md`                                                                                                                               |
+| **Reject Spec**    | `/reject-spec <JIRA_KEY> --reason <code> [--section <N>]` | Mark a Spec as rejected with categorized reason and optional section pin; logs to METRICS.md                                                                                                            |
+| **Feedback Spec**  | `/feedback-spec <JIRA_KEY> --accuracy <level>`            | Record developer implementation feedback (accurate/partially-accurate/inaccurate); logs to METRICS.md                                                                                                   |
+| **Harness Health** | `/review-harness-health`                                  | Analyze accept/reject/feedback metrics and propose workflow guide improvements                                                                                                                          |
+| **Review**         | `/review pr <ID>`                                         | Comprehensive PR review via Bitbucket eTools MCP                                                                                                                                                        |
+| **Auto-Fix**       | `/fix pr <ID>`                                            | Analyze PR feedback and apply fixes                                                                                                                                                                     |
+| **Branch**         | `/review branch`                                          | Compare current branch vs develop                                                                                                                                                                       |
+| **Snippets**       | `/snippet [component\|service\|test]`                     | Generate Angular code templates                                                                                                                                                                         |
 | Feature | Command | Purpose |
 | --------- | --------- | --------- |
 | **Impact Map** | `/create-impact-map <JIRA-EPIC-KEY>` | Generate architecture impact map from Jira Epic requirements and child issues |
@@ -34,6 +49,8 @@ Central hub for AI-assisted development workflows, code templates, workspace sta
 | **Review** | `/review pr <ID>` | Comprehensive PR review via Bitbucket eTools MCP |
 | **Auto-Fix** | `/fix pr <ID>` | Analyze PR feedback and apply fixes |
 | **Branch** | `/review branch` | Compare current branch vs develop |
+| **Playwright Self-Review** | `/playwright-review [base-branch]` | Pre-commit hygiene audit for local Playwright changes before opening a PR |
+| **Playwright PR Review** | `/playwright-pr-review <branch-or-PR-ID>` | Architectural review of a Playwright automation PR — scores compliance and flags design violations |
 | **Snippets** | `/snippet [component\|service\|test]` | Generate Angular code templates |
 
 ## Agents
@@ -42,9 +59,19 @@ Central hub for AI-assisted development workflows, code templates, workspace sta
 
 These agents can be called directly in Copilot Chat or via a slash command prompt.
 
+| Agent                                    | Entry Command                         | Purpose                                                                            |
+| ---------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------- |
+| **Angular Reviewer**                     | `/review pr <ID>` or `/review branch` | Review Angular 21+/Nx changes for architecture, security, performance, and tests   |
+| **Git Operator**                         | (invoked by orchestrators)            | Safely manage branch creation, commits, and pushes for agent-generated files       |
+| **Implementation Workflow Orchestrator** | `/start-implementation [JIRA_KEY]`    | Orchestrates PREFLIGHT → IMPLEMENT → REVIEW → COMMIT pipeline from a Spec document |
+| **Jira Analyst**                         | (first step of `/create-specs`)       | Produces a concise, verifiable Requirement Brief from a Jira ticket                |
+| **Specs Workflow Orchestrator**          | `/create-specs <JIRA_KEY>`            | Orchestrates the full Jira → Spec multi-agent pipeline                             |
+| **Unit Test Generator**                  | `/create-unit-tests [base-branch]`    | Generates or updates unit tests from branch diff using local project conventions   |
 | Agent | Entry Command | Purpose |
 | --------- | --------- | --------- |
 | **Angular Reviewer** | `/review pr <ID>` or `/review branch` | Review Angular 21+/Nx changes for architecture, security, performance, and tests |
+| **Playwright Local Auditor** | `/playwright-review [base-branch]` | Pre-commit hygiene audit — catches debug traces, async mistakes, and secret exposure before a PR is opened |
+| **Playwright PR Gatekeeper** | `/playwright-pr-review <branch-or-PR-ID>` | Architectural PR review — scores Page Object Model, isolation, DRY, selector quality, and CI stability |
 | **Git Operator** | (invoked by orchestrators) | Safely manage branch creation, commits, and pushes for agent-generated files |
 | **Implementation Workflow Orchestrator** | `/start-implementation [JIRA_KEY]` | Orchestrates PREFLIGHT → IMPLEMENT → REVIEW → COMMIT pipeline from a Spec document |
 | **Jira Analyst** | (first step of `/create-specs`) | Produces a concise, verifiable Requirement Brief from a Jira ticket |
@@ -55,27 +82,27 @@ These agents can be called directly in Copilot Chat or via a slash command promp
 
 These agents are invoked automatically by orchestrators and are not meant to be called directly.
 
-| Agent | Invoked by | Purpose |
-| --------- | --------- | --------- |
-| **Backend Service Discovery** | Tech Researcher agents | Discovers backend API Swagger specs, DTOs, and auth requirements |
-| **Spec Reviewer** | Specs Workflow Orchestrator | Quality-gates a Spec document against the Technical Context |
-| **Specs Writer (Story)** | Specs Workflow Orchestrator | Generates Spec documents for Story, Task, and Bug issue types |
-| **Specs Writer (Epic)** | Specs Workflow Orchestrator | Generates Spec documents for Epic issue types (Milestones, child ticket breakdown) |
-| **Specs Writer (Spike)** | Specs Workflow Orchestrator | Generates Spec documents for Spike issue types (Experiment Plan, Timebox) |
-| **Tech Researcher (Story)** | Specs Workflow Orchestrator | Codebase research for Story/Task/Bug tickets, including root cause analysis |
-| **Tech Researcher (Epic)** | Specs Workflow Orchestrator | Codebase research for Epic tickets (milestone planning, cross-team coordination) |
-| **Tech Researcher (Spike)** | Specs Workflow Orchestrator | Codebase research for Spike tickets (experiment design, success criteria) |
+| Agent                         | Invoked by                  | Purpose                                                                            |
+| ----------------------------- | --------------------------- | ---------------------------------------------------------------------------------- |
+| **Backend Service Discovery** | Tech Researcher agents      | Discovers backend API Swagger specs, DTOs, and auth requirements                   |
+| **Spec Reviewer**             | Specs Workflow Orchestrator | Quality-gates a Spec document against the Technical Context                        |
+| **Specs Writer (Story)**      | Specs Workflow Orchestrator | Generates Spec documents for Story, Task, and Bug issue types                      |
+| **Specs Writer (Epic)**       | Specs Workflow Orchestrator | Generates Spec documents for Epic issue types (Milestones, child ticket breakdown) |
+| **Specs Writer (Spike)**      | Specs Workflow Orchestrator | Generates Spec documents for Spike issue types (Experiment Plan, Timebox)          |
+| **Tech Researcher (Story)**   | Specs Workflow Orchestrator | Codebase research for Story/Task/Bug tickets, including root cause analysis        |
+| **Tech Researcher (Epic)**    | Specs Workflow Orchestrator | Codebase research for Epic tickets (milestone planning, cross-team coordination)   |
+| **Tech Researcher (Spike)**   | Specs Workflow Orchestrator | Codebase research for Spike tickets (experiment design, success criteria)          |
 
 ## Instructions
 
 Instruction files apply coding standards automatically to matching files via `applyTo` patterns.
 
-| File | Scope | Purpose |
-| --------- | --------- | --------- |
-| **[security.instructions.md](instructions/security.instructions.md)** | `**/*.ts`, `**/*.html` | XSS/CSRF prevention, `bypassSecurityTrust*` prohibition, `takeUntilDestroyed()` mandate |
-| **[testing.instructions.md](instructions/testing.instructions.md)** | `**/*.spec.ts` | Prohibited rules & 100% coverage mandate. Full conventions in [skills/unit-testing/SKILL.md](skills/unit-testing/SKILL.md) |
-| **[spec-companion.instructions.md](instructions/spec-companion.instructions.md)** | `**/*.ts` | Companion-spec mandate — new/changed production classes must create/update their co-located `*.spec.ts` in the same change |
-| **[fabui.instructions.md](instructions/fabui.instructions.md)** | `apps/fabui/**`, `libs/fabui/**` | FabUI-specific component, service, and state rules |
+| File                                                                              | Scope                            | Purpose                                                                                                                    |
+| --------------------------------------------------------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **[security.instructions.md](instructions/security.instructions.md)**             | `**/*.ts`, `**/*.html`           | XSS/CSRF prevention, `bypassSecurityTrust*` prohibition, `takeUntilDestroyed()` mandate                                    |
+| **[testing.instructions.md](instructions/testing.instructions.md)**               | `**/*.spec.ts`                   | Prohibited rules & 100% coverage mandate. Full conventions in [skills/unit-testing/SKILL.md](skills/unit-testing/SKILL.md) |
+| **[spec-companion.instructions.md](instructions/spec-companion.instructions.md)** | `**/*.ts`                        | Companion-spec mandate — new/changed production classes must create/update their co-located `*.spec.ts` in the same change |
+| **[fabui.instructions.md](instructions/fabui.instructions.md)**                   | `apps/fabui/**`, `libs/fabui/**` | FabUI-specific component, service, and state rules                                                                         |
 
 ## Skills
 
@@ -112,6 +139,10 @@ Skills are domain knowledge modules loaded on demand by agents.
 - [angular-review-output](skills/angular-review-output/) — Mandatory output template for review reports
 - [google-docs-extraction](skills/google-docs-extraction/) — Extract content from Google Docs via Jira ticket references
 
+### Playwright Automation Review
+
+- [playwright-static-analyzer](skills/playwright-static-analyzer/) — Static analysis capability contract: `DetectDebugArtifacts()`, `AuditAsyncHygiene()`, `InspectCodeDuplication()`, `CheckTestIsolation()`, `VerifySelectorRobustness()`, `ScanForExposedSecrets()` — consumed by Local Auditor and PR Gatekeeper agents
+
 ## Essential Documentation
 
 - **[copilot-instructions.md](copilot-instructions.md)** — Core tech stack versions, workspace structure, and naming conventions.
@@ -127,6 +158,8 @@ Skills are domain knowledge modules loaded on demand by agents.
 - **[prompts/reject-spec.prompt.md](prompts/reject-spec.prompt.md)** — Reject a Spec with a categorized reason.
 - **[prompts/feedback-spec.prompt.md](prompts/feedback-spec.prompt.md)** — Record developer implementation feedback; logs to METRICS.md.
 - **[prompts/review-harness-health.prompt.md](prompts/review-harness-health.prompt.md)** — Analyze spec quality metrics and propose improvements.
+- **[prompts/playwright-review.prompt.md](prompts/playwright-review.prompt.md)** — Pre-commit Playwright hygiene audit (author self-review before PR).
+- **[prompts/playwright-pr-review.prompt.md](prompts/playwright-pr-review.prompt.md)** — Deep architectural peer review of Playwright automation PRs.
 
 ---
 

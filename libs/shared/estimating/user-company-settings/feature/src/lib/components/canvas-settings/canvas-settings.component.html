@@ -13,7 +13,7 @@
                   <span class="text-danger">*</span>
                 }
               </label>
-              
+
               <div>
                 <div>
                   <input
@@ -23,7 +23,8 @@
                     formControlName="verticalLength"
                     (change)="onVerticalLengthChange()"
                     [ngClass]="{
-                      'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.controls.verticalLength.errors?.required,
+                      'is-invalid':
+                        !canvasSettingsForm.pristine && canvasSettingsForm.controls.verticalLength.errors?.required,
                     }"
                   />
                   <span class="label-text">{{ t('canvasSettings.elevation') }}</span>
@@ -37,7 +38,8 @@
                     formControlName="verticalLength"
                     (change)="onVerticalLengthChange()"
                     [ngClass]="{
-                      'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.controls.verticalLength.errors?.required,
+                      'is-invalid':
+                        !canvasSettingsForm.pristine && canvasSettingsForm.controls.verticalLength.errors?.required,
                     }"
                   />
                   <span class="label-text">{{ t('canvasSettings.adder') }}</span>
@@ -204,7 +206,6 @@
           </label>
 
           <div class="selection-outline-card__body">
-            
             <div class="selection-outline-card__toggle-wrapper">
               <input
                 id="showOutlineToggle"
@@ -242,7 +243,9 @@
                   </div>
 
                   <div class="selection-outline-card__field-column selection-outline-card__stroke-column">
-                    <label class="selection-outline-card__field-label selection-outline-card__field-label--stroke-width">
+                    <label
+                      class="selection-outline-card__field-label selection-outline-card__field-label--stroke-width"
+                    >
                       {{ t('selectionOutlineSettings.strokeWidth') }}
                     </label>
                     <input
@@ -279,7 +282,7 @@
               }
             </div>
           </div>
-        </div> 
+        </div>
 
         <div class="unlinked-takeoff-opacity-card">
           <label>{{ t('canvasSettings.unlinkedTakeoffOpacity') }}</label>
@@ -289,7 +292,9 @@
               type="range"
               [min]="20"
               [max]="100"
-              [style.--slider-progress]="((canvasSettingsForm.controls.unlinkedTakeoffOpacity.value - 20) / 80 * 100) + '%'"
+              [style.--slider-progress]="
+                ((canvasSettingsForm.controls.unlinkedTakeoffOpacity.value - 20) / 80) * 100 + '%'
+              "
               formControlName="unlinkedTakeoffOpacity"
             />
             <span class="percent">{{ canvasSettingsForm.controls.unlinkedTakeoffOpacity.value }}%</span>

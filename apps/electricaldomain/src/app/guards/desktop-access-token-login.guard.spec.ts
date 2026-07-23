@@ -2,7 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { DesktopAccessTokenLoginGuard } from './desktop-access-token-login.guard';
-import { MepAuthenticateFacade, MepCredentialService, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import {
+  MepAuthenticateFacade,
+  MepCredentialService,
+  SessionToken,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('DesktopAccessTokenLoginGuard', () => {
   let guard: DesktopAccessTokenLoginGuard;
@@ -12,7 +16,7 @@ describe('DesktopAccessTokenLoginGuard', () => {
   beforeEach(() => {
     mepAuthenticateFacade = {
       setToken: jest.fn(),
-      login: jest.fn()
+      login: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -128,14 +132,14 @@ describe('DesktopAccessTokenLoginGuard', () => {
       // Accubid Anywhere sends "accesstoken" as query param (lowercase "t"!)
       guard.canActivate({ queryParams: { accesstoken } } as any);
 
-      const sessionToken : SessionToken = {
+      const sessionToken: SessionToken = {
         accessToken: accesstoken,
         uuid: '',
         expires: '',
         name: '',
         email: '',
         roles: [],
-        jwt: ''
+        jwt: '',
       };
       expect(mepAuthenticateFacade.setToken).toHaveBeenCalledWith(sessionToken);
       expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
@@ -147,14 +151,14 @@ describe('DesktopAccessTokenLoginGuard', () => {
 
       guard.canActivate({ queryParams: { token } } as any);
 
-      const sessionToken : SessionToken = {
+      const sessionToken: SessionToken = {
         accessToken: token,
         uuid: '',
         expires: '',
         name: '',
         email: '',
         roles: [],
-        jwt: ''
+        jwt: '',
       };
       expect(mepAuthenticateFacade.setToken).toHaveBeenCalledWith(sessionToken);
       expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();

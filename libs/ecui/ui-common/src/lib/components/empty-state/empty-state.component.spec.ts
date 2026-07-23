@@ -12,7 +12,7 @@ describe(EmptyStateComponent.name, () => {
     jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [EmptyStateComponent],
-      providers: [provideZoneChangeDetection()]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -23,7 +23,8 @@ describe(EmptyStateComponent.name, () => {
   };
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       createComponent();
       expect(component).toBeTruthy();
     });

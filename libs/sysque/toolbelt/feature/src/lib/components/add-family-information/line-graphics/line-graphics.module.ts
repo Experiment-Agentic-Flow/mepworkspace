@@ -21,8 +21,8 @@ const routes: Routes = [{ path: 'dialog/line-graphics-dialog', component: LineGr
     ColorPickerModule,
     SysqueSelectBoxModule,
     AngularDraggableModule,
-    RouterModule.forChild(routes)
+    RouterModule.forChild(routes),
   ],
-  exports: [LineGraphicsComponent]
+  exports: [LineGraphicsComponent],
 })
-export class LineGraphicsModule { }
+export class LineGraphicsModule {}

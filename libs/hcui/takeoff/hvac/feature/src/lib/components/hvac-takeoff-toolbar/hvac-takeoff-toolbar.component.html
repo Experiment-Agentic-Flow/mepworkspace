@@ -5,7 +5,7 @@
     <div *dxTemplate="let data of 'dimensionsTemplate'">
       <a
         id="dimensionDetails"
-        class="btn btn-light trimble-icon-anchor toolbar-button"     
+        class="btn btn-light trimble-icon-anchor toolbar-button"
         [class.active]="_activeToolbarOption == toolbarOptions.Dimensions"
         (click)="onHvacTakeoffToolbarItemClick(toolbarOptions.Dimensions)"
       >
@@ -15,7 +15,7 @@
     <div *dxTemplate="let data of 'takeoffTemplate'">
       <a
         id="takeoffDetails"
-        class="btn btn-light trimble-icon-anchor toolbar-icon toolbar-button"       
+        class="btn btn-light trimble-icon-anchor toolbar-icon toolbar-button"
         [class.active]="_activeToolbarOption == toolbarOptions.Takeoff"
         (click)="onHvacTakeoffToolbarItemClick(toolbarOptions.Takeoff)"
       >

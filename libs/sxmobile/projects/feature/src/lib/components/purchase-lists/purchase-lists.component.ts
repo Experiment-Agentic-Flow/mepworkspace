@@ -75,16 +75,13 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
   }
 
   getListsInfo(): void {
-  combineLatest([
-    this.projectsFacade.allPresetListItems$,
-    this.projectsFacade.allPurchaseListItems$
-  ])
-  .pipe(takeUntil(this.unsubscribe$), skip(1))
-  .subscribe(([presetLists, purchaseLists]) => {
-    this.presetLists = [...presetLists];
-    this.purchaseLists = [...purchaseLists];
-  });
-}
+    combineLatest([this.projectsFacade.allPresetListItems$, this.projectsFacade.allPurchaseListItems$])
+      .pipe(takeUntil(this.unsubscribe$), skip(1))
+      .subscribe(([presetLists, purchaseLists]) => {
+        this.presetLists = [...presetLists];
+        this.purchaseLists = [...purchaseLists];
+      });
+  }
 
   listsErrorsHandler(): void {
     this.projectsFacade.isLoadPurchaseListsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {

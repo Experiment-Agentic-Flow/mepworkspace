@@ -290,9 +290,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     const drawing = this.allDrawings.find((drawing) => drawing.id === drawingId);
 
     if (drawing) {
-      return (drawing.numberText && drawing.name) 
-        ? `${drawing.numberText} - ${drawing.name}` 
-        : drawing.name || '';
+      return drawing.numberText && drawing.name ? `${drawing.numberText} - ${drawing.name}` : drawing.name || '';
     } else {
       return this.translocoService.translate('sharedDrawingCompareFeature.setup.deletedDrawing');
     }

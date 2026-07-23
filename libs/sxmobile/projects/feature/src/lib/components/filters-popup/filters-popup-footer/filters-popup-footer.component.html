@@ -6,15 +6,12 @@
       text="Clear all"
       type="default"
       [disabled]="!isClearFiltersButtonEnabled"
-      (click)="clearAllFilters()">
+      (click)="clearAllFilters()"
+    >
     </dx-button>
   </div>
 
-  <dx-button
-    stylingMode="outlined"
-    class="mobile-btn-outlined show-results-btn"
-    type="default"
-    (click)="showResults()">
+  <dx-button stylingMode="outlined" class="mobile-btn-outlined show-results-btn" type="default" (click)="showResults()">
     Show results ({{ (totalItems$ | async) || 0 }})
   </dx-button>
 </div>

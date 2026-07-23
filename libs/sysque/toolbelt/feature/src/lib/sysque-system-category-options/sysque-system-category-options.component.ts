@@ -17,13 +17,13 @@ import { CableTrayConduitBase } from '../../../../../shared/ui/src/lib/enums/cab
 import { ActivatedRoute } from '@angular/router';
 import { SysQueCategoryOperationsResult, SysQueSystemsOperationsResult } from '../models/sysque-systems-operations';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
-import { AlertStatus, IAlert } from "../../../../../shared/ui/src/lib/components/alert/alert-types";
+import { AlertStatus, IAlert } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-system-category-options',
   templateUrl: './sysque-system-category-options.component.html',
   styleUrls: ['./sysque-system-category-options.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
@@ -131,14 +131,14 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
       this.data.buttonLabel === GlobalConstants.ApplyButton ||
       this.data.buttonLabel === GlobalConstants.DuplicateButton
     ) {
-      this.systemShape = this.systemState?.systemList.find(system => system.name === this.systemName).systemShape;
+      this.systemShape = this.systemState?.systemList.find((system) => system.name === this.systemName).systemShape;
       this.categoryIndex = this.categories.findIndex((cat) => cat.text.trim() === this.systemShape.trim());
 
       this.systemOrCategoryName =
         this.windowType === GlobalConstants.Category ? this.systemState?.selectedCategory : this.systemName;
     }
   }
-  
+
   /**
    * Check if the shape selection should be disabled
    * @returns - Whether the shape selection should be disabled
@@ -159,8 +159,8 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
    * @param event - The selected category
    */
   public getSelectedValue(event: any): void {
-    if(!event.value) {
-      this.systemShape = "";
+    if (!event.value) {
+      this.systemShape = '';
       this.categoryIndex = -1;
       return;
     }

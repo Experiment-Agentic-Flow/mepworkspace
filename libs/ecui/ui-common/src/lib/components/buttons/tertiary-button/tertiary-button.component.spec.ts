@@ -1,29 +1,26 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing"
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { RouterTestingModule } from "@angular/router/testing"
+import { RouterTestingModule } from '@angular/router/testing';
 import { TestHelper } from '../../../test-helper';
-import { TertiaryButtonComponent } from "./tertiary-button.component"
-import { KeyboardEventKey } from "../../common/keyboard";
+import { TertiaryButtonComponent } from './tertiary-button.component';
+import { KeyboardEventKey } from '../../common/keyboard';
 
 describe(TertiaryButtonComponent.name, () => {
   let component: TertiaryButtonComponent;
   let fixture: ComponentFixture<TertiaryButtonComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule, TertiaryButtonComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TertiaryButtonComponent);
     component = fixture.componentInstance;
-    component.id = "sb";
+    component.id = 'sb';
     fixture.detectChanges();
   });
 
@@ -37,13 +34,13 @@ describe(TertiaryButtonComponent.name, () => {
 
   describe('text', () => {
     it('should render the given text when text input is set', () => {
-      component.text = "Tertiary Button";
+      component.text = 'Tertiary Button';
       fixture.detectChanges();
 
       const button = fixture.nativeElement.querySelector('button');
       const span = button.querySelector('span');
       expect(span).not.toBeNull();
-      expect(span.textContent?.trim()).toBe("Tertiary Button");
+      expect(span.textContent?.trim()).toBe('Tertiary Button');
     });
   });
 

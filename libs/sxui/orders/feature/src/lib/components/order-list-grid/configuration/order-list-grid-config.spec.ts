@@ -7,38 +7,38 @@ describe('OrderListGridConfig', () => {
   beforeEach(() => {
     const orderListGridColumnDefinition = MockService(OrderListGridColumnDefinition, {
       id: {
-        dataField: 'id'
+        dataField: 'id',
       },
       supplier: {
-        dataField: 'supplier'
+        dataField: 'supplier',
       },
       type: {
-        dataField: 'phaseType'
+        dataField: 'phaseType',
       },
       projectName: {
-        dataField: 'projectName'
+        dataField: 'projectName',
       },
       bomName: {
-        dataField: 'bomName'
+        dataField: 'bomName',
       },
       needByDate: {
-        dataField: 'needByDate'
+        dataField: 'needByDate',
       },
       lastModified: {
-        dataField: 'lastModified'
+        dataField: 'lastModified',
       },
       totalOrderAmount: {
-        dataField: 'totalOrderAmount'
+        dataField: 'totalOrderAmount',
       },
       totalOfItems: {
-        dataField: 'totalOfItems'
+        dataField: 'totalOfItems',
       },
       erpSyncStatus: {
-        dataField: 'erpSyncStatus'
+        dataField: 'erpSyncStatus',
       },
       status: {
-        dataField: 'status'
-      }
+        dataField: 'status',
+      },
     });
 
     TestBed.configureTestingModule({
@@ -47,14 +47,14 @@ describe('OrderListGridConfig', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
         OrderListGridConfig,
         { provide: OrderListGridColumnDefinition, useFactory: () => orderListGridColumnDefinition },
-      ]
+      ],
     });
   });
 
@@ -70,7 +70,7 @@ describe('OrderListGridConfig', () => {
       'totalOrderAmount',
       'totalOfItems',
       'erpSyncStatus',
-      'status'
+      'status',
     ];
     const allowedPageSizes: number[] = [25, 50, 100];
 

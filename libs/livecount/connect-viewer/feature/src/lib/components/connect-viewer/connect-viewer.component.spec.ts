@@ -16,10 +16,12 @@ describe('ConnectViewerComponent', () => {
   let trimbleWorkspaceAPI: WorkspaceAPI;
   let workspaceAPIConnectSpy: jest.SpyInstance;
   let quantityTakeoffApiStub = MockService(QuantityTakeoffApi, {
-    objects3DIdentifiers$: of([{
-      connectFileId: undefined,
-      modelIndices: [1, 2, 3],
-    } as unknown as Objects3DIdentifier]),
+    objects3DIdentifiers$: of([
+      {
+        connectFileId: undefined,
+        modelIndices: [1, 2, 3],
+      } as unknown as Objects3DIdentifier,
+    ]),
   });
   beforeEach(async () => {
     const connectViewerConfigStub: ConnectViewerConfig = {
@@ -28,10 +30,14 @@ describe('ConnectViewerComponent', () => {
 
     const embedAPI: EmbedAPI = {
       setTokens: jest.fn().mockName('TrimbleWorkspaceAPI.embed.setTokens').mockReturnValue(Promise.resolve(true)),
-      initFileExplorer: jest.fn().mockName('TrimbleWorkspaceAPI.embed.initFileExplorer')
+      initFileExplorer: jest
+        .fn()
+        .mockName('TrimbleWorkspaceAPI.embed.initFileExplorer')
         .mockReturnValue(Promise.resolve(true)),
       initProjectList: jest.fn().mockName('TrimbleWorkspaceAPI.embed.initProjectList'),
-      configFileExplorer: jest.fn().mockName('TrimbleWorkspaceAPI.embed.configFileExplorer')
+      configFileExplorer: jest
+        .fn()
+        .mockName('TrimbleWorkspaceAPI.embed.configFileExplorer')
         .mockReturnValue(Promise.resolve(true)),
       init3DViewer: jest.fn().mockName('TrimbleWorkspaceAPI.embed.init3DViewer').mockReturnValue(Promise.resolve(true)),
     };
@@ -93,14 +99,14 @@ describe('ConnectViewerComponent', () => {
       allModels$: of([]),
       selectedEstimateId$: of('estimateId'),
     });
-    
+
     await TestBed.configureTestingModule({
       declarations: [ConnectViewerComponent],
       providers: [
         { provide: ConnectViewerStateService, useValue: stateService },
         { provide: ConnectViewerConfig, useValue: connectViewerConfigStub },
         { provide: QuantityTakeoffApi, useValue: quantityTakeoffApiStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -195,28 +201,32 @@ describe('ConnectViewerComponent', () => {
     component.wsApi = trimbleWorkspaceAPI;
     component.connectViewer = jest.fn().mockName('connectViewer');
     stateService.selectedConnectFileId$ = of('reference-id');
-    stateService.allModels$ = of([{  
-    id: 'modelId',
-    estimateId: 'estimateId',
-    status: '1',
-    groupingDefinition: [],
-    selectedItemTypes: [],
-    activeProperties: [],
-    activeVersion: {
-      connectVersionId: '1',
-      connectFileId: 'reference-id', 
-      name: 'name',
-      versionNumber: 1,
-      isModelConverted: false,
-      uploadedAt: '1/1/21',
-      thumbnailPath: 'thumbnailPath',
-    },
-    versions: [],
-  }]);
-    quantityTakeoffApiStub.objects3DIdentifiers$ = of([{
-      connectFileId: 'reference-id',
-      modelIndices: [1, 2, 3],
-    } as Objects3DIdentifier]);
+    stateService.allModels$ = of([
+      {
+        id: 'modelId',
+        estimateId: 'estimateId',
+        status: '1',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        activeVersion: {
+          connectVersionId: '1',
+          connectFileId: 'reference-id',
+          name: 'name',
+          versionNumber: 1,
+          isModelConverted: false,
+          uploadedAt: '1/1/21',
+          thumbnailPath: 'thumbnailPath',
+        },
+        versions: [],
+      },
+    ]);
+    quantityTakeoffApiStub.objects3DIdentifiers$ = of([
+      {
+        connectFileId: 'reference-id',
+        modelIndices: [1, 2, 3],
+      } as Objects3DIdentifier,
+    ]);
 
     // Act
     component.ngOnInit();
@@ -236,34 +246,38 @@ describe('ConnectViewerComponent', () => {
     );
     expect(component.connectViewer).not.toHaveBeenCalled();
   }));
-  
+
   it('should call setSelection with empty array if modelIndices is undefined', fakeAsync(() => {
     // Arrange
     component.wsApi = trimbleWorkspaceAPI;
     component.connectViewer = jest.fn().mockName('connectViewer');
     stateService.selectedConnectFileId$ = of('reference-id');
-    stateService.allModels$ = of([{
-    id: 'modelId',
-    estimateId: 'estimateId',
-    status: '1',
-    groupingDefinition: [],
-    selectedItemTypes: [],
-    activeProperties: [],
-    activeVersion: {
-      connectVersionId: '1',
-      connectFileId: 'reference-id',
-      name: 'name',
-      versionNumber: 1,
-      isModelConverted: false,
-      uploadedAt: '1/1/21',
-      thumbnailPath: 'thumbnailPath',
-    },
-    versions: [],
-  }]);
-    quantityTakeoffApiStub.objects3DIdentifiers$ = of([{
-      connectFileId: 'reference-id',
-      modelIndices: undefined,
-    } as unknown as Objects3DIdentifier]);
+    stateService.allModels$ = of([
+      {
+        id: 'modelId',
+        estimateId: 'estimateId',
+        status: '1',
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeProperties: [],
+        activeVersion: {
+          connectVersionId: '1',
+          connectFileId: 'reference-id',
+          name: 'name',
+          versionNumber: 1,
+          isModelConverted: false,
+          uploadedAt: '1/1/21',
+          thumbnailPath: 'thumbnailPath',
+        },
+        versions: [],
+      },
+    ]);
+    quantityTakeoffApiStub.objects3DIdentifiers$ = of([
+      {
+        connectFileId: 'reference-id',
+        modelIndices: undefined,
+      } as unknown as Objects3DIdentifier,
+    ]);
 
     // Act
     component.ngOnInit();
@@ -316,7 +330,7 @@ describe('ConnectViewerComponent', () => {
 
       expect(trimbleWorkspaceAPI.viewer.setSelection as jest.Mock).toHaveBeenCalledWith({ modelObjectIds: [] }, 'set');
     });
-  })
+  });
 
   describe('accessToken$', () => {
     const accessToken$ = new Subject<string>();
@@ -328,9 +342,9 @@ describe('ConnectViewerComponent', () => {
     });
     it('should set connectToken and call setTokens on wsApi whenever accessToken$ emits a value', async () => {
       const token = 'New Token';
-      
-      accessToken$.next(token)
-  
+
+      accessToken$.next(token);
+
       expect(component.connectToken).toBe(token);
       expect(trimbleWorkspaceAPI.embed.setTokens).toHaveBeenCalledWith({ accessToken: token });
     });
@@ -338,9 +352,9 @@ describe('ConnectViewerComponent', () => {
     it('should not call setTokens on wsApi when wsApi is undefined', async () => {
       const token = 'New Token';
       component.wsApi = undefined;
-      
-      accessToken$.next(token)
-  
+
+      accessToken$.next(token);
+
       expect(component.connectToken).toBe(token);
       expect(trimbleWorkspaceAPI.embed.setTokens).not.toHaveBeenCalled();
     });

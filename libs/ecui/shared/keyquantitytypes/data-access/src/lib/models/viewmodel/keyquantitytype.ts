@@ -14,7 +14,7 @@ export class KeyQuantityType {
   isDeleted?: boolean;
 
   constructor() {
-    this.name = "";
+    this.name = '';
   }
 
   static fromDto(dto: KeyQuantityTypeDto): KeyQuantityType {

@@ -10,9 +10,6 @@ export class TrimbleLibrarySearchAdapterFactory {
   constructor() {}
 
   createTrimbleLibrarySearchAdapter(baseAdapter: DiscoverySearchAdapter) {
-    return new TrimbleLibrarySearchAdapter(
-      baseAdapter,
-      this.trimbleContentExplorerApi
-    );
+    return new TrimbleLibrarySearchAdapter(baseAdapter, this.trimbleContentExplorerApi);
   }
 }

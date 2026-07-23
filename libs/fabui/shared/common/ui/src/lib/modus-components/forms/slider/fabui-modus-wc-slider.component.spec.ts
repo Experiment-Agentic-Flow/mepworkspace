@@ -1,5 +1,6 @@
 jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
-  const { Component, EventEmitter, Input, Output } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  const { Component, EventEmitter, Input, Output } =
+    jest.requireActual<typeof import('@angular/core')>('@angular/core');
 
   @Component({
     // eslint-disable-next-line @angular-eslint/component-selector
@@ -119,9 +120,7 @@ describe('FabuiModusWcSlider', () => {
     const onChange = jest.fn();
     component.registerOnChange(onChange);
 
-    component.onInputChange(
-      new CustomEvent('inputChange', { detail: { target: { value: '75' } } })
-    );
+    component.onInputChange(new CustomEvent('inputChange', { detail: { target: { value: '75' } } }));
 
     expect(onChange).toHaveBeenCalledWith(75);
   });
@@ -143,9 +142,7 @@ describe('FabuiModusWcSlider', () => {
     const onChange = jest.fn();
     component.registerOnChange(onChange);
 
-    component.onInputChange(
-      new CustomEvent('inputChange', { detail: { target: { value: '50' } } })
-    );
+    component.onInputChange(new CustomEvent('inputChange', { detail: { target: { value: '50' } } }));
 
     expect(component.currentValue).toBe(50);
     expect(onChange).toHaveBeenCalledWith(50);
@@ -249,9 +246,7 @@ describe('FabuiModusWcSlider', () => {
   it('should emit valueChange with the numeric value on input change', () => {
     const emitSpy = jest.spyOn(component.valueChange, 'emit');
 
-    component.onInputChange(
-      new CustomEvent('inputChange', { detail: { target: { value: '80' } } })
-    );
+    component.onInputChange(new CustomEvent('inputChange', { detail: { target: { value: '80' } } }));
 
     expect(emitSpy).toHaveBeenCalledWith(80);
   });

@@ -15,9 +15,7 @@ describe('HomeTitleComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [HomeTitleComponent],
       imports: [RouterModule.forRoot([])],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomeTitleComponent);

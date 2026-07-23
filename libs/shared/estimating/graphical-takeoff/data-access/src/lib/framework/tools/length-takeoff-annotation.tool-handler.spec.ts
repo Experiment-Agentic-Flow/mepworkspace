@@ -49,7 +49,6 @@ import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { LengthTakeoffAnnotationToolHandler } from './length-takeoff-annotation.tool-handler';
 import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 
-
 describe('LengthTakeoffAnnotationToolHandler', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
@@ -86,7 +85,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       },
     });
 
-    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi)
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi);
     spyOnAllFunctions(sharedUserCompanySettingsApi);
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
@@ -114,7 +113,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         options
       )
     );
-
+    
     fabricAnnotationConverter = MockService(FabricAnnotationConverter);
     spyOnAllFunctions(fabricAnnotationConverter);
 
@@ -544,6 +543,8 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         tool.onMouseUp({ e: event });
 
         const circleOptions = getBuildCircleOptions();
+
+        expect(decoration.setSessionOverrides).toHaveBeenCalledWith({ showSegmentLengths: 'always' });
 
         expect(circleOptions).toEqual(
           expect.objectContaining({
@@ -1273,6 +1274,8 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
       tool.endRun({});
 
+      expect(decoration.clearSessionOverrides).toHaveBeenCalled();
+
       const saveCall = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[0];
       expect(saveCall[0].length).toBeGreaterThanOrEqual(3);
       expect(saveCall[1]).toEqual(
@@ -1813,6 +1816,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       tool.cancelRun({});
 
       expect(ObjectUtils.destroy).toHaveBeenCalledTimes(4);
+      expect(decoration.clearSessionOverrides).toHaveBeenCalled();
     });
 
     [true, false].forEach((isExternal) => {
@@ -1833,6 +1837,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         });
 
         expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
+        expect(decoration.clearSessionOverrides).toHaveBeenCalled();
       });
     });
 

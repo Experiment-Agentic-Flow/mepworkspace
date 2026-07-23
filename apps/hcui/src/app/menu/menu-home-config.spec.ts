@@ -6,7 +6,6 @@ import { MenuHomeConfig } from './menu-home-config';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { StoreModule } from '@ngrx/store';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
-import { MyContentMenuService } from '../services/my-content-menu.service';
 import { AllEstimatesMenuService } from '../services/all-estimates-menu.service';
 
 describe('MenuHomeConfig', () => {
@@ -34,10 +33,6 @@ describe('MenuHomeConfig', () => {
     },
   };
 
-  const myContentMenuServiceStub = {
-    myContentManagement$: of({ id: 'menuMycontent' } as Menu),
-  };
-
   const myAllEstimatesMenuServiceStub = {
     allEstimatesManagement$: of([{ id: 'menuAllEstimates' } as Menu]),
   };
@@ -48,10 +43,6 @@ describe('MenuHomeConfig', () => {
       providers: [
         MenuHomeConfig,
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
-        {
-          provide: MyContentMenuService,
-          useFactory: () => MockService(MyContentMenuService, myContentMenuServiceStub),
-        },
         {
           provide: AllEstimatesMenuService,
           useFactory: () => MockService(AllEstimatesMenuService, myAllEstimatesMenuServiceStub),

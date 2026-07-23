@@ -11,28 +11,28 @@ When adding or reviewing a `.spec.ts`, POM, fixture, or API client under
 
 ## Quick reference
 
-| Topic | Path |
-|-------|------|
-| Playwright config | `apps/ecui-e2e/playwright.config.ts` |
-| Global setup | `apps/ecui-e2e/global-setup.ts` |
-| Global teardown | `apps/ecui-e2e/global-teardown.ts` |
-| Resolved env | `apps/ecui-e2e/.auth/resolved-config.json` (gitignored) |
-| Env JSONs | `apps/ecui-e2e/config/environments/{dev,stg,local}Env.json` |
-| Active env switch | `apps/ecui-e2e/config/app-execution-env.json` |
-| Auth worker fixture | `loggedInContext` in `apps/ecui-e2e/src/fixtures/index.ts` |
-| Storage state file | `apps/ecui-e2e/.auth/ProjectOwner.json` (gitignored) |
-| Fixtures (authenticated) | `apps/ecui-e2e/src/fixtures/index.ts` |
-| Fixtures (core) | `apps/ecui-e2e/src/core/configuration/fixtures.ts` |
-| Token helper | `apps/ecui-e2e/src/auth/token-helper.ts` |
-| Run id helper | `apps/ecui-e2e/src/utils/run-id.ts` |
-| Runtime cleanup ids | `apps/ecui-e2e/src/utils/save-runtime-ids.ts` |
-| POMs | `apps/ecui-e2e/src/pages/*.page.ts` |
-| API clients | `apps/ecui-e2e/src/apis/<resource>/<resource>.ts` |
-| Spec files | `apps/ecui-e2e/src/tests/<feature>/*.spec.ts` |
-| Seed files | `apps/ecui-e2e/src/tests/<feature>/*.seed.spec.ts` |
-| Types | `apps/ecui-e2e/src/core/configuration/types.ts` |
-| Login helper | `apps/ecui-e2e/src/auth/login-helper.ts` |
-| Test plans | `apps/ecui-e2e/specs/*.md` |
+| Topic                    | Path                                                        |
+| ------------------------ | ----------------------------------------------------------- |
+| Playwright config        | `apps/ecui-e2e/playwright.config.ts`                        |
+| Global setup             | `apps/ecui-e2e/global-setup.ts`                             |
+| Global teardown          | `apps/ecui-e2e/global-teardown.ts`                          |
+| Resolved env             | `apps/ecui-e2e/.auth/resolved-config.json` (gitignored)     |
+| Env JSONs                | `apps/ecui-e2e/config/environments/{dev,stg,local}Env.json` |
+| Active env switch        | `apps/ecui-e2e/config/app-execution-env.json`               |
+| Auth worker fixture      | `loggedInContext` in `apps/ecui-e2e/src/fixtures/index.ts`  |
+| Storage state file       | `apps/ecui-e2e/.auth/ProjectOwner.json` (gitignored)        |
+| Fixtures (authenticated) | `apps/ecui-e2e/src/fixtures/index.ts`                       |
+| Fixtures (core)          | `apps/ecui-e2e/src/core/configuration/fixtures.ts`          |
+| Token helper             | `apps/ecui-e2e/src/auth/token-helper.ts`                    |
+| Run id helper            | `apps/ecui-e2e/src/utils/run-id.ts`                         |
+| Runtime cleanup ids      | `apps/ecui-e2e/src/utils/save-runtime-ids.ts`               |
+| POMs                     | `apps/ecui-e2e/src/pages/*.page.ts`                         |
+| API clients              | `apps/ecui-e2e/src/apis/<resource>/<resource>.ts`           |
+| Spec files               | `apps/ecui-e2e/src/tests/<feature>/*.spec.ts`               |
+| Seed files               | `apps/ecui-e2e/src/tests/<feature>/*.seed.spec.ts`          |
+| Types                    | `apps/ecui-e2e/src/core/configuration/types.ts`             |
+| Login helper             | `apps/ecui-e2e/src/auth/login-helper.ts`                    |
+| Test plans               | `apps/ecui-e2e/specs/*.md`                                  |
 
 ## How to run
 
@@ -71,6 +71,7 @@ fixture in `src/core/configuration/fixtures.ts` — **never re-resolve
 credentials inside a test**.
 
 When adding a new API base URL:
+
 1. Add the literal key to both `devEnv.json` and `stgEnv.json`.
 2. Add the matching field to `IEnvironmentConfiguration` in
    `src/core/configuration/types.ts`.
@@ -96,9 +97,9 @@ Authenticated UI specs import from `fixtures/index.ts` — they never call
 `loginToSite()` themselves:
 
 ```ts
-import { test, expect } from "../../fixtures/index";
+import { test, expect } from '../../fixtures/index';
 
-test("my test", async ({ page, costLibrariesApi }) => {
+test('my test', async ({ page, costLibrariesApi }) => {
   const librariesPage = new CostLibrariesPage(page);
   await librariesPage.goto();
   // cleanup via costLibrariesApi in afterEach
@@ -159,20 +160,20 @@ following the `cost-libraries.ts` template:
 
 Available API clients:
 
-| Client | Path | Endpoints |
-|--------|------|-----------|
+| Client          | Path                                        | Endpoints         |
+| --------------- | ------------------------------------------- | ----------------- |
 | `CostLibraries` | `src/apis/cost-libraries/cost-libraries.ts` | deleteCostLibrary |
 
 ### 6. Naming conventions
 
-| File | Pattern | Example |
-|------|---------|---------|
-| Feature seed | `<feature>.seed.spec.ts` | `create-new-cost-library.seed.spec.ts` |
-| UI test | `<feature>.spec.ts` | `create-new-cost-library.spec.ts` |
-| POM | `<page-kebab>.page.ts` | `home.page.ts`, `base.page.ts` |
-| API client | `<resource>/<resource>.ts` | `cost-libraries/cost-libraries.ts` |
-| Type | added to `src/core/configuration/types.ts` | `ILogin`, `IEnvironmentConfiguration` |
-| Test plan | `specs/<feature>.md` | `specs/create-new-cost-library.md` |
+| File         | Pattern                                    | Example                                |
+| ------------ | ------------------------------------------ | -------------------------------------- |
+| Feature seed | `<feature>.seed.spec.ts`                   | `create-new-cost-library.seed.spec.ts` |
+| UI test      | `<feature>.spec.ts`                        | `create-new-cost-library.spec.ts`      |
+| POM          | `<page-kebab>.page.ts`                     | `home.page.ts`, `base.page.ts`         |
+| API client   | `<resource>/<resource>.ts`                 | `cost-libraries/cost-libraries.ts`     |
+| Type         | added to `src/core/configuration/types.ts` | `ILogin`, `IEnvironmentConfiguration`  |
+| Test plan    | `specs/<feature>.md`                       | `specs/create-new-cost-library.md`     |
 
 Seed files bootstrap a canonical "starting state" for a UI scenario
 family — e.g. `create-new-cost-library.seed.spec.ts` lands the user on
@@ -293,11 +294,11 @@ apps/ecui-e2e/
 
 ## Environment configuration
 
-| Environment | BaseUrl | Platform Services |
-|-------------|---------|-------------------|
+| Environment   | BaseUrl                                  | Platform Services                            |
+| ------------- | ---------------------------------------- | -------------------------------------------- |
 | dev (default) | `https://dev-ecui.trimbleplatform.ninja` | `https://dev-services.trimbleplatform.ninja` |
-| stg | See `stgEnv.json` | — |
-| local | `http://localhost:4200` | — |
+| stg           | See `stgEnv.json`                        | —                                            |
+| local         | `http://localhost:4200`                  | —                                            |
 
 Switch environments by editing `config/app-execution-env.json` or using
 `TARGET_ENV`:

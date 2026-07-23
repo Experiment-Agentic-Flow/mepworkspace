@@ -110,13 +110,12 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
     if (!state.isLinked) {
       if (action.measureType === ItemMeasureType.Length) {
         // Length + Count
-        if(action.isLengthAndCount) {
+        if (action.isLengthAndCount) {
           newState.count = state.count === 0 ? null : state.count;
           newState.length = state.length === 0 ? null : state.length;
-        }
-        else {
-        // Length Only
-        newState.count = null;
+        } else {
+          // Length Only
+          newState.count = null;
         }
       } else {
         // Count Only
