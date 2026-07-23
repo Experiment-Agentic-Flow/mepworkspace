@@ -13,11 +13,11 @@
     "cancelButton": "Abbrechen",
     "secondarySearchAreaOutside": "Der sekundäre Suchbereich darf nicht ausserhalb des festgelegten primären Suchbereichs liegen. Zeichnen Sie bitte ein Rechteck innerhalb des Bereichs, den Sie für Ihre bestehende Primärsuche verwendet haben"
   },
+  "beta": "Beta",
   "autoTakeoffReviewOnDrawing": {
     "weAutomaticallyDetected": "We've automatically detected",
     "symbols": "symbols",
     "onYourDrawingToReview": "on your drawing. Would you like to review the results?",
-    "beta": "Beta",
     "review": "Review"
   },
   "panel": {
@@ -104,6 +104,9 @@
     "drawingsLabel": "Zeichnungen",
     "repeatSearchesToaster": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist"
   },
+  "enableAiAutoCount": "[Enable AI Auto Count]",
+  "testOutAiAutoCount": "[Test out the new AI Auto Count feature and start building your <b>AI symbol library</b> in Settings. Library symbols are used when <b>Auto takeoff</b> is run from the Drawings page on future drawings.]",
+  "thisFeatureIsStillInBeta": "[This feature is still in beta. Performance and accuracy will be improved over time.]",
   "category": "[Category]",
   "setCategory": "[Set category]",
   "uncategorized": "[Uncategorized]",

@@ -9,6 +9,7 @@ import {
   PatternSymbolCategory,
   PendingMissedSymbolsData,
   SearchResult,
+  ReviewStyleAndLayerDraft,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
@@ -50,6 +51,7 @@ import {
   toggleListingResults,
   updateCountsSuccess,
   updateSelectedMatches,
+  saveStyleAndLayerId,
 } from './autocount.actions';
 
 export const AUTOCOUNT_FEATURE_KEY = 'autocount';
@@ -74,6 +76,7 @@ export interface AutocountState {
   aiDetections: AIDetectionStatus;
   AISymbols: AISymbol[];
   AISymbolCategories: PatternSymbolCategory[];
+  reviewDrafts: Record<string, ReviewStyleAndLayerDraft>;
 }
 
 export interface AutocountPartialState {
@@ -100,10 +103,21 @@ export const initialState: AutocountState = {
   aiDetections: { pendingDrawingUrls: [], doneDrawingUrls: [] },
   AISymbols: [],
   AISymbolCategories: [],
+  reviewDrafts: {},
 };
 
 const reducer = createReducer(
   initialState,
+  on(saveStyleAndLayerId, (state, { searchId, styleId, layerId }) => ({
+    ...state,
+    reviewDrafts: {
+      ...state.reviewDrafts,
+      [searchId]: {
+        styleId,
+        layerId,
+      },
+    },
+  })),
   on(toggleListingResults, (state) => {
     state = {
       ...state,
@@ -116,7 +130,11 @@ const reducer = createReducer(
     return state;
   }),
   on(resetContext, (state) => {
-    return { ...state, activeContext: { type: AutocountContextType.None } };
+    return {
+      ...state,
+      activeContext: { type: AutocountContextType.None },
+      reviewDrafts: {},
+    };
   }),
   on(closeContext, (state) => {
     switch (state.activeContext.type) {
@@ -196,6 +214,7 @@ const reducer = createReducer(
         activeDrawingSearches: [],
         selectedSearchId: null,
         selectedMatches: [],
+        reviewDrafts: {},
       };
 
       if (state.activeContext.type === AutocountContextType.NotifyingAutomatedFound) {

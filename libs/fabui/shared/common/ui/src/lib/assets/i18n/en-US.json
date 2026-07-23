@@ -1,4 +1,26 @@
 {
+  "toolbar": {
+    "labels": {
+      "info": "Info",
+      "filter": "Filters",
+      "settings": "Settings",
+      "zoomIn": "Zoom In",
+      "zoomOut": "Zoom Out",
+      "pan": "Pan",
+      "select": "Select",
+      "add": "Add",
+      "edit": "Edit",
+      "delete": "Delete",
+      "refresh": "Refresh",
+      "close": "Close",
+      "detach": "Detach",
+      "attach": "Attach",
+      "billOfMaterials": "Bill of Materials",
+      "workPackages": "Work Packages",
+      "assemblies": "Assemblies",
+      "projectModels": "Project Models"
+    }
+  },
   "autocomplete": {
     "createNew": "Create new"
   }

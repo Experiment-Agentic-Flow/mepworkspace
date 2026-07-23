@@ -53,6 +53,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Zoom Canvas To Fit Viewport': emptyProps(),
     'Toggle Annotations': emptyProps(),
     'Toggle Point Text': emptyProps(),
+    'Set Point Text Hidden': props<{ isPointTextHidden: boolean }>(),
     'Enable Takeoff Editing': emptyProps(),
     'Disable Takeoff Editing': emptyProps(),
     'Toggle Is Initialized Canvas Manager': props<{ initialize: boolean }>(),

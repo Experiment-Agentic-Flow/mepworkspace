@@ -88,7 +88,6 @@ export class StageItemsComponent {
 
   constructor() {
     this.handleFormValueChanges();
-    this.resetOnAssemblyCategoryChange();
     this.syncFormControlDisabledState();
     this.resetOnStageItemChange();
     this.trackFormValidity();
@@ -131,43 +130,40 @@ export class StageItemsComponent {
   }
 
   private syncFormControlDisabledState() {
-    toObservable(this.isCountDisabled)
-      .pipe(distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe((disabled) => {
-        if (disabled) {
-          this.measureForm.controls.count.reset(undefined, { emitEvent: false });
-          this.measureForm.controls.count.disable({ emitEvent: false });
-        } else {
-          this.measureForm.controls.count.enable({ emitEvent: false });
+  toObservable(this.assemblyFacade.assemblyType)
+    .pipe(distinctUntilChanged(), takeUntilDestroyed())
+    .subscribe((assemblyType) => {
+      const countDisabled = assemblyType === AssemblyType.Length;
+      const lengthDisabled = assemblyType === AssemblyType.Count;
+
+      if (countDisabled) {
+        this.measureForm.controls.count.reset(undefined, { emitEvent: false });
+        this.measureForm.controls.count.disable({ emitEvent: false });
+      } else {
+        this.measureForm.controls.count.enable({ emitEvent: false });
+      }
+
+      if (lengthDisabled) {
+        this.measureForm.controls.length.reset(undefined, { emitEvent: false });
+        this.measureForm.controls.length.disable({ emitEvent: false });
+        this.lengthMultiplierControl.reset(undefined, { emitEvent: false });
+        this.lengthMultiplierControl.disable({ emitEvent: false });
+        this.lengthAdditionControl.reset(undefined, { emitEvent: false });
+        this.lengthAdditionControl.disable({ emitEvent: false });
+      } else {
+        if (this.isWiringStage()) {
+          this.measureForm.controls.length.setValue(this.selectedStageHeader()?.length ?? 0, { emitEvent: false });
         }
+        this.measureForm.controls.length.enable({ emitEvent: false });
+        this.lengthMultiplierControl.setValue(this.selectedStageHeader()?.lengthMultiplier, { emitEvent: false });
+        this.lengthMultiplierControl.enable({ emitEvent: true });
+        this.lengthAdditionControl.setValue(this.selectedStageHeader()?.lengthAddition, { emitEvent: false });
+        this.lengthAdditionControl.enable({ emitEvent: true });
+      }
 
-        this.measureForm.updateValueAndValidity({ emitEvent: true });
-      });
-
-    toObservable(this.isLengthDisabled)
-      .pipe(distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe((disabled) => {
-        if (disabled) {
-          this.measureForm.controls.length.reset(undefined, { emitEvent: false });
-          this.measureForm.controls.length.disable({ emitEvent: false });
-          this.lengthMultiplierControl.reset(undefined, { emitEvent: false });
-          this.lengthMultiplierControl.disable({ emitEvent: false });
-          this.lengthAdditionControl.reset(undefined, { emitEvent: false });
-          this.lengthAdditionControl.disable({ emitEvent: false });
-        } else {
-          if (this.isWiringStage()) {
-            this.measureForm.controls.length.setValue(this.selectedStageHeader()?.length ?? 0, { emitEvent: false });
-          }
-          this.measureForm.controls.length.enable({ emitEvent: false });
-          this.lengthMultiplierControl.setValue(this.selectedStageHeader()?.lengthMultiplier, { emitEvent: false });
-          this.lengthMultiplierControl.enable({ emitEvent: true });
-          this.lengthAdditionControl.setValue(this.selectedStageHeader()?.lengthAddition, { emitEvent: false });
-          this.lengthAdditionControl.enable({ emitEvent: true });
-        }
-
-        this.measureForm.updateValueAndValidity({ emitEvent: true });
-      });
-  }
+      this.measureForm.updateValueAndValidity({ emitEvent: true });
+    });
+}
 
   private trackFormValidity() {
     this.measureForm.statusChanges
@@ -200,14 +196,6 @@ export class StageItemsComponent {
     this.lengthAdditionControl.valueChanges
       .pipe(distinctUntilChanged(), takeUntilDestroyed())
       .subscribe((lengthAddition) => this.assemblyFacade.lengthAdditionChanged(lengthAddition));
-  }
-
-  private resetOnAssemblyCategoryChange() {
-    toObservable(this.assemblyFacade.assemblyCategory)
-      .pipe(skip(1), distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe(() => {
-        this.assemblyFacade.specializedStageItemDeselected();
-      });
   }
 
   private resetOnStageItemChange() {
