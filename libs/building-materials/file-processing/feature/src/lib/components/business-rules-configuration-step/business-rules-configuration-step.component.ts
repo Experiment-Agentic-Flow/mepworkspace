@@ -12,7 +12,7 @@ import {
   HostListener,
   WritableSignal,
 } from '@angular/core';
-import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
+import { DxDataGridModule, DxSelectBoxModule, DxTextBoxModule, DxTooltipModule } from 'devextreme-angular';
 import {
   CalculationSourceField,
   DATA_TYPE_LABELS,
@@ -36,17 +36,21 @@ import { UpdateDictionaryModalComponent } from '../update-dictionary-modal/updat
 import { ConfirmationModalComponent } from '../confirmation-modal/confirmation-modal.component';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { Observable, Subject } from 'rxjs';
+import { ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'mep-business-rules-configuration-step',
   imports: [
     DxDataGridModule,
+    DxSelectBoxModule,
+    DxTextBoxModule,
     DxTooltipModule,
     SampleValuesOverflowDirective,
     TextOverflowDirective,
     TargetFieldDropdownComponent,
     UpdateDictionaryModalComponent,
     ConfirmationModalComponent,
+    ModusWcIcon,
   ],
   templateUrl: './business-rules-configuration-step.component.html',
   styleUrls: ['./business-rules-configuration-step.component.scss'],
@@ -133,15 +137,23 @@ export class BusinessRulesConfigurationStepComponent
       requiresDeleteConfirmation: false,
       canTogglePk: false,
     }));
-    const rows = [...serverRows, ...added].map((calculation) => ({
-      ...calculation,
-      extraFieldsTooltip: (calculation.sourceFields ?? [])
-        .slice(1)
-        .map((f: CalculationSourceField) => `${f.name}(${f.sampleValues.join(', ')})`)
-        .join('\n'),
-      hiddenSamplesTooltip: (visibleCount: number) =>
-        (calculation.sourceFields?.[0]?.sampleValues ?? []).slice(visibleCount).join('\n'),
-    }));
+    const rows = [...serverRows, ...added].map((calculation) => {
+      const formulaDropdownItems: { label: string; value: string; isCreate: boolean }[] = [];
+      if (calculation.formula?.length) {
+        formulaDropdownItems.push({ label: calculation.formula, value: calculation.formula, isCreate: false });
+      }
+      formulaDropdownItems.push({ label: 'Create New Business Rule', value: '__CREATE_NEW__', isCreate: true });
+      return {
+        ...calculation,
+        formulaDropdownItems,
+        extraFieldsTooltip: (calculation.sourceFields ?? [])
+          .slice(1)
+          .map((f: CalculationSourceField) => `${f.name}(${f.sampleValues.join(', ')})`)
+          .join('\n'),
+        hiddenSamplesTooltip: (visibleCount: number) =>
+          (calculation.sourceFields?.[0]?.sampleValues ?? []).slice(visibleCount).join('\n'),
+      };
+    });
     const pkFields = this.primaryKeyTargetFields();
     return rows.sort((a, b) => {
       const pkDiff = Number(b.isPrimaryKey) - Number(a.isPrimaryKey);
@@ -312,6 +324,23 @@ export class BusinessRulesConfigurationStepComponent
       message: ' field was removed',
       type: ToastNotificationType.Success,
     });
+  }
+
+  createNewFormula(targetField: string): void {
+    console.log('createNewFormula called for:', targetField);
+    // TODO: Open sidebar to create new business rule
+  }
+
+  onFormulaChanged(
+    event: { value: string | null; previousValue: string | null; component: unknown },
+    targetField: string
+  ): void {
+    if (event.value === '__CREATE_NEW__') {
+      (event.component as { option: (key: string, value: unknown) => void }).option('value', event.previousValue);
+      this.createNewFormula(targetField);
+      return;
+    }
+    // TODO: this.fileProcessingFacade.updateCalculationFormula(targetField, event.value);
   }
 
   deleteRequiredRow(targetField: string): void {
