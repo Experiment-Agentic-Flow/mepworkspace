@@ -56,7 +56,7 @@ describe('ItemPreviewGridConfig', () => {
       const options = config.getGridOptions();
 
       expect(options.columns).toEqual([
-        columnDefinition.colorIndicator,
+        columnDefinition.groupHeaderLabel,
         columnDefinition.description,
         columnDefinition.size,
         columnDefinition.count,

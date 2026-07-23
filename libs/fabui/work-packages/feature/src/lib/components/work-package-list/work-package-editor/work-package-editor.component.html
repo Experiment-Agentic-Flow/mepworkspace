@@ -1,5 +1,5 @@
 @if (editorStyle() === 'accordion') {
-  <div class="wp-form-group--style-accordion">
+  <div class="wp-form-group--style-accordion" *transloco="let t; prefix: 'workPackages'">
     @if (isCreating()) {
       <div class="project-container">
         <fabui-wp-form-project
@@ -8,6 +8,7 @@
           [disabled]="fetchingDefaults()"
           (valueChange)="onProjectChange($event)"
           (validityChange)="onProjectValidityChange($event)"
+          (touched)="markDirty()"
         ></fabui-wp-form-project>
       </div>
     }
@@ -30,6 +31,7 @@
                     (valueChange)="onDetailsChange($event)"
                     (validityChange)="onDetailsValidityChange($event)"
                     (fetchingDefaultsChange)="onFetchingDefaultsChange($event)"
+                    (touched)="markDirty()"
                   ></fabui-wp-form-details>
                 }
                 @case ('dates') {
@@ -38,6 +40,7 @@
                     [statusIsReady]="statusIsReady()"
                     (valueChange)="onDatesChange($event)"
                     (validityChange)="onDatesValidityChange($event)"
+                    (touched)="markDirty()"
                   ></fabui-wp-form-dates>
                 }
                 @case ('tags') {
@@ -45,6 +48,7 @@
                     [workPackage]="workPackage()"
                     (valueChange)="onTagsChange($event)"
                     (validityChange)="onTagsValidityChange($event)"
+                    (touched)="markDirty()"
                   ></fabui-wp-form-tags>
                 }
               }
@@ -56,7 +60,7 @@
 
     <div class="controls-container">
       <modus-wc-button [size]="'md'" [variant]="'borderless'" [color]="'secondary'" (buttonClick)="onCancel()">
-        <span>Cancel</span>
+        <span>{{ t('editor.controls.cancel') }}</span>
       </modus-wc-button>
       <modus-wc-button
         [size]="'md'"
@@ -66,7 +70,10 @@
         (buttonClick)="onSave()"
       >
         <!--<modus-wc-icon name="save_disk" size="md"></modus-wc-icon>-->
-        <span>Save</span>
+        <span>{{ t('editor.controls.save') }}</span>
+        @if (isDirty()) {
+          <span class="dirty-indicator"></span>
+        }
       </modus-wc-button>
     </div>
   </div>

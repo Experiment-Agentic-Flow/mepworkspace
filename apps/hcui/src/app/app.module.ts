@@ -316,6 +316,8 @@ const providers: EnvironmentProviders | Provider = [
       feature_debugPanel: featureFlagsApi.getFlagStatus('LC_DebugTools'),
       feature_mergeSplit: featureFlagsApi.getFlagStatus('TruEst_LC_MergeSplitAnnotations'),
       feature_multiPage: featureFlagsApi.getFlagStatus('TruEst_LC_MultiPageRuns'),
+      feature_ai_auto_count: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoCountAI'),
+      feature_ai_auto_count_toggle: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoCountAIToggle'),
       feature_ai_takeoff_receptacles: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles'),
       feature_ai_takeoff_all: computed(
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffAll')()
