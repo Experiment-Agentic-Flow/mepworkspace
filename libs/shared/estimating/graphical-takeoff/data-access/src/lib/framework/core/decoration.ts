@@ -39,7 +39,7 @@ export default class Decoration {
     private annotationObjectInfo: AnnotationObjectInfo,
     private localizationUtilities: LocalizationUtilities,
     private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
   ) {}
 
   private _sessionOverrides?: {
@@ -47,10 +47,22 @@ export default class Decoration {
     showVerticalLengths?: 'always' | 'whenSelected' | 'never';
   };
 
+  setSessionOverrides(overrides: {
+    showSegmentLengths?: 'always' | 'whenSelected' | 'never';
+    showVerticalLengths?: 'always' | 'whenSelected' | 'never';
+  }) {
+    this._sessionOverrides = overrides;
+  }
+
+  clearSessionOverrides() {
+    this._sessionOverrides = undefined;
+  }
+
   get showSegmentLengths(): 'always' | 'whenSelected' | 'never' {
     if (this._sessionOverrides?.showSegmentLengths !== undefined) {
       return this._sessionOverrides.showSegmentLengths;
     }
+
     const v = this.sharedUserCompanySettingsApi.canvasSettings().showSegmentLength;
     return v === SegmentLengths.showAlways
       ? 'always'
@@ -292,7 +304,7 @@ export default class Decoration {
               (_this.showPointText === 'whenSelected' && Boolean(objDecorated.visibleDecorations));
           } else if (decoration.specialType === DecorationSpecialTypes.lengthDecoration) {
             visible =
-              _this.showSegmentLengths !== 'never' &&
+              (_this.showSegmentLengths !== 'never') &&
               Boolean(_this.showSegmentLengths === 'always' || objDecorated.visibleDecorations);
           }
 
@@ -438,11 +450,11 @@ export default class Decoration {
       showVerticalLengths?: 'always' | 'whenSelected';
     }
   ) {
-    this._sessionOverrides = overrides;
+    this.setSessionOverrides(overrides);
     try {
       this.bindObjectDecorations(objects, scale);
     } finally {
-      this._sessionOverrides = undefined;
+      this.clearSessionOverrides();
     }
   }
 

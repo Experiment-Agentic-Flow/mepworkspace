@@ -1,7 +1,7 @@
 import { Location } from '@angular/common';
 import { Component, computed, inject, OnInit, Signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { UserCompanySettingsFeatures } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import { SettingsSection } from '@hcworkspace/shared/estimating/user-company-settings/model';
@@ -29,12 +29,12 @@ export class SettingsManagementComponent implements OnInit {
   private router = inject(ActivatedRoute);
 
   constructor(
+    private autocountApi: AutocountApi,
     private sharedUserCompanySettingsFacade: SharedUserCompanySettingsFacade,
     private location: Location,
     private readonly userSettingsApi: UserSettingsApi,
     private featureFlagsApi: FeatureFlagsApi,
-    private userCompanySettingsFeatures: UserCompanySettingsFeatures,
-    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
+    private userCompanySettingsFeatures: UserCompanySettingsFeatures
   ) {}
 
   ngOnInit() {
@@ -90,7 +90,7 @@ export class SettingsManagementComponent implements OnInit {
       dataProductId: 'companySettingsLayerTemplatesLink',
     });
 
-    if (this.sharedGraphicalTakeoffFeatures.aiSymbolLibrary()) {
+    if (this.autocountApi.symbolLibraryEnabled()) {
       companySettingsSection.links.push({
         template: 'aiSymbolLibrary',
         name: 'aiSymbolLibrary',
