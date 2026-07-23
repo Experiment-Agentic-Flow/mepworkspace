@@ -11,8 +11,8 @@
     >
       <dxo-data-grid-paging [enabled]="false"></dxo-data-grid-paging>
       <dxi-data-grid-column
-        caption="Source File Field"
         cellTemplate="sourceFieldCellTemplate"
+        headerCellTemplate="sourceFieldHeaderTemplate"
         dataField="sourceField"
         [minWidth]="280"
       ></dxi-data-grid-column>
@@ -184,6 +184,11 @@
           ></modus-wc-icon>
           <span class="origin-label">{{ cell.value }}</span>
         </div>
+      </div>
+
+      <div *dxTemplate="let _ of 'sourceFieldHeaderTemplate'" class="source-field-header">
+        <span>Source File Field</span>
+        <span class="source-field-count">({{ filteredMappingRows().length }})</span>
       </div>
     </dx-data-grid>
   </div>
