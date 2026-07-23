@@ -5,7 +5,7 @@ import {
   ApplyResponseForMultipleCables,
   ApplyResponseForMultipleLoads,
   ApplyResponseForMultipleProtectiveDevices,
-  ApplyResponseForMultipleDistributionBoards,
+  ApplyResponseForMultipleBoards,
   BulkEditCableRowOptions,
   BulkEditEntity,
   BulkEditExtraInfo,
@@ -16,9 +16,9 @@ import {
   DisplayableDeviceCombination,
   DisplayableViewCable,
   DisplayableViewLoad,
+  DisplayableViewDistributionBoard,
 } from './bulkedit.models';
 import { Regulation } from '@hcworkspace/electricaldomain/common/data-access';
-import { DisplayableDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
@@ -82,11 +82,11 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   // Bulk Distribution Boards
   batchUpdatingDistributionBoards: boolean;
   batchApplyingDistributionBoards: boolean;
-  bulkDistributionBoards: DisplayableDistributionBoard[];
+  bulkDistributionBoards: DisplayableViewDistributionBoard[];
   bulkDistributionBoardsLoaded: boolean;
   bulkDistributionBoardsError?: string | null;
   batchApplyDistributionBoardsError?: string | null;
-  batchApplyDistributionBoardsResponse?: ApplyResponseForMultipleDistributionBoards | null;
+  batchApplyDistributionBoardsResponse?: ApplyResponseForMultipleBoards | null;
   modifiedDistributionBoardIds: string[];
   distributionBoardRowOptions: { [distributionBoardId: string]: BulkEditDistributionBoardRowOptions };
 
