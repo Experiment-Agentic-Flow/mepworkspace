@@ -4,5 +4,3 @@ export const ROUTE_PATHS = {
   DESIGNATIONS: 'designations',
   DESIGNATION_BUILDER: 'designation-builder',
 };
-
-export const FEA_MEP_CRAFTTABLE = 'FEA-MEP-CRAFTTABLE';

@@ -1243,7 +1243,7 @@ describe('FileProcessingEffects', () => {
       actions$.next(FileProcessingActions.saveCalculations({ fileId, calculations, primaryKeyTargetFields }));
       const result = await resultPromise;
 
-      expect(result).toEqual(FileProcessingActions.saveCalculationsSuccess());
+      expect(result).toEqual(FileProcessingActions.saveCalculationsSuccess({ calculations }));
       expect(calculationsService.saveCalculations).toHaveBeenCalledWith({
         fileId,
         calculations,

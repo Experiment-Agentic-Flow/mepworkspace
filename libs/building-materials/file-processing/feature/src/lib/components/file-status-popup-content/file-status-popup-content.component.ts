@@ -36,7 +36,7 @@ export class FileStatusPopupContentComponent {
   private readonly selectedStep = signal<FileJobStep | null>(null);
 
   onStepClick(step: FileJobStep): void {
-    if (step.status === FileJobStepStatus.NotStarted) {
+    if (step.status === FileJobStepStatus.NotStarted || step.status === FileJobStepStatus.Failed) {
       return;
     }
 

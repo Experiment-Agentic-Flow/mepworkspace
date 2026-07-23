@@ -159,15 +159,78 @@
       </div>
     </div>
 
-    <div *dxTemplate="let cellData of 'formulaCellTemplate'">
-      @if (!isReadOnly() && (cellData.data.isPending || cellData.data.needsBusinessRule)) {
-        <modus-wc-button color="primary" size="sm" variant="borderless">
-          <modus-wc-icon name="add" size="xs"></modus-wc-icon>
-          Create New Business Rule
-          @if (cellData.data.isRequiredRule) {
-            <span class="required-asterisk">*</span>
-          }
-        </modus-wc-button>
+    <div *dxTemplate="let cellData of 'formulaCellTemplate'" class="formula-cell">
+      @if (!isReadOnly()) {
+        @if (cellData.data.formula?.length || clearedRequiredFields().has(cellData.data.targetField)) {
+          <dx-select-box
+            class="formula-select"
+            [class.formula-select-required]="clearedRequiredFields().has(cellData.data.targetField)"
+            [placeholder]="
+              clearedRequiredFields().has(cellData.data.targetField)
+                ? 'Business Rule is Required'
+                : 'Select Business Rule'
+            "
+            displayExpr="label"
+            valueExpr="value"
+            itemTemplate="formulaItemTemplate"
+            noDataText="No Results Found"
+            [acceptCustomValue]="true"
+            [showClearButton]="true"
+            [searchEnabled]="true"
+            [searchMode]="'contains'"
+            [dataSource]="cellData.data.formulaDropdownItems"
+            [dropDownOptions]="{ width: 'auto', wrapperAttr: { class: 'formula-dropdown-popup' } }"
+            [value]="cellData.data.formula"
+            (onValueChanged)="onFormulaChanged($event, cellData.data.targetField)"
+          >
+            <dxo-select-box-field-addons beforeTemplate="formulaBeforeAddon" afterTemplate="formulaAfterAddon" />
+            <div *dxTemplate="let val of 'formulaBeforeAddon'">
+              <modus-wc-icon name="function" size="xs"></modus-wc-icon>
+            </div>
+            <div *dxTemplate="let val of 'formulaAfterAddon'">
+              <modus-wc-icon name="caret_down" size="xs"></modus-wc-icon>
+            </div>
+            <div *dxTemplate="let item of 'formulaItemTemplate'">
+              @if (item.isCreate) {
+                <div class="formula-item-create-btn-wrapper">
+                  <modus-wc-button
+                    color="primary"
+                    size="sm"
+                    variant="borderless"
+                    (buttonClick)="createNewFormula(cellData.data.targetField)"
+                  >
+                    <modus-wc-icon name="add" size="xs"></modus-wc-icon>
+                    Create New Business Rule
+                  </modus-wc-button>
+                </div>
+              } @else {
+                <div class="formula-item">
+                  <span class="formula-item-text">{{ item.label }}</span>
+                  <div class="formula-item-actions">
+                    <modus-wc-icon name="pencil" size="xs"></modus-wc-icon>
+                    <modus-wc-icon name="delete" size="xs"></modus-wc-icon>
+                  </div>
+                </div>
+              }
+            </div>
+          </dx-select-box>
+        } @else {
+          <!-- Show button when no formula -->
+          <div>
+            <modus-wc-button
+              color="primary"
+              size="sm"
+              variant="borderless"
+              (buttonClick)="createNewFormula(cellData.data.targetField)"
+            >
+              <modus-wc-icon name="add" size="xs"></modus-wc-icon>
+              Create New Business Rule
+              @if (cellData.data.isRequiredRule) {
+                <span class="required-asterisk">*</span>
+              }
+            </modus-wc-button>
+          </div>
+        }
       } @else {
         <div class="formula-readonly-box">
           @if (cellData.data.formula) {
