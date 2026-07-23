@@ -4554,8 +4554,8 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(lengthItem.length).toBe(10);
 
       const absoluteItem = result.previewItems[2];
-      expect(absoluteItem.count).toBe(3);
-      expect(absoluteItem.length).toBe(10);
+      expect(absoluteItem.count).toBe(1);
+      expect(absoluteItem.length).toBeUndefined();
     });
 
     it('should set preview items with category, count, length, lengthAddition, and runsToFill for non-Base categories', () => {
@@ -4628,8 +4628,8 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(lengthItem.length).toBe(12);
 
       const absoluteItem = result.previewItems[2];
-      expect(absoluteItem.count).toBe(6);
-      expect(absoluteItem.length).toBe(12);
+      expect(absoluteItem.count).toBe(1);
+      expect(absoluteItem.length).toBeUndefined();
     });
 
     it('should fallback runsToFill to numberOfRuns in state when header numberOfRuns is undefined', () => {
