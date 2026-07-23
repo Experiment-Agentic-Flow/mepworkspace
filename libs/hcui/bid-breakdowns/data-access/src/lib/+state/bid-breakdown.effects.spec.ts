@@ -32,6 +32,7 @@ describe('BidBreakdownEffects', () => {
   let estimatesApi: EstimatesApi;
   let bidBreakdownFacade: BidBreakdownFacade;
   let selectedBidBreakdownDefinition: WritableSignal<BidBreakdownDefinition | null>;
+  let activeHubEstimateId: WritableSignal<string | null>;
   let toastService: ToastService;
   let translocoService: TranslocoService;
 
@@ -64,8 +65,10 @@ describe('BidBreakdownEffects', () => {
     estimatesApi.selectedEstimateId = signal('estimate-123');
 
     selectedBidBreakdownDefinition = signal<BidBreakdownDefinition | null>(null);
+    activeHubEstimateId = signal<string | null>(null);
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
       selectedBidBreakdownDefinition,
+      activeHubEstimateId,
     });
 
     toastService = MockService(ToastService, {
@@ -245,7 +248,7 @@ describe('BidBreakdownEffects', () => {
       // Arrange
       (ngrxSignalr.findHub as jest.Mock).mockReturnValue(undefined);
       const subject = getEffects();
-      actions$ = of(BidBreakdownActions.createBidBreakdownCalculationHub());
+      actions$ = of(BidBreakdownActions.createBidBreakdownCalculationHub({ estimateId: 'estimate-123' }));
 
       // Act
       subject.createBidBreakdownCalculationHub$.subscribe((action) => {
@@ -266,7 +269,7 @@ describe('BidBreakdownEffects', () => {
       const existingHub = {} as ISignalRHub;
       (ngrxSignalr.findHub as jest.Mock).mockReturnValue(existingHub);
       const subject = getEffects();
-      actions$ = of(BidBreakdownActions.createBidBreakdownCalculationHub());
+      actions$ = of(BidBreakdownActions.createBidBreakdownCalculationHub({ estimateId: 'estimate-123' }));
 
       // Act
       subject.createBidBreakdownCalculationHub$.subscribe((action) => {
@@ -421,10 +424,10 @@ describe('BidBreakdownEffects', () => {
   });
 
   describe('stopBidBreakdownCalculationHub$', () => {
-    it('should dispatch stopSignalRHub with configured bid breakdown hub', (done) => {
+    it('should dispatch stopSignalRHub using the estimateId from the action payload', (done) => {
       // Arrange
       const subject = getEffects();
-      actions$ = of(BidBreakdownActions.stopBidBreakdownCalculationHub());
+      actions$ = of(BidBreakdownActions.stopBidBreakdownCalculationHub({ estimateId: 'estimate-123' }));
 
       // Act
       subject.stopBidBreakdownCalculationHub$.subscribe((action) => {
@@ -439,13 +442,11 @@ describe('BidBreakdownEffects', () => {
       });
     });
 
-    it('should stop the active hub using its original estimate id', (done) => {
+    it('should stop the hub using the estimateId in the payload even if the selected estimate changed', (done) => {
       // Arrange
       const subject = getEffects();
-      actions$ = of(BidBreakdownActions.createBidBreakdownCalculationHub());
-      subject.createBidBreakdownCalculationHub$.subscribe();
       estimatesApi.selectedEstimateId = signal('estimate-456');
-      actions$ = of(BidBreakdownActions.stopBidBreakdownCalculationHub());
+      actions$ = of(BidBreakdownActions.stopBidBreakdownCalculationHub({ estimateId: 'estimate-123' }));
 
       // Act
       subject.stopBidBreakdownCalculationHub$.subscribe((action) => {
@@ -624,7 +625,7 @@ describe('BidBreakdownEffects', () => {
   });
 
   describe('initBidBreakdownView$', () => {
-    it('should dispatch createBidBreakdownCalculationHub when initBidBreakdownView is dispatched', (done) => {
+    it('should dispatch createBidBreakdownCalculationHub with the currently selected estimateId', (done) => {
       // Arrange
       const subject = getEffects();
       actions$ = of(BidBreakdownActions.initBidBreakdownView());
@@ -632,7 +633,7 @@ describe('BidBreakdownEffects', () => {
       // Act
       subject.initBidBreakdownView$.subscribe((action) => {
         // Assert
-        expect(action).toEqual(BidBreakdownActions.createBidBreakdownCalculationHub());
+        expect(action).toEqual(BidBreakdownActions.createBidBreakdownCalculationHub({ estimateId: 'estimate-123' }));
         done();
       });
     });
@@ -707,6 +708,7 @@ describe('BidBreakdownEffects', () => {
     ['NotFound', 'CompletedCalculation', 'FailedCalculation'].forEach((terminalState) => {
       it(`should dispatch stopBidBreakdownCalculationHub when status is ${terminalState}`, (done) => {
         // Arrange
+        activeHubEstimateId.set('estimate-active');
         const subject = getEffects();
         actions$ = of(
           BidBreakdownActions.bidBreakdownsLoaded({
@@ -718,9 +720,28 @@ describe('BidBreakdownEffects', () => {
         // Act
         subject.stopHubOnTerminalState$.subscribe((action) => {
           // Assert
-          expect(action).toEqual(BidBreakdownActions.stopBidBreakdownCalculationHub());
+          expect(action).toEqual(BidBreakdownActions.stopBidBreakdownCalculationHub({ estimateId: 'estimate-active' }));
           done();
         });
+      });
+    });
+
+    it('should fall back to the currently selected estimateId when no hub is active', (done) => {
+      // Arrange
+      activeHubEstimateId.set(null);
+      const subject = getEffects();
+      actions$ = of(
+        BidBreakdownActions.bidBreakdownsLoaded({
+          bidBreakdowns: [],
+          calculationStatus: 'NotFound',
+        })
+      );
+
+      // Act
+      subject.stopHubOnTerminalState$.subscribe((action) => {
+        // Assert
+        expect(action).toEqual(BidBreakdownActions.stopBidBreakdownCalculationHub({ estimateId: 'estimate-123' }));
+        done();
       });
     });
 
@@ -746,6 +767,7 @@ describe('BidBreakdownEffects', () => {
 
     it('should dispatch stopBidBreakdownCalculationHub when calculation fails via SignalR', (done) => {
       // Arrange
+      activeHubEstimateId.set('estimate-active');
       const subject = getEffects();
       actions$ = of(
         BidBreakdownActions.bidBreakdownCalculationFailed({
@@ -759,13 +781,14 @@ describe('BidBreakdownEffects', () => {
       // Act
       subject.stopHubOnTerminalState$.subscribe((action) => {
         // Assert
-        expect(action).toEqual(BidBreakdownActions.stopBidBreakdownCalculationHub());
+        expect(action).toEqual(BidBreakdownActions.stopBidBreakdownCalculationHub({ estimateId: 'estimate-active' }));
         done();
       });
     });
 
     it('should dispatch stopBidBreakdownCalculationHub when loading breakdowns fails', (done) => {
       // Arrange
+      activeHubEstimateId.set('estimate-active');
       const subject = getEffects();
       const error = { message: 'Network error' };
       actions$ = of(BidBreakdownActions.bidBreakdownsLoadError({ error }));
@@ -773,7 +796,7 @@ describe('BidBreakdownEffects', () => {
       // Act
       subject.stopHubOnTerminalState$.subscribe((action) => {
         // Assert
-        expect(action).toEqual(BidBreakdownActions.stopBidBreakdownCalculationHub());
+        expect(action).toEqual(BidBreakdownActions.stopBidBreakdownCalculationHub({ estimateId: 'estimate-active' }));
         done();
       });
     });

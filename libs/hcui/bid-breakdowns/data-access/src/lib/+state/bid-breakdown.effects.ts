@@ -42,10 +42,6 @@ export class BidBreakdownEffects {
   private readonly translocoService = inject(TranslocoService);
   private readonly bidBreakdownCalculationHub = inject(CLOSEOUT_BID_BREAKDOWN_CALCULATION_HUB_HOST_URI_BASE);
 
-  // Captures the estimateId used when the hub was created/started so the stop effect targets
-  // the exact same hub even if the user switches estimates before the hub is stopped.
-  private activeHubEstimateId: string | null = null;
-
   loadBidBreakdownDefinitions$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BidBreakdownActions.loadBidBreakdownDefinitions),
@@ -97,18 +93,20 @@ export class BidBreakdownEffects {
   initBidBreakdownView$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BidBreakdownActions.initBidBreakdownView),
-      map(() => BidBreakdownActions.createBidBreakdownCalculationHub())
+      map(() =>
+        BidBreakdownActions.createBidBreakdownCalculationHub({
+          estimateId: this.estimatesApi.selectedEstimateId(),
+        })
+      )
     )
   );
 
   createBidBreakdownCalculationHub$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BidBreakdownActions.createBidBreakdownCalculationHub),
-      switchMap(() => {
-        this.activeHubEstimateId = this.estimatesApi.selectedEstimateId();
-
+      switchMap((action) => {
         const hubConfig = {
-          url: `${this.bidBreakdownCalculationHub.url}?estimateId=${this.activeHubEstimateId}`,
+          url: `${this.bidBreakdownCalculationHub.url}?estimateId=${action.estimateId}`,
           hubName: this.bidBreakdownCalculationHub.hubName,
           automaticReconnect: true,
         };
@@ -185,6 +183,10 @@ export class BidBreakdownEffects {
   // - a SignalR failed event is received directly (no reload is triggered for failures)
   // - the bid breakdowns fail to load (initial saga load or post-completion reload), so the
   //   connection isn't left open indefinitely with no way to recover
+  //
+  // The estimateId used to stop the hub is read from state (the same value stored when the hub
+  // was created) rather than a mutable field on this class, so it stays correct even if the
+  // user has since switched estimates.
   stopHubOnTerminalState$ = createEffect(() =>
     merge(
       this.actions$.pipe(
@@ -198,23 +200,24 @@ export class BidBreakdownEffects {
       ),
       this.actions$.pipe(ofType(BidBreakdownActions.bidBreakdownCalculationFailed)),
       this.actions$.pipe(ofType(BidBreakdownActions.bidBreakdownsLoadError))
-    ).pipe(map(() => BidBreakdownActions.stopBidBreakdownCalculationHub()))
+    ).pipe(
+      map(() =>
+        BidBreakdownActions.stopBidBreakdownCalculationHub({
+          estimateId: this.bidBreakdownFacade.activeHubEstimateId() ?? this.estimatesApi.selectedEstimateId(),
+        })
+      )
+    )
   );
 
   stopBidBreakdownCalculationHub$ = createEffect(() =>
     this.actions$.pipe(
       ofType(BidBreakdownActions.stopBidBreakdownCalculationHub),
-      map(() => {
-        const estimateId = this.activeHubEstimateId ?? this.estimatesApi.selectedEstimateId();
-        const hub = {
-          url: `${this.bidBreakdownCalculationHub.url}?estimateId=${estimateId}`,
+      map((action) =>
+        ngrxSignalr.stopSignalRHub({
+          url: `${this.bidBreakdownCalculationHub.url}?estimateId=${action.estimateId}`,
           hubName: this.bidBreakdownCalculationHub.hubName,
-        };
-
-        this.activeHubEstimateId = null;
-
-        return ngrxSignalr.stopSignalRHub(hub);
-      })
+        })
+      )
     )
   );
 
