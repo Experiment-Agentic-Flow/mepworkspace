@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jest-marbles';
 import { Observable, of, throwError, BehaviorSubject } from 'rxjs';
@@ -7,12 +8,15 @@ import { TextSearchActions } from './text-search.actions';
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('DrawingsTextSearchEffects', () => {
   let actions$: Observable<unknown>;
   let effects: DrawingsTextSearchEffects;
   let drawingTextSearchService: jest.Mocked<DrawingTextSearchService>;
   let estimatesApiMock: { selectedEstimateId$: BehaviorSubject<string> };
+  let featureFlagsApiMock: { getFlagStatus: jest.Mock };
+  let isDrawingRescanningEnabledSignal: ReturnType<typeof signal>;
 
   const mockMatches = [
     {
@@ -24,6 +28,10 @@ describe('DrawingsTextSearchEffects', () => {
 
   beforeEach(() => {
     estimatesApiMock = { selectedEstimateId$: new BehaviorSubject<string>('estimate-123') };
+    isDrawingRescanningEnabledSignal = signal(true);
+    featureFlagsApiMock = {
+      getFlagStatus: jest.fn().mockReturnValue(isDrawingRescanningEnabledSignal),
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -36,6 +44,10 @@ describe('DrawingsTextSearchEffects', () => {
         {
           provide: EstimatesApi,
           useValue: estimatesApiMock,
+        },
+        {
+          provide: FeatureFlagsApi,
+          useValue: featureFlagsApiMock,
         },
       ],
     });
@@ -105,6 +117,26 @@ describe('DrawingsTextSearchEffects', () => {
       expect(effects.searchDrawing$).toBeObservable(expected);
     });
 
+    it('should return empty results when rescanning is disabled and service reports TEXT_SCAN_NOT_SCANNED', () => {
+      isDrawingRescanningEnabledSignal.set(false);
+      const notScannedError = {
+        textScanStatus: 'TEXT_SCAN_NOT_SCANNED',
+        httpStatus: 404,
+        message: 'not scanned',
+        cause: {},
+      };
+      let emittedAction: unknown = null;
+
+      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => notScannedError));
+      actions$ = of(TextSearchActions.searchDrawing({ drawingId: 'd1', fileKey: 'key1', query: 'test' }));
+
+      effects.searchDrawing$.subscribe((action) => {
+        emittedAction = action;
+      });
+
+      expect(emittedAction).toEqual(TextSearchActions.searchDrawingSuccess({ drawingId: 'd1', matches: [] }));
+    });
+
     it('should retry search when service reports TEXT_SCAN_IN_PROGRESS', () => {
       jest.useFakeTimers();
       const drawingId = 'd1';
@@ -161,21 +193,44 @@ describe('DrawingsTextSearchEffects', () => {
       expect(effects.searchDrawing$).toBeObservable(expected);
     });
 
-    it('should fail search when service reports TEXT_SCAN_FAILED', () => {
+    it('should trigger scanning when service reports TEXT_SCAN_FAILED', () => {
       const failedError = { textScanStatus: 'TEXT_SCAN_FAILED', httpStatus: 404, message: 'failed', cause: {} };
       drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => failedError));
 
       actions$ = hot('-a', {
-        a: TextSearchActions.searchDrawing({ drawingId: 'd1', fileKey: 'key1', query: 'test' }),
+        a: TextSearchActions.searchDrawing({ drawingId: 'd1', fileKey: 'key1', pdfPath: 'path.pdf', query: 'test' }),
       });
 
       const expected = cold('-b', {
-        b: TextSearchActions.searchDrawingFailure({
-          error: new Error('Text scanning failed for this drawing. Trigger scanning and try again.'),
+        b: TextSearchActions.triggerTextScanning({
+          drawingId: 'd1',
+          fileKey: 'key1',
+          pdfPath: 'path.pdf',
+          query: 'test',
         }),
       });
 
       expect(effects.searchDrawing$).toBeObservable(expected);
+    });
+
+    it('should return empty results when rescanning is disabled and service reports TEXT_SCAN_FAILED', () => {
+      isDrawingRescanningEnabledSignal.set(false);
+      const failedError = {
+        textScanStatus: 'TEXT_SCAN_FAILED',
+        httpStatus: 404,
+        message: 'failed',
+        cause: {},
+      };
+      let emittedAction: unknown = null;
+
+      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => failedError));
+      actions$ = of(TextSearchActions.searchDrawing({ drawingId: 'd1', fileKey: 'key1', query: 'test' }));
+
+      effects.searchDrawing$.subscribe((action) => {
+        emittedAction = action;
+      });
+
+      expect(emittedAction).toEqual(TextSearchActions.searchDrawingSuccess({ drawingId: 'd1', matches: [] }));
     });
 
     it('should dispatch failure when service reports an UNKNOWN textScanStatus', () => {
@@ -193,8 +248,7 @@ describe('DrawingsTextSearchEffects', () => {
       expect(effects.searchDrawing$).toBeObservable(expected);
     });
 
-    it('should retry search after delay when post-scanning search returns empty results', () => {
-      jest.useFakeTimers();
+    it('should dispatch success when post-scanning search returns empty results', () => {
       const drawingId = 'd1';
       const fileKey = 'key1';
       const query = 'test';
@@ -209,12 +263,7 @@ describe('DrawingsTextSearchEffects', () => {
         emittedAction = action;
       });
 
-      jest.advanceTimersByTime(15000);
-
-      expect(emittedAction).toEqual(
-        TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 1, isPostScanning: true })
-      );
-      jest.useRealTimers();
+      expect(emittedAction).toEqual(TextSearchActions.searchDrawingSuccess({ drawingId, matches: [] }));
     });
 
     it('should dispatch failure for non-object errors', () => {
@@ -268,8 +317,25 @@ describe('DrawingsTextSearchEffects', () => {
 
     it('should dispatch failure when service.triggerTextScanning throws', () => {
       const error = new Error('Scanning failed');
-      let emittedAction: unknown = null;
+      const emittedActions: unknown[] = [];
       drawingTextSearchService.triggerTextScanning = jest.fn(() => throwError(() => error));
+
+      actions$ = of(TextSearchActions.triggerTextScanning({ drawingId: 'd1', fileKey: 'key1', query: 'test' }));
+
+      effects.triggerTextScanning$.subscribe((action) => {
+        emittedActions.push(action);
+      });
+
+      expect(emittedActions).toEqual([
+        TextSearchActions.triggerTextScanningFailure({ error }),
+        TextSearchActions.searchDrawingFailure({ error }),
+      ]);
+    });
+
+    it('should dispatch success and not call service when rescanning feature flag is disabled', () => {
+      isDrawingRescanningEnabledSignal.set(false);
+      let emittedAction: unknown = null;
+      drawingTextSearchService.triggerTextScanning = jest.fn(() => of(void 0));
 
       actions$ = of(TextSearchActions.triggerTextScanning({ drawingId: 'd1', fileKey: 'key1', query: 'test' }));
 
@@ -277,7 +343,10 @@ describe('DrawingsTextSearchEffects', () => {
         emittedAction = action;
       });
 
-      expect(emittedAction).toEqual(TextSearchActions.triggerTextScanningFailure({ error }));
+      expect(drawingTextSearchService.triggerTextScanning).not.toHaveBeenCalled();
+      expect(emittedAction).toEqual(
+        TextSearchActions.triggerTextScanningSuccess({ drawingId: 'd1', fileKey: 'key1', query: 'test' })
+      );
     });
   });
 
