@@ -18,7 +18,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/fabui/ai-assistant/data-access/jest.config.ts"
+        "jestConfig": "libs/fabui/ai-assistant/data-access/jest.config.ts",
+        "tsConfig": "libs/fabui/ai-assistant/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/fabui-ai-assistant-data-access"]
     }
