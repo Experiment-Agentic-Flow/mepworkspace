@@ -248,8 +248,7 @@ describe('DrawingsTextSearchEffects', () => {
       expect(effects.searchDrawing$).toBeObservable(expected);
     });
 
-    it('should retry search after delay when post-scanning search returns empty results', () => {
-      jest.useFakeTimers();
+    it('should dispatch success when post-scanning search returns empty results', () => {
       const drawingId = 'd1';
       const fileKey = 'key1';
       const query = 'test';
@@ -264,12 +263,7 @@ describe('DrawingsTextSearchEffects', () => {
         emittedAction = action;
       });
 
-      jest.advanceTimersByTime(15000);
-
-      expect(emittedAction).toEqual(
-        TextSearchActions.searchDrawing({ drawingId, fileKey, query, retryCount: 1, isPostScanning: true })
-      );
-      jest.useRealTimers();
+      expect(emittedAction).toEqual(TextSearchActions.searchDrawingSuccess({ drawingId, matches: [] }));
     });
 
     it('should dispatch failure for non-object errors', () => {
