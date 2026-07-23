@@ -9,7 +9,7 @@ import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
 import {
   FAVORITE_LIST_ASSEMBLY_PROVIDERS,
   FAVORITE_LIST_COMPONENT_PROVIDERS,
-} from '../tokens/favorite-list-content-provider.tokens';
+} from '../tokens/token';
 
 @Injectable()
 export class FavoritesListItemResolver implements ContentListItemResolver {
