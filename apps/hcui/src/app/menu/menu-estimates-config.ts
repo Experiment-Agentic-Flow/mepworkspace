@@ -11,7 +11,6 @@ import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { FeatureFlags } from '../../hcui-flags';
 import { AllEstimatesMenuService } from '../services/all-estimates-menu.service';
-import { MyContentMenuService } from '../services/my-content-menu.service';
 import { MenuDefinition } from './menu-definition';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -30,7 +29,6 @@ export class MenuEstimatesConfig {
     private estimateFacade: EstimatesFacade,
     private drawingsFacade: DrawingsFacade,
     private projectsFacade: ProjectsFacade,
-    private myContentMenuService: MyContentMenuService,
     private allEstimatesService: AllEstimatesMenuService,
     private applicationSettingsApi: ApplicationSettingsApi,
     private hcuiWbsApi: HcuiWbsApi,
@@ -130,9 +128,8 @@ export class MenuEstimatesConfig {
       attachmentsLink$,
       estimateWbsLink$,
       this.allEstimatesService.allEstimatesManagement$,
-      this.myContentMenuService.myContentManagement$,
     ]).pipe(
-      map(([estimates, drawings, takeoff, closeout, attachments, estimateWBS, allEstimates, myContentManagement]) => {
+      map(([estimates, drawings, takeoff, closeout, attachments, estimateWBS, allEstimates]) => {
         const menuTopItems: Menu[] = [].concat(
           allEstimates,
           projects,
@@ -148,7 +145,7 @@ export class MenuEstimatesConfig {
         );
 
         const menuBottomItems: Menu[] = [].concat(
-          myContentManagement,
+          this.menuDefinition.myContent(),
           this.menuDefinition.myDistributors(),
           this.menuDefinition.contacts(),
           this.menuDefinition.settings()
