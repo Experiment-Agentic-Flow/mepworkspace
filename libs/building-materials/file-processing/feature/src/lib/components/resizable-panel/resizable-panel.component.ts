@@ -10,7 +10,7 @@ import { ResizeEndEvent } from 'devextreme/ui/resizable';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MepResizablePanelComponent {
-  readonly width = input<number>(580);
+  readonly width = input<number>(576);
   readonly minWidth = input<number>(576);
   readonly maxWidth = input<number>(960);
   readonly widthChange = output<number>();

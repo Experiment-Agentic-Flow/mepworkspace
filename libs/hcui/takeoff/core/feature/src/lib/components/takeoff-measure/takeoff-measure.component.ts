@@ -85,12 +85,14 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.isCountDisabled && changes.isCountDisabled.currentValue) {
+      this.measureForm.controls.count.reset();
       this.measureForm.controls.count.disable();
     } else {
       this.measureForm.controls.count.enable();
     }
 
     if (changes.isLengthDisabled && changes.isLengthDisabled.currentValue) {
+      this.measureForm.controls.length.reset();
       this.measureForm.controls.length.disable();
     } else {
       this.measureForm.controls.length.enable();
