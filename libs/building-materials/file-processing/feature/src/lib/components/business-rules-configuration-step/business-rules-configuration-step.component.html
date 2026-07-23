@@ -161,11 +161,11 @@
 
     <div *dxTemplate="let cellData of 'formulaCellTemplate'" class="formula-cell">
       @if (!isReadOnly()) {
-        @if (cellData.data.formula?.length) {
-          <!-- Show dropdown when formula exists -->
+        @if (cellData.data.formula?.length || clearedRequiredFields().has(cellData.data.targetField)) {
           <dx-select-box
             class="formula-select"
-            placeholder="Select Business Rule"
+            [class.formula-select-required]="clearedRequiredFields().has(cellData.data.targetField)"
+            [placeholder]="clearedRequiredFields().has(cellData.data.targetField) ? 'Business Rule is Required' : 'Select Business Rule'"
             displayExpr="label"
             valueExpr="value"
             itemTemplate="formulaItemTemplate"

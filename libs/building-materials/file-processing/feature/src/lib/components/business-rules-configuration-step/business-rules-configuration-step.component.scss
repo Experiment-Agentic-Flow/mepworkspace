@@ -34,6 +34,12 @@
       align-items: center;
     }
 
+    .dx-texteditor-input {
+      &:focus {
+        outline: none;
+      }
+    }
+
     &.dx-texteditor {
       background: transparent;
       border: 1px solid $col_neutral_gray_6;
@@ -55,6 +61,30 @@
       font-family: 'modus-icons-solid';
       content: 'close';
       font-size: $font-size-18;
+    }
+
+    &.formula-select-required {
+      &.dx-texteditor {
+        border-color: $col_red;
+        border-width: 2px;
+
+        &.dx-state-focused {
+          border-color: $col_red;
+          border-width: 2px;
+        }
+      }
+
+      .dx-dropdowneditor-field-before-template-wrapper {
+        .modus-wc-icon {
+          color: $col_red_dark;
+        }
+      }
+
+      .dx-placeholder::before {
+        color: $col_red_dark;
+        font-weight: $font-weight-bold;
+        font-size: $font-size-14;
+      }
     }
   }
 

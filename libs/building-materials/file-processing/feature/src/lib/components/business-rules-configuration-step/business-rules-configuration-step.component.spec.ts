@@ -1,5 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BusinessRulesConfigurationStepComponent } from './business-rules-configuration-step.component';
+import {
+  BusinessRulesConfigurationStepComponent,
+  CREATE_NEW_FORMULA_VALUE,
+} from './business-rules-configuration-step.component';
 import {
   CalculationChangesResponse,
   DATA_TYPE_LABELS,
@@ -885,81 +888,6 @@ describe('BusinessRulesConfigurationStepComponent', () => {
 
     afterEach(() => {
       jest.restoreAllMocks();
-    });
-  });
-
-  describe('availableFormulas', () => {
-    it('should return unique formulas from all calculation rows', async () => {
-      const { component: c } = await setupComponent([
-        { targetField: 'Field1', dataType: 'string', sourceFields: [], formula: 'CONCAT(A, B)', isPrimaryKey: false },
-        { targetField: 'Field2', dataType: 'string', sourceFields: [], formula: 'TRIM(X)', isPrimaryKey: false },
-        { targetField: 'Field3', dataType: 'string', sourceFields: [], formula: 'CONCAT(A, B)', isPrimaryKey: false },
-      ]);
-
-      expect(c.availableFormulas()).toEqual(['CONCAT(A, B)', 'TRIM(X)']);
-    });
-
-    it('should exclude null/undefined formulas', async () => {
-      const { component: c } = await setupComponent([
-        { targetField: 'Field1', dataType: 'string', sourceFields: [], formula: 'FORMULA1', isPrimaryKey: false },
-        { targetField: 'Field2', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
-      ]);
-
-      expect(c.availableFormulas()).toEqual(['FORMULA1']);
-    });
-
-    it('should return empty array when no formulas exist', async () => {
-      const { component: c } = await setupComponent([
-        { targetField: 'Field1', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
-      ]);
-
-      expect(c.availableFormulas()).toEqual([]);
-    });
-  });
-
-  describe('selectFormula()', () => {
-    it('should call updateCalculationFormula with targetField and formula', async () => {
-      const { component: c, mockFacade } = await setupComponent();
-
-      c.selectFormula('GTIN', 'NEW_FORMULA');
-
-      expect(mockFacade.updateCalculationFormula).toHaveBeenCalledWith('GTIN', 'NEW_FORMULA');
-    });
-
-    it('should close the formula dropdown after selection', async () => {
-      const { component: c } = await setupComponent();
-      const mockDropdown = document.createElement('div') as unknown as HTMLElement & { menuVisible: boolean };
-      mockDropdown.setAttribute('data-formula-field', 'GTIN');
-      mockDropdown.menuVisible = true;
-      jest.spyOn(document, 'querySelector').mockReturnValue(mockDropdown);
-
-      c.selectFormula('GTIN', 'FORMULA');
-
-      expect(mockDropdown.menuVisible).toBe(false);
-    });
-
-    afterEach(() => {
-      jest.restoreAllMocks();
-    });
-  });
-
-  describe('clearFormula()', () => {
-    it('should call updateCalculationFormula with null', async () => {
-      const { component: c, mockFacade } = await setupComponent();
-      const mockEvent = { stopPropagation: jest.fn() } as unknown as Event;
-
-      c.clearFormula('GTIN', mockEvent);
-
-      expect(mockFacade.updateCalculationFormula).toHaveBeenCalledWith('GTIN', null);
-    });
-
-    it('should stop event propagation', async () => {
-      const { component: c } = await setupComponent();
-      const mockEvent = { stopPropagation: jest.fn() } as unknown as Event;
-
-      c.clearFormula('GTIN', mockEvent);
-
-      expect(mockEvent.stopPropagation).toHaveBeenCalled();
     });
   });
 
@@ -2263,6 +2191,124 @@ describe('BusinessRulesConfigurationStepComponent', () => {
     it('should expose dataTypeLabels', async () => {
       const { component: c } = await setupComponent();
       expect(c.dataTypeLabels).toBe(DATA_TYPE_LABELS);
+    });
+  });
+
+  describe('clearedRequiredFields signal', () => {
+    it('should initialize as empty set', async () => {
+      const { component: c } = await setupComponent();
+      expect(c.clearedRequiredFields().size).toBe(0);
+    });
+
+    it('should allow adding fields to the set', async () => {
+      const { component: c } = await setupComponent();
+
+      c.clearedRequiredFields.update((set) => new Set(set).add('GTIN'));
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(true);
+    });
+
+    it('should allow removing fields from the set', async () => {
+      const { component: c } = await setupComponent();
+
+      c.clearedRequiredFields.update((set) => new Set(set).add('GTIN'));
+      c.clearedRequiredFields.update((set) => {
+        const newSet = new Set(set);
+        newSet.delete('GTIN');
+        return newSet;
+      });
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(false);
+    });
+  });
+
+  describe('onFormulaChanged()', () => {
+    it('should add field to clearedRequiredFields when value is cleared', async () => {
+      const { component: c } = await setupComponent();
+      const mockEvent = {
+        value: null,
+        previousValue: 'SOME_FORMULA',
+        component: { option: jest.fn() },
+      };
+
+      c.onFormulaChanged(mockEvent, 'GTIN');
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(true);
+    });
+
+    it('should add field to clearedRequiredFields when value is empty string', async () => {
+      const { component: c } = await setupComponent();
+      const mockEvent = {
+        value: '',
+        previousValue: 'SOME_FORMULA',
+        component: { option: jest.fn() },
+      };
+
+      c.onFormulaChanged(mockEvent, 'VENDOR_CATALOG_NO');
+
+      expect(c.clearedRequiredFields().has('VENDOR_CATALOG_NO')).toBe(true);
+    });
+
+    it('should remove field from clearedRequiredFields when a value is selected', async () => {
+      const { component: c } = await setupComponent();
+      // First add field to clearedRequiredFields
+      c.clearedRequiredFields.update((set) => new Set(set).add('GTIN'));
+
+      const mockEvent = {
+        value: 'NEW_FORMULA',
+        previousValue: null,
+        component: { option: jest.fn() },
+      };
+
+      c.onFormulaChanged(mockEvent, 'GTIN');
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(false);
+    });
+
+    it('should call createNewFormula and revert value when CREATE_NEW_FORMULA_VALUE is selected', async () => {
+      const { component: c } = await setupComponent();
+      const mockOption = jest.fn();
+      const mockEvent = {
+        value: CREATE_NEW_FORMULA_VALUE,
+        previousValue: 'OLD_FORMULA',
+        component: { option: mockOption },
+      };
+      const createNewFormulaSpy = jest.spyOn(c, 'createNewFormula');
+
+      c.onFormulaChanged(mockEvent, 'GTIN');
+
+      expect(mockOption).toHaveBeenCalledWith('value', 'OLD_FORMULA');
+      expect(createNewFormulaSpy).toHaveBeenCalledWith('GTIN');
+    });
+
+    it('should not modify clearedRequiredFields when CREATE_NEW_FORMULA_VALUE is selected', async () => {
+      const { component: c } = await setupComponent();
+      const mockEvent = {
+        value: CREATE_NEW_FORMULA_VALUE,
+        previousValue: 'OLD_FORMULA',
+        component: { option: jest.fn() },
+      };
+
+      c.onFormulaChanged(mockEvent, 'GTIN');
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(false);
+    });
+
+    it('should handle multiple fields independently', async () => {
+      const { component: c } = await setupComponent();
+
+      // Clear two fields
+      c.onFormulaChanged({ value: null, previousValue: 'F1', component: { option: jest.fn() } }, 'GTIN');
+      c.onFormulaChanged({ value: null, previousValue: 'F2', component: { option: jest.fn() } }, 'UPC');
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(true);
+      expect(c.clearedRequiredFields().has('UPC')).toBe(true);
+
+      // Select value for one field
+      c.onFormulaChanged({ value: 'NEW_F1', previousValue: null, component: { option: jest.fn() } }, 'GTIN');
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(false);
+      expect(c.clearedRequiredFields().has('UPC')).toBe(true);
     });
   });
 });

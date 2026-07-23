@@ -38,6 +38,8 @@ import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { Observable, Subject } from 'rxjs';
 import { ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 
+export const CREATE_NEW_FORMULA_VALUE = '__CREATE_NEW__';
+
 @Component({
   selector: 'mep-business-rules-configuration-step',
   imports: [
@@ -79,6 +81,7 @@ export class BusinessRulesConfigurationStepComponent
 
   readonly isSaving = signal(false);
   private readonly isContinueMode: WritableSignal<boolean> = signal(false);
+  readonly clearedRequiredFields = signal<Set<string>>(new Set());
   private readonly primaryKeyTargetFields = toSignal(this.fileProcessingFacade.primaryKeyTargetFields$, {
     initialValue: [],
   });
@@ -142,7 +145,7 @@ export class BusinessRulesConfigurationStepComponent
       if (calculation.formula?.length) {
         formulaDropdownItems.push({ label: calculation.formula, value: calculation.formula, isCreate: false });
       }
-      formulaDropdownItems.push({ label: 'Create New Business Rule', value: '__CREATE_NEW__', isCreate: true });
+      formulaDropdownItems.push({ label: 'Create New Business Rule', value: CREATE_NEW_FORMULA_VALUE, isCreate: true });
       return {
         ...calculation,
         formulaDropdownItems,
@@ -327,7 +330,6 @@ export class BusinessRulesConfigurationStepComponent
   }
 
   createNewFormula(targetField: string): void {
-    console.log('createNewFormula called for:', targetField);
     // TODO: Open sidebar to create new business rule
   }
 
@@ -335,12 +337,21 @@ export class BusinessRulesConfigurationStepComponent
     event: { value: string | null; previousValue: string | null; component: unknown },
     targetField: string
   ): void {
-    if (event.value === '__CREATE_NEW__') {
+    if (event.value === CREATE_NEW_FORMULA_VALUE) {
       (event.component as { option: (key: string, value: unknown) => void }).option('value', event.previousValue);
       this.createNewFormula(targetField);
       return;
     }
-    // TODO: this.fileProcessingFacade.updateCalculationFormula(targetField, event.value);
+
+    if (!event.value) {
+      this.clearedRequiredFields.update((set) => new Set(set).add(targetField));
+    } else {
+      this.clearedRequiredFields.update((set) => {
+        const newSet = new Set(set);
+        newSet.delete(targetField);
+        return newSet;
+      });
+    }
   }
 
   deleteRequiredRow(targetField: string): void {
