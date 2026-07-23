@@ -437,7 +437,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.disableGraphicalTakeoff).toEqual(false);
     });
 
-    it('should gray out canvas when specialized two-stage commit becomes linked committed', () => {
+    it('should disable the graphical takeoff when specialized two-stage commit becomes linked committed', () => {
       createComponent();
 
       takeoffContextSubject.next({
@@ -448,7 +448,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.disableGraphicalTakeoff).toBe(true);
     });
 
-    it('should un-gray canvas when specialized two-stage commit is no longer linked committed', () => {
+    it('should re-enable the graphical takeoff when specialized two-stage commit is no longer linked committed', () => {
       createComponent();
 
       takeoffContextSubject.next({
@@ -463,7 +463,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.disableGraphicalTakeoff).toBe(false);
     });
 
-    it('should ignore non two-stage commit context for canvas greying', () => {
+    it('should ignore non two-stage commit context for graphical takeoff disabling', () => {
       createComponent();
 
       takeoffContextSubject.next({
@@ -494,7 +494,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.disableGraphicalTakeoff).toBe(true);
     });
 
-    it('should clear canvas disable when two-stage context ends and baseline takeoff is enabled', () => {
+    it('should re-enable the graphical takeoff when two-stage context ends and baseline takeoff is enabled', () => {
       createComponent();
 
       takeoffSubject.next({ mode: TakeoffMode.Add, isLinked: false } as ActiveTakeoff);
