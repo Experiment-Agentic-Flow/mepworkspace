@@ -95,9 +95,10 @@ export class AssembliesEffects {
           .createAssembly(action.request, action.apiMessagesContext ?? AssembliesEffects.API_CONTEXTS.create)
           .pipe(
             map((assembly) => AssembliesActions.createAssemblySuccess({ assembly })),
-            catchError((error) =>
-              of(AssembliesActions.createAssemblyFailure({ error: error?.message ?? String(error) }))
-            )
+            catchError((error) => {
+              const message: string = error?.error?.detail ?? error?.message ?? String(error);
+              return of(AssembliesActions.createAssemblyFailure({ error: message }));
+            })
           )
       )
     )
