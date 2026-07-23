@@ -61,11 +61,11 @@ describe('QuantityTakeoffResolver', () => {
 
     // Create mock for MergePropertiesFacade - resolves immediately by default so
     // existing model-loading tests below are unaffected; ordering-specific tests
-    // override loadMergePropertiesSuccess$/loadMergePropertiesFailure$ with Subjects.
+    // override loadMergedPropertiesSuccess$/loadMergedPropertiesFailure$ with Subjects.
     mergePropertiesFacade = MockService(MergePropertiesFacade, {
-      loadMergeProperties: jest.fn().mockName('loadMergeProperties'),
-      loadMergePropertiesSuccess$: of({ mergeProperties: [] }),
-      loadMergePropertiesFailure$: EMPTY,
+      loadMergedProperties: jest.fn().mockName('loadMergedProperties'),
+      loadMergedPropertiesSuccess$: of({ mergedProperties: [] }),
+      loadMergedPropertiesFailure$: EMPTY,
     });
 
     // Create mock for EstimatesApi
@@ -446,7 +446,7 @@ describe('QuantityTakeoffResolver', () => {
   });
 
   describe('merge properties loading', () => {
-    it('should call loadMergeProperties on the facade with the selected estimate id', async () => {
+    it('should call loadMergedProperties on the facade with the selected estimate id', async () => {
       // Arrange
       models$.next([{ id: '1', name: 'Model 1' }]);
       modelsLoaded$.next(true);
@@ -457,15 +457,15 @@ describe('QuantityTakeoffResolver', () => {
       );
 
       // Assert
-      expect(mergePropertiesFacade.loadMergeProperties).toHaveBeenCalledTimes(1);
-      expect(mergePropertiesFacade.loadMergeProperties).toHaveBeenCalledWith('estimate-1');
+      expect(mergePropertiesFacade.loadMergedProperties).toHaveBeenCalledTimes(1);
+      expect(mergePropertiesFacade.loadMergedProperties).toHaveBeenCalledWith('estimate-1');
     });
 
-    it('should resolve true when loadMergePropertiesFailure$ emits (merge properties failure should not block navigation)', async () => {
+    it('should resolve true when loadMergedPropertiesFailure$ emits (merge properties failure should not block navigation)', async () => {
       // Arrange
       const failure$ = new Subject<any>();
-      mergePropertiesFacade.loadMergePropertiesSuccess$ = EMPTY;
-      mergePropertiesFacade.loadMergePropertiesFailure$ = failure$.asObservable();
+      mergePropertiesFacade.loadMergedPropertiesSuccess$ = EMPTY;
+      mergePropertiesFacade.loadMergedPropertiesFailure$ = failure$.asObservable();
       models$.next([{ id: '1', name: 'Model 1' }]);
       modelsLoaded$.next(true);
 
@@ -483,8 +483,8 @@ describe('QuantityTakeoffResolver', () => {
     it('should not trigger model download until merge properties have loaded (prevents race condition)', async () => {
       // Arrange
       const success$ = new Subject<any>();
-      mergePropertiesFacade.loadMergePropertiesSuccess$ = success$.asObservable();
-      mergePropertiesFacade.loadMergePropertiesFailure$ = EMPTY;
+      mergePropertiesFacade.loadMergedPropertiesSuccess$ = success$.asObservable();
+      mergePropertiesFacade.loadMergedPropertiesFailure$ = EMPTY;
       const mockModels = [{ id: '1', name: 'Model 1' }];
       models$.next(mockModels);
       modelsLoaded$.next(true);
@@ -501,7 +501,7 @@ describe('QuantityTakeoffResolver', () => {
       expect(quantityTakeoffManagerFacade.downloadConnectModelsData).not.toHaveBeenCalled();
 
       // Now let merge properties settle
-      success$.next({ mergeProperties: [] });
+      success$.next({ mergedProperties: [] });
       await resultPromise;
 
       // Assert - download proceeds only after merge properties resolved
@@ -511,8 +511,8 @@ describe('QuantityTakeoffResolver', () => {
     it('should not lose the merge properties outcome when models take longer to load (no hanging resolver)', async () => {
       // Arrange
       const success$ = new Subject<any>();
-      mergePropertiesFacade.loadMergePropertiesSuccess$ = success$.asObservable();
-      mergePropertiesFacade.loadMergePropertiesFailure$ = EMPTY;
+      mergePropertiesFacade.loadMergedPropertiesSuccess$ = success$.asObservable();
+      mergePropertiesFacade.loadMergedPropertiesFailure$ = EMPTY;
 
       // Act - invoking the resolver eagerly subscribes to the merge properties outcome
       const resolver$ = TestBed.runInInjectionContext(
@@ -520,7 +520,7 @@ describe('QuantityTakeoffResolver', () => {
       );
 
       // Merge properties settle immediately, well before models finish loading (slow model load)
-      success$.next({ mergeProperties: [] });
+      success$.next({ mergedProperties: [] });
 
       const resultPromise = firstValueFrom(resolver$);
       const mockModels = [{ id: '1', name: 'Model 1' }];

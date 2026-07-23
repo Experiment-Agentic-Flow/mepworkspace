@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MergePropertiesModalComponent } from './merge-properties-modal.component';
 import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
-import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, PropertyOrigin, PropertyType } from '@hcworkspace/livecount/models/model';
 import { MockModule } from 'ng-mocks';
 import { NgClass } from '@angular/common';
 import { DxScrollViewModule, DxTextBoxModule } from 'devextreme-angular';
@@ -105,6 +105,26 @@ describe('MergePropertiesModalComponent', () => {
       expect(propertyNames).toContain('Volume Prop');
       expect(propertyNames).toContain('Count Prop');
       expect(propertyNames).toContain('Descriptive Prop');
+    });
+
+    it('should exclude merged properties from the mergeable list', () => {
+      // Arrange
+      fixture.componentRef.setInput('activeColumnsList', [
+        { id: 'prop1', name: 'Regular Prop', type: PropertyType.LengthMeasure },
+        { id: 'prop2', name: 'Merged Prop', type: PropertyType.LengthMeasure, propertyOrigin: PropertyOrigin.Merged },
+        { id: 'prop3', name: 'Another Prop', type: PropertyType.AreaMeasure, propertyOrigin: PropertyOrigin.Model3D },
+      ]);
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      // Assert
+      const propertyNames = fixture.debugElement
+        .queryAll(By.css('.property-name'))
+        .map((el) => el.nativeElement.textContent.trim());
+
+      expect(propertyNames).toContain('Regular Prop');
+      expect(propertyNames).toContain('Another Prop');
+      expect(propertyNames).not.toContain('Merged Prop');
     });
 
     it('should have the merged name input disabled and empty by default in the template', () => {
