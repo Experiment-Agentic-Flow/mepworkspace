@@ -16,20 +16,19 @@ import {
   normalizeCellText,
   verifyAssemblyDetailChildren,
 } from "../../utils/audit-trail-assertions";
-import { ConfigurationHelper } from "../../core/configuration/configuration-helper";
 
 /**
  * The count-based Trimble Assembly to search and take off.
  * Must exist in the Topaz catalog for the user's region/industry
  * (NA Electrical on the stg tenant the seed runs against).
  *
- * Read via the `ConfigurationHelper` static accessor (not the `envConfig`
- * fixture) because this constant is evaluated at module scope, before any
- * test/fixture context exists. Inside a test body, prefer the `envConfig`
- * fixture instead.
+ * Populated in `test.beforeAll` (not at module scope) so a missing/blank
+ * `testData` key in the active environment JSON only fails THIS spec's
+ * tests, rather than throwing while Playwright imports every matching spec
+ * file during test discovery — which can abort collection for unrelated
+ * spec files.
  */
-const SEARCH_TERM = ConfigurationHelper.environmentConfiguration.testData.trimbleAssemblyNameCanvas;
-
+let SEARCH_TERM: string;
 
 test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
   // 10-minute budget: the graphical-takeoff route can take up to 60 s for
@@ -37,6 +36,10 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
   // are large). Canvas annotation + commit + audit-trail poll add another
   // ~90 s worst-case. The remaining headroom covers retried navigations.
   test.setTimeout(600_000);
+
+  test.beforeAll(async ({ envConfig }) => {
+    SEARCH_TERM = envConfig.testData.trimbleAssemblyNameCanvas;
+  });
 
   let createdLineItemId: string | undefined;
   let createdAnnotationGroupId: string | undefined;
