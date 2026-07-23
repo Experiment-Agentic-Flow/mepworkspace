@@ -104,6 +104,10 @@ describe('SearchTextPopupComponent', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+    (textSearchFacadeMock.searchDrawing as jest.Mock).mockImplementation((drawingId: string, _fileKey: string, query: string) =>
+      of(getMockTextSearchMatches(drawingId, query))
+    );
+    (textSearchFacadeMock.countAllDrawings as jest.Mock).mockReturnValue(of<FileCountResult[]>([]));
     isSearchTextVisibleSignal.set(false);
     isTextScanningInProgressSignal.set(false);
     isDrawingRescanningEnabledSignal.set(true);
@@ -1961,6 +1965,199 @@ describe('SearchTextPopupComponent', () => {
       // Calling clearSearch twice should not error - the second call has no timer to clear
       component.clearSearch();
       expect(() => component.clearSearch()).not.toThrow();
+    });
+  });
+
+  describe('internal branch coverage', () => {
+    it('should stop all-drawings searching when a stale UI session response arrives', () => {
+      const delayedCounts$ = new Subject<FileCountResult[]>();
+      (textSearchFacadeMock.countAllDrawings as jest.Mock).mockReturnValueOnce(delayedCounts$.asObservable());
+      showPopup();
+      component.searchText.set('panel');
+      component.allFilesSearchResult.set(1);
+
+      component.handleSearchAllDrawingsClick();
+      expect(component.isSearchingAllDrawings()).toBe(true);
+
+      // Invalidate current session before delayed response arrives.
+      (component as any).nextAllDrawingsUiSessionId();
+      delayedCounts$.next([{ fileKey: 'https://storage.example.com/DWG-001.png', count: 1 }]);
+      fixture.detectChanges();
+
+      expect(component.isSearchingAllDrawings()).toBe(false);
+      expect(component.allDrawingsTotalCount()).toBeNull();
+    });
+
+    it('should return early in switchToDrawing when drawing has no file key', () => {
+      allActiveDrawings$.next([
+        {
+          id: 'NO-FILE',
+          name: 'No File Drawing',
+          isDigitalDrawing: true,
+          pngPath: null,
+          pdfPath: null,
+        } as unknown as Drawing,
+      ]);
+      (textSearchFacadeMock.searchDrawing as jest.Mock).mockClear();
+
+      (component as any).switchToDrawing('NO-FILE');
+
+      expect(textSearchFacadeMock.searchDrawing).not.toHaveBeenCalled();
+      expect(component.isTextSearchInProgress()).toBe(false);
+    });
+
+    it('should return early in focusDrawingItemByIndex when list is not present', () => {
+      expect(() => (component as any).focusDrawingItemByIndex(0)).not.toThrow();
+    });
+
+    it('should ignore count results for an inactive all-drawings UI session', () => {
+      component.allDrawingsResults.set([{ drawing: createMockDrawing('DWG-001', 'Drawing 1'), count: 2 }]);
+      component.allDrawingsTotalCount.set(2);
+
+      (component as any).applyAllDrawingsCountResults(
+        [{ fileKey: 'https://storage.example.com/DWG-001.png', count: 5 }],
+        999
+      );
+
+      expect(component.allDrawingsTotalCount()).toBe(2);
+      expect(component.allDrawingsResults()).toHaveLength(1);
+    });
+
+    it('should skip count entries without fileKey while mapping all-drawings counts', () => {
+      const d1 = createMockDrawing('d1', 'Drawing 1');
+      const d2 = createMockDrawing('d2', 'Drawing 2');
+      allActiveDrawings$.next([d1, d2]);
+      const sessionId = (component as any).nextAllDrawingsUiSessionId();
+
+      (component as any).applyAllDrawingsCountResults(
+        [
+          { fileKey: undefined as unknown as string, count: 9 },
+          { fileKey: d2.pngPath, count: 1 },
+        ],
+        sessionId
+      );
+
+      const ids = component.allDrawingsResults().map((r) => r.drawing.id);
+      expect(ids).toEqual([d2.id]);
+    });
+
+    it('should skip existing non-positive or fileless cached results and skip drawings without file keys', () => {
+      const validDrawing = createMockDrawing('valid', 'Valid Drawing');
+      const noFileDrawing = {
+        id: 'no-file',
+        name: 'No File Drawing',
+        isDigitalDrawing: true,
+        pngPath: null,
+      } as unknown as Drawing;
+
+      component.allDrawingsResults.set([
+        { drawing: { ...validDrawing }, count: 0 },
+        { drawing: noFileDrawing, count: 2 },
+      ]);
+      allActiveDrawings$.next([noFileDrawing, validDrawing]);
+      const sessionId = (component as any).nextAllDrawingsUiSessionId();
+
+      (component as any).applyAllDrawingsCountResults([{ fileKey: validDrawing.pngPath, count: 2 }], sessionId);
+
+      const results = component.allDrawingsResults();
+      expect(results).toHaveLength(1);
+      expect(results[0].drawing.id).toBe(validDrawing.id);
+      expect(results[0].count).toBe(2);
+    });
+
+    it('should increment analyzed count and continue when a drawing to analyze has no file key', async () => {
+      const sessionId = (component as any).nextAllDrawingsUiSessionId();
+      component.isAllDrawingsAnalysisInProgress.set(true);
+      component.allDrawingsToAnalyzeCount.set(1);
+
+      await (component as any).analyzePendingDrawings(
+        [{ id: 'no-file', name: 'No File', isDigitalDrawing: true, pngPath: null } as unknown as Drawing],
+        'query',
+        sessionId,
+        3
+      );
+
+      expect(component.allDrawingsAnalyzedCount()).toBe(1);
+      expect(component.isAllDrawingsAnalysisInProgress()).toBe(false);
+    });
+
+    it('should increment analyzed count without cap when total-to-analyze is zero', () => {
+      const sessionId = (component as any).nextAllDrawingsUiSessionId();
+      component.allDrawingsAnalyzedCount.set(0);
+      component.allDrawingsToAnalyzeCount.set(0);
+
+      (component as any).incrementAnalyzedDrawingCount(sessionId);
+
+      expect(component.allDrawingsAnalyzedCount()).toBe(1);
+    });
+
+    it('should cancel scheduled all-drawings retry when search is aborted', () => {
+      jest.useFakeTimers();
+      try {
+        const sessionId = (component as any).nextAllDrawingsUiSessionId();
+        (component as any).searchAborted = true;
+        (textSearchFacadeMock.countAllDrawings as jest.Mock).mockReturnValue(new Subject<FileCountResult[]>().asObservable());
+
+        (component as any).scheduleAllDrawingsAnalysisRetry('panel', sessionId, 1);
+        jest.advanceTimersByTime(1000);
+
+        expect(textSearchFacadeMock.countAllDrawings).not.toHaveBeenCalled();
+        expect((component as any).allDrawingsAnalysisRetryTimer).toBeNull();
+      } finally {
+        (component as any).searchAborted = false;
+        jest.useRealTimers();
+      }
+    });
+
+    it('should execute scheduled all-drawings retry when session is active', () => {
+      jest.useFakeTimers();
+      try {
+        const sessionId = (component as any).nextAllDrawingsUiSessionId();
+        (component as any).searchAborted = false;
+        const delayedCounts$ = new Subject<FileCountResult[]>();
+        (textSearchFacadeMock.countAllDrawings as jest.Mock).mockReturnValue(delayedCounts$.asObservable());
+
+        (component as any).scheduleAllDrawingsAnalysisRetry('panel', sessionId, 1);
+        jest.advanceTimersByTime(1000);
+
+        expect(textSearchFacadeMock.countAllDrawings).toHaveBeenCalledWith('panel');
+        expect(component.isSearchingAllDrawings()).toBe(true);
+        expect((component as any).allDrawingsAnalysisRetryTimer).toBeNull();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it('should clear an active all-drawings retry timer', () => {
+      jest.useFakeTimers();
+      try {
+        const sessionId = (component as any).nextAllDrawingsUiSessionId();
+        (textSearchFacadeMock.countAllDrawings as jest.Mock).mockReturnValue(new Subject<FileCountResult[]>().asObservable());
+
+        (component as any).scheduleAllDrawingsAnalysisRetry('panel', sessionId, 1);
+        (component as any).clearAllDrawingsAnalysisRetryTimer();
+        jest.advanceTimersByTime(1000);
+
+        expect(textSearchFacadeMock.countAllDrawings).not.toHaveBeenCalled();
+        expect((component as any).allDrawingsAnalysisRetryTimer).toBeNull();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it('should clear an active scanning-overlay hide timer', () => {
+      jest.useFakeTimers();
+      try {
+        component.isScanningOverlayVisible.set(true);
+        (component as any).scheduleScanningOverlayHide();
+        (component as any).clearScanningOverlayHideTimer();
+        jest.advanceTimersByTime(4000);
+
+        expect(component.isScanningOverlayVisible()).toBe(true);
+        expect((component as any).scanningOverlayHideTimer).toBeNull();
+      } finally {
+        jest.useRealTimers();
+      }
     });
   });
 
