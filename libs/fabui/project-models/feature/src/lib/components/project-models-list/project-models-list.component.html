@@ -14,6 +14,24 @@
       </div>
       <div fabuiRight></div>
     </fabui-layout>
+    <div class="models--header-search">
+      <fabui-modus-wc-text
+        [size]="'md'"
+        [includeSearch]="true"
+        [includeClear]="true"
+        [bordered]="true"
+        [autoComplete]="'off'"
+        [autoCorrect]="'off'"
+        [inputId]="'modelSearch'"
+        [style.width.%]="100"
+        [type]="'search'"
+        [name]="'modelSearch'"
+        [clearAriaLabel]="t('header.clearSearchAriaLabel')"
+        [placeholder]="t('header.searchModelsPlaceholder')"
+        [value]="searchQuery()"
+        (valueChange)="onSearchChange($event)"
+      ></fabui-modus-wc-text>
+    </div>
     @switch (newModelScanState()) {
       @case ('scanning') {
         <div class="models--header-actions">
@@ -79,7 +97,7 @@
         [options]="{
           title:
             t('list.fabrication.title') +
-            (fabricationModels().length > 0 ? ' (' + fabricationModels().length + ')' : ''),
+            (filteredFabricationModels().length > 0 ? ' (' + filteredFabricationModels().length + ')' : ''),
           description: '',
           icon: '',
         }"
@@ -87,9 +105,9 @@
         (expandedChange)="expandCollapseChange('fabrication', $event)"
       >
         <div slot="content">
-          @if (fabricationModels().length > 0) {
+          @if (filteredFabricationModels().length > 0) {
             <ul class="project-models--list">
-              @for (model of fabricationModels(); track model.id) {
+              @for (model of filteredFabricationModels(); track model.id) {
                 <li>
                   <fabui-project-models-list-item
                     [projectId]="projectId()"
@@ -116,13 +134,13 @@
               </modus-wc-button>
             }
           } @else if (!fabricationStore.loading()) {
-            <p class="project-models--empty">{{ t('list.fabrication.empty') }}</p>
+            <p class="project-models--empty">{{ searchQuery() ? t('list.fabrication.emptyFiltered') : t('list.fabrication.empty') }}</p>
           }
         </div>
       </modus-wc-collapse>
       <modus-wc-collapse
         [options]="{
-          title: t('list.other.title') + (otherModels().length > 0 ? ' (' + otherModels().length + ')' : ''),
+          title: t('list.other.title') + (filteredOtherModels().length > 0 ? ' (' + filteredOtherModels().length + ')' : ''),
           description: '',
           icon: '',
         }"
@@ -130,9 +148,9 @@
         (expandedChange)="expandCollapseChange('other', $event)"
       >
         <div slot="content">
-          @if (otherModels().length > 0) {
+          @if (filteredOtherModels().length > 0) {
             <ul class="project-models--list">
-              @for (model of otherModels(); track model.id) {
+              @for (model of filteredOtherModels(); track model.id) {
                 <li>
                   <fabui-project-models-list-item
                     [projectId]="projectId()"
@@ -159,7 +177,7 @@
               </modus-wc-button>
             }
           } @else if (!otherStore.loading()) {
-            <p class="project-models--empty">{{ t('list.other.empty') }}</p>
+            <p class="project-models--empty">{{ searchQuery() ? t('list.other.emptyFiltered') : t('list.other.empty') }}</p>
           }
         </div>
       </modus-wc-collapse>

@@ -190,6 +190,48 @@ describe('ProjectModelsListComponent', () => {
     });
   });
 
+  describe('search filtering', () => {
+    it('should return all models when search query is empty', () => {
+      const fabrication = [createModel({ id: 'fab-1', name: 'Pipe Model' }), createModel({ id: 'fab-2', name: 'Duct' })];
+      const other = [createModel({ id: 'other-1', name: 'Electrical Rack' })];
+      fabricationStore.models.set(fabrication);
+      otherStore.models.set(other);
+      createComponent();
+
+      expect(component.filteredFabricationModels()).toEqual(fabrication);
+      expect(component.filteredOtherModels()).toEqual(other);
+    });
+
+    it('should filter models by case-insensitive name contains match', () => {
+      fabricationStore.models.set([
+        createModel({ id: 'fab-1', name: 'Pipe Main' }),
+        createModel({ id: 'fab-2', name: 'Duct Branch' }),
+      ]);
+      createComponent();
+
+      component.onSearchChange('PIPE');
+
+      expect(component.filteredFabricationModels().map((m) => m.id)).toEqual(['fab-1']);
+    });
+
+    it('should filter fabrication and other groups independently with the same query', () => {
+      fabricationStore.models.set([
+        createModel({ id: 'fab-1', name: 'Alpha Fabrication' }),
+        createModel({ id: 'fab-2', name: 'Beta Fabrication' }),
+      ]);
+      otherStore.models.set([
+        createModel({ id: 'other-1', name: 'Alpha Coordination' }),
+        createModel({ id: 'other-2', name: 'Gamma Coordination' }),
+      ]);
+      createComponent();
+
+      component.onSearchChange('alpha');
+
+      expect(component.filteredFabricationModels().map((m) => m.id)).toEqual(['fab-1']);
+      expect(component.filteredOtherModels().map((m) => m.id)).toEqual(['other-1']);
+    });
+  });
+
   describe('loading', () => {
     it('should be true when fabricationStore is loading', () => {
       fabricationStore.loading.set(true);
