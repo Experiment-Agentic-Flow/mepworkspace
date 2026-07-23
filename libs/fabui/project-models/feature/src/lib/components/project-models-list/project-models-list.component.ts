@@ -9,7 +9,7 @@ import {
   ProjectModelsFacade,
 } from '@hcworkspace/fabui/project-models/data-access';
 import { IModel } from '@hcworkspace/fabui/project-models/models';
-import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
+import { FabuiLayoutComponent, FabuiModusWcText } from '@hcworkspace/fabui/shared/common/ui';
 import { loadThumbnailUrl, withLoadedThumbnail } from '@hcworkspace/fabui/shared/common/util';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
@@ -36,6 +36,7 @@ import { ProjectModelsListItemComponent } from './project-models-list-item/proje
     ModusWcIcon,
     ModusWcLoader,
     FabuiLayoutComponent,
+    FabuiModusWcText,
     ProjectModelsListItemComponent,
   ],
   providers: [
@@ -72,8 +73,13 @@ export class ProjectModelsListComponent {
   });
 
   readonly activeGroup = signal<'fabrication' | 'other'>('fabrication');
+  readonly searchQuery = signal('');
   protected readonly loadedModelIds = signal<string[]>([]);
   protected readonly thumbnails = signal<Map<string, string>>(new Map());
+  readonly filteredFabricationModels = computed(() =>
+    this.filterModelsByName(this.fabricationModels(), this.searchQuery())
+  );
+  readonly filteredOtherModels = computed(() => this.filterModelsByName(this.otherModels(), this.searchQuery()));
 
   protected readonly modelCountsLabel = computed(() => {
     const total = this.fabricationModels().length + this.otherModels().length;
@@ -245,6 +251,10 @@ export class ProjectModelsListComponent {
     this.projectModelsFacade.startModelSync(projectId);
   }
 
+  onSearchChange(value: string): void {
+    this.searchQuery.set(value);
+  }
+
   getThumbnailUrl(modelId: string | null): string | null {
     if (!modelId) return null;
     return this.thumbnails().get(modelId) ?? null;
@@ -260,5 +270,14 @@ export class ProjectModelsListComponent {
       }
       this.thumbnails.set(nextThumbnails);
     }
+  }
+
+  private filterModelsByName(models: IModel[], searchQuery: string): IModel[] {
+    const search = searchQuery.toLowerCase();
+    if (!search) {
+      return models;
+    }
+
+    return models.filter((model) => (model.name ?? '').toLowerCase().includes(search));
   }
 }
