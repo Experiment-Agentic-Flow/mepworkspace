@@ -59,11 +59,13 @@ import {
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { PointTexts } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -291,7 +293,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
     private stylesFacade: StylesFacade,
     private symbolPointsApi: SymbolPointsApi,
     private textSearchApi: TextSearchApiService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi
   ) {
     effect(() => {
       const context = this.symbolPointsApi.activeContext();
@@ -363,6 +366,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
       });
 
     this.defaultUserSettings = this.getDefaultUserSettings();
+
+    this.syncPointTextHiddenWithCanvasSettings();
 
     this.drawingViewsApi.loadViewsForEstimate(this.selectedEstimateId);
   }
@@ -578,7 +583,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
     };
   }
 
+  private syncPointTextHiddenWithCanvasSettings() {
+    const showPointText = this.sharedUserCompanySettingsApi.canvasSettings()?.showPointText;
+    this.sharedGraphicalTakeoffFacade.setPointTextHidden(showPointText === PointTexts.showNever);
+  }
+
   ngOnDestroy(): void {
+    this.syncPointTextHiddenWithCanvasSettings();
     this.unsubscribe.next();
     this.sharedGraphicalTakeoffApi.closeRightCanvasPanel();
     this.textSearchApi.closeSearchText();

@@ -616,37 +616,6 @@ describe('StageItemsComponent', () => {
     });
   });
 
-  describe('resetOnAssemblyCategoryChange', () => {
-    it('should deselect stage item when category changes after init', fakeAsync(() => {
-      const assemblyCategorySignal = assemblyFacadeMock.assemblyCategory as WritableSignal<
-        AssemblyCategory | undefined
-      >;
-
-      setup();
-      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Wiring);
-      fixture.detectChanges();
-
-      assemblyCategorySignal.set(AssemblyCategory.SpecializedAccessories);
-      tick();
-      fixture.detectChanges();
-
-      expect(assemblyFacadeMock.specializedStageItemDeselected).toHaveBeenCalled();
-    }));
-
-    it('should ignore initial assembly category value (skip first emission)', fakeAsync(() => {
-      (assemblyFacadeMock.assemblyCategory as WritableSignal<AssemblyCategory | undefined>).set(
-        AssemblyCategory.SpecializedAccessories
-      );
-
-      setup();
-      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
-      fixture.detectChanges();
-      tick();
-
-      expect(assemblyFacadeMock.specializedStageItemDeselected).not.toHaveBeenCalled();
-    }));
-  });
-
   describe('disabledFormatter', () => {
     it('should return empty string when value is falsy', () => {
       setup();

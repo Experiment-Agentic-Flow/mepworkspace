@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, effect, inject, input, output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { filter } from 'rxjs';
 import { FabuiModusWcDate } from '@hcworkspace/fabui/shared/common/ui';
 import { IWorkPackage } from '@hcworkspace/fabui/work-packages/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
@@ -39,6 +40,9 @@ export class WpFormDatesComponent {
 
   readonly valueChange = output<DatesFormValue>();
   readonly validityChange = output<boolean>();
+  readonly touched = output<void>();
+
+  private _touched = false;
 
   private readonly formBuilder = inject(FormBuilder);
 
@@ -51,6 +55,8 @@ export class WpFormDatesComponent {
   constructor() {
     effect(() => {
       const wp = this.workPackage();
+      this._touched = false;
+      this.form.markAsPristine();
       if (!wp) return;
       this.form.patchValue(
         {
@@ -67,6 +73,18 @@ export class WpFormDatesComponent {
       this.emitValueChange();
       this.validityChange.emit(this.form.valid);
     });
+
+    this.form.valueChanges
+      .pipe(
+        filter(() => this.form.dirty),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        if (!this._touched) {
+          this._touched = true;
+          this.touched.emit();
+        }
+      });
 
     effect(() => {
       const isReady = this.statusIsReady();

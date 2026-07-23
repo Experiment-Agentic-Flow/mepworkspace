@@ -226,4 +226,49 @@ describe('WpFormDetailsComponent', () => {
     expect(subject.statusIsReady()).toBe(false);
     expect(subject.form.controls.workshopId.hasError('required')).toBe(false);
   });
+
+  describe('touched output', () => {
+    it('should emit touched once when form becomes dirty and value changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.controls.description.setValue('some text');
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not emit touched when value changes without form being dirty', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.controls.description.setValue('some text');
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should emit touched only once across multiple dirty value changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.controls.description.setValue('first');
+      subject.form.controls.description.setValue('second');
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should reset touched tracking when workPackage changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.controls.description.setValue('first interaction');
+      expect(spy).toHaveBeenCalledTimes(1);
+
+      (subject as any).isCreating = signal(false);
+      (subject as any).workPackage = signal({
+        id: 'wp-2',
+        prefix: 'WP',
+        number: 2,
+        description: null,
+        status: 'Draft',
+        workshop: null,
+      });
+      TestBed.flushEffects();
+
+      subject.form.markAsDirty();
+      subject.form.controls.description.setValue('second interaction');
+      expect(spy).toHaveBeenCalledTimes(2);
+    });
+  });
 });

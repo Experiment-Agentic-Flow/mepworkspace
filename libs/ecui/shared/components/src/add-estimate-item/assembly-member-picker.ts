@@ -7,6 +7,7 @@ import {
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormatParse } from '@hcworkspace/ecui/utils-common';
+import { AssemblyMemberPickerEntry } from "./assembly-member-picker-entry";
 
 export class AssemblyMemberPicker {
   // The main browser looks at this value for the data to drive the popup minibrowser if it is visible.
@@ -20,11 +21,7 @@ export class AssemblyMemberPicker {
   public pickAssemblyMemberIndex = 0; // so we can step forward and back
 
   constructor(
-    public pickAssemblyMembers: {
-      takeoffItem: AddEstimateTakeoffItem;
-      memberIndex: number;
-      memberType: AssemblyMemberType;
-    }[],
+    public pickAssemblyMembers: AssemblyMemberPickerEntry[], 
     public translate: (key: string, params?: Record<string, unknown>, lang?: string) => string,
     public units: UnitWithCode[],
     public allCostLibraryItems: ItemDto[],

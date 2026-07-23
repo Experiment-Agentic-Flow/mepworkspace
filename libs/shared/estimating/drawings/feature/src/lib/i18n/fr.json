@@ -5,6 +5,7 @@
   "drawings": {
     "noDrawingsAdded": "Aucun dessin n'a été ajouté",
     "selected": "sélectionnés",
+    "hidden": "masqué",
     "deleteDrawing": "Supprimer le dessin",
     "cannotDeleteMessage": "Vous ne pouvez pas supprimer ce dessin car des saisies ou des annotations sont déjà associés à ce dessin.",
     "cannotDeleteHeader": "Impossible de supprimer le dessin",

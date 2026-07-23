@@ -100,6 +100,499 @@ describe('BulkEditCableComponent', () => {
     expect(bulkEditFacadeStub.getBulkCables).toHaveBeenCalledWith('test-project-id');
   });
 
+  describe('Soil Thermal Resistivity', () => {
+    it('should display BICC and Ground thermal resistivity columns independently', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        {
+          id: 'cable-bicc',
+          name: 'Cable BICC',
+          installationMethod: { id: 101 },
+          inGroundProperties: { soilThermalResistivity: 1.2 },
+          displayableInGroundProperties: 
+          { 
+            depthOfLayAvailable: true,
+            biccInGroundThermalResistivityAvailable: true,
+            standardInGroundThermalResistivityAvailable: false
+          },
+          cableThermalSettingsDisplayName: { isInGround: true },
+        },
+        {
+          id: 'cable-ground',
+          name: 'Cable Ground',
+          installationMethod: { id: 202 },
+          inGroundProperties: { soilThermalResistivity: 1.5 },
+          displayableInGroundProperties: 
+          { 
+            depthOfLayAvailable: true,
+            biccInGroundThermalResistivityAvailable: false,
+            standardInGroundThermalResistivityAvailable: true
+          },
+          cableThermalSettingsDisplayName: { isInGround: true },
+        },
+        {
+          id: 'cable-air',
+          name: 'Cable Air',
+          installationMethod: { id: 303 },
+          displayableInGroundProperties: 
+          { 
+            depthOfLayAvailable: false,
+            biccInGroundThermalResistivityAvailable: false,
+            standardInGroundThermalResistivityAvailable: false
+          },
+          cableThermalSettingsDisplayName: { isInGround: false },
+        },
+      ] as any);
+
+      bulkEditFacadeStub.rowOptionsSignal.set({
+        'cable-bicc': {
+          loading: false,
+          options: {
+            installationMethod: {
+              id: {
+                availableOptions: [
+                  { value: 101, description: 'BICC buried', isBicc: true, isInGround: true },
+                ],
+              },
+            },
+            inGroundProperties: {
+              showSoilResistivityDropDown: false,
+              soilThermalResistivity: { available: true },
+            },
+          },
+        },
+        'cable-ground': {
+          loading: false,
+          options: {
+            installationMethod: {
+              id: {
+                availableOptions: [
+                  { value: 202, description: 'In ducts', isBicc: false, isInGround: true },
+                ],
+              },
+            },
+            inGroundProperties: {
+              showSoilResistivityDropDown: true,
+              soilThermalResistivity: { available: true },
+            },
+          },
+        },
+        'cable-air': {
+          loading: false,
+          options: {
+            installationMethod: {
+              id: {
+                availableOptions: [
+                  { value: 303, description: 'On wall', isBicc: false, isInGround: false, isInAir: true },
+                ],
+              },
+            },
+          },
+        },
+      } as any);
+
+      fixture.detectChanges();
+
+      const biccColumn = component.gridOptions().columns.find((column) => column.dataField === 'biccThermalResistivity');
+      const groundColumn = component.gridOptions().columns.find((column) => column.dataField === 'groundThermalResistivity');
+
+      expect(biccColumn).toBeDefined();
+      expect(groundColumn).toBeDefined();
+      expect(component.gridDataSource()[0].biccThermalResistivityAvailable).toBeTruthy();
+      expect(component.gridDataSource()[0].groundThermalResistivityAvailable).toBeFalsy();
+      expect(component.gridDataSource()[1].biccThermalResistivityAvailable).toBeFalsy();
+      expect(component.gridDataSource()[1].groundThermalResistivityAvailable).toBeTruthy();
+      expect(component.gridDataSource()[2].biccThermalResistivityAvailable).toBeFalsy();
+      expect(component.gridDataSource()[2].groundThermalResistivityAvailable).toBeFalsy();
+    });
+
+    it('should fall back to underground display flags when installation method metadata is not loaded yet', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        {
+          id: 'cable-bicc-fallback',
+          name: 'Cable BICC Fallback',
+          installationMethod: { id: 404 },
+          displayableInGroundProperties: 
+          { 
+            depthOfLayAvailable: true,
+            biccInGroundThermalResistivityAvailable: true,
+            standardInGroundThermalResistivityAvailable: false
+          },
+          cableThermalSettingsDisplayName: { isInGround: true },
+        },
+        {
+          id: 'cable-ground-fallback',
+          name: 'Cable Ground Fallback',
+          installationMethod: { id: 505 },
+          displayableInGroundProperties: 
+          { 
+            depthOfLayAvailable: true,
+            biccInGroundThermalResistivityAvailable: false,
+            standardInGroundThermalResistivityAvailable: true
+          },
+          cableThermalSettingsDisplayName: { isInGround: true },
+        },
+      ] as any);
+
+      bulkEditFacadeStub.rowOptionsSignal.set({} as any);
+
+      fixture.detectChanges();
+      expect(component.gridDataSource()[0].biccThermalResistivityAvailable).toBeTruthy();
+      expect(component.gridDataSource()[0].groundThermalResistivityAvailable).toBeFalsy();
+      expect(component.gridDataSource()[1].biccThermalResistivityAvailable).toBeFalsy();
+      expect(component.gridDataSource()[1].groundThermalResistivityAvailable).toBeTruthy();
+    });
+
+    it('should keep thermal availability and values when row options load without installation method metadata flags', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        {
+          id: 'cable-bicc-fallback-loaded',
+          name: 'Cable BICC Fallback Loaded',
+          installationMethod: { id: 601 },
+          inGroundProperties: { soilThermalResistivity: 1.1 },
+          displayableInGroundProperties: 
+          { 
+            depthOfLayAvailable: true,
+            biccInGroundThermalResistivityAvailable: true,
+            standardInGroundThermalResistivityAvailable: false
+          },
+          cableThermalSettingsDisplayName: { isInGround: true },
+        },
+        {
+          id: 'cable-ground-fallback-loaded',
+          name: 'Cable Ground Fallback Loaded',
+          installationMethod: { id: 602 },
+          inGroundProperties: { soilThermalResistivity: 2.0 },
+          displayableInGroundProperties: 
+          { 
+            depthOfLayAvailable: true,
+            biccInGroundThermalResistivityAvailable: false,
+            standardInGroundThermalResistivityAvailable: true
+          },
+          cableThermalSettingsDisplayName: { isInGround: true },
+        },
+      ] as any);
+
+      bulkEditFacadeStub.rowOptionsSignal.set({
+        'cable-bicc-fallback-loaded': {
+          loading: false,
+          options: {
+            installationMethod: {
+              id: {
+                availableOptions: [
+                  { value: 601, description: 'BICC fallback without metadata' },
+                ],
+              },
+            },
+          },
+        },
+        'cable-ground-fallback-loaded': {
+          loading: false,
+          options: {
+            installationMethod: {
+              id: {
+                availableOptions: [
+                  { value: 602, description: 'Ground fallback without metadata' },
+                ],
+              },
+            },
+          },
+        },
+      } as any);
+
+      fixture.detectChanges();
+
+      const biccColumn = component.gridOptions().columns.find((column) => column.dataField === 'biccThermalResistivity');
+      const groundColumn = component.gridOptions().columns.find((column) => column.dataField === 'groundThermalResistivity');
+
+      expect(component.gridDataSource()[0].biccThermalResistivityAvailable).toBeTruthy();
+      expect(component.gridDataSource()[0].biccThermalResistivity).toBe(1.1);
+      expect(component.gridDataSource()[1].groundThermalResistivityAvailable).toBeTruthy();
+      expect(component.gridDataSource()[1].groundThermalResistivity).toBe(2.0);
+      expect(biccColumn).toBeDefined();
+      expect(groundColumn).toBeDefined();;
+    });
+
+    it('should map BICC thermal resistivity edits to the shared in-ground patch field', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        {
+          id: 'cable-bicc',
+          name: 'Cable BICC',
+          inGroundProperties: { soilThermalResistivity: 1.2 },
+          displayableInGroundProperties: { biccInGroundThermalResistivityAvailable: true },
+        },
+      ] as any);
+
+      component.onRowUpdating({
+        key: 'cable-bicc',
+        newData: { biccThermalResistivity: 2.1 },
+      });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-bicc' })],
+        expect.objectContaining({
+          inGroundProperties: expect.objectContaining({ soilThermalResistivity: 2.1 }),
+        })
+      );
+      expect(bulkEditFacadeStub.updateBulkCableRow).toHaveBeenCalledWith(
+        'cable-bicc',
+        expect.objectContaining({
+          inGroundProperties: expect.objectContaining({ soilThermalResistivity: 2.1 }),
+        })
+      );
+    });
+
+    it('should map Ground thermal resistivity edits to the shared in-ground patch field', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        {
+          id: 'cable-ground',
+          name: 'Cable Ground',
+          inGroundProperties: { soilThermalResistivity: 1.5 },
+          displayableInGroundProperties: { standardInGroundThermalResistivityAvailable: true },
+        },
+      ] as any);
+
+      component.onRowUpdating({
+        key: 'cable-ground',
+        newData: { groundThermalResistivity: 2.5 },
+      });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-ground' })],
+        expect.objectContaining({
+          inGroundProperties: expect.objectContaining({ soilThermalResistivity: 2.5 }),
+        })
+      );
+      expect(bulkEditFacadeStub.updateBulkCableRow).toHaveBeenCalledWith(
+        'cable-ground',
+        expect.objectContaining({
+          inGroundProperties: expect.objectContaining({ soilThermalResistivity: 2.5 }),
+        })
+      );
+    });
+
+    it('should propagate Ground thermal resistivity in multi-edit using row-specific installation method options', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        {
+          id: 'cable-ground-1',
+          name: 'Cable Ground 1',
+          installationMethod: { id: 201 },
+          cableThermalSettingsDisplayName: { isInGround: true },
+          displayableInGroundProperties:
+          { 
+            depthOfLayAvailable: true,
+            biccInGroundThermalResistivityAvailable: false,
+            standardInGroundThermalResistivityAvailable: true
+          },
+          inGroundProperties: { soilThermalResistivity: 1.2 },
+        },
+        {
+          id: 'cable-ground-2',
+          name: 'Cable Ground 2',
+          installationMethod: { id: 202 },
+          cableThermalSettingsDisplayName: { isInGround: true },
+          displayableInGroundProperties: 
+          { 
+            depthOfLayAvailable: true,
+            biccInGroundThermalResistivityAvailable: false,
+            standardInGroundThermalResistivityAvailable: true
+          },
+          inGroundProperties: { soilThermalResistivity: 1.5 },
+        },
+      ] as any);
+
+      bulkEditFacadeStub.rowOptionsSignal.set({
+        'cable-ground-1': {
+          loading: false,
+          options: {
+            installationMethod: { id: { availableOptions: [{ value: 201, description: 'Ground 1', isInGround: true, isBicc: false }] } },
+          },
+        },
+        'cable-ground-2': {
+          loading: false,
+          options: {
+            installationMethod: { id: { availableOptions: [{ value: 202, description: 'Ground 2', isInGround: true, isBicc: false }] } },
+          },
+        },
+      } as any);
+
+      component.selectedRowKeys.set(['cable-ground-1', 'cable-ground-2']);
+
+      component.onRowUpdating({
+        key: 'cable-ground-1',
+        newData: { groundThermalResistivity: 2.0 },
+      });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [
+          expect.objectContaining({ id: 'cable-ground-1' }),
+          expect.objectContaining({ id: 'cable-ground-2' }),
+        ],
+        expect.objectContaining({
+          inGroundProperties: expect.objectContaining({ soilThermalResistivity: 2.0 }),
+        })
+      );
+      expect(bulkEditFacadeStub.updateBulkCableRow).toHaveBeenCalledWith(
+        'cable-ground-1',
+        expect.objectContaining({
+          inGroundProperties: expect.objectContaining({ soilThermalResistivity: 2.0 }),
+        })
+      );
+    });
+
+    it('should propagate BICC thermal resistivity in multi-edit using row-specific installation method options', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        {
+          id: 'cable-bicc-1',
+          name: 'Cable BICC 1',
+          installationMethod: { id: 301 },
+          cableThermalSettingsDisplayName: { isInGround: true },
+          displayableInGroundProperties: 
+          { 
+            depthOfLayAvailable: true,
+            biccInGroundThermalResistivityAvailable: true,
+            standardInGroundThermalResistivityAvailable: false
+          },
+          inGroundProperties: { soilThermalResistivity: 1.2 },
+        },
+        {
+          id: 'cable-bicc-2',
+          name: 'Cable BICC 2',
+          installationMethod: { id: 302 },
+          cableThermalSettingsDisplayName: { isInGround: false },
+          displayableInGroundProperties: 
+          { 
+            depthOfLayAvailable: true,
+            biccInGroundThermalResistivityAvailable: true,
+            standardInGroundThermalResistivityAvailable: false
+          },
+          inGroundProperties: { soilThermalResistivity: 1.5 },
+        },
+      ] as any);
+
+      bulkEditFacadeStub.rowOptionsSignal.set({
+        'cable-bicc-1': {
+          loading: false,
+          options: {
+            installationMethod: { id: { availableOptions: [{ value: 301, description: 'BICC 1', isInGround: true, isBicc: true }] } },
+          },
+        },
+        'cable-bicc-2': {
+          loading: false,
+          options: {
+            installationMethod: { id: { availableOptions: [{ value: 302, description: 'BICC 2', isInGround: true, isBicc: true }] } },
+          },
+        },
+      } as any);
+
+      component.selectedRowKeys.set(['cable-bicc-1', 'cable-bicc-2']);
+
+      component.onRowUpdating({
+        key: 'cable-bicc-1',
+        newData: { biccThermalResistivity: 2.3 },
+      });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [
+          expect.objectContaining({ id: 'cable-bicc-1' }),
+          expect.objectContaining({ id: 'cable-bicc-2' }),
+        ],
+        expect.objectContaining({
+          inGroundProperties: expect.objectContaining({ soilThermalResistivity: 2.3 }),
+        })
+      );
+      expect(bulkEditFacadeStub.updateBulkCableRow).toHaveBeenCalledWith(
+        'cable-bicc-1',
+        expect.objectContaining({
+          inGroundProperties: expect.objectContaining({ soilThermalResistivity: 2.3 }),
+        })
+      );
+    });
+
+    it('should enforce the BICC thermal resistivity range validation', () => {
+      const biccColumn = component.gridOptions().columns.find((column) => column.dataField === 'biccThermalResistivity');
+      const validationRule = biccColumn?.validationRules?.[0];
+      const ruleState = { message: '' };
+
+      const isValid = validationRule?.validationCallback({
+        data: 
+        { 
+          biccThermalResistivityAvailable: true,
+          biccThermalResistivityValidation: { minValue: 0.8, minValueInclusive: true, maxValue: 2.5, maxValueInclusive: true },
+        },
+        value: 3.0,
+        rule: ruleState,
+      }); 
+
+      expect(isValid).toBeFalsy();
+      expect(ruleState.message).toContain('2.5');
+    });
+
+    it('should keep the Ground editor as a lookup backed combo box', () => {
+      const dataSourceSpy = jest.spyOn<any, any>(component as any, 'createSoilThermalResistivityCustomStore')
+        .mockReturnValue([{ value: 1.5, description: '1.5' }]);
+
+      const event: any = {
+        parentType: 'dataRow',
+        dataField: 'groundThermalResistivity',
+        row: {
+          data: {
+            id: 'cable-ground',
+            groundThermalResistivityAvailable: true,
+            groundThermalResistivity: 1.5,
+          },
+        },
+        editorOptions: {},
+      };
+
+      component.onEditorPreparing(event);
+
+      expect(dataSourceSpy).toHaveBeenCalledWith('cable-ground', 1.5, 1.5);
+      expect(event.cancel).toBeUndefined();
+      expect(event.editorOptions.dataSource).toEqual([{ value: 1.5, description: '1.5' }]);
+      expect(event.editorOptions.searchEnabled).toBeTruthy();
+    });
+
+    it('should cancel Ground editing when the Ground thermal resistivity is unavailable', () => {
+      const event: any = {
+        parentType: 'dataRow',
+        dataField: 'groundThermalResistivity',
+        row: {
+          data: {
+            id: 'cable-ground',
+            groundThermalResistivityAvailable: false,
+          },
+        },
+        editorOptions: {},
+      };
+
+      component.onEditorPreparing(event);
+
+      expect(event.cancel).toBeTruthy();
+    });
+
+    it('should cancel BICC editing when the BICC thermal resistivity is unavailable', () => {
+      const event: any = {
+        parentType: 'dataRow',
+        dataField: 'biccThermalResistivity',
+        row: {
+          data: {
+            id: 'cable-bicc',
+            biccThermalResistivityAvailable: false,
+          },
+        },
+        editorOptions: {},
+      };
+
+      component.onEditorPreparing(event);
+
+      expect(event.cancel).toBeTruthy();
+    });
+  });
+
   describe('applyCableChanges - grid repaint on batch apply completion', () => {
     it('should repaint grid when batchApplyingSignal transitions from true to false', async () => {
       // Arrange
