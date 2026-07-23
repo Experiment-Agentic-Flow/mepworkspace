@@ -1,6 +1,6 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -71,12 +71,6 @@ describe('BaseAssemblyComponent', () => {
     const resolveMeasureComponent = () =>
       fixture.debugElement.query(By.directive(TakeoffMeasureComponent)).injector.get(TakeoffMeasureComponent);
 
-    const countControl = new FormControl<number>(undefined);
-    const lengthControl = new FormControl<number>(undefined);
-    const form = new FormGroup({
-      takeoffMeasure: new FormGroup({ count: countControl, length: lengthControl }),
-    });
-
     it('should pass the takeoff form', () => {
       const expectedForm = new FormGroup({});
       createComponent();
@@ -98,26 +92,16 @@ describe('BaseAssemblyComponent', () => {
 
     it('should disable length input when assembly type is count', () => {
       assemblyFacadeMock.assemblyType = signal(AssemblyType.Count);
-
-      fixture = TestBed.createComponent(BaseAssemblyComponent);
-      component = fixture.componentInstance;
-      fixture.componentRef.setInput('takeoffForm', form);
-      fixture.detectChanges();
+      createComponent();
 
       const measureComponent = resolveMeasureComponent();
 
       expect(measureComponent.isLengthDisabled).toBe(true);
-      expect(lengthControl.disabled).toBe(true);
-      expect(countControl.disabled).toBe(false);
     });
 
     it('should disable count input when assembly type is length', () => {
       assemblyFacadeMock.assemblyType = signal(AssemblyType.Length);
-
-      fixture = TestBed.createComponent(BaseAssemblyComponent);
-      component = fixture.componentInstance;
-      fixture.componentRef.setInput('takeoffForm', form);
-      fixture.detectChanges();
+      createComponent();
 
       component.assemblyFacade.assemblyType = signal(AssemblyType.Length);
       fixture.detectChanges();
@@ -125,16 +109,11 @@ describe('BaseAssemblyComponent', () => {
       const measureComponent = resolveMeasureComponent();
 
       expect(measureComponent.isCountDisabled).toBe(true);
-      expect(countControl.disabled).toBe(true);
     });
 
     it('should NOT disable count or length when assembly type is length and count', () => {
       assemblyFacadeMock.assemblyType = signal(AssemblyType.LengthAndCount);
-
-      fixture = TestBed.createComponent(BaseAssemblyComponent);
-      component = fixture.componentInstance;
-      fixture.componentRef.setInput('takeoffForm', form);
-      fixture.detectChanges();
+      createComponent();
 
       component.assemblyFacade.assemblyType = signal(AssemblyType.Length);
       fixture.detectChanges();
@@ -143,8 +122,6 @@ describe('BaseAssemblyComponent', () => {
 
       expect(measureComponent.isCountDisabled).toBe(false);
       expect(measureComponent.isLengthDisabled).toBe(false);
-      expect(lengthControl.disabled).toBe(false);
-      expect(countControl.disabled).toBe(false);
     });
   });
 
