@@ -64,7 +64,7 @@ import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, startWith, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { SplitWindowDrawingApi } from '@hcworkspace/hcui/takeoff/split-window/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
@@ -286,9 +286,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   ngOnInit() {
-    this.coreTakeoffApi.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
-      this.disableGraphicalTakeoff = takeoff.isLinked || takeoff.mode === TakeoffMode.Edit;
-    });
+    this.setupDisableGraphicalTakeoffState();
 
     // Takeoff / Annotations orchestration streams.
     // Alternatively these could be handled via graphical orchestration effects rather than here within the container
@@ -408,6 +406,31 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     this.setActiveContainer(TakeoffContainerType.AuditTrail);
   }
 
+  private setupDisableGraphicalTakeoffState() {
+    const disableFromTakeoffLifecycle$ = this.coreTakeoffApi.takeoffStarted$.pipe(
+      map((takeoff) => takeoff.isLinked || takeoff.mode === TakeoffMode.Edit),
+      startWith(false),
+      distinctUntilChanged()
+    );
+
+    const disableFromTwoStageContext$ = this.coreTakeoffApi.takeoffContext$.pipe(
+      map((context) => context?.isTwoStageCommit === true && context.isLinkedMeasureCommitted === true),
+      startWith(false),
+      distinctUntilChanged()
+    );
+
+    combineLatest([disableFromTakeoffLifecycle$, disableFromTwoStageContext$])
+      .pipe(
+        // Disable canvas when either baseline lifecycle state or two-stage commit context requires it.
+        map(([disableFromTakeoff, disableFromTwoStage]) => disableFromTakeoff || disableFromTwoStage),
+        distinctUntilChanged(),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((isDisabled) => {
+        this.disableGraphicalTakeoff = isDisabled;
+      });
+  }
+
   private splitPrimaryDrawingWindow() {
     this.splitWindowDrawingApi.isPrimaryDrawingDetached$
       .pipe(
@@ -469,7 +492,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   private resetOnTakeoffFinished() {
-    this.coreTakeoffApi.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
+    this.coreTakeoffApi.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.disableGraphicalTakeoff = false;
       this.openAndEnableBottomPanel();
       this.sharedGraphicalTakeoffApi.cancelRun(true);
