@@ -430,6 +430,12 @@ describe('LabEqRateTableComponent', () => {
     it('should delete the targeted column when the emitted row is a different instance with the same id', () => {
       const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
       const removeBaseRateSpy = jest.spyOn(labEqDbsFacade, 'removeBaseRate');
+      jest.spyOn(component.translation, 'translate').mockImplementation((key: string) => {
+        if (key === 'fieldDisplayNames.labEqRateTable.baseRate') {
+          return 'Base Rate [[index]]';
+        }
+        return key;
+      });
 
       component.addBaseRateColumn();
       component.addBaseRateColumn();
@@ -445,6 +451,12 @@ describe('LabEqRateTableComponent', () => {
     it('should not remove anything when the emitted row id is not found', () => {
       const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
       const removeBaseRateSpy = jest.spyOn(labEqDbsFacade, 'removeBaseRate');
+      jest.spyOn(component.translation, 'translate').mockImplementation((key: string) => {
+        if (key === 'fieldDisplayNames.labEqRateTable.baseRate') {
+          return 'Base Rate [[index]]';
+        }
+        return key;
+      });
 
       component.addBaseRateColumn();
       const unknown = new BaseRateColumn();
@@ -684,6 +696,12 @@ describe('LabEqRateTableComponent', () => {
     it('should delete the targeted column when the emitted row is a different instance with the same id', () => {
       const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
       const removeUserRateSpy = jest.spyOn(labEqDbsFacade, 'removeUserRate');
+      jest.spyOn(component.translation, 'translate').mockImplementation((key: string) => {
+        if (key === 'fieldDisplayNames.labEqRateTable.userRate') {
+          return 'User Rate [[index]]';
+        }
+        return key;
+      });
 
       component.addUserRateColumn();
       component.addUserRateColumn();
@@ -699,6 +717,12 @@ describe('LabEqRateTableComponent', () => {
     it('should not remove anything when the emitted row id is not found', () => {
       const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
       const removeUserRateSpy = jest.spyOn(labEqDbsFacade, 'removeUserRate');
+      jest.spyOn(component.translation, 'translate').mockImplementation((key: string) => {
+        if (key === 'fieldDisplayNames.labEqRateTable.userRate') {
+          return 'User Rate [[index]]';
+        }
+        return key;
+      });
 
       component.addUserRateColumn();
       const unknown = new UserRateColumn();
