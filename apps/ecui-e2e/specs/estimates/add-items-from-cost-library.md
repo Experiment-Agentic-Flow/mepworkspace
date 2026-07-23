@@ -20,29 +20,29 @@ Validate the end-to-end flow where test data is seeded by API and the user adds 
   - Code: 1111
   - Description: Fencing demolition, remove barbed wire, 5 strands
   - Takeoff Unit: EA
+  - Part Number: 02
   - Set Cost Type on the item in `costs`
   - Set Labor Hours/Conversion: 100
   - Set Labor Rate: 20
 4. Create Estimate via API and assert returned estimate id is a valid UUID.
-5. Navigate to /estimates and retry (with page reload between attempts) until the new estimate appears in the grid, then open it.
-6. Wait for estimate page readiness and open Add items.
-7. In Add items dialog:
+5. Open the API-created estimate from the grid:
+  - Navigate to /estimates and retry (re-navigating each attempt) until the new estimate appears, then open it
+  - Wait for estimate page readiness
+  - Open Add items
+6. In Add items dialog:
   - Select the created Cost Library
   - Search by the item description
   - Double-click the result to add it to the takeoff list
   - Click Add (confirm)
-8. Verify inserted row in estimate spreadsheet by Code and Description, and validate Labor transfer values:
+7. Verify inserted row in estimate spreadsheet by Code and Description, and validate Labor transfer values:
   - Labor Hours/Conversion: 100
   - Labor Rate: 20
-9. Manual cleanup and in-test API cleanup:
+8. Manual cleanup in UI:
   - Select the inserted row
   - Click Delete and verify the row is removed
-  - Delete the created estimate via API
-  - Clear local estimate id to avoid duplicate deletion in `afterEach`
 
 ## Cleanup
 
-- In-test cleanup deletes the created estimate via API and clears its local id.
-- `afterEach` performs best-effort estimate deletion only if estimate id passes the shared UUID helper check (`isUuid`) and remains set (fallback safety net).
-- `afterEach` deletes Cost Library by id only if cost library id passes the shared UUID helper check (`isUuid`) (item is cascaded by library delete).
-- Estimate IDs are registered/cleared in runtime-ids helpers to preserve global-teardown safety net.
+- All estimate cleanup is consolidated in `afterEach`: the estimate id is registered via `registerPendingEstimateCleanup` and deleted only if it passes the shared UUID helper check (`isUuid`); on success the id is cleared via `clearPendingEstimateCleanup`.
+- All cost library cleanup is likewise consolidated in `afterEach`: the cost library id is registered via `registerPendingCostLibraryCleanup` and deleted only if it passes the shared UUID helper check (`isUuid`) (item is cascaded by library delete); on success the id is cleared via `clearPendingCostLibraryCleanup`.
+- Estimate and Cost Library IDs are registered/cleared in runtime-ids helpers to preserve global-teardown safety net.

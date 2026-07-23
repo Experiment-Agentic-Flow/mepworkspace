@@ -12,6 +12,8 @@ import { isUuid } from "../../utils/uuid";
 import {
   clearPendingEstimateCleanup,
   registerPendingEstimateCleanup,
+  clearPendingCostLibraryCleanup,
+  registerPendingCostLibraryCleanup,
 } from "../../utils/save-runtime-ids";
 
 const ADD_ESTIMATE_PAYLOAD = {
@@ -54,8 +56,10 @@ test.describe("Estimate - Add items from Cost Library", () => {
     }
 
     if (isUuid(costLibraryId)) {
+      registerPendingCostLibraryCleanup(costLibraryId);
       try {
         await costLibrariesApi.deleteCostLibrary(costLibraryId);
+        clearPendingCostLibraryCleanup(costLibraryId);
       } catch (e) {
         console.warn(
           `[afterEach] Failed to delete cost library ${costLibraryId}: ${
@@ -146,7 +150,6 @@ test.describe("Estimate - Add items from Cost Library", () => {
       if (estimateVisible) {
         break;
       }
-      await page.reload();
     }
     expect(estimateVisible).toBeTruthy();
     await estimatesPage.estimateNameCell(estimateName).dblclick();
@@ -175,9 +178,5 @@ test.describe("Estimate - Add items from Cost Library", () => {
     await spreadsheetPage.selectRowByCode(itemCode);
     await spreadsheetPage.deleteSelectedRow();
     await expect(page.getByRole("gridcell", { name: itemCode, exact: true })).toHaveCount(0, { timeout: 30_000 });
-
-    // Step 9: cleanup via API — delete created estimate
-    await estimatesApi.deleteEstimate(estimateId);
-    estimateId = null;
   });
 });
