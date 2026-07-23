@@ -506,7 +506,7 @@
                     {{ item.jobsiteAddress?.stateProvince }}
                   </span>
                 } @else {
-                  <span>Location not specified</span>
+                  <span>{{ 'projects.list.locationNotSpecified' | transloco }}</span>
                 }
               </div>
               <div class="project-list__card-summary--summary-item">
@@ -520,7 +520,7 @@
                 </div>
               }
               <div class="project-list__card-summary--summary-item">
-                <span>Type:</span>
+                <span>{{ 'projects.viewTable.columns.projectType' | transloco }}:</span>
                 <span>{{ getProjectTypeLabel(item.projectType) }}</span>
               </div>
             </div>
@@ -540,7 +540,7 @@
             </div>
             <div class="project-list__card-progress">
               <div class="progress-bar-details">
-                <span>Progress</span>
+                <span>{{ 'projects.sidebar.progress' | transloco }}</span>
                 <span>25%</span>
               </div>
               <modus-wc-progress [value]="'25'" color="primary"></modus-wc-progress>

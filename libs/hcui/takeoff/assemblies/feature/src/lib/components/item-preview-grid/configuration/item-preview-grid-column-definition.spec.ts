@@ -20,19 +20,22 @@ describe('ItemPreviewGridColumnDefinition', () => {
   });
 
   describe('column definitions', () => {
-    const cases = [
-      {
-        column: 'colorIndicator',
-        expected: {
-          alignment: 'center',
-          allowEditing: false,
-          allowResizing: false,
-          allowSorting: false,
-          allowReordering: false,
-          dataField: 'assemblyCategory',
-          width: 1,
-        },
-      },
+    it('should check the definition of groupHeaderLabel column', () => {
+      const definition = TestBed.inject(ItemPreviewGridColumnDefinition);
+
+      expect(definition.groupHeaderLabel.alignment).toEqual('center');
+      expect(definition.groupHeaderLabel.allowEditing).toEqual(false);
+      expect(definition.groupHeaderLabel.allowResizing).toEqual(false);
+      expect(definition.groupHeaderLabel.allowSorting).toEqual(false);
+      expect(definition.groupHeaderLabel.allowReordering).toEqual(false);
+      expect(definition.groupHeaderLabel.allowGrouping).toEqual(true);
+      expect(definition.groupHeaderLabel.groupIndex).toEqual(0);
+      expect(definition.groupHeaderLabel.visible).toEqual(false);
+      expect(definition.groupHeaderLabel.caption ?? '').toBe('');
+      expect(definition.groupHeaderLabel.dataField).toEqual('groupHeaderLabel');
+    });
+
+    const standardCases = [
       {
         column: 'description',
         expected: {
@@ -191,18 +194,19 @@ describe('ItemPreviewGridColumnDefinition', () => {
       },
     ];
 
-    cases.forEach((testData) => {
+    standardCases.forEach((testData) => {
       it(`should check the definition of ${testData.column} column`, () => {
         const definition = TestBed.inject(ItemPreviewGridColumnDefinition);
+        const columnDefinition = definition[testData.column as keyof ItemPreviewGridColumnDefinition] as any;
 
-        expect(definition[testData.column].alignment).toEqual(testData.expected.alignment);
-        expect(definition[testData.column].allowEditing).toEqual(testData.expected.allowEditing);
-        expect(definition[testData.column].allowResizing).toEqual(testData.expected.allowResizing);
-        expect(definition[testData.column].allowSorting).toEqual(testData.expected.allowSorting);
-        expect(definition[testData.column].allowReordering).toEqual(testData.expected.allowReordering);
-        expect(definition[testData.column].caption).toBeDefined();
-        expect(definition[testData.column].dataField).toEqual(testData.expected.dataField);
-        expect(definition[testData.column].width).toEqual(testData.expected.width);
+        expect(columnDefinition.alignment).toEqual(testData.expected.alignment);
+        expect(columnDefinition.allowEditing).toEqual(testData.expected.allowEditing);
+        expect(columnDefinition.allowResizing).toEqual(testData.expected.allowResizing);
+        expect(columnDefinition.allowSorting).toEqual(testData.expected.allowSorting);
+        expect(columnDefinition.allowReordering).toEqual(testData.expected.allowReordering);
+        expect(columnDefinition.dataField).toEqual(testData.expected.dataField);
+        expect(columnDefinition.caption).toBeDefined();
+        expect(columnDefinition.width).toEqual(testData.expected.width);
       });
     });
 

@@ -39,7 +39,6 @@
     "@ngx-formly/bootstrap":                           @@CoreDependenciesGroup, // hcui - mep-dynamic-forms @Phoenix
     "@ngx-formly/core":                                @@CoreDependenciesGroup, // hcui - mep-dynamic-forms @Phoenix
     "@popperjs/core":                                  @@CoreDependenciesGroup,
-    "@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript": @@Fireflies,
     "@trimble-oss/modus-icons":                        @@CoreDependenciesGroup,
     "@trimble-oss/modus-web-components":               @@CoreDependenciesGroup,
     "@trimble-oss/moduswebcomponents":                 @@ConArtist,

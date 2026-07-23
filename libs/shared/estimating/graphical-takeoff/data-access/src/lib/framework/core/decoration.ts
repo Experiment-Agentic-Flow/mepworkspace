@@ -42,22 +42,27 @@ export default class Decoration {
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
   ) {}
 
-  showSegmentLengthsDuringCreation = false;
-
   private _sessionOverrides?: {
     showSegmentLengths?: 'always' | 'whenSelected' | 'never';
     showVerticalLengths?: 'always' | 'whenSelected' | 'never';
   };
+
+  setSessionOverrides(overrides: {
+    showSegmentLengths?: 'always' | 'whenSelected' | 'never';
+    showVerticalLengths?: 'always' | 'whenSelected' | 'never';
+  }) {
+    this._sessionOverrides = overrides;
+  }
+
+  clearSessionOverrides() {
+    this._sessionOverrides = undefined;
+  }
 
   get showSegmentLengths(): 'always' | 'whenSelected' | 'never' {
     if (this._sessionOverrides?.showSegmentLengths !== undefined) {
       return this._sessionOverrides.showSegmentLengths;
     }
 
-    if (this.showSegmentLengthsDuringCreation) {
-      return 'always';
-    }
-  
     const v = this.sharedUserCompanySettingsApi.canvasSettings().showSegmentLength;
     return v === SegmentLengths.showAlways
       ? 'always'
@@ -450,11 +455,11 @@ export default class Decoration {
       showVerticalLengths?: 'always' | 'whenSelected';
     }
   ) {
-    this._sessionOverrides = overrides;
+    this.setSessionOverrides(overrides);
     try {
       this.bindObjectDecorations(objects, scale);
     } finally {
-      this._sessionOverrides = undefined;
+      this.clearSessionOverrides();
     }
   }
 

@@ -1,7 +1,7 @@
-<fabui-layout [direction]="'column'" [fill]="'content'">
+<fabui-layout [direction]="'column'" [fill]="'content'" *transloco="let t; read: 'projects'">
   <div fabuiHeader>
     <div class="project-details__summary--header">
-      <div class="project-details__summary--title">Project Info</div>
+      <div class="project-details__summary--title">{{ t('details.summary.title') }}</div>
     </div>
   </div>
   <div fabuiContent class="project-details__summary--content">
@@ -17,7 +17,7 @@
         </div>
         <div class="project-details__summary--widget-content">
           <div class="project-details__summary--widget-content-value">{{ progressPercentage() }}%</div>
-          <div class="project-details__summary--widget-content-label">Progress</div>
+          <div class="project-details__summary--widget-content-label">{{ t('sidebar.progress') }}</div>
         </div>
       </div>
       <div class="project-details__summary--widget">
@@ -26,7 +26,7 @@
         </div>
         <div class="project-details__summary--widget-content">
           <div class="project-details__summary--widget-content-value">{{ totalWorkPackages() }}</div>
-          <div class="project-details__summary--widget-content-label">Work Packages</div>
+          <div class="project-details__summary--widget-content-label">{{ t('sidebar.workPackages') }}</div>
         </div>
       </div>
       <div class="project-details__summary--widget">
@@ -35,7 +35,7 @@
         </div>
         <div class="project-details__summary--widget-content">
           <div class="project-details__summary--widget-content-value">{{ completedWorkPackages() }}</div>
-          <div class="project-details__summary--widget-content-label">Completed</div>
+          <div class="project-details__summary--widget-content-label">{{ t('sidebar.complete') }}</div>
         </div>
       </div>
       <div class="project-details__summary--widget">
@@ -44,7 +44,7 @@
         </div>
         <div class="project-details__summary--widget-content">
           <div class="project-details__summary--widget-content-value">1</div>
-          <div class="project-details__summary--widget-content-label">Members</div>
+          <div class="project-details__summary--widget-content-label">{{ t('sidebar.teamMembers') }}</div>
         </div>
       </div>
     </div>
@@ -55,7 +55,7 @@
           <modus-wc-icon [name]="'location_on'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
         </div>
         <div class="project-details__summary--widget-list-content">
-          <div class="project-details__summary--widget-list-content-label">Location</div>
+          <div class="project-details__summary--widget-list-content-label">{{ t('sidebar.location') }}</div>
           <div class="project-details__summary--widget-list-content-value">
             {{ project()?.jobsiteAddress?.addressLine1 }}
             {{ project()?.jobsiteAddress?.addressLine1 && project()?.jobsiteAddress?.addressLine2 ? ', ' : '' }}
@@ -77,7 +77,7 @@
           <modus-wc-icon [name]="'calendar_today'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
         </div>
         <div class="project-details__summary--widget-list-content">
-          <div class="project-details__summary--widget-list-content-label">Due Date</div>
+          <div class="project-details__summary--widget-list-content-label">{{ t('sidebar.dueDate') }}</div>
           <div class="project-details__summary--widget-list-content-value">
             {{ project()?.estimatedCompletion | formatDateTime: 'date' }}
           </div>
@@ -88,7 +88,7 @@
           <modus-wc-icon [name]="'check_circle'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
         </div>
         <div class="project-details__summary--widget-list-content">
-          <div class="project-details__summary--widget-list-content-label">Status</div>
+          <div class="project-details__summary--widget-list-content-label">{{ t('sidebar.status') }}</div>
           <div
             class="project-details__summary--widget-list-content-value"
             [attr.data-color]="project()?.status ? getStatusColor(project()?.status) : ''"
@@ -108,13 +108,13 @@
     </div>
 
     <div class="project-details__summary--widget-list-container">
-      <div>Metadata</div>
+      <div>{{ t('sidebar.metadata') }}</div>
       <div class="project-details__summary--widget-list">
         <div class="project-details__summary--widget-list-icon">
           <modus-wc-icon [name]="'calendar_event'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
         </div>
         <div class="project-details__summary--widget-list-content">
-          <div class="project-details__summary--widget-list-content-label">Created</div>
+          <div class="project-details__summary--widget-list-content-label">{{ t('sidebar.created') }}</div>
           <div class="project-details__summary--widget-list-content-value">
             {{ project()?.createInfo?.timestamp | formatDateTime: 'date' }}
           </div>
@@ -125,7 +125,7 @@
           <modus-wc-icon [name]="'update'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
         </div>
         <div class="project-details__summary--widget-list-content">
-          <div class="project-details__summary--widget-list-content-label">Last Modified</div>
+          <div class="project-details__summary--widget-list-content-label">{{ t('sidebar.lastModified') }}</div>
           <div class="project-details__summary--widget-list-content-value">
             {{ project()?.updateInfo?.timestamp | formatDateTime: 'date' }}
           </div>

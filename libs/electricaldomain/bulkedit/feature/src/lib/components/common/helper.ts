@@ -55,6 +55,49 @@ function calculateLookupTextFilterExpression(
   };
 }
 
+//Creates a calculateFilterExpression for numeric columns that also define calculateDisplayValue.
+export function createNumericFilterExpression(fieldName: string) {
+  return function (this: any, filterValue: any, selectedFilterOperation: string | null, target: string): any {
+    if (target !== 'filterRow') {
+      return this.defaultCalculateFilterExpression?.(filterValue, selectedFilterOperation, target);
+    }
+    if (filterValue == null || filterValue === '') return null;
+    if (selectedFilterOperation === 'between') {
+      const [from, to] = Array.isArray(filterValue) ? filterValue : [filterValue, filterValue];
+      return [[fieldName, '>=', from], 'and', [fieldName, '<=', to]];
+    }
+    return [fieldName, selectedFilterOperation ?? '=', filterValue];
+  };
+}
+
+// Creates a calculateFilterExpression for computed numeric values (not directly backed by a dataField).
+export function createCalculatedNumericFilterExpression(valueResolver: (rowData: any) => number | null) {
+  return function (filterValue: any, selectedFilterOperation: string | null): any {
+    if (filterValue == null || filterValue === '') return null;
+
+    if (selectedFilterOperation === 'between') {
+      const [from, to] = Array.isArray(filterValue) ? filterValue : [filterValue, filterValue];
+      return (rowData: any) => {
+        const v = valueResolver(rowData);
+        return v != null && v >= from && v <= to;
+      };
+    }
+
+    return (rowData: any) => {
+      const v = valueResolver(rowData);
+      if (v == null) return false;
+      switch (selectedFilterOperation) {
+        case '<': return v < filterValue;
+        case '<=': return v <= filterValue;
+        case '>': return v > filterValue;
+        case '>=': return v >= filterValue;
+        case '<>': return v !== filterValue;
+        default: return v === filterValue;
+      }
+    };
+  };
+}
+
 /**
  * Creates a DevExtreme CustomStore for a lookup dropdown with lazy-loaded options.
  * Provides fallback stub items while the API call is in-flight, and resolves

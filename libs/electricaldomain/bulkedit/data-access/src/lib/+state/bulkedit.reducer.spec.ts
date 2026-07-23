@@ -644,4 +644,67 @@ describe('BulkEdit Reducer', () => {
       expect(result.batchUpdateError).toBe('calculation failed');
     });
   });
+
+  describe('Bulk Distribution Boards apply actions', () => {
+    it('should set batchApplyingDistributionBoards state and clear previous errors/responses on batchApplyDistributionBoards', () => {
+      // Arrange
+      const state: BulkEditState = {
+        ...initialBulkEditState,
+        batchApplyDistributionBoardsError: 'old error',
+        batchApplyDistributionBoardsResponse: { success: true } as any, // mocked response
+      };
+      
+      const action = BulkEditActions.batchApplyDistributionBoards({ 
+        projectId: 'proj-1', 
+        proposedStates: [] 
+      });
+
+      // Act
+      const result = bulkEditReducer(state, action);
+
+      // Assert
+      expect(result.batchApplyingDistributionBoards).toBe(true);
+      expect(result.batchApplyDistributionBoardsError).toBeNull();
+      expect(result.batchApplyDistributionBoardsResponse).toBeNull();
+    });
+
+    it('should store response and reset modifiedDistributionBoardIds on batchApplyDistributionBoardsSuccess', () => {
+      // Arrange
+      const response = { success: true } as any; // mocked response
+      const state: BulkEditState = {
+        ...initialBulkEditState,
+        batchApplyingDistributionBoards: true,
+        modifiedDistributionBoardIds: ['db-1', 'db-2'],
+      };
+      
+      const action = BulkEditActions.batchApplyDistributionBoardsSuccess({ response });
+
+      // Act
+      const result = bulkEditReducer(state, action);
+
+      // Assert
+      expect(result.batchApplyingDistributionBoards).toBe(false);
+      expect(result.batchApplyDistributionBoardsResponse).toEqual(response);
+      expect(result.modifiedDistributionBoardIds).toEqual([]);
+    });
+
+    it('should store error and reset batchApplyingDistributionBoards on batchApplyDistributionBoardsFailure', () => {
+      // Arrange
+      const state: BulkEditState = {
+        ...initialBulkEditState,
+        batchApplyingDistributionBoards: true,
+      };
+      
+      const action = BulkEditActions.batchApplyDistributionBoardsFailure({ 
+        error: 'Apply failed for distribution boards' 
+      });
+
+      // Act
+      const result = bulkEditReducer(state, action);
+
+      // Assert
+      expect(result.batchApplyingDistributionBoards).toBe(false);
+      expect(result.batchApplyDistributionBoardsError).toBe('Apply failed for distribution boards');
+    });
+  });
 });

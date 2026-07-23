@@ -40,12 +40,12 @@ import { SearchResultService } from '../../application-services/search-result.se
 import { AutoCountEditableCategoryComponent } from '../autocount-editable-category/autocount-editable-category.component';
 import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
 import { AutocountWorkspaceSelectionComponent } from '../autocount-workspace-selection/autocount-workspace-selection.component';
+import { SegmentedToggleButtonComponent } from '@hcworkspace/shared/user-interface/segmented-toggle-button';
 import { AutocountReviewPanelComponent } from './autocount-review-panel.component';
 
 describe('AutocountReviewPanelComponent', () => {
   let component: AutocountReviewPanelComponent;
   let fixture: ComponentFixture<AutocountReviewPanelComponent>;
-
   let autocountFacade: AutocountFacade;
   let layersFacade: LayersFacade;
   let logger: Logger;
@@ -64,14 +64,17 @@ describe('AutocountReviewPanelComponent', () => {
       activeDrawingSearches: signal([]),
       activeContext: signal({ type: AutocountContextType.None } as AutocountContext),
       selectedSearch: signal(undefined),
+      reviewDraft: signal({ styleId: null, layerId: null }),
       activeContext$: EMPTY,
       uncountedMatches$: EMPTY,
       areAllUncountedMatchesSelected$: EMPTY,
       isAnyUncountedMatchSelected$: EMPTY,
       matchSelections$: EMPTY,
       reviewPanelData: signal(null),
+      symbolLibraryEnabled: signal(false),
     });
     spyOnAllFunctions(autocountFacade);
+    jest.spyOn(autocountFacade, 'symbolLibraryEnabled').mockReturnValue(false);
 
     drawingApi = MockService(DrawingsApi, {
       selectedDrawing: signal({ pngPath: 'drawing-url' } as Drawing),
@@ -88,7 +91,7 @@ describe('AutocountReviewPanelComponent', () => {
     });
 
     layersFacade = MockService(LayersFacade, {
-      activeLayer$: of({ id: 'layerId', nodeName: 'layerName', forestId: 'forestId', treeId: 'treeId' }),
+      activeLayer$: of({ id: 'layerId', name: 'layerName' } as Layer),
       activeLayerId: signal('layerId'),
     });
 
@@ -131,6 +134,7 @@ describe('AutocountReviewPanelComponent', () => {
         MockComponent(AutoCountEditableCategoryComponent),
         MockComponent(AutoCountEditableNameComponent),
         MockComponent(AutocountWorkspaceSelectionComponent),
+        MockComponent(SegmentedToggleButtonComponent),
         MockComponent(DxSwitchComponent),
         DxSliderTestDoubleComponent,
         DxTooltipTestDoubleComponent,
@@ -278,7 +282,7 @@ describe('AutocountReviewPanelComponent', () => {
         layerId: null,
         subSearches: [],
         totalCounted: 0,
-      };
+      } as SearchResult;
     });
 
     it('should set selectedAutoCountStyleId as the active style id of the drawing if it is not set on search', () => {
@@ -286,6 +290,8 @@ describe('AutocountReviewPanelComponent', () => {
       jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([searchResult]));
 
       createComponent({ primarySearchId: searchResult.searchId, subSearchId: undefined });
+
+      expect(component.selectedAutoCountStyleId()).toEqual('active_style_id');
     });
 
     it('should set selectedAutoCountLayerId as the active layer of the drawing if it is not on search', () => {
@@ -311,6 +317,22 @@ describe('AutocountReviewPanelComponent', () => {
 
       expect(component.selectedAutoCountLayerId()).toEqual(layerId);
       expect(component.selectedAutoCountStyleId()).toEqual(styleId);
+    });
+
+    it('should prefer the draft style and layer over search and active defaults', () => {
+      jest.spyOn(autocountFacade, 'reviewDraft').mockImplementation(
+        signal({ styleId: 'draft-style-id', layerId: 'draft-layer-id' })
+      );
+      jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('active-style-id'));
+      jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('active-layer-id'));
+      searchResult.layerId = 'search-layer-id';
+      searchResult.styleId = 'search-style-id';
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([searchResult]));
+
+      createComponent({ primarySearchId: searchResult.searchId, subSearchId: undefined });
+
+      expect(component.selectedAutoCountLayerId()).toEqual('draft-layer-id');
+      expect(component.selectedAutoCountStyleId()).toEqual('draft-style-id');
     });
 
     it('should set the subSearchResult as searchResult when subSearchId is defined', () => {
@@ -370,11 +392,25 @@ describe('AutocountReviewPanelComponent', () => {
 
   describe('onSelectedAutoCountStyleChanged', () => {
     it('should set selectedAutoCountStyleId when onSelectedAutoCountStyleChanged() is called', () => {
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', name: 'search-name', matches: [], subSearches: [] } as SearchResult])
+      );
+      jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
       createComponent({
         primarySearchId: 'search-id',
         subSearchId: undefined,
       }).onSelectedAutoCountStyleChanged('id-1');
       expect(component.selectedAutoCountStyleId()).toEqual('id-1');
+      expect(autocountFacade.saveStyleAndLayerId).toHaveBeenCalledWith('search-id', 'id-1', 'layer-id');
+    });
+
+    it('should not save when the selected search cannot be resolved', () => {
+      createComponent({
+        primarySearchId: 'search-id',
+        subSearchId: undefined,
+      }).onSelectedAutoCountStyleChanged('id-1');
+
+      expect(autocountFacade.saveStyleAndLayerId).not.toHaveBeenCalled();
     });
   });
 
@@ -386,23 +422,58 @@ describe('AutocountReviewPanelComponent', () => {
         estimateId: 'estimateId',
         styleId: 'styleId',
       };
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', name: 'search-name', matches: [], subSearches: [] } as SearchResult])
+      );
       createComponent({
         primarySearchId: 'search-id',
         subSearchId: undefined,
       }).onSelectedAutoCountLayerChanged(selectedLayer);
       expect(component.selectedAutoCountStyleId()).toEqual('styleId');
       expect(component.selectedAutoCountLayerId()).toEqual('id-1');
+      expect(autocountFacade.saveStyleAndLayerId).toHaveBeenCalledWith('search-id', 'styleId', 'id-1');
     });
 
     it('should set selectedAutoCountLayer and not change selected style when onSelectedAutoCountLayerChanged() is called', () => {
       const selectedLayer = { id: 'id-1', name: 'layer', estimateId: 'estimateId' };
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', name: 'search-name', matches: [], subSearches: [] } as SearchResult])
+      );
+      component = createComponent({
+        primarySearchId: 'search-id',
+        subSearchId: undefined,
+      });
+      component.selectedAutoCountStyleId.set('styleId2');
+      component.onSelectedAutoCountLayerChanged(selectedLayer);
+
+      expect(component.selectedAutoCountStyleId()).toEqual('styleId2');
+      expect(component.selectedAutoCountLayerId()).toEqual(selectedLayer.id);
+      expect(autocountFacade.saveStyleAndLayerId).toHaveBeenCalledWith('search-id', 'styleId2', 'id-1');
+    });
+
+    it('should not save when the selected search cannot be resolved', () => {
+      const selectedLayer = { id: 'id-1', name: 'layer', estimateId: 'estimateId' };
+
       createComponent({
         primarySearchId: 'search-id',
         subSearchId: undefined,
       }).onSelectedAutoCountLayerChanged(selectedLayer);
-      component.selectedAutoCountStyleId.set('styleId2');
-      expect(component.selectedAutoCountStyleId()).toEqual('styleId2');
+
+      expect(autocountFacade.saveStyleAndLayerId).not.toHaveBeenCalled();
+    });
+
+    it('should save the active style when changing layer without a layer default style', () => {
+      const selectedLayer = { id: 'id-2', name: 'layer', estimateId: 'estimateId' };
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([{ searchId: 'search-id', name: 'search-name', matches: [], subSearches: [] } as SearchResult])
+      );
+      createComponent({
+        primarySearchId: 'search-id',
+        subSearchId: undefined,
+      }).onSelectedAutoCountLayerChanged(selectedLayer);
+
       expect(component.selectedAutoCountLayerId()).toEqual(selectedLayer.id);
+      expect(autocountFacade.saveStyleAndLayerId).toHaveBeenCalledWith('search-id', 'active-style-id', 'id-2');
     });
   });
 
@@ -709,7 +780,7 @@ describe('AutocountReviewPanelComponent', () => {
 
       jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
 
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(false));
+      jest.spyOn(autocountFacade, 'symbolLibraryEnabled').mockReturnValue(false);
 
       component.onDrawAndContinue();
 
@@ -753,7 +824,7 @@ describe('AutocountReviewPanelComponent', () => {
 
       jest.spyOn(drawingApi, 'selectedDrawing').mockImplementation(signal({ pngPath: 'drawing-url' } as Drawing));
 
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(true));
+      jest.spyOn(autocountFacade, 'symbolLibraryEnabled').mockReturnValue(true);
 
       createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
 
@@ -807,7 +878,7 @@ describe('AutocountReviewPanelComponent', () => {
 
       jest.spyOn(drawingApi, 'selectedDrawing').mockImplementation(signal({ pngPath: 'drawing-url' } as Drawing));
 
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(true));
+      jest.spyOn(autocountFacade, 'symbolLibraryEnabled').mockReturnValue(true);
 
       createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
 
@@ -988,7 +1059,7 @@ describe('AutocountReviewPanelComponent', () => {
 
       jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
 
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(false));
+      jest.spyOn(autocountFacade, 'symbolLibraryEnabled').mockReturnValue(false);
 
       createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
       component.onDrawAndContinue();
@@ -1033,7 +1104,7 @@ describe('AutocountReviewPanelComponent', () => {
 
       jest.spyOn(drawingApi, 'selectedDrawing').mockImplementation(signal({ pngPath: 'drawing-url' } as Drawing));
 
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(true));
+      jest.spyOn(autocountFacade, 'symbolLibraryEnabled').mockReturnValue(true);
 
       createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
 
@@ -1087,7 +1158,7 @@ describe('AutocountReviewPanelComponent', () => {
 
       jest.spyOn(drawingApi, 'selectedDrawing').mockImplementation(signal({ pngPath: 'drawing-url' } as Drawing));
 
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(true));
+      jest.spyOn(autocountFacade, 'symbolLibraryEnabled').mockReturnValue(true);
 
       createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
 
@@ -1682,6 +1753,26 @@ describe('AutocountReviewPanelComponent', () => {
       // Assert
       expect(autocountFacade.patchSubSearch).not.toHaveBeenCalled();
       expect(component.reviewOnDrawing.emit).toHaveBeenCalled();
+    });
+
+    describe('onSegmentedToggleChanged', () => {
+      it('should switch to review on drawing when active', () => {
+        createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+        jest.spyOn(component, 'onReviewOnDrawing');
+
+        component.onSegmentedToggleChanged(true);
+
+        expect(component.onReviewOnDrawing).toHaveBeenCalled();
+      });
+
+      it('should switch to review in grid when not active', () => {
+        createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+        jest.spyOn(component, 'onReviewInGrid');
+
+        component.onSegmentedToggleChanged(false);
+
+        expect(component.onReviewInGrid).toHaveBeenCalled();
+      });
     });
   });
 

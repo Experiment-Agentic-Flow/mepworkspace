@@ -6,6 +6,7 @@ import { of } from 'rxjs';
 import { BulkEditService } from './bulkedit-service';
 import { BulkEditDataAccessConfig } from '../config/bulkedit.config';
 import {
+  ApplyResponseForMultipleBoards,
   ApplyResponseForMultipleProtectiveDevices,
   DeviceOwnershipFilter,
   DisplayableDeviceCombination,
@@ -25,7 +26,6 @@ describe('BulkEditService', () => {
     loadLogic_URI: 'http://load-api',
     distributionBoardLogic_URI: 'http://distributionboard-api',
     protectiveDeviceLogic_URI: 'http://protective-device-api',
-    loadLogic_URI: 'http://load-api',
   };
 
   const createProtectiveDeviceCombination = (
@@ -219,6 +219,27 @@ describe('BulkEditService', () => {
       expect(httpClientMock.post).toHaveBeenCalledWith(
         'http://protective-device-api/DeviceCombination/batchapply/proj-1',
         expectedPayload
+      );
+    });
+  });
+
+  describe('batchApplyDistributionBoards', () => {
+    it('should post proposed states to the distribution-board batch apply endpoint with language header', () => {
+      // Arrange
+      const proposedStates = [
+        { id: 'db-1', name: 'DB 1', connectionType: 2, noOfWays: 10 }
+      ] as any[];
+      const response = { success: true } as ApplyResponseForMultipleBoards;
+      (httpClientMock.post as jest.Mock).mockReturnValue(of(response));
+
+      // Act
+      service.batchApplyDistributionBoards('proj-1', proposedStates).subscribe();
+
+      // Assert
+      expect(httpClientMock.post).toHaveBeenCalledWith(
+        'http://distributionboard-api/distributionboard/batchapply/proj-1',
+        proposedStates,
+        { headers: { 'Accept-Language': 'en' } }
       );
     });
   });

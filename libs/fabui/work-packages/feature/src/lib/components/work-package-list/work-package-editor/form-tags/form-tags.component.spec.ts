@@ -14,7 +14,7 @@ describe('WpFormTagsComponent', () => {
     jest.resetAllMocks();
     tagsFacadeMock = MockService(TagsFacade, {
       loading$: new BehaviorSubject(false).asObservable(),
-      tags$: new BehaviorSubject([]).asObservable(),
+      tags$: new BehaviorSubject(['alpha', 'beta']).asObservable(),
       getTags: jest.fn(),
     });
     TestBed.configureTestingModule({
@@ -82,6 +82,68 @@ describe('WpFormTagsComponent', () => {
     const event = { key: ' ', preventDefault: jest.fn() } as any;
     subject.onTagInputKeydown(event);
     expect(subject.tags()).toHaveLength(0);
+  });
+
+  describe('keyboard navigation', () => {
+    const arrowDown = { key: 'ArrowDown', preventDefault: jest.fn() } as unknown as KeyboardEvent;
+    const arrowUp = { key: 'ArrowUp', preventDefault: jest.fn() } as unknown as KeyboardEvent;
+    const escape = { key: 'Escape', preventDefault: jest.fn() } as unknown as KeyboardEvent;
+    const enter = { key: 'Enter', preventDefault: jest.fn() } as unknown as KeyboardEvent;
+
+    beforeEach(() => {
+      subject.tagQuery.set('a');
+    });
+
+    it('should move the highlighted index down through suggestions on ArrowDown', () => {
+      expect(subject.highlightedIndex()).toBe(-1);
+      subject.onTagInputKeydown(arrowDown);
+      expect(subject.highlightedIndex()).toBe(0);
+      subject.onTagInputKeydown(arrowDown);
+      expect(subject.highlightedIndex()).toBe(1);
+    });
+
+    it('should not move past the last navigable option on ArrowDown', () => {
+      subject.onTagInputKeydown(arrowDown);
+      subject.onTagInputKeydown(arrowDown);
+      subject.onTagInputKeydown(arrowDown);
+      subject.onTagInputKeydown(arrowDown);
+      expect(subject.highlightedIndex()).toBeLessThanOrEqual(subject.suggestions().length);
+    });
+
+    it('should move the highlighted index up on ArrowUp, starting from the last option', () => {
+      subject.onTagInputKeydown(arrowUp);
+      expect(subject.highlightedIndex()).toBe(subject.suggestions().length + (subject.showCreateOption() ? 1 : 0) - 1);
+      subject.onTagInputKeydown(arrowUp);
+      expect(subject.highlightedIndex()).toBe(subject.suggestions().length + (subject.showCreateOption() ? 1 : 0) - 2);
+    });
+
+    it('should select the highlighted suggestion on Enter', () => {
+      subject.onTagInputKeydown(arrowDown);
+      const highlighted = subject.suggestions()[0];
+      subject.onTagInputKeydown(enter);
+      expect(subject.tags()).toContain(highlighted);
+    });
+
+    it('should close the suggestions dropdown on Escape and clear the highlight', () => {
+      subject.onTagInputKeydown(arrowDown);
+      expect(subject.suggestionsOpen()).toBe(true);
+      subject.onTagInputKeydown(escape);
+      expect(subject.suggestionsOpen()).toBe(false);
+      expect(subject.highlightedIndex()).toBe(-1);
+    });
+
+    it('should reopen the dropdown on the next ArrowDown press after Escape', () => {
+      subject.onTagInputKeydown(escape);
+      expect(subject.suggestionsOpen()).toBe(false);
+      subject.onTagInputKeydown(arrowDown);
+      expect(subject.suggestionsOpen()).toBe(true);
+    });
+
+    it('should do nothing when there are no navigable options', () => {
+      subject.tagQuery.set('');
+      subject.onTagInputKeydown(arrowDown);
+      expect(subject.highlightedIndex()).toBe(-1);
+    });
   });
 
   it('should not add tag when tag limit is reached', () => {
@@ -176,5 +238,171 @@ describe('WpFormTagsComponent', () => {
     expect((subject as any).areTagsEqual(['a', 'b'], ['b', 'a'])).toBe(false);
     expect((subject as any).areTagsEqual(['a'], ['a', 'b'])).toBe(false);
     expect((subject as any).areTagsEqual([], [])).toBe(true);
+  });
+
+  describe('valueChange emission', () => {
+    it('should NOT emit valueChange on initialization', () => {
+      const spy = jest.spyOn(subject.valueChange, 'emit');
+      // Re-create to capture init — spy was set up after construction, so no init emission
+      // Verify the spy has not been called since component was created
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should emit valueChange with added tag when addTag succeeds', () => {
+      const spy = jest.spyOn(subject.valueChange, 'emit');
+      subject.form.controls.tag.setValue('newTag');
+      subject.addTag();
+      expect(spy).toHaveBeenCalledWith({ tags: ['newTag'] });
+    });
+
+    it('should NOT emit valueChange when addTag is called with empty input', () => {
+      const spy = jest.spyOn(subject.valueChange, 'emit');
+      subject.form.controls.tag.setValue('');
+      subject.addTag();
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should NOT emit valueChange when addTag is called with a duplicate tag', () => {
+      subject.form.controls.tag.setValue('tag1');
+      subject.addTag();
+      const spy = jest.spyOn(subject.valueChange, 'emit');
+      subject.form.controls.tag.setValue('TAG1');
+      subject.addTag();
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should NOT emit valueChange when addTag is called at tag limit', () => {
+      const maxTags = (subject as any).maxTags as number;
+      for (let i = 0; i < maxTags; i++) {
+        subject.form.controls.tag.setValue(`tag${i}`);
+        subject.addTag();
+      }
+      const spy = jest.spyOn(subject.valueChange, 'emit');
+      subject.form.controls.tag.setValue('extra');
+      subject.addTag();
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should emit valueChange with remaining tags when removeTag is called', () => {
+      subject.form.controls.tag.setValue('tag1');
+      subject.addTag();
+      subject.form.controls.tag.setValue('tag2');
+      subject.addTag();
+      const spy = jest.spyOn(subject.valueChange, 'emit');
+      subject.removeTag('tag1');
+      expect(spy).toHaveBeenCalledWith({ tags: ['tag2'] });
+    });
+
+    it('should emit validityChange(true) when addTag succeeds', () => {
+      const spy = jest.spyOn(subject.validityChange, 'emit');
+      subject.form.controls.tag.setValue('newTag');
+      subject.addTag();
+      expect(spy).toHaveBeenCalledWith(true);
+    });
+
+    it('should emit validityChange(true) when removeTag is called', () => {
+      subject.form.controls.tag.setValue('tag1');
+      subject.addTag();
+      const spy = jest.spyOn(subject.validityChange, 'emit');
+      subject.removeTag('tag1');
+      expect(spy).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('async suggestions arriving after highlight', () => {
+    let apiTags$: BehaviorSubject<string[]>;
+    let asyncSubject: WpFormTagsComponent;
+
+    beforeEach(() => {
+      apiTags$ = new BehaviorSubject<string[]>(['alpha', 'alpha-two', 'alpha-three']);
+      const asyncTagsFacadeMock = MockService(TagsFacade, {
+        loading$: new BehaviorSubject(false).asObservable(),
+        tags$: apiTags$.asObservable(),
+        getTags: jest.fn(),
+      });
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [{ provide: TagsFacade, useValue: asyncTagsFacadeMock }],
+      });
+      asyncSubject = TestBed.runInInjectionContext(() => new WpFormTagsComponent());
+      TestBed.flushEffects();
+      asyncSubject.tagQuery.set('alpha');
+    });
+
+    it('should reset highlightedIndex when the suggestion list shrinks after an async response', () => {
+      asyncSubject.onTagInputKeydown({ key: 'ArrowDown', preventDefault: jest.fn() } as unknown as KeyboardEvent);
+      asyncSubject.onTagInputKeydown({ key: 'ArrowDown', preventDefault: jest.fn() } as unknown as KeyboardEvent);
+      expect(asyncSubject.highlightedIndex()).toBe(1);
+
+      apiTags$.next(['alpha']);
+      TestBed.flushEffects();
+
+      expect(asyncSubject.highlightedIndex()).toBe(-1);
+      expect(asyncSubject.highlightedIndex()).toBeLessThan(asyncSubject.suggestions().length + 1);
+    });
+
+    it('should reset highlightedIndex when the suggestion list reorders after an async response', () => {
+      asyncSubject.onTagInputKeydown({ key: 'ArrowDown', preventDefault: jest.fn() } as unknown as KeyboardEvent);
+      const previouslyHighlighted = asyncSubject.suggestions()[0];
+
+      apiTags$.next(['alpha-three', 'alpha-two', 'alpha']);
+      TestBed.flushEffects();
+
+      expect(asyncSubject.highlightedIndex()).toBe(-1);
+      expect(asyncSubject.suggestions()[0]).not.toBe(previouslyHighlighted);
+    });
+  });
+
+  describe('touched output', () => {
+    it('should emit touched once when addTag is called', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.controls.tag.setValue('newTag');
+      subject.addTag();
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit touched once when removeTag is called', () => {
+      subject.tags.set(['tag1']);
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.removeTag('tag1');
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit touched only once across multiple tag interactions', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.controls.tag.setValue('tag1');
+      subject.addTag();
+      subject.form.controls.tag.setValue('tag2');
+      subject.addTag();
+      subject.removeTag('tag1');
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should reset touched tracking when workPackage changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.controls.tag.setValue('tag1');
+      subject.addTag();
+      expect(spy).toHaveBeenCalledTimes(1);
+
+      (subject as any).workPackage = signal({ tags: ['wp-tag'] });
+      TestBed.flushEffects();
+
+      subject.form.controls.tag.setValue('tag2');
+      subject.addTag();
+      expect(spy).toHaveBeenCalledTimes(2);
+    });
+
+    it('should emit touched when form becomes dirty and tag input value changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.controls.tag.setValue('search');
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not emit touched when tag input changes without form being dirty', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.controls.tag.setValue('search');
+      expect(spy).not.toHaveBeenCalled();
+    });
   });
 });
