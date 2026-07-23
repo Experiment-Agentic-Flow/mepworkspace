@@ -1,6 +1,8 @@
 // Flags enum serialized as strings via JsonStringEnumConverter
 export type AllocationMethod = 'None' | 'Labour' | 'Material' | 'MaterialAndLabour';
 
+export const UNIT_PRICE_GROUP_KEY = 'unitPrice';
+
 export interface BidBreakdownDefinition {
   id: string;
   estimateId: string;

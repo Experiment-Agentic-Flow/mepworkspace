@@ -1,7 +1,7 @@
 import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
-import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownDefinition, UNIT_PRICE_GROUP_KEY } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { ReportConfiguration } from '@hcworkspace/hcui/shared/reports/model';
@@ -102,7 +102,30 @@ describe('BidBreakdownReportSetupService', () => {
   });
 
   describe('initialize()', () => {
-    it('should dispatch getReportEmbedConfig with the bid breakdown report endpoint', () => {
+    it('should dispatch getReportEmbedConfig with the standard endpoint when definition has no UnitPrice groupBy', () => {
+      selectedBidBreakdownDefinitionSignal.set(mockBidBreakdownDefinition);
+
+      service.initialize();
+
+      expect(reportsFacade.getReportEmbedConfig).toHaveBeenCalledWith('/bidbreakdown/bidBreakdownEmbedConfig');
+    });
+
+    it('should dispatch getReportEmbedConfig with the unit price endpoint when definition has UnitPrice groupBy', () => {
+      const unitPriceDefinition: BidBreakdownDefinition = {
+        ...mockBidBreakdownDefinition,
+        groupedBy: [{ fieldName: UNIT_PRICE_GROUP_KEY, categoryId: null, isWBSGrouping: false, order: 0 }],
+      };
+      selectedBidBreakdownDefinitionSignal.set(unitPriceDefinition);
+
+      service.initialize();
+
+      expect(reportsFacade.getReportEmbedConfig).toHaveBeenCalledWith(
+        '/bidbreakdown/bidBreakdownUnitPriceEmbedConfig'
+      );
+    });
+
+    it('should dispatch getReportEmbedConfig with the standard endpoint when no definition is selected', () => {
+      // selectedBidBreakdownDefinitionSignal remains null
       service.initialize();
 
       expect(reportsFacade.getReportEmbedConfig).toHaveBeenCalledWith('/bidbreakdown/bidBreakdownEmbedConfig');

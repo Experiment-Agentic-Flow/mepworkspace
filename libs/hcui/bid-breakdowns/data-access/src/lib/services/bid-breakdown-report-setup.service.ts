@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { ReportEmbedSetupService } from '@hcworkspace/hcui/shared/reports/data-access';
+import { UNIT_PRICE_GROUP_KEY } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -11,13 +12,24 @@ import { Observable } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { BidBreakdownFacade } from '../..';
 
+const BID_BREAKDOWN_EMBED_CONFIG_ENDPOINT = '/bidbreakdown/bidBreakdownEmbedConfig';
+const BID_BREAKDOWN_UNIT_PRICE_EMBED_CONFIG_ENDPOINT = '/bidbreakdown/bidBreakdownUnitPriceEmbedConfig';
+
 /**
  * Concrete ReportEmbedSetupService for the bid breakdown report.
  * NOT providedIn root — provided per-route via app-routing providers[].
+ *
+ * Selects the embed config endpoint based on whether the selected definition
+ * contains a UnitPrice groupBy entry.
  */
 @Injectable()
 export class BidBreakdownReportSetupService extends ReportEmbedSetupService {
-  protected readonly endpoint = '/bidbreakdown/bidBreakdownEmbedConfig';
+  protected get endpoint(): string {
+    const definition = this.bidBreakdownFacade.selectedBidBreakdownDefinition();
+    return definition?.groupedBy.some((g) => g.fieldName === UNIT_PRICE_GROUP_KEY)
+      ? BID_BREAKDOWN_UNIT_PRICE_EMBED_CONFIG_ENDPOINT
+      : BID_BREAKDOWN_EMBED_CONFIG_ENDPOINT;
+  }
 
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly mepAuthenticateApi = inject(AuthenticateApi);
