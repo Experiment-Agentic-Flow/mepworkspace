@@ -5,6 +5,7 @@
   "drawings": {
     "noDrawingsAdded": "Er zijn geen tekeningen toegevoegd",
     "selected": "geselecteerd",
+    "hidden": "verborgen",
     "deleteDrawing": "Tekening verwijderen",
     "cannotDeleteMessage": "U kunt deze tekening niet uit deze calculatie verwijderen, omdat er al hoeveelheden of annotaties zijn die zijn geassocieerd met deze tekening.",
     "cannotDeleteHeader": "Niet in staat om tekening te verwijderen",

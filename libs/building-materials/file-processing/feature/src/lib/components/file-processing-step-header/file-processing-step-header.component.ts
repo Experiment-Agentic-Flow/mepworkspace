@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   FileJob,
+  FileJobStatus,
   FileJobStepName,
   FileJobStepStatus,
   ProcessingStep,
@@ -195,8 +196,8 @@ export class FileProcessingStepHeaderComponent implements OnInit {
       .subscribe((file) => {
         this.isFileLoading.set(false);
         this.file.set(file);
-        if (!this.route.firstChild && file.activeStep) {
-          const step = STEP_ROUTE_MAP[file.activeStep];
+        if (!this.route.firstChild && (file.activeStep || file.status === FileJobStatus.Failed)) {
+          const step = this.resolveNavigationStep(file);
           this.navigateToStep(step);
         }
       });
@@ -262,6 +263,36 @@ export class FileProcessingStepHeaderComponent implements OnInit {
       strategy.onSaveDraft?.();
       return;
     }
+  }
+
+  private resolveNavigationStep(file: FileJob): ProcessingStep {
+    if (file.status !== FileJobStatus.Failed) {
+      return STEP_ROUTE_MAP[file.activeStep!];
+    }
+
+    const failedStepName =
+      [...file.steps].reverse().find((s) => s.status === FileJobStepStatus.Failed)?.name ?? file.activeStep;
+
+    if (!failedStepName) {
+      return ProcessingStep.Mapping;
+    }
+
+    if (
+      failedStepName === FileJobStepName.BusinessRulesConfiguration ||
+      failedStepName === FileJobStepName.MatchingAndComparison
+    ) {
+      return this.findPreviousCompletedStep(file);
+    }
+
+    return STEP_ROUTE_MAP[failedStepName];
+  }
+
+  private findPreviousCompletedStep(file: FileJob): ProcessingStep {
+    const lastCompleted = [...file.steps]
+      .reverse()
+      .find((s) => s.status === FileJobStepStatus.Completed || s.status === FileJobStepStatus.Warning);
+
+    return lastCompleted ? STEP_ROUTE_MAP[lastCompleted.name] : ProcessingStep.Mapping;
   }
 
   private navigateToStep(step: ProcessingStep): void {

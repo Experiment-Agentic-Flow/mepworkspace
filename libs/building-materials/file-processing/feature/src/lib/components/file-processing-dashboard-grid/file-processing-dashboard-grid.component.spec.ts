@@ -261,6 +261,42 @@ describe('FileProcessingDashboardGridComponent', () => {
       expect(component.isOpenDisabled(file)).toBe(true);
     });
 
+    it('returns false when job status is Failed with RawDataTransformation as active step', () => {
+      const file = makeJob(FileJobStatus.Failed, {
+        activeStep: FileJobStepName.RawDataTransformation,
+        steps: [{ name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.Failed }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(false);
+    });
+
+    it('returns false when job status is Failed with BusinessRulesConfiguration as active step', () => {
+      const file = makeJob(FileJobStatus.Failed, {
+        activeStep: FileJobStepName.BusinessRulesConfiguration,
+        steps: [{ name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.Failed }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(false);
+    });
+
+    it('returns false when job status is Failed with MatchingAndComparison as active step', () => {
+      const file = makeJob(FileJobStatus.Failed, {
+        activeStep: FileJobStepName.MatchingAndComparison,
+        steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.Failed }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(false);
+    });
+
+    it('returns false when job status is Failed with Ingestion as active step', () => {
+      const file = makeJob(FileJobStatus.Failed, {
+        activeStep: FileJobStepName.Ingestion,
+        steps: [{ name: FileJobStepName.Ingestion, status: FileJobStepStatus.Failed }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(false);
+    });
+
     it('returns true when file has no activeStep', () => {
       const file = makeJob(FileJobStatus.InProgress, {
         activeStep: null,

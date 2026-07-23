@@ -81,7 +81,8 @@ export class AutomateSearchCategoryComponent {
   });
 
   readonly categories = computed(() => {
-    const supportedCategories = [...this.trimbleCategories(), ...this.autocountApi.AISymbolCategories()];
+    const companyCategories = this.autocountApi.symbolLibraryEnabled() ? this.autocountApi.AISymbolCategories() : [];
+    const supportedCategories = [...this.trimbleCategories(), ...companyCategories];
 
     const industry = this.estimatesApi.selectedEstimateIndustry();
     const allIndustryCategories = getAutoCountCategoriesByIndustry(industry);
