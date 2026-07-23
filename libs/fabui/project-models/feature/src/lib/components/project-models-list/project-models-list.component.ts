@@ -1,14 +1,17 @@
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Component, computed, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import {
   FabricationModelsStore,
+  ModelSyncState,
   OtherModelsStore,
   ProjectModelsFacade,
-  ModelSyncState,
 } from '@hcworkspace/fabui/project-models/data-access';
 import { IModel } from '@hcworkspace/fabui/project-models/models';
 import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
+import { loadThumbnailUrl, withLoadedThumbnail } from '@hcworkspace/fabui/shared/common/util';
+import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import {
   ModusWcAccordion,
@@ -46,6 +49,9 @@ import { ProjectModelsListItemComponent } from './project-models-list-item/proje
 export class ProjectModelsListComponent {
   private readonly router = inject(Router);
   private readonly projectModelsFacade = inject(ProjectModelsFacade);
+  private readonly httpClient = inject(HttpClient);
+  private readonly connectUri = inject(TRIMBLE_CONNECT_API_URI);
+  private readonly destroyRef = inject(DestroyRef);
   readonly fabricationStore = inject(FabricationModelsStore);
   readonly otherStore = inject(OtherModelsStore);
 
@@ -67,6 +73,7 @@ export class ProjectModelsListComponent {
 
   readonly activeGroup = signal<'fabrication' | 'other'>('fabrication');
   protected readonly loadedModelIds = signal<string[]>([]);
+  protected readonly thumbnails = signal<Map<string, string>>(new Map());
 
   protected readonly modelCountsLabel = computed(() => {
     const total = this.fabricationModels().length + this.otherModels().length;
@@ -78,7 +85,6 @@ export class ProjectModelsListComponent {
   );
   readonly otherGroupActions = computed(() => this.groupActions().find((g) => g.groupId === 'other')?.actions ?? []);
 
-  //--- setup as needed...
   protected readonly groupActions = computed(() => {
     switch (this.context()) {
       case 'project-viewer-3d':
@@ -156,6 +162,22 @@ export class ProjectModelsListComponent {
       this.projectModelsFacade.createModelSyncSignalR(id);
       onCleanup(() => this.projectModelsFacade.disconnectModelSyncSignalR(id));
     });
+    effect(() => {
+      const allModels = [...this.fabricationModels(), ...this.otherModels()];
+      const current = this.thumbnails();
+      for (const model of allModels) {
+        if (model.modelId && !current.has(model.modelId)) {
+          void this.loadThumbnail(model.modelId);
+        }
+      }
+    });
+    this.destroyRef.onDestroy(() => {
+      for (const url of this.thumbnails().values()) {
+        if (url.startsWith('blob:')) {
+          URL.revokeObjectURL(url);
+        }
+      }
+    });
   }
 
   expandCollapseChange(groupId: 'fabrication' | 'other', event: CustomEvent<{ expanded: boolean }>): void {
@@ -221,5 +243,22 @@ export class ProjectModelsListComponent {
     if (!projectId) return;
 
     this.projectModelsFacade.startModelSync(projectId);
+  }
+
+  getThumbnailUrl(modelId: string | null): string | null {
+    if (!modelId) return null;
+    return this.thumbnails().get(modelId) ?? null;
+  }
+
+  private async loadThumbnail(modelId: string): Promise<void> {
+    const thumbnailUrl = await loadThumbnailUrl(this.httpClient, this.connectUri, modelId);
+    const nextThumbnails = withLoadedThumbnail(this.thumbnails(), modelId, thumbnailUrl);
+    if (nextThumbnails) {
+      const existing = this.thumbnails().get(modelId);
+      if (existing?.startsWith('blob:') && existing !== thumbnailUrl) {
+        URL.revokeObjectURL(existing);
+      }
+      this.thumbnails.set(nextThumbnails);
+    }
   }
 }

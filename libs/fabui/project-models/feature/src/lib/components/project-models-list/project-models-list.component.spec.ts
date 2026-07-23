@@ -1,4 +1,6 @@
 import { signal, WritableSignal } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import {
@@ -8,6 +10,7 @@ import {
   ProjectModelsFacade,
 } from '@hcworkspace/fabui/project-models/data-access';
 import { IModel } from '@hcworkspace/fabui/project-models/models';
+import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
@@ -65,6 +68,7 @@ describe('ProjectModelsListComponent', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
+    URL.revokeObjectURL = jest.fn<typeof URL.revokeObjectURL>();
 
     fabricationStore = createStoreMock();
     otherStore = createStoreMock();
@@ -79,7 +83,12 @@ describe('ProjectModelsListComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [ProjectModelsListComponent],
-      providers: [{ provide: Router, useValue: routerMock }],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: Router, useValue: routerMock },
+        { provide: TRIMBLE_CONNECT_API_URI, useValue: 'https://mock-connect-uri' },
+      ],
     }).overrideComponent(ProjectModelsListComponent, {
       set: {
         template: '<div></div>',
@@ -472,6 +481,59 @@ describe('ProjectModelsListComponent', () => {
       component.fetchNewModels();
 
       expect(projectModelsFacadeMock.startModelSync).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getThumbnailUrl', () => {
+    it('should return null when modelId is null', () => {
+      createComponent();
+      expect(component.getThumbnailUrl(null)).toBeNull();
+    });
+
+    it('should return null when no thumbnail has been loaded for the modelId', () => {
+      createComponent();
+      expect(component.getThumbnailUrl('unknown-tc-id')).toBeNull();
+    });
+
+    it('should return the blob URL when a thumbnail is present for the modelId', () => {
+      createComponent();
+      (component as any).thumbnails.set(new Map([['tc-file-1', 'blob:test-url']]));
+      expect(component.getThumbnailUrl('tc-file-1')).toBe('blob:test-url');
+    });
+  });
+
+  describe('thumbnail loading effect', () => {
+    it('should call loadThumbnail for each model that has a modelId not yet cached', () => {
+      createComponent();
+      const loadSpy = jest.spyOn(component as any, 'loadThumbnail').mockResolvedValue(undefined);
+
+      fabricationStore.models.set([createModel({ modelId: 'tc-1' })]);
+      otherStore.models.set([createModel({ id: 'model-2', modelId: 'tc-2' })]);
+      fixture.detectChanges();
+
+      expect(loadSpy).toHaveBeenCalledWith('tc-1');
+      expect(loadSpy).toHaveBeenCalledWith('tc-2');
+    });
+
+    it('should not call loadThumbnail for a model whose thumbnail is already cached', () => {
+      createComponent();
+      (component as any).thumbnails.set(new Map([['tc-1', 'blob:existing']]));
+      const loadSpy = jest.spyOn(component as any, 'loadThumbnail').mockResolvedValue(undefined);
+
+      fabricationStore.models.set([createModel({ modelId: 'tc-1' })]);
+      fixture.detectChanges();
+
+      expect(loadSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not call loadThumbnail for models with a null modelId', () => {
+      createComponent();
+      const loadSpy = jest.spyOn(component as any, 'loadThumbnail').mockResolvedValue(undefined);
+
+      fabricationStore.models.set([createModel({ modelId: null })]);
+      fixture.detectChanges();
+
+      expect(loadSpy).not.toHaveBeenCalled();
     });
   });
 });
