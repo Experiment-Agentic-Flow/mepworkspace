@@ -5,9 +5,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { filter, takeUntil } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { validateDevExtremeLicense } from 'devextreme-validator';
-import { licenseKey } from './../../../../devextreme-license';
 
-console.log('DevExtreme License Key:', licenseKey);
 validateDevExtremeLicense();
 
 @Component({
