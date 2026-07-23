@@ -130,7 +130,12 @@
               </div>
 
               <div *dxTemplate="let tag of 'customTagTemplate'" class="dx-tag-content d-flex flex-row">
-                <span>{{ tag.name }}</span>
+                @if (tag.name === IGNORE_TARGET_FIELD.name) {
+                  <span class="ignore-field-icon"></span>
+                  <span>Ignore</span>
+                } @else {
+                  <span>{{ tag.name }}</span>
+                }
                 @if (tag.required) {
                   <span class="required-asterisk">*</span>
                 }
