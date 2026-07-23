@@ -7,6 +7,7 @@ import {
 import * as AssemblyTakeoffSelectors from './assembly-takeoff.selectors';
 import { cloneDeep } from 'lodash';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { SpecializedItemContentType } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 describe('Assembly Takeoff Selectors', () => {
   let storeState: AssemblyTakeoffPartialState;
@@ -346,34 +347,77 @@ describe('Assembly Takeoff Selectors', () => {
       expect(result).toBeUndefined();
     });
 
-    it('should return selected list item when selectedStageItem is a list', () => {
-      const listItem = { id: 'list-1', contentType: 'List', category: AssemblyCategory.SpecializedWiring } as any;
-      featureState.selectedStageItem = listItem;
-
-      const result = AssemblyTakeoffSelectors.getSelectedSpecializedListItem(storeState);
-
-      expect(result).toEqual(listItem);
-    });
-
-    it('should return undefined when selectedStageItem is not a list', () => {
-      const itemNotList = { id: 'item-1', contentType: 'Item', category: AssemblyCategory.SpecializedWiring } as any;
-      featureState.selectedStageItem = itemNotList;
-
-      const result = AssemblyTakeoffSelectors.getSelectedSpecializedListItem(storeState);
-
-      expect(result).toBeUndefined();
-    });
-
-    it('should return only accessories items without listId', () => {
+    it('should return accessories items with Item contentType', () => {
       featureState.specializedItems = [
-        { id: 'acc-1', category: AssemblyCategory.SpecializedAccessories, listId: undefined },
-        { id: 'acc-2', category: AssemblyCategory.SpecializedAccessories, listId: 'parent-1' },
-        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring },
+        {
+          id: 'acc-1',
+          category: AssemblyCategory.SpecializedAccessories,
+          contentType: SpecializedItemContentType.Item,
+        },
+        {
+          id: 'acc-2',
+          category: AssemblyCategory.SpecializedAccessories,
+          contentType: SpecializedItemContentType.Assembly,
+        },
+        {
+          id: 'acc-3',
+          category: AssemblyCategory.SpecializedAccessories,
+          contentType: SpecializedItemContentType.List,
+        },
+        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring, contentType: SpecializedItemContentType.Item },
       ] as any;
 
       const result = AssemblyTakeoffSelectors.getSpecializedAccessoriesItems(storeState);
 
-      expect(result).toEqual([{ id: 'acc-1', category: AssemblyCategory.SpecializedAccessories, listId: undefined }]);
+      expect(result).toEqual([
+        {
+          id: 'acc-1',
+          category: AssemblyCategory.SpecializedAccessories,
+          contentType: SpecializedItemContentType.Item,
+        },
+        {
+          id: 'acc-2',
+          category: AssemblyCategory.SpecializedAccessories,
+          contentType: SpecializedItemContentType.Assembly,
+        },
+      ]);
+    });
+
+    it('should exclude accessories items with List contentType', () => {
+      featureState.specializedItems = [
+        {
+          id: 'acc-list',
+          category: AssemblyCategory.SpecializedAccessories,
+          contentType: SpecializedItemContentType.List,
+        },
+      ] as any;
+
+      const result = AssemblyTakeoffSelectors.getSpecializedAccessoriesItems(storeState);
+
+      expect(result).toEqual([]);
+    });
+
+    it('should exclude items from other categories even when contentType is Item or Assembly', () => {
+      featureState.specializedItems = [
+        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring, contentType: SpecializedItemContentType.Item },
+        {
+          id: 'wire-2',
+          category: AssemblyCategory.SpecializedWiring,
+          contentType: SpecializedItemContentType.Assembly,
+        },
+      ] as any;
+
+      const result = AssemblyTakeoffSelectors.getSpecializedAccessoriesItems(storeState);
+
+      expect(result).toEqual([]);
+    });
+
+    it('should return empty array when specializedItems is empty', () => {
+      featureState.specializedItems = [];
+
+      const result = AssemblyTakeoffSelectors.getSpecializedAccessoriesItems(storeState);
+
+      expect(result).toEqual([]);
     });
 
     it('should return only wiring items matching selected list id', () => {
@@ -399,6 +443,23 @@ describe('Assembly Takeoff Selectors', () => {
       const result = AssemblyTakeoffSelectors.getSpecializedWiringItems(storeState);
 
       expect(result).toEqual([]);
+    });
+
+    it('should keep wiring items for selected item listId when selected stage item is not a list', () => {
+      featureState.selectedStageItem = {
+        id: 'item-1',
+        contentType: 'Item',
+        category: AssemblyCategory.SpecializedWiring,
+        listId: 'list-1',
+      } as any;
+      featureState.specializedItems = [
+        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring, listId: 'list-1' },
+        { id: 'wire-2', category: AssemblyCategory.SpecializedWiring, listId: 'list-2' },
+      ] as any;
+
+      const result = AssemblyTakeoffSelectors.getSpecializedWiringItems(storeState);
+
+      expect(result).toEqual([{ id: 'wire-1', category: AssemblyCategory.SpecializedWiring, listId: 'list-1' }]);
     });
   });
 

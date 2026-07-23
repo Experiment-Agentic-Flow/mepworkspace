@@ -47,6 +47,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
       assemblyCategoryChanged: jest.fn(),
       specializedStageItemDeselected: jest.fn(),
       specializedAssemblyDescription: signal(undefined),
+      stageItemLoading: signal(false),
     });
     estimatesApiMock = MockService(EstimatesApi, { currency: signal('') });
     coreTakeoffApiMock = MockService(CoreTakeoffApi, { activeTakeoff: signal({} as any) });
@@ -134,6 +135,14 @@ describe('SpecializedTakeoffPanelComponent', () => {
       corePanel.committed.emit();
 
       expect(assemblyFacadeMock.takeoffCommitted).toHaveBeenCalledTimes(1);
+    });
+
+    it('should expose stage item loading signal from facade', () => {
+      const stageItemLoading = assemblyFacadeMock.stageItemLoading as ReturnType<typeof signal<boolean>>;
+      stageItemLoading.set(true);
+      createComponent();
+
+      expect(component.stageItemLoading()).toBe(true);
     });
   });
 
@@ -295,7 +304,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
       component.onStageChanged(SpecializedTakeoffStages.Accessories);
       tick();
 
-      expect(assemblyFacadeMock.specializedStageItemDeselected).toHaveBeenCalled()
+      expect(assemblyFacadeMock.specializedStageItemDeselected).toHaveBeenCalled();
     }));
   });
 

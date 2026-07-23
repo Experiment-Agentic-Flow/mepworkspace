@@ -130,40 +130,40 @@ export class StageItemsComponent {
   }
 
   private syncFormControlDisabledState() {
-  toObservable(this.assemblyFacade.assemblyType)
-    .pipe(distinctUntilChanged(), takeUntilDestroyed())
-    .subscribe((assemblyType) => {
-      const countDisabled = assemblyType === AssemblyType.Length;
-      const lengthDisabled = assemblyType === AssemblyType.Count;
+    toObservable(this.assemblyFacade.assemblyType)
+      .pipe(distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe((assemblyType) => {
+        const countDisabled = assemblyType === AssemblyType.Length;
+        const lengthDisabled = assemblyType === AssemblyType.Count;
 
-      if (countDisabled) {
-        this.measureForm.controls.count.reset(undefined, { emitEvent: false });
-        this.measureForm.controls.count.disable({ emitEvent: false });
-      } else {
-        this.measureForm.controls.count.enable({ emitEvent: false });
-      }
-
-      if (lengthDisabled) {
-        this.measureForm.controls.length.reset(undefined, { emitEvent: false });
-        this.measureForm.controls.length.disable({ emitEvent: false });
-        this.lengthMultiplierControl.reset(undefined, { emitEvent: false });
-        this.lengthMultiplierControl.disable({ emitEvent: false });
-        this.lengthAdditionControl.reset(undefined, { emitEvent: false });
-        this.lengthAdditionControl.disable({ emitEvent: false });
-      } else {
-        if (this.isWiringStage()) {
-          this.measureForm.controls.length.setValue(this.selectedStageHeader()?.length ?? 0, { emitEvent: false });
+        if (countDisabled) {
+          this.measureForm.controls.count.reset(undefined, { emitEvent: false });
+          this.measureForm.controls.count.disable({ emitEvent: false });
+        } else {
+          this.measureForm.controls.count.enable({ emitEvent: false });
         }
-        this.measureForm.controls.length.enable({ emitEvent: false });
-        this.lengthMultiplierControl.setValue(this.selectedStageHeader()?.lengthMultiplier, { emitEvent: false });
-        this.lengthMultiplierControl.enable({ emitEvent: true });
-        this.lengthAdditionControl.setValue(this.selectedStageHeader()?.lengthAddition, { emitEvent: false });
-        this.lengthAdditionControl.enable({ emitEvent: true });
-      }
 
-      this.measureForm.updateValueAndValidity({ emitEvent: true });
-    });
-}
+        if (lengthDisabled) {
+          this.measureForm.controls.length.reset(undefined, { emitEvent: false });
+          this.measureForm.controls.length.disable({ emitEvent: false });
+          this.lengthMultiplierControl.reset(undefined, { emitEvent: false });
+          this.lengthMultiplierControl.disable({ emitEvent: false });
+          this.lengthAdditionControl.reset(undefined, { emitEvent: false });
+          this.lengthAdditionControl.disable({ emitEvent: false });
+        } else {
+          if (this.isWiringStage()) {
+            this.measureForm.controls.length.setValue(this.selectedStageHeader()?.length ?? 0, { emitEvent: false });
+          }
+          this.measureForm.controls.length.enable({ emitEvent: false });
+          this.lengthMultiplierControl.setValue(this.selectedStageHeader()?.lengthMultiplier, { emitEvent: false });
+          this.lengthMultiplierControl.enable({ emitEvent: true });
+          this.lengthAdditionControl.setValue(this.selectedStageHeader()?.lengthAddition, { emitEvent: false });
+          this.lengthAdditionControl.enable({ emitEvent: true });
+        }
+
+        this.measureForm.updateValueAndValidity({ emitEvent: true });
+      });
+  }
 
   private trackFormValidity() {
     this.measureForm.statusChanges
