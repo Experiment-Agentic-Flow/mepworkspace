@@ -496,4 +496,59 @@ describe('WbsTagsGridComponent', () => {
     expect(event.event.stopImmediatePropagation).toHaveBeenCalled();
     expect(event.component.saveEditData).toHaveBeenCalled();
   });
+
+  describe('reorderEnabled', () => {
+    it('should hide the reorder toolbar item by default (AC7)', () => {
+      initializeComponent();
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toBe(false);
+    });
+
+    it('should show the reorder toolbar item when reorderEnabled is true on init', () => {
+      fixture = TestBed.createComponent(WbsTagsGridComponent);
+      component = fixture.componentInstance;
+      component.reorderEnabled = true;
+      component.gridOptions = (<any>{
+        columns: [],
+        editing: { mode: 'cell' },
+        selection: { showRowSelector: undefined },
+        toolbarOptions: { visible: false, items: [{ disableItem$: of(false), tooltipText$: of('') }] },
+        dataSource: <any>{},
+      }) as MEPGridOptions;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toBe(true);
+    });
+
+    it('should update reorder visibility when reorderEnabled changes via ngOnChanges', () => {
+      initializeComponent();
+
+      component.reorderEnabled = true;
+      component.ngOnChanges({ reorderEnabled: {} as any });
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toBe(true);
+    });
+
+    it('should not update reorder visibility when an unrelated input changes', () => {
+      initializeComponent();
+
+      component.ngOnChanges({ gridOptions: {} as any });
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toBe(false);
+    });
+  });
+
+  describe('onRowMoved', () => {
+    it('should forward the row-moved event emitted by mep-grid', (done) => {
+      initializeComponent();
+
+      const rowMove = { itemToMove: { id: '1' }, lowerBoundKey: null, upperBoundKey: '2' };
+      component.onRowMoved.subscribe((emitted) => {
+        expect(emitted).toEqual(rowMove);
+        done();
+      });
+
+      component.onRowMoved.emit(rowMove as any);
+    });
+  });
 });

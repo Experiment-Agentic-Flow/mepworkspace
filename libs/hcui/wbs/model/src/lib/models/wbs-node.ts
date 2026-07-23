@@ -41,4 +41,12 @@ export interface WbsNode {
    * **Note:** Default nodes never appear directly in customer forests; only their copies do.
    */
   isDefaultNodeCopy?: boolean;
+
+  /**
+   * Fractional-key sort order for company-default WBS tag reordering, mirroring the backend's decimal `OrderKey`.
+   * This is a fractional key (e.g. `1.5`), not an integer sequence - a midpoint insert between two neighboring
+   * tags averages their `orderKey` values, so gaps are expected and must not be treated as significant.
+   * `undefined` when no order has been explicitly defined yet for the tag's category (natural-sort fallback applies).
+   */
+  orderKey?: number;
 }

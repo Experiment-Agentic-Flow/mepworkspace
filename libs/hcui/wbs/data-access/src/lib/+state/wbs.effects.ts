@@ -259,6 +259,7 @@ export class WbsEffects {
                       treeId: tag.treeId,
                       deleted: tag.deleted,
                       isDefaultNodeCopy: tag.isDefaultNodeCopy != null ? tag.isDefaultNodeCopy : false,
+                      orderKey: tag.orderKey,
                     }
                 )
               );
@@ -477,6 +478,7 @@ export class WbsEffects {
                 nodeName: node.nodeName,
                 isDefaultNodeCopy: node.isDefaultNodeCopy != null ? node.isDefaultNodeCopy : false,
                 deleted: node.deleted != null ? node.deleted : false,
+                orderKey: node.orderKey,
               };
 
               if (defaultNodesToCreate.some((defaultNode) => nodeResult.id === defaultNode.id)) {
@@ -493,12 +495,13 @@ export class WbsEffects {
               defaultDeletedNodes: defaultNodesToDelete,
               forestId: action.forestId,
               treeId: action.treeId,
+              isReorder: action.isReorder,
             });
           }),
           catchError((error) => {
-            this.showToasterMessage(action.nodes);
+            this.showToasterMessage(action.nodes, action.isReorder);
             console.error(error.message);
-            return of(WbsActions.bulkUpdateNodesFailure({ nodes: action.nodes }));
+            return of(WbsActions.bulkUpdateNodesFailure({ nodes: action.nodes, isReorder: action.isReorder }));
           })
         );
       })
@@ -572,7 +575,13 @@ export class WbsEffects {
     { dispatch: false }
   );
 
-  private showToasterMessage(actionNodes) {
+  private showToasterMessage(actionNodes, isReorder?: boolean) {
+    if (isReorder === true) {
+      const errorMessage = this.translocoService.translate('workBreakdownStructure.workBreakdownData.reorderTagFail');
+      this.toastService.error(errorMessage);
+      return;
+    }
+
     let nodes = actionNodes.filter((node) => node.deleted === true);
     if (nodes.length != 0) {
       const errorMessage = this.translocoService.translate('workBreakdownStructure.workBreakdownData.deleteTagFail');

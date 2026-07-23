@@ -216,6 +216,24 @@ describe('WbsFacade', () => {
     );
   });
 
+  it('bulkUpdateNodes() should include isReorder in the dispatched action when explicitly passed', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jest.fn();
+    const subject = TestBed.inject(WbsFacade);
+
+    const wbsNodes: WbsNode[] = [<any>{ forestId: 'testForestId', treeId: 'testTreeId', nodeName: 'testNodeName' }];
+    subject.bulkUpdateNodes(wbsNodes, 'testForestId', 'testTreeId', true);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      WbsActions.bulkUpdateNodes({
+        nodes: wbsNodes,
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        isReorder: true,
+      })
+    );
+  });
+
   it('defaultNodeCopies$ should return the default nodes copies from state', () => {
     const expected: WbsNode[] = [
       <any>{
@@ -310,6 +328,64 @@ describe('WbsFacade', () => {
         a: node,
       })
     );
+  });
+
+  it('tagCreatedSuccess$ should not emit for a reorder-only bulk update', () => {
+    const subject = TestBed.inject(WbsFacade);
+    const node = <any>{ id: '112', nodeName: 'blabla', treeId: 'f1', deleted: false };
+    actions$ = hot('a', {
+      a: WbsActions.bulkUpdateNodesSuccess({
+        nodes: [node],
+        defaultDeletedNodes: [],
+        forestId: '1',
+        treeId: 'f1',
+        isReorder: true,
+      }),
+    });
+
+    expect(subject.tagCreatedSuccess$).toBeObservable(hot('-'));
+  });
+
+  it('tagCreatedFailure$ should not emit for a reorder-only bulk update', () => {
+    const subject = TestBed.inject(WbsFacade);
+    const node = <any>{ id: '112', nodeName: 'blabla', treeId: 'f1', deleted: false };
+    actions$ = hot('a', {
+      a: WbsActions.bulkUpdateNodesFailure({
+        nodes: [node],
+        isReorder: true,
+      }),
+    });
+
+    expect(subject.tagCreatedFailure$).toBeObservable(hot('-'));
+  });
+
+  it('tagReorderedFailure$ should be triggered by a reorder-flagged bulkUpdateNodesFailure', () => {
+    const subject = TestBed.inject(WbsFacade);
+    const node = <any>{ id: '112', nodeName: 'blabla', treeId: 'f1', deleted: false };
+    actions$ = hot('a', {
+      a: WbsActions.bulkUpdateNodesFailure({
+        nodes: [node],
+        isReorder: true,
+      }),
+    });
+
+    expect(subject.tagReorderedFailure$).toBeObservable(
+      hot('a', {
+        a: node,
+      })
+    );
+  });
+
+  it('tagReorderedFailure$ should not emit for a non-reorder bulkUpdateNodesFailure', () => {
+    const subject = TestBed.inject(WbsFacade);
+    const node = <any>{ id: '112', nodeName: 'blabla', treeId: 'f1', deleted: false };
+    actions$ = hot('a', {
+      a: WbsActions.bulkUpdateNodesFailure({
+        nodes: [node],
+      }),
+    });
+
+    expect(subject.tagReorderedFailure$).toBeObservable(hot('-'));
   });
 
   it('tagDeletedSuccess$ should be triggered by bulkUpdateNodesSuccess and return the node being deleted', () => {

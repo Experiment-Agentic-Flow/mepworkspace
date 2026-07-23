@@ -58,6 +58,7 @@ describe('WbsTagsService', () => {
         treeId: expectedSelectedCategory.id,
         forestId: expectedSelectedCategory.forestId,
         deleted: false,
+        orderKey: 1,
       };
       expect(bulkUpdateNodespy).toHaveBeenCalledWith(
         [expectedNewTag],
@@ -98,6 +99,7 @@ describe('WbsTagsService', () => {
         forestId: expectedSelectedCategory.forestId,
         deleted: false,
         isDefaultNodeCopy: false,
+        orderKey: 1,
       };
 
       subject.onSaveTag({ name: deletedWbsNode.nodeName });
@@ -141,6 +143,7 @@ describe('WbsTagsService', () => {
         forestId: expectedSelectedCategory.forestId,
         deleted: false,
         isDefaultNodeCopy: defaultWbsNodeCopy.isDefaultNodeCopy,
+        orderKey: 1,
       };
 
       subject.onSaveTag({ name: defaultWbsNodeCopy.nodeName });
@@ -151,7 +154,93 @@ describe('WbsTagsService', () => {
         expectedSelectedCategory.id
       );
     });
+
+    it('should assign the new tag an orderKey at the top of the category when existing tags already have an orderKey (AC3)', () => {
+      const expectedSelectedCategory = {
+        id: '1',
+        name: 'categor1',
+        treeName: 'wbsCategory1',
+        forestId: 'companyForest1',
+        industry: Industry.Electrical,
+      };
+
+      const wbsFacade = TestBed.inject(WbsFacade);
+      wbsFacade.selectedCategory$ = of(expectedSelectedCategory);
+      wbsFacade.defaultNodeCopies$ = of([]);
+      wbsFacade.deletedWbsNodes$ = of([]);
+      wbsFacade.wbsNodes$ = of([
+        <any>{ id: 'a', nodeName: 'aaa', treeId: '1', forestId: 'companyForest1', orderKey: 2 },
+        <any>{ id: 'b', nodeName: 'bbb', treeId: '1', forestId: 'companyForest1', orderKey: 4 },
+      ]);
+
+      const tagId = '4321';
+      Guid.create = jest.fn().mockReturnValue(tagId);
+
+      const subject = TestBed.inject(WbsTagsService);
+      const bulkUpdateNodespy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
+      subject.onSaveTag({ name: 'newTag2' });
+
+      const expectedNewTag: WbsNode = {
+        id: tagId,
+        nodeName: 'newTag2',
+        treeId: expectedSelectedCategory.id,
+        forestId: expectedSelectedCategory.forestId,
+        deleted: false,
+        orderKey: 1,
+      };
+      expect(bulkUpdateNodespy).toHaveBeenCalledWith(
+        [expectedNewTag],
+        expectedSelectedCategory.forestId,
+        expectedSelectedCategory.id
+      );
+    });
+
+    it('should materialize a whole-number decimal baseline for all existing tags when none has an orderKey yet (A9)', () => {
+      const expectedSelectedCategory = {
+        id: '1',
+        name: 'categor1',
+        treeName: 'wbsCategory1',
+        forestId: 'companyForest1',
+        industry: Industry.Electrical,
+      };
+
+      const wbsFacade = TestBed.inject(WbsFacade);
+      wbsFacade.selectedCategory$ = of(expectedSelectedCategory);
+      wbsFacade.defaultNodeCopies$ = of([]);
+      wbsFacade.deletedWbsNodes$ = of([]);
+      wbsFacade.wbsNodes$ = of([
+        <any>{ id: 'a', nodeName: 'bbb', treeId: '1', forestId: 'companyForest1' },
+        <any>{ id: 'b', nodeName: 'aaa', treeId: '1', forestId: 'companyForest1' },
+      ]);
+
+      const tagId = '4321';
+      Guid.create = jest.fn().mockReturnValue(tagId);
+
+      const subject = TestBed.inject(WbsTagsService);
+      const bulkUpdateNodespy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
+
+      subject.onSaveTag({ name: 'newTag1' });
+
+      const expectedNewTag: WbsNode = {
+        id: tagId,
+        nodeName: 'newTag1',
+        treeId: expectedSelectedCategory.id,
+        forestId: expectedSelectedCategory.forestId,
+        deleted: false,
+        orderKey: 0.5,
+      };
+      expect(bulkUpdateNodespy).toHaveBeenCalledWith(
+        [
+          expect.objectContaining({ id: 'b', nodeName: 'aaa', orderKey: 1 }),
+          expect.objectContaining({ id: 'a', nodeName: 'bbb', orderKey: 2 }),
+          expectedNewTag,
+        ],
+        expectedSelectedCategory.forestId,
+        expectedSelectedCategory.id
+      );
+    });
   });
+
 
   describe('onDeleteTag', () => {
     it('should delete a company tag', () => {

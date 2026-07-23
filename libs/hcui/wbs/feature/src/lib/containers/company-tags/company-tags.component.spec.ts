@@ -2,7 +2,7 @@ import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { CompanyTagsComponent } from './company-tags.component';
 import { CompanyTagsGridConfig } from './configuration/company-tags-grid-config';
 import { MockService } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, provideZoneChangeDetection } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, provideZoneChangeDetection, signal } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WbsTagsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -15,6 +15,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CommonModule } from '@angular/common';
 import { WbsTagsService } from '../../services/wbs-tags.service';
 import DataSource from 'devextreme/data/data_source';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('CompanyTagsComponent', () => {
   @Component({
@@ -70,6 +71,10 @@ describe('CompanyTagsComponent', () => {
       getTagCreatedFailure() {},
     };
 
+    const featureFlagsApiStub: Partial<FeatureFlagsApi> = {
+      getFlagStatus: jest.fn().mockReturnValue(signal(false)),
+    };
+
     TestBed.configureTestingModule({
       imports: [
         CompanyTagsComponent,
@@ -106,6 +111,7 @@ describe('CompanyTagsComponent', () => {
         },
         { provide: MepToastService, useFactory: () => toastService },
         { provide: WbsTagsService, useFactory: () => wbsTagsServiceStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
         provideZoneChangeDetection(),
       ],
     })
@@ -497,5 +503,123 @@ describe('CompanyTagsComponent', () => {
 
       expect(expected).toEqual(new Error('Failure'));
     }));
+  });
+
+  describe('reorderEnabled', () => {
+    it('should reflect the TruEst_WbsTagOrdering feature flag status', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.reorderEnabled()).toBe(true);
+      expect(featureFlagsApi.getFlagStatus).toHaveBeenCalledWith('TruEst_WbsTagOrdering');
+    });
+  });
+
+  describe('onRowMoved', () => {
+    function setup(existingNodes: WbsNode[]) {
+      const wbsFacade = TestBed.inject(WbsFacade);
+      wbsFacade.wbsNodes$ = of(existingNodes);
+      wbsFacade.selectedCategory$ = of({
+        id: 't1',
+        name: 'category1',
+        treeName: 'wbsCategory1',
+        forestId: 'f1',
+        industry: Industry.Electrical,
+      });
+      const bulkUpdateNodesSpy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      return { component, bulkUpdateNodesSpy };
+    }
+
+    it('should compute the midpoint orderKey when moved between two neighbors', () => {
+      const { component, bulkUpdateNodesSpy } = setup([
+        <any>{ id: 'a', nodeName: 'a', treeId: 't1', forestId: 'f1', orderKey: 1 },
+        <any>{ id: 'b', nodeName: 'b', treeId: 't1', forestId: 'f1', orderKey: 2 },
+        <any>{ id: 'c', nodeName: 'c', treeId: 't1', forestId: 'f1', orderKey: 3 },
+      ]);
+
+      component.onRowMoved({ itemToMove: { id: 'c' }, lowerBoundKey: 'a', upperBoundKey: 'b' } as any);
+
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(
+        [expect.objectContaining({ id: 'c', orderKey: 1.5 })],
+        'f1',
+        't1',
+        true
+      );
+    });
+
+    it('should compute the top-boundary orderKey when moved to the top of the list', () => {
+      const { component, bulkUpdateNodesSpy } = setup([
+        <any>{ id: 'a', nodeName: 'a', treeId: 't1', forestId: 'f1', orderKey: 2 },
+        <any>{ id: 'b', nodeName: 'b', treeId: 't1', forestId: 'f1', orderKey: 4 },
+      ]);
+
+      component.onRowMoved({ itemToMove: { id: 'b' }, lowerBoundKey: null, upperBoundKey: 'a' } as any);
+
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(
+        [expect.objectContaining({ id: 'b', orderKey: 1 })],
+        'f1',
+        't1',
+        true
+      );
+    });
+
+    it('should compute the bottom-boundary orderKey when moved to the bottom of the list', () => {
+      const { component, bulkUpdateNodesSpy } = setup([
+        <any>{ id: 'a', nodeName: 'a', treeId: 't1', forestId: 'f1', orderKey: 2 },
+        <any>{ id: 'b', nodeName: 'b', treeId: 't1', forestId: 'f1', orderKey: 4 },
+      ]);
+
+      component.onRowMoved({ itemToMove: { id: 'a' }, lowerBoundKey: 'b', upperBoundKey: null } as any);
+
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(
+        [expect.objectContaining({ id: 'a', orderKey: 5 })],
+        'f1',
+        't1',
+        true
+      );
+    });
+
+    it('should materialize a whole-number baseline for every tag when the category has never been reordered', () => {
+      const { component, bulkUpdateNodesSpy } = setup([
+        <any>{ id: 'a', nodeName: 'bbb', treeId: 't1', forestId: 'f1' },
+        <any>{ id: 'b', nodeName: 'aaa', treeId: 't1', forestId: 'f1' },
+      ]);
+
+      component.onRowMoved({ itemToMove: { id: 'a' }, lowerBoundKey: 'b', upperBoundKey: null } as any);
+
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(
+        [expect.objectContaining({ id: 'b', orderKey: 1 }), expect.objectContaining({ id: 'a', orderKey: 2 })],
+        'f1',
+        't1',
+        true
+      );
+    });
+
+    it('should do nothing when the moved item cannot be found', () => {
+      const { component, bulkUpdateNodesSpy } = setup([
+        <any>{ id: 'a', nodeName: 'a', treeId: 't1', forestId: 'f1', orderKey: 1 },
+      ]);
+
+      component.onRowMoved({ itemToMove: { id: 'unknown' }, lowerBoundKey: null, upperBoundKey: null } as any);
+
+      expect(bulkUpdateNodesSpy).not.toHaveBeenCalled();
+    });
+
+    it('should default to orderKey 1 when the category has no other tags', () => {
+      const { component, bulkUpdateNodesSpy } = setup([<any>{ id: 'a', nodeName: 'a', treeId: 't1', forestId: 'f1' }]);
+
+      component.onRowMoved({ itemToMove: { id: 'a' }, lowerBoundKey: null, upperBoundKey: null } as any);
+
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith([expect.objectContaining({ id: 'a', orderKey: 1 })], 'f1', 't1', true);
+    });
   });
 });

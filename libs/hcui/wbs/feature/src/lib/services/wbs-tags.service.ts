@@ -1,7 +1,12 @@
 import { Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import {
+  computeTopBoundaryOrderKey,
+  materializeSequentialBaseline,
+  sortNodesByOrderKey,
+  WbsNode,
+} from '@hcworkspace/hcui/wbs/model';
 import { Guid } from 'guid-typescript';
 import { Observable, Observer, filter, map, raceWith, take } from 'rxjs';
 import { cloneDeep } from 'lodash';
@@ -50,7 +55,23 @@ export class WbsTagsService {
       newTag = nodeForReactivation;
       newTag.deleted = false;
     }
-    this.wbsFacade.bulkUpdateNodes([newTag], this.categoryDetails.forestId, this.categoryDetails.id);
+
+    //A newly added tag always appears at the top of its category's order (AC3). If the category has never
+    //had an orderKey assigned, materialize a whole-number decimal baseline first (A9) so a real top-of-list
+    //neighbor exists to halve; the materialized siblings are persisted alongside the new tag in one call.
+    const existingNodes = sortNodesByOrderKey(cloneDeep(this.wbsNodes ?? []));
+    let materializedSiblings: WbsNode[] = [];
+    if (existingNodes.length > 0 && existingNodes.every((node) => node.orderKey == null)) {
+      materializeSequentialBaseline(existingNodes);
+      materializedSiblings = existingNodes;
+    }
+    newTag.orderKey = existingNodes.length > 0 ? computeTopBoundaryOrderKey(existingNodes[0].orderKey) : 1;
+
+    this.wbsFacade.bulkUpdateNodes(
+      [...materializedSiblings, newTag],
+      this.categoryDetails.forestId,
+      this.categoryDetails.id
+    );
   }
 
   onDeleteTag(tagId: string) {

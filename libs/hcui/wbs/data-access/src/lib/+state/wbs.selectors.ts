@@ -1,4 +1,5 @@
 import { Tier } from '@hcworkspace/hcui/wbs/model';
+import { sortNodesByOrderKey } from '@hcworkspace/hcui/wbs/model';
 import { SortingService } from '@hcworkspace/shared/utilities/sorting';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { WbsReferenceData } from './../models/wbsReferenceData';
@@ -56,12 +57,13 @@ const getDefaultNodeCopies = createSelector(getWbsState, (state) =>
 
 //getFilteredActiveNodes - returns filtered active nodes (default nodes and customer nodes) which are still active
 //a default node is not active if it is copied in defaultNodeCopies array and has the deleted property set to true
+//Sorted by orderKey (company-defined tag order, AC1/AC2), falling back to natural-sort by nodeName when no
+//orderKey has been explicitly defined yet for the category (AC5).
 const getFilteredActiveNodes = createSelector(getActiveNodes, getDefaultNodeCopies, (activeNodes, defaultNodeCopies) =>
-  SortingService.sortDataByProperty(
+  sortNodesByOrderKey(
     activeNodes.filter(
       (node) => !defaultNodeCopies.some((defaultNode) => defaultNode.id === node.id && defaultNode.deleted === true)
-    ),
-    'nodeName'
+    )
   )
 );
 
