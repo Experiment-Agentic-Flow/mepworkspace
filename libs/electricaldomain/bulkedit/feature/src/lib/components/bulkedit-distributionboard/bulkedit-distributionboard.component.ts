@@ -17,7 +17,7 @@ import {
 } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ViewDistributionBoard } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
 import { filter, skipWhile, take, pairwise } from 'rxjs/operators';
 
 @Component({
@@ -164,21 +164,8 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.batchApplyingDistributionBoards$
-      .pipe(
-        pairwise(),
-        filter(([prev, curr]) => prev === true && curr === false),
-        takeUntilDestroyed()
-      )
-      .subscribe(() => this.bulkEditGrid()?.repaint());
-
-    this.batchUpdatingDistributionBoards$
-      .pipe(
-        pairwise(),
-        filter(([prev, curr]) => prev === true && curr === false),
-        takeUntilDestroyed()
-      )
-      .subscribe(() => this.bulkEditGrid()?.repaint());
+    this.repaintOnCompletion(this.batchApplyingDistributionBoards$);
+    this.repaintOnCompletion(this.batchUpdatingDistributionBoards$);
   }
 
   ngOnInit(): void {
@@ -460,5 +447,15 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
 
   onValidationErrorsChanged(hasErrors: boolean): void {
     this.bulkEditFacade.setValidationErrors(hasErrors);
+  }
+
+  private repaintOnCompletion(state$: Observable<boolean>): void {
+    state$
+      .pipe(
+        pairwise(),
+        filter(([prev, curr]) => prev === true && curr === false),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => this.bulkEditGrid()?.repaint());
   }
 }
