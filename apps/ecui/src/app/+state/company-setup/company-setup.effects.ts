@@ -6,12 +6,14 @@ import * as CompanySetupActions from './company-setup.actions';
 import { LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { CompanySetupService } from '../../services/company-setup/company-setup.service';
 import { ImportStatus } from '../../models/import-status.enum';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 
 @Injectable()
 export class CompanySetupEffects {
   constructor(
     private actions$: Actions,
-    private companySetupService: CompanySetupService
+    private companySetupService: CompanySetupService,
+    private logger: Logger
   ) {}
 
   // Effect that triggers the import when a new customer is selected
@@ -68,7 +70,11 @@ export class CompanySetupEffects {
             // Fallback (should never happen as we always have at least one action)
             return of(CompanySetupActions.importCompleted());
           }),
-          catchError((_) => of(CompanySetupActions.importCompleted()))
+          // Log the failure for telemetry but let the user proceed by treating the import as completed.
+          catchError(error => {
+            this.logger.error('Company setup import failed', error);
+            return of(CompanySetupActions.importCompleted());
+          })
         );
       })
     )
@@ -93,8 +99,12 @@ export class CompanySetupEffects {
               ofType(CompanySetupActions.costLibraryImportCompleted, CompanySetupActions.importCompleted)
             )
           ),
-          catchError((_) => of(CompanySetupActions.costLibraryImportCompleted()))
-        );
+          // Log the failure for telemetry but let the user proceed by treating the import as completed.
+          catchError(error => {
+            this.logger.error('Cost library import status polling failed', error);
+            return of(CompanySetupActions.costLibraryImportCompleted());
+          })
+        )
       })
     )
   );
@@ -113,10 +123,16 @@ export class CompanySetupEffects {
             }
             return CompanySetupActions.pollImportStatus(); // Continue polling
           }),
-          takeUntil(
-            this.actions$.pipe(ofType(CompanySetupActions.unitsImportCompleted, CompanySetupActions.importCompleted))
-          ),
-          catchError((_) => of(CompanySetupActions.unitsImportCompleted()))
+          takeUntil(this.actions$.pipe(
+            ofType(CompanySetupActions.unitsImportCompleted,
+              CompanySetupActions.importCompleted
+            )
+          )),
+          // Log the failure for telemetry but let the user proceed by treating the import as completed.
+          catchError(error => {
+            this.logger.error('Units import status polling failed', error);
+            return of(CompanySetupActions.unitsImportCompleted());
+          })
         );
       })
     )

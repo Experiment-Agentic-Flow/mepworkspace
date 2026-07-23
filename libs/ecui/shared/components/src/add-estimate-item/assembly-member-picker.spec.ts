@@ -12,14 +12,15 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/model';
+import { AssemblyMemberPickerEntry } from './assembly-member-picker-entry';
 
 describe(AssemblyMemberPicker.name, () => {
   let subject: AssemblyMemberPicker;
   let assemblyDto: AssemblyDto;
-  let entryPickItem: { takeoffItem: AddEstimateTakeoffItem; memberIndex: number; memberType: AssemblyMemberType };
-  let entryPickList: { takeoffItem: AddEstimateTakeoffItem; memberIndex: number; memberType: AssemblyMemberType };
-  let entryLookup1: { takeoffItem: AddEstimateTakeoffItem; memberIndex: number; memberType: AssemblyMemberType };
-  let entryLookup2: { takeoffItem: AddEstimateTakeoffItem; memberIndex: number; memberType: AssemblyMemberType };
+  let entryPickItem: AssemblyMemberPickerEntry;
+  let entryPickList: AssemblyMemberPickerEntry;
+  let entryLookup1: AssemblyMemberPickerEntry;
+  let entryLookup2: AssemblyMemberPickerEntry;
 
   const variable1 = new Variable('id1', 'twoChoices', 'ft', [
     { code: 11, name: 'one 1' } as VariableChoice,
@@ -100,10 +101,10 @@ describe(AssemblyMemberPicker.name, () => {
     const bli = BrowserListItem.createFromAssemblyDto(assemblyDto, '');
 
     takeoffItem.loadFromBrowserListItem(bli);
-    entryPickItem = { takeoffItem: takeoffItem, memberIndex: 1, memberType: AssemblyMemberType.PickItem };
-    entryPickList = { takeoffItem: takeoffItem, memberIndex: 2, memberType: AssemblyMemberType.PickList };
-    entryLookup1 = { takeoffItem: takeoffItem, memberIndex: 0, memberType: AssemblyMemberType.Lookup };
-    entryLookup2 = { takeoffItem: takeoffItem, memberIndex: 1, memberType: AssemblyMemberType.Lookup };
+    entryPickItem = new AssemblyMemberPickerEntry(takeoffItem, 1, AssemblyMemberType.PickItem);
+    entryPickList = new AssemblyMemberPickerEntry(takeoffItem, 2, AssemblyMemberType.PickList);
+    entryLookup1 = new AssemblyMemberPickerEntry(takeoffItem, 0, AssemblyMemberType.Lookup);
+    entryLookup2 = new AssemblyMemberPickerEntry(takeoffItem, 1, AssemblyMemberType.Lookup);
 
     const translate: (key: string, params?: Record<string, unknown>, lang?: string) => string = (key, params, lang) => {
       return 'addFromCostLibraryBrowser.' + key;

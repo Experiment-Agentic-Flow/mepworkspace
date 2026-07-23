@@ -22,7 +22,8 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -37,11 +38,20 @@ describe('AutocountFacade', () => {
   let actions$: Observable<Action>;
   let store: MockStore<AutocountPartialState>;
   let drawingsApi: DrawingsApi;
-  let featureFlagsApi: FeatureFlagsApi;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
+  let userSettingsApi: UserSettingsApi;
 
   beforeEach(() => {
+    jest.resetAllMocks();
     drawingsApi = MockService(DrawingsApi, { selectedDrawing: signal(undefined) });
-    featureFlagsApi = MockService(FeatureFlagsApi, { getFlagStatus: jest.fn().mockReturnValue(signal(false)) });
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      aiAutoCountToggle: signal(false),
+      aiAutoCount: signal(false),
+      aiSymbolLibrary: signal(false),
+    });
+    userSettingsApi = MockService(UserSettingsApi, {
+      linkedSetting: jest.fn().mockReturnValue(signal(false)),
+    });
 
     TestBed.configureTestingModule({
       providers: [
@@ -49,7 +59,8 @@ describe('AutocountFacade', () => {
         provideMockStore({ initialState }),
         provideMockActions(() => actions$),
         { provide: DrawingsApi, useValue: drawingsApi },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
+        { provide: UserSettingsApi, useValue: userSettingsApi },
       ],
     });
 
@@ -74,11 +85,33 @@ describe('AutocountFacade', () => {
     });
   });
 
+  describe('reviewDraft', () => {
+    it('should expose the draft style and layer ids from the store', () => {
+      jest.spyOn(store as any, 'selectSignal').mockReturnValue(signal({ styleId: 'style-id', layerId: 'layer-id' }) as any);
+
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      expect(autocountFacade.reviewDraft()).toEqual({ styleId: 'style-id', layerId: 'layer-id' });
+    });
+  });
+
   describe('closeContext', () => {
     it('should dispatch closeContext', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
       autocountFacade.closeContext();
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.closeContext());
+    });
+  });
+
+  describe('saveStyleAndLayerId', () => {
+    it('should dispatch saveStyleAndLayerId', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.saveStyleAndLayerId('search-id', 'style-id', 'layer-id');
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AutocountActions.saveStyleAndLayerId({ searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id' })
+      );
     });
   });
 
@@ -92,7 +125,6 @@ describe('AutocountFacade', () => {
 
   describe('definePrimarySearch', () => {
     it('should dispatch definePrimarySearch when autocountAI flag is off', () => {
-      (featureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(false));
       autocountFacade = TestBed.inject(AutocountFacade);
 
       const area = { patternHeight: 1, patternWidth: 2, patternX: 3, patternY: 4 } as PatternSearchArea;
@@ -102,7 +134,7 @@ describe('AutocountFacade', () => {
     });
 
     it('should dispatch createPatternSearch when autocountAI flag is on', () => {
-      (featureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiAutoCount').mockReturnValue(true);
       drawingsApi.selectedDrawing = signal({ pngPath: 'test-png-url' } as Drawing);
       autocountFacade = TestBed.inject(AutocountFacade);
 
@@ -129,7 +161,7 @@ describe('AutocountFacade', () => {
     });
 
     it('should call createPatternSearch with isV2 true when autocountAI flag is on', () => {
-      (featureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiAutoCount').mockReturnValue(true);
       drawingsApi.selectedDrawing = signal({ pngPath: 'test-png-url' } as Drawing);
       autocountFacade = TestBed.inject(AutocountFacade);
       const createPatternSearchSpy = jest
@@ -158,7 +190,7 @@ describe('AutocountFacade', () => {
     });
 
     it('should include points in the template when area has points and autocountAI flag is on', () => {
-      (featureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiAutoCount').mockReturnValue(true);
       drawingsApi.selectedDrawing = signal({ pngPath: 'test-png-url' } as Drawing);
       autocountFacade = TestBed.inject(AutocountFacade);
 
@@ -186,6 +218,64 @@ describe('AutocountFacade', () => {
           isV2: true,
         })
       );
+    });
+  });
+
+  describe('AI feature settings', () => {
+    it('should grant AI Auto Count and AI Symbol Library only when the beta toggle is enabled for assigned users', () => {
+      const betaToggle = signal(true);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiAutoCountToggle').mockReturnValue(true);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiAutoCount').mockReturnValue(false);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockReturnValue(false);
+      jest.spyOn(userSettingsApi, 'linkedSetting').mockReturnValue(betaToggle);
+
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      expect(autocountFacade.autocountAiEnabled()).toBe(true);
+      expect(autocountFacade.symbolLibraryEnabled()).toBe(true);
+      expect(sharedGraphicalTakeoffFeatures.aiAutoCount).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFeatures.aiSymbolLibrary).not.toHaveBeenCalled();
+    });
+
+    it('should deny AI Auto Count and AI Symbol Library when the beta toggle is disabled for assigned users', () => {
+      const betaToggle = signal(false);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiAutoCountToggle').mockReturnValue(true);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiAutoCount').mockReturnValue(true);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockReturnValue(true);
+      jest.spyOn(userSettingsApi, 'linkedSetting').mockReturnValue(betaToggle);
+
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      expect(autocountFacade.autocountAiEnabled()).toBe(false);
+      expect(autocountFacade.symbolLibraryEnabled()).toBe(false);
+      expect(sharedGraphicalTakeoffFeatures.aiAutoCount).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFeatures.aiSymbolLibrary).not.toHaveBeenCalled();
+    });
+
+    it('should use the AI Auto Count flag when the user is not assigned to the beta toggle', () => {
+      const betaToggle = signal(true);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiAutoCountToggle').mockReturnValue(false);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiAutoCount').mockReturnValue(true);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockReturnValue(false);
+      jest.spyOn(userSettingsApi, 'linkedSetting').mockReturnValue(betaToggle);
+
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      expect(autocountFacade.autocountAiEnabled()).toBe(true);
+      expect(autocountFacade.symbolLibraryEnabled()).toBe(false);
+    });
+
+    it('should use the AI Symbol Library flag when the user is not assigned to the beta toggle', () => {
+      const betaToggle = signal(true);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiAutoCountToggle').mockReturnValue(false);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiAutoCount').mockReturnValue(false);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockReturnValue(true);
+      jest.spyOn(userSettingsApi, 'linkedSetting').mockReturnValue(betaToggle);
+
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      expect(autocountFacade.autocountAiEnabled()).toBe(false);
+      expect(autocountFacade.symbolLibraryEnabled()).toBe(true);
     });
   });
 

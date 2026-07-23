@@ -76,6 +76,7 @@ import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ViewPortHelper } from './viewport-helper';
+import { AssemblyMemberPickerEntry } from './assembly-member-picker-entry';
 
 // TODO:  This AddEstimateItemComponent component is not really named correctly.
 //        It does not "add" EstimateItems.
@@ -284,10 +285,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
   public takeoffList: AddEstimateTakeoffItem[] = [];
 
   // this is the set of items to be added to the takeoffList including data for resolving assemblies (pickAssemblyMembers) which might be an empty array of no resoltion needed
-  private takeoffResolveList: {
-    takeoffItem: AddEstimateTakeoffItem;
-    pickAssemblyMembers: { takeoffItem: AddEstimateTakeoffItem; memberIndex: number; memberType: AssemblyMemberType }[];
-  }[] = [];
+  private takeoffResolveList: {takeoffItem: AddEstimateTakeoffItem, pickAssemblyMembers: AssemblyMemberPickerEntry[]}[] = [];
   private takeoffResolveListIndex = 0;
 
   protected maxCharItemsOrAssemblies: string = '';
@@ -1500,11 +1498,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
 
       specVariables.forEach((v, index) => {
         takeoffItem.assemblySpecVariablesResolved[index] = undefined;
-        resolveEntry.pickAssemblyMembers.push({
-          takeoffItem: takeoffItem,
-          memberIndex: index,
-          memberType: AssemblyMemberType.Lookup,
-        });
+        resolveEntry.pickAssemblyMembers.push(new AssemblyMemberPickerEntry(takeoffItem, index, AssemblyMemberType.Lookup));
         const choice = v.choices.find((c) => c.code === v.initialValue);
         if (choice) {
           takeoffItem.assemblySpecVariablesResolved[index] = choice.code;
@@ -1513,20 +1507,12 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
 
       members.forEach((member, index) => {
         if (member.memberType === AssemblyMemberType.PickItem) {
-          resolveEntry.pickAssemblyMembers.push({
-            takeoffItem: takeoffItem,
-            memberIndex: index,
-            memberType: member.memberType,
-          });
+          resolveEntry.pickAssemblyMembers.push(new AssemblyMemberPickerEntry(takeoffItem, index, member.memberType));
         } else if (member.memberType === AssemblyMemberType.PickList) {
           // if there isn't more than one item in the picklist, then there is nothing to pick
           if (member.items.length > 1)
-            resolveEntry.pickAssemblyMembers.push({
-              takeoffItem: takeoffItem,
-              memberIndex: index,
-              memberType: member.memberType,
-            });
-        }
+            resolveEntry.pickAssemblyMembers.push(new AssemblyMemberPickerEntry(takeoffItem, index, member.memberType));
+        }          
       });
 
       this.takeoffResolveList.push(resolveEntry);
@@ -1842,29 +1828,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
     this.selectedTakeoffItems = [...this.selectedTakeoffItems];
   }
 
-  //This method is not used
-  // onKeyDownSelectedTakeoffItems(event: KeyboardEvent, index: number) {
-  //   if (event.keyCode === Key.Up) {
-  //     if (index > 0) {
-  //       let element = this.takeoffList[index - 1].divElement;
-
-  //       if (element) {
-  //         element.nativeElement.focus();
-  //       }
-  //     }
-  //   }
-
-  //   if (event.keyCode === Key.Down) {
-  //     if (this.takeoffList && index < this.takeoffList.length) {
-  //       let element = this.takeoffList[index + 1].divElement;
-
-  //       if (element) {
-  //         element.nativeElement.focus();
-  //       }
-  //     }
-  //   }
-  // }
-
   private resolveItemCostCenters(item: BrowserListItem) {
     if (item.costItemsByCode) {
       const costItemsByCodeResolved = {};
@@ -1885,21 +1848,22 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   protected closePickDialogButtonClicked() {
-    // Cancel Assembly discards the assemblies that still need resolution, but plain items and
-    // assemblies from the same drag that are already fully resolved must not be lost with them.
-    // (entries whose pickAssemblyMembers is empty either never needed resolution or have finished
-    // the wizard - moveToNextAssembly() clears the list when an assembly completes).
-    // MEPTW-6640 will refine this into a per-assembly cancel with a confirmation modal.
-    const resolvedTakeoffItems = this.takeoffResolveList
-      .filter((entry) => entry.pickAssemblyMembers.length === 0)
-      .map((entry) => entry.takeoffItem);
+    // This button is currently only visible when the Assembly Resolver dialog is open.  And that is only open when 
+    // the user is moving one or more assemblies to the takeoff list and a moved assembly has one or more members that require user input.  
+    // So if the user clicks this button, they are indicating that they do not want to resolve the current assembly (and discard it) and 
+    // move on to the next one (if there is a next one).  We do not want to discard any of the other assemblies that are 
+    // part of this move operation.  Note also that because of the way the Add Items dialog works, the user can only move one or 
+    // more assemblies *or* one or more items into the Takeoff Items list in a single move operation.  So if the user is moving assemblies, 
+    // they are not moving any items and vice versa.
+    this.cancelResolveAssembly();
+  }
 
-    if (resolvedTakeoffItems.length) {
-      this.takeoffList = [...this.takeoffList, ...resolvedTakeoffItems];
-    }
+  private cancelResolveAssembly() {
+    // Mark this entry as undefined.  Later, when we are actually putting assemblies into the takeoff item list, 
+    // we will strip any undefined entries.
+    this.takeoffResolveList[this.takeoffResolveListIndex] = undefined;
 
-    this.takeoffResolveList = [];
-    this.closePickDialog();
+    this.moveToNextAssembly();
   }
 
   protected onCloseDialogButton() {
@@ -2553,13 +2517,13 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewIni
 
   private moveToNextAssembly() {
     this.takeoffResolveList[this.takeoffResolveListIndex]?.pickAssemblyMembers.clear();
-    const nextToResolve = this.takeoffResolveList.find((entry) => entry.pickAssemblyMembers.length > 0);
+    const nextToResolve = this.takeoffResolveList.find((entry) => entry?.pickAssemblyMembers.length > 0);
     if (nextToResolve) {
       this.takeoffResolveListIndex = this.takeoffResolveList.indexOf(nextToResolve);
       this.resolveNextAssembly();
     } else {
       // we are done!
-      const takeoffItems = this.takeoffResolveList.map((entry) => entry.takeoffItem);
+      const takeoffItems = this.takeoffResolveList.filter((entry) => entry != undefined).map((entry) => entry.takeoffItem);
 
       this.takeoffList = [...this.takeoffList, ...takeoffItems];
       this.closePickDialog();

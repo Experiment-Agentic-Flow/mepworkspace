@@ -62,6 +62,8 @@ export class FabuiPanelToolbarLayoutComponent {
   // --- Inputs ---
   readonly tools = input<readonly ToolbarToolId[]>([]);
   readonly activeTool = input<ToolbarToolId | null>(null);
+  readonly toolBadges = input<Partial<Record<ToolbarToolId, number>>>({});
+  readonly toolTooltips = input<Partial<Record<ToolbarToolId, string>>>({});
 
   /** Two-way bindable panel open state. Bind with `[(isPanelOpen)]="mySignal"`. */
   readonly isPanelOpen = model<boolean>(false);

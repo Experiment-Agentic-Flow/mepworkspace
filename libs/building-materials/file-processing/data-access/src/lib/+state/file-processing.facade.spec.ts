@@ -16,6 +16,7 @@ import {
   MappingOrigin,
   TargetField,
   UploadFileStatus,
+  User,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FILE_PROCESSING_FEATURE_KEY, FileProcessingState, fileProcessingReducer } from './file-processing.reducer';
 
@@ -1539,6 +1540,29 @@ describe('FileProcessingFacade', () => {
 
       expect(result.type).toBe(FileProcessingActions.confirmCalculationsFailure.type);
       expect(result.error).toBe('Confirm failed');
+    });
+  });
+
+  describe('users$', () => {
+    const mockUsers: User[] = [{ userId: 'u1', firstName: 'Alice', lastName: 'Smith', email: 'alice@example.com' }];
+
+    it('should emit empty array initially', async () => {
+      const result = await firstValueFrom(facade.users$);
+      expect(result).toEqual([]);
+    });
+
+    it('should emit users after loadUsersSuccess', async () => {
+      store.dispatch(FileProcessingActions.loadUsersSuccess({ users: mockUsers }));
+      const result = await firstValueFrom(facade.users$);
+      expect(result).toEqual(mockUsers);
+    });
+  });
+
+  describe('loadUsers()', () => {
+    it('should dispatch loadUsers action', async () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      facade.loadUsers();
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.loadUsers());
     });
   });
 });

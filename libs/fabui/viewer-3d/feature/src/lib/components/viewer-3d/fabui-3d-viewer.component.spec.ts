@@ -12,6 +12,7 @@ import {
   Viewer3DFacade,
   Viewer3DService,
 } from '@hcworkspace/fabui/viewer3D/data-access';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY } from 'rxjs';
@@ -69,7 +70,26 @@ describe('Viewer3DComponent', () => {
     mockLoadFab3DRemote.mockResolvedValue(undefined);
 
     await TestBed.configureTestingModule({
-      imports: [Viewer3DComponent],
+      imports: [
+        Viewer3DComponent,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            en: {
+              viewer3D: {
+                viewer: {
+                  loading: 'Loading 3D viewer',
+                  error: '3D viewer failed to load',
+                },
+                retry: 'Retry',
+              },
+            },
+          },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
       providers: [
         { provide: MepAuthenticateFacade, useValue: mockAuthFacade },
         { provide: Viewer3DDataAccessConfig, useValue: mockConfig },

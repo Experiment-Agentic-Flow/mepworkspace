@@ -7,6 +7,8 @@ export const ROUTE_PATHS = {
   TAKEOFF: 'takeoff',
   PROJECTS: 'projects',
   SETTINGS: 'settings',
+  REGION: 'region',
+  COMPANY_SETTINGS: 'companysettings',
   API_ERROR: 'apiError',
   INVALID_LICENSE: 'invalidLicense',
   LOGIN: 'login',
