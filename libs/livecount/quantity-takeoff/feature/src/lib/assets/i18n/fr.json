@@ -95,6 +95,9 @@
     "mergeTakeoffHeader": "Fusionner les éléments de métré",
     "mergeInto": "Fusionner dans",
     "description": "Fusionnez les éléments de métré sélectionnés dans un élément existant ou créez-en un nouveau.",
+    "existingItem": "Élément existant",
+    "selectAnItem": "Sélectionner un élément",
+    "customItem": "Article personnalisé",
     "cancel": "Annuler",
     "merge": "Fusionner"
   },
