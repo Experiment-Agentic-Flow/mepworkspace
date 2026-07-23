@@ -5,14 +5,14 @@
 // spec: specs/est-mep-estimate-trade-service-item-replace.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect, DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL } from "../../fixtures/index";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
-import { EstimatePage } from "../../pages/estimate.page";
-import { AUTH_FILE } from "../../auth/constants";
-import { extractBearerToken, readConnectLicenseId, readUserApplicationSettings } from "../../auth/token-helper";
-import { EstimateWithTakeoffItem } from "../../apis/estimates/estimateWithTakeoffItem";
-import { v4 as uuidv4 } from "uuid";
+import { test, expect, DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL } from '../../fixtures/index';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { AuditTrailGridPage } from '../../pages/audit-trail-grid.page';
+import { EstimatePage } from '../../pages/estimate.page';
+import { AUTH_FILE } from '../../auth/constants';
+import { extractBearerToken, readConnectLicenseId, readUserApplicationSettings } from '../../auth/token-helper';
+import { EstimateWithTakeoffItem } from '../../apis/estimates/estimateWithTakeoffItem';
+import { v4 as uuidv4 } from 'uuid';
 
 /**
  * Replace a count-based Trade Service item from the audit trail via the
@@ -80,7 +80,7 @@ test.describe("Audit trail - Trade Service Replace Item (Single instance)", asyn
       request,
       estimatesApi.token,
       envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl,
-      envConfig.topazDiscoveryApiBaseUrl ?? DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL
+      envConfig.topazDiscoveryApiBaseUrl ?? DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL
     );
     // We create a fresh estimate for this test rather than reusing
     // sharedTakeoffEstimate directly — only its projectId/projectName are
