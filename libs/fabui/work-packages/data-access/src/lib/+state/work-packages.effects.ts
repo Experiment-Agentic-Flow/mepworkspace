@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, mergeMap, of } from 'rxjs';
+import { catchError, map, mergeMap, of, switchMap } from 'rxjs';
 import { WorkPackagesService } from '../services/work-packages.service';
 import * as WorkPackagesActions from './work-packages.actions';
 
@@ -22,7 +22,7 @@ export class WorkPackagesEffects {
   getWorkPackagesByProject$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WorkPackagesActions.getWorkPackagesByProject),
-      mergeMap((action) =>
+      switchMap((action) =>
         this.workPackagesService
           .getWorkPackagesByProject(
             action.projectId,
@@ -47,7 +47,7 @@ export class WorkPackagesEffects {
   getAllWorkPackages$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WorkPackagesActions.getAllWorkPackages),
-      mergeMap((action) =>
+      switchMap((action) =>
         this.workPackagesService
           .getAllWorkPackages(action.request, action.apiMessagesContext ?? WorkPackagesEffects.API_CONTEXTS.getAll)
           .pipe(

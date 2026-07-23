@@ -339,7 +339,7 @@ describe('AutoCountContainerComponent', () => {
         type: 'snack-feature',
         okBtnText: 'autoCount.autoTakeoffReviewOnDrawing.review',
         icon: 'stars',
-        label: 'autoCount.autoTakeoffReviewOnDrawing.beta',
+        label: 'autoCount.beta',
       };
 
       createComponent();

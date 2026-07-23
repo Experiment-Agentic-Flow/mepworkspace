@@ -8,7 +8,12 @@ import { EmptyFileProcessingScreenComponent } from '../../components/empty-file-
 import { FileProcessingDashboardGridComponent } from '../../components/file-processing-dashboard-grid/file-processing-dashboard-grid.component';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { FileJob, FileMetadata, ToastNotificationType } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  FileJob,
+  FileMetadata,
+  ToastNotificationType,
+  User,
+} from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingStatusPollingService } from '../../services/file-processing-status-polling.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { ModusWcAlert, ModusWcButton, ModusWcIcon, ModusWcToast } from '@trimble-oss/moduswebcomponents-angular';
@@ -43,6 +48,7 @@ export class FileProcessingDashboardComponent implements OnInit, OnDestroy {
   readonly dashboardGrid = viewChild(FileProcessingDashboardGridComponent);
 
   readonly files = toSignal(this.fileProcessingFacade.fileProcessingJobs$, { initialValue: [] as FileJob[] });
+  readonly users = toSignal(this.fileProcessingFacade.users$, { initialValue: [] as User[] });
   readonly allExpanded = computed(() => this.dashboardGrid()?.allExpanded() ?? false);
 
   ngOnInit(): void {
@@ -81,6 +87,7 @@ export class FileProcessingDashboardComponent implements OnInit, OnDestroy {
     });
 
     this.fileProcessingFacade.getFiles();
+    this.fileProcessingFacade.loadUsers();
   }
 
   ngOnDestroy(): void {

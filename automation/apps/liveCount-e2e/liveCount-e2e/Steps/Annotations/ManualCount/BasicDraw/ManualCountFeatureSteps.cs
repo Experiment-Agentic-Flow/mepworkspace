@@ -529,7 +529,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 200, "delete");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(pointSelectCoords);
       _manualCountHelper.ManualCountPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _manualCountUndoPointGroup);
-      _manualCountHelper.SetPolarCountingModeAndDegree(4, "SelectCheckbox");
+      _manualCountHelper.SetPolarCountingModeAndDegree("45°", "SelectCheckbox");
     }
 
     [Then(@"the estimator moves a point and verifies its placement")]
@@ -561,7 +561,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       var isLinked = _scenarioContext.ScenarioInfo.Tags.Contains("basicDrawLinkedManualCount");
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _manualCountHelper.SetPolarDegreeAndTurnOnPolarForCounting(5, "DeselectCheckbox");
+      _manualCountHelper.SetPolarDegreeAndTurnOnPolarForCounting("90°", "DeselectCheckbox");
       if (isLinked)
       {
         DrawBasicLinkedManualCountAnnotation(fivePointDrawCoordsPolar);

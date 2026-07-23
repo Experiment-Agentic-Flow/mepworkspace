@@ -50,7 +50,7 @@ export enum QuantityTakeoffManagerActionTypes {
 
 export const rowsSelected = createAction(
   QuantityTakeoffManagerActionTypes.RowsSelected,
-  props<{ items: Array<QuantityTakeoffItem>; parentId: string; multiselectEnabled: boolean }>()
+  props<{ items: Array<QuantityTakeoffItem>; parentId: string }>()
 );
 
 export const clearRowsSelection = createAction(QuantityTakeoffManagerActionTypes.ClearRowsSelection);
