@@ -409,7 +409,28 @@ export class BulkEditGridComponent implements OnDestroy {
       };
     }
 
+    // 1. Let the parent component apply its specific configuration first 
     this.gridOptions()?.onEditorPreparing?.(event);
+
+    // 2. NOW apply the direct update logic, catching any dynamically changed dropdowns
+    if (event.parentType === 'dataRow' && (event.editorName === 'dxSelectBox' || event.editorName === 'dxLookup')) {
+      const originalOnValueChanged = event.editorOptions?.onValueChanged;
+      
+      event.editorOptions = {
+        ...event.editorOptions,
+        onValueChanged: (args: any) => {
+          if (originalOnValueChanged) {
+            originalOnValueChanged(args);
+          }
+          
+          if (args.event) {
+             event.component.closeEditCell();
+          }
+        }
+      };
+    }
+
+    // 3. Emit the final event
     this.onEditorPreparing.emit(event);
   }
 
