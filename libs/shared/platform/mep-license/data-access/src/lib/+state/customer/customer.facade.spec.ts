@@ -115,4 +115,15 @@ describe('CustomerFacade', () => {
     const action = dispatchSpy.mock.calls[0][0];
     expect(action).toEqual(LicenseActions.loadLicense({ customerId, licenseType }));
   });
+
+  it('setCustomer() should dispatch a SetCustomer action', () => {
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    const customer = createCustomer('CUSTOMER_ID_1', 'name', LicenseType.EmsNamed, 'classic-sku');
+
+    const facade = TestBed.inject(CustomerFacade);
+    facade.setCustomer(customer);
+
+    const action = dispatchSpy.mock.calls[0][0];
+    expect(action).toEqual(CustomerActions.SetCustomer({ customer }));
+  });
 });
