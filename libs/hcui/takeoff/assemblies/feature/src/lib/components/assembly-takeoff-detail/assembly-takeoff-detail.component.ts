@@ -9,6 +9,7 @@ import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoModule } from '@jsverse/transloco';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { Subject, of } from 'rxjs';
 import {
   debounceTime,
@@ -59,7 +60,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
   assemblyKey$ = this.assemblyFacade.assemblyKey$;
 
-  private readonly coreTakeoffApi = inject(CoreTakeoffApi);
+  private coreTakeoffApi = inject(CoreTakeoffApi);
 
   constructor(
     private assemblyFacade: AssemblyFacade,
