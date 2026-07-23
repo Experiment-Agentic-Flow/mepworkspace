@@ -1,4 +1,4 @@
-import { createFeatureSelector, createSelector } from '@ngrx/store';
+﻿import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { AssemblyTakeoffState, ASSEMBLY_TAKEOFF_FEATURE_KEY } from './assembly-takeoff.reducer';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { SpecializedItemContentType, StageHeader } from '@hcworkspace/hcui/takeoff/assemblies/model';

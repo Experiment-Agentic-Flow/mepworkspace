@@ -344,14 +344,12 @@ import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-o
         feature_mergeSplit: signal(true),
         feature_multiPage: signal(true),
         feature_touch: featureFlagsApi.getFlagStatus('TruEst_LC_TouchScreenSupport'),
+        feature_ai_auto_count: feature_ai('TruEst_LC_2DCanvas_AutoCountAI'),
+        feature_ai_auto_count_toggle: feature_ai('TruEst_LC_2DCanvas_AutoCountAIToggle'),
         feature_ai_takeoff_receptacles: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles'),
         feature_ai_takeoff_all: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffAll'),
         feature_ai_scales: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffScales'),
-        feature_ai_symbol_library: computed(
-          () =>
-            !disableAiFeatures() &&
-            featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffCompanyAILibrary')()
-        ),
+        feature_ai_symbol_library: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffCompanyAILibrary'),
         feature_ai_rename: feature_ai('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo'),
         feature_autoBranching: feature_ai('TruEst_LC_2DCanvas_AutoBranching'),
         feature_ai_takeoff_schedules: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffSchedules'),

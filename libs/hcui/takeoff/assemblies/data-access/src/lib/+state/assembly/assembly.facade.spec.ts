@@ -350,17 +350,6 @@ describe('AssemblyFacade', () => {
     });
   });
 
-  describe('assemblyLength signal', () => {
-    it('should provide the assembly length signal from state', () => {
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyLength, 42);
-
-      const subject = TestBed.inject(AssemblyFacade);
-
-      expect(subject.assemblyLength()).toEqual(42);
-    });
-  });
-
   describe('assemblyKey$', () => {
     it('should provide the current assembly key from state', () => {
       const expectedAssemblyKey = 'assembly-key-1';

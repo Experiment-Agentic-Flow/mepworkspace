@@ -19,6 +19,10 @@ export const initialState: SettingsState = {
 
 const sharedSettingsReducer = createReducer(
   initialState,
+  on(SharedSettingsActions.LoadUserSettings, (state: SettingsState) => ({
+    ...state,
+    isUserSettingsLoaded: false,
+  })),
   on(SharedSettingsActions.SaveUserSettingsSuccess, (state: SettingsState, action) => ({
     ...state,
     settings: action.payload,
