@@ -27,7 +27,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { EMPTY, Subject, firstValueFrom } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
@@ -45,6 +45,8 @@ import { featureScopeFactory } from '../../transloco.scope';
 })
 export class SearchTextPopupComponent {
   private static readonly SCANNING_OVERLAY_MIN_DISPLAY_MS = 4000;
+  private static readonly ALL_DRAWINGS_ANALYSIS_RETRY_DELAY_MS = 1000;
+  private static readonly MAX_ALL_DRAWINGS_ANALYSIS_PASSES = 4;
   private readonly injector = inject(Injector);
   private readonly drawingsFacade = inject(DrawingsFacade);
   private readonly textSearchFacade = inject(TextSearchFacade);
@@ -111,13 +113,19 @@ export class SearchTextPopupComponent {
     query: string;
   }>();
   /** Triggers a new all-drawings count search; switchMap cancels any in-flight request. */
-  private readonly allDrawingsSearchTrigger$ = new Subject<string>();
+  private readonly allDrawingsSearchTrigger$ = new Subject<{
+    query: string;
+    uiSessionId: number;
+    analysisPass: number;
+  }>();
 
   /** Set to true when a search is aborted (close/clear) to prevent async completions from applying highlights. */
   private searchAborted = false;
   /** Set to true when a drawing navigation was initiated from within the search popup (all-drawings dropdown). */
   private isNavigatingFromSearch = false;
   private scanningOverlayHideTimer: ReturnType<typeof setTimeout> | null = null;
+  private allDrawingsAnalysisRetryTimer: ReturnType<typeof setTimeout> | null = null;
+  private allDrawingsUiSessionId = 0;
 
   private readonly currentDrawingMatches = computed(() =>
     this.searchResultMatches().filter((m) => m.drawingId === this.currentDrawingId())
@@ -161,6 +169,7 @@ export class SearchTextPopupComponent {
         // Abort any in-flight search so its results/highlights aren't applied after the popup has closed.
         this.searchAborted = true;
         this.clearScanningOverlayHideTimer();
+        this.clearAllDrawingsAnalysisRetryTimer();
         this.isScanningOverlayVisible.set(false);
         this.isTextSearchInProgress.set(false);
         this.searchText.set('');
@@ -168,14 +177,12 @@ export class SearchTextPopupComponent {
         this.allFilesSearchResult.set(null);
         this.currentFileSearchResultIndex.set(1);
         this.searchResultMatches.set([]);
-        this.resetAllDrawingsSearch();
+        this.resetAllDrawingsSearch(true);
         this.textSearchFacade.clearTextSearch();
         this.textSearchFacade.clearAllDrawingsTextSearch();
         if (hadSearch) {
           this.textSearchFacade.clearTextSearchHighlights();
         }
-        // Clear dev/test simulation flags so next search can trigger scanning again
-        this.clearReindexSimulationFlags();
       }
     });
 
@@ -204,8 +211,9 @@ export class SearchTextPopupComponent {
 
     this.allDrawingsSearchTrigger$
       .pipe(
-        switchMap((query) =>
+        switchMap(({ query, uiSessionId, analysisPass }) =>
           this.textSearchFacade.countAllDrawings(query).pipe(
+            map((counts) => ({ counts, query, uiSessionId, analysisPass })),
             catchError(() => {
               this.isSearchingAllDrawings.set(false);
               return EMPTY;
@@ -214,17 +222,27 @@ export class SearchTextPopupComponent {
         ),
         takeUntilDestroyed()
       )
-      .subscribe((counts: FileCountResult[]) => {
-        if (this.searchAborted) {
+      .subscribe(({ counts, query, uiSessionId, analysisPass }) => {
+        if (this.searchAborted || !this.isActiveAllDrawingsUiSession(uiSessionId)) {
           this.isSearchingAllDrawings.set(false);
           return;
         }
-        this.applyAllDrawingsCountResults(counts);
+        this.handleAllDrawingsCountResults(counts, query, uiSessionId, analysisPass);
       });
 
     // Monitor text scanning progress from facade and manage overlay visibility with minimum display time
     effect(() => {
       const isScanning = this.textSearchFacade.isTextScanningInProgress();
+      const isAllDrawingsAnalysisActive = this.isAllDrawingsAnalysisInProgress();
+
+      // During all-drawings reindexing we only show per-drawing progress (x/y) in the dropdown,
+      // never the current-drawing scanning overlay in the top search area.
+      if (isAllDrawingsAnalysisActive) {
+        this.clearScanningOverlayHideTimer();
+        this.isScanningOverlayVisible.set(false);
+        return;
+      }
+
       if (isScanning) {
         this.clearScanningOverlayHideTimer();
         this.isScanningOverlayVisible.set(true);
@@ -262,13 +280,14 @@ export class SearchTextPopupComponent {
   clearSearch(): void {
     this.searchAborted = true;
     this.clearScanningOverlayHideTimer();
+    this.clearAllDrawingsAnalysisRetryTimer();
     this.isScanningOverlayVisible.set(false);
     this.isTextSearchInProgress.set(false);
     this.searchText.set('');
     this.allFilesSearchResult.set(null);
     this.currentFileSearchResultIndex.set(1);
     this.searchResultMatches.set([]);
-    this.resetAllDrawingsSearch();
+    this.resetAllDrawingsSearch(true);
     this.textSearchFacade.clearTextSearch();
     this.textSearchFacade.clearAllDrawingsTextSearch();
     this.textSearchFacade.clearTextSearchHighlights();
@@ -289,7 +308,7 @@ export class SearchTextPopupComponent {
 
     this.searchAborted = false;
     this.isTextSearchInProgress.set(true);
-    this.resetAllDrawingsSearch();
+    this.resetAllDrawingsSearch(true);
     this.searchTrigger$.next({ drawingId, fileKey, pdfPath, query: this.searchText() });
   }
 
@@ -305,11 +324,14 @@ export class SearchTextPopupComponent {
     if (this.isSearchingAllDrawings() || !this.hasSearchBeenPerformed()) {
       return;
     }
-    if (!this.hasAllDrawingsSearchBeenPerformed()) {
-      this.searchAllDrawings();
-    } else {
-      this.isAllDrawingsDropdownOpen.update((open) => !open);
+    if (this.isAllDrawingsDropdownOpen()) {
+      this.closeAllDrawingsDropdown();
+      return;
     }
+
+    // Always refresh all-drawings results when opening so newly indexed drawings appear without
+    // requiring the user to close/reopen the entire search popup.
+    this.searchAllDrawings();
   }
 
   closeAllDrawingsDropdown(): void {
@@ -375,63 +397,36 @@ export class SearchTextPopupComponent {
 
   private searchAllDrawings(): void {
     const query = this.searchText();
+    const uiSessionId = this.nextAllDrawingsUiSessionId();
 
     this.searchAborted = false;
     this.isSearchingAllDrawings.set(true);
-    /* istanbul ignore if -- temporary mock for testing scanning flow */
-    if (this.isDrawingRescanningEnabled() && this.isReindexSimulationQuery(query)) {
-      void this.searchAllDrawingsWithReindexMock(query);
-      return;
-    }
-
-    this.allDrawingsSearchTrigger$.next(query);
+    this.allDrawingsSearchTrigger$.next({ query, uiSessionId, analysisPass: 0 });
   }
 
-  /* istanbul ignore next -- temporary mock for testing scanning flow until backend supports batch scanning */
-  private async searchAllDrawingsWithReindexMock(query: string): Promise<void> {
-    const searchableDrawings = this.allActiveDrawings().filter((d) => d.isDigitalDrawing && !!d.pngPath);
+  private handleAllDrawingsCountResults(
+    counts: FileCountResult[],
+    query: string,
+    uiSessionId: number,
+    analysisPass: number
+  ): void {
+    const drawingsToAnalyze = this.getDrawingsToAnalyze(counts);
 
-    this.allDrawingsToAnalyzeCount.set(searchableDrawings.length);
-    this.allDrawingsAnalyzedCount.set(0);
-    this.isAllDrawingsAnalysisInProgress.set(searchableDrawings.length > 0);
-    this.isAllDrawingsDropdownOpen.set(true);
+    this.applyAllDrawingsCountResults(counts, uiSessionId);
 
-    const drawingResults: DrawingSearchResult[] = [];
-
-    for (const drawing of searchableDrawings) {
-      if (this.searchAborted || !this.isSearchTextVisible()) {
-        this.isSearchingAllDrawings.set(false);
-        this.isAllDrawingsAnalysisInProgress.set(false);
-        return;
-      }
-
-      const fileKey = drawing.pngPath ?? '';
-      const pdfPath = drawing.pdfPath ?? null;
-      try {
-        const matches = await firstValueFrom(this.textSearchFacade.searchDrawing(drawing.id, fileKey, query, pdfPath));
-        const count = matches.filter((m) => m.drawingId === drawing.id).length;
-        if (count > 0) {
-          drawingResults.push({ drawing, count });
-        }
-      } catch {
-        // Keep processing other drawings even if one fails.
-      }
-
-      this.allDrawingsAnalyzedCount.update((count) => count + 1);
-    }
-
-    if (this.searchAborted || !this.isSearchTextVisible()) {
-      this.isSearchingAllDrawings.set(false);
+    if (!this.isDrawingRescanningEnabled() || drawingsToAnalyze.length === 0) {
       this.isAllDrawingsAnalysisInProgress.set(false);
       return;
     }
 
-    const total = drawingResults.reduce((sum, r) => sum + r.count, 0);
-    this.allDrawingsResults.set(drawingResults);
-    this.allDrawingsTotalCount.set(total);
-    this.isSearchingAllDrawings.set(false);
-    this.isAllDrawingsAnalysisInProgress.set(false);
+    if (!this.isAllDrawingsAnalysisInProgress()) {
+      this.allDrawingsAnalyzedCount.set(0);
+      this.allDrawingsToAnalyzeCount.set(drawingsToAnalyze.length);
+    }
+    this.isAllDrawingsAnalysisInProgress.set(true);
     this.isAllDrawingsDropdownOpen.set(true);
+
+    void this.analyzePendingDrawings(drawingsToAnalyze, query, uiSessionId, analysisPass);
   }
 
   private switchToDrawing(drawingId: string): void {
@@ -454,7 +449,10 @@ export class SearchTextPopupComponent {
     items[clamped]?.focus();
   }
 
-  private resetAllDrawingsSearch(): void {
+  private resetAllDrawingsSearch(invalidateSession = false): void {
+    if (invalidateSession) {
+      this.nextAllDrawingsUiSessionId();
+    }
     this.isAllDrawingsAnalysisInProgress.set(false);
     this.allDrawingsAnalyzedCount.set(0);
     this.allDrawingsToAnalyzeCount.set(0);
@@ -464,7 +462,11 @@ export class SearchTextPopupComponent {
     this.isAllDrawingsDropdownOpen.set(false);
   }
 
-  private applyAllDrawingsCountResults(counts: FileCountResult[]): void {
+  private applyAllDrawingsCountResults(counts: FileCountResult[], uiSessionId: number): void {
+    if (!this.isActiveAllDrawingsUiSession(uiSessionId)) {
+      return;
+    }
+
     const countsMap = new Map<string, number>();
     for (const c of counts) {
       if (!c.fileKey) {
@@ -474,16 +476,35 @@ export class SearchTextPopupComponent {
       countsMap.set(key, c.count);
     }
 
+    const existingPositiveCountsByFileKey = new Map<string, number>();
+    for (const result of this.allDrawingsResults()) {
+      const fileKey = result.drawing.pngPath;
+      if (!fileKey || result.count <= 0) {
+        continue;
+      }
+      existingPositiveCountsByFileKey.set(fileKey, result.count);
+    }
+
     const digitalDrawings = this.allActiveDrawings().filter((d) => d.isDigitalDrawing);
     const drawingResults: DrawingSearchResult[] = digitalDrawings
-      .filter((d) => {
-        const fileKey = d.pngPath ?? '';
-        return fileKey.length > 0 && (countsMap.get(fileKey) ?? 0) > 0;
-      })
       .map((d) => {
         const fileKey = d.pngPath ?? '';
-        return { drawing: d, count: countsMap.get(fileKey) ?? 0 };
-      });
+        if (!fileKey) {
+          return null;
+        }
+
+        // Keep known positive matches from the same UI session when recount is temporarily stale.
+        const apiCount = countsMap.get(fileKey) ?? 0;
+        const existingCount = existingPositiveCountsByFileKey.get(fileKey) ?? 0;
+        const mergedCount = Math.max(apiCount, existingCount);
+
+        if (mergedCount <= 0) {
+          return null;
+        }
+
+        return { drawing: d, count: mergedCount };
+      })
+      .filter((result): result is DrawingSearchResult => result !== null);
 
     const total = drawingResults.reduce((sum, r) => sum + r.count, 0);
     this.allDrawingsResults.set(drawingResults);
@@ -492,9 +513,125 @@ export class SearchTextPopupComponent {
     this.isAllDrawingsDropdownOpen.set(true);
   }
 
-  /* istanbul ignore next -- temporary mock helper */
-  private isReindexSimulationQuery(query: string): boolean {
-    return query.toLowerCase().includes('reindex');
+  private getDrawingsToAnalyze(counts: FileCountResult[]): Drawing[] {
+    const drawingsWithResolvedCounts = new Set(
+      counts
+        .filter((countResult) => !!countResult.fileKey && countResult.count !== null && countResult.count !== undefined)
+        .map((countResult) => countResult.fileKey)
+    );
+    const currentDrawingId = this.currentDrawingId();
+
+    return this.allActiveDrawings().filter(
+      (drawing) =>
+        drawing.isDigitalDrawing &&
+        !!drawing.pngPath &&
+        drawing.id !== currentDrawingId &&
+        !drawingsWithResolvedCounts.has(drawing.pngPath)
+    );
+  }
+
+  private async analyzePendingDrawings(
+    drawings: Drawing[],
+    query: string,
+    uiSessionId: number,
+    analysisPass: number
+  ): Promise<void> {
+    for (const drawing of drawings) {
+      const fileKey = drawing.pngPath;
+      if (!fileKey) {
+        this.incrementAnalyzedDrawingCount(uiSessionId);
+        continue;
+      }
+
+      try {
+        const matches = await firstValueFrom(this.textSearchFacade.searchDrawing(drawing.id, fileKey, query, drawing.pdfPath));
+        const matchCount = matches.filter((match) => match.drawingId === drawing.id).length;
+
+        if (matchCount > 0) {
+          this.upsertAllDrawingsResult(drawing, matchCount, uiSessionId);
+        }
+      } catch {
+        // Keep processing other drawings even if one drawing fails to scan or search.
+      }
+
+      this.incrementAnalyzedDrawingCount(uiSessionId);
+    }
+
+    if (!this.isActiveAllDrawingsUiSession(uiSessionId)) {
+      return;
+    }
+
+    if (analysisPass + 1 < SearchTextPopupComponent.MAX_ALL_DRAWINGS_ANALYSIS_PASSES) {
+      this.scheduleAllDrawingsAnalysisRetry(query, uiSessionId, analysisPass + 1);
+      return;
+    }
+
+    this.isAllDrawingsAnalysisInProgress.set(false);
+  }
+
+  private upsertAllDrawingsResult(drawing: Drawing, count: number, uiSessionId: number): void {
+    if (!this.isActiveAllDrawingsUiSession(uiSessionId)) {
+      return;
+    }
+
+    const resultsByDrawingId = new Map(
+      this.allDrawingsResults().map((result) => [result.drawing.id, result] as const)
+    );
+    resultsByDrawingId.set(drawing.id, { drawing, count });
+
+    const orderedResults = this.allActiveDrawings()
+      .filter((activeDrawing) => resultsByDrawingId.has(activeDrawing.id))
+      .map((activeDrawing) => resultsByDrawingId.get(activeDrawing.id) as DrawingSearchResult);
+
+    this.allDrawingsResults.set(orderedResults);
+    this.allDrawingsTotalCount.set(orderedResults.reduce((sum, result) => sum + result.count, 0));
+  }
+
+  private incrementAnalyzedDrawingCount(uiSessionId: number): void {
+    if (!this.isActiveAllDrawingsUiSession(uiSessionId)) {
+      return;
+    }
+
+    this.allDrawingsAnalyzedCount.update((count) => {
+      const totalToAnalyze = this.allDrawingsToAnalyzeCount();
+      if (totalToAnalyze <= 0) {
+        return count + 1;
+      }
+
+      return Math.min(count + 1, totalToAnalyze);
+    });
+  }
+
+  private nextAllDrawingsUiSessionId(): number {
+    this.allDrawingsUiSessionId += 1;
+    return this.allDrawingsUiSessionId;
+  }
+
+  private scheduleAllDrawingsAnalysisRetry(query: string, uiSessionId: number, analysisPass: number): void {
+    this.clearAllDrawingsAnalysisRetryTimer();
+    this.allDrawingsAnalysisRetryTimer = setTimeout(() => {
+      if (!this.isActiveAllDrawingsUiSession(uiSessionId) || this.searchAborted) {
+        this.clearAllDrawingsAnalysisRetryTimer();
+        return;
+      }
+
+      this.isSearchingAllDrawings.set(true);
+      this.allDrawingsSearchTrigger$.next({ query, uiSessionId, analysisPass });
+      this.clearAllDrawingsAnalysisRetryTimer();
+    }, SearchTextPopupComponent.ALL_DRAWINGS_ANALYSIS_RETRY_DELAY_MS);
+  }
+
+  private clearAllDrawingsAnalysisRetryTimer(): void {
+    if (this.allDrawingsAnalysisRetryTimer === null) {
+      return;
+    }
+
+    clearTimeout(this.allDrawingsAnalysisRetryTimer);
+    this.allDrawingsAnalysisRetryTimer = null;
+  }
+
+  private isActiveAllDrawingsUiSession(uiSessionId: number): boolean {
+    return this.allDrawingsUiSessionId === uiSessionId;
   }
 
   private scheduleScanningOverlayHide(): void {
@@ -513,18 +650,4 @@ export class SearchTextPopupComponent {
     this.scanningOverlayHideTimer = null;
   }
 
-  /** Clear dev/test simulation flags (sessionStorage) so scanning can be re-triggered on next search. */
-  /* istanbul ignore next -- temporary mock cleanup */
-  private clearReindexSimulationFlags(): void {
-    const keys = Object.keys(sessionStorage);
-    for (const key of keys) {
-      if (
-        key.startsWith('reindex-scanning-done-') ||
-        key.startsWith('reindex-scanning-ready-at-') ||
-        key.startsWith('reindex-mock-active-')
-      ) {
-        sessionStorage.removeItem(key);
-      }
-    }
-  }
 }
