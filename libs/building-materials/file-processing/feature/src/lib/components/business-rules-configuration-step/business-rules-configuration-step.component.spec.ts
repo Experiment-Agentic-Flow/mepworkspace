@@ -1,5 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BusinessRulesConfigurationStepComponent } from './business-rules-configuration-step.component';
+import {
+  BusinessRulesConfigurationStepComponent,
+  CREATE_NEW_FORMULA_VALUE,
+} from './business-rules-configuration-step.component';
 import {
   CalculationChangesResponse,
   DATA_TYPE_LABELS,
@@ -134,6 +137,7 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       hasBusinessRulesChanged$: of(false),
       addCalculationRow: jest.fn(),
       removeCalculationRow: jest.fn(),
+      updateCalculationFormula: jest.fn(),
       saveCalculations: jest.fn(),
       confirmCalculations: jest.fn(),
     } as unknown as jest.Mocked<FileProcessingFacade>;
@@ -2187,6 +2191,124 @@ describe('BusinessRulesConfigurationStepComponent', () => {
     it('should expose dataTypeLabels', async () => {
       const { component: c } = await setupComponent();
       expect(c.dataTypeLabels).toBe(DATA_TYPE_LABELS);
+    });
+  });
+
+  describe('clearedRequiredFields signal', () => {
+    it('should initialize as empty set', async () => {
+      const { component: c } = await setupComponent();
+      expect(c.clearedRequiredFields().size).toBe(0);
+    });
+
+    it('should allow adding fields to the set', async () => {
+      const { component: c } = await setupComponent();
+
+      c.clearedRequiredFields.update((set) => new Set(set).add('GTIN'));
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(true);
+    });
+
+    it('should allow removing fields from the set', async () => {
+      const { component: c } = await setupComponent();
+
+      c.clearedRequiredFields.update((set) => new Set(set).add('GTIN'));
+      c.clearedRequiredFields.update((set) => {
+        const newSet = new Set(set);
+        newSet.delete('GTIN');
+        return newSet;
+      });
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(false);
+    });
+  });
+
+  describe('onFormulaChanged()', () => {
+    it('should add field to clearedRequiredFields when value is cleared', async () => {
+      const { component: c } = await setupComponent();
+      const mockEvent = {
+        value: null,
+        previousValue: 'SOME_FORMULA',
+        component: { option: jest.fn() },
+      };
+
+      c.onFormulaChanged(mockEvent, 'GTIN');
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(true);
+    });
+
+    it('should add field to clearedRequiredFields when value is empty string', async () => {
+      const { component: c } = await setupComponent();
+      const mockEvent = {
+        value: '',
+        previousValue: 'SOME_FORMULA',
+        component: { option: jest.fn() },
+      };
+
+      c.onFormulaChanged(mockEvent, 'VENDOR_CATALOG_NO');
+
+      expect(c.clearedRequiredFields().has('VENDOR_CATALOG_NO')).toBe(true);
+    });
+
+    it('should remove field from clearedRequiredFields when a value is selected', async () => {
+      const { component: c } = await setupComponent();
+      // First add field to clearedRequiredFields
+      c.clearedRequiredFields.update((set) => new Set(set).add('GTIN'));
+
+      const mockEvent = {
+        value: 'NEW_FORMULA',
+        previousValue: null,
+        component: { option: jest.fn() },
+      };
+
+      c.onFormulaChanged(mockEvent, 'GTIN');
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(false);
+    });
+
+    it('should call createNewFormula and revert value when CREATE_NEW_FORMULA_VALUE is selected', async () => {
+      const { component: c } = await setupComponent();
+      const mockOption = jest.fn();
+      const mockEvent = {
+        value: CREATE_NEW_FORMULA_VALUE,
+        previousValue: 'OLD_FORMULA',
+        component: { option: mockOption },
+      };
+      const createNewFormulaSpy = jest.spyOn(c, 'createNewFormula');
+
+      c.onFormulaChanged(mockEvent, 'GTIN');
+
+      expect(mockOption).toHaveBeenCalledWith('value', 'OLD_FORMULA');
+      expect(createNewFormulaSpy).toHaveBeenCalledWith('GTIN');
+    });
+
+    it('should not modify clearedRequiredFields when CREATE_NEW_FORMULA_VALUE is selected', async () => {
+      const { component: c } = await setupComponent();
+      const mockEvent = {
+        value: CREATE_NEW_FORMULA_VALUE,
+        previousValue: 'OLD_FORMULA',
+        component: { option: jest.fn() },
+      };
+
+      c.onFormulaChanged(mockEvent, 'GTIN');
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(false);
+    });
+
+    it('should handle multiple fields independently', async () => {
+      const { component: c } = await setupComponent();
+
+      // Clear two fields
+      c.onFormulaChanged({ value: null, previousValue: 'F1', component: { option: jest.fn() } }, 'GTIN');
+      c.onFormulaChanged({ value: null, previousValue: 'F2', component: { option: jest.fn() } }, 'UPC');
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(true);
+      expect(c.clearedRequiredFields().has('UPC')).toBe(true);
+
+      // Select value for one field
+      c.onFormulaChanged({ value: 'NEW_F1', previousValue: null, component: { option: jest.fn() } }, 'GTIN');
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(false);
+      expect(c.clearedRequiredFields().has('UPC')).toBe(true);
     });
   });
 });
