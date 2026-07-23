@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/fabui/shared/common/ui';
 import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { map } from 'rxjs';
+import { filter, map } from 'rxjs';
 import { IProjectAssociation } from '@hcworkspace/fabui/work-packages/models';
 import { featureScopeFactory } from '../../../../transloco.scope';
 
@@ -46,6 +46,9 @@ export class WpFormProjectComponent {
 
   readonly valueChange = output<ProjectFormValue>();
   readonly validityChange = output<boolean>();
+  readonly touched = output<void>();
+
+  private _touched = false;
 
   private readonly formBuilder = inject(FormBuilder);
   private readonly projectsService = inject(ProjectsService);
@@ -82,6 +85,8 @@ export class WpFormProjectComponent {
     effect(() => {
       const id = this.projectId();
       const name = this.projectName();
+      this._touched = false;
+      this.form.markAsPristine();
       if (id && name) {
         this.form.patchValue({ project: { id, name } }, { emitEvent: false });
         this.validityChange.emit(this.form.valid);
@@ -96,6 +101,18 @@ export class WpFormProjectComponent {
       });
       this.validityChange.emit(this.form.valid);
     });
+
+    this.form.valueChanges
+      .pipe(
+        filter(() => this.form.dirty),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        if (!this._touched) {
+          this._touched = true;
+          this.touched.emit();
+        }
+      });
   }
 
   markAllAsTouched(): void {

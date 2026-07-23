@@ -430,6 +430,7 @@ export class AutocountEffects {
           })),
           categories: action.categories,
           scheduleItems: action.scheduleItems,
+          modelVersion: this.autoCountFacade.autocountAiEnabled() ? 2 : 1,
         };
 
         return this.autocountService.runAIForSelectedDrawingsV2(request).pipe(

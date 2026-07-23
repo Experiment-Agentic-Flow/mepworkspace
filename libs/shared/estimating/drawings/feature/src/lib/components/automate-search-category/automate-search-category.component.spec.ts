@@ -57,6 +57,7 @@ describe('AutomateSearchCategoryComponent', () => {
       runAIForSelectedDrawingsV2: jest.fn(),
       loadAISymbolCategories: jest.fn(),
       AISymbolCategories: signal([]),
+      symbolLibraryEnabled: signal(true),
     });
 
     drawingsFacade = MockService(DrawingsFacade, {
@@ -1380,6 +1381,15 @@ describe('AutomateSearchCategoryComponent', () => {
   });
 
   describe('categories computed signal', () => {
+    it('should exclude company categories when the symbol library is disabled', () => {
+      jest.spyOn(autocountApi, 'symbolLibraryEnabled').mockReturnValue(false);
+      jest.spyOn(autocountApi, 'AISymbolCategories').mockReturnValue([PatternSymbolCategory.ConduitsAndRaceways]);
+
+      createComponent();
+
+      expect(component.categories()).toEqual([]);
+    });
+
     it('should deduplicate when company categories overlap with trimble categories', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
       (autocountApi as any).AISymbolCategories = signal([PatternSymbolCategory.OutletsAndReceptacles]);

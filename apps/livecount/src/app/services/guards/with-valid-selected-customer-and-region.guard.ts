@@ -3,6 +3,7 @@ import { CanActivateFn, Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import { combineLatest, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 
@@ -24,12 +25,12 @@ export const canActivateWithValidSelectedCustomerAndRegion: CanActivateFn = () =
         return of(true);
       } else {
         if (!isSelectedCustomer) {
-          return buildTree('customers');
+          return buildTree(ROUTE_PATHS.CUSTOMERS);
         }
         if (!isValidRegion && isLicenseCheckedOut && isSessionAcquired) {
-          return buildTree('region');
+          return buildTree(ROUTE_PATHS.REGION);
         }
-        return buildTree('apiError');
+        return buildTree(ROUTE_PATHS.API_ERROR);
       }
     })
   );

@@ -384,4 +384,35 @@ describe('ProjectsToolbarPanelComponent', () => {
       expect(retrySpy).not.toHaveBeenCalled();
     }));
   });
+
+  describe('filterToolBadges', () => {
+    it('should return empty object when activeFilterCount is 0', () => {
+      fixture.componentRef.setInput('activeFilterCount', 0);
+      expect(component.filterToolBadges()).toEqual({});
+    });
+
+    it('should return filter badge count when activeFilterCount is greater than 0', () => {
+      fixture.componentRef.setInput('activeFilterCount', 3);
+      expect(component.filterToolBadges()).toEqual({ filter: 3 });
+    });
+  });
+
+  describe('filterToolTooltips', () => {
+    it('should return empty object when activeFilterCount is 0', () => {
+      jest.spyOn(translocoService, 'selectTranslate').mockReturnValue(of('filter(s) active'));
+      fixture.componentRef.setInput('activeFilterCount', 0);
+      expect(component.filterToolTooltips()).toEqual({});
+    });
+
+    it('should return filter tooltip with count and active text when filters are applied', () => {
+      jest.spyOn(translocoService, 'selectTranslate').mockReturnValue(of('filter(s) active'));
+
+      fixture.destroy();
+      fixture = TestBed.createComponent(ProjectsToolbarPanelComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('activeFilterCount', 2);
+
+      expect(component.filterToolTooltips()).toEqual({ filter: '2 filter(s) active' });
+    });
+  });
 });

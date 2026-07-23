@@ -123,12 +123,55 @@ describe('LabEqUserRateColumnRowComponent', () => {
 
     it('should flag duplicate names when another row already uses the same value', () => {
       let ur = new UserRateColumn();
-      ur.name = 'NAME';
+      ur.id = 'other-row-id';
+      ur.name = 'NAME'
+      component.userRateColumnRow.userRateColumn.id = 'current-row-id';
       component.userRateColumnRow.nameLogic.value = 'NAME';
       component.userRateColumnRow.name = 'NAME';
       component.allUserRateColumnRows.push(new UserRateColumnRow(ur));
       component.changedName();
       expect(component.userRateColumnRow.nameLogic.errorCode).toBe('nameAlreadyExists2');
+    });
+
+    it('should not flag a stale row instance with the same user rate column id as a duplicate', () => {
+      const userRateColumn = new UserRateColumn();
+      userRateColumn.id = 'column-id';
+      userRateColumn.name = 'Name';
+      component.userRateColumnRow = new UserRateColumnRow(userRateColumn);
+      component.userRateColumnRow.nameLogic.value = 'Name';
+
+      const refreshedUserRateColumn = new UserRateColumn();
+      refreshedUserRateColumn.id = 'column-id';
+      refreshedUserRateColumn.name = 'Name';
+      component.allUserRateColumnRows = [new UserRateColumnRow(refreshedUserRateColumn)];
+
+      component.changedName();
+
+      expect(component.userRateColumnRow.nameLogic.errorCode).toBe('');
+    });
+
+    it('should emit the parent-owned row after its collection is refreshed', () => {
+      const emitSpy = jest.spyOn(component.rowUpdated, 'emit');
+      const parentOwnedRow = component.userRateColumnRow;
+      parentOwnedRow.userRateColumn.id = 'parent-owned-id';
+      parentOwnedRow.userRateColumn.sumTo = [];
+      const refreshedUserRateColumn = new UserRateColumn();
+      refreshedUserRateColumn.id = parentOwnedRow.userRateColumn.id;
+      refreshedUserRateColumn.name = parentOwnedRow.name;
+      refreshedUserRateColumn.sumTo = [];
+      const updatedRateTable = new LabEqRateTableDto();
+      updatedRateTable.userRateColumns = [refreshedUserRateColumn];
+      updatedRateTable.baseRateColumns = [];
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      jest.spyOn(labEqDbsFacade, 'getUpdatedRateTableSettings$', 'get').mockReturnValue(of(updatedRateTable));
+
+      component.ngOnInit();
+      parentOwnedRow.nameLogic.value = 'renamed';
+
+      component.changedName();
+
+      expect(component.userRateColumnRow).toBe(parentOwnedRow);
+      expect(emitSpy).toHaveBeenCalledWith(expect.objectContaining({ row: parentOwnedRow }));
     });
   });
 
