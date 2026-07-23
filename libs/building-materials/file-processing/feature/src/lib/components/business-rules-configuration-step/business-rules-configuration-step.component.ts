@@ -80,6 +80,7 @@ export class BusinessRulesConfigurationStepComponent
   });
   readonly isContinueDisabled = computed(
     () =>
+      this.isSaving() ||
       (this.isReadOnly() && !this.isStepCompleted()) ||
       (!this.isReadOnly() && (!this.primaryKeyTargetFields().length || !!this.pendingRows().length))
   );

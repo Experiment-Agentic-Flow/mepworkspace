@@ -112,7 +112,7 @@
               [isSaving]="isSaving()"
               (confirm)="onConfirmApproval()"
             />
-          } @else if (showStatusButtons() && hasUnsavedChanges()) {
+          } @else if (showStatusButtons() && hasUnsavedChanges() && isStepCompleted()) {
             <mep-continue-confirmation-dropdown
               [buttonText]="continueButton().text"
               [buttonIcon]="continueButton().icon"
