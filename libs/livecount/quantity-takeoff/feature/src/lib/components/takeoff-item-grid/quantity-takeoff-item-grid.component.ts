@@ -522,29 +522,29 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private mapSelectedPropertiesToSources(selectedProperties: PropertyInfo[]): MergedPropertySourceDetail[] {
     return selectedProperties.map((property, index) => {
-      if (property.propertyOrigin === PropertyOrigin.Custom) {
-        return {
-          id: property.id,
-          propName: property.name,
-          sourceType: MergePropertiesSourceType.CustomProperty,
-          order: index,
-        };
+      switch (property.propertyOrigin) {
+        case PropertyOrigin.Custom:
+          return {
+            id: property.id,
+            propName: property.name,
+            sourceType: MergePropertiesSourceType.CustomProperty,
+            order: index,
+          };
+        case PropertyOrigin.Model3D:
+          return {
+            modelId: property.modelId,
+            propertySetName: property.setName,
+            propName: property.name,
+            sourceType: MergePropertiesSourceType.Model3D,
+            order: index,
+          };
+        default:
+          return {
+            propName: property.id,
+            sourceType: MergePropertiesSourceType.Default,
+            order: index,
+          };
       }
-      if (property.propertyOrigin === PropertyOrigin.Model3D) {
-        return {
-          modelId: property.modelId,
-          propertySetName: property.setName,
-          propName: property.name,
-          sourceType: MergePropertiesSourceType.Model3D,
-          order: index,
-        };
-      }
-      // Built-in default grid columns (e.g. count) don't belong to any model or custom property.
-      return {
-        propName: property.id,
-        sourceType: MergePropertiesSourceType.Default,
-        order: index,
-      };
     });
   }
 
@@ -1082,23 +1082,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       ...customPropertyColumns,
       ...mergePropertyColumns,
     ];
-  }
-
-  /**
-   * Builds the list of source property ids referenced by a merge property, matching the id format
-   * used by 3D properties (`propName,pSetName_modelId`), custom properties (raw id), and default
-   * grid columns like `count` (raw id stored in propName).
-   */
-  private buildSourcePropertyIds(mergeProperty: MergePropertiesDetail): string[] {
-    return (mergeProperty.sources ?? []).map((source) => {
-      if (source.sourceType === MergePropertiesSourceType.Model3D) {
-        return `${source.propName},${source.propertySetName ?? ''}${source.modelId ? `_${source.modelId}` : ''}`;
-      }
-      if (source.sourceType === MergePropertiesSourceType.Default) {
-        return source.propName;
-      }
-      return source.id;
-    });
   }
 
   /**
