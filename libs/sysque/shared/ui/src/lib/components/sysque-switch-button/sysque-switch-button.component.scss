@@ -1,34 +1,33 @@
 @use '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss' as *;
 
-.sysque-switch-button-container{
+.sysque-switch-button-container {
   display: block;
   width: 110px;
-.header {
-  display: inline-flex;
-  justify-content: space-between;
-
-  .title {
-    font-family: $primary-font;
-    font-size: $font-size-14;
-    font-style: normal;
-    font-weight: $font-weight-regular;
-    line-height: line-height;
-    padding-top: 7px;
-    width: -webkit-fill-available;
-    color: $col_black;
-  }
-
-  .option-btn-container {
-    width: 26px;
-    transform: rotate(-90deg);
-    overflow: hidden;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
+  .header {
     display: inline-flex;
-  }
+    justify-content: space-between;
 
-}
+    .title {
+      font-family: $primary-font;
+      font-size: $font-size-14;
+      font-style: normal;
+      font-weight: $font-weight-regular;
+      line-height: line-height;
+      padding-top: 7px;
+      width: -webkit-fill-available;
+      color: $col_black;
+    }
+
+    .option-btn-container {
+      width: 26px;
+      transform: rotate(-90deg);
+      overflow: hidden;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      display: inline-flex;
+    }
+  }
 }
 
 .toggle-switch {
@@ -98,15 +97,15 @@
   border-radius: 50%;
 }
 
-input:checked+.slider {
+input:checked + .slider {
   background-color: $col_button_primary;
 }
 
-input:focus+.slider {
+input:focus + .slider {
   box-shadow: 0 0 1px #2196f3;
 }
 
-input:checked+.slider:before {
+input:checked + .slider:before {
   -webkit-transform: translateX(20px);
   -ms-transform: translateX(20px);
   transform: translateX(20px);

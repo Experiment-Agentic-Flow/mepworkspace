@@ -346,7 +346,7 @@
   height: 1px;
 }
 
-.coupling-aligment-container{
+.coupling-aligment-container {
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -354,7 +354,7 @@
   margin-top: -20px;
 }
 
-.radio-button-container{
+.radio-button-container {
   display: flex;
   flex-direction: row;
   width: 90%;
@@ -364,7 +364,7 @@
   margin-top: 5px;
 }
 
-.radio-button-content{
+.radio-button-content {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -373,20 +373,20 @@
   gap: 8px;
 }
 
-.alignment-label{
+.alignment-label {
   font-family: $primary-font;
   font-size: 14px;
   line-height: 20px;
 }
 
-::ng-deep .mdc-label{
+::ng-deep .mdc-label {
   font-family: $primary-font;
   font-size: 14px;
   line-height: 20px;
   margin-top: 5px;
 }
 
-::ng-deep .mat-mdc-radio-group{
+::ng-deep .mat-mdc-radio-group {
   display: flex;
   flex-direction: row;
   width: 100%;
@@ -394,7 +394,7 @@
   gap: 50px;
 }
 
-.radio-button{
+.radio-button {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -405,7 +405,7 @@
   height: 132px;
 }
 
-.img-borderless{
+.img-borderless {
   width: 95px;
   height: 95px;
 }
@@ -536,7 +536,9 @@
   position: relative;
   border-radius: 7px;
   background-color: rgba(255, 255, 255, 0.75);
-  box-shadow: 0px 32px 64px rgba(0, 0, 0, 0.19), 0px 2px 21px rgba(0, 0, 0, 0.15);
+  box-shadow:
+    0px 32px 64px rgba(0, 0, 0, 0.19),
+    0px 2px 21px rgba(0, 0, 0, 0.15);
   width: 100%;
   display: flex;
   flex-direction: column;

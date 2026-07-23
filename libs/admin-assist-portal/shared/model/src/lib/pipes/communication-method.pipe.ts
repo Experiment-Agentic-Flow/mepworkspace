@@ -5,10 +5,10 @@ import { ProcurementConfiguration } from 'apps/admin-assist-portal/src/app/model
 @Pipe({ name: 'communicationMethod', standalone: false })
 export class CommunicationMethodFormatPipe implements PipeTransform {
   transform(procurementConfiguration: ProcurementConfiguration): string {
-    if(procurementConfiguration?.procurementEnabled === false) {
+    if (procurementConfiguration?.procurementEnabled === false) {
       return 'Email';
     }
-    
+
     switch (procurementConfiguration?.communicationMethod) {
       case CommunicationMethodEnum.Polling:
       case CommunicationMethodEnum.Callback:

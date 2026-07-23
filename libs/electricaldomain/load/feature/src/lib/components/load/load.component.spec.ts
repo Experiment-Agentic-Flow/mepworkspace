@@ -14,7 +14,6 @@ import localeDe from '@angular/common/locales/de';
 import localeNl from '@angular/common/locales/nl';
 import { LoadFacade } from '@hcworkspace/electricaldomain/load/data-access';
 
-
 describe('LoadComponent', () => {
   let component: LoadComponent;
   let fixture: ComponentFixture<LoadComponent>;
@@ -25,9 +24,9 @@ describe('LoadComponent', () => {
     loadFacadeStub = MockService(LoadFacade);
 
     gainsightHelperService = {
-      prepareGainsightWhenAccessModeExternal : jest.fn(),
+      prepareGainsightWhenAccessModeExternal: jest.fn(),
       identifyGainsightUser: jest.fn(),
-    } as unknown as jest.Mocked<GainsightHelperService>
+    } as unknown as jest.Mocked<GainsightHelperService>;
 
     await TestBed.configureTestingModule({
       imports: [
@@ -39,19 +38,19 @@ describe('LoadComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       providers: [
-        {provide: LoadFacade, loadFacadeStub },
-        {provide: GainsightHelperService, useValue: gainsightHelperService },
+        { provide: LoadFacade, loadFacadeStub },
+        { provide: GainsightHelperService, useValue: gainsightHelperService },
         provideMockStore(),
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
-   
-  function createComponent(){
+
+  function createComponent() {
     fixture = TestBed.createComponent(LoadComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -66,10 +65,7 @@ describe('LoadComponent', () => {
 describe('NumberWithUnitsPipe', () => {
   it('should format decimal separator as dot for en-GB', () => {
     TestBed.configureTestingModule({
-      providers: [
-        { provide: LOCALE_ID, useValue: 'en-GB' },
-        NumberWithUnitsPipe
-      ]
+      providers: [{ provide: LOCALE_ID, useValue: 'en-GB' }, NumberWithUnitsPipe],
     });
     const pipe = TestBed.inject(NumberWithUnitsPipe) as NumberWithUnitsPipe;
     expect(pipe.transform('1234.56 m')).toBe('1,234.56 m');
@@ -78,22 +74,16 @@ describe('NumberWithUnitsPipe', () => {
   it('should format decimal separator as comma for de', () => {
     registerLocaleData(localeDe, 'de');
     TestBed.configureTestingModule({
-      providers: [
-        { provide: LOCALE_ID, useValue: 'de' },
-        NumberWithUnitsPipe
-      ]
+      providers: [{ provide: LOCALE_ID, useValue: 'de' }, NumberWithUnitsPipe],
     });
     const pipe = TestBed.inject(NumberWithUnitsPipe) as NumberWithUnitsPipe;
     expect(pipe.transform('1234.56 m')).toBe('1.234,56 m');
   });
-  
+
   it('should format decimal separator as comma for nl', () => {
     registerLocaleData(localeNl, 'nl');
     TestBed.configureTestingModule({
-      providers: [
-        { provide: LOCALE_ID, useValue: 'nl' },
-        NumberWithUnitsPipe
-      ]
+      providers: [{ provide: LOCALE_ID, useValue: 'nl' }, NumberWithUnitsPipe],
     });
     const pipe = TestBed.inject(NumberWithUnitsPipe) as NumberWithUnitsPipe;
     expect(pipe.transform('1234.56 m')).toBe('1.234,56 m');

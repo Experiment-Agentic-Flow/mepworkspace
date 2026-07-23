@@ -2,7 +2,7 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Observable } from 'rxjs';
 
-export abstract class TakeoffRecommendedFeatureStateServiceInterface {  
+export abstract class TakeoffRecommendedFeatureStateServiceInterface {
   abstract searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   abstract annotationGroups$: Observable<AnnotationGroup[]>;
   abstract setCurrentAnnotationGroup(annotationGroup: AnnotationGroup);

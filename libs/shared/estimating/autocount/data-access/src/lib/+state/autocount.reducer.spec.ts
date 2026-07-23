@@ -30,13 +30,13 @@ import {
   deletePatternSearchMatches,
   deletePatternSubSearch,
   deletePatternSubSearchFailure,
-  drawPrimarySearch,
   drawAndSaveSearchResults,
+  drawPrimarySearch,
   drawSecondarySearch,
   editSearch,
   loadAISymbolCategoriesSuccess,
   loadAISymbolsSuccess,
-  loadDoneAIDetectionsForEstimateSuccess,
+  loadAiDetectionsForEstimateSuccess,
   loadSearches,
   loadSearchesSuccess,
   patchAISymbolsSuccess,
@@ -44,11 +44,12 @@ import {
   patchSubSearchSuccess,
   pendingMissedSymbolsChanged,
   rerunSearch,
+  saveStyleAndLayerId,
   resetContext,
   review,
   reviewInGrid,
   reviewOnDrawing,
-  runAIForSelectedDrawingsSuccess,
+  runAIForSelectedDrawingsV2,
   setSelectedSearchId,
   setTranslationLoaded,
   toggleAddingMissedSymbols,
@@ -135,13 +136,17 @@ describe('Autocount Reducer', () => {
     });
   });
 
-   describe('on resetContext', () => {
+  describe('on resetContext', () => {
     it(`should set context to None`, () => {
       state.activeContext = { type: AutocountContextType.DrawingPrimarySearch };
-      
+      state.reviewDrafts = {
+        'search-id': { styleId: 'style-id', layerId: 'layer-id' },
+      };
+
       const result = autocountReducer(state, resetContext());
 
       expect(result.activeContext).toEqual({ type: AutocountContextType.None });
+      expect(result.reviewDrafts).toEqual({});
     });
   });
 
@@ -176,7 +181,7 @@ describe('Autocount Reducer', () => {
       it(`should set context to ${expected} if context was ${previous}`, () => {
         state.activeContext = { type: previous } as AutocountContext;
 
-        const result = autocountReducer(state, createPatternSearch({} as SearchTemplate));
+        const result = autocountReducer(state, createPatternSearch({ template: {} as SearchTemplate, isV2: false }));
 
         expect(result.activeContext.type).toEqual(expected);
       });
@@ -238,6 +243,9 @@ describe('Autocount Reducer', () => {
         ] as SearchResult[];
         state.selectedSearchId = 'old-search-id';
         state.selectedMatches = [{ className: 'c1', searchId: 'old-search-id' }] as MatchSelection[];
+        state.reviewDrafts = {
+          'old-search-id': { styleId: 'old-style-id', layerId: 'old-layer-id' },
+        };
 
         const result = autocountReducer(state, loadSearches('new-url'));
 
@@ -245,6 +253,7 @@ describe('Autocount Reducer', () => {
         expect(result.activeDrawingSearches).toEqual([]);
         expect(result.selectedSearchId).toEqual(null);
         expect(result.selectedMatches).toEqual([]);
+        expect(result.reviewDrafts).toEqual({});
       });
 
       [
@@ -274,6 +283,9 @@ describe('Autocount Reducer', () => {
         ] as SearchResult[];
         state.selectedSearchId = 'old-search-id';
         state.selectedMatches = [{ className: 'c1', searchId: 'old-search-id' }] as MatchSelection[];
+        state.reviewDrafts = {
+          'old-search-id': { styleId: 'old-style-id', layerId: 'old-layer-id' },
+        };
 
         const result = autocountReducer(state, loadSearches('old-url'));
 
@@ -283,6 +295,25 @@ describe('Autocount Reducer', () => {
         ] as SearchResult[]);
         expect(result.selectedSearchId).toEqual('old-search-id');
         expect(result.selectedMatches).toEqual([{ className: 'c1', searchId: 'old-search-id' }] as MatchSelection[]);
+        expect(result.reviewDrafts).toEqual({
+          'old-search-id': { styleId: 'old-style-id', layerId: 'old-layer-id' },
+        });
+      });
+    });
+  });
+
+  describe('on saveStyleAndLayerId', () => {
+    it('should store the temporary layer and style draft', () => {
+      const result = autocountReducer(
+        {
+          ...state,
+          selectedSearchId: 'search-id',
+        },
+        saveStyleAndLayerId({ searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id' })
+      );
+
+      expect(result.reviewDrafts).toEqual({
+        'search-id': { styleId: 'style-id', layerId: 'layer-id' },
       });
     });
   });
@@ -1437,279 +1468,41 @@ describe('Autocount Reducer', () => {
     });
   });
 
-  describe('on runAIForSelectedDrawingsSuccess', () => {
-    it('should set pendingAIDetections list', () => {
-      const state = {
-        pendingAIDetections: [],
-      } as AutocountState;
-
-      const drawings: AIDetectionStatus[] = [
-        {
-          drawingUrl: 'drawingUrl1',
-          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-          otherCategories: [],
-        },
-        {
-          drawingUrl: 'drawingUrl2',
-          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-          otherCategories: [],
-        },
-      ];
-
-      const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawings }));
-      expect(result.pendingAIDetections).toEqual(drawings);
-    });
-
-    it('should not add duplicate drawingsUrl to pendingAIDetections list', () => {
-      const state = {
-        pendingAIDetections: [
-          {
-            drawingUrl: 'drawingUrl1',
-            symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-            otherCategories: [],
-          },
-        ],
-      } as AutocountState;
-
-      const drawings: AIDetectionStatus[] = [
-        {
-          drawingUrl: 'drawingUrl1',
-          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-          otherCategories: [],
-        },
-      ];
-
-      const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawings }));
-      expect(result.pendingAIDetections).toEqual(drawings);
-    });
-
-    it('should add multiple drawingsUrl to pendingAIDetections list', () => {
-      const state = {
-        pendingAIDetections: [
-          {
-            drawingUrl: 'test-url1',
-            symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-            otherCategories: [],
-          },
-        ],
-      } as AutocountState;
+  describe('on runAIForSelectedDrawingsV2', () => {
+    it('should add drawing URLs to the pending AI detections without duplicates', () => {
+      state.aiDetections = { pendingDrawingUrls: ['existing-drawing.png'], doneDrawingUrls: [] };
 
       const result = autocountReducer(
         state,
-        runAIForSelectedDrawingsSuccess({
-          drawings: [
-            {
-              drawingUrl: 'test-url2',
-              symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-              otherCategories: [],
-            },
+        runAIForSelectedDrawingsV2({
+          estimateId: 'estimate-id',
+          drawingsUrls: [
+            { pngDrawingUrl: 'existing-drawing.png', pdfDrawingUrl: 'existing-drawing.pdf' },
+            { pngDrawingUrl: 'new-drawing.png', pdfDrawingUrl: 'new-drawing.pdf' },
           ],
+          categories: [],
+          scheduleItems: [],
         })
       );
 
-      expect(result.pendingAIDetections).toEqual([
-        {
-          drawingUrl: 'test-url1',
-          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-          otherCategories: [],
-        },
-        {
-          drawingUrl: 'test-url2',
-          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-          otherCategories: [],
-        },
-      ]);
-    });
-
-    it('should update categories for the same drawingUrl', () => {
-      const state = {
-        pendingAIDetections: [
-          {
-            drawingUrl: 'drawingUrl1',
-            symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-            otherCategories: [],
-          },
-        ],
-      } as AutocountState;
-
-      const drawings: AIDetectionStatus[] = [
-        {
-          drawingUrl: 'drawingUrl1',
-          symbolCategories: [PatternSymbolCategory.OutletsAndReceptacles, PatternSymbolCategory.LightingFixtures],
-          otherCategories: [],
-        },
-      ];
-
-      const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawings }));
-      expect(result.pendingAIDetections).toEqual([
-        {
-          drawingUrl: 'drawingUrl1',
-          symbolCategories: [
-            PatternSymbolCategory.Communications,
-            PatternSymbolCategory.FireAlarm,
-            PatternSymbolCategory.OutletsAndReceptacles,
-            PatternSymbolCategory.LightingFixtures,
-          ],
-          otherCategories: [],
-        },
-      ]);
-    });
-
-    it('should update categories to include the schedule item keys', () => {
-      const state = {
-        pendingAIDetections: [
-          {
-            drawingUrl: 'drawingUrl1',
-            symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-            otherCategories: ['A2'],
-          },
-        ],
-      } as AutocountState;
-
-      const drawings: AIDetectionStatus[] = [
-        {
-          drawingUrl: 'drawingUrl1',
-          symbolCategories: [PatternSymbolCategory.LightingFixtures, PatternSymbolCategory.OutletsAndReceptacles],
-          otherCategories: ['A1', 'A2'],
-        },
-      ];
-
-      const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawings }));
-      expect(result.pendingAIDetections).toEqual([
-        {
-          drawingUrl: 'drawingUrl1',
-          symbolCategories: [
-            PatternSymbolCategory.Communications,
-            PatternSymbolCategory.FireAlarm,
-            PatternSymbolCategory.LightingFixtures,
-            PatternSymbolCategory.OutletsAndReceptacles,
-          ],
-          otherCategories: ['A2', 'A1'],
-        },
-      ]);
+      expect(result.aiDetections).toEqual({
+        pendingDrawingUrls: ['existing-drawing.png', 'new-drawing.png'],
+        doneDrawingUrls: [],
+      });
     });
   });
 
-  describe('on loadDoneAIDetectionsForEstimateSuccess', () => {
-    it('should set doneAIDetections list', () => {
-      const state = {
-        doneAIDetections: [],
-        pendingAIDetections: [],
-      } as AutocountState;
+  describe('on loadAiDetectionsForEstimateSuccess', () => {
+    it('should replace AI detections with the server status', () => {
+      state.aiDetections = { pendingDrawingUrls: ['stale-drawing'], doneDrawingUrls: ['stale-result'] };
+      const aiDetections: AIDetectionStatus = {
+        pendingDrawingUrls: ['in-progress-drawing'],
+        doneDrawingUrls: ['completed-drawing'],
+      };
 
-      const drawings: AIDetectionStatus[] = [
-        {
-          drawingUrl: 'drawingUrl1',
-          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-          otherCategories: [],
-        },
-        {
-          drawingUrl: 'drawingUrl2',
-          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-          otherCategories: [],
-        },
-      ];
+      const result = autocountReducer(state, loadAiDetectionsForEstimateSuccess({ aiDetections }));
 
-      const result = autocountReducer(state, loadDoneAIDetectionsForEstimateSuccess({ drawings }));
-      expect(result.doneAIDetections).toEqual(drawings);
-    });
-
-    it('should not add duplicate drawingsUrl to doneAIDetections list', () => {
-      const state = {
-        doneAIDetections: [
-          {
-            drawingUrl: 'drawingUrl1',
-            symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-            otherCategories: [],
-          },
-        ],
-        pendingAIDetections: [],
-      } as AutocountState;
-
-      const drawings: AIDetectionStatus[] = [
-        {
-          drawingUrl: 'drawingUrl1',
-          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-          otherCategories: [],
-        },
-      ];
-
-      const result = autocountReducer(state, loadDoneAIDetectionsForEstimateSuccess({ drawings }));
-      expect(result.doneAIDetections).toEqual(drawings);
-    });
-
-    it('should remove item from pendingAIDetections list if match as drawingUrl and all categories', () => {
-      const state = {
-        doneAIDetections: [
-          {
-            drawingUrl: 'drawingUrl2',
-            symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-            otherCategories: [],
-          },
-        ],
-        pendingAIDetections: [
-          {
-            drawingUrl: 'drawingUrl1',
-            symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-            otherCategories: ['A1'],
-          },
-        ],
-      } as AutocountState;
-
-      const drawings: AIDetectionStatus[] = [
-        {
-          drawingUrl: 'drawingUrl1',
-          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-          otherCategories: ['A1'],
-        },
-      ];
-
-      const result = autocountReducer(state, loadDoneAIDetectionsForEstimateSuccess({ drawings }));
-      expect(result.pendingAIDetections).toEqual([]);
-      expect(result.doneAIDetections).toEqual(drawings);
-    });
-
-    it('should update item from pendingAIDetections list if match as drawingUrl but not all categories', () => {
-      const state = {
-        doneAIDetections: [
-          {
-            drawingUrl: 'drawingUrl2',
-            symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-            otherCategories: [],
-          },
-        ],
-        pendingAIDetections: [
-          {
-            drawingUrl: 'drawingUrl1',
-            symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
-            otherCategories: ['A1'],
-          },
-        ],
-      } as AutocountState;
-
-      const drawings: AIDetectionStatus[] = [
-        {
-          drawingUrl: 'drawingUrl1',
-          symbolCategories: [PatternSymbolCategory.Communications],
-          otherCategories: [],
-        },
-      ];
-
-      const result = autocountReducer(state, loadDoneAIDetectionsForEstimateSuccess({ drawings }));
-      expect(result.pendingAIDetections).toEqual([
-        {
-          drawingUrl: 'drawingUrl1',
-          symbolCategories: [PatternSymbolCategory.FireAlarm],
-          otherCategories: ['A1'],
-        },
-      ]);
-      expect(result.doneAIDetections).toEqual([
-        {
-          drawingUrl: 'drawingUrl1',
-          symbolCategories: [PatternSymbolCategory.Communications],
-          otherCategories: [],
-        },
-      ]);
+      expect(result.aiDetections).toEqual(aiDetections);
     });
   });
 

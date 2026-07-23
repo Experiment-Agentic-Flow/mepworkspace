@@ -20,11 +20,11 @@ disable-model-invocation: false
 handoffs:
   - label: Discover Style Baseline
     agent: agent
-    prompt: "Find nearest existing unit test style for changed files and report concrete example paths in priority order."
+    prompt: 'Find nearest existing unit test style for changed files and report concrete example paths in priority order.'
     send: false
   - label: Validate Generated Tests
     agent: Angular Reviewer
-    prompt: "Review generated/updated unit tests for adequacy, style consistency, security, and architecture constraints."
+    prompt: 'Review generated/updated unit tests for adequacy, style consistency, security, and architecture constraints.'
     send: true
 ---
 
@@ -69,17 +69,19 @@ All testing philosophy, style conventions, mock strategy, artifact-specific expe
 2. Filter to production code changes and map each target source to expected spec path.
 3. For each changed file, trace all workspace importers using `search/textSearch`: find every file that imports the changed module and add those consumer files' spec paths to the work list. This ensures facades, actions, effects, selectors, and other artifacts in dependent libs/apps that reference the changed source are included in scope.
 4. Resolve style baseline using strict order:
-   1) nearest sibling spec in same folder
-   2) same feature/lib spec files
-   3) same app/domain spec files
-   4) shared testing utilities and repository template patterns
+   1. nearest sibling spec in same folder
+   2. same feature/lib spec files
+   3. same app/domain spec files
+   4. shared testing utilities and repository template patterns
 5. Apply standard, broadly accepted unit testing best practices first (clear arrange-act-assert flow, deterministic tests, isolated behavior, meaningful assertions, and maintainable structure).
 6. If a conflict exists between those best practices and local UT conventions in this repository, pause and ask the user to confirm which approach to follow before generating or updating tests.
 7. Generate, update, or delete tests for all directly changed sources and the transitively affected consumer files identified in Step 3.
 8. Apply conventions from `.github/skills/unit-testing/SKILL.md`: style, mock strategy, naming, artifact-specific expectations, and architecture/security rules.
 9. Apply general test expectations to both diffed files and the consumer files identified in Step 3:
-  - Cover happy path and edge cases, including optional parameters and `null`/`undefined` behavior where relevant.
-  - Prioritize assertions that validate business logic, domain constraints, and decision paths.
+
+- Cover happy path and edge cases, including optional parameters and `null`/`undefined` behavior where relevant.
+- Prioritize assertions that validate business logic, domain constraints, and decision paths.
+
 10. Run verification through Nx commands for affected projects.
 11. Confirm all coverage thresholds pass (100% branches/functions/lines/statements). If coverage fails, identify uncovered branches/paths and add targeted test cases, then re-run until thresholds are met.
 12. Produce summary: changed source files, generated spec files, style references used, coverage result per project, and unresolved assumptions.
@@ -126,4 +128,3 @@ If no local spec exists for a changed source:
 - Keep edits minimal and scoped to needed spec files.
 - Do not modify unrelated tests.
 - Preserve existing public APIs unless explicitly required by testability constraints.
-

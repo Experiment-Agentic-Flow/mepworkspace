@@ -54,7 +54,12 @@ export class ExportEstimateEffects {
           .pipe(
             take(1),
             map((data) => {
-              this.estimateExportService.downloadEstimateReport(data, action.resource.type, selectedProject.name, action.selectedEstimate.name);
+              this.estimateExportService.downloadEstimateReport(
+                data,
+                action.resource.type,
+                selectedProject.name,
+                action.selectedEstimate.name
+              );
               return EstimateActions.ExportEstimateSuccess();
             }),
             catchError((error) => {

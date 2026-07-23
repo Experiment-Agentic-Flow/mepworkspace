@@ -15,10 +15,9 @@ import { EmbedTokenViewModel } from '../models/embed-token-view-model';
 @Component({
   selector: 'app-reports',
   templateUrl: './tabbed-reports.component.html',
-  styleUrls: [ './reports.component.scss'],
-  standalone: false
+  styleUrls: ['./reports.component.scss'],
+  standalone: false,
 })
-
 export class ReportsBaseComponent implements OnInit {
   public user: UserViewModel;
   public reportLayoutType: models.LayoutType;
@@ -36,13 +35,10 @@ export class ReportsBaseComponent implements OnInit {
     public stateService: StateService,
     public modalService: ModalService,
     public errorService: ErrorService
-  ) {
-
-  }
+  ) {}
 
   public get role(): string {
     return this.stateService.effectiveParentCustomer.role;
-
   }
 
   public get isInternalRoleSelected(): boolean {
@@ -55,8 +51,8 @@ export class ReportsBaseComponent implements OnInit {
   }
 
   ngOnDestroy(): void {
-    this.expirationTimers.forEach(e => clearInterval(e));
-    this.subscriptions.forEach(s => s.unsubscribe());
+    this.expirationTimers.forEach((e) => clearInterval(e));
+    this.subscriptions.forEach((s) => s.unsubscribe());
   }
 
   public getReportLayoutType(viewWidth: number): models.LayoutType {
@@ -67,8 +63,9 @@ export class ReportsBaseComponent implements OnInit {
     }
   }
 
-    public embedPowerBIReport(reportId: string, element: HTMLElement): void {
-      this.subscriptions.push(this.reportsService
+  public embedPowerBIReport(reportId: string, element: HTMLElement): void {
+    this.subscriptions.push(
+      this.reportsService
         .getEmbedReport(reportId)
         .pipe(take(1))
         .subscribe(
@@ -83,12 +80,14 @@ export class ReportsBaseComponent implements OnInit {
             this.stateService.hideModalProgress();
             console.error('Get Embed Report Error:', error);
           }
-        ));
-    }
+        )
+    );
+  }
 
-    public embedPowerBIReportInternal(reportId: string, element: HTMLElement): void {
-      const customerId = this.isInternalRoleSelected? '' : this.stateService.effectiveChildCustomer.id.toString();
-      this.subscriptions.push(this.reportsService
+  public embedPowerBIReportInternal(reportId: string, element: HTMLElement): void {
+    const customerId = this.isInternalRoleSelected ? '' : this.stateService.effectiveChildCustomer.id.toString();
+    this.subscriptions.push(
+      this.reportsService
         .getInternalEmbedReport(customerId, reportId, this.role)
         .pipe(take(1))
         .subscribe(
@@ -104,11 +103,13 @@ export class ReportsBaseComponent implements OnInit {
             this.showError = true;
             console.error('Get Embed Report Error:', error);
           }
-        ));
-    }
+        )
+    );
+  }
 
-    public embedPowerBIReportChild(reportId: string, element: HTMLElement): void {
-      this.subscriptions.push(this.reportsService
+  public embedPowerBIReportChild(reportId: string, element: HTMLElement): void {
+    this.subscriptions.push(
+      this.reportsService
         .getChildEmbedReport(reportId)
         .pipe(take(1))
         .subscribe(
@@ -124,33 +125,33 @@ export class ReportsBaseComponent implements OnInit {
             this.showError = true;
             console.error('Get Embed Report Error:', error);
           }
-        ));
-    }
+        )
+    );
+  }
 
-    public embedBIReport(embedReport: EmbedReportViewModel, element: HTMLElement): void {
-      this.embedToken = embedReport.embedToken;
+  public embedBIReport(embedReport: EmbedReportViewModel, element: HTMLElement): void {
+    this.embedToken = embedReport.embedToken;
 
-      const config = this.reportsService.getIEmbedConfigurationBase(embedReport, this.reportLayoutType);
-      this.report = this.reportsService.embedPowerBiReport(element, config);
+    const config = this.reportsService.getIEmbedConfigurationBase(embedReport, this.reportLayoutType);
+    this.report = this.reportsService.embedPowerBiReport(element, config);
 
-      this.report.off('loaded');
-      this.report.on('loaded', () => {
-        setTimeout(() => {
-          this.reportLoaded.next(true);
-          this.loading = false;
-          this.stateService.hideModalProgress();
-        }, 2000);
-      });
+    this.report.off('loaded');
+    this.report.on('loaded', () => {
+      setTimeout(() => {
+        this.reportLoaded.next(true);
+        this.loading = false;
+        this.stateService.hideModalProgress();
+      }, 2000);
+    });
 
-      this.report.off('error');
-      this.report.on('error', (event) => {
-        console.error('Report Display Error:', event.detail);
-        setTimeout(() => {
-          this.reportLoaded.next(true);
-          this.loading = false;
-          this.stateService.hideModalProgress();
-        }, 2000);
-      });
-    }
-
+    this.report.off('error');
+    this.report.on('error', (event) => {
+      console.error('Report Display Error:', event.detail);
+      setTimeout(() => {
+        this.reportLoaded.next(true);
+        this.loading = false;
+        this.stateService.hideModalProgress();
+      }, 2000);
+    });
+  }
 }

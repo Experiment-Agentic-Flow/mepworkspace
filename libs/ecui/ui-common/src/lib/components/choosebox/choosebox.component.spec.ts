@@ -18,10 +18,11 @@ describe('ChooseBoxComponent', () => {
   let component: ChooseBoxComponent;
   let fixture: ComponentFixture<ChooseBoxComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        ChooseBoxComponent, BsComboBoxComponent,
+        ChooseBoxComponent,
+        BsComboBoxComponent,
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
@@ -31,15 +32,12 @@ describe('ChooseBoxComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         StoreModule.forRoot({}),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        { provide: Store },
-        provideZoneChangeDetection()
-      ]
+      providers: [{ provide: Store }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -67,7 +65,8 @@ describe('ChooseBoxComponent', () => {
   }
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -156,7 +155,7 @@ describe('ChooseBoxComponent', () => {
       expect(component.lists[0].length).toBe(3);
 
       let closeValue: boolean | undefined;
-      const sub = component.close.subscribe(v => (closeValue = v));
+      const sub = component.close.subscribe((v) => (closeValue = v));
 
       component.dialogKeyUp(new KeyboardEvent('keyup', { key: 'Escape' }));
 
@@ -185,7 +184,7 @@ describe('ChooseBoxComponent', () => {
       component.chooseBoxAccept = acceptCallback;
 
       let closeValue: boolean | undefined;
-      const sub = component.close.subscribe(v => (closeValue = v));
+      const sub = component.close.subscribe((v) => (closeValue = v));
 
       component.onOk();
 
@@ -201,7 +200,7 @@ describe('ChooseBoxComponent', () => {
 
     it('should emit close with true when no chooseBoxAccept callback is set', () => {
       let closeValue: boolean | undefined;
-      const sub = component.close.subscribe(v => (closeValue = v));
+      const sub = component.close.subscribe((v) => (closeValue = v));
 
       component.onOk();
 
@@ -239,5 +238,4 @@ describe('ChooseBoxComponent', () => {
       expect(component.selectedValue[0]).toBe('x');
     });
   });
-
 });

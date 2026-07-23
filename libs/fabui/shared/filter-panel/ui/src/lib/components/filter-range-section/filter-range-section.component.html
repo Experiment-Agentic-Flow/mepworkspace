@@ -1,6 +1,9 @@
 <modus-wc-collapse
   *transloco="let t; read: 'sharedFilterPanelUI'"
-  [expanded]="actualExpanded()" [bordered]="true" (expandedChange)="onExpandedChange($event)">
+  [expanded]="actualExpanded()"
+  [bordered]="true"
+  (expandedChange)="onExpandedChange($event)"
+>
   <div slot="header" class="filter-section-header">
     <span class="filter-section-title">{{ displayTitle() }}</span>
     @if (hasActiveFilter()) {

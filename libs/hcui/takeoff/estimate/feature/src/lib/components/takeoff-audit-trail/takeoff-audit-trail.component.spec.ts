@@ -51,8 +51,8 @@ describe('TakeoffAuditTrailComponent', () => {
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
-    getDataSourceConfiguration() { },
-    getAuditTrailDataSource() { },
+    getDataSourceConfiguration() {},
+    getAuditTrailDataSource() {},
   };
 
   const featureFlagsApiStub = MockService(FeatureFlagsApi, {

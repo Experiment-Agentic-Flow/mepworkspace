@@ -22,7 +22,7 @@ describe('ReducerTests', () => {
     expect(newState.spinnerLabel).toBe(expectedValidSelection.spinnerLabel);
     expect(newState.spinnerVisible).toBe(expectedValidSelection.spinnerVisible);
   });
-  
+
   it('InitDistributionSuccess reducer test', () => {
     // Arrange
     const expectedDistributionKey = 'dummy-distribution-key';

@@ -1,17 +1,25 @@
 @for (wbsItem of wbsItems; track wbsItem.id) {
   <div class="row align-items-center w-100">
     <div class="col">
-      <twineworkspace-estimate-wbs-item-row class="w-100" [wbsItem]="wbsItem" [leafWbsHierarchyId]="leafWbsHierarchyId"
+      <twineworkspace-estimate-wbs-item-row
+        class="w-100"
+        [wbsItem]="wbsItem"
+        [leafWbsHierarchyId]="leafWbsHierarchyId"
+        [disabled]="disabled"
         (wbsItemDoubleClicked)="wbsItemChildDoubleClicked($event)"
         (wbsItemClicked)="wbsItemChildClicked($event)"
-        >
+      >
       </twineworkspace-estimate-wbs-item-row>
       @if (wbsItem?.isExpanded) {
         <div class="row">
           <div class="col">
-            <twineworkspace-estimate-wbs-item-container [wbsItems]="wbsItem.children" [leafWbsHierarchyId]="leafWbsHierarchyId"
+            <twineworkspace-estimate-wbs-item-container
+              [wbsItems]="wbsItem.children"
+              [leafWbsHierarchyId]="leafWbsHierarchyId"
+              [disabled]="disabled"
               (wbsItemDoubleClicked)="wbsItemChildDoubleClicked($event)"
-              (wbsItemClicked)="wbsItemChildClicked($event)">
+              (wbsItemClicked)="wbsItemChildClicked($event)"
+            >
             </twineworkspace-estimate-wbs-item-container>
           </div>
         </div>

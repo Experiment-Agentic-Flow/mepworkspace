@@ -23,9 +23,9 @@ import { RootPathSelectorModule } from '../root-path-selector';
     CategoryScopeModule,
     DxContextMenuModule,
     ManageBtnModule,
-    RootPathSelectorModule
+    RootPathSelectorModule,
   ],
   exports: [AddFittingPanelFrameComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AddFittingPanelFrameModule {}

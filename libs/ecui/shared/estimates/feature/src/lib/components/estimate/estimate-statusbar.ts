@@ -1,81 +1,121 @@
-import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
-import { ViewColumnInfo, ViewState } from "@hcworkspace/ecui/ui-common";
-import { DataTypeUtils, FieldPath, FormatParse } from "@hcworkspace/ecui/utils-common";
-import { DataType } from "@hcworkspace/ecui/utils-common-model";
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
+import { ViewColumnInfo, ViewState } from '@hcworkspace/ecui/ui-common';
+import { DataTypeUtils, FieldPath, FormatParse } from '@hcworkspace/ecui/utils-common';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { CostItem } from '../../data/cost-item';
-import { Estimate } from "../../data/estimate";
-import { EstimateItem } from "../../data/estimate-item";
-import { TotalsPageItemCalculatedValue } from "../../data/totalspageitem";
+import { Estimate } from '../../data/estimate';
+import { EstimateItem } from '../../data/estimate-item';
+import { TotalsPageItemCalculatedValue } from '../../data/totalspageitem';
 import { EstimatingEntity } from '../../data/estimating-entity';
 
 export class EstimateStatusBar {
-  private _costTypes: {code: string, costCategory: string}[] = [];
+  private _costTypes: { code: string; costCategory: string }[] = [];
   public estimate: Estimate;
   public statusbarEntries: ViewColumnInfo[] = [];
   public statusbarEntriesWithoutItem: ViewColumnInfo[] = [];
-  public prefixGlobal = "global";
-  public prefixProject = "project";
-  public prefixEstimate = "estimate";
-  public prefixEstimateItem = "estimateItem";
+  public prefixGlobal = 'global';
+  public prefixProject = 'project';
+  public prefixEstimate = 'estimate';
+  public prefixEstimateItem = 'estimateItem';
   public showCaptionLabels = false;
 
   defaultStatusbarEntries: ViewColumnInfo[] = [
-    {label: "Estimate:", fieldName: "estimate"} as ViewColumnInfo,
-    {label: "Total", fieldName: "estimate." + FieldPath.nameof<Estimate>("total"), format: "C0:Z+", dataType: DataType.Number} as ViewColumnInfo,
-    {label: "Unit Cost", fieldName: "estimate." + FieldPath.nameof<Estimate>("unitCost"), format: "C2:Z+", dataType: DataType.Number} as ViewColumnInfo,
-    {label: "Labor Hours", fieldName: "estimate." + FieldPath.nameof<Estimate>("netCostsByCostCode") + ".Labor." + FieldPath.nameof<TotalsPageItemCalculatedValue>("quantity"), format: "N0:Z+", dataType: DataType.Number} as ViewColumnInfo,
-    {label: "Item:", fieldName: "estimateItem"} as ViewColumnInfo,
-    {label: "Total", fieldName: "estimateItem." + FieldPath.nameof<EstimateItem>("total"), format: "C2:Z+" , dataType: DataType.Number} as ViewColumnInfo,
-    {label: "Unit Cost", fieldName: "estimateItem." + FieldPath.nameof<EstimateItem>("totalUnitCost"), format: "C2:Z+" , dataType: DataType.Number} as ViewColumnInfo,
-    {label: "Labor Hours", fieldName: "estimateItem." + FieldPath.nameof<EstimateItem>("costItemsByCode") + ".Labor." + CostItem.nameof("quantityAdjusted"), format: "N1:Z+" , dataType: DataType.Number} as ViewColumnInfo,
+    { label: 'Estimate:', fieldName: 'estimate' } as ViewColumnInfo,
+    {
+      label: 'Total',
+      fieldName: 'estimate.' + FieldPath.nameof<Estimate>('total'),
+      format: 'C0:Z+',
+      dataType: DataType.Number,
+    } as ViewColumnInfo,
+    {
+      label: 'Unit Cost',
+      fieldName: 'estimate.' + FieldPath.nameof<Estimate>('unitCost'),
+      format: 'C2:Z+',
+      dataType: DataType.Number,
+    } as ViewColumnInfo,
+    {
+      label: 'Labor Hours',
+      fieldName:
+        'estimate.' +
+        FieldPath.nameof<Estimate>('netCostsByCostCode') +
+        '.Labor.' +
+        FieldPath.nameof<TotalsPageItemCalculatedValue>('quantity'),
+      format: 'N0:Z+',
+      dataType: DataType.Number,
+    } as ViewColumnInfo,
+    { label: 'Item:', fieldName: 'estimateItem' } as ViewColumnInfo,
+    {
+      label: 'Total',
+      fieldName: 'estimateItem.' + FieldPath.nameof<EstimateItem>('total'),
+      format: 'C2:Z+',
+      dataType: DataType.Number,
+    } as ViewColumnInfo,
+    {
+      label: 'Unit Cost',
+      fieldName: 'estimateItem.' + FieldPath.nameof<EstimateItem>('totalUnitCost'),
+      format: 'C2:Z+',
+      dataType: DataType.Number,
+    } as ViewColumnInfo,
+    {
+      label: 'Labor Hours',
+      fieldName:
+        'estimateItem.' +
+        FieldPath.nameof<EstimateItem>('costItemsByCode') +
+        '.Labor.' +
+        CostItem.nameof('quantityAdjusted'),
+      format: 'N1:Z+',
+      dataType: DataType.Number,
+    } as ViewColumnInfo,
   ];
 
   constructor(public viewState: ViewState) {
     this.loadEntries();
   }
 
-  set costTypes(value: {code: string, costCategory: string}[]) {
+  set costTypes(value: { code: string; costCategory: string }[]) {
     this._costTypes = value;
     this.loadEntries();
   }
 
   isSectionLabel(columnInfo: ViewColumnInfo): boolean {
-    return columnInfo.fieldName.split(".").length <= 1;
+    return columnInfo.fieldName.split('.').length <= 1;
   }
 
   private loadEntries() {
-    const laborCostType = this._costTypes ? this._costTypes.find(ct => ct.costCategory == CostCategory.Labor) : undefined;
+    const laborCostType = this._costTypes
+      ? this._costTypes.find((ct) => ct.costCategory == CostCategory.Labor)
+      : undefined;
     const entries: ViewColumnInfo[] = [];
     this.statusbarEntries = [];
-    this.defaultStatusbarEntries.forEach(entry => {
+    this.defaultStatusbarEntries.forEach((entry) => {
       const copied = {} as ViewColumnInfo;
       Object.assign(copied, entry);
-      if (this.showCaptionLabels == true || ! this.isSectionLabel(entry)) {
+      if (this.showCaptionLabels == true || !this.isSectionLabel(entry)) {
         entries.push(copied);
       }
 
       if (this.showCaptionLabels == false) {
-        if (copied.fieldName.startsWith(this.prefixEstimateItem + ".")) {
-          copied.label = "Item " + copied.label;
+        if (copied.fieldName.startsWith(this.prefixEstimateItem + '.')) {
+          copied.label = 'Item ' + copied.label;
         }
-        if (copied.fieldName.startsWith(this.prefixEstimate + ".")) {
-          copied.label = "Estimate " + copied.label;
+        if (copied.fieldName.startsWith(this.prefixEstimate + '.')) {
+          copied.label = 'Estimate ' + copied.label;
         }
       }
 
-      if (laborCostType && copied.fieldName.indexOf(".Labor.") >= 0) {
-        copied.fieldName = copied.fieldName.replace(".Labor.", "." + laborCostType.code + ".");
+      if (laborCostType && copied.fieldName.indexOf('.Labor.') >= 0) {
+        copied.fieldName = copied.fieldName.replace('.Labor.', '.' + laborCostType.code + '.');
       }
     });
 
     this.statusbarEntries = entries;
-    this.statusbarEntriesWithoutItem = entries.filter(ci => ! ci.fieldName.startsWith("estimateItem"));
+    this.statusbarEntriesWithoutItem = entries.filter((ci) => !ci.fieldName.startsWith('estimateItem'));
   }
 
   statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => {
-    let text = "";
+    let text = '';
     if (columnInfo) {
-      const parts = columnInfo.fieldName.split(".");
+      const parts = columnInfo.fieldName.split('.');
       if (parts.length > 1) {
         const prefix = parts[0];
         const prefixLength = prefix.length + 1;
@@ -84,7 +124,8 @@ export class EstimateStatusBar {
         switch (prefix) {
           case this.prefixEstimate: {
             if (this.estimate) {
-              const value = this.estimate.getFieldValue(fieldName) ?? DataTypeUtils.defaultValueFromDataType(columnInfo.dataType);
+              const value =
+                this.estimate.getFieldValue(fieldName) ?? DataTypeUtils.defaultValueFromDataType(columnInfo.dataType);
               text = FormatParse.getFormattedValueText(value, columnInfo.format);
             }
             break;
@@ -92,7 +133,8 @@ export class EstimateStatusBar {
           case this.prefixEstimateItem: {
             const entity = this.viewState.getActiveViewRec() as EstimatingEntity;
             if (entity) {
-              const value = entity.getFieldValue(fieldName) ?? DataTypeUtils.defaultValueFromDataType(columnInfo.dataType);
+              const value =
+                entity.getFieldValue(fieldName) ?? DataTypeUtils.defaultValueFromDataType(columnInfo.dataType);
 
               text = FormatParse.getFormattedValueText(value, columnInfo.format);
             }
@@ -102,5 +144,5 @@ export class EstimateStatusBar {
       }
     }
     return text;
-  }
+  };
 }

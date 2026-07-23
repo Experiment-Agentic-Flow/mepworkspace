@@ -59,17 +59,21 @@ describe('ManageProjectService', () => {
 
     const service = TestBed.inject(ManageProjectService);
 
-    const project = service.getProjectFromForm('licenseId', <any>{
-      reset() { },
-      value: {
-        id: '123456',
-        projectName: 'Test Project',
-        projectDescription: 'Test Description',
-        endDate: '12/02/2021',
-        startDate: '1/02/2021',
-        projectUsers: [],
+    const project = service.getProjectFromForm(
+      'licenseId',
+      <any>{
+        reset() {},
+        value: {
+          id: '123456',
+          projectName: 'Test Project',
+          projectDescription: 'Test Description',
+          endDate: '12/02/2021',
+          startDate: '1/02/2021',
+          projectUsers: [],
+        },
       },
-    }, 'addressUuid');
+      'addressUuid'
+    );
 
     expect(project).toEqual(expectedProject);
   });
@@ -139,7 +143,6 @@ describe('ManageProjectService', () => {
   });
   describe('projectNameValidator()', () => {
     it('should return null when the control value does not contain invalid characters', () => {
-
       const service = TestBed.inject(ManageProjectService);
       service.createProjectForm();
       service.projectForm.get('projectName').setValue('valid value');
@@ -151,15 +154,14 @@ describe('ManageProjectService', () => {
     });
 
     [
-      { controlValue: "/" },
-      { controlValue: ":" },
-      { controlValue: "*" },
-      { controlValue: "?" },
-      { controlValue: "<" },
-      { controlValue: ">" },
-      { controlValue: "|" },
+      { controlValue: '/' },
+      { controlValue: ':' },
+      { controlValue: '*' },
+      { controlValue: '?' },
+      { controlValue: '<' },
+      { controlValue: '>' },
+      { controlValue: '|' },
       { controlValue: '"' },
-
     ].forEach(({ controlValue }) => {
       it(`should return an error object when the control value contains invalid characters like this ${controlValue}`, () => {
         const service = TestBed.inject(ManageProjectService);
@@ -173,7 +175,6 @@ describe('ManageProjectService', () => {
         expect(errors).not.toBe(null);
 
         expect(errors.invalidProjectName).toBeTruthy();
-
       });
     });
   });
@@ -187,5 +188,4 @@ describe('ManageProjectService', () => {
 
     expect(errors.invalidProjectName).toBeTruthy();
   });
-
 });

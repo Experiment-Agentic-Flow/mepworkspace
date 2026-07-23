@@ -9,7 +9,10 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/fabui/shared/web-storage/data-access/**/*.ts", "libs/fabui/shared/web-storage/data-access/**/*.html"]
+        "lintFilePatterns": [
+          "libs/fabui/shared/web-storage/data-access/**/*.ts",
+          "libs/fabui/shared/web-storage/data-access/**/*.html"
+        ]
       }
     },
     "test": {

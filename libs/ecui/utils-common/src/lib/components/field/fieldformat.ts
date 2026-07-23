@@ -3,7 +3,7 @@ import { DataType } from '@hcworkspace/ecui/utils-common-model';
 export enum FieldFormatShow {
   Hide = 0,
   Show = 1,
-  Default = 2
+  Default = 2,
 }
 
 export enum FieldFormatMode {
@@ -20,32 +20,32 @@ export enum FieldFormatMode {
 }
 
 export enum FieldFormatBooleanMode {
-  None = "",
-  FalseOrTrueText = "T",
-  NoOrYesText = "Y",
-  ZeroOrOneText = "1",
-  BlankOrXText = "X",
+  None = '',
+  FalseOrTrueText = 'T',
+  NoOrYesText = 'Y',
+  ZeroOrOneText = '1',
+  BlankOrXText = 'X',
 }
 
 export enum FieldFormatDateMode {
-  None = "",
-  DefaultDateAndTime = "D2:T3",
-  ISODate = "DI",
-  ShortDate = "D3",
-  MediumDate = "D2",
-  LongDate = "D1",
-  FullDate = "D0",
-  ISOTime = "TI",
-  ShortTime = "T3",
-  MediumTime = "T2",
-  LongTime = "T1",
-  FullTime = "T0",
+  None = '',
+  DefaultDateAndTime = 'D2:T3',
+  ISODate = 'DI',
+  ShortDate = 'D3',
+  MediumDate = 'D2',
+  LongDate = 'D1',
+  FullDate = 'D0',
+  ISOTime = 'TI',
+  ShortTime = 'T3',
+  MediumTime = 'T2',
+  LongTime = 'T1',
+  FullTime = 'T0',
 }
 
 export enum FieldFormatDateOrder {
-  DayMonthYear = "DMY",
-  MonthDayYear = "MDY",
-  YearMonthDay = "YMD"
+  DayMonthYear = 'DMY',
+  MonthDayYear = 'MDY',
+  YearMonthDay = 'YMD',
 }
 
 // This is a represenation of formatting string like "N0" or "C2", but considerably
@@ -61,9 +61,9 @@ export enum FieldFormatDateOrder {
 // with special rules for that currency
 //
 export class FieldFormat {
-  static dateTimeOptionNames = ["full", "long", "medium", "short" ];
+  static dateTimeOptionNames = ['full', 'long', 'medium', 'short'];
 
-  fieldFormatMode: FieldFormatMode;// | null;
+  fieldFormatMode: FieldFormatMode; // | null;
   numberOfDecimals: number;
   useCurrencyNumberOfDecimals: boolean;
   showSeparators: FieldFormatShow;
@@ -73,25 +73,25 @@ export class FieldFormat {
   currencyCodeOverride: string | undefined;
 
   get datetimeFormatText(): string {
-    let text = "";
+    let text = '';
     if (this.fieldFormatMode == FieldFormatMode.DateTime) {
-      if ( ! this.dateTimeOptions.dateStyle) {
-        text += "DI";
+      if (!this.dateTimeOptions.dateStyle) {
+        text += 'DI';
       } else {
         const index = FieldFormat.dateTimeOptionNames.indexOf(this.dateTimeOptions.dateStyle);
         if (index >= 0) {
-          text += "D" + index;
+          text += 'D' + index;
         }
       }
 
-      text += ":";
+      text += ':';
 
-      if ( ! this.dateTimeOptions.timeStyle) {
-        text += "TI";
+      if (!this.dateTimeOptions.timeStyle) {
+        text += 'TI';
       } else {
         const index = FieldFormat.dateTimeOptionNames.indexOf(this.dateTimeOptions.timeStyle);
         if (index >= 0) {
-          text += "T" + index;
+          text += 'T' + index;
         }
       }
     }
@@ -108,7 +108,7 @@ export class FieldFormat {
 
   formatStringConstructed: string;
   booleanTextMode: FieldFormatBooleanMode;
-  dateTimeOptions: { dateStyle: string; timeStyle: string}; // for Intl
+  dateTimeOptions: { dateStyle: string; timeStyle: string }; // for Intl
 
   constructor(formatString: string, dataType: DataType) {
     this.fieldFormatMode = FieldFormatMode.None;
@@ -126,12 +126,12 @@ export class FieldFormat {
         this.booleanTextMode = FieldFormatBooleanMode.NoOrYesText;
       } else if (dataType == DataType.Date) {
         this.fieldFormatMode = FieldFormatMode.DateTime;
-        this.dateTimeOptions = { dateStyle: "medium", timeStyle: "short"};
+        this.dateTimeOptions = { dateStyle: 'medium', timeStyle: 'short' };
       }
 
       this.accountingNegative = false;
       this.showZeros = FieldFormatShow.Hide;
-      this.zeroOverrideText = " ";
+      this.zeroOverrideText = ' ';
       this.currencyCodeOverride = undefined;
       this.localeOverride = undefined;
       this.transformOperator = undefined;
@@ -153,44 +153,44 @@ export class FieldFormat {
     this.transformOperator = undefined;
     this.transformOperand = undefined;
     this.booleanTextMode = FieldFormatBooleanMode.NoOrYesText;
-    this.dateTimeOptions = {} as { dateStyle: string; timeStyle: string};
+    this.dateTimeOptions = {} as { dateStyle: string; timeStyle: string };
 
     if (length > 0) {
       if (dataType == DataType.Number) {
-        const parts = formatString.split(":");
+        const parts = formatString.split(':');
         for (const part of parts) {
           if (part.length > 0) {
             const char = part[0];
             const rest = part.substring(1);
-            if (char === "C") {
+            if (char === 'C') {
               this.fieldFormatMode = FieldFormatMode.NumberCurrency;
-              if (rest === "c") {
+              if (rest === 'c') {
                 this.useCurrencyNumberOfDecimals = true;
               } else {
                 this.numberOfDecimals = rest ? parseInt(rest, 10) : 0;
               }
-            } else if (char === "P") {
+            } else if (char === 'P') {
               this.fieldFormatMode = FieldFormatMode.NumberPercent;
               this.numberOfDecimals = rest ? parseInt(rest, 10) : 0;
-            } else if (char === "V") {
+            } else if (char === 'V') {
               this.fieldFormatMode = FieldFormatMode.NumberVariableDecimal;
               this.numberOfDecimals = rest ? parseInt(rest, 10) : 0;
-            } else if (char === "N") {
+            } else if (char === 'N') {
               this.fieldFormatMode = FieldFormatMode.NumberFixedDecimal;
-              if (rest === "c") {
+              if (rest === 'c') {
                 this.useCurrencyNumberOfDecimals = true;
               } else {
                 this.numberOfDecimals = rest ? parseInt(rest, 10) : 0;
               }
-            } else if (char === "S") {
-              this.showSeparators = rest === "-" ? FieldFormatShow.Hide : FieldFormatShow.Show;
-            } else if (char === "Z") {
-              this.showZeros = rest === "-" ? FieldFormatShow.Hide : FieldFormatShow.Show;
-            } else if (char === "z") {
+            } else if (char === 'S') {
+              this.showSeparators = rest === '-' ? FieldFormatShow.Hide : FieldFormatShow.Show;
+            } else if (char === 'Z') {
+              this.showZeros = rest === '-' ? FieldFormatShow.Hide : FieldFormatShow.Show;
+            } else if (char === 'z') {
               this.zeroOverrideText = rest;
-            } else if (char === "$") {
+            } else if (char === '$') {
               this.currencyCodeOverride = rest;
-            } else if (char === "L") {
+            } else if (char === 'L') {
               this.localeOverride = rest;
             }
           }
@@ -198,7 +198,7 @@ export class FieldFormat {
       } else if (dataType == DataType.Boolean) {
         const char = formatString[0];
         const rest = formatString.substring(1);
-        if (char === "B") {
+        if (char === 'B') {
           this.fieldFormatMode = FieldFormatMode.BooleanText;
           const mode: FieldFormatBooleanMode = rest[0] as FieldFormatBooleanMode;
           if (mode === FieldFormatBooleanMode.FalseOrTrueText) {
@@ -213,19 +213,19 @@ export class FieldFormat {
         }
       } else if (dataType == DataType.Date) {
         this.fieldFormatMode = FieldFormatMode.DateTime;
-        const parts = formatString.split(":");
+        const parts = formatString.split(':');
         for (const part of parts) {
           if (part.length > 0) {
-            if (part == "DI") {
+            if (part == 'DI') {
               delete this.dateTimeOptions.dateStyle;
-            } else if (part == "TI") {
+            } else if (part == 'TI') {
               delete this.dateTimeOptions.timeStyle;
-            } else if (part[0] == "D") {
+            } else if (part[0] == 'D') {
               const index = parseInt(part[1]);
               if (index >= 0 && index < FieldFormat.dateTimeOptionNames.length) {
                 this.dateTimeOptions.dateStyle = FieldFormat.dateTimeOptionNames[index];
               }
-            } else if (part[0] == "T") {
+            } else if (part[0] == 'T') {
               const index = parseInt(part[1]);
               if (index >= 0 && index < FieldFormat.dateTimeOptionNames.length) {
                 this.dateTimeOptions.timeStyle = FieldFormat.dateTimeOptionNames[index];
@@ -238,22 +238,22 @@ export class FieldFormat {
   }
 
   toFormatString(): string {
-    let formatString = "N" + (this.useCurrencyNumberOfDecimals ? "c" : this.numberOfDecimals.toString());
+    let formatString = 'N' + (this.useCurrencyNumberOfDecimals ? 'c' : this.numberOfDecimals.toString());
 
     if (this.fieldFormatMode === FieldFormatMode.NumberCurrency) {
-      formatString = "C" + (this.useCurrencyNumberOfDecimals ? "" : this.numberOfDecimals);
+      formatString = 'C' + (this.useCurrencyNumberOfDecimals ? '' : this.numberOfDecimals);
     } else if (this.fieldFormatMode === FieldFormatMode.NumberPercent) {
-      formatString = "P" + this.numberOfDecimals;
+      formatString = 'P' + this.numberOfDecimals;
     } else if (this.fieldFormatMode === FieldFormatMode.NumberVariableDecimal) {
-      formatString = "V" + this.numberOfDecimals;
+      formatString = 'V' + this.numberOfDecimals;
     } else if (this.fieldFormatMode === FieldFormatMode.BooleanText) {
-      formatString = "B" + this.booleanTextMode;
+      formatString = 'B' + this.booleanTextMode;
     } else if (this.fieldFormatMode === FieldFormatMode.DateTime) {
       formatString = this.datetimeFormatText;
     }
 
     if (this.localeOverride) {
-      formatString += ":L" + this.localeOverride;
+      formatString += ':L' + this.localeOverride;
     }
 
     if (this.fieldFormatMode === FieldFormatMode.BooleanText) {
@@ -267,24 +267,23 @@ export class FieldFormat {
     // these are all for number
     let show = false;
     let plusminus: string;
-    show = (this.showSeparators !== FieldFormatShow.Hide);// TODO || (this.showSeparators === FieldFormatShow.Default && Preferences.Formats.Number.showSeparators);
-    formatString += ":S";
-    plusminus = (show ? "+" : "-");
+    show = this.showSeparators !== FieldFormatShow.Hide; // TODO || (this.showSeparators === FieldFormatShow.Default && Preferences.Formats.Number.showSeparators);
+    formatString += ':S';
+    plusminus = show ? '+' : '-';
     formatString += plusminus;
 
-    show = (this.showZeros === FieldFormatShow.Show);// TODO || (this.showSeparators === FieldFormatShow.Default && Preferences.Formats.Number.showSeparators);
-    formatString += ":Z";
-    plusminus = (show ? "+" : "-");
+    show = this.showZeros === FieldFormatShow.Show; // TODO || (this.showSeparators === FieldFormatShow.Default && Preferences.Formats.Number.showSeparators);
+    formatString += ':Z';
+    plusminus = show ? '+' : '-';
     formatString += plusminus;
 
     if (this.zeroOverrideText != undefined) {
-      formatString += ":z" + this.zeroOverrideText;
+      formatString += ':z' + this.zeroOverrideText;
     }
 
     if (this.currencyCodeOverride) {
-      formatString += ":$" + this.currencyCodeOverride;
+      formatString += ':$' + this.currencyCodeOverride;
     }
-
 
     if (this.transformOperator) {
       // formatString += ":T";

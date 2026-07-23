@@ -13,7 +13,14 @@ export class SnackbarEntry {
   // Caller supplied action to avoid subscribing EventEmitter
   action: ((data) => void) | undefined;
 
-  constructor(caller: string, messageType: SnackbarEntryMessageType, message: string, actionType: SnackbarEntryActionType, action: ((data) => void) | undefined, data: any) {
+  constructor(
+    caller: string,
+    messageType: SnackbarEntryMessageType,
+    message: string,
+    actionType: SnackbarEntryActionType,
+    action: ((data) => void) | undefined,
+    data: any
+  ) {
     this.caller = caller;
     this.messageType = messageType;
     this.message = message;
@@ -27,11 +34,11 @@ export enum SnackbarEntryMessageType {
   Primary,
   Success,
   Warning,
-  Error
+  Error,
 }
 
 export enum SnackbarEntryActionType {
   None,
   Undo,
-  Retry
+  Retry,
 }

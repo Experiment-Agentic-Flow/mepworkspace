@@ -14,12 +14,17 @@ import {
   ViewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import {
+  FabuiPanelComponent,
+  FabuiPanelPosition,
+  FabuiToolbarComponent,
+  ToolbarToolId,
+} from '@hcworkspace/fabui/shared/common/ui';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { BomGridComponent } from './bom-grid/bom-grid.component';
-import { FabuiPanelComponent, FabuiPanelPosition, FabuiToolbarComponent, ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
 
 // Storage keys for detached functionality
 const STORAGE_KEYS = {
@@ -39,7 +44,14 @@ type BOMSyncMessage =
 @Component({
   selector: 'fabui-side-panel',
   standalone: true,
-  imports: [FabuiPanelComponent, FabuiToolbarComponent, ModusWcButton, ModusWcProgress, TranslocoModule, BomGridComponent],
+  imports: [
+    FabuiPanelComponent,
+    FabuiToolbarComponent,
+    ModusWcButton,
+    ModusWcProgress,
+    TranslocoModule,
+    BomGridComponent,
+  ],
   templateUrl: './side-panel.component.html',
   styleUrls: ['./side-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -79,9 +91,9 @@ export class SidePanelComponent implements OnInit, OnChanges {
   readonly detachedWindowOpen = signal<boolean>(false);
   readonly panelOpen = computed(() => !this.panelCollapsed());
   readonly panelMinSize = computed(() => this.minSize ?? 600);
-  readonly panelMaxSize = computed(() => this.maxSize ??  1200);
+  readonly panelMaxSize = computed(() => this.maxSize ?? 1200);
   readonly headerTools = computed<readonly ToolbarToolId[]>(() => {
-    return this.detachedWindowOpen() ? ['refresh', 'close'] : ['detach', 'refresh', 'close'];
+    return this.detachedWindowOpen() ? ['refresh'] : ['detach', 'refresh'];
   });
 
   ngOnInit(): void {
@@ -93,12 +105,22 @@ export class SidePanelComponent implements OnInit, OnChanges {
 
     // Setup BroadcastChannel for detached window communication
     this.setupBroadcastChannel();
+
+    // If we have a detached window marker from storage, start monitoring it
+    if (this.detachedWindowOpen()) {
+      this.startDetachedWindowMonitor();
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['open']) {
       const isOpen = changes['open'].currentValue !== false;
       this.setPanelOpenState(isOpen);
+
+      // When panel reopens while detached window is open, ensure monitor is running
+      if (isOpen && this.detachedWindowOpen()) {
+        this.startDetachedWindowMonitor();
+      }
     }
 
     if (changes['items'] && this.detachedWindow && !this.detachedWindow.closed) {
@@ -120,6 +142,7 @@ export class SidePanelComponent implements OnInit, OnChanges {
 
   close(): void {
     this.setPanelOpenState(false, { emit: true });
+    // Don't reset detachedWindowOpen here - it's controlled by the detach/attach lifecycle
   }
 
   refreshData(): void {

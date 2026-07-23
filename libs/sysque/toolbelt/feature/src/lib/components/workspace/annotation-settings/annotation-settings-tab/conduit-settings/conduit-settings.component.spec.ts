@@ -22,10 +22,10 @@ describe('ConduitSettingsComponent', () => {
   let component: ConduitSettingsComponent;
   let fixture: ComponentFixture<ConduitSettingsComponent>;
   const itemsFromXml: Annotation[] = [
-   new Annotation(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022'),
-   new Annotation(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME, '2022'),
-   new Annotation(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME, '2022'),
-   new Annotation(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME, '2022'),
+    new Annotation(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022'),
+    new Annotation(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME, '2022'),
+    new Annotation(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME, '2022'),
+    new Annotation(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME, '2022'),
   ];
 
   const mockAnnotationSettingsFacade = {
@@ -54,13 +54,12 @@ describe('ConduitSettingsComponent', () => {
         MockComponent(ConduitSettingsSpoolTagComponent),
         MockComponent(ConduitSettingsSizeTagComponent),
         MockComponent(ConduitSettingsItemNumberTagComponent),
-        MockComponent(ConduitSettingsElevationTagComponent)
+        MockComponent(ConduitSettingsElevationTagComponent),
       ],
-      imports: [
-        CommonModule
-      ],
-      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
-        provideZoneChangeDetection()
+      imports: [CommonModule],
+      providers: [
+        { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

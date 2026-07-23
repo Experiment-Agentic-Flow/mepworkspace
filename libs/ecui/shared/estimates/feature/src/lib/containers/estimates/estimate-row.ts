@@ -1,6 +1,4 @@
-import {
-  MEPEstimateDto,
-} from '@hcworkspace/ecui/shared/estimates/data-access';
+import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 
 export class EstimateRow extends MEPEstimateDto {
   focused: boolean;

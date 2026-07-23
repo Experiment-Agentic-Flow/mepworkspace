@@ -5,7 +5,7 @@ import { AssemblyDto } from '../../models/assembly';
 
 describe('Assemblies Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const getAssembliesId = it => it['id'];
+  const getAssembliesId = (it) => it['id'];
   // TODO: Fix it: error TS2352: Conversion of type
   const createAssembly = (
     id: string,
@@ -22,9 +22,8 @@ describe('Assemblies Selectors', () => {
     note,
     imageId,
     imageName
-  ) =>
-    (new AssemblyDto()
-    /*{
+  ) => new AssemblyDto();
+  /*{
       id,
       name: name || `name-${id}`,
       code,
@@ -37,7 +36,7 @@ describe('Assemblies Selectors', () => {
       wbses,
       note,
       imageId
-    } as AssemblyDto*/);
+    } as AssemblyDto*/
 
   let state;
 
@@ -45,15 +44,15 @@ describe('Assemblies Selectors', () => {
     state = {
       assemblies: {
         assemblies: [
-          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '', '','',''),
-          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '', '','',''),
-          createAssembly('3', 'CCC', '12', '1', 'CCS', '', '', '', '', '', '', '','','')
+          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '', '', '', ''),
+          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '', '', '', ''),
+          createAssembly('3', 'CCC', '12', '1', 'CCS', '', '', '', '', '', '', '', '', ''),
         ],
         ...initialAssembliesState,
         selectedId: '1',
         error: ERROR_MSG,
         loaded: true,
-        createdAssembly: createAssembly('5', 'EEE', '12', '1', 'EES', '', '', '', '', '', '', '','',''),
+        createdAssembly: createAssembly('5', 'EEE', '12', '1', 'EES', '', '', '', '', '', '', '', '', ''),
         createAssemblyError: 'error',
         updatedAssemblyError: 'error',
         deletedAssemblyError: 'error',
@@ -61,14 +60,14 @@ describe('Assemblies Selectors', () => {
         deleteImageError: 'error',
         loadAssembliesError: 'error',
         downloadImageError: 'error',
-        updatedAssembly: createAssembly('1', 'AAA1', '12', '1', 'AAS', '', '', '', '', '', '', '','',''),
+        updatedAssembly: createAssembly('1', 'AAA1', '12', '1', 'AAS', '', '', '', '', '', '', '', '', ''),
         deletedAssemblyId: '2',
         assembliesByLibraryId: [
-          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '', '','',''),
-          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '', '','',''),
-          createAssembly('3', 'CCC', '12', '1', 'CCS', '', '', '', '', '', '', '','','')
+          createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '', '', '', ''),
+          createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '', '', '', ''),
+          createAssembly('3', 'CCC', '12', '1', 'CCS', '', '', '', '', '', '', '', '', ''),
         ],
-      }
+      },
     };
   });
 
@@ -94,9 +93,9 @@ describe('Assemblies Selectors', () => {
         assemblies: {
           ...state.assemblies,
           loaded: false,
-          assembliesByLibraryId: state.assemblies.assembliesByLibraryId
-        }
-      }
+          assembliesByLibraryId: state.assemblies.assembliesByLibraryId,
+        },
+      };
 
       const result = AssembliesSelectors.getAssembliesByLibraryId(state);
       expect(result.length).toBe(3);
@@ -194,7 +193,8 @@ describe('Assemblies Selectors', () => {
   });
 
   describe('uploadedImage', () => {
-    it('should return undefined when image upload state is not set', () => { // COVERAGE_ONLY
+    it('should return undefined when image upload state is not set', () => {
+      // COVERAGE_ONLY
       const result = AssembliesSelectors.uploadedImage(state);
 
       expect(result).toBeUndefined();
@@ -202,7 +202,8 @@ describe('Assemblies Selectors', () => {
   });
 
   describe('downloadedImage', () => {
-    it('should return undefined when image download state is not set', () => { // COVERAGE_ONLY
+    it('should return undefined when image download state is not set', () => {
+      // COVERAGE_ONLY
       const result = AssembliesSelectors.downloadedImage(state);
 
       expect(result).toBeUndefined();
@@ -210,7 +211,8 @@ describe('Assemblies Selectors', () => {
   });
 
   describe('deletedImage', () => {
-    it('should return undefined when image delete state is not set', () => { // COVERAGE_ONLY
+    it('should return undefined when image delete state is not set', () => {
+      // COVERAGE_ONLY
       const result = AssembliesSelectors.deletedImage(state);
 
       expect(result).toBeUndefined();

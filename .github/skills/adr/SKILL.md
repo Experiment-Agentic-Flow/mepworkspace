@@ -1,12 +1,13 @@
 ---
 name: adr
 description: 'Create Architecture Decision Records (ADRs). Use when: documenting architectural decisions, recording design trade-offs, adding ADRs to an existing adrs.md, creating new ADR entries. Keywords: ADR, architecture decision record, decision, trade-off, rationale, alternatives.'
-argument-hint: "describe the architectural decision to document"
+argument-hint: 'describe the architectural decision to document'
 ---
 
 # Architecture Decision Records (ADR)
 
 ## When to Use
+
 - Document a significant architectural or technology choice
 - Record trade-offs and rationale for a design decision
 - Add new ADR entries to an existing `adrs.md` file
@@ -29,6 +30,7 @@ argument-hint: "describe the architectural decision to document"
 5. **Update the HLD summary table** if a `high-level-design.md` exists in the same folder — add a row linking to the new ADR anchor.
 
 ## Quality Checklist
+
 - [ ] Decision is a single, clear statement (not multiple bundled choices)
 - [ ] At least one alternative is documented with trade-offs
 - [ ] Context traces back to a requirement, risk, or impact map entry
@@ -36,6 +38,7 @@ argument-hint: "describe the architectural decision to document"
 - [ ] Anchor ID in the heading matches the link pattern: `#adr-nnn-kebab-title`
 
 ## Anti-patterns
+
 - **Vague context**: "We needed to pick something" — always state the forcing function
 - **Missing alternatives**: A decision without alternatives is just a statement, not a record
 - **Bundled decisions**: "We chose X, Y, and Z" — split into separate ADRs

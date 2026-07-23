@@ -1,6 +1,6 @@
-import { ViewInfo } from "./view-info";
-import { ViewTable } from "./view-table"
-import { FlexGridUpdatableWrapper } from './flexgrid-updatable-wrapper'
+import { ViewInfo } from './view-info';
+import { ViewTable } from './view-table';
+import { FlexGridUpdatableWrapper } from './flexgrid-updatable-wrapper';
 
 // avoid circular reference by providing just what we need from the real ViewState
 interface ViewState {
@@ -11,8 +11,7 @@ interface ViewState {
 }
 
 export class ViewStateRows {
-  constructor(private viewState: ViewState) {
-  }
+  constructor(private viewState: ViewState) {}
 
   get rowCount(): number {
     let count = 0;
@@ -51,4 +50,3 @@ export class ViewStateRows {
         return matchesView;
     }*/
 }
-

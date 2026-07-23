@@ -34,7 +34,9 @@ export class NavigationStateService implements StateService {
     ]).pipe(
       // Only rebuild when feature flags or visibility flags actually change.
       distinctUntilChanged((prev, curr) => {
-        return JSON.stringify(prev[1]) === JSON.stringify(curr[1]) && JSON.stringify(prev[2]) === JSON.stringify(curr[2]);
+        return (
+          JSON.stringify(prev[1]) === JSON.stringify(curr[1]) && JSON.stringify(prev[2]) === JSON.stringify(curr[2])
+        );
       }),
       map(() => {
         return this.filterMenuByVisibility(this.defaultMenu());

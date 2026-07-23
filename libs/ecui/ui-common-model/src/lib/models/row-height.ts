@@ -1,5 +1,5 @@
 export enum RowHeight {
-  thin = "thin",
-  medium = "medium",
-  tall = "tall"
+  thin = 'thin',
+  medium = 'medium',
+  tall = 'tall',
 }

@@ -41,7 +41,7 @@ describe('CommonCellTemplatesComponent', () => {
           },
           preloadLangs: true,
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       providers: [provideTranslocoLocale(), provideZoneChangeDetection(), provideNgReflectAttributes()],
       declarations: [WrapperComponent],
@@ -94,7 +94,7 @@ describe('CommonCellTemplatesComponent', () => {
       component.dataSource = [
         {
           thumbnailPath: 'thumbnailImage.png',
-          price: 0
+          price: 0,
         },
       ];
       component.columns = [

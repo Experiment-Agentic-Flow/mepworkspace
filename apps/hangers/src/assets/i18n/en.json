@@ -1,31 +1,30 @@
 {
-	"selection": {
-		"select": "Select",
-		"elementsSelected": "{{numberOfSelectedElements}} Elements selected",
-		"systemsElementsSelected": "{{numberOfSelectedSystems}} System(s), {{numberOfSelectedElements}} Elements selected",
-		"systemsOfSelectedElements": "System(s) of selected elements",
-		"selectedElements": "Selected elements",
-		"currentView": "Current view",
-		"entireModel": "Entire model"
-	},
-	"distribution": {
-		"diametersAndDistances": "Diameters and distances",
-		"diameter": "Diameter (mm)",
-		"maximumSpacing": "Maximum spacing (m)",
-		"edit": "Edit",
-		"insert": "Insert",
-		"delete": "Delete"
-	},
-	"options": {
-		"distributeWithEqualDistances": "Distribute with equal distances",
-		"distanceFromFitting": "Distance from fitting"
-	},
-	"footer": {
-		"place": "Place",
-		"cancel": "Cancel",
-		"processingDistribution": "Processing Distribution",
-		"updatingModel": "Updating Model",
-		"unableToProcessDistribution": "Unable to process distribution"
-	}
+  "selection": {
+    "select": "Select",
+    "elementsSelected": "{{numberOfSelectedElements}} Elements selected",
+    "systemsElementsSelected": "{{numberOfSelectedSystems}} System(s), {{numberOfSelectedElements}} Elements selected",
+    "systemsOfSelectedElements": "System(s) of selected elements",
+    "selectedElements": "Selected elements",
+    "currentView": "Current view",
+    "entireModel": "Entire model"
+  },
+  "distribution": {
+    "diametersAndDistances": "Diameters and distances",
+    "diameter": "Diameter (mm)",
+    "maximumSpacing": "Maximum spacing (m)",
+    "edit": "Edit",
+    "insert": "Insert",
+    "delete": "Delete"
+  },
+  "options": {
+    "distributeWithEqualDistances": "Distribute with equal distances",
+    "distanceFromFitting": "Distance from fitting"
+  },
+  "footer": {
+    "place": "Place",
+    "cancel": "Cancel",
+    "processingDistribution": "Processing Distribution",
+    "updatingModel": "Updating Model",
+    "unableToProcessDistribution": "Unable to process distribution"
+  }
 }
-

@@ -1,4 +1,4 @@
-import { TextInputLogic } from "../../textinput/logic/text-input-logic";
+import { TextInputLogic } from '../../textinput/logic/text-input-logic';
 
 export class NumberConfig {
   minimumValue: number;
@@ -13,6 +13,6 @@ export class NumberConfig {
   }
 
   get okDisabled(): boolean {
-    return this.logic ? (!this.logic.hasValue || this.logic.hasError) : true;
+    return this.logic ? !this.logic.hasValue || this.logic.hasError : true;
   }
 }

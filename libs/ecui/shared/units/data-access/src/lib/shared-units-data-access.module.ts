@@ -12,15 +12,15 @@ import { UnitsFacade } from './+state/units.facade';
   imports: [
     CommonModule,
     StoreModule.forFeature(UNITS_FEATURE_KEY, unitsReducer, { initialState: initialStateUnits }),
-    EffectsModule.forFeature([UnitsEffects])
+    EffectsModule.forFeature([UnitsEffects]),
   ],
-  providers: [UnitsFacade]
+  providers: [UnitsFacade],
 })
 export class SharedUnitsDataAccessModule {
   static forRoot(config: UnitConfig): ModuleWithProviders<SharedUnitsDataAccessModule> {
     return {
       ngModule: SharedUnitsDataAccessModule,
-      providers: [{ provide: UnitConfig, useValue: config }]
+      providers: [{ provide: UnitConfig, useValue: config }],
     };
   }
 }

@@ -4,7 +4,7 @@ import { Paginated, RequisitionDetails, RequisitionStatuses } from '@hcworkspace
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { Router } from '@angular/router';
-import { ProcurementProject, requisitionTabsConst, allProjectConst} from '@hcworkspace/sxmobile/shared/model';
+import { ProcurementProject, requisitionTabsConst, allProjectConst } from '@hcworkspace/sxmobile/shared/model';
 
 @Component({
   selector: 'mep-requisitions',
@@ -22,22 +22,22 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
     {
       id: requisitionTabsConst.All.id,
       label: RequisitionStatuses.All,
-      active: true
+      active: true,
     },
     {
       id: requisitionTabsConst.Submitted.id,
       label: RequisitionStatuses.Submitted,
-      active: false
+      active: false,
     },
     {
       id: requisitionTabsConst.Approved.id,
       label: RequisitionStatuses.Approved,
-      active: false
+      active: false,
     },
     {
       id: requisitionTabsConst.Rejected.id,
       label: RequisitionStatuses.Rejected,
-      active: false
+      active: false,
     },
   ];
   paginationDetails: { pageNumber: number; pageSize: number } = { pageNumber: 1, pageSize: 15 };
@@ -57,17 +57,15 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
     private readonly requisitionsFacade: SxmobileRequisitionsFacade,
     private readonly projectFacade: SxmobileProjectsFacade,
     private readonly router: Router
-  ) {
-  }
+  ) {}
 
   ngOnInit() {
-
     this.requisitionsFacade.resetRequisitionSummary();
 
     this.projectFacade.allUserProjectsItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((projects) => {
       this.projects = [allProjectConst, ...projects];
-      this.selectedProject = this.projects[0]
-    })
+      this.selectedProject = this.projects[0];
+    });
 
     this.requisitionsFacade.isRequisitionsLoadSuccess$
       .pipe(
@@ -75,7 +73,6 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
         tap(() => {
           this.showSpinner = false;
           this.showSmallSpinner = false;
-
         })
       )
       .subscribe();
@@ -108,11 +105,11 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
     }
   }
 
-  private areSpinnersVisible():boolean {
+  private areSpinnersVisible(): boolean {
     return this.showSpinner || this.showSmallSpinner;
   }
 
-  private isLastPage():boolean {
+  private isLastPage(): boolean {
     return this.requisitionItems?.totalPages < this.pageToLoad;
   }
 
@@ -124,7 +121,6 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   }
 
   onTabChange(event: any) {
-
     if (this.activeTabId !== event.detail && !this.areSpinnersVisible()) {
       this.resetPage();
       this.setActiveTab(event.detail);
@@ -132,24 +128,21 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
     }
   }
 
-  private resetPage(){
+  private resetPage() {
     this.pageToLoad = 1;
     this.requisitionItems = null;
     this.requisitionsFacade.resetRequisitionSummary();
     this.clearProductImageLoadStateMap();
   }
 
-
-  setActiveTab(index: number){
-    this.tabs.forEach((tab) => tab.active = false);
-    let activeTab =  this.tabs.find(tab => tab.id === index);
+  setActiveTab(index: number) {
+    this.tabs.forEach((tab) => (tab.active = false));
+    let activeTab = this.tabs.find((tab) => tab.id === index);
     activeTab.active = true;
     this.activeTabName = activeTab.label;
   }
 
-
   loadRequisitionsHandler() {
-
     this.setSpinner();
 
     const projectId = this.selectedProject?.id !== allProjectConst.id ? this.selectedProject?.id : undefined;
@@ -160,15 +153,16 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
       projectId
     );
 
-    this.requisitionsFacade.isRequisitionsLoadSuccess$.pipe(take(1), withLatestFrom(this.requisitionsFacade.getRequisitionItems$)).subscribe(([response, requisitionItems]) => {
-      this.pageToLoad++;
-      this.requisitionItems = requisitionItems;
-
-    });
+    this.requisitionsFacade.isRequisitionsLoadSuccess$
+      .pipe(take(1), withLatestFrom(this.requisitionsFacade.getRequisitionItems$))
+      .subscribe(([response, requisitionItems]) => {
+        this.pageToLoad++;
+        this.requisitionItems = requisitionItems;
+      });
   }
 
-  private setSpinner(){
-    if(this.pageToLoad === 1) {
+  private setSpinner() {
+    if (this.pageToLoad === 1) {
       this.showSpinner = true;
     } else {
       this.showSmallSpinner = true;
@@ -191,19 +185,19 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
 
   toggleDropdown(event: Event) {
     //mep-button component emits twice the click event, so we need to check if the event is a boolean
-    if(typeof event == "boolean"){
+    if (typeof event == 'boolean') {
       this.isDropDownOpen = !this.isDropDownOpen;
-    } 
+    }
   }
 
-  selectItem(item: ProcurementProject){
+  selectItem(item: ProcurementProject) {
     this.isDropDownOpen = false;
     this.selectedProject = item;
     this.resetPage();
     this.loadRequisitionsHandler();
   }
-  
-  reloadPage(){
+
+  reloadPage() {
     this.windowRef.location.reload();
   }
 

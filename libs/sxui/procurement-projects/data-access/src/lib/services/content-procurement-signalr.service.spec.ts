@@ -53,7 +53,9 @@ describe('ContentProcurementSignalrService', () => {
     });
 
     it('should configure signalr connection string with group id', () => {
-      expect(hubConnectionBuilder.withUrl as any).toHaveBeenCalledWith('contentPricingSignalrURI/contentprocurementsignalrhub?groupId=group-id-1');
+      expect(hubConnectionBuilder.withUrl as any).toHaveBeenCalledWith(
+        'contentPricingSignalrURI/contentprocurementsignalrhub?groupId=group-id-1'
+      );
     });
 
     it('should configure logging as information loglevel', () => {

@@ -20,7 +20,7 @@ export class MenuHomeConfig implements OnDestroy {
     private menuDefinition: MenuDefinition,
     private stateService: StateService,
     private searchStateService: SearchStateService,
-    private featureFlagsApi: FeatureFlagsApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.getMenuItems();
     this.stateService.isDistributorPortalEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((enabled) => {

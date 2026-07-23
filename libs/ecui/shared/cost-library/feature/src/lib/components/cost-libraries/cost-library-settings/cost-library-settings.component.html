@@ -1,5 +1,5 @@
 <!-- Header row -->
-<div class="row m-0 p-0 mt-3 d-flex flex-row" *transloco="let tl; read:'costLibrarySetting'">
+<div class="row m-0 p-0 mt-3 d-flex flex-row" *transloco="let tl; read: 'costLibrarySetting'">
   <div class="col m-0 p-0">
     <!-- Move it a bit left -->
     <h1 id="costLibraryName" style="font-size: 20px; margin-left: -6px">
@@ -7,30 +7,51 @@
         #libraryName
         [id]="'name-'"
         [textInput]="name"
-        placeHolder="{{translate('namePlaceholder')}}"
+        placeHolder="{{ translate('namePlaceholder') }}"
         [isCssMedium]="true"
         [maxLength]="consts.maxLengths.costLibraryName + 1"
         [title]="toolTipLibraryName"
         [isCssNoBorder]="true"
         [escapeKeyReverts]="true"
         (editingComplete)="changeName()"
-        [isBubbleErrorToolTip]="true">
+        [isBubbleErrorToolTip]="true"
+      >
       </text-input>
     </h1>
   </div>
   <div class="col-xs-6 m-0" id="edit-btn" style="padding-top: 8px; padding-left: 3px">
-    <i class="ticons ticons-edit cost-library-settings-edit" tabindex="0" (click)="beginEdit()" (keyup)="onKeyUpEdit($event)"></i>
+    <i
+      class="ticons ticons-edit cost-library-settings-edit"
+      tabindex="0"
+      (click)="beginEdit()"
+      (keyup)="onKeyUpEdit($event)"
+    ></i>
   </div>
 </div>
 <!-- Details row -->
 <div class="row m-0 p-0">
   @if (library) {
     <div class="col">
-      <attribute-list-panel id="{{library.id}}-attribute-list" class="attribute-list-panel">
+      <attribute-list-panel id="{{ library.id }}-attribute-list" class="attribute-list-panel">
         <!-- For strange reason, tl() doesn't work here! -->
-        <input type="hidden" attribute attribute-name="{{translate('lastModified')}}" [attribute-value]="library.lastModified | formatDate" />
-        <input type="hidden" attribute attribute-name="{{translate('lastModifiedBy')}}" [attribute-value]="library.lastModifiedBy" />
-        <input type="hidden" attribute attribute-name="{{translate('createdOn')}}" [attribute-value]="library.created | formatDate" />
+        <input
+          type="hidden"
+          attribute
+          attribute-name="{{ translate('lastModified') }}"
+          [attribute-value]="library.lastModified | formatDate"
+        />
+        <input
+          type="hidden"
+          attribute
+          attribute-name="{{ translate('lastModifiedBy') }}"
+          [attribute-value]="library.lastModifiedBy"
+        />
+        <input
+          type="hidden"
+          attribute
+          attribute-name="{{ translate('createdOn') }}"
+          [attribute-value]="library.created | formatDate"
+        />
       </attribute-list-panel>
     </div>
   }
@@ -47,22 +68,27 @@
             <div>
               {{ 'costLibrarySetting.sharingLabel' | transloco }}
             </div>
-            <div id="toggleOnlineSwitch" tabindex="0" class="toggle-button"
-              (click)="toggleOnline()" (keyup)="onKeyUpOnline($event)">
+            <div
+              id="toggleOnlineSwitch"
+              tabindex="0"
+              class="toggle-button"
+              (click)="toggleOnline()"
+              (keyup)="onKeyUpOnline($event)"
+            >
               @if (library.isOnline) {
-                <i class="ticons ticons-toggle_on" style="color: #005f9e;"></i>
+                <i class="ticons ticons-toggle_on" style="color: #005f9e"></i>
               }
               @if (!library.isOnline) {
-                <i class="ticons ticons-toggle_off" style="color: #bfbfc6;"></i>
+                <i class="ticons ticons-toggle_off" style="color: #bfbfc6"></i>
               }
             </div>
           </div>
           <div style="text-align: right">
             @if (library.isOnline) {
-              <span style="margin-right: 5px" id="online-text">{{translate('online')}}</span>
+              <span style="margin-right: 5px" id="online-text">{{ translate('online') }}</span>
             }
             @if (!library.isOnline) {
-              <span style="margin-right: 5px" id="online-text">{{translate('offline')}}</span>
+              <span style="margin-right: 5px" id="online-text">{{ translate('offline') }}</span>
             }
           </div>
         </div>
@@ -72,15 +98,20 @@
       <div class="col card">
         <div class="card-body">
           <h1 class="card-title">
-            {{translate('manageWbsTitle')}}
+            {{ translate('manageWbsTitle') }}
           </h1>
           <p class="card-text">
-            {{translate('manageWbsLabel')}}
+            {{ translate('manageWbsLabel') }}
           </p>
           @if (wbsHierarchies) {
             <div class="d-flex flex-row flex-wrap">
               @for (wbsHierarchy of wbsHierarchies; track wbsHierarchy.id) {
-                <chip-lite-delete [id]="wbsHierarchy.id + '-wbsType'" class="m-1" [label]="wbsHierarchy.name" (delete)="onRemoveWbsHierarchy(wbsHierarchy)"></chip-lite-delete>
+                <chip-lite-delete
+                  [id]="wbsHierarchy.id + '-wbsType'"
+                  class="m-1"
+                  [label]="wbsHierarchy.name"
+                  (delete)="onRemoveWbsHierarchy(wbsHierarchy)"
+                ></chip-lite-delete>
               }
             </div>
           }
@@ -92,28 +123,33 @@
         <div class="col card">
           <div class="card-body">
             <h1 class="card-title">
-              {{translate('pricingTitle')}}
+              {{ translate('pricingTitle') }}
             </h1>
             <div class="d-flex flex-row justify-content-between">
               <div>
-                {{translate('pricingLabel')}}
+                {{ translate('pricingLabel') }}
               </div>
-              <div id="togglePricingSwitch" tabindex="0" class="toggle-button"
-                (click)="togglePricing()" (keyup)="onKeyUpPricing($event)">
+              <div
+                id="togglePricingSwitch"
+                tabindex="0"
+                class="toggle-button"
+                (click)="togglePricing()"
+                (keyup)="onKeyUpPricing($event)"
+              >
                 @if (hasCostCenters) {
-                  <i class="ticons ticons-toggle_on" style="color: #005f9e;"></i>
+                  <i class="ticons ticons-toggle_on" style="color: #005f9e"></i>
                 }
                 @if (!hasCostCenters) {
-                  <i class="ticons ticons-toggle_off" style="color: #bfbfc6;"></i>
+                  <i class="ticons ticons-toggle_off" style="color: #bfbfc6"></i>
                 }
               </div>
             </div>
             <div style="text-align: right">
               @if (hasCostCenters) {
-                <span style="margin-right: 5px" id="enabled-text">{{translate('enabled')}}</span>
+                <span style="margin-right: 5px" id="enabled-text">{{ translate('enabled') }}</span>
               }
               @if (!hasCostCenters) {
-                <span style="margin-right: 5px" id="enabled-text">{{translate('disabled')}}</span>
+                <span style="margin-right: 5px" id="enabled-text">{{ translate('disabled') }}</span>
               }
             </div>
           </div>
@@ -125,28 +161,43 @@
         <div class="col card">
           <div class="card-body">
             <h1 class="card-title">
-              {{translate('manageCostCenterTitle')}}
+              {{ translate('manageCostCenterTitle') }}
             </h1>
             <p class="card-text">
-              {{translate('manageCostCenterLabel')}}
+              {{ translate('manageCostCenterLabel') }}
             </p>
             @if (costCenters) {
               <div class="d-flex flex-row flex-wrap">
                 @for (center of costCenters; track center.id) {
                   @if (editingCenterId != center.id) {
-                    <chip-lite-delete [id]="center.id + '-costCenter'" class="m-1" [label]="center.name" [isReadOnly]="false"
-                      (delete)="onRemoveCostCenter(center)" (dblclick)="onDoubleClick(center)">
+                    <chip-lite-delete
+                      [id]="center.id + '-costCenter'"
+                      class="m-1"
+                      [label]="center.name"
+                      [isReadOnly]="false"
+                      (delete)="onRemoveCostCenter(center)"
+                      (dblclick)="onDoubleClick(center)"
+                    >
                     </chip-lite-delete>
                   }
                   @if (editingCenterId == center.id) {
-                    <text-input [id]="'center-editor'" [title]="centerName?.value" isBubbleErrorToolTip="true" simulateNextInputControlOnEnter="false"
-                      [textInput]="centerName" [maxLength]="maxCostCenterNameLength + 1" placeHolder="" [isCssMedium]="true"
-                      (editingComplete)="applyChanges()" (focusout)="onEditorFocusOut()">
+                    <text-input
+                      [id]="'center-editor'"
+                      [title]="centerName?.value"
+                      isBubbleErrorToolTip="true"
+                      simulateNextInputControlOnEnter="false"
+                      [textInput]="centerName"
+                      [maxLength]="maxCostCenterNameLength + 1"
+                      placeHolder=""
+                      [isCssMedium]="true"
+                      (editingComplete)="applyChanges()"
+                      (focusout)="onEditorFocusOut()"
+                    >
                     </text-input>
                   }
                 }
                 @if (showSpace) {
-                  <div style="height: 100px;"></div>
+                  <div style="height: 100px"></div>
                 }
               </div>
             }
@@ -157,5 +208,11 @@
   </div>
 </div>
 
-<bs-confirm-modal #confirmModal [id]="'bs-confirm'" (okClicked)="confirmOk()" (cancelClicked)="confirmCancel()" [isBubbleErrorToolTip]="true"></bs-confirm-modal>
+<bs-confirm-modal
+  #confirmModal
+  [id]="'bs-confirm'"
+  (okClicked)="confirmOk()"
+  (cancelClicked)="confirmCancel()"
+  [isBubbleErrorToolTip]="true"
+></bs-confirm-modal>
 <bs-simple-modal #simpleModal [id]="'bs-simple'" (okClicked)="cantDisableWarned()"></bs-simple-modal>

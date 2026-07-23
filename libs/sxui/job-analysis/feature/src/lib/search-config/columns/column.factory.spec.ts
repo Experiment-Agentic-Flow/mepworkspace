@@ -1,9 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  TRANSLOCO_SCOPE,
-  TranslocoTestingModule,
-  TranslocoService,
-} from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { ColumnFactory } from './column.factory';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
@@ -16,14 +12,11 @@ describe('ColumnFactory', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        ColumnFactory,
-        { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-      ],
+      providers: [ColumnFactory, { provide: TRANSLOCO_SCOPE, useFactory: () => scopes }],
     });
   });
 

@@ -5,8 +5,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ColumnPopupComponent } from './column-popup.component';
 import { ColumnInfoOperations } from './column-info-operations';
-import { FieldFormat, FieldFormatMode } from "@hcworkspace/ecui/utils-common";
-import { AlignText, DataType } from "@hcworkspace/ecui/utils-common-model";
+import { FieldFormat, FieldFormatMode } from '@hcworkspace/ecui/utils-common';
+import { AlignText, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { HttpClientModule } from '@angular/common/http';
 import { UiCommonModule, ViewColumnInfo, ViewInfoKeys, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from '@hcworkspace/ecui/ui-common';
@@ -15,22 +15,24 @@ describe('ColumnPopupComponent', () => {
   let component: ColumnPopupComponent;
   let fixture: ComponentFixture<ColumnPopupComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FormsModule, RouterTestingModule, UiCommonModule, ColumnPopupComponent,
+      imports: [
+        FormsModule,
+        RouterTestingModule,
+        UiCommonModule,
+        ColumnPopupComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         HttpClientModule,
-        ColumnPopupComponent
+        ColumnPopupComponent,
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -84,7 +86,8 @@ describe('ColumnPopupComponent', () => {
 
     it('should return false and set error when name exceeds max length', () => {
       component.operation = ColumnInfoOperations.EditColumnLabel;
-      component.name.value = '0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789a';
+      component.name.value =
+        '0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789a';
 
       const result = component.validateNameKey();
 
@@ -160,12 +163,13 @@ describe('ColumnPopupComponent', () => {
   // });
 
   describe('general', () => {
-    it('coverage for edit column', () => { // COVERAGE_ONLY
+    it('coverage for edit column', () => {
+      // COVERAGE_ONLY
       const columns = [
         new ViewColumnInfo('code', 'Code', DataType.String),
         new ViewColumnInfo('quant', 'Quantity', DataType.Number),
         new ViewColumnInfo('taxable', 'Taxable', DataType.Boolean),
-        new ViewColumnInfo('date', 'Date', DataType.Date)
+        new ViewColumnInfo('date', 'Date', DataType.Date),
       ];
 
       columns[1].format = 'V12';
@@ -174,7 +178,9 @@ describe('ColumnPopupComponent', () => {
       component.formatChanged('Number.4');
       component.formatDecimalChanged('Decimal.16');
       component.formatDecimalChanged('Decimal');
-      ['left' as AlignText, 'right' as AlignText, 'center' as AlignText].forEach(key => component.formatAlignmentChanged(key));
+      ['left' as AlignText, 'right' as AlignText, 'center' as AlignText].forEach((key) =>
+        component.formatAlignmentChanged(key)
+      );
       component.onOk();
       component.formatChanged('Number.9');
       component.init(ColumnInfoOperations.EditColumnFormat, columns[2], 2);
@@ -225,12 +231,15 @@ describe('ColumnPopupComponent', () => {
       component.onKeyDown({ key: KeyboardEventKey.Space } as KeyboardEvent);
     });
 
-    it('else part for formatAlignmentChanged', () => { // COVERAGE_ONLY
+    it('else part for formatAlignmentChanged', () => {
+      // COVERAGE_ONLY
       component.operation = undefined;
       component.formatChanged('Number.4');
       component.formatDateTimeChanged('a');
       component.formatDecimalChanged('Decimal.16');
-      ['left' as AlignText, 'right' as AlignText, 'center' as AlignText].forEach(key => component.formatAlignmentChanged(key));
+      ['left' as AlignText, 'right' as AlignText, 'center' as AlignText].forEach((key) =>
+        component.formatAlignmentChanged(key)
+      );
     });
   });
 });

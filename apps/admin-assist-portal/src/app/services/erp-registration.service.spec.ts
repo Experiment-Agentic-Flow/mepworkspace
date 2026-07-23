@@ -21,8 +21,8 @@ describe('ErpRegistrationService', () => {
         erpSystem: 'ERP1',
         pricingEnabled: true,
         pricingErpCode: 'PRC123',
-        pricingSource: 'Source1'
-      } as PricingConfiguration
+        pricingSource: 'Source1',
+      } as PricingConfiguration,
     } as DistributorErpRegistration;
 
     TestBed.configureTestingModule({

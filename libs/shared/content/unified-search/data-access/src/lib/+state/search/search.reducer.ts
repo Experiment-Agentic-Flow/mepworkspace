@@ -151,9 +151,7 @@ const reducer = createReducer<SearchState>(
     const exists = state.resultDetails.some((detail) => detail.id === action.itemId);
     return {
       ...state,
-      resultDetails: exists
-        ? state.resultDetails
-        : [...state.resultDetails, { id: action.itemId, items: [] }],
+      resultDetails: exists ? state.resultDetails : [...state.resultDetails, { id: action.itemId, items: [] }],
     };
   })
 );

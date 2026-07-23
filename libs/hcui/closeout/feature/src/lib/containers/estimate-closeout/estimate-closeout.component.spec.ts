@@ -65,7 +65,7 @@ describe('EstimateCloseoutComponent', () => {
         { provide: AptrinsicService, useValue: aptrinsicService },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
         { provide: Router, useValue: router },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

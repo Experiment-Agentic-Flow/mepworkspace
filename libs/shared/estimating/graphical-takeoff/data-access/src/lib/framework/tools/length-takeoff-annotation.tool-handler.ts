@@ -38,6 +38,8 @@ import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { CanvasToolHandler } from './tool.handler';
+import { VerticalLengths } from '@hcworkspace/shared/estimating/user-company-settings/model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 
 @Injectable({
   providedIn: 'root',
@@ -57,7 +59,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private readonly objectFactory = inject(ObjectFactory);
   private readonly utilities = inject(Utilities);
   private readonly workspaceUtil = inject(WorkspaceUtil);
-
+  private readonly sharedUserCompanySettingsApi = inject(SharedUserCompanySettingsApi);
   private additionStarts = 0;
   private checkedDetailScale = false;
   private readonly isoLengthEntries: any[] = [];
@@ -92,6 +94,8 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     if (event.e.button !== 0) {
       return;
     }
+
+    this.decoration.setSessionOverrides({ showSegmentLengths: 'always' });
 
     const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as LengthTakeoffAnnotationTool;
 
@@ -135,7 +139,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     if (
       !this.sharedGraphicalTakeoffFacade.isIsometric() &&
-      (this.decoration.showHorizontalLengths === 'whenSelected' || this.decoration.showHorizontalLengths === 'always')
+      (this.decoration.showSegmentLengths === 'whenSelected' || this.decoration.showSegmentLengths === 'always')
     ) {
       const lengthText = this.decoration.drawLengthText();
       this.decoration.attach(this.lineInProgress, lengthText, false);
@@ -233,13 +237,13 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     circle.pointText = circle.counted ? circle.pointText : undefined;
 
-    if (circle.pointText) {
+    if (circle.pointText && this.decoration.showPointText !== 'never') {
       const pointText = Decoration.drawText(circle.pointText, <any>{
         position: this.sharedGraphicalTakeoffFacade.verticalLengthEnabled() ? 'bottom-right' : 'top-right',
       });
-      this.decoration.attach(circle, pointText, Config.showPointText);
+      this.decoration.attach(circle, pointText, this.decoration.showPointText === 'always');
       circle.updateDecorations(false);
-      circle.showDecorations(Config.showPointText);
+      circle.showDecorations(true);
     }
 
     if (!this.checkedDetailScale) {
@@ -305,14 +309,14 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
         if ('decorations' in lastObject) {
           lastObject.removeDecorations();
         }
-        if (Config.showPointText) {
+        if (this.decoration.showPointText !== 'never') {
           const pointTextDecoration = Decoration.drawText(pointText, {
             position: args.elevation ? 'bottom-right' : 'top-right',
           });
-          this.decoration.attach(lastObject, pointTextDecoration, Config.showPointText);
+          this.decoration.attach(lastObject, pointTextDecoration, this.decoration.showPointText === 'always');
           if ('decorations' in lastObject) {
             lastObject.updateDecorations(false);
-            lastObject.showDecorations(Config.showPointText);
+            lastObject.showDecorations(true);
           }
         }
       }
@@ -346,6 +350,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     args.notify ??= !args.continueRun;
 
     this.runStarted = false;
+    this.decoration.clearSessionOverrides();
 
     this.objectsToSave.forEach((obj) => {
       if ('decorations' in obj) {
@@ -581,6 +586,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   }
 
   resetToolState() {
+    this.decoration.clearSessionOverrides();
     this.additionStarts = 0;
     this.checkedDetailScale = false;
     this.isoLengthEntries.length = 0;
@@ -742,7 +748,8 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     elevationPoint.showDecorations(false);
 
     if (elevationPoint.decorations) {
-      elevationPoint.visibleDecorations = this.decoration.showVerticalLengths === 'always'; // force to display the elevation and cross point
+      elevationPoint.visibleDecorations =
+        this.sharedUserCompanySettingsApi.canvasSettings().showVerticalLength === VerticalLengths.showAlways;
       elevationPoint.showDecorations(true, true);
     }
 

@@ -35,7 +35,7 @@ import {
   KickHandAndMachineBendFamilyInformationDialogCreator,
   UserCustomContentFamilyInformationDialogCreator,
   DeviceEquipmentFamilyInformationDialogCreator,
-  HangerSpecificationFamilyInformationDialogCreator
+  HangerSpecificationFamilyInformationDialogCreator,
 } from './popup-dialog.creator';
 import { PopupDialog } from './popup-dialog.interface';
 import { GlobalConstants } from '../constants/global-constants';
@@ -108,7 +108,7 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
       return create(new AddNewProjectParameterDialogCreator(), sysquePopupConfig);
     case GlobalConstants.CHANGE_PRIORITY_DIALOG:
       return create(new FittingPrioritizationDialogCreator(), sysquePopupConfig);
-      case GlobalConstants.SYSQUE_GAUGE_DIALOG:
+    case GlobalConstants.SYSQUE_GAUGE_DIALOG:
       return create(new SysQueGaugeDialogCreator(), sysquePopupConfig);
 
     default:

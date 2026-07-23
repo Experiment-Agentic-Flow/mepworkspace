@@ -302,7 +302,7 @@ export class ImportItemsEffects {
             ...(file.name.toLowerCase().endsWith('.csv')
               ? {
                   source: 'Csv',
-                  database: file.name.slice(0, file.name.lastIndexOf('.'))
+                  database: file.name.slice(0, file.name.lastIndexOf('.')),
                 }
               : {}),
           },

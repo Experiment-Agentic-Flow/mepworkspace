@@ -10,7 +10,8 @@ describe('SharedCostLibraryFeatureModule', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(new SharedCostLibraryFeatureModule(new ModalUrlService())).toBeDefined();
     });
   });

@@ -19,8 +19,15 @@ export class Vendorweb3dFittingIssuesFacade {
     this.store.dispatch(FittingIssuesActions.loadReportIssues());
   }
 
-  reportFittingIssueProductInfo(productId: number, fileType: string, fileName: string, applicationVersion: number): void {
-    this.store.dispatch(FittingIssuesActions.reportFittingIssueProductInfo({ productId, fileType, fileName, applicationVersion }));
+  reportFittingIssueProductInfo(
+    productId: number,
+    fileType: string,
+    fileName: string,
+    applicationVersion: number
+  ): void {
+    this.store.dispatch(
+      FittingIssuesActions.reportFittingIssueProductInfo({ productId, fileType, fileName, applicationVersion })
+    );
   }
 
   reportFittingIssue(formData: FormData): void {

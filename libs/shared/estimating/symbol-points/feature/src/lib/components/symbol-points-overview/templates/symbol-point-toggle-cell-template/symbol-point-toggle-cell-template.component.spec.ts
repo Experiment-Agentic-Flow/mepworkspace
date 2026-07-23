@@ -18,9 +18,7 @@ describe('WbsExtendedCellTemplateComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SymbolPointToggleCellTemplateComponent, MockDirective(DxTemplateDirective)],
-      providers: [{ provide: SymbolPointsFacade, useValue: symbolPointsFacade },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: SymbolPointsFacade, useValue: symbolPointsFacade }, provideZoneChangeDetection()],
     }).compileComponents();
 
     component = undefined;

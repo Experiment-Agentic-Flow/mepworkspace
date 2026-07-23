@@ -34,14 +34,14 @@ export class BomGridColumnDefinition {
     dataField: 'manufacturerName',
     name: 'manufacturerName',
     allowGrouping: true,
-    allowFiltering: true
+    allowFiltering: true,
   });
 
   catalogNumber = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.catalogNumber'),
     dataField: 'catalogNumber',
     name: 'catalogNumber',
-    allowFiltering: true
+    allowFiltering: true,
   });
 
   description = createColumnOptions({
@@ -52,7 +52,7 @@ export class BomGridColumnDefinition {
     customCellTemplate: {
       templateName: 'itemDescriptionCellTemplate',
       component: ItemDescriptionCellTemplateComponent,
-    }
+    },
   });
 
   commodity = createColumnOptions({
@@ -60,7 +60,7 @@ export class BomGridColumnDefinition {
     dataField: 'productType',
     name: 'productType',
     allowGrouping: true,
-    allowFiltering: true
+    allowFiltering: true,
   });
 
   costCode = createColumnOptions({
@@ -71,7 +71,7 @@ export class BomGridColumnDefinition {
     allowEditing: true,
     allowFiltering: true,
     dataType: 'string',
-    minWidth: 100
+    minWidth: 100,
   });
 
   sourcePrice = createColumnOptions({
@@ -90,7 +90,7 @@ export class BomGridColumnDefinition {
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.uom'),
     dataField: 'priceQuantity',
     name: 'priceQuantity',
-    allowFiltering: true
+    allowFiltering: true,
   });
 
   supplier = createColumnOptions({
@@ -134,7 +134,7 @@ export class BomGridColumnDefinition {
     format: getDateFormatter(false, this.translocoService.getActiveLang()),
     dataField: 'lastUpdatedDate',
     name: 'lastUpdatedDate',
-    allowFiltering: true
+    allowFiltering: true,
   });
 
   requiredQuantity = createColumnOptions({
@@ -142,7 +142,7 @@ export class BomGridColumnDefinition {
     dataField: 'requiredQuantity',
     name: 'requiredQuantity',
     alignment: 'right',
-    allowFiltering: true
+    allowFiltering: true,
   });
 
   orderedQuantity = createColumnOptions({

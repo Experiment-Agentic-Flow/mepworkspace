@@ -9,8 +9,11 @@ import { mapTo, take } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
-export class ProjectDetailsResolverService  {
-  constructor(private projectsFacade: SharedProjectsDesktopUiProjectsFacade, private actions$: Actions) {}
+export class ProjectDetailsResolverService {
+  constructor(
+    private projectsFacade: SharedProjectsDesktopUiProjectsFacade,
+    private actions$: Actions
+  ) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
     this.projectsFacade.getProject(route.params.projectId);

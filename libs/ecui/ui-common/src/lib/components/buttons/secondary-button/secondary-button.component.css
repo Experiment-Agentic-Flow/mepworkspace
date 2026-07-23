@@ -1,46 +1,47 @@
-.secondary-button, .secondary-button:disabled {
-    outline-width: 0;
+.secondary-button,
+.secondary-button:disabled {
+  outline-width: 0;
 }
 
 .secondary-button {
-    color: #005F9E;
-    background-color: transparent;
+  color: #005f9e;
+  background-color: transparent;
 }
-    .secondary-button:hover {
-        color: #005F9E;
-        background-color: #E2E2E7;
-    }
+.secondary-button:hover {
+  color: #005f9e;
+  background-color: #e2e2e7;
+}
 
-    .secondary-button:focus {
-        color: #005F9E;
-        background-color: #E2E2E7;
-        /* opacity: 0.5; */
-        outline-width: 0;
-    }
+.secondary-button:focus {
+  color: #005f9e;
+  background-color: #e2e2e7;
+  /* opacity: 0.5; */
+  outline-width: 0;
+}
 
-    .secondary-button:disabled {
-        background-color: transparent;
-    }
-    
-        .secondary-button-dark-grey {
-            background-color: #6A6E79;
-            color: #f6f9fc;
-        }
-    
-        .secondary-button-dark-grey:hover {
-            background-color: #909094;
-            color: #f6f9fc;
-        }
-    
-        .secondary-button-dark-grey:focus {
-            background-color: #909094;
-            outline-width: 0;
-            color: #f6f9fc;
-        }
-    
-        .secondary-button-dark-grey:disabled {
-            background-color: #909094;
-            color: black;
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
+.secondary-button:disabled {
+  background-color: transparent;
+}
+
+.secondary-button-dark-grey {
+  background-color: #6a6e79;
+  color: #f6f9fc;
+}
+
+.secondary-button-dark-grey:hover {
+  background-color: #909094;
+  color: #f6f9fc;
+}
+
+.secondary-button-dark-grey:focus {
+  background-color: #909094;
+  outline-width: 0;
+  color: #f6f9fc;
+}
+
+.secondary-button-dark-grey:disabled {
+  background-color: #909094;
+  color: black;
+  opacity: 0.5;
+  cursor: not-allowed;
+}

@@ -1,13 +1,12 @@
-
 interface Array<T> {
   clear(): void;
   mustFind(predicate: (value: T, index: number, array: T[]) => boolean): T;
 
   /**
-     * Uses the provided fuction to find an item, remove it from the array and return the item.
-     * @param predicate {(value: any, index: number, array: any[]) => boolean} - The function to find the item with.
-     * @returns The item if it is found; Otherwise, undefined.
-     */
+   * Uses the provided fuction to find an item, remove it from the array and return the item.
+   * @param predicate {(value: any, index: number, array: any[]) => boolean} - The function to find the item with.
+   * @returns The item if it is found; Otherwise, undefined.
+   */
   findAndRemove(predicate: (value: T, index: number, array: T[]) => boolean): T;
 
   last(): T;
@@ -15,14 +14,14 @@ interface Array<T> {
   remove(value: T): boolean;
   // NOTE: Had to rename from removeAt to removeAtIndex because of collision with Wijmo ObservableArray.removeAt.
   removeAtIndex(index: number): boolean;
-  max(compare?: (a:T, b:T) => number): T;
+  max(compare?: (a: T, b: T) => number): T;
   min(compare?: (a: T, b: T) => number): T;
 }
 
 Array.prototype.clear = function (): void {
   const me = this as Array<any>;
   me.length = 0;
-}
+};
 
 Array.prototype.findAndRemove = function (predicate: (value: any, index: number, array: any[]) => boolean): any {
   const me = this as Array<any>;
@@ -35,17 +34,17 @@ Array.prototype.findAndRemove = function (predicate: (value: any, index: number,
 
   // Not found.
   return undefined;
-}
+};
 
 Array.prototype.mustFind = function (predicate: (value: any, index: number, array: any[]) => boolean): any {
   const me = this as Array<any>;
   const result = me.find(predicate);
   if (result === undefined) {
-    throw new Error("Sequence contains no matching element");
+    throw new Error('Sequence contains no matching element');
   }
 
   return result;
-}
+};
 
 Array.prototype.last = function (): any {
   const me = this as Array<any>;
@@ -54,7 +53,7 @@ Array.prototype.last = function (): any {
   }
 
   return undefined;
-}
+};
 
 Array.prototype.replace = function (a: any, b: any): boolean {
   const me = this as Array<any>;
@@ -65,7 +64,7 @@ Array.prototype.replace = function (a: any, b: any): boolean {
 
   me.splice(index, 1, b);
   return true;
-}
+};
 
 Array.prototype.remove = function (value: any): boolean {
   const me = this as Array<any>;
@@ -76,20 +75,19 @@ Array.prototype.remove = function (value: any): boolean {
 
   me.splice(index, 1);
   return true;
-}
+};
 
 Array.prototype.removeAtIndex = function (index: number): boolean {
-  const me = this as Array<any>;;
+  const me = this as Array<any>;
   if (index < 0 || me.length <= index) {
     return false;
   }
 
   me.splice(index, 1);
   return true;
-}
+};
 
 Array.prototype.max = function (compare): any {
-
   const me = this as Array<any>;
 
   if (me.length === 0) {
@@ -103,20 +101,20 @@ Array.prototype.max = function (compare): any {
       }
 
       return 0;
-    }
+    };
   }
 
   let max: any;
   // Capture the compare method, so we know it is not undefined.
   const comparer = compare;
-  me.forEach(i => {
+  me.forEach((i) => {
     if (max === undefined || comparer(i, max) > 0) {
       max = i;
     }
   });
 
   return max;
-}
+};
 
 Array.prototype.min = function (compare): any {
   const me = this as Array<any>;
@@ -127,16 +125,16 @@ Array.prototype.min = function (compare): any {
       }
 
       return 0;
-    }
+    };
   }
   let min: any;
   // Capture the compare method, so we know it is not undefined.
   const comparer = compare;
-  me.forEach(i => {
+  me.forEach((i) => {
     if (min === undefined || comparer(i, min) < 0) {
       min = i;
     }
   });
 
   return min;
-}
+};

@@ -12,13 +12,8 @@ export const meta: ComponentMeta = {
   accessibility: [
     'Metric cards must be keyboard-navigable and announce their values',
     'Section headings must use proper heading levels',
-    'Loading skeleton must announce loading state'
+    'Loading skeleton must announce loading state',
   ],
-  analytics: [
-    'home_dashboard_viewed',
-    'home_metric_clicked',
-    'home_project_clicked',
-    'home_work_package_clicked'
-  ],
-  relatedScenarios: []
+  analytics: ['home_dashboard_viewed', 'home_metric_clicked', 'home_project_clicked', 'home_work_package_clicked'],
+  relatedScenarios: [],
 };

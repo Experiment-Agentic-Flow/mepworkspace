@@ -6,48 +6,44 @@ describe('MatchStatusCellTemplateComponent', () => {
   let component: MatchStatusCellTemplateComponent;
   let fixture: ComponentFixture<MatchStatusCellTemplateComponent>;
   @Directive({
-  selector: '[dxTemplate]',
-  standalone: false
-})
+    selector: '[dxTemplate]',
+    standalone: false,
+  })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [MatchStatusCellTemplateComponent, DxTemplateStubDirective],
-        providers: [
-          provideZoneChangeDetection()
-        ]
-      }).compileComponents();
-      fixture = TestBed.createComponent(MatchStatusCellTemplateComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [MatchStatusCellTemplateComponent, DxTemplateStubDirective],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
+    fixture = TestBed.createComponent(MatchStatusCellTemplateComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }));
 
   describe('getBackgroundColor', () => {
     const cases = [
       {
-        status: "Main Price",
+        status: 'Main Price',
         expectedBackgroundColor: '#006638',
       },
       {
-        status: "Alt Only Price",
+        status: 'Alt Only Price',
         expectedBackgroundColor: '#FBAD26',
       },
       {
-        status: "No Dist Price",
+        status: 'No Dist Price',
         expectedBackgroundColor: '#DA212C',
       },
       {
-        status: "No Match",
+        status: 'No Match',
         expectedBackgroundColor: '#DA212C',
       },
       {
-        status: "statusTest",
-        expectedBackgroundColor: ''
-      }
+        status: 'statusTest',
+        expectedBackgroundColor: '',
+      },
     ];
 
     cases.forEach((testData) => {
@@ -62,19 +58,19 @@ describe('MatchStatusCellTemplateComponent', () => {
   describe('getTextColor', () => {
     const cases = [
       {
-        status: "Main Price",
+        status: 'Main Price',
         expectedColor: '#FFFFFF',
       },
       {
-        status: "Alt Only Price",
+        status: 'Alt Only Price',
         expectedColor: '#252A2E',
       },
       {
-        status: "No Dist Price",
+        status: 'No Dist Price',
         expectedColor: '#FFFFFF',
       },
       {
-        status: "No Match",
+        status: 'No Match',
         expectedColor: '#FFFFFF',
       },
     ];

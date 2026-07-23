@@ -10,7 +10,7 @@ export class KickHandAndMachineBendFamilyInformationDialog implements PopupDialo
   create(sysquePopupConfig: SysquePopupConfig): any {
     sysquePopupConfig.component = KickHandAndMachineBendFamilyInformation;
     sysquePopupConfig.width = 1280;
-      sysquePopupConfig.height = 765;
+    sysquePopupConfig.height = 765;
     sysquePopupConfig.componentTitle = '';
     sysquePopupConfig.visible = true;
   }

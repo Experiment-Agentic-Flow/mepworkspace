@@ -1,9 +1,10 @@
-import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { describe, expect, it, beforeEach, jest } from '@jest/globals';
-import { BehaviorSubject, Subject } from 'rxjs';
-import { MockService } from 'ng-mocks';
+import { TestBed } from '@angular/core/testing';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { TranslocoService } from '@jsverse/transloco';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { WorkPackageListComponent } from './work-package-list.component';
 
 describe('WorkPackageListComponent', () => {
@@ -16,6 +17,7 @@ describe('WorkPackageListComponent', () => {
   let deleteSuccessSubject: Subject<{ id: string }>;
   let createSuccessSubject: Subject<{ workPackage: any }>;
   let updateSuccessSubject: Subject<{ workPackage: any }>;
+  let translocoServiceMock: Pick<TranslocoService, 'translate'>;
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -27,6 +29,9 @@ describe('WorkPackageListComponent', () => {
     deleteSuccessSubject = new Subject<{ id: string }>();
     createSuccessSubject = new Subject<{ workPackage: any }>();
     updateSuccessSubject = new Subject<{ workPackage: any }>();
+    translocoServiceMock = {
+      translate: jest.fn((key: any) => key) as unknown as TranslocoService['translate'],
+    };
 
     workPackagesFacadeMock = MockService(WorkPackagesFacade, {
       loading$: loadingSubject.asObservable(),
@@ -44,6 +49,7 @@ describe('WorkPackageListComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: WorkPackagesFacade, useValue: workPackagesFacadeMock },
+        { provide: TranslocoService, useValue: translocoServiceMock },
       ],
     });
 
@@ -72,7 +78,7 @@ describe('WorkPackageListComponent', () => {
   it('should emit deleteClick when work package has a valid id', () => {
     const emitSpy = jest.spyOn(subject.deleteClick, 'emit');
     subject.onDeleteClick({ id: 'wp-1', name: 'WP-001' } as any);
-    expect(emitSpy).toHaveBeenCalledWith({ id: 'wp-1', name: 'WP-001' });
+    expect(emitSpy).toHaveBeenCalledWith(expect.objectContaining({ id: 'wp-1', name: 'WP-001' }));
   });
 
   it('should not emit deleteClick when work package has no id', () => {
@@ -174,10 +180,18 @@ describe('WorkPackageListComponent', () => {
     expect((subject as any).getSort({ sort: [null] })).toBeUndefined();
     expect((subject as any).getSort({ sort: [() => {}] })).toBeUndefined();
     expect((subject as any).getSort({ sort: [{ selector: null }] })).toBeUndefined();
-    expect((subject as any).getSort({ sort: [{ selector: 'status', desc: false }] })).toEqual([{ field: 'status', order: 'asc' }]);
-    expect((subject as any).getSort({ sort: [{ selector: 'status', desc: true }] })).toEqual([{ field: 'status', order: 'desc' }]);
-    expect((subject as any).getSort({ sort: [{ selector: 'dueDate', desc: false }] })).toEqual([{ field: 'duedate', order: 'asc' }]);
-    expect((subject as any).getSort({ sort: [{ selector: 'bad.field.path' }] })).toEqual([{ field: 'duedate', order: 'asc' }]);
+    expect((subject as any).getSort({ sort: [{ selector: 'status', desc: false }] })).toEqual([
+      { field: 'status', order: 'asc' },
+    ]);
+    expect((subject as any).getSort({ sort: [{ selector: 'status', desc: true }] })).toEqual([
+      { field: 'status', order: 'desc' },
+    ]);
+    expect((subject as any).getSort({ sort: [{ selector: 'dueDate', desc: false }] })).toEqual([
+      { field: 'duedate', order: 'asc' },
+    ]);
+    expect((subject as any).getSort({ sort: [{ selector: 'bad.field.path' }] })).toEqual([
+      { field: 'duedate', order: 'asc' },
+    ]);
   });
 
   it('should cover normalizeSortField all mappings and invalid fields', () => {

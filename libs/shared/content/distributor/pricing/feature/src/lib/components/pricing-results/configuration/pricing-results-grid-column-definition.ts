@@ -9,7 +9,10 @@ import { ItemDescriptionCellTemplateComponent } from '../../../templates/item-de
 export class PricingResultsGridColumnDefinition {
   isCurrencySymbolVisible = false;
 
-  constructor(private translocoService: TranslocoService, private stateService: StateService) {
+  constructor(
+    private translocoService: TranslocoService,
+    private stateService: StateService
+  ) {
     this.stateService.isCurrencySymbolVisible$.subscribe((isVisible: boolean) => {
       this.isCurrencySymbolVisible = isVisible;
     });
@@ -25,7 +28,7 @@ export class PricingResultsGridColumnDefinition {
       customGroupCellTemplate: {
         templateName: 'alternatesGroupTemplate',
         component: AlternatesGroupingTemplateComponent,
-      }
+      },
     });
   }
   get itemDescription(): MEPColumnOptions {
@@ -38,7 +41,7 @@ export class PricingResultsGridColumnDefinition {
       customCellTemplate: {
         templateName: 'itemDescriptionTemplate',
         component: ItemDescriptionCellTemplateComponent,
-      }
+      },
     });
   }
   get size(): MEPColumnOptions {

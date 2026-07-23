@@ -1,7 +1,7 @@
 # VendorWeb3d
 
 **MepWorkspace Trigger**  
-[![Build Status](https://builddashboardservice.mepdevelopment.com/api/build/MEPPTF-V2PWTS-latest)](https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS/latest)    
+[![Build Status](https://builddashboardservice.mepdevelopment.com/api/build/MEPPTF-V2PWTS-latest)](https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS/latest)  
 [![Build Status](https://builddashboardservice.mepdevelopment.com/api/history/MEPPTF-V2PWTS)](https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS/latest)
 
 **WorkspaceVendorWeb3d**  
@@ -131,25 +131,26 @@ See [Workspace README](../../README.md) for workspace-wide prerequisites, setup,
 VendorWeb3d uses multiple license layers:
 
 - **Product entitlement license (business access):**
-	- Business access requires one of these license paths: **TSL license** or **Mobile (EMS) license**.
-	- Primary flow checks Mobile/EMS license (configured via `licenseFeatures`) through shared `mep-license` data-access.
-	- If no valid Mobile/EMS license is found, fallback checks TSL entitlement (`TSO Entitlement`) via `LicenseApiService`.
+  - Business access requires one of these license paths: **TSL license** or **Mobile (EMS) license**.
+  - Primary flow checks Mobile/EMS license (configured via `licenseFeatures`) through shared `mep-license` data-access.
+  - If no valid Mobile/EMS license is found, fallback checks TSL entitlement (`TSO Entitlement`) via `LicenseApiService`.
 - **UI license (technical dependencies):**
-	- **DevExtreme** is used directly in VendorWeb3d and validated at app startup (`validateDevExtremeLicense()`).
-	- License key files are generated at install time by workspace scripts (`setup-dx.mjs`, `setup-wijmo.mjs`) using environment variables (`DEVEXTREME_LICENSE_KEY`, `WIJMO_LICENSE_KEY`) or CI secrets.
+  - **DevExtreme** is used directly in VendorWeb3d and validated at app startup (`validateDevExtremeLicense()`).
+  - License key files are generated at install time by workspace scripts (`setup-dx.mjs`, `setup-wijmo.mjs`) using environment variables (`DEVEXTREME_LICENSE_KEY`, `WIJMO_LICENSE_KEY`) or CI secrets.
 
 For VendorWeb3d, the DevExtreme license is required for production deployments. Local development does not require a DevExtreme production license key.
 
 ## Deployment <a name="deployment" id="deployment"></a>
 
-| Environment | Trigger | Branch Flow | Tag Rule |
-| ----------- | ------- | ----------- | -------- |
-| [DEV](https://dev-vendorweb3d.mepdevelopment.net/homepage) | Merge event | merge into `develop` | Not required |
-| [STG](https://stg-vendorweb3d.mepdevelopment.net/homepage) | Merge event | merge from `develop` into `main/vendorweb3d` | tag latest commit on `main/vendorweb3d` using `vendorweb3d/stg/<year>.<week-number>.<deploy-number>` -> This action will automatically trigger a build and when the build is successfully finished, a manual judgement has to be accepted on this [pipeline](https://spinnaker.mepdevops.com/#/applications/mep-platform-portals/executions?pipeline=vendorweb3d), but only for STG, not for both STG and QA environments |
-| [QA](https://qa-vendorweb3d.mepdevelopment.net/homepage) | Merge event | merge from `develop` into `main/vendorweb3d` | tag latest commit on `main/vendorweb3d` using `vendorweb3d/stg/<year>.<week-number>.<deploy-number>` -> This action will automatically trigger a build and when the build is successfully finished, a manual judgement has to be accepted on this [pipeline](https://spinnaker.mepdevops.com/#/applications/mep-platform-portals/executions?pipeline=vendorweb3d-qa) |
-| [PROD](https://buildablecontent.com/homepage) | Tag event + Spinnaker manual judgment approval | tag latest commit on `main/vendorweb3d` | `vendorweb3d/prod/<year>.<week-number>.<deploy-number>` -> In order to deploy to PROD, a manual judgement has to be accepted (contact [**Lewis**](mailto:lewis_wolcott@trimble.com) or [**Paige**](mailto:paige_dubreville@trimble.com) on [**VendorWeb3D Google Chat**](https://chat.google.com/room/AAAAtzHkf4s?cls=7)) |
+| Environment                                                | Trigger                                        | Branch Flow                                  | Tag Rule                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [DEV](https://dev-vendorweb3d.mepdevelopment.net/homepage) | Merge event                                    | merge into `develop`                         | Not required                                                                                                                                                                                                                                                                                                                                                                                                              |
+| [STG](https://stg-vendorweb3d.mepdevelopment.net/homepage) | Merge event                                    | merge from `develop` into `main/vendorweb3d` | tag latest commit on `main/vendorweb3d` using `vendorweb3d/stg/<year>.<week-number>.<deploy-number>` -> This action will automatically trigger a build and when the build is successfully finished, a manual judgement has to be accepted on this [pipeline](https://spinnaker.mepdevops.com/#/applications/mep-platform-portals/executions?pipeline=vendorweb3d), but only for STG, not for both STG and QA environments |
+| [QA](https://qa-vendorweb3d.mepdevelopment.net/homepage)   | Merge event                                    | merge from `develop` into `main/vendorweb3d` | tag latest commit on `main/vendorweb3d` using `vendorweb3d/stg/<year>.<week-number>.<deploy-number>` -> This action will automatically trigger a build and when the build is successfully finished, a manual judgement has to be accepted on this [pipeline](https://spinnaker.mepdevops.com/#/applications/mep-platform-portals/executions?pipeline=vendorweb3d-qa)                                                      |
+| [PROD](https://buildablecontent.com/homepage)              | Tag event + Spinnaker manual judgment approval | tag latest commit on `main/vendorweb3d`      | `vendorweb3d/prod/<year>.<week-number>.<deploy-number>` -> In order to deploy to PROD, a manual judgement has to be accepted (contact [**Lewis**](mailto:lewis_wolcott@trimble.com) or [**Paige**](mailto:paige_dubreville@trimble.com) on [**VendorWeb3D Google Chat**](https://chat.google.com/room/AAAAtzHkf4s?cls=7))                                                                                                 |
 
 **STG merge flow (recommended)**:
+
 - Go to [Bitbucket](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse)
 - Create pull request from **develop** branch to **main/vendorweb3d** branch
 - Merge pull request after it was approved by 2 colleagues
@@ -163,6 +164,7 @@ For VendorWeb3d, the DevExtreme license is required for production deployments. 
 **STG/QA tag example:** `vendorweb3d/stg/2026.10.1`
 
 Tag format explanation:
+
 - `2026` = release year
 - `10` = week number in that year
 - `1` = deployment sequence number for that week
@@ -175,9 +177,9 @@ Tag format explanation:
 ## DevOps <a name="devops" id="devops"></a>
 
 - Bamboo Build Plan: [Workspace Trigger](https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS/latest) | [WorkspaceVendorWeb3d](https://bamboo.trimble.tools/browse/MEPPTF-PCVW3D)
-- Spinnaker Pipeline: 
-    - [vendorweb3d](https://spinnaker.mepdevops.com/#/applications/mep-platform-portals/executions?pipeline=vendorweb3d)
-    - [vendorweb3d-qa](https://spinnaker.mepdevops.com/#/applications/mep-platform-portals/executions?pipeline=vendorweb3d-qa)
+- Spinnaker Pipeline:
+  - [vendorweb3d](https://spinnaker.mepdevops.com/#/applications/mep-platform-portals/executions?pipeline=vendorweb3d)
+  - [vendorweb3d-qa](https://spinnaker.mepdevops.com/#/applications/mep-platform-portals/executions?pipeline=vendorweb3d-qa)
 - Mend Security Scan: [View](https://saas.whitesourcesoftware.com/app/orgs/Trimble%2C%20Inc./applications/summary?project=edfaa96b-6c82-44f4-a1ab-19a3744de5a3)
 - SonarQube Scan: [Libs](https://sonar.trimble.tools/code?id=MEP.Platform%3AMonorepo&selected=MEP.Platform%3AMonorepo%3Alibs%2Fvendorweb3d) | [Apps](https://sonar.trimble.tools/code?id=MEP.Platform%3AMonorepo&selected=MEP.Platform%3AMonorepo%3Aapps%2Fvendorweb3d)
 
@@ -187,8 +189,8 @@ Tag format explanation:
 
 ### Gainsight
 
-| Service           | URL                               | Notes                 |
-| ----------------- | --------------------------------- | --------------------- |
+| Service           | URL                               | Notes                                                                                       |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------- |
 | Gainsight&nbsp;PX | [View](https://app.aptrinsic.com) | Search for the application 'Buildable Content'. If you don't have access, ask your manager. |
 
 ## Documentation <a name="documentation" id="documentation"></a>

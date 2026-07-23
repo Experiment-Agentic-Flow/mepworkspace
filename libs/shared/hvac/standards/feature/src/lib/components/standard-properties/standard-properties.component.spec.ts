@@ -11,7 +11,7 @@ import { UiStandard, ToolbarOptions } from '@hcworkspace/shared/hvac/standards/m
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: true
+  standalone: true,
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -40,39 +40,38 @@ describe('StandardPropertiesComponent', () => {
     langChanges$: of(),
   };
 
+  beforeEach(waitForAsync(() => {
+    hvacFacade = MockService(HvacStandardsFacade);
 
-  beforeEach(
-    waitForAsync(() => {
-      hvacFacade = MockService(HvacStandardsFacade);
-
-
-      TestBed.configureTestingModule({
-        imports: [
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-              defaultLang: 'en',
-            }
-          }), 
-          TranslocoLocaleModule, DxTemplateModule, StandardPropertiesComponent, MepSpinnerDirectiveStub
-        ],
-        providers: [
-          { provide: TranslocoService, useFactory: () => translocoServiceStub },
-          { provide: HvacStandardsFacade, useValue: hvacFacade },
-        provideZoneChangeDetection()
+    TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
+        DxTemplateModule,
+        StandardPropertiesComponent,
+        MepSpinnerDirectiveStub,
       ],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      }).compileComponents();
-    })
-  );
+      providers: [
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: HvacStandardsFacade, useValue: hvacFacade },
+        provideZoneChangeDetection(),
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(StandardPropertiesComponent);
     component = fixture.componentInstance;
     component.standard = {
       id: 'standardId',
-      pressureClasses: [{ id: 'pressureClassId', name: 'pressureClass' }]
+      pressureClasses: [{ id: 'pressureClassId', name: 'pressureClass' }],
     } as UiStandard;
     hvacFacade.selectedStandardId$ = new Observable<string>();
 
@@ -88,10 +87,12 @@ describe('StandardPropertiesComponent', () => {
   describe('ngOnInit', () => {
     it('should set component.standard when a standard is loaded', () => {
       const standardId = 'standardId';
-      const standards = [{
-        id: standardId,
-        pressureClasses: [{ id: 'pressureClassId', name: 'pressureClass' }]
-      }] as UiStandard[];
+      const standards = [
+        {
+          id: standardId,
+          pressureClasses: [{ id: 'pressureClassId', name: 'pressureClass' }],
+        },
+      ] as UiStandard[];
       const standardsSubject$ = new BehaviorSubject(null);
       component.standard = null;
       hvacFacade.selectedStandardId$ = of(standardId);
@@ -113,13 +114,13 @@ describe('StandardPropertiesComponent', () => {
       const options = component.toolbarOptions;
 
       expect(options).not.toBeNull();
-      expect(typeof (options)).toEqual(typeof (ToolbarOptions));
+      expect(typeof options).toEqual(typeof ToolbarOptions);
     });
   });
 
   describe('hasPressureClasses', () => {
     it('should return true if pressureClasses is not empty', () => {
-      component.standard.pressureClasses = [{ id: 'pressureClassId', name: 'pressureClass' }]
+      component.standard.pressureClasses = [{ id: 'pressureClassId', name: 'pressureClass' }];
 
       expect(component.hasPressureClasses).toBeTruthy();
     });
@@ -147,7 +148,7 @@ describe('StandardPropertiesComponent', () => {
     it('should return true if standard is not null', () => {
       component.standard = {
         id: 'standardId',
-        pressureClasses: [{ id: 'pressureClassId', name: 'pressureClass' }]
+        pressureClasses: [{ id: 'pressureClassId', name: 'pressureClass' }],
       } as UiStandard;
 
       expect(component.hasStandard).toBeTruthy();

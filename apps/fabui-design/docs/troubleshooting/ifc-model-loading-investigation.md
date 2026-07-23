@@ -87,27 +87,22 @@ The **Trimble Connect file API** intentionally **does not expose** the converted
 ### Required Backend Flow
 
 1. **File Upload Detection**
-
    - Backend monitors Trimble Connect for IFC/RVT/SKP uploads
    - Triggers when new files are uploaded via webhook or polling
 
 2. **Request Conversion (if needed)**
-
    - Call Trimble Model Coordination API to initiate conversion
    - Trimble Connect usually auto-converts on upload
 
 3. **Poll for Conversion Status**
-
    - Query Model Coordination API: `/modelcoordination/v1/projects/{projectId}/models/{fileId}/status`
    - Wait for `status: "PROCESSED"`
 
 4. **Retrieve Derivative URL**
-
    - Call: `/modelcoordination/v1/projects/{projectId}/models/{fileId}/derivatives`
    - Get the TRB (Trimble Binary) derivative URL
 
 5. **Store in FAB Database**
-
    - Save the web-viewable URL in FAB database
    - Associate with the original Trimble Connect file ID
 
@@ -239,7 +234,6 @@ async requestModelConversion(fileId: string): Promise<void> {
 ### 🔨 What's Needed
 
 1. **Backend API Development**
-
    - Create FAB backend service
    - Integrate with Trimble Model Coordination API
    - Store derivative URLs in database
@@ -268,13 +262,11 @@ async requestModelConversion(fileId: string): Promise<void> {
 **Trimble Connect Web (TCWeb) successfully loads IFC models because:**
 
 1. **Full Backend Integration**
-
    - TCWeb has server-side services that query Model Coordination API
    - Backend stores converted model URLs
    - Frontend queries TCWeb backend, not Trimble Connect directly
 
 2. **SignalR Real-Time Updates**
-
    - Backend subscribes to Trimble Connect webhooks
    - Pushes conversion status updates to frontend
    - Users see real-time progress

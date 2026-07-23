@@ -23,12 +23,13 @@ describe('AutocountApiService', () => {
   beforeEach(() => {
     autocountFacade = MockService(AutocountFacade, {
       activeContext$: of({ type: AutocountContextType.None } as AutocountContext),
-      pendingAIDetections$: of([{ drawingUrl: 'drawingUrl_1', categories: ['category1', 'category2'] }]),
-      doneAIDetections$: of([{ drawingUrl: 'drawingUrl_2', categories: ['category3', 'category4'] }]),
+      aiDetections$: of({ pendingDrawingUrls: ['drawingUrl_1'], doneDrawingUrls: ['drawingUrl_2'] }),
       AISymbols: signal<AISymbol[]>([]),
       reviewPanelData: signal(null),
+      symbolLibraryEnabled: signal(false),
     });
     spyOnAllFunctions(autocountFacade);
+    jest.spyOn(autocountFacade, 'symbolLibraryEnabled').mockReturnValue(false);
 
     TestBed.configureTestingModule({
       providers: [AutocountApiService, { provide: AutocountFacade, useValue: autocountFacade }],
@@ -47,7 +48,7 @@ describe('AutocountApiService', () => {
       const api = TestBed.inject(AutocountApiService);
       const estimateId = 'estimateId';
       const drawingsUrls = [{ pngDrawingUrl: 'drawingsPngPath', pdfDrawingUrl: 'pdfDrawingPath' }];
-      const categories = ['categories1'];
+      const categories = [PatternSymbolCategory.LightingFixtures];
       const scheduleItems = [{ key: 'schedule1', category: PatternSymbolCategory.LightingFixtures }];
 
       api.runAIForSelectedDrawingsV2(estimateId, drawingsUrls, categories, scheduleItems);
@@ -61,28 +62,18 @@ describe('AutocountApiService', () => {
     });
   });
 
-  describe('loadDoneAIDetectionsForEstimate', () => {
-    it('should call loadDoneAIDetectionsForEstimate on AutocountFacade', () => {
+  describe('aiDetections$', () => {
+    it('should be aiDetections$ from AutocountFacade', () => {
       const api = TestBed.inject(AutocountApiService);
-      const estimateId = 'estimateId';
-
-      api.loadDoneAIDetectionsForEstimate(estimateId);
-
-      expect(autocountFacade.loadDoneAIDetectionsForEstimate).toHaveBeenCalledWith(estimateId);
+      expect(api.aiDetections$).toBe(autocountFacade.aiDetections$);
     });
   });
 
-  describe('pendingAIDetections$', () => {
-    it('should be pendingAIDetections$ from AutocountFacade', () => {
+  describe('symbolLibraryEnabled', () => {
+    it('should be symbolLibraryEnabled from AutocountFacade', () => {
       const api = TestBed.inject(AutocountApiService);
-      expect(api.pendingAIDetections$).toBe(autocountFacade.pendingAIDetections$);
-    });
-  });
 
-  describe('doneAIDetections$', () => {
-    it('should be doneAIDetections$ from AutocountFacade', () => {
-      const api = TestBed.inject(AutocountApiService);
-      expect(api.doneAIDetections$).toBe(autocountFacade.doneAIDetections$);
+      expect(api.symbolLibraryEnabled).toBe(autocountFacade.symbolLibraryEnabled);
     });
   });
 

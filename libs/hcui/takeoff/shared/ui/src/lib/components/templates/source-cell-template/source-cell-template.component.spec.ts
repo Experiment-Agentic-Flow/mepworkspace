@@ -156,9 +156,9 @@ describe('SourceCellTemplateComponent', () => {
     });
 
     it('returns catalog as-is for unrecognised values', () => {
-      expect(component.resolveKey({ catalog: 'SomeCatalog' as any, isAssembly: false, assemblyCategory: undefined })).toBe(
-        'SomeCatalog'
-      );
+      expect(
+        component.resolveKey({ catalog: 'SomeCatalog' as any, isAssembly: false, assemblyCategory: undefined })
+      ).toBe('SomeCatalog');
     });
   });
 });

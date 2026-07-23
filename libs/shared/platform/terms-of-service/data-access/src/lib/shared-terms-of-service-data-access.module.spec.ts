@@ -4,7 +4,7 @@ import { SharedTermsOfServiceDataAccessModule } from './shared-terms-of-service-
 describe('SharedTermsOfServiceDataAccessModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [SharedTermsOfServiceDataAccessModule]
+      imports: [SharedTermsOfServiceDataAccessModule],
     }).compileComponents();
   }));
 

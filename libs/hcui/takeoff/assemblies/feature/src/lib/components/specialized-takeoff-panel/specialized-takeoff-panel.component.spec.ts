@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -17,7 +17,10 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSplitModule } from 'angular-split';
 import { DxAccordionModule, DxTemplateDirective } from 'devextreme-angular';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { SpecializedTakeoffStages } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import {
+  PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS,
+  SpecializedTakeoffStages,
+} from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { MockComponent, MockModule, MockService, ngMocks } from 'ng-mocks';
 import { ItemPreviewGridComponent } from '../item-preview-grid/item-preview-grid.component';
 import { BaseAssemblyComponent } from '../specialized-takeoff-stages/base-assembly/base-assembly.component';
@@ -42,7 +45,9 @@ describe('SpecializedTakeoffPanelComponent', () => {
       stageItemAddedToPreview: jest.fn(),
       specializedAssemblyDescriptionChanged: jest.fn(),
       assemblyCategoryChanged: jest.fn(),
+      specializedStageItemDeselected: jest.fn(),
       specializedAssemblyDescription: signal(undefined),
+      stageItemLoading: signal(false),
     });
     estimatesApiMock = MockService(EstimatesApi, { currency: signal('') });
     coreTakeoffApiMock = MockService(CoreTakeoffApi, { activeTakeoff: signal({} as any) });
@@ -130,6 +135,14 @@ describe('SpecializedTakeoffPanelComponent', () => {
       corePanel.committed.emit();
 
       expect(assemblyFacadeMock.takeoffCommitted).toHaveBeenCalledTimes(1);
+    });
+
+    it('should expose stage item loading signal from facade', () => {
+      const stageItemLoading = assemblyFacadeMock.stageItemLoading as ReturnType<typeof signal<boolean>>;
+      stageItemLoading.set(true);
+      createComponent();
+
+      expect(component.stageItemLoading()).toBe(true);
     });
   });
 
@@ -229,18 +242,9 @@ describe('SpecializedTakeoffPanelComponent', () => {
 
         component.onAddBaseAssemblyClicked();
 
-        expect(assemblyFacadeMock.stageItemAddedToPreview).toHaveBeenCalledWith('item-123', 50, 25);
+        expect(assemblyFacadeMock.stageItemAddedToPreview).toHaveBeenCalled();
         expect(component.selectedStageIndex).toEqual(SpecializedTakeoffStages.Accessories);
         expect(component.selectedWbsAccordionIndex).toEqual(-1);
-      });
-
-      it('should call stageItemAddedToPreview with undefined totals when pricing/labor is absent', () => {
-        coreTakeoffApiMock.activeTakeoff = signal({ itemId: 'item-456' } as any);
-        createComponent();
-
-        component.onAddBaseAssemblyClicked();
-
-        expect(assemblyFacadeMock.stageItemAddedToPreview).toHaveBeenCalledWith('item-456', undefined, undefined);
       });
 
       it('should enable next stages when base assembly is added', () => {
@@ -251,7 +255,8 @@ describe('SpecializedTakeoffPanelComponent', () => {
         } as any);
         createComponent();
         component.onAddBaseAssemblyClicked();
-        component.takeoffStages()
+        component
+          .takeoffStages()
           .filter((stage) => stage.key !== SpecializedTakeoffStages.BaseAssembly)
           .forEach((stage) => {
             expect(stage.disabled).toBe(false);
@@ -291,6 +296,47 @@ describe('SpecializedTakeoffPanelComponent', () => {
       component.onStageChanged(999 as any);
 
       expect(assemblyFacadeMock.assemblyCategoryChanged).not.toHaveBeenCalled();
+    });
+
+    it('should dispatch specializedStageItemDeselected', fakeAsync(() => {
+      createComponent();
+
+      component.onStageChanged(SpecializedTakeoffStages.Accessories);
+      tick();
+
+      expect(assemblyFacadeMock.specializedStageItemDeselected).toHaveBeenCalled();
+    }));
+  });
+
+  describe('getStepBadgeColor', () => {
+    it('should return base stage color for BaseAssembly stage', () => {
+      createComponent();
+
+      expect(component.getStepBadgeColor(SpecializedTakeoffStages.BaseAssembly)).toBe(
+        PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS[AssemblyCategory.SpecializedBase]
+      );
+    });
+
+    it('should return accessories stage color for Accessories stage', () => {
+      createComponent();
+
+      expect(component.getStepBadgeColor(SpecializedTakeoffStages.Accessories)).toBe(
+        PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS[AssemblyCategory.SpecializedAccessories]
+      );
+    });
+
+    it('should return wiring stage color for Wiring stage', () => {
+      createComponent();
+
+      expect(component.getStepBadgeColor(SpecializedTakeoffStages.Wiring)).toBe(
+        PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS[AssemblyCategory.SpecializedWiring]
+      );
+    });
+
+    it('should return transparent when stage has no mapped assembly category', () => {
+      createComponent();
+
+      expect(component.getStepBadgeColor(999 as SpecializedTakeoffStages)).toBe('transparent');
     });
   });
 

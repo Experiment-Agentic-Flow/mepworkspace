@@ -55,10 +55,7 @@ function createPaginatedModelsStore(ingestedValue: boolean) {
             return service.searchModelsByProject(projectId, request, 'project-models-list').pipe(
               tap((response) => {
                 patchState(store, {
-                  models:
-                    pageIndex === 0
-                      ? (response.data ?? [])
-                      : [...store.models(), ...(response.data ?? [])],
+                  models: pageIndex === 0 ? (response.data ?? []) : [...store.models(), ...(response.data ?? [])],
                   pagination: response.pagination ?? {},
                   loading: false,
                 });

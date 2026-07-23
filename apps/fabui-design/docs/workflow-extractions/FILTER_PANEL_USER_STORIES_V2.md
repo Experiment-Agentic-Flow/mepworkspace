@@ -64,14 +64,12 @@ This story establishes the main Filter Panel container component. It includes th
 **Acceptance Criteria**
 
 - **Scenario 1: Panel Structure**
-
   - Given the Filter Panel component is rendered
   - When I view the panel
   - Then I see collapsible filter sections
   - And each section displays a title and filter options.
 
 - **Scenario 2: Section Indicators**
-
   - Given filter sections are configured
   - When I view a section with active filters
   - Then the section header shows a dot indicator (●)
@@ -130,7 +128,6 @@ The Active Filters Bar displays a horizontal list of chips representing all curr
 **Acceptance Criteria**
 
 - **Scenario 1: Display Active Filters**
-
   - Given showActiveFiltersBar is true and at least one filter is selected
   - When I view the top of the panel
   - Then an Active Filters Bar is displayed
@@ -138,7 +135,6 @@ The Active Filters Bar displays a horizontal list of chips representing all curr
   - And each chip has a close button (X).
 
 - **Scenario 2: Remove Filter via Chip**
-
   - Given multiple filters are active
   - When I click the close button (X) on a specific chip
   - Then that filter is removed
@@ -202,7 +198,6 @@ Checkbox filter sections allow users to select multiple options simultaneously. 
 **Acceptance Criteria**
 
 - **Scenario 1: Select Single Option**
-
   - Given no filters are selected in a section
   - When I click a checkbox for an option
   - Then that checkbox becomes checked
@@ -210,21 +205,18 @@ Checkbox filter sections allow users to select multiple options simultaneously. 
   - And the section header shows a dot indicator (●).
 
 - **Scenario 2: Select Multiple Options**
-
   - Given one filter option is already selected
   - When I click another checkbox in the same section
   - Then both checkboxes become checked
   - And chips appear for both in the Active Filters Bar.
 
 - **Scenario 3: Deselect Option**
-
   - Given multiple options are selected
   - When I click a checked checkbox to uncheck it
   - Then that checkbox becomes unchecked
   - And the corresponding chip is removed.
 
 - **Scenario 4: Option Counts**
-
   - Given filter options have count values configured
   - When I view the section
   - Then each option displays its count (e.g., "Active (5)").
@@ -281,14 +273,12 @@ Range filter sections provide numeric filtering through min/max input controls. 
 **Acceptance Criteria**
 
 - **Scenario 1: Simple Range Mode**
-
   - Given a range section uses mode: 'simple'
   - When I adjust the minimum or maximum value
   - Then a rangeChanged event is emitted
   - And a chip appears showing the range (e.g., "Length: 5 - 10 ft").
 
 - **Scenario 2: Feet-Inches Mode**
-
   - Given a range section uses mode: 'feet-inches'
   - When I view the section
   - Then I see four input fields: Min feet, Min inches, Max feet, Max inches
@@ -296,7 +286,6 @@ Range filter sections provide numeric filtering through min/max input controls. 
   - Then a chip shows formatted display (e.g., "Length: 5' 6\" - 10' 0\"").
 
 - **Scenario 3: Clear Range**
-
   - Given a range filter is active
   - When I click the "Clear" button in the range section
   - Then both min and max values are cleared
@@ -359,13 +348,11 @@ Section-level search inputs automatically appear when a section has more than 8 
 **Acceptance Criteria**
 
 - **Scenario 1: Auto-Show Search**
-
   - Given a section has more than 8 options or showSearch is true
   - When I view that section
   - Then a search input field appears within that section.
 
 - **Scenario 2: Filter Options**
-
   - Given I type text into a section search field
   - When the search term matches option labels
   - Then only matching options are displayed
@@ -474,7 +461,6 @@ Each checkbox filter section provides "Select All" and "Deselect All" buttons. W
 **Acceptance Criteria**
 
 - **Scenario 1: Select All**
-
   - Given no filters are selected in a section
   - When I click the "Select All" button
   - Then all visible options become checked
@@ -482,14 +468,12 @@ Each checkbox filter section provides "Select All" and "Deselect All" buttons. W
   - And chips appear for all selected options.
 
 - **Scenario 2: Select All with Search Active**
-
   - Given a section search has filtered visible options
   - When I click "Select All"
   - Then only visible (filtered) options become checked
   - And hidden options are not selected.
 
 - **Scenario 3: Deselect All**
-
   - Given multiple filters are selected in a section
   - When I click "Deselect All"
   - Then all checkboxes become unchecked
@@ -545,7 +529,6 @@ The "Clear All" button provides a single action to reset all filter states. It u
 **Acceptance Criteria**
 
 - **Scenario 1: Clear All in Live Mode**
-
   - Given batchMode is false and multiple filters are selected
   - When I click the "Clear All" button
   - Then a clearAll event is emitted immediately
@@ -610,7 +593,6 @@ Developers can customize chip appearance through chipColors and labelFormatters 
 **Acceptance Criteria**
 
 - **Scenario 1: Custom Chip Colors**
-
   - Given chipColors are configured (e.g., { 'status': 'primary' })
   - When filters are selected in multiple sections
   - Then chips for 'status' section use the 'primary' color
@@ -664,14 +646,12 @@ When batchMode is enabled, filter changes are collected but not immediately appl
 **Acceptance Criteria**
 
 - **Scenario 1: Enable Batch Mode**
-
   - Given batchMode is true
   - When I view the panel
   - Then changes are collected but not immediately applied
   - And a footer with "Apply" and "Cancel" appears when changes exist.
 
 - **Scenario 2: Make Changes**
-
   - Given batchMode is true
   - When I select or deselect filter options
   - Then filterChanged events still emit (for cascading updates)
@@ -679,7 +659,6 @@ When batchMode is enabled, filter changes are collected but not immediately appl
   - And the footer buttons appear.
 
 - **Scenario 3: Apply Changes**
-
   - Given I have pending changes
   - When I click "Apply Filters"
   - Then a filtersApplied event is emitted with all changes
@@ -687,7 +666,6 @@ When batchMode is enabled, filter changes are collected but not immediately appl
   - And the footer disappears.
 
 - **Scenario 4: Cancel Changes**
-
   - Given I have pending changes
   - When I click "Cancel"
   - Then a filtersCancelled event is emitted
@@ -744,7 +722,6 @@ When showFilterSummary is enabled, a Filter Summary header displays a count or o
 **Acceptance Criteria**
 
 - **Scenario 1: View Summary**
-
   - Given showFilterSummary is true and at least one filter is active
   - When I view the top of the panel
   - Then a Filter Summary header is displayed
@@ -797,7 +774,6 @@ Quick Filters appear as a section of buttons when showQuickFilters is enabled. E
 **Acceptance Criteria**
 
 - **Scenario 1: View Quick Filters**
-
   - Given showQuickFilters is true and quickFilters are configured
   - When I view the panel
   - Then a Quick Filters section is displayed
@@ -853,14 +829,12 @@ Filter Presets enable users to save the current filter state with a custom name 
 **Acceptance Criteria**
 
 - **Scenario 1: View Presets**
-
   - Given showFilterPresets is true
   - When I view the panel
   - Then a Filter Presets section is displayed
   - And I can see saved presets (if any exist).
 
 - **Scenario 2: Save Preset**
-
   - Given I have selected multiple filters
   - When I save the current state as a preset named "My Filters"
   - Then a presetSaved event is emitted
@@ -868,7 +842,6 @@ Filter Presets enable users to save the current filter state with a custom name 
   - And the preset appears in the presets list.
 
 - **Scenario 3: Load Preset**
-
   - Given saved presets exist
   - When I click to load a saved preset
   - Then a presetLoaded event is emitted

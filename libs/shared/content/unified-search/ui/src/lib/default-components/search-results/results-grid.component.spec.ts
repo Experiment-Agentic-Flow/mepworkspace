@@ -54,7 +54,7 @@ describe('ResultsGridComponent', () => {
         { provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' },
         { provide: MEPGridHelperService, useValue: mepGridHelperService },
         { provide: Renderer2, useValue: renderer2 },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -396,7 +396,7 @@ describe('ResultsGridComponent', () => {
       expect(spy).toHaveBeenCalled();
     });
 
-     it('should not emit on double click if rowType is detail', () => {
+    it('should not emit on double click if rowType is detail', () => {
       const spy = jest.spyOn(component.rowDblClicked, 'emit');
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 

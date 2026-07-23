@@ -7,8 +7,11 @@ import { filter, take, switchMap } from 'rxjs/operators';
 import { merge, throwError, Observable } from 'rxjs';
 
 @Injectable()
-export class ContactsResolverService  {
-  constructor(private contactsFacade: ContactsFacade, private actions$: Actions) {}
+export class ContactsResolverService {
+  constructor(
+    private contactsFacade: ContactsFacade,
+    private actions$: Actions
+  ) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
     this.contactsFacade.loadContacts();

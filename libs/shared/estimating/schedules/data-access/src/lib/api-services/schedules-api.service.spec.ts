@@ -11,10 +11,7 @@ describe('SchedulesApiService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        SchedulesApiService,
-        { provide: SchedulesFacade, useValue: schedulesFacade },
-      ],
+      providers: [SchedulesApiService, { provide: SchedulesFacade, useValue: schedulesFacade }],
     });
     service = TestBed.inject(SchedulesApiService);
   });
@@ -35,34 +32,30 @@ describe('SchedulesApiService', () => {
     it('should load all schedules', () => {
       jest.spyOn(schedulesFacade, 'loadSchedules');
 
-      service.loadSchedules("est_id_123", [['Category1'], ['Category2']]);
+      service.loadSchedules('est_id_123', [['Category1'], ['Category2']]);
 
-      expect(schedulesFacade.loadSchedules).toHaveBeenCalledWith("est_id_123",  [['Category1'], ['Category2']]);
+      expect(schedulesFacade.loadSchedules).toHaveBeenCalledWith('est_id_123', [['Category1'], ['Category2']]);
     });
   });
 
   it('should create AiDesignations And ContentList', () => {
     jest.spyOn(schedulesFacade, 'createAiDesignationsAndContentList');
 
-    service.createAiDesignationsAndContentList(
-      'estimateId',
-      'listCategories',
-      [{
-        designations: <any>[{ id: '123'}],
+    service.createAiDesignationsAndContentList('estimateId', 'listCategories', [
+      {
+        designations: <any>[{ id: '123' }],
         contentList: <any>{ id: 'contentListId' },
-        drawingId: 'drawingId'
-      }]
-    );
+        drawingId: 'drawingId',
+      },
+    ]);
 
-    expect(schedulesFacade.createAiDesignationsAndContentList).toHaveBeenCalledWith(
-      'estimateId',
-      'listCategories',
-      [{
+    expect(schedulesFacade.createAiDesignationsAndContentList).toHaveBeenCalledWith('estimateId', 'listCategories', [
+      {
         designations: [{ id: '123' }],
         contentList: <any>{ id: 'contentListId' },
-        drawingId: 'drawingId'
-      }]
-    );
+        drawingId: 'drawingId',
+      },
+    ]);
   });
 
   it('should toggle the ai schedules preview panel', () => {

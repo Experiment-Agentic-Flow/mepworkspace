@@ -1,2 +1,1 @@
-export const FeatureFlags = {
-};
+export const FeatureFlags = {};

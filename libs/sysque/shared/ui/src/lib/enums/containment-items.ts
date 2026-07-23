@@ -7,5 +7,5 @@ export enum ContainmentTypes {
   ChannelCableTray = 'Channel Cable Tray',
   WireMeshCableTray = 'Wire Mesh Cable Tray',
   WireWay = 'WireWay',
-  BusWay = 'BusWay'
+  BusWay = 'BusWay',
 }

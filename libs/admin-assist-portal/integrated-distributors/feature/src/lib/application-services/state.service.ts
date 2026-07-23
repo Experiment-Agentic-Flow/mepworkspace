@@ -1,5 +1,9 @@
 import { Observable } from 'rxjs';
-import { ExtractReport, IntegratedDistributor, IntegratedDistributorsFilters } from '@hcworkspace/admin-assist-portal/app';
+import {
+  ExtractReport,
+  IntegratedDistributor,
+  IntegratedDistributorsFilters,
+} from '@hcworkspace/admin-assist-portal/app';
 
 export abstract class StateService {
   abstract integratedDistributorsResults$: Observable<IntegratedDistributor[]>;

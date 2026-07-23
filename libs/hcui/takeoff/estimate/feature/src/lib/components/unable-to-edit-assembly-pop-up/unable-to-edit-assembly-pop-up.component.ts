@@ -4,10 +4,9 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
   selector: 'mep-unable-to-edit-assembly-pop-up',
   templateUrl: './unable-to-edit-assembly-pop-up.component.html',
   styleUrls: ['./unable-to-edit-assembly-pop-up.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class UnableToEditAssemblyPopup implements OnInit {
-
   @Input() visible: boolean;
   @Output() closed = new EventEmitter();
 
@@ -17,5 +16,5 @@ export class UnableToEditAssemblyPopup implements OnInit {
 
   onClose() {
     this.closed.emit();
-  } 
+  }
 }

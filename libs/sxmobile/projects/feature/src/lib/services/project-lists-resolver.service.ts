@@ -19,11 +19,15 @@ export class ProjectListsResolverService {
 
     this.projectsService.loadAllPurchaseLists();
 
-    const loadPresetSuccess$ = this.actions$.pipe(ofType(SxmobileProjectsActions.loadPresetListsSuccess), map(() => true));
+    const loadPresetSuccess$ = this.actions$.pipe(
+      ofType(SxmobileProjectsActions.loadPresetListsSuccess),
+      map(() => true)
+    );
 
     const loadPurchaseSuccess$ = this.actions$.pipe(
       ofType(SxmobileProjectsActions.loadPurchaseListsSuccess),
-      map(() => true));
+      map(() => true)
+    );
 
     const successLoadActions$ = merge(loadPresetSuccess$, loadPurchaseSuccess$);
 

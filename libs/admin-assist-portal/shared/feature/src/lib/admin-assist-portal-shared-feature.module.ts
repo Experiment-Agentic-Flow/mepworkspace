@@ -22,27 +22,22 @@ import { AdminAssistPortalSharedDataAccessModule } from '@hcworkspace/admin-assi
     MatExpansionModule,
     AdminAssistPortalSharedDataAccessModule,
     AdminAssistPortalSharedModelModule,
-    SharedUserInterfaceMepSliderPanelModule
+    SharedUserInterfaceMepSliderPanelModule,
   ],
-  declarations: [
-    StepperComponent,
-    InfoModalComponent,
-    ColumnChooserComponent,
-    GridPaginationComponent
-  ],
+  declarations: [StepperComponent, InfoModalComponent, ColumnChooserComponent, GridPaginationComponent],
   exports: [
     StepperComponent,
     InfoModalComponent,
     ColumnChooserComponent,
     GridPaginationComponent,
-    AdminAssistPortalSharedModelModule
+    AdminAssistPortalSharedModelModule,
   ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
+    },
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

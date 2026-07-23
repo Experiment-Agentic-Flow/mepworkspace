@@ -383,7 +383,7 @@ export interface ICreateCustomLibraryItemRequest {
     readonly laborHours: number;
     readonly laborQuantity: number;
     /** `"count"` or `"length"` — the count/length discriminator. */
-    readonly measureType: "count" | "length";
+    readonly measureType: 'count' | 'length';
     readonly labor2Hours: number;
     readonly labor3Hours: number;
     readonly necaNormal: number;
@@ -430,7 +430,7 @@ export const SCALE_TYPE_NO_SCALE = 4;
  * `IDocumentToConvert` payload before the real scale is applied via the
  * `Scales` create + `Drawings` scale-patch sequence.
  */
-export const NOT_SET_SCALE_ID = "Not Set";
+export const NOT_SET_SCALE_ID = 'Not Set';
 
 /**
  * Mirrors the product-side `Scale` interface
@@ -679,7 +679,7 @@ export interface IBeginConversionRequest {
 export interface IAddFavoriteAssemblyRequest {
   readonly description: string;
   readonly sourceIdentifier: string;
-  readonly source: "Assemblies";
+  readonly source: 'Assemblies';
   readonly itemProps: {
     readonly itemType: string;
   };
@@ -718,6 +718,13 @@ export interface ITopazAssemblySearchResponse {
  * Mirrors the environment JSON (dev-env.json, stg-env.json, etc.)
  */
 export interface IEnvironmentConfiguration {
+  /**
+   * Topaz Discovery API base URL (Trade Service / BuildingData catalog).
+   * Defaults to `https://cloud.stage.api.trimblecloud.com/topaz/discovery`
+   * when absent. Override in environment JSON for non-stage Trimble Cloud hosts.
+   * See `DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL` in `fixtures/index.ts`.
+   */
+  topazDiscoveryApiBaseUrl?: string;
   /**
    * Environment label — used as the Azure App Config label filter.
    * Values: "local" | "dev" | "stg" | "prod"
@@ -787,6 +794,22 @@ export interface IEnvironmentConfiguration {
    * `estimatesApi` / `layersApi`.
    */
   topazAssembliesApiBaseUrl?: string;
+  /**
+   * Base URL for the Topaz Component Discovery API used to resolve Trade
+   * Service catalog items by catalog number, e.g.
+   * "https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3".
+   *
+   * Used by the `favoritesApi` fixture to look up a Trade Service item's
+   * `componentId` before posting it to a favourites list. Filter property
+   * names on this endpoint differ from the Assemblies API (`ContinentCode`
+   * vs `Continent`, `TradeDisciplines` vs `TradeDiscipline`).
+   *
+   * Falls back to the default stage host when omitted.
+   *
+   * ⚠ Do NOT set this to a production hostname. The `favoritesApi`
+   * fixture applies the same allowlist guard as `projectsApi` / `estimatesApi`.
+   */
+  topazComponentDiscoveryBaseUrl?: string;
   /**
    * Base URL for the Trimble Connect Organisation API that hosts the
    * customer's per-estimate LayersTree forest, e.g.

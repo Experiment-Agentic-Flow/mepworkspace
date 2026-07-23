@@ -4,7 +4,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
   selector: 'mep-file-replacement-popup-title',
   templateUrl: './file-replacement-popup-title.component.html',
   styleUrl: './file-replacement-popup-title.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class FileReplacementPopupTitleComponent {
   @Output() closePopup = new EventEmitter<void>();

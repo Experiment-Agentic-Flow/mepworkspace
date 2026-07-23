@@ -10,7 +10,10 @@ import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/compon
 import { CommonModule } from '@angular/common';
 import { DxButtonComponent } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
-import { ABOUT_DIALOG_FACADE_TOKEN, IAboutDialogFacade } from '../../../../../../data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
+import {
+  ABOUT_DIALOG_FACADE_TOKEN,
+  IAboutDialogFacade,
+} from '../../../../../../data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { DxoSeriesTemplateComponent } from 'devextreme-angular/ui/nested';
 
@@ -29,14 +32,14 @@ describe('AboutDialogComponent', () => {
     acrylicSurfaceService = {
       hide: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
-  
+
     await TestBed.configureTestingModule({
       declarations: [AboutDialogComponent, MockComponent(DxButtonComponent), MockComponent(DxoSeriesTemplateComponent)],
       imports: [SysqueFrameModule, CommonModule],
       providers: [
-          { provide: ABOUT_DIALOG_FACADE_TOKEN, useValue: mockAboutDialogFacade },
-          { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-        provideZoneChangeDetection()
+        { provide: ABOUT_DIALOG_FACADE_TOKEN, useValue: mockAboutDialogFacade },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -91,5 +94,5 @@ describe('AboutDialogComponent', () => {
     const openUrlSpy = jest.spyOn(mockAboutDialogFacade, 'openUrl');
     component.openUrl(url);
     expect(openUrlSpy).toHaveBeenCalledWith(url);
-  });   
+  });
 });

@@ -1,22 +1,35 @@
-<div [hidden]="!service.entry" [style.width]="'100%'" [style.position]="'absolute'" [style.bottom]="'120px'" [style.z-index]="10">
-  <table id="{{id}}" class="snackbar"
+<div
+  [hidden]="!service.entry"
+  [style.width]="'100%'"
+  [style.position]="'absolute'"
+  [style.bottom]="'120px'"
+  [style.z-index]="10"
+>
+  <table
+    id="{{ id }}"
+    class="snackbar"
     style="margin-left: auto; margin-right: auto"
     [style.background-color]="service.backGroundColor"
     [style.color]="service.textColor"
     [style.border-color]="service.borderColor"
-    [style.border-radius]="'3px'">
+    [style.border-radius]="'3px'"
+  >
     @if (service.entry) {
       <tr>
-        <td id="{{id}}-text" class="snacktext" style="padding-left: 10px; padding-right: 10px">
-        {{service.entry.message}}</td>
+        <td id="{{ id }}-text" class="snacktext" style="padding-left: 10px; padding-right: 10px">
+          {{ service.entry.message }}
+        </td>
         @if (actionTypeIsUndo || actionTypeIsRetry) {
-          <td class="snackbutton"
-            style="vertical-align: middle; padding-right: 10px; cursor: pointer;" (click)="invokeAction()">
+          <td
+            class="snackbutton"
+            style="vertical-align: middle; padding-right: 10px; cursor: pointer"
+            (click)="invokeAction()"
+          >
             @if (actionTypeIsUndo) {
-              <span class="button centerVertical" id="{{id}}-btn-txt">{{ 'undo' | transloco }}</span>
+              <span class="button centerVertical" id="{{ id }}-btn-txt">{{ 'undo' | transloco }}</span>
             }
             @if (actionTypeIsRetry) {
-              <span class="button centerVertical" id="{{id}}-btn-txt">{{ 'retry' | transloco }}</span>
+              <span class="button centerVertical" id="{{ id }}-btn-txt">{{ 'retry' | transloco }}</span>
             }
           </td>
         }

@@ -22,7 +22,7 @@ describe('SystemManagerSelectors', () => {
               { type: 'test', name: 'System 1', id: '1', inVisibility: 'false' },
               { type: 'test', name: 'System 2', id: '2', inVisibility: 'true' },
             ],
-            returnCodeExport: SystemManagerExportReturnCodes.Success
+            returnCodeExport: SystemManagerExportReturnCodes.Success,
           },
         }),
       ],
@@ -31,11 +31,26 @@ describe('SystemManagerSelectors', () => {
     store = TestBed.inject(MockStore);
     state = {
       visibleInvisibleSystems: [
-        { unitType: 'test', name: 'System 1', id: '1', inVisibility: 'false', systemShape: 'test' , isHangerEnabled: false, isClearance: false},
-        { unitType: 'test', name: 'System 2', id: '2', inVisibility: 'true', systemShape: 'test', isHangerEnabled: false, isClearance: false
+        {
+          unitType: 'test',
+          name: 'System 1',
+          id: '1',
+          inVisibility: 'false',
+          systemShape: 'test',
+          isHangerEnabled: false,
+          isClearance: false,
+        },
+        {
+          unitType: 'test',
+          name: 'System 2',
+          id: '2',
+          inVisibility: 'true',
+          systemShape: 'test',
+          isHangerEnabled: false,
+          isClearance: false,
         },
       ],
-      returnCodeExport: SystemManagerExportReturnCodes.Success
+      returnCodeExport: SystemManagerExportReturnCodes.Success,
     };
     store.setState(state);
   });

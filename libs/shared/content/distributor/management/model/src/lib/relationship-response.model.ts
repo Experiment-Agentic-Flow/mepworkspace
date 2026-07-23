@@ -1,4 +1,4 @@
-import { SummaryView } from "./summary-view.model";
+import { SummaryView } from './summary-view.model';
 
 export interface RelationshipResponse {
   id: string;

@@ -19,16 +19,10 @@ import { URLProvider } from './services/url.provider';
   ],
 })
 export class DistributionServiceClientModule {
-
-  public static forRoot(
-    urlProvider: Type<URLProvider>
-  ): ModuleWithProviders<DistributionServiceClientModule> {
-
+  public static forRoot(urlProvider: Type<URLProvider>): ModuleWithProviders<DistributionServiceClientModule> {
     return {
       ngModule: DistributionServiceClientModule,
-      providers: [
-        { provide: URLProvider, useClass: urlProvider },
-      ],
+      providers: [{ provide: URLProvider, useClass: urlProvider }],
     };
   }
 }

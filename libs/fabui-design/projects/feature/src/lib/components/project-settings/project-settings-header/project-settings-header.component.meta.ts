@@ -11,10 +11,8 @@ export const meta: ComponentMeta = {
   misuse: ['Do not use outside ProjectSettingsComponent context'],
   accessibility: [
     'Back button must have descriptive aria-label including project name',
-    'Header must use proper heading level (h1 or h2)'
+    'Header must use proper heading level (h1 or h2)',
   ],
-  analytics: [
-    'project_settings_back_clicked'
-  ],
-  relatedScenarios: []
+  analytics: ['project_settings_back_clicked'],
+  relatedScenarios: [],
 };

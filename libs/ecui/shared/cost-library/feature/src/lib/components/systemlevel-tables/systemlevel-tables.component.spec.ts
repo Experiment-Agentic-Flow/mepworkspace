@@ -16,18 +16,17 @@ import { Store, StoreModule } from '@ngrx/store';
 import { of, throwError } from 'rxjs';
 import { CostTypeTableComponent } from '@hcworkspace/ecui/shared/cost-types/feature';
 
-
 const costLibraryServiceStub = <any>{
   checkWbsTypeIsInUse() {
     return of([]);
   },
   checkWbsTypeIsInUseAndOnline() {
     return of([]);
-  }
-}
+  },
+};
 
 const featureFlagsApiStub = {
-  getFlagStatus: jest.fn()
+  getFlagStatus: jest.fn(),
 };
 
 //TODO: Random build failure issue
@@ -55,14 +54,11 @@ describe('SystemlevelTablesComponent', () => {
     clearCostLibraryError: () => {},
   };
 
-
-  beforeEach(async() => {
+  beforeEach(async () => {
     featureFlagsApiStub.getFlagStatus.mockReturnValue(signal(true));
 
     await TestBed.configureTestingModule({
-      declarations: [
-        SystemlevelTablesComponent,
-      ],
+      declarations: [SystemlevelTablesComponent],
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -72,25 +68,21 @@ describe('SystemlevelTablesComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
-        RouterTestingModule.withRoutes([
-          { path: 'libraries/cost-types/list', component: CostTypeTableComponent }
-        ])
-
+        RouterTestingModule.withRoutes([{ path: 'libraries/cost-types/list', component: CostTypeTableComponent }]),
       ],
       providers: [
         { provide: Store },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
-        { provide: Router, useValue: { url: "something/system-tables", navigate: (path) => {} }},
+        { provide: Router, useValue: { url: 'something/system-tables', navigate: (path) => {} } },
         { provide: ActivatedRoute, useValue: { snapshot: { url: [{ path: 'wbsType' }] } } },
-        provideZoneChangeDetection()
-      ]
-
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -102,7 +94,8 @@ describe('SystemlevelTablesComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
 
@@ -116,7 +109,7 @@ describe('SystemlevelTablesComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      expect(component.systemTables.some(table => table.route === '/equipment/databases/list')).toBe(false);
+      expect(component.systemTables.some((table) => table.route === '/equipment/databases/list')).toBe(false);
     });
 
     it('should show the equipment and fleet system table when the feature flag is enabled', () => {
@@ -129,7 +122,7 @@ describe('SystemlevelTablesComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      expect(component.systemTables.some(table => table.route === '/equipment/databases/list')).toBe(true);
+      expect(component.systemTables.some((table) => table.route === '/equipment/databases/list')).toBe(true);
     });
   });
 
@@ -180,6 +173,4 @@ describe('SystemlevelTablesComponent', () => {
       expect(event.stopPropagation).toHaveBeenCalled();
     });
   });
-
 });
-

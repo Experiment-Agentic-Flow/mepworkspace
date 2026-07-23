@@ -7,7 +7,7 @@
   "updatePricesText": "Mettre à jour les prix",
   "updatePricesEmptyListTooltip": "Pour mettre à jour les prix, le devis doit contenir des articles",
   "updatePricesTooltip": "Mise à jour des prix à partir de la bibliothèque d'objets",
-  "updatePricesDialog":{
+  "updatePricesDialog": {
     "title": "Mettre à jour les prix",
     "description": "Mettez à jour tous les articles au décollage avec les prix les plus récents de la bibliothèque d'articles « Mon contenu ».",
     "updatePrices": "Mettre à jour les prix",
@@ -44,7 +44,7 @@
     "installationType": "Type d'installation",
     "designation": "Désignation",
     "priceCode": "Code de prix",
-    "confirmEditDialog":{
+    "confirmEditDialog": {
       "title": "Enregistrer les modifications",
       "message": "Vous modifiez une vue groupée. Ces modifications seront appliquées à toutes les instances de cet élément, quel que soit leur groupement.",
       "cancelButton": "Annuler",

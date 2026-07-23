@@ -11,14 +11,17 @@ import { ComponentNameCellTemplateComponent } from '../templates/component-name-
 export class OrderItemsGridColumnDefinitions {
   private readonly translationBaseSelector = 'orders.orderItems';
 
-  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
 
   get id() {
     return createColumnOptions({
       dataField: 'id',
       name: 'id',
       visible: false,
-      showInColumnChooser: false
+      showInColumnChooser: false,
     });
   }
 
@@ -29,7 +32,7 @@ export class OrderItemsGridColumnDefinitions {
       name: 'componentName',
       customCellTemplate: {
         templateName: 'componentNameCellTemplate',
-        component: ComponentNameCellTemplateComponent
+        component: ComponentNameCellTemplateComponent,
       },
     });
   }
@@ -38,7 +41,7 @@ export class OrderItemsGridColumnDefinitions {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.size`),
       dataField: 'size',
-      name: 'size'
+      name: 'size',
     });
   }
 
@@ -51,12 +54,12 @@ export class OrderItemsGridColumnDefinitions {
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
       customCellTemplate: {
         templateName: 'orderItemsNotificationCellTemplate',
-        component: OrderItemsCellTemplateComponent
+        component: OrderItemsCellTemplateComponent,
       },
-    })
+    });
   }
 
-  get uomQuantity(){
+  get uomQuantity() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.uom`),
       dataField: 'requestPricing.uomQuantity',
@@ -64,8 +67,8 @@ export class OrderItemsGridColumnDefinitions {
       name: 'uomQuantity',
       customCellTemplate: {
         templateName: 'orderItemsNotificationCellTemplate',
-        component: OrderItemsCellTemplateComponent
-      }
+        component: OrderItemsCellTemplateComponent,
+      },
     });
   }
 
@@ -92,9 +95,9 @@ export class OrderItemsGridColumnDefinitions {
       editorOptions: { format: '#0', step: 0, showClearButton: true },
       customCellTemplate: {
         templateName: 'orderItemsNotificationCellTemplate',
-        component: OrderItemsCellTemplateComponent
+        component: OrderItemsCellTemplateComponent,
       },
-      minWidth: 80
+      minWidth: 80,
     });
   }
 
@@ -108,8 +111,8 @@ export class OrderItemsGridColumnDefinitions {
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
       customCellTemplate: {
         templateName: 'orderItemsNotificationCellTemplate',
-        component: OrderItemsCellTemplateComponent
-      }
+        component: OrderItemsCellTemplateComponent,
+      },
     });
   }
 
@@ -122,7 +125,7 @@ export class OrderItemsGridColumnDefinitions {
       dataType: 'number',
       customCellTemplate: {
         templateName: 'orderItemsNotificationCellTemplate',
-        component: OrderItemsCellTemplateComponent
+        component: OrderItemsCellTemplateComponent,
       },
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
       allowEditing: true,
@@ -138,7 +141,7 @@ export class OrderItemsGridColumnDefinitions {
         }),
       ],
       allowFiltering: true,
-      minWidth: 80
+      minWidth: 80,
     });
   }
 
@@ -148,13 +151,13 @@ export class OrderItemsGridColumnDefinitions {
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
       customCellTemplate: {
         templateName: 'orderItemsNotificationCellTemplate',
-        component: OrderItemsCellTemplateComponent
+        component: OrderItemsCellTemplateComponent,
       },
       dataField: 'responsePricing.quantity',
       alignment: 'right',
       name: 'supplierQuantity',
       visible: false,
-      minWidth: 80
+      minWidth: 80,
     });
   }
 
@@ -163,17 +166,17 @@ export class OrderItemsGridColumnDefinitions {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.resolution`),
       customCellTemplate: {
         templateName: 'orderItemsResolutionCellTemplate',
-        component: OrderItemsResolutionCellTemplateComponent
+        component: OrderItemsResolutionCellTemplateComponent,
       },
       dataField: 'resolution',
       name: 'resolution',
-      visible: false
+      visible: false,
     });
   }
 
   localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
     this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
       minimumFractionDigits,
-      maximumFractionDigits
+      maximumFractionDigits,
     });
 }

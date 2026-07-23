@@ -81,7 +81,7 @@ describe('ManageModePanelFrameFacade', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
   };
 
   beforeEach(() => {
@@ -124,7 +124,7 @@ describe('ManageModePanelFrameFacade', () => {
             logicToExecuteForCopyCategory: jest.fn(),
             setManageModeDestinationState: jest.fn(),
           },
-        }
+        },
       ],
     });
 
@@ -280,12 +280,11 @@ describe('ManageModePanelFrameFacade', () => {
     const items: Item[] = [];
     backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(items);
     const resultObservable = facade.notifyGetFittingsListAction(systemName, categoryName);
-    resultObservable.subscribe(result => {
-      expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith('GetFittingsBySystemNameAndCategory', [
-        systemName,
-        categoryName,
-        false
-      ]);
+    resultObservable.subscribe((result) => {
+      expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
+        'GetFittingsBySystemNameAndCategory',
+        [systemName, categoryName, false]
+      );
       expect(result).toEqual(items);
       done();
     });
@@ -295,11 +294,14 @@ describe('ManageModePanelFrameFacade', () => {
     const systemName = 'testSystem';
     const categories: TabDescription[] = [];
     backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(categories);
-    facade.notifyGetCategoryListAction(systemName).pipe(catchError(() => EMPTY)).subscribe((result) => {
-      expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith('GetCategories', [systemName]);
-      expect(result).toEqual(categories);
-      done();
-    });
+    facade
+      .notifyGetCategoryListAction(systemName)
+      .pipe(catchError(() => EMPTY))
+      .subscribe((result) => {
+        expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith('GetCategories', [systemName]);
+        expect(result).toEqual(categories);
+        done();
+      });
   });
 
   it('should update system list', (done) => {
@@ -395,24 +397,25 @@ describe('ManageModePanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
     const categoryName: string = 'category';
-    jest.spyOn(backendService.messageHandler, 'sendRequestAsync')
-      .mockReturnValue(Promise.resolve(mockResult));
+    jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(mockResult));
 
     facade.getFittings(systemName, categoryName).subscribe({
       next: (result) => {
         expect(result).toEqual(mockResult);
         done();
       },
-      error: done.fail
+      error: done.fail,
     });
 
-    expect(backendService.messageHandler.sendRequestAsync)
-      .toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName, false]);
+    expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
+      GlobalConstants.GetFittingsBySystemNameAndCategory,
+      [systemName, categoryName, false]
+    );
   });
 
   it('should return the localStorageUpdate$ observable', () => {
@@ -454,11 +457,12 @@ describe('ManageModePanelFrameFacade', () => {
     ];
     const fittingStatus: PastedItemsInfo[] = [];
     backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(fittingStatus);
-  
-    facade.checkForDuplicateItemsInDestination(pastedItemInfo).then(result => {
-      expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [
-        pastedItemInfo,
-      ]);
+
+    facade.checkForDuplicateItemsInDestination(pastedItemInfo).then((result) => {
+      expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
+        GlobalConstants.CheckForDuplicateItems,
+        [pastedItemInfo]
+      );
       expect(result).toEqual(fittingStatus);
       done();
     });
@@ -511,7 +515,7 @@ describe('ManageModePanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
@@ -546,7 +550,7 @@ describe('ManageModePanelFrameFacade', () => {
     const expectedResult = true;
     backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(Promise.resolve(expectedResult));
     const result = facade.checkForDuplicateItemsInDestForCopyCategory(items);
-  
+
     result.subscribe({
       next: (value) => {
         expect(value).toEqual(expectedResult);
@@ -603,10 +607,10 @@ describe('ManageModePanelFrameFacade', () => {
 
     facade.logicToExecuteForHangerCopyCategory(items, isSetUp);
 
-    expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
-      'LogicToExecuteForHangerCopyCategory',
-      [items, isSetUp]
-    );
+    expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith('LogicToExecuteForHangerCopyCategory', [
+      items,
+      isSetUp,
+    ]);
   });
 
   it('should dispatch sendPopupRoutingAction when sendPopupRoutingAction is called', () => {
@@ -620,13 +624,12 @@ describe('ManageModePanelFrameFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route, width, height }));
   });
 
-
   it('should return localStorageUpdate$ observable on getLocalStorageUpdate call', () => {
     const localStorageUpdate$ = new BehaviorSubject<string>('');
     localStorageService.localStorageUpdate$ = localStorageUpdate$;
-  
+
     const result = facade.getLocalStorageUpdate();
-  
+
     expect(result).toEqual(localStorageUpdate$);
   });
 });

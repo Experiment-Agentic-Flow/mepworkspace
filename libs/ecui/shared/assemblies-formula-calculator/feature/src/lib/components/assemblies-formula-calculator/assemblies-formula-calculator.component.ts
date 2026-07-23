@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { take } from 'rxjs';
@@ -6,7 +16,13 @@ import { take } from 'rxjs';
 import { Formula, FormulaResult, Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { SuggestionSelection, TextInputLogic, TextInputLogicMode, TextInputComponent, AutoCompleteComponent } from '@hcworkspace/ecui/ui-common';
+import {
+  SuggestionSelection,
+  TextInputLogic,
+  TextInputLogicMode,
+  TextInputComponent,
+  AutoCompleteComponent,
+} from '@hcworkspace/ecui/ui-common';
 import { ErrorMessageUtils, RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 import { AssembliesFormulaCalculatorState } from '@hcworkspace/ecui/shared/assemblies-formula-calculator/data-access';
@@ -137,7 +153,9 @@ export class AssembliesFormulaCalculatorComponent {
 
   private setFormula(formula: Formula) {
     this.assembliesFormulaCalculatorState.formulaLoaded(formula);
-    this.assembliesFormulaCalculatorVariablesList = this.assembliesFormulaCalculatorState.variablesList().map((variable) => new AssembliesFormulaCalculatorVariable(variable));
+    this.assembliesFormulaCalculatorVariablesList = this.assembliesFormulaCalculatorState
+      .variablesList()
+      .map((variable) => new AssembliesFormulaCalculatorVariable(variable));
 
     if (this.allVariablesHaveValues()) {
       this.calculate();
@@ -145,7 +163,9 @@ export class AssembliesFormulaCalculatorComponent {
   }
 
   private allVariablesHaveValues(): boolean {
-    return this.assembliesFormulaCalculatorState.variablesList().every((variable) => variable.initialValue || variable.initialValue === 0);
+    return this.assembliesFormulaCalculatorState
+      .variablesList()
+      .every((variable) => variable.initialValue || variable.initialValue === 0);
   }
 
   private hasOtherFieldsError(): boolean {
@@ -154,8 +174,8 @@ export class AssembliesFormulaCalculatorComponent {
       const code = v.textInputLogic.errorCode;
       if (
         code !== '' &&
-          code !== AssembliesFormulaCalculatorVariable.valueBelowMinWarnCode &&
-          code !== AssembliesFormulaCalculatorVariable.valueAboveMaxWarnCode
+        code !== AssembliesFormulaCalculatorVariable.valueBelowMinWarnCode &&
+        code !== AssembliesFormulaCalculatorVariable.valueAboveMaxWarnCode
       ) {
         return true;
       }
@@ -181,7 +201,11 @@ export class AssembliesFormulaCalculatorComponent {
 
     const unitRepository = this.unitByCodeRepository();
     this.formulaEngineManager
-      .evaluateFormula(formula, this.assembliesFormulaCalculatorState.valuesList(), (unit: string) => unitRepository.getByKey(unit) as UnitWithCode)
+      .evaluateFormula(
+        formula,
+        this.assembliesFormulaCalculatorState.valuesList(),
+        (unit: string) => unitRepository.getByKey(unit) as UnitWithCode
+      )
       .pipe(take(1))
       .subscribe({
         next: (result) => {
@@ -224,7 +248,7 @@ export class AssembliesFormulaCalculatorComponent {
           this.assembliesFormulaCalculatorState.setStatus(AssembliesFormulaCalculatorStatus.None);
           this.assembliesFormulaCalculatorState.setMessages(primaryErrorMessage, '');
           this.assembliesFormulaCalculatorState.setFormulaResultValue(0);
-        }
+        },
       });
   }
 

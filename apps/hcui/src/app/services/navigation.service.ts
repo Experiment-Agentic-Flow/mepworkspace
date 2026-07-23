@@ -8,7 +8,10 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 export class NavigationService {
   menuItems$: Observable<{ text: string; link: string; dataTest: string }[]>;
 
-  constructor(private estimateFacade: EstimatesFacade, private translocoService: TranslocoService) {
+  constructor(
+    private estimateFacade: EstimatesFacade,
+    private translocoService: TranslocoService
+  ) {
     this.buildMainMenu();
   }
 

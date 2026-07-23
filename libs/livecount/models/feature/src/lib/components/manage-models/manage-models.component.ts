@@ -56,11 +56,7 @@ export class ManageModelsComponent implements OnDestroy {
       });
   }
 
-  onModelSelected(modelDetails: {
-    fileName: string;
-    connectFileId: string;
-    versionId: string;
-  }): void {
+  onModelSelected(modelDetails: { fileName: string; connectFileId: string; versionId: string }): void {
     this.isModelSelected = !!modelDetails.connectFileId;
 
     if (this.isModelSelected) {

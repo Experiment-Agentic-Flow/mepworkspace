@@ -5,5 +5,5 @@ export enum PopupTypes {
   Product = 'product',
   QuickSearch = 'quicksearch',
   PurchaseList = 'purchaselist',
-  IndustrySwitcher = 'industrySwitcher'
+  IndustrySwitcher = 'industrySwitcher',
 }

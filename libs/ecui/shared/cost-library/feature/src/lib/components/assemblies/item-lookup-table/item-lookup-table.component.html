@@ -1,11 +1,11 @@
-<div 
-  class="row h-100 table-host" 
-  (click)="spreadsheet?.hideContextMenu();" 
-  (keyup)="spreadsheet?.hideContextMenu();" 
-  *transloco="let tl; prefix: 'costLibrary.createAssembly.itemLookupTable'">
+<div
+  class="row h-100 table-host"
+  (click)="spreadsheet?.hideContextMenu()"
+  (keyup)="spreadsheet?.hideContextMenu()"
+  *transloco="let tl; prefix: 'costLibrary.createAssembly.itemLookupTable'"
+>
   <div class="col row-header h-100">
-
-    <div class="row justify-content-between variables-checkbox" style="align-items: center;">
+    <div class="row justify-content-between variables-checkbox" style="align-items: center">
       <div class="col">
         <div>
           <input-label
@@ -29,67 +29,79 @@
           ></bs-check-box-combo-box>
         </div>
       </div>
-    </div>    
+    </div>
 
     <div class="row p-2 d-flex justify-content-end toolbar-row">
-        <icon-button 
-          [id]="toolbarHelper.findItem.id" [icon]="toolbarHelper.findItem.icon" 
-          [title]="toolbarHelper.findItem.toolTip" [disabled]="findState.isDisabled(toolbarHelper.findItem.cmdName)"
-          (onButton)="executeCommand(toolbarHelper.findItem.cmdName)" [pressed]="findState.isPressed(toolbarHelper.findItem.cmdName)">
+      <icon-button
+        [id]="toolbarHelper.findItem.id"
+        [icon]="toolbarHelper.findItem.icon"
+        [title]="toolbarHelper.findItem.toolTip"
+        [disabled]="findState.isDisabled(toolbarHelper.findItem.cmdName)"
+        (onButton)="executeCommand(toolbarHelper.findItem.cmdName)"
+        [pressed]="findState.isPressed(toolbarHelper.findItem.cmdName)"
+      >
+      </icon-button>
+      @if (findState.findIsExpanded) {
+        <ng-container>
+          <div [style.margin-right]="'20px'">
+            <text-input
+              #findTextInput
+              [id]="'find-text-input'"
+              [textInput]="findState.findLogic"
+              [placeHolder]="toolbarHelper.findTextInputPlaceHolder"
+              [isCssMedium]="true"
+              [inheritBackground]="false"
+              [isCssNoBorder]="false"
+              [dontCompleteWhenLoseFocus]="true"
+              (onKey)="findState.findTextOnKeyDown($event)"
+              (escape)="findState.findTextInputEscaped()"
+              (initialized)="findTextInput.autoFocus(false)"
+              [isBubbleErrorToolTip]="true"
+              [maxLength]="300"
+              [restoreFocusOnError]="false"
+              [simulateNextInputControlOnEnter]="false"
+              [escapeKeyReverts]="false"
+              [backgroundColor]="'white'"
+              [divWidth]="'200px'"
+              leftIcon="search"
+            ></text-input>
+          </div>
+          @for (item of toolbarHelper.findItems; track item.id) {
+            <icon-button
+              [id]="item.id"
+              [icon]="item.icon"
+              [isSvgIcon]="item.isSvgIcon"
+              [title]="item.toolTip"
+              [disabled]="findState.isDisabled(item.cmdName)"
+              (onButton)="executeCommand(item.cmdName)"
+              [pressed]="findState.isPressed(item.cmdName)"
+            >
+            </icon-button>
+          }
+        </ng-container>
+      }
+      @for (item of toolbarHelper.items; track item.id) {
+        <icon-button
+          [id]="item.id"
+          [icon]="item.icon"
+          [isSvgIcon]="item.isSvgIcon"
+          [title]="item.toolTip"
+          [disabled]="item.disabled || disabled"
+          (onButton)="onToolbarButton(item.id)"
+        >
         </icon-button>
-        @if (findState.findIsExpanded)
-        {
-          <ng-container>
-            <div [style.margin-right]="'20px'">
-              <text-input
-                #findTextInput
-                [id]="'find-text-input'"
-                [textInput]="findState.findLogic"
-                [placeHolder]="toolbarHelper.findTextInputPlaceHolder"
-                [isCssMedium]="true"
-                [inheritBackground]="false"
-                [isCssNoBorder]="false"
-                [dontCompleteWhenLoseFocus]="true"
-                (onKey)="findState.findTextOnKeyDown($event)"
-                (escape)="findState.findTextInputEscaped()"
-                (initialized)="findTextInput.autoFocus(false)"
-                [isBubbleErrorToolTip]="true"
-                [maxLength]="300"
-                [restoreFocusOnError]="false"
-                [simulateNextInputControlOnEnter]="false"
-                [escapeKeyReverts]="false"
-                [backgroundColor]="'white'"
-                [divWidth]="'200px'"
-                leftIcon="search"
-              ></text-input>
-            </div>
-            @for (item of toolbarHelper.findItems; track item.id) {
-              <icon-button 
-                [id]="item.id" [icon]="item.icon" [isSvgIcon]="item.isSvgIcon" 
-                [title]="item.toolTip" [disabled]="findState.isDisabled(item.cmdName)"
-                (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
-              </icon-button>
-            }
-          </ng-container>
-        }
-        @for (item of toolbarHelper.items; track item.id) {
-          <icon-button 
-            [id]="item.id" [icon]="item.icon" [isSvgIcon]="item.isSvgIcon" 
-            [title]="item.toolTip" [disabled]="item.disabled || disabled"
-            (onButton)="onToolbarButton(item.id)">
-          </icon-button>
-        }
-        <div id="set-item-button" class="col-auto pl-1 pr-1">
-          <primary-button
-            text="{{ tl('chooseItemButtonLabel') }}"
-            title="{{ tl('chooseItemButtonTooltip') }}"
-            [rightIcon]="false"
-            [isButtonMedium]="true"
-            height="2.5em"
-            (onButton)="chooseItemForRow()"
-            [disabled]="chooseItemButtonIsDisabled"
-          ></primary-button>
-        </div>        
+      }
+      <div id="set-item-button" class="col-auto pl-1 pr-1">
+        <primary-button
+          text="{{ tl('chooseItemButtonLabel') }}"
+          title="{{ tl('chooseItemButtonTooltip') }}"
+          [rightIcon]="false"
+          [isButtonMedium]="true"
+          height="2.5em"
+          (onButton)="chooseItemForRow()"
+          [disabled]="chooseItemButtonIsDisabled"
+        ></primary-button>
+      </div>
     </div>
 
     <!-- Grid height is set via the #gridDiv rule in the component SCSS. -->
@@ -108,8 +120,8 @@
           (clipboardChanged)="onGridClipboardChanged()"
           (menuItemSelected)="onContextMenuItemClicked($event)"
           (refreshGrid)="onRefreshGrid()"
-          >
-        Loading Spreadsheet...
+        >
+          Loading Spreadsheet...
         </twine-spreadsheet>
       </div>
     </div>
@@ -120,20 +132,18 @@
       [backgroundColor]="'#F3F3F7'"
       [class]="['h-100', 'p-4']"
       [style]="{ width: '80%', left: '10%' }"
-      >
-      @if (showingUpdateItemBrowserDialog)
-      {
+    >
+      @if (showingUpdateItemBrowserDialog) {
         <twineworkspace-add-estimate-item
           #changeItemBrowser
           [id]="'update-item-browser'"
-          [attributeWbsTypeIds]="emptyAttributeWbsTypeIds"
-          [singleSelectFromItemsOnly]="true"
-          [singleSelectOnlyTitle]="chooseItemDialogLabel"
+          [singleSelectData]="browserSingleSelectData"
+          [noBrowseForAssemblies]="true"
           [libraryId]="costLibraryId"
           (okClicked)="closeUpdateItemDialog($event, true)"
           (cancelClicked)="closeUpdateItemDialog($event, false)"
         ></twineworkspace-add-estimate-item>
       }
     </twineworkspace-bs-component-modal>
-  </div>      
-</div>      
+  </div>
+</div>

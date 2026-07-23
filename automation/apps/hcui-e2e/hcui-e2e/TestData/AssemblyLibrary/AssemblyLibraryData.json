@@ -1,12 +1,14 @@
 [
-  { //assembliesData
+  {
+    //assembliesData
     "noData": "No data",
     "noAssemblyMessage": "Selected list has no Assemblies",
     "noOfAssemblies": "2",
     "warningUniqueFolderName": "Name must be unique at the same level",
     "folderNameNotUnique": "folderName"
   },
-  { //assemblyBuilderData
+  {
+    //assemblyBuilderData
     "itemName": "Pipe Sleeve Positioner For 5/16\" Wall Pipe",
     "newQuantity": "2.00",
     "catalogNumber": "740",

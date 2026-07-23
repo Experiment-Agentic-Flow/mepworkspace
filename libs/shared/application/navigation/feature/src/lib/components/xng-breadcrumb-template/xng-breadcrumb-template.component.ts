@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
   selector: 'mep-xng-breadcrumb-template',
   templateUrl: './xng-breadcrumb-template.component.html',
   styleUrls: ['./xng-breadcrumb-template.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class XngBreadcrumbTemplateComponent {
   constructor(private router: Router) {}

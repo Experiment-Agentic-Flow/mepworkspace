@@ -1,0 +1,37 @@
+{
+  "takeoffItems": [
+    {
+      "id": "asm-slab-on-grade",
+      "code": "A-100",
+      "description": "Slab-on-grade assembly",
+      "editedDescription": "Slab-on-grade assembly",
+      "hasDescriptionError": false,
+      "unit": "SF",
+      "partNumber": "",
+      "title": "A-100 - Slab-on-grade assembly",
+      "keyFieldDisplayValue": "A-100",
+      "isItem": false,
+      "isAssembly": true,
+      "isWbsItemHeader": false,
+      "costLibraryId": "lib-concrete",
+      "workBreakDownIds": {
+        "CSI#1": "wbs-div-03"
+      },
+      "costItemsByCode": {},
+      "assemblySpecVariablesResolved": [],
+      "assemblyMembersResolved": [
+        {
+          "id": "item-concrete-slab",
+          "code": "0330",
+          "description": "Cast-in-place concrete slab on grade, 4 inch, 3000 psi"
+        },
+        {
+          "id": "item-rebar",
+          "code": "0320",
+          "description": "Reinforcing bars, #4, grade 60, epoxy coated"
+        }
+      ]
+    }
+  ],
+  "attributeWbsTypeIds": []
+}

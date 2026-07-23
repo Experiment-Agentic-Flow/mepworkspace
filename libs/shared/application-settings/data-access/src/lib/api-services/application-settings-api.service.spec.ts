@@ -3,8 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { ApplicationSettingsFacade } from '../+state/application-settings/application-settings.facade';
 import { ApplicationSettingsApiService } from './application-settings-api.service';
-import { of } from 'rxjs';
-import { ApplicationSettings, CompanyDetails } from '@hcworkspace/shared/application-settings/model';
+import { BehaviorSubject, of } from 'rxjs';
+import { ApplicationSettings, CompanyDetails, Region } from '@hcworkspace/shared/application-settings/model';
 
 describe('ApplicationSettingsApiService', () => {
   let applicationSettingsFacade: ApplicationSettingsFacade;
@@ -15,6 +15,7 @@ describe('ApplicationSettingsApiService', () => {
       get region() {
         return region;
       },
+      region$: of('US' as Region),
       applicationSettings$: of({} as ApplicationSettings),
     });
 
@@ -56,7 +57,7 @@ describe('ApplicationSettingsApiService', () => {
         city: 'Test City',
         stateProvince: 'TS',
         postalCode: '12345',
-        country: 'Test Country'
+        country: 'Test Country',
       } as CompanyDetails;
 
       jest.spyOn(applicationSettingsFacade, 'saveCompanyDetails');
@@ -64,6 +65,25 @@ describe('ApplicationSettingsApiService', () => {
       api.saveCompanyDetails(companyDetails);
 
       expect(applicationSettingsFacade.saveCompanyDetails).toHaveBeenCalledWith(companyDetails);
+    });
+  });
+
+  describe('countryCode$', () => {
+    it('should map the facade region stream to country codes', () => {
+      const region$ = new BehaviorSubject<Region | null>('US');
+      applicationSettingsFacade.region$ = region$.asObservable();
+
+      const api = TestBed.inject(ApplicationSettingsApiService);
+      const countryCodes: string[] = [];
+
+      api.countryCode$.subscribe((countryCode) => {
+        countryCodes.push(countryCode);
+      });
+
+      region$.next('UK');
+      region$.next(null);
+
+      expect(countryCodes).toEqual(['US', 'GB', '']);
     });
   });
 

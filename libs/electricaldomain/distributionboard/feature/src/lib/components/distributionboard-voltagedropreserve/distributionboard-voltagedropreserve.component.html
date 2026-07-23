@@ -1,76 +1,95 @@
-@let dbdiversity = {setting: diversity, opts: diversityOptions$ | async};
+@let dbdiversity = { setting: diversity, opts: diversityOptions$ | async };
 <div>
-    @if (
-        dbdiversity.setting && (dbdiversity.setting.diversityMode != undefined) && 
-        (dbdiversity.setting.voltageDropReserveInPercent != undefined) &&
-        dbdiversity.opts && dbdiversity.opts.voltageDropReserveInPercent &&
-        isVoltageDropReserveAvailable(dbdiversity.setting.diversityMode, dbdiversity.opts.voltageDropReserveInPercent)
-        ) {
-<div>
-        <div  *transloco="let t">
-            <div>
-                <label class="common-content-area-section-header-text">{{t('distributionboard.voltageDropReserve.voltageDropReserve')}}</label>
-            </div>
-            <div class="common-nav-list-item" style="padding: 0px 0px 15px 0px;">
-                <div class="modus-text-input" 
-                    [ngClass]="{'disabled': !isInputEnabledSignal()}" 
-                    style="padding-top:8px; padding-left:25px; width: 170px;">
-
-                    <label class="label-text-normal">{{t('distributionboard.voltageDropReserve.percentage')}} (%)</label>
-                    <div class="input-container medium"
-                        [ngClass]="{
-                            'error' : !checkIfVoltageDropReserveInPercentValid(
-                              dbdiversity.setting.voltageDropReserveInPercent, dbdiversity.opts.voltageDropReserveInPercent
-                            )
-                        }">
-                        <input id="voltageDropReserveInPercent"
-                            name="{{voltageDropReserveInPercentInputName}}" 
-                            type="number"
-                            [disabled]="!isInputEnabledSignal()"
-                            placeholder="{{t('distributionboard.voltageDropReserve.percentage')}}"
-                            [(ngModel)]="dbdiversity.setting.voltageDropReserveInPercent"
-                            (input)="onVoltageDropReserveInPercentEditing(
-                              dbdiversity.setting.voltageDropReserveInPercent, dbdiversity.opts.voltageDropReserveInPercent
-                            )" 
-                            (change)="onVoltageDropReserveInPercentEditComplete(
-                              dbdiversity.setting.voltageDropReserveInPercent, dbdiversity.opts.voltageDropReserveInPercent
-                            )" 
-                            />
-                    </div>
-                    @if (!checkIfVoltageDropReserveInPercentValid(
-                          dbdiversity.setting.voltageDropReserveInPercent, dbdiversity.opts.voltageDropReserveInPercent
-                        )) {
-<label
-                       
-                        class="sub-text error">{{
-                            getvoltageDropReserveInPercentError(
-                                t('distributionboard.voltageDropReserve.voltageDropReserve'),
-                                dbdiversity.setting.voltageDropReserveInPercent, 
-                                dbdiversity.opts.voltageDropReserveInPercent
-                            )
-                        }}
-                    </label>
-}
-                </div>
-                <div class="modus-text-input disabled" style="padding-top:8px; padding-left:10px; width: 170px;">
-                    <label class="label-text-normal">{{t('distributionboard.voltageDropReserve.voltage')}} (V)</label>
-                    <div class="input-container medium modus-text-input-custom">
-
-                        <input id="voltageDropReserveInVolts" 
-                            name="voltageDropReserveInVolts" 
-                            type="number"
-                            disabled="true"
-                            [value]="getvoltageDropReserveInVolts(
-                                dbdiversity.setting.voltageDropReserveInPercent, 
-                                dbdiversity.opts.supplySecondaryV1Actual ?? null, 
-                                dbdiversity.opts.voltageDropReserveInPercent.decimalPlaces ?? null,
-                                dbdiversity.opts.voltageDropReserveInPercent
-                            )"
-                            />
-                    </div>
-                </div>
-            </div>
+  @if (
+    dbdiversity.setting &&
+    dbdiversity.setting.diversityMode != undefined &&
+    dbdiversity.setting.voltageDropReserveInPercent != undefined &&
+    dbdiversity.opts &&
+    dbdiversity.opts.voltageDropReserveInPercent &&
+    isVoltageDropReserveAvailable(dbdiversity.setting.diversityMode, dbdiversity.opts.voltageDropReserveInPercent)
+  ) {
+    <div>
+      <div *transloco="let t">
+        <div>
+          <label class="common-content-area-section-header-text">{{
+            t('distributionboard.voltageDropReserve.voltageDropReserve')
+          }}</label>
         </div>
+        <div class="common-nav-list-item" style="padding: 0px 0px 15px 0px">
+          <div
+            class="modus-text-input"
+            [ngClass]="{ disabled: !isInputEnabledSignal() }"
+            style="padding-top: 8px; padding-left: 25px; width: 170px"
+          >
+            <label class="label-text-normal">{{ t('distributionboard.voltageDropReserve.percentage') }} (%)</label>
+            <div
+              class="input-container medium"
+              [ngClass]="{
+                error: !checkIfVoltageDropReserveInPercentValid(
+                  dbdiversity.setting.voltageDropReserveInPercent,
+                  dbdiversity.opts.voltageDropReserveInPercent
+                ),
+              }"
+            >
+              <input
+                id="voltageDropReserveInPercent"
+                name="{{ voltageDropReserveInPercentInputName }}"
+                type="number"
+                [disabled]="!isInputEnabledSignal()"
+                placeholder="{{ t('distributionboard.voltageDropReserve.percentage') }}"
+                [(ngModel)]="dbdiversity.setting.voltageDropReserveInPercent"
+                (input)="
+                  onVoltageDropReserveInPercentEditing(
+                    dbdiversity.setting.voltageDropReserveInPercent,
+                    dbdiversity.opts.voltageDropReserveInPercent
+                  )
+                "
+                (change)="
+                  onVoltageDropReserveInPercentEditComplete(
+                    dbdiversity.setting.voltageDropReserveInPercent,
+                    dbdiversity.opts.voltageDropReserveInPercent
+                  )
+                "
+              />
+            </div>
+            @if (
+              !checkIfVoltageDropReserveInPercentValid(
+                dbdiversity.setting.voltageDropReserveInPercent,
+                dbdiversity.opts.voltageDropReserveInPercent
+              )
+            ) {
+              <label class="sub-text error"
+                >{{
+                  getvoltageDropReserveInPercentError(
+                    t('distributionboard.voltageDropReserve.voltageDropReserve'),
+                    dbdiversity.setting.voltageDropReserveInPercent,
+                    dbdiversity.opts.voltageDropReserveInPercent
+                  )
+                }}
+              </label>
+            }
+          </div>
+          <div class="modus-text-input disabled" style="padding-top: 8px; padding-left: 10px; width: 170px">
+            <label class="label-text-normal">{{ t('distributionboard.voltageDropReserve.voltage') }} (V)</label>
+            <div class="input-container medium modus-text-input-custom">
+              <input
+                id="voltageDropReserveInVolts"
+                name="voltageDropReserveInVolts"
+                type="number"
+                disabled="true"
+                [value]="
+                  getvoltageDropReserveInVolts(
+                    dbdiversity.setting.voltageDropReserveInPercent,
+                    dbdiversity.opts.supplySecondaryV1Actual ?? null,
+                    dbdiversity.opts.voltageDropReserveInPercent.decimalPlaces ?? null,
+                    dbdiversity.opts.voltageDropReserveInPercent
+                  )
+                "
+              />
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-}
+  }
 </div>

@@ -1,7 +1,7 @@
 # Work Package ↔ Assembly Assignments User Stories
 
 **Generated From:** `workflow-extractions/WORK_PACKAGE_ASSEMBLY_ASSIGNMENTS_WORKFLOW_EXTRACTION.md`
-**Date:** 2026-04-24 *(updated)*
+**Date:** 2026-04-24 _(updated)_
 **Total Scenarios:** 24 active
 **User Stories:** 4 active (original US-3 merged into US-2; former US-5 renumbered to US-3)
 **Source Recording:** `Work Package Assembly Assignments demo.mp4` (Ian Struthers, 2026-04-16 11:27 BST)
@@ -12,23 +12,26 @@
 
 ## Epic Context
 
-**Proposed Epic:** Work Package ↔ Assembly assignment *(New — child of [FAB-114](https://jira.trimble.tools/browse/FAB-114) "Work package creation in isolation")*
+**Proposed Epic:** Work Package ↔ Assembly assignment _(New — child of [FAB-114](https://jira.trimble.tools/browse/FAB-114) "Work package creation in isolation")_
 
-**Problem:** Work Packages today are created with a name, dates, tags and a workshop but they are not yet linked to the model content (Assemblies and loose parts) that make up their fabrication scope. The [FAB-114](https://jira.trimble.tools/browse/FAB-114) ("creation in isolation") and [FAB-116](https://jira.trimble.tools/browse/FAB-116) (defining WPs) work closes the naming/metadata gap; this epic closes the *content* gap so a Work Package is actually usable on the shop floor.
+**Problem:** Work Packages today are created with a name, dates, tags and a workshop but they are not yet linked to the model content (Assemblies and loose parts) that make up their fabrication scope. The [FAB-114](https://jira.trimble.tools/browse/FAB-114) ("creation in isolation") and [FAB-116](https://jira.trimble.tools/browse/FAB-116) (defining WPs) work closes the naming/metadata gap; this epic closes the _content_ gap so a Work Package is actually usable on the shop floor.
 
 **Goals:**
+
 - Make it possible to attach Assemblies and loose parts to a Work Package — either during creation or afterwards via edit.
 - Make it natural to group loose parts first (by area) and turn them into Assemblies later, with the parent Work Package inherited automatically.
 - Make Work Package membership visible in the 3D viewer so Site Superintendents and VDC Coordinators can validate scope without opening a spreadsheet.
 
 **Success Metrics:**
+
 - A Site Superintendent can go from a placeholder Work Package to a fully populated one (assemblies + loose parts) without leaving the 3D Viewer page.
 - A VDC Coordinator can create N assemblies inside a pre-scoped Work Package without having to re-pick the Work Package N times.
 - Every element that belongs to a Work Package is visually traceable to that Work Package in the viewer.
 
 **Out of Scope (this epic):**
-- Work Package *creation* fields (name, dates, tags, status, workshop) — already covered by [FAB-116](https://jira.trimble.tools/browse/FAB-116).
-- Assembly *creation* mechanics (prefix + number, batch mode, Revit sync) — already covered by [FAB-112](https://jira.trimble.tools/browse/FAB-112), [FAB-314](https://jira.trimble.tools/browse/FAB-314), [FAB-315](https://jira.trimble.tools/browse/FAB-315).
+
+- Work Package _creation_ fields (name, dates, tags, status, workshop) — already covered by [FAB-116](https://jira.trimble.tools/browse/FAB-116).
+- Assembly _creation_ mechanics (prefix + number, batch mode, Revit sync) — already covered by [FAB-112](https://jira.trimble.tools/browse/FAB-112), [FAB-314](https://jira.trimble.tools/browse/FAB-314), [FAB-315](https://jira.trimble.tools/browse/FAB-315).
 - Auto-assigning ingested model elements to a placeholder Work Package during BOM/model ingestion (belongs under [FAB-195](https://jira.trimble.tools/browse/FAB-195)).
 - Viewer visualisation of WP membership (colourize by WP, Focus mode, live card counts) — deferred to a future iteration.
 - Inline Assembly create/edit from the expanded WP card — deferred to a future iteration.
@@ -37,7 +40,7 @@
 
 ## Table of Contents
 
-### Work Package ↔ Assembly assignment *(Proposed epic — child of FAB-114)*
+### Work Package ↔ Assembly assignment _(Proposed epic — child of FAB-114)_
 
 1. [US-1: Add Assemblies & Loose Parts to an Existing Work Package (Edit mode)](#us-1-add-assemblies--loose-parts-to-an-existing-work-package-edit-mode)
 2. [US-2: Create a Work Package with Concurrent Assembly & Loose-Part Selection](#us-2-create-a-work-package-with-concurrent-assembly--loose-part-selection)
@@ -46,7 +49,7 @@
 
 ---
 
-## Work Package ↔ Assembly assignment *(Proposed epic — child of FAB-114)*
+## Work Package ↔ Assembly assignment _(Proposed epic — child of FAB-114)_
 
 > Attaches the model content (Assemblies + loose parts) that makes a Work Package executable on the shop floor. Covers edit-mode assignment, concurrent assignment during creation (including the loose-parts-only path, merged into US-2), manual WP assignment during Assembly creation, and auto-inherit on Assembly creation.
 > **Goals supported:** content-level scope of a Work Package; visible WP ↔ Assembly linkage.
@@ -57,7 +60,7 @@
 
 ### US-1: Add Assemblies & Loose Parts to an Existing Work Package (Edit mode)
 
-**Epic:** Work Package ↔ Assembly assignment *(Proposed — child of FAB-114)*
+**Epic:** Work Package ↔ Assembly assignment _(Proposed — child of FAB-114)_
 **Priority:** High
 **Estimated Effort:** M
 **Requirements:** N/A — proposed epic
@@ -76,7 +79,7 @@ From the Work Packages tab, the user opens the edit form on a placeholder Work P
 
 - [ ] Clicking the Edit (pencil) icon on a Work Package card opens the Edit Work Package form above the Work Packages list, pre-populated with the WP's name, due date, status, description, and tags. The **colour is displayed as a read-only swatch + hex value** (auto-assigned from the project palette; not editable in the form).
 - [ ] On opening the form, the 3D viewer enters Work Package selection mode:
-  - [ ] elements owned by *other* Work Packages are rendered as ghosted / non-selectable
+  - [ ] elements owned by _other_ Work Packages are rendered as ghosted / non-selectable
   - [ ] unassigned elements remain fully selectable
   - [ ] Unassigned assemblies are colored as per their assignment and remain fully selectable
 - [ ] The selection-mode toggle in the viewer toolbar allows the user to switch between **Individual**, **Area**, **End-to-end** ([FAB-328](https://jira.trimble.tools/browse/FAB-328)), and **Sequential Part** ([FAB-329](https://jira.trimble.tools/browse/FAB-329)) modes; previously selected elements persist across the toggle.
@@ -90,25 +93,30 @@ From the Work Packages tab, the user opens the edit form on a placeholder Work P
 - [ ] Clicking Cancel discards all unsaved selections, closes the form, and restores the viewer to its previous visual state (no members highlighted, no counts changed).
 
 **Constraints:**
+
 - Must preserve the per-section save capability already implemented (`onDetailsSubmitted`, `onAssembliesSubmitted`, `onLooseElementsSubmitted`) as an internal mechanism, but present a single "Save" to the user to match the demo.
 - Must not break the existing `viewerStateMachine.applyVisualRules` behaviour when exiting edit mode.
 - **API contract:** `assignAssemblyToWorkPackage` and `addLoosePartsToWorkPackage` must be called through the NgRx facade — no direct API calls from the component. If the persistence layer changes these action signatures, the facade contract must be versioned accordingly.
 
 **Dependencies:**
+
 - [FAB-116](https://jira.trimble.tools/browse/FAB-116) (Work Package creation) — WPs must exist to be edited.
 - [FAB-112](https://jira.trimble.tools/browse/FAB-112) (Defining assemblies) — Assemblies must exist to be assignable.
 - [FAB-328](https://jira.trimble.tools/browse/FAB-328) (End-to-end selection mode) — required for the full selection-mode toggle AC.
 - [FAB-329](https://jira.trimble.tools/browse/FAB-329) (Sequential Part selection mode) — required for the full selection-mode toggle AC.
 
 **DoR:**
+
 - [ ] WP edit form exists with all detail fields.
 - [ ] `assignAssemblyToWorkPackage` and `addLoosePartsToWorkPackage` facade actions wired.
 
 **DoD:**
+
 - [ ] Unit tests cover toggle / checklist sync / save.
 - [ ] E2E test: placeholder WP → edit → add 8 assemblies + 35 loose parts → save → verify counts and colorization.
 
 **Out of Scope:**
+
 - Re-assigning an Assembly that already belongs to another WP (separate story).
 - Bulk-moving all assemblies from one WP to another.
 
@@ -122,7 +130,7 @@ From the Work Packages tab, the user opens the edit form on a placeholder Work P
 
 ### US-2: Create a Work Package with Concurrent Assembly & Loose-Part Selection
 
-**Epic:** Work Package ↔ Assembly assignment *(Proposed — child of FAB-114)*
+**Epic:** Work Package ↔ Assembly assignment _(Proposed — child of FAB-114)_
 **Priority:** High
 **Estimated Effort:** M
 **Requirements:** N/A — proposed epic
@@ -135,7 +143,7 @@ From the Work Packages tab, the user opens the edit form on a placeholder Work P
 **So that** I can spin up a fully populated Work Package in one step instead of create-then-edit
 
 **Functional Summary:**
-From the Work Packages tab, the user clicks "Create New Work Package". The form opens above the list and the viewer enters WP creation mode. While the form is open the user picks assemblies and loose parts in the viewer using any supported selection mode; the form's additive lists update live. Clicking Create persists the Work Package *and* applies every selection.
+From the Work Packages tab, the user clicks "Create New Work Package". The form opens above the list and the viewer enters WP creation mode. While the form is open the user picks assemblies and loose parts in the viewer using any supported selection mode; the form's additive lists update live. Clicking Create persists the Work Package _and_ applies every selection.
 
 A second path through this story covers the loose-parts-only case: in a zone where no Assemblies have been defined yet, the user area-selects a region of loose pipe parts (e.g. 136 elements), then clicks "Create New Work Package". The form opens with the Assemblies list empty and the Loose elements count pre-populated from the selection. After naming the WP and clicking Create, those loose parts are owned by the new WP and the viewer colourizes all selected elements with the WP colour. This is a degenerate case of the main flow (empty `assemblyIds`, non-empty `looseElementIds`) — no separate UI path is required.
 
@@ -163,27 +171,32 @@ A second path through this story covers the loose-parts-only case: in a zone whe
 - [ ] A success toast confirms creation with the new WP's name.
 
 **Constraints:**
+
 - The current `WorkPackageCreateRequest` model does not include `assemblyIds` / `looseElementIds`; the UI applies them via follow-up actions after `createWorkPackageSuccess$`. From the user's perspective this must still feel atomic — if the WP create succeeds but the post-create assignments fail, a clear error must be shown and the partial state must be recoverable.
 - The auto-assigned colour swatch **must be visible** in the Create form at the point the form opens (not only after save). This gives the user a preview of how the WP will appear in the viewer.
 - Must reuse the same Create form as the loose-parts-only path; no separate "loose-only" form.
 - Large-area selections (several hundred parts) must complete without noticeable UI stall; flagged as a performance requirement for test.
 
 **Dependencies:**
+
 - [FAB-116](https://jira.trimble.tools/browse/FAB-116) — WP create form exists.
 - [FAB-112](https://jira.trimble.tools/browse/FAB-112) — Assemblies are selectable from viewer state.
 - [FAB-328](https://jira.trimble.tools/browse/FAB-328) (End-to-end selection mode) — required for full selection-mode toggle AC.
 - [FAB-329](https://jira.trimble.tools/browse/FAB-329) (Sequential Part selection mode) — required for full selection-mode toggle AC.
 
 **DoR:**
+
 - [ ] `createWorkPackageSuccess$` emits with the new WP id.
 - [ ] Viewer can enter `WorkPackageCreation` state with the assigned-element set.
 
 **DoD:**
+
 - [ ] E2E: no WP exists → Create "Storm L4002" with 9 assemblies + 35 loose parts in one flow → list shows the new card with `9 assemblies · 35 loose parts` and viewer colourizes them.
 - [ ] E2E (loose-only path): area-select 136 loose parts → Create "Storm L4003" → list shows `0 assemblies · 136 loose parts` and viewer colourizes all 136 elements.
 - [ ] Unit test: auto-number increments correctly (zero-padding preserved: `002` → `003`, `9` → `10`).
 
 **Out of Scope:**
+
 - Re-assigning already-owned Assemblies into the new WP (mirrors US-1 exclusion).
 - Bulk import of assemblies from CSV / Revit into a new WP (handled in [FAB-117](https://jira.trimble.tools/browse/FAB-117)).
 
@@ -197,7 +210,7 @@ A second path through this story covers the loose-parts-only case: in a zone whe
 
 ### US-3: Manually Assign Work Package during Assembly Creation
 
-**Epic:** Work Package ↔ Assembly assignment *(Proposed — child of FAB-114)*
+**Epic:** Work Package ↔ Assembly assignment _(Proposed — child of FAB-114)_
 **Priority:** High
 **Estimated Effort:** S
 **Requirements:** N/A — proposed epic
@@ -221,7 +234,7 @@ In an area with no Work Package assignment yet, the Site Superintendent selects 
 - [ ] The dropdown's initial list shows only Work Packages in **Draft** status. WPs in other statuses (locked, released, etc.) are not shown by default but remain discoverable by typing in the filter. `None` is always present as the first option.
 - [ ] An **info icon** (ℹ) is displayed next to the dropdown/search box; hovering over it shows a tooltip explaining that the list defaults to Draft WPs and that WPs in other statuses can be found by typing their name.
 - [ ] the dropdown supports **type-ahead filtering** by WP name so the user can narrow the list without scrolling.
-  - [ ] Search should support partial match filtering (e.g. "L1" would filter both *L1-HWS* and *HWS-L1A*)
+  - [ ] Search should support partial match filtering (e.g. "L1" would filter both _L1-HWS_ and _HWS-L1A_)
 - [ ] Selecting a Work Package updates the dropdown value and sets the internal `userSetWorkPackage` flag so subsequent auto-detection will not silently overwrite it.
 - [ ] Clicking Create & Continue with a manually chosen WP:
   - [ ] persists the new Assembly with `AssemblyCreateRequest.workPackageId` = chosen WP id
@@ -232,21 +245,26 @@ In an area with no Work Package assignment yet, the Site Superintendent selects 
 - [ ] When the project has **zero** Work Packages, the dropdown is hidden entirely (no "None-only" affordance), and Assemblies are created without a WP link. This matches the current `@if (workPackages().length > 0)` gate.
 
 **Constraints:**
+
 - Must use the same dropdown component as US-4 (`modus-wc-select`); only the default value differs.
 - No separate "advanced" assembly-creation UI path — this is the default behaviour whenever the WP dropdown is visible.
 
 **Dependencies:**
+
 - [FAB-112](https://jira.trimble.tools/browse/FAB-112) (Assembly creation form must exist and accept `workPackageId`).
 
 **DoR:**
+
 - [ ] `AssemblyCreateRequest.workPackageId` supported end-to-end.
 - [ ] Assembly form's `selectedWorkPackageId` signal wired to the dropdown.
 
 **DoD:**
+
 - [ ] Unit test: no loose-parts-to-WP map → dropdown defaults to None.
 - [ ] E2E: user picks "Storm L4003" for three consecutive assemblies via Create & Continue → all three appear under the L4003 card.
 
 **Out of Scope:**
+
 - Creating a **new** WP from inside the Assembly form (user must create the WP first via US-2).
 
 **Related Scenarios:** 3.1, 3.2, 3.3, 3.4
@@ -261,7 +279,7 @@ In an area with no Work Package assignment yet, the Site Superintendent selects 
 
 ### US-4: Auto-Inherit Parent Work Package when Creating Assemblies from Pre-Assigned Loose Parts
 
-**Epic:** Work Package ↔ Assembly assignment *(Proposed — child of FAB-114)*
+**Epic:** Work Package ↔ Assembly assignment _(Proposed — child of FAB-114)_
 **Priority:** High
 **Estimated Effort:** M
 **Requirements:** N/A — proposed epic
@@ -293,27 +311,32 @@ When a Site Superintendent selects loose parts in the viewer that already belong
   - [ ] the form resets (name number bumped, selection cleared) and the WP dropdown remains on the inherited WP
   - [ ] the inherited-WP auto-population reapplies on the next selection that still lies within that WP
 - [ ] If the user overrides the dropdown to "None", the Assembly is created with no `workPackageId`; the loose parts still leave the original WP's loose-parts container (because they became Assembly members), and the WP's loose-parts count is decremented accordingly.
-- [ ] If the user overrides the dropdown to a *different* WP, the new Assembly is assigned to that WP; the original WP's loose-parts count decrements and the destination WP's assembly count increments.
+- [ ] If the user overrides the dropdown to a _different_ WP, the new Assembly is assigned to that WP; the original WP's loose-parts count decrements and the destination WP's assembly count increments.
 - [ ] The auto-inheritance logic must honour a `userSetWorkPackage` flag — once the user has manually set the dropdown, subsequent selection changes must not silently overwrite their choice.
 
 **Constraints:**
+
 - The `(auto-assigned)` suffix must be on the label only (not the value), so form persistence remains a plain WP id.
 - Performance: the auto-detection effect runs on every selection change; must not trigger viewer-level recomputations more than once per selection event.
 
 **Dependencies:**
+
 - US-2 (loose-parts-only WP must exist to inherit from — created via the loose-parts path described in US-2).
 - US-3 (WP dropdown component and filtering behaviour established in US-3).
 - [FAB-112](https://jira.trimble.tools/browse/FAB-112) (Assembly creation form).
 
 **DoR:**
+
 - [ ] `loosePartToWorkPackageMap$` emits `Record<elementId, workPackageId>` from the facade.
 - [ ] Assembly form exposes a `workPackages` input and `loosePartToWpMap` input.
 
 **DoD:**
+
 - [ ] Unit tests cover: single-WP auto-select, multi-WP warning, manual override, user-set guard.
 - [ ] E2E: Storm L4003 with 136 loose parts → open Assembly form → verify dropdown auto-set to "Storm L4003 (auto-assigned)" → Create & Continue → form keeps WP, loose-parts count decreases, assembly count increases.
 
 **Out of Scope:**
+
 - Auto-inheriting when loose parts span multiple WPs (explicitly NOT auto-inherited — user must decide).
 - Auto-inheriting for Assemblies that already exist and are being edited (edit flow belongs to [FAB-112](https://jira.trimble.tools/browse/FAB-112)).
 
@@ -329,25 +352,25 @@ When a Site Superintendent selects loose parts in the viewer that already belong
 
 ## Summary
 
-| # | User Story | Epic | Persona | Priority | Scenarios | Jira Ref | Jira Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| US-1 | Add Assemblies & Loose Parts to an Existing WP (Edit mode) | WP ↔ Assembly assignment *(Proposed)* | Site Superintendent | High | 6 | New | Draft |
-| US-2 | Create WP with Concurrent Assembly & Loose-Part Selection *(incl. loose-only path)* | WP ↔ Assembly assignment *(Proposed)* | Site Superintendent | High | 9 | New | Draft |
-| US-3 | Manually Assign WP during Assembly Creation | WP ↔ Assembly assignment *(Proposed)* | Site Superintendent | High | 4 | New | Draft |
-| US-4 | Auto-Inherit Parent WP when Creating Assemblies from Pre-Assigned Loose Parts | WP ↔ Assembly assignment *(Proposed)* | Site Superintendent | High | 5 | New | Draft |
-| **Total** | | | | | **24** | | |
+| #         | User Story                                                                          | Epic                                  | Persona             | Priority | Scenarios | Jira Ref | Jira Status |
+| --------- | ----------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | -------- | --------- | -------- | ----------- |
+| US-1      | Add Assemblies & Loose Parts to an Existing WP (Edit mode)                          | WP ↔ Assembly assignment _(Proposed)_ | Site Superintendent | High     | 6         | New      | Draft       |
+| US-2      | Create WP with Concurrent Assembly & Loose-Part Selection _(incl. loose-only path)_ | WP ↔ Assembly assignment _(Proposed)_ | Site Superintendent | High     | 9         | New      | Draft       |
+| US-3      | Manually Assign WP during Assembly Creation                                         | WP ↔ Assembly assignment _(Proposed)_ | Site Superintendent | High     | 4         | New      | Draft       |
+| US-4      | Auto-Inherit Parent WP when Creating Assemblies from Pre-Assigned Loose Parts       | WP ↔ Assembly assignment _(Proposed)_ | Site Superintendent | High     | 5         | New      | Draft       |
+| **Total** |                                                                                     |                                       |                     |          | **24**    |          |             |
 
 ### Epic Coverage
 
-| Epic | Layer | Source | Jira Epic | Stories | Total Scenarios | Priority Breakdown |
-| --- | --- | --- | --- | --- | --- | --- |
-| Work Package ↔ Assembly assignment | Foundation | Proposed (child of FAB-114) | New | US-1, US-2 *(incl. loose-only)*, US-3, US-4 | 24 | 4 High |
+| Epic                               | Layer      | Source                      | Jira Epic | Stories                                     | Total Scenarios | Priority Breakdown |
+| ---------------------------------- | ---------- | --------------------------- | --------- | ------------------------------------------- | --------------- | ------------------ |
+| Work Package ↔ Assembly assignment | Foundation | Proposed (child of FAB-114) | New       | US-1, US-2 _(incl. loose-only)_, US-3, US-4 | 24              | 4 High             |
 
 > **Proposed epic rationale:** The demo explicitly focuses on the content-level linkage between Work Packages and the Assemblies / loose parts they own. [FAB-116](https://jira.trimble.tools/browse/FAB-116) (Defining WPs) covers WP metadata. [FAB-112](https://jira.trimble.tools/browse/FAB-112) / [FAB-314](https://jira.trimble.tools/browse/FAB-314) / [FAB-315](https://jira.trimble.tools/browse/FAB-315) cover Assembly creation. [FAB-121](https://jira.trimble.tools/browse/FAB-121) ("Work package content") is a candidate parent for some of these stories — review with the product owner whether this proposed epic should sit as a child of FAB-114, FAB-121, or merge with one of them. Recommended for review.
 
 ### Requirements Traceability
 
-*(Traceability deferred — no FRD with REQ-XX references exists for this feature yet. A future FRD for "Work Package ↔ Assembly assignment" should be authored and this table back-filled.)*
+_(Traceability deferred — no FRD with REQ-XX references exists for this feature yet. A future FRD for "Work Package ↔ Assembly assignment" should be authored and this table back-filled.)_
 
 ---
 
@@ -369,11 +392,11 @@ When a Site Superintendent selects loose parts in the viewer that already belong
 
 ## Priority Guidelines
 
-| Priority | Meaning in this epic |
-|---|---|
-| High | Blocks the primary demo workflow — a user cannot go from "name-only WP" to "shop-ready WP" without it. |
-| Medium | Visualisation / validation sugar. Not blocking, but strongly requested to avoid silent mis-assignment. |
-| Low | Deferred — handled by a different epic family. |
+| Priority | Meaning in this epic                                                                                   |
+| -------- | ------------------------------------------------------------------------------------------------------ |
+| High     | Blocks the primary demo workflow — a user cannot go from "name-only WP" to "shop-ready WP" without it. |
+| Medium   | Visualisation / validation sugar. Not blocking, but strongly requested to avoid silent mis-assignment. |
+| Low      | Deferred — handled by a different epic family.                                                         |
 
 ---
 

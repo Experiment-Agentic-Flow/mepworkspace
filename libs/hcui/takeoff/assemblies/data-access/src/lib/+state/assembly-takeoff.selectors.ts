@@ -1,4 +1,4 @@
-import { createFeatureSelector, createSelector } from '@ngrx/store';
+﻿import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { AssemblyTakeoffState, ASSEMBLY_TAKEOFF_FEATURE_KEY } from './assembly-takeoff.reducer';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { SpecializedItemContentType, StageHeader } from '@hcworkspace/hcui/takeoff/assemblies/model';
@@ -35,20 +35,10 @@ export const getPreviewTotalLabor = createSelector(
   (state: AssemblyTakeoffState) => state.previewTotalLabor
 );
 
-export const getSelectedStageHeaderKey = createSelector(
-  getAssemblyTakeoffState,
-  (state: AssemblyTakeoffState) => state.selectedStageHeaderKey
-);
-
 export const getSelectedStageHeader = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState): StageHeader | undefined => {
-    if (!state.selectedStageHeaderKey) return undefined;
-    for (const headers of Object.values(state.stageHeaders)) {
-      const found = headers.find((h: StageHeader) => h.headerKey === state.selectedStageHeaderKey);
-      if (found) return found;
-    }
-    return undefined;
+    return state.selectedStageHeader;
   }
 );
 
@@ -60,21 +50,6 @@ export const getAssemblyCount = createSelector(
 export const getAssemblyLength = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState) => state.assemblyLength
-);
-
-export const getAssemblyNumberOfRuns = createSelector(
-  getAssemblyTakeoffState,
-  (state: AssemblyTakeoffState) => state.numberOfRuns
-);
-
-export const getAssemblyLengthMultiplier = createSelector(
-  getAssemblyTakeoffState,
-  (state: AssemblyTakeoffState) => state.lengthMultiplier
-);
-
-export const getAssemblyLengthAddition = createSelector(
-  getAssemblyTakeoffState,
-  (state: AssemblyTakeoffState) => state.lengthAddition
 );
 
 export const getIsAllAbsoluteAssembly = createSelector(
@@ -107,21 +82,27 @@ export const getSelectedStageItem = createSelector(
   (state: AssemblyTakeoffState) => state.selectedStageItem
 );
 
-export const getSelectedSpecializedListItem = createSelector(getSelectedStageItem, (selectedStageItem) =>
-  selectedStageItem?.contentType === SpecializedItemContentType.List ? selectedStageItem : undefined
-);
-
 export const getSpecializedAccessoriesItems = createSelector(getSpecializedItems, (items) =>
-  items.filter((item) => item.category === AssemblyCategory.SpecializedAccessories && !item.listId)
+  items.filter(
+    (item) =>
+      item.category === AssemblyCategory.SpecializedAccessories &&
+      (item.contentType === SpecializedItemContentType.Item || item.contentType === SpecializedItemContentType.Assembly)
+  )
 );
 
 export const getSpecializedWiringItems = createSelector(
   getSpecializedItems,
-  getSelectedSpecializedListItem,
-  (items, selectedListItem) =>
-    items.filter(
-      (item) => item.category === AssemblyCategory.SpecializedWiring && item.listId === selectedListItem?.id
-    )
+  getSelectedStageItem,
+  (items, selectedStageItem) => {
+    const selectedListId =
+      selectedStageItem?.contentType === SpecializedItemContentType.List
+        ? selectedStageItem.id
+        : selectedStageItem?.listId;
+
+    return items.filter(
+      (item) => item.category === AssemblyCategory.SpecializedWiring && item.listId === selectedListId
+    );
+  }
 );
 
 export const getAssemblyKey = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => state.key);
@@ -141,8 +122,6 @@ export const getAssemblyCategory = createSelector(
   (state: AssemblyTakeoffState) => state.assemblyCategory
 );
 
-export const getBaseAssemblyLength = createSelector(
-  getAssemblyTakeoffState,
-  (state: AssemblyTakeoffState) =>
-    state.stageHeaders[AssemblyCategory.SpecializedBase]?.[0]?.length
-);
+export const isBaseAssemblyCreated = createSelector(getAssemblyTakeoffState, (state: AssemblyTakeoffState) => {
+  return (state.stageHeaders[AssemblyCategory.SpecializedBase]?.length ?? 0) > 0;
+});

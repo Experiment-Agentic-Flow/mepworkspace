@@ -6,4 +6,5 @@ export interface FileMetadata {
   countries: string[];
   currency?: string;
   priority?: FileJobPriority;
+  assignedToUserId?: string | null;
 }
