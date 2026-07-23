@@ -7,4 +7,6 @@ export interface SessionToken {
   email: string;
   roles: string[];
   jwt: string;
+  licenseId: string;
+  customerId: string;
 }
