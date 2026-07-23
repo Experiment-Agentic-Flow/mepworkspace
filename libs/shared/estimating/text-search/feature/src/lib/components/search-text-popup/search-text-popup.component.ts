@@ -56,6 +56,7 @@ export class SearchTextPopupComponent {
   private readonly previousDrawingId = signal<string | undefined>(undefined);
 
   readonly isSearchTextVisible = this.textSearchFacade.isSearchTextVisible;
+  readonly isDrawingRescanningEnabled = this.textSearchFacade.isDrawingRescanningEnabled;
   readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   readonly filterInput = viewChild<ElementRef<HTMLInputElement>>('filterInput');
   readonly allDrawingsBtn = viewChild<ElementRef<HTMLButtonElement>>('allDrawingsBtn');
@@ -378,7 +379,7 @@ export class SearchTextPopupComponent {
     this.searchAborted = false;
     this.isSearchingAllDrawings.set(true);
     /* istanbul ignore if -- temporary mock for testing scanning flow */
-    if (this.isReindexSimulationQuery(query)) {
+    if (this.isDrawingRescanningEnabled() && this.isReindexSimulationQuery(query)) {
       void this.searchAllDrawingsWithReindexMock(query);
       return;
     }

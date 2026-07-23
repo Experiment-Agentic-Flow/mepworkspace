@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { FileSearchMatch } from '@hcworkspace/shared/estimating/text-search/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, delay, map, switchMap, take } from 'rxjs/operators';
@@ -34,6 +35,10 @@ export class DrawingsTextSearchEffects {
   private readonly actions$ = inject(Actions);
   private readonly drawingTextSearchService = inject(DrawingTextSearchService);
   private readonly estimatesApi = inject(EstimatesApi);
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+  private readonly isDrawingRescanningEnabled = this.featureFlagsApi.getFlagStatus(
+    'TruEst_LC_2DCanvas_EnableDrawingRescanning'
+  );
 
   readonly searchDrawing$ = createEffect(() =>
     this.actions$.pipe(
@@ -98,6 +103,10 @@ export class DrawingsTextSearchEffects {
 
               case FileTextDataStatuses.NotScanned:
                 // Drawing hasn't been scanned yet — trigger scanning instead of failing.
+                if (!this.isDrawingRescanningEnabled()) {
+                  // Feature is disabled for this user: do not attempt scanning and do not surface an error.
+                  return of(TextSearchActions.searchDrawingSuccess({ drawingId, matches: [] }));
+                }
                 return of(TextSearchActions.triggerTextScanning({ drawingId, fileKey, pdfPath, query }));
 
               case FileTextDataStatuses.Failed:
@@ -124,6 +133,9 @@ export class DrawingsTextSearchEffects {
     this.actions$.pipe(
       ofType(TextSearchActions.triggerTextScanning),
       switchMap(({ drawingId, fileKey, pdfPath, query }) =>
+        !this.isDrawingRescanningEnabled()
+          ? of(TextSearchActions.triggerTextScanningSuccess({ drawingId, fileKey, pdfPath, query }))
+          :
         this.estimatesApi.selectedEstimateId$.pipe(
           take(1),
           switchMap((estimateId) =>
