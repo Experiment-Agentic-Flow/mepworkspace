@@ -1,4 +1,4 @@
 export interface Objects3DIdentifier {
-    connectFileId: string;
-    modelIndices: number[];
+  connectFileId: string;
+  modelIndices: number[];
 }

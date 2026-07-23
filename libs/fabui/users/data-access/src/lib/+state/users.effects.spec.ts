@@ -21,10 +21,10 @@ describe('UsersEffects', () => {
         {
           provide: UsersService,
           useValue: {
-            getUsers: jest.fn()
-          }
-        }
-      ]
+            getUsers: jest.fn(),
+          },
+        },
+      ],
     });
 
     effects = TestBed.inject(UsersEffects);

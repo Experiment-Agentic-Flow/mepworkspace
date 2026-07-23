@@ -46,10 +46,7 @@ describe('TrimbleLibrarySearchAdapter', () => {
         { provide: DiscoverySearchAdapter, useValue: discoverySearchAdapter },
       ],
     });
-    adapter = new TrimbleLibrarySearchAdapter(
-      discoverySearchAdapter,
-      trimbleContentExplorerApi
-    );
+    adapter = new TrimbleLibrarySearchAdapter(discoverySearchAdapter, trimbleContentExplorerApi);
   });
 
   it('should create an instance', () => {
@@ -112,8 +109,10 @@ describe('TrimbleLibrarySearchAdapter', () => {
         finish: 'finish-1',
       };
 
-      jest.spyOn(discoverySearchAdapter, 'runPagedSearchQuery').mockReturnValue(of({ totalCount: 1, data: [discoveryItem] } as PagedSearchResults));
-      
+      jest
+        .spyOn(discoverySearchAdapter, 'runPagedSearchQuery')
+        .mockReturnValue(of({ totalCount: 1, data: [discoveryItem] } as PagedSearchResults));
+
       const explorerSpy = jest.spyOn(trimbleContentExplorerApi, 'updateDiscoveryItemsWithCustomProperties');
 
       const result = [];
@@ -148,14 +147,16 @@ describe('TrimbleLibrarySearchAdapter', () => {
         finish: 'finish-1',
       };
 
-      jest.spyOn(discoverySearchAdapter, 'runPagedSearchQuery').mockReturnValue(of({ totalCount: 1, data: [discoveryItem] } as PagedSearchResults));
+      jest
+        .spyOn(discoverySearchAdapter, 'runPagedSearchQuery')
+        .mockReturnValue(of({ totalCount: 1, data: [discoveryItem] } as PagedSearchResults));
 
       jest.spyOn(trimbleContentExplorerApi, 'updateDiscoveryItemsWithCustomProperties').mockRejectedValue(new Error());
 
       adapter.runPagedSearchQuery(pagedSearchParams).subscribe({
         error: (error) => {
           expect(error.message).toBe('Error updating discovery items with custom properties');
-        }
+        },
       });
     }));
   });

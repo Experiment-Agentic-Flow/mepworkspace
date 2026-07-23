@@ -17,7 +17,13 @@ import {
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { ProjectDetails, ProjectItemTypes, ProjectService, ProjectDto, ProjectConfigAndProjects } from '@hcworkspace/ecui/shared/projects/data-access';
+import {
+  ProjectDetails,
+  ProjectItemTypes,
+  ProjectService,
+  ProjectDto,
+  ProjectConfigAndProjects,
+} from '@hcworkspace/ecui/shared/projects/data-access';
 import {
   WbsTypeDto,
   WbsTypeClients,
@@ -29,9 +35,7 @@ import {
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EstimateRow } from './estimate-row';
 import { EstDataCloner } from './estimate-data-cloner';
-import {
-  ImportEstimateComponent,
-} from '../../components/import-estimate/import-estimate.component';
+import { ImportEstimateComponent } from '../../components/import-estimate/import-estimate.component';
 import { ImportEstimateData } from '../../components/import-estimate/import-estimate-data';
 import { DuplicateEstimateComponent } from '../../components/duplicate-estimate/duplicate-estimate.component';
 import { DuplicateEstimateData } from '../../components/duplicate-estimate/duplicate-estimate-data';
@@ -52,10 +56,15 @@ import {
   TitleBarService,
   UserAppSettingManager,
   BaseModalData,
-  BsSimpleModalComponent
+  BsSimpleModalComponent,
 } from '@hcworkspace/ecui/ui-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { UserAppSettingsEstimates, UserAppSettingsEstimatesList, UserAppSettingsSearch, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
+import {
+  UserAppSettingsEstimates,
+  UserAppSettingsEstimatesList,
+  UserAppSettingsSearch,
+  UserDataModelValue,
+} from '@hcworkspace/ecui/ui-common-model';
 import { HttpErrorResponse } from '@angular/common/http';
 import { EstimateChangeNotifier } from '../../services/estimate-change-notifier.service';
 import { TypeId } from '../../data/TypeId';
@@ -65,8 +74,10 @@ import { TotalsPageItemDto } from '../../data/totalspageitemdto';
 class DuplicatingEstimate {
   errorCode: string;
   newEstimateId: string;
-  constructor(public sourceEstimate: MEPEstimateDto, public name: string) {
-  }
+  constructor(
+    public sourceEstimate: MEPEstimateDto,
+    public name: string
+  ) {}
 }
 
 class WbsHierarchiesRequiredOperation {
@@ -83,7 +94,7 @@ class ProjectsRequiredOperation {
   selector: 'twineworkspace-estimates',
   templateUrl: './estimates.component.html',
   styleUrls: ['./estimates.component.css'],
-  standalone: false
+  standalone: false,
 })
 export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   @ViewChild('confirmDeleteModal', { static: true }) confirmDeleteModal: BsConfirmModalComponent;
@@ -101,8 +112,8 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   displayedEstimates: EstimateRow[] = [];
   projects: ProjectDto[] = [];
   projectId: string;
-  loadingProjectNameProgressText = "";
-  notInvitedToProjectText = "";
+  loadingProjectNameProgressText = '';
+  notInvitedToProjectText = '';
 
   estimatesLoaded = false;
   loadingProjects = false;
@@ -149,14 +160,14 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   showAlert = false;
   alertMessage: string;
 
-  copyOfTemplate: "";
-  copyCountOfTemplate: "";
+  copyOfTemplate: '';
+  copyCountOfTemplate: '';
   estimateDeletedIndex: number;
   estimateDeletedIndexDisplayed: number;
   showTitleInTitleBar = true;
   public wbsHierarchiesRequiredOperation$ = new BehaviorSubject<WbsHierarchiesRequiredOperation>(null);
   public projectsRequiredOperation$ = new Subject<ProjectsRequiredOperation>();
-  searchSettings: UserAppSettingsSearch = { matchCase: false, matchWholeWord: false, recentTexts: []};
+  searchSettings: UserAppSettingsSearch = { matchCase: false, matchWholeWord: false, recentTexts: [] };
   focusHelper = new FocusHelper();
   isProjectsPage = false; // does the route contain 'projects/'?
   isProjectUIUpdated = false; // have the parts or the UI that rely on the projects list been updated yet?
@@ -193,11 +204,14 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     authFacade.userName$.subscribe((data) => (this.userName = data));
 
-    this.wbsLoadSave.getWbsHierarchies().pipe(combineLatestWith(this.wbsHierarchiesRequiredOperation$),takeUntil(this.ngUnSubscribe)).subscribe(([wbsHierarchies, operation ]) => {
-      if (operation) {
-        this.performWbsHierarchiesRequiredOperation(operation, wbsHierarchies)
-      }
-    });
+    this.wbsLoadSave
+      .getWbsHierarchies()
+      .pipe(combineLatestWith(this.wbsHierarchiesRequiredOperation$), takeUntil(this.ngUnSubscribe))
+      .subscribe(([wbsHierarchies, operation]) => {
+        if (operation) {
+          this.performWbsHierarchiesRequiredOperation(operation, wbsHierarchies);
+        }
+      });
   }
 
   // Improve readability
@@ -219,7 +233,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.projects = configAndProjects?.item2 ?? [];
     const isDisabled = configAndProjects?.item1?.isDisabled ?? false;
 
-    if ( ! this.isProjectUIUpdated) {
+    if (!this.isProjectUIUpdated) {
       this.updateProjectUIOperation(isDisabled);
     }
 
@@ -231,7 +245,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   // Once we know that we have loaded the projects, we can make some adjustments to the UI
   updateProjectUIOperation(projectsDisabled: boolean) {
     if (this.viewingProjectSpecificEstimates) {
-      if ( ! projectsDisabled) {
+      if (!projectsDisabled) {
         this.projectService.getDetails(this.projectId).subscribe({
           next: (projectDetails) => {
             if (projectDetails) {
@@ -239,14 +253,16 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
             } else {
               this.showSnackbar(
                 this.translation.translate('errorMessageForServiceFailures.projectDetatils'),
-                SnackbarEntryMessageType.Error);
+                SnackbarEntryMessageType.Error
+              );
             }
           },
           error: (error: HttpErrorResponse) => {
             this.showSnackbar(
               this.translation.translate('errorMessageForServiceFailures.projectDetatils'),
-              SnackbarEntryMessageType.Error);
-          }
+              SnackbarEntryMessageType.Error
+            );
+          },
         });
       }
     } else {
@@ -265,7 +281,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       if (est.projectId) {
         if (est.loadingProjectName) {
           est.loadingProjectName = false;
-          if ( ! est.projectName) {
+          if (!est.projectName) {
             est.notInvitedToProject = true;
           }
         }
@@ -288,9 +304,9 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   setupTitleBarItem() {
     if (this.showTitleInTitleBar) {
-      const title = this.translation.translate("estimates.title");
+      const title = this.translation.translate('estimates.title');
       this.titleBarService.titleBarMode = TitleBarMode.Name;
-      this.titleBarService.setTitleBarItem({name: title, id: ""});
+      this.titleBarService.setTitleBarItem({ name: title, id: '' });
     }
   }
 
@@ -310,26 +326,29 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
         this.setProjectBreadcrumbs();
       }
 
-      this.projectsRequiredOperation$.pipe(combineLatestWith(this.projectService.getConfigAndProjects()),takeUntil(this.ngUnSubscribe)).subscribe({
-        next: ([operation, configAndProjects ]) => {
-          this.performProjectsRequiredOperation(operation, configAndProjects)
-        },
-        error: (error: HttpErrorResponse) => {
-          this.showSnackbar(
-            this.translation.translate('errorMessageForServiceFailures.projects'),
-            SnackbarEntryMessageType.Error);
-        }
-      });
+      this.projectsRequiredOperation$
+        .pipe(combineLatestWith(this.projectService.getConfigAndProjects()), takeUntil(this.ngUnSubscribe))
+        .subscribe({
+          next: ([operation, configAndProjects]) => {
+            this.performProjectsRequiredOperation(operation, configAndProjects);
+          },
+          error: (error: HttpErrorResponse) => {
+            this.showSnackbar(
+              this.translation.translate('errorMessageForServiceFailures.projects'),
+              SnackbarEntryMessageType.Error
+            );
+          },
+        });
 
       // queue up an update to the UI for when the projects have loaded
-      this.projectsRequiredOperation$.next({commandKey: EstimatesComponent.updateUIKey, estimateId: ""});
+      this.projectsRequiredOperation$.next({ commandKey: EstimatesComponent.updateUIKey, estimateId: '' });
     });
 
     this.wbsLoadSave.wbsHierarchiesLoadFailed$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((error) => {
       if (error) {
         if (this.duplicatingEstimate) {
           this.showClonerError(error, TypeId.WbsHierarchy, true);
-          this.processDuplicationFailure();          
+          this.processDuplicationFailure();
           this.wbsLoadSave.clearLoadHierarchiesFailed();
         }
       }
@@ -339,28 +358,34 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       if (error) {
         if (this.duplicatingEstimate) {
           this.showClonerError(error, TypeId.WbsEstimateIntersect, true);
-          this.processDuplicationFailure();          
+          this.processDuplicationFailure();
           this.wbsLoadSave.clearLoadIntersectsFailed();
         }
       }
     });
 
-    this.estimatesFacade.loaded$.pipe(takeUntil(this.ngUnSubscribe), filter((loaded) => loaded), withLatestFrom(this.estimatesFacade.allEstimates$)).subscribe(([, estimates]) => {
-      if (estimates) {
-        const estimateRows: EstimateRow[] = [];
-        estimates.forEach(estimate => {
-          const estimateRow = new EstimateRow();
-          Object.assign(estimateRow, estimate);
+    this.estimatesFacade.loaded$
+      .pipe(
+        takeUntil(this.ngUnSubscribe),
+        filter((loaded) => loaded),
+        withLatestFrom(this.estimatesFacade.allEstimates$)
+      )
+      .subscribe(([, estimates]) => {
+        if (estimates) {
+          const estimateRows: EstimateRow[] = [];
+          estimates.forEach((estimate) => {
+            const estimateRow = new EstimateRow();
+            Object.assign(estimateRow, estimate);
 
-          if (estimateRow.projectId) {
-            estimateRow.loadingProjectName = true;
-          }
+            if (estimateRow.projectId) {
+              estimateRow.loadingProjectName = true;
+            }
 
-          estimateRows.push(estimateRow);
-        });
-        this.init(estimateRows);
-      }
-    });
+            estimateRows.push(estimateRow);
+          });
+          this.init(estimateRows);
+        }
+      });
 
     this.estimatesFacade.deletedEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((id) => {
       if (id) {
@@ -413,7 +438,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
         this.loadingProjects = false;
         this.showSnackbar(
           this.translation.translate('errorMessageForServiceFailures.loadingData'),
-          SnackbarEntryMessageType.Error,
+          SnackbarEntryMessageType.Error
         );
         if (this.costLibraryFacade.clearCostLibraryError) {
           this.costLibraryFacade.clearCostLibraryError();
@@ -452,10 +477,10 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   languageChanged() {
-    this.loadingProjectNameProgressText = this.translation.translate("projects.project.loadingProjectName");
-    this.notInvitedToProjectText = this.translation.translate("projects.project.notInvitedToProject");
-    this.copyOfTemplate = this.translation.translate("copyOf");
-    this.copyCountOfTemplate = this.translation.translate("copyCountOf");
+    this.loadingProjectNameProgressText = this.translation.translate('projects.project.loadingProjectName');
+    this.notInvitedToProjectText = this.translation.translate('projects.project.notInvitedToProject');
+    this.copyOfTemplate = this.translation.translate('copyOf');
+    this.copyCountOfTemplate = this.translation.translate('copyCountOf');
 
     this.addMenuItems = [];
     let dditem = new DropdownItem(this.translation.translate('estimates.addEstimate.menuItemCreateNew'));
@@ -463,7 +488,9 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.addMenuItems.push(dditem);
     dditem = new DropdownItem(this.translation.translate('estimates.addEstimate.menuItemImportFrom'));
     dditem.action = () => {
-      this.importData = undefined; this.duplicateData = undefined; this.showImportModal();
+      this.importData = undefined;
+      this.duplicateData = undefined;
+      this.showImportModal();
     };
     this.addMenuItems.push(dditem);
 
@@ -488,7 +515,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       bc.label = this.translation.translate('projects.project.breadcrumbTitle');
     }
 
-    this.setupTitleBarItem()
+    this.setupTitleBarItem();
   }
 
   getEstimateDisplayProjectName(estimateRow: EstimateRow) {
@@ -594,7 +621,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   navigateToCreate() {
     this.navigatingToCreate = true;
-    this.wbsHierarchiesRequiredOperation$.next({commandKey: EstimatesComponent.createKey, estimateId: ""});
+    this.wbsHierarchiesRequiredOperation$.next({ commandKey: EstimatesComponent.createKey, estimateId: '' });
   }
 
   navigateToCreateOperation() {
@@ -604,7 +631,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   navigateToEstimate(id: string) {
     this.navigatingToEstimate = true;
-    this.wbsHierarchiesRequiredOperation$.next({commandKey: MoreKeys.Edit, estimateId: id});
+    this.wbsHierarchiesRequiredOperation$.next({ commandKey: MoreKeys.Edit, estimateId: id });
   }
 
   navigateToEstimateOperation(id: string) {
@@ -641,7 +668,13 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
       case MoreKeys.Duplicate:
         const est = this.estimates.mustFind((es) => es.id === id);
-        const newName = FieldUtils.getCopyOfName(est.name, this.estimates.map(e => e.name), MEPEstimateDto.constraints.name.maxLength, this.copyOfTemplate, this.copyCountOfTemplate);
+        const newName = FieldUtils.getCopyOfName(
+          est.name,
+          this.estimates.map((e) => e.name),
+          MEPEstimateDto.constraints.name.maxLength,
+          this.copyOfTemplate,
+          this.copyCountOfTemplate
+        );
 
         this.duplicatingEstimate = new DuplicatingEstimate(est, newName);
         this.duplicatingHasFailed.set(false);
@@ -650,18 +683,23 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
       case EstimatesComponent.moveKey:
         this.movingEstimateToProject = true;
-        this.projectsRequiredOperation$.next({commandKey: EstimatesComponent.moveKey, estimateId: id});
+        this.projectsRequiredOperation$.next({ commandKey: EstimatesComponent.moveKey, estimateId: id });
         break;
     }
   }
 
   confirmDelete(event: any) {
     this.deletingEstimate = true;
-    this.wbsHierarchiesRequiredOperation$.next({commandKey: MoreKeys.Delete, estimateId: event.id});
+    this.wbsHierarchiesRequiredOperation$.next({ commandKey: MoreKeys.Delete, estimateId: event.id });
   }
 
   // Snackbar stuff
-  showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None, data?: any) {
+  showSnackbar(
+    message: string,
+    messageType = SnackbarEntryMessageType.Success,
+    actionType = SnackbarEntryActionType.None,
+    data?: any
+  ) {
     this.snackbarService.show(
       'twineworkspace-estimates',
       messageType,
@@ -684,8 +722,8 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       }),
     ];
 
-    const keywordToType = this.translation.translate("estimates.deleteEstimate.keywordToType");
-    data.inputLabel = this.translation.translate("estimates.deleteEstimate.label", { keywordToType: keywordToType });
+    const keywordToType = this.translation.translate('estimates.deleteEstimate.keywordToType');
+    data.inputLabel = this.translation.translate('estimates.deleteEstimate.label', { keywordToType: keywordToType });
     data.okText = this.translation.translate('delete');
     data.confirmText = keywordToType;
     data.cancelText = this.translation.translate('cancel');
@@ -703,12 +741,13 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   deleteEstimate(id: string) {
     this.deletingEstimate = true;
-    this.wbsHierarchiesRequiredOperation$.next({commandKey: MoreKeys.Delete, estimateId: id});
+    this.wbsHierarchiesRequiredOperation$.next({ commandKey: MoreKeys.Delete, estimateId: id });
   }
 
-
   deleteEstimateOperation(estimateId: string, allWbsHierarchies: WbsHierarchy[]) {
-    const allEstimateWbsHierachies = allWbsHierarchies.filter((wbsHierarchy) => wbsHierarchy.wbsTypeClient === WbsTypeClients.estimate && wbsHierarchy.clientId === estimateId)
+    const allEstimateWbsHierachies = allWbsHierarchies.filter(
+      (wbsHierarchy) => wbsHierarchy.wbsTypeClient === WbsTypeClients.estimate && wbsHierarchy.clientId === estimateId
+    );
     const estimate = this.estimates.mustFind((est) => est.id === estimateId);
 
     // for undo-delete on the snackbar
@@ -719,7 +758,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     });
 
     this.estimatesFacade.deleteEstimate(estimate.id);
-    this.wbsLoadSave.deleteIntersectsByEstimate(estimateId).subscribe( {
+    this.wbsLoadSave.deleteIntersectsByEstimate(estimateId).subscribe({
       next: () => {
         // wait for the intersects to be deleted before we delete the wbsHierarchies
         allEstimateWbsHierachies.forEach((wh) => {
@@ -728,7 +767,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       },
       error: (error) => {
         console.log('Error deleting intersects for estimate', error);
-      }
+      },
     });
   }
 
@@ -780,7 +819,9 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
         BreadcrumbItem.createRouteItem(this.translation.translate('projects.project.breadcrumbTitle'), '/projects')
       );
 
-      this.breadcrumbItems.push(BreadcrumbItem.createItalicLabelItem(this.translation.translate('projects.project.loadingProjectName')));
+      this.breadcrumbItems.push(
+        BreadcrumbItem.createItalicLabelItem(this.translation.translate('projects.project.loadingProjectName'))
+      );
     }
   }
 
@@ -794,13 +835,13 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   private errorLoadingEstimateItems(error: HttpErrorResponse): Observable<EstimateItemDto[]> {
     this.showClonerError(error, TypeId.EstimateItem, true);
-    this.processDuplicationFailure();          
+    this.processDuplicationFailure();
     return of([]);
   }
 
   private errorLoadingTotalsPageItems(error: HttpErrorResponse): Observable<TotalsPageItemDto[]> {
     this.showClonerError(error, TypeId.TotalsPageItem, true);
-    this.processDuplicationFailure();          
+    this.processDuplicationFailure();
     return of([]);
   }
 
@@ -832,69 +873,75 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     newEst.modifiedDate = newEst.createdDate;
     newEst.estimatorName = this.userName;
     newEst.customPayload = this.duplicatingEstimate.sourceEstimate.customPayload;
-    const project = this.projects.find((projectDto) => projectDto.id === this.duplicatingEstimate.sourceEstimate.projectId);
+    const project = this.projects.find(
+      (projectDto) => projectDto.id === this.duplicatingEstimate.sourceEstimate.projectId
+    );
     if (project) {
       newEst.projectName = project.name;
     }
 
     const sourceId = this.duplicatingEstimate.sourceEstimate.id;
     forkJoin({
-      wbsHierarchies: this.wbsLoadSave.getWbsHierarchies(), 
+      wbsHierarchies: this.wbsLoadSave.getWbsHierarchies(),
       wbsIntersectDtos: this.wbsLoadSave.getAllWbsEstimateIntersects(sourceId),
-      estimateItemDtos: (includeItems ? this.estimateItemService.getByEstimateId(sourceId) : of([] as EstimateItemDto[])).pipe(catchError(e => this.errorLoadingEstimateItems(e))),
-      totalsPageItemDtos: (includeTotalsPageItems ? this.estimateTotalsService.getEstimateTotalsByEstimateId(sourceId) : of([] as TotalsPageItemDto[])).pipe(catchError(e => this.errorLoadingTotalsPageItems(e))),
-    }).subscribe(
-      ({wbsHierarchies, wbsIntersectDtos, estimateItemDtos, totalsPageItemDtos}) => {
-        if (this.duplicatingHasFailed()) {
-          // if we failed already, don't even start the cloner, just clean up the UI
-          this.duplicatingEstimate = undefined;          
-        } else {
-          const cloner = new EstDataCloner(
-            this.duplicatingEstimate.sourceEstimate,
-            newEst,
-            wbsHierarchies,
-            wbsIntersectDtos,
-            estimateItemDtos,
-            totalsPageItemDtos,
-            this.estimateService,
-            this.estimateItemService,
-            this.estimateTotalsService,
-            this.wbsLoadSave,
-            (error: HttpErrorResponse, typeId: TypeId) => {
-              this.showClonerError(error, typeId);
-              this.processDuplicationFailure();
-            },
-            (success: boolean, updateMepEst: boolean) => {
-              if (updateMepEst) {
-                this.estimatesFacade.updateEstimate(cloneDeep(newEst));
-              }
-
-              // Reset to stop spinner
-              this.duplicatingEstimate = undefined;
-
-              if (success) {
-                this.estimates = [ newEst, ...this.estimates];
-                this.columnHeadersLogic.rows = [...this.estimates];
-                              
-                // Sort rows to show new one
-                this.columnHeadersLogic.sortRows();
-                this.displayedEstimates = [...this.columnHeadersLogic.rows];
-              }
+      estimateItemDtos: (includeItems
+        ? this.estimateItemService.getByEstimateId(sourceId)
+        : of([] as EstimateItemDto[])
+      ).pipe(catchError((e) => this.errorLoadingEstimateItems(e))),
+      totalsPageItemDtos: (includeTotalsPageItems
+        ? this.estimateTotalsService.getEstimateTotalsByEstimateId(sourceId)
+        : of([] as TotalsPageItemDto[])
+      ).pipe(catchError((e) => this.errorLoadingTotalsPageItems(e))),
+    }).subscribe(({ wbsHierarchies, wbsIntersectDtos, estimateItemDtos, totalsPageItemDtos }) => {
+      if (this.duplicatingHasFailed()) {
+        // if we failed already, don't even start the cloner, just clean up the UI
+        this.duplicatingEstimate = undefined;
+      } else {
+        const cloner = new EstDataCloner(
+          this.duplicatingEstimate.sourceEstimate,
+          newEst,
+          wbsHierarchies,
+          wbsIntersectDtos,
+          estimateItemDtos,
+          totalsPageItemDtos,
+          this.estimateService,
+          this.estimateItemService,
+          this.estimateTotalsService,
+          this.wbsLoadSave,
+          (error: HttpErrorResponse, typeId: TypeId) => {
+            this.showClonerError(error, typeId);
+            this.processDuplicationFailure();
+          },
+          (success: boolean, updateMepEst: boolean) => {
+            if (updateMepEst) {
+              this.estimatesFacade.updateEstimate(cloneDeep(newEst));
             }
-          );
 
-          cloner.includeItems = includeItems;
-          cloner.includeTotalsPageItems = includeTotalsPageItems;
-          cloner.clearQuantities = clearQuantities;
-          cloner.includeWbses = includeWbses;
-          cloner.duplicate();
-        }
+            // Reset to stop spinner
+            this.duplicatingEstimate = undefined;
+
+            if (success) {
+              this.estimates = [newEst, ...this.estimates];
+              this.columnHeadersLogic.rows = [...this.estimates];
+
+              // Sort rows to show new one
+              this.columnHeadersLogic.sortRows();
+              this.displayedEstimates = [...this.columnHeadersLogic.rows];
+            }
+          }
+        );
+
+        cloner.includeItems = includeItems;
+        cloner.includeTotalsPageItems = includeTotalsPageItems;
+        cloner.clearQuantities = clearQuantities;
+        cloner.includeWbses = includeWbses;
+        cloner.duplicate();
       }
-    );
+    });
   }
 
   private showClonerError(error: HttpErrorResponse, typeId: TypeId, isLoading = false) {
-    const keys: {[typeId: string]: string} = {
+    const keys: { [typeId: string]: string } = {
       [TypeId.EstimateItem]: 'estimateItems',
       [TypeId.TotalsPageItem]: 'totalsPageItems',
       [TypeId.WbsHierarchy]: 'wbsHierarchies',
@@ -902,11 +949,11 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       [TypeId.WbsEstimateIntersect]: 'wbsEstimateIntersects',
     };
     const statusMsg = ErrorMessageUtils.getStatusTextFromHttpErrorResponse(this.translation, error);
-    let keyType = "typeName." + keys[typeId as string];
-    let keyMessage = "errorMessageForServiceFailures." + (isLoading ? "loadingItems" : "creatingItems");
-    let message = this.translation.translate(keyMessage) + ": " + this.translation.translate(keyType);
+    let keyType = 'typeName.' + keys[typeId as string];
+    let keyMessage = 'errorMessageForServiceFailures.' + (isLoading ? 'loadingItems' : 'creatingItems');
+    let message = this.translation.translate(keyMessage) + ': ' + this.translation.translate(keyType);
     if (statusMsg) {
-      message += "  (" + statusMsg + ")";        
+      message += '  (' + statusMsg + ')';
     }
 
     if (this.duplicateFailedPopupData) {
@@ -918,7 +965,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   private processDuplicationFailure() {
     // might get call multiple times if multiple service calls fail, but only need to do this once
-    if ( ! this.duplicatingHasFailed()) {
+    if (!this.duplicatingHasFailed()) {
       this.duplicatingHasFailed.set(true);
       // delete the partially created estimate
       if (this.duplicatingEstimate.newEstimateId)
@@ -935,7 +982,10 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.duplicateFailedPopupData.width = '520px';
 
     this.duplicateFailedPopupData.title = this.translation.translate('estimates.duplicateEstimateFailed.title');
-    this.duplicateFailedPopupData.paragraphs = [this.translation.translate('estimates.duplicateEstimateFailed.message'), typeMessage];
+    this.duplicateFailedPopupData.paragraphs = [
+      this.translation.translate('estimates.duplicateEstimateFailed.message'),
+      typeMessage,
+    ];
     this.duplicateFailedPopupData.okText = this.translation.translate('ok');
 
     this.confirmFailedDuplicateModal.init(this.duplicateFailedPopupData);
@@ -945,7 +995,6 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   confirmDuplicateFailed(event: any) {
     this.duplicateFailedPopupData = undefined;
   }
-
 
   get importModalStyle(): { [key: string]: string } {
     const panelHeight = this.importData ? this.importData.panelHeight : 0;
@@ -978,7 +1027,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
         this.duplicateEstimate(this.projectId);
       } else {
         this.moveEstimate.projectId = this.importData.sourceProjectId;
-        this.estimateUpdated(this.moveEstimate) ;
+        this.estimateUpdated(this.moveEstimate);
         this.estimatesFacade.updateEstimate(cloneDeep(this.moveEstimate));
       }
     } else {
@@ -1042,37 +1091,42 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     }
   }
 
-
   onSearchClear() {
     this.displayedEstimates = [...this.estimates];
     this.columnHeadersLogic.rows = this.displayedEstimates;
   }
 
-  onSearchGo(event: { searchText: string, matchCase: boolean, matchWholeWord: boolean }) {
+  onSearchGo(event: { searchText: string; matchCase: boolean; matchWholeWord: boolean }) {
     let searchText = event.searchText;
 
-    if ( ! event.matchCase) {
+    if (!event.matchCase) {
       searchText = FieldUtils.toLocaleLowerCase(searchText);
     }
 
-    this.displayedEstimates = this.estimates.filter((estimate) => FieldUtils.findTextIn(estimate.name, searchText, event.matchCase, event.matchWholeWord));
+    this.displayedEstimates = this.estimates.filter((estimate) =>
+      FieldUtils.findTextIn(estimate.name, searchText, event.matchCase, event.matchWholeWord)
+    );
     this.columnHeadersLogic.rows = this.displayedEstimates;
   }
 
   saveUserAppDataForSearch() {
     this.userAppSettingManager.setSettingByKeys(
       this.searchSettings,
-      FieldPath.nameof<UserDataModelValue>("estimates"),
-      FieldPath.nameof<UserAppSettingsEstimates>("estimatesList"),
-      FieldPath.nameof<UserAppSettingsEstimatesList>("search"));
+      FieldPath.nameof<UserDataModelValue>('estimates'),
+      FieldPath.nameof<UserAppSettingsEstimates>('estimatesList'),
+      FieldPath.nameof<UserAppSettingsEstimatesList>('search')
+    );
   }
 
   loadUserAppDataForSearch() {
-    this.userAppSettingManager.getSettingByKeys(
-      FieldPath.nameof<UserDataModelValue>("estimates"),
-      FieldPath.nameof<UserAppSettingsEstimates>("estimatesList"),
-      FieldPath.nameof<UserAppSettingsEstimatesList>("search"))
-      .pipe(take(1)).subscribe((search: UserAppSettingsSearch) => {
+    this.userAppSettingManager
+      .getSettingByKeys(
+        FieldPath.nameof<UserDataModelValue>('estimates'),
+        FieldPath.nameof<UserAppSettingsEstimates>('estimatesList'),
+        FieldPath.nameof<UserAppSettingsEstimatesList>('search')
+      )
+      .pipe(take(1))
+      .subscribe((search: UserAppSettingsSearch) => {
         if (search) {
           this.searchSettings.showSearch = search.showSearch ?? false;
           this.searchSettings.matchCase = search.matchCase ?? false;
@@ -1082,7 +1136,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       });
   }
 
-  onSearchSettingsChanged(event: { property: string, value: string | string[] | boolean }) {
+  onSearchSettingsChanged(event: { property: string; value: string | string[] | boolean }) {
     if (event?.property) {
       this.searchSettings[event.property] = event.value;
       this.saveUserAppDataForSearch();
@@ -1090,10 +1144,10 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   initializeSearch() {
-    this.searchSettings = { showSearch: false, matchCase: false, matchWholeWord: false, recentTexts: []};
+    this.searchSettings = { showSearch: false, matchCase: false, matchWholeWord: false, recentTexts: [] };
     this.loadUserAppDataForSearch();
     if (this.searchSettings.showSearch) {
-      this.focusHelper.requestFocusOnId("search-combobox" + "TextInput");
+      this.focusHelper.requestFocusOnId('search-combobox' + 'TextInput');
     }
   }
 }

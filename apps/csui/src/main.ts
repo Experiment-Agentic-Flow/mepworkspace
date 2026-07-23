@@ -11,9 +11,7 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-import {
-  SharedApplicationLoginOrchestrationDataAccessModule,
-} from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   NAVIGATION_STATE_SERVICE,
@@ -166,9 +164,9 @@ bootstrapApplication(AppComponent, {
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
     },
-    { 
-      provide: LOGIN_ORCHESTRATION_SKU, 
-      useValue: 'csuiSku' 
+    {
+      provide: LOGIN_ORCHESTRATION_SKU,
+      useValue: 'csuiSku',
     },
     { provide: SharedHvacStandardsFeatureStateServiceInterface, useExisting: HvacStandardsFeatureStateService },
     { provide: SharedHvacSettingsFeatureStateServiceInterface, useExisting: HvacSettingsStateService },

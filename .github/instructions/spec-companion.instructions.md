@@ -1,6 +1,6 @@
 ---
-applyTo: "**/*.ts"
-description: "Use when creating or modifying production TypeScript classes — enforces creating/updating the co-located *.spec.ts in the same change."
+applyTo: '**/*.ts'
+description: 'Use when creating or modifying production TypeScript classes — enforces creating/updating the co-located *.spec.ts in the same change.'
 ---
 
 > Companion-spec mandate for the MEP Workspace Angular/Nx monorepo.

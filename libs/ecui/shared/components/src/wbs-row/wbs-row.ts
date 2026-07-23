@@ -17,7 +17,7 @@ import { ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
   selector: 'wbs-row',
   templateUrl: './wbs-row.html',
   styleUrls: ['./wbs-row.css'],
-  standalone: false
+  standalone: false,
 })
 export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
   @Input() updateToService = true; // set to false on input if this is estmate data
@@ -70,16 +70,19 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     this.unassignText = this.translate('Unassigned_Wbs');
     if (this.collapseChildWbsLists) {
       this.collapseChildWbsLists.subscribe(() => {
-      //collapse dropdowns
+        //collapse dropdowns
         for (let ix = 0; ix < this.droplists.length; ix++) {
           this.droplists[ix] = null;
         }
       });
     }
 
-    this.assembliesFacade?.updateAssemblyError$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
+    this.assembliesFacade?.updateAssemblyError$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((error) => {
       if (error) {
-        this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.updatingAssembly'), SnackbarEntryMessageType.Error);
+        this.showSnackbar(
+          this.translation.translate('errorMessageForServiceFailures.updatingAssembly'),
+          SnackbarEntryMessageType.Error
+        );
       }
     });
   }
@@ -126,21 +129,27 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   // Snackbar stuff
-  public showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None, data: any = undefined) {
+  public showSnackbar(
+    message: string,
+    messageType = SnackbarEntryMessageType.Success,
+    actionType = SnackbarEntryActionType.None,
+    data: any = undefined
+  ) {
     this.snackbarService.show('wbs-row', messageType, message, actionType, () => {}, data);
   }
 
   public showSnackbarError(
     message: string,
     actionType = SnackbarEntryActionType.None,
-    action: ((data) => void) | undefined = undefined, data: any = undefined
+    action: ((data) => void) | undefined = undefined,
+    data: any = undefined
   ) {
     this.snackbarService.show(
       'wbs-row',
       SnackbarEntryMessageType.Error,
       message,
       actionType,
-      data => {
+      (data) => {
         if (action) {
           action(data);
         }
@@ -153,7 +162,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     const elm = e.target as HTMLDivElement;
     const id = elm.id;
     const wbsTypeId = id.substr(3); //id is 'wbs' + wbstypeid
-    const level = this._wbsTypes.findIndex(wt => wt.id === wbsTypeId);
+    const level = this._wbsTypes.findIndex((wt) => wt.id === wbsTypeId);
     const key: string = FieldUtils.toLocaleLowerCase(e.key);
 
     if (key.indexOf('tab') >= 0) {
@@ -176,9 +185,11 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
       if (this.isItemExplorer && this._wbsItems[level].code === '') {
         input.value = this.unassignText;
       } else {
-        input.value = this._wbsItems[level].id === '' ? this.unassignText : this._wbsItems[level].code + ' ' + this._wbsItems[level].name;
+        input.value =
+          this._wbsItems[level].id === ''
+            ? this.unassignText
+            : this._wbsItems[level].code + ' ' + this._wbsItems[level].name;
       }
-
     }
 
     if (!this.droplists[level]) {
@@ -250,10 +261,10 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   isTypeSelected(wbsTypeId: string) {
-    const level = this._wbsTypes.findIndex(wt => wt.id === wbsTypeId);
-    const level1 = this._wbsTypes.findIndex(wt => wt.id === this.wbsTypeId)
+    const level = this._wbsTypes.findIndex((wt) => wt.id === wbsTypeId);
+    const level1 = this._wbsTypes.findIndex((wt) => wt.id === this.wbsTypeId);
 
-    if (level >= 0 && this.droplists[level] || (level === level1 && this.escKeyPressed)) {
+    if ((level >= 0 && this.droplists[level]) || (level === level1 && this.escKeyPressed)) {
       return true;
     }
 
@@ -266,7 +277,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     this.focusIsInList = true;
     const input = document.getElementById('wbs' + wbsTypeId) as HTMLInputElement;
     if (input && !this.escKeyPressed) {
-      input.select()
+      input.select();
     }
     this.select.emit();
     if (evt) {
@@ -279,7 +290,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     }
 
     //get the index of this wbstype
-    const level = this._wbsTypes.findIndex(wt => wt.id === wbsTypeId);
+    const level = this._wbsTypes.findIndex((wt) => wt.id === wbsTypeId);
     const wbsType = this._wbsTypes[level];
 
     //start with nothing
@@ -290,7 +301,9 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
       const parentWbs = this.wbsItems[level - 1];
       const parentId = parentWbs.id;
       if (parentId) {
-        this.list = wbsType.wbsItems.filter(w => w.parentWbsItem && w.parentWbsItem.id === parentId && this.wbsHasCompletePath(w));
+        this.list = wbsType.wbsItems.filter(
+          (w) => w.parentWbsItem && w.parentWbsItem.id === parentId && this.wbsHasCompletePath(w)
+        );
       }
     }
 
@@ -299,7 +312,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
       // The filtering out of "isUnassignedWbsItem" is for when using this component with estimate data.
       // The unassigned item will be put back later by createPlaceHolder().
       this.list = wbsType.wbsItems.filter(
-        w => w.wbsType && w.wbsType.id === wbsTypeId && !w.isUnassignedWbsItem && this.wbsHasCompletePath(w)
+        (w) => w.wbsType && w.wbsType.id === wbsTypeId && !w.isUnassignedWbsItem && this.wbsHasCompletePath(w)
       );
     }
 
@@ -314,7 +327,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     this.droplists[level].push(this.unassignText); //add the blank option meaning none/unassigned
     let iddix = 0;
     if (this.list) {
-      this.list.forEach(w => {
+      this.list.forEach((w) => {
         ++iddix;
         this.droplists[level].push(w.code + ' ' + w.name);
         if (this._wbsItems[level].code === w.code && this._wbsItems[level].name === w.name) {
@@ -322,14 +335,14 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
         }
       });
     }
-    this.escKeyPressed = false
+    this.escKeyPressed = false;
   }
 
   //when a wbs box loses focus
   loseFocus(evt: FocusEvent, wbsTypeId: string) {
-    this.escKeyPressed = false
+    this.escKeyPressed = false;
     const input = document.getElementById('wbs' + wbsTypeId) as HTMLInputElement;
-    const level = this._wbsTypes.findIndex(wt => wt.id === wbsTypeId);
+    const level = this._wbsTypes.findIndex((wt) => wt.id === wbsTypeId);
 
     //don't collapse or do anything if the dropdown has focus
     if (this.droplists[level] && this.focusIsInList) {
@@ -338,7 +351,9 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
     //revert the text in case no selection is made
     input.value =
-      this._wbsItems[level].id === '' ? this.unassignText : this._wbsItems[level].code + ' ' + this._wbsItems[level].name;
+      this._wbsItems[level].id === ''
+        ? this.unassignText
+        : this._wbsItems[level].code + ' ' + this._wbsItems[level].name;
 
     if (this.collapseLists) {
       this.collapseLists.emit(1);
@@ -379,7 +394,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     }
 
     let wbs: WbsItem;
-    const level = this._wbsTypes.findIndex(wt => wt.id === wbsTypeId);
+    const level = this._wbsTypes.findIndex((wt) => wt.id === wbsTypeId);
     const wbsType = this._wbsTypes[level];
 
     let removing = false;
@@ -394,7 +409,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
       //this.createPlaceHolder(wbsType);
       removing = true;
     } else {
-      wbs = wbsType.wbsItems.find(w => w.code + ' ' + w.name === codeandname);
+      wbs = wbsType.wbsItems.find((w) => w.code + ' ' + w.name === codeandname);
     }
 
     //if no change, we're done
@@ -441,7 +456,9 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
           //let wbses = this.library.systemWbses.filter( w => w.parentWbsItem && w.parentWbsItem.id == popwbs.id ).sort(this.compareWbs);
           let wbsItems: WbsItem[] = [];
           if (wt && wt.wbsItems) {
-            wbsItems = wt.wbsItems.filter(w => w.parentWbsItem && w.parentWbsItem.id === popwbs.id).sort(FieldUtils.compareCodeAndName);
+            wbsItems = wt.wbsItems
+              .filter((w) => w.parentWbsItem && w.parentWbsItem.id === popwbs.id)
+              .sort(FieldUtils.compareCodeAndName);
           }
 
           //if no child wbses exist
@@ -461,7 +478,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     //popwbs now contains the bottom level wbs, which is the one attached to the item that we save
     //popwbs could be just a placeholder with no id, which means unassigned
     const bottomwbs = popwbs;
-    const bottomlevel = this._wbsTypes.findIndex(wt => wt.id === bottomwbs.wbsType.id);
+    const bottomlevel = this._wbsTypes.findIndex((wt) => wt.id === bottomwbs.wbsType.id);
 
     //incomplete hierarchy
     if (wbs.id && !bottomwbs.id) {
@@ -482,24 +499,24 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     //prevent tests and mock data from updating to service
     if (this.updateToService) {
       //TODO: cleanup wbses
-      const patchProperty = FieldPath.nameof<ItemDto>("workBreakDownIds");
+      const patchProperty = FieldPath.nameof<ItemDto>('workBreakDownIds');
       //save change to db
       const patch = new JsonPatch();
       if (bottomwbs.id) {
-        patch.add(patchProperty + "/" + bottomwbs.wbsType.code, bottomwbs.id); //add or update
+        patch.add(patchProperty + '/' + bottomwbs.wbsType.code, bottomwbs.id); //add or update
         //patch.replace(patchProperty, { [bottomwbs.wbsType.code] : bottomwbs.id }); //add or update
       } else {
         const replaceWithEmptyInsteadOfRemove = true;
 
         if (replaceWithEmptyInsteadOfRemove) {
-          patch.replace(patchProperty + "/" + bottomwbs.wbsType.code, ''); // this is a hack to deal with remove not working
+          patch.replace(patchProperty + '/' + bottomwbs.wbsType.code, ''); // this is a hack to deal with remove not working
         } else {
-          patch.remove(patchProperty + "/" + bottomwbs.wbsType.code);
+          patch.remove(patchProperty + '/' + bottomwbs.wbsType.code);
         }
       }
 
       this.itemUpdateSub = this.itemService.update(this.item.id, patch).subscribe(
-        data => {
+        (data) => {
           //success, so update the local wbs and view model
 
           //the assigned wbs
@@ -528,7 +545,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
             this.item.assignWbsItemByWbsTypeCode(bottomwbs.wbsType.code, undefined);
           }
         },
-        error => {
+        (error) => {
           //let user know
           if (error != undefined) {
             this.showSnackbarError(this.translate('wbsAssignmentUpdateError'));
@@ -538,23 +555,23 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
       );
       //TODO: assembly wbs
     } else if (this.updateToAssemblyService) {
-      const patchProperty = FieldPath.nameof<AssemblyDto>("workBreakDownIds");
+      const patchProperty = FieldPath.nameof<AssemblyDto>('workBreakDownIds');
       //save change to db
       const patch = new JsonPatch();
       if (bottomwbs.id) {
-        patch.add(patchProperty + "/" + bottomwbs.wbsType.code, bottomwbs.id); //add or update
+        patch.add(patchProperty + '/' + bottomwbs.wbsType.code, bottomwbs.id); //add or update
       } else {
         const replaceWithEmptyInsteadOfRemove = true;
 
         if (replaceWithEmptyInsteadOfRemove) {
-          patch.replace(patchProperty + "/" + bottomwbs.wbsType.code, ''); // this is a hack to deal with remove not working
+          patch.replace(patchProperty + '/' + bottomwbs.wbsType.code, ''); // this is a hack to deal with remove not working
         } else {
-          patch.remove(patchProperty + "/" + bottomwbs.wbsType.code);
+          patch.remove(patchProperty + '/' + bottomwbs.wbsType.code);
         }
       }
       if (patch.items.length > 0) {
         this.assembliesFacade.updateAssembly(this.item.id, patch);
-        this.assembliesFacade.updatedAssembly$.pipe(take(1)).subscribe(updatedAssembly => {
+        this.assembliesFacade.updatedAssembly$.pipe(take(1)).subscribe((updatedAssembly) => {
           if (updatedAssembly) {
             //success, so update the local wbs and view model
 
@@ -622,13 +639,13 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
       const text = FieldUtils.toLocaleLowerCase(input.value);
 
       //display the matches
-      const level = this._wbsTypes.findIndex(wt => wt.id === wbsTypeId);
+      const level = this._wbsTypes.findIndex((wt) => wt.id === wbsTypeId);
       this.droplists[level] = [];
       this.droplistselectedindex = 0;
       this.droplists[level].push(this.unassignText);
 
       if (this.list) {
-        this.list.forEach(w => {
+        this.list.forEach((w) => {
           const code = FieldUtils.toLocaleLowerCase(w.code);
           const name = FieldUtils.toLocaleLowerCase(w.name);
           if (code.includes(text) || (code + ' ' + name).includes(text) || name.indexOf(text) >= 0) {
@@ -642,7 +659,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
   //when click a dropdown arrow button
   expandOrCollapse(evt: MouseEvent, wbsTypeId: string) {
-    const level = this._wbsTypes.findIndex(wt => wt.id === wbsTypeId);
+    const level = this._wbsTypes.findIndex((wt) => wt.id === wbsTypeId);
     let expandedWbsType = this.list && this.list.length ? this.list[0].wbsType.id : undefined;
 
     if (expandedWbsType == wbsTypeId || this.droplists[level]) {
@@ -693,7 +710,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
         this._wbsItems.reverse();
       } else {
-        this._wbsTypes.forEach(wt => this._wbsItems.push(this.createPlaceHolder(wt)));
+        this._wbsTypes.forEach((wt) => this._wbsItems.push(this.createPlaceHolder(wt)));
       }
     }
 
@@ -734,7 +751,9 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
       return true;
     }
 
-    const wbses = this._wbsTypes[index + 1].wbsItems.filter(w => w.parentWbsItem && w.parentWbsItem.id === wbs.id).sort(FieldUtils.compareCodeAndName);
+    const wbses = this._wbsTypes[index + 1].wbsItems
+      .filter((w) => w.parentWbsItem && w.parentWbsItem.id === wbs.id)
+      .sort(FieldUtils.compareCodeAndName);
     if (wbses.length === 0) {
       return false;
     }
@@ -750,4 +769,3 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     return false;
   }
 }
-

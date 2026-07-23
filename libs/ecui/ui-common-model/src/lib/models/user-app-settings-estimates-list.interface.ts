@@ -1,4 +1,4 @@
-import { UserAppSettingsSearch } from "./user-app-settings-search";
+import { UserAppSettingsSearch } from './user-app-settings-search';
 
 export interface UserAppSettingsEstimatesList {
   search: UserAppSettingsSearch;

@@ -24,15 +24,15 @@ describe('FilterPanelComponent', () => {
 
     stateServiceStub = {
       integratedDistributorsFilters$: new Subject<IntegratedDistributorsFilters>(),
-      filterIntegratedDistributors: jest.fn()
+      filterIntegratedDistributors: jest.fn(),
     };
 
     translocoServiceStub = {
-      translate: jest.fn()
+      translate: jest.fn(),
     };
 
     translocoLoadServiceStub = {
-      isTranslationLoaded$: isTranslationLoadedSubject
+      isTranslationLoaded$: isTranslationLoadedSubject,
     };
 
     filterTypePipeStub = {
@@ -40,7 +40,7 @@ describe('FilterPanelComponent', () => {
         if (value.toLowerCase().includes('date')) return 'date';
         if (value.toLowerCase().includes('is')) return 'boolean';
         return 'text';
-      })
+      }),
     };
 
     TestBed.configureTestingModule({
@@ -54,7 +54,7 @@ describe('FilterPanelComponent', () => {
         { provide: IntegratedDistributorsTranslocoLoadService, useValue: translocoLoadServiceStub },
         { provide: FilterTypePipe, useValue: filterTypePipeStub },
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FilterPanelComponent);
@@ -69,7 +69,7 @@ describe('FilterPanelComponent', () => {
   describe('ngOnInit', () => {
     it('should emit the latest controls when activeFilters changes', fakeAsync(() => {
       let emittedControls: any[] = [];
-      const subscription = component.activeFilters$.subscribe(controls => {
+      const subscription = component.activeFilters$.subscribe((controls) => {
         emittedControls = controls;
       });
 
@@ -119,7 +119,7 @@ describe('FilterPanelComponent', () => {
 
       component.setupFilterOptions();
 
-      const hasGeneralFilter = component.filterOptions.some(opt => opt.id === 'generalCompanyFilter');
+      const hasGeneralFilter = component.filterOptions.some((opt) => opt.id === 'generalCompanyFilter');
       expect(hasGeneralFilter).toBe(false);
       expect(component.filterOptions.length).toBeGreaterThan(0);
       expect(component.filterOptions[0].label).toBe('Company ID');
@@ -183,8 +183,8 @@ describe('FilterPanelComponent', () => {
       component.filters = {
         itemConfigurationLastProcessedDateTimeUtc: {
           startDate: mockDate,
-          endDate: mockDate
-        }
+          endDate: mockDate,
+        },
       } as any;
 
       jest.spyOn(filterTypePipeStub, 'transform').mockReturnValue('date');
@@ -201,7 +201,7 @@ describe('FilterPanelComponent', () => {
         startDate: 'May 15, 2026',
         endDate: 'May 15, 2026',
         startTime: '08:00',
-        endTime: '08:00'
+        endTime: '08:00',
       });
     });
 
@@ -233,8 +233,8 @@ describe('FilterPanelComponent', () => {
       component.filters = {
         itemConfigurationLastProcessedDateTimeUtc: {
           startDate: new Date(),
-          endDate: new Date()
-        }
+          endDate: new Date(),
+        },
       } as any;
 
       jest.spyOn(filterTypePipeStub, 'transform').mockReturnValue('date');
@@ -260,7 +260,7 @@ describe('FilterPanelComponent', () => {
       component.isOpen = true;
 
       component.onPanelCloseClicked();
-      
+
       expect(component.isOpen).toBe(false);
     });
   });
@@ -281,9 +281,13 @@ describe('FilterPanelComponent', () => {
 
     [
       { filterValue: 'isIntegratedForPricing', filterType: 'boolean', expectedValue: true },
-      { filterValue: 'itemConfigurationLastProcessedDateTimeUtc', filterType: 'date', expectedValue: { startDate: expect.any(String), endDate: expect.any(String), startTime: null, endTime: null } },
-      { filterValue: 'companyName', filterType: 'unknown', expectedValue: null }
-    ].forEach(filter => {
+      {
+        filterValue: 'itemConfigurationLastProcessedDateTimeUtc',
+        filterType: 'date',
+        expectedValue: { startDate: expect.any(String), endDate: expect.any(String), startTime: null, endTime: null },
+      },
+      { filterValue: 'companyName', filterType: 'unknown', expectedValue: null },
+    ].forEach((filter) => {
       it(`should reset values correctly when the filter type is ${filter.filterType}`, () => {
         component.addFilter();
         component.activeFilters.at(0).patchValue({ id: filter.filterValue });
@@ -309,17 +313,21 @@ describe('FilterPanelComponent', () => {
       const filterSpy = jest.spyOn(TestBed.inject(StateService), 'filterIntegratedDistributors');
 
       component.activeFilters.clear();
-      component.activeFilters.push(new FormBuilder().group({
-        id: ['isActive'],
-        value: [true]
-      }));
+      component.activeFilters.push(
+        new FormBuilder().group({
+          id: ['isActive'],
+          value: [true],
+        })
+      );
 
       component.onSubmitClick();
 
       expect(component.isOpen).toBe(false);
-      expect(filterSpy).toHaveBeenCalledWith(expect.objectContaining({
-        isActive: true
-      }));
+      expect(filterSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          isActive: true,
+        })
+      );
     });
 
     it('should correctly format date filters and call stateService on onSubmitClick', () => {
@@ -328,23 +336,25 @@ describe('FilterPanelComponent', () => {
         startDate: '2026-05-15T00:00:00',
         endDate: '2026-05-20T00:00:00',
         startTime: '08:00',
-        endTime: '17:00'
+        endTime: '17:00',
       };
       const expectedFilterResult = {
         generalCompanyFilter: 'search-term',
         itemConfigurationLastProcessedDateTimeUtc: {
           startDate: new Date('2026-05-15T08:00:00'),
-          endDate: new Date('2026-05-20T17:00:00')
-        }
+          endDate: new Date('2026-05-20T17:00:00'),
+        },
       };
 
       component.isOpen = true;
       component.filters = { generalCompanyFilter: 'search-term' } as any;
       component.activeFilters.clear();
-      component.activeFilters.push(new FormBuilder().group({
-        id: ['itemConfigurationLastProcessedDateTimeUtc'],
-        value: [mockDateValue]
-      }));
+      component.activeFilters.push(
+        new FormBuilder().group({
+          id: ['itemConfigurationLastProcessedDateTimeUtc'],
+          value: [mockDateValue],
+        })
+      );
 
       component.onSubmitClick();
 
@@ -358,23 +368,25 @@ describe('FilterPanelComponent', () => {
         startDate: null,
         endDate: null,
         startTime: null,
-        endTime: null
+        endTime: null,
       };
       const expectedFilterResult = {
         generalCompanyFilter: 'search-term',
         itemConfigurationLastProcessedDateTimeUtc: {
           startDate: new Date(`${new Date().toLocaleDateString('en-CA').split('T')[0]}T00:00:00`),
-          endDate: new Date(`${new Date().toLocaleDateString('en-CA').split('T')[0]}T23:59:00`)
-        }
+          endDate: new Date(`${new Date().toLocaleDateString('en-CA').split('T')[0]}T23:59:00`),
+        },
       };
 
       component.isOpen = true;
       component.filters = { generalCompanyFilter: 'search-term' } as any;
       component.activeFilters.clear();
-      component.activeFilters.push(new FormBuilder().group({
-        id: ['itemConfigurationLastProcessedDateTimeUtc'],
-        value: [mockDateValue]
-      }));
+      component.activeFilters.push(
+        new FormBuilder().group({
+          id: ['itemConfigurationLastProcessedDateTimeUtc'],
+          value: [mockDateValue],
+        })
+      );
 
       component.onSubmitClick();
 
@@ -390,8 +402,8 @@ describe('FilterPanelComponent', () => {
           startDate: '2026-05-20',
           endDate: '2026-05-15',
           startTime: '10:00',
-          endTime: '10:00'
-        }
+          endTime: '10:00',
+        },
       };
       const validator = component.dateRangeValidator();
       const result = validator(control as any);
@@ -404,8 +416,8 @@ describe('FilterPanelComponent', () => {
           startDate: null,
           endDate: null,
           startTime: null,
-          endTime: null
-        }
+          endTime: null,
+        },
       };
       const validator = component.dateRangeValidator();
       const result = validator(control as any);
@@ -416,8 +428,8 @@ describe('FilterPanelComponent', () => {
       const control = {
         value: {
           startDate: '2026-05-15',
-          endDate: '2026-05-20'
-        }
+          endDate: '2026-05-20',
+        },
       };
       const validator = component.dateRangeValidator();
       expect(validator(control as any)).toBeNull();

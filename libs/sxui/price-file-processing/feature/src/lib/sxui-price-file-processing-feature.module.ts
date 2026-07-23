@@ -5,7 +5,16 @@ import { Route, RouterModule } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
-import { DxButtonModule, DxDropDownBoxModule, DxDataGridModule, DxTooltipModule, DxPopupModule, DxSelectBoxModule, DxProgressBarModule, DxPopoverModule } from 'devextreme-angular';
+import {
+  DxButtonModule,
+  DxDropDownBoxModule,
+  DxDataGridModule,
+  DxTooltipModule,
+  DxPopupModule,
+  DxSelectBoxModule,
+  DxProgressBarModule,
+  DxPopoverModule,
+} from 'devextreme-angular';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { PriceFileProcessingHeaderCustomCellTemplateComponent } from './components/price-file-processing-list-grid/templates/price-file-processing-header-custom-cell-template';
 import { PriceFileProcessingCustomCellTemplateComponent } from './components/price-file-processing-list-grid/templates/price-file-processing-custom-cell-template.component';
@@ -17,7 +26,7 @@ import { SxuiUtilsCommonModule } from '@hcworkspace/sxui/utils-common';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { FormsModule } from '@angular/forms';
 import { PriceFileUploadComponent } from './components/price-file-upload/price-file-upload.component';
-import { SharedUserInterfaceMepAppliedResultFilterModule} from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
+import { SharedUserInterfaceMepAppliedResultFilterModule } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { PriceFileProcessingComponent } from './containers/price-file-processing.component';
 import { SxuiManageContractorsDataAccessModule } from '@hcworkspace/sxui/manage-contractors/data-access';
@@ -26,7 +35,7 @@ export const priceFileProcessingFeatureRoute: Route[] = [
   {
     path: '',
     component: PriceFileProcessingComponent,
-  }
+  },
 ];
 
 @NgModule({
@@ -49,7 +58,7 @@ export const priceFileProcessingFeatureRoute: Route[] = [
     FormsModule,
     SharedUserInterfaceMepAppliedResultFilterModule,
     SharedUserInterfaceMepGridModule,
-    SxuiManageContractorsDataAccessModule
+    SxuiManageContractorsDataAccessModule,
   ],
   declarations: [
     PriceFileProcessingCustomCellTemplateComponent,
@@ -60,7 +69,7 @@ export const priceFileProcessingFeatureRoute: Route[] = [
     ProcessedItemsTemplateComponent,
     PriceFileUploadComponent,
     PriceFileProcessingComponent,
-    PriceFileProcessingListGridComponent
+    PriceFileProcessingListGridComponent,
   ],
   providers: [
     {

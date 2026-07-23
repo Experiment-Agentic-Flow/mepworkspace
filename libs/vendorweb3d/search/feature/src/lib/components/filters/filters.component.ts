@@ -17,7 +17,7 @@ import { ActivatedRoute } from '@angular/router';
   selector: 'mep-filters',
   templateUrl: './filters.component.html',
   styleUrls: ['./filters.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class FiltersComponent implements OnInit, OnDestroy {
   filtersData: FilterData[];
@@ -81,8 +81,7 @@ export class FiltersComponent implements OnInit, OnDestroy {
   }
 
   private filtersAdapter(filters: Filters): FilterData[] {
-    return Object.keys(filters)
-      .map((key) => this.createFilterData(key, filters[key as keyof Filters]));
+    return Object.keys(filters).map((key) => this.createFilterData(key, filters[key as keyof Filters]));
   }
 
   private createFilterData(type: string, items: SubFiltersItem[]): FilterData {

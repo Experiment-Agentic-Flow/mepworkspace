@@ -28,9 +28,8 @@ describe('RootPathSelectorComponent', () => {
         provideMockStore({
           initialState,
         }),
-        provideZoneChangeDetection()
-      ]
-
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -44,10 +43,9 @@ describe('RootPathSelectorComponent', () => {
     expect(component).toBeTruthy();
   });
 
-
   it('should dispatch setAddFittingModeAction', () => {
     jest.spyOn(store, 'dispatch');
     component.setAddFittingMode();
-    expect(store.dispatch).toHaveBeenCalledWith(setAddFittingModeAction({ mode: true}));
+    expect(store.dispatch).toHaveBeenCalledWith(setAddFittingModeAction({ mode: true }));
   });
 });

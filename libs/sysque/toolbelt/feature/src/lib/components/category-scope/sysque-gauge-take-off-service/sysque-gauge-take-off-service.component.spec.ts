@@ -20,9 +20,7 @@ describe('SysqueGaugeTakeOffServiceComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [MockDirective(AngularDraggableDirective), MockComponent(AlertComponent)],
       imports: [CommonModule, FormsModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueGaugeTakeOffServiceComponent);

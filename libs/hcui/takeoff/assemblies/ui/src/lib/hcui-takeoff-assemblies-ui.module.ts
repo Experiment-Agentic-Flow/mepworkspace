@@ -8,13 +8,7 @@ import { AssemblyItemFrequencyCellTemplateComponent } from './components/assembl
 import { DxSelectBoxModule } from 'devextreme-angular';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    TranslocoModule,
-    DxSelectBoxModule,
-  ],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslocoModule, DxSelectBoxModule],
   declarations: [AssemblyItemQuantityCellTemplateComponent, AssemblyItemFrequencyCellTemplateComponent],
   providers: [
     {

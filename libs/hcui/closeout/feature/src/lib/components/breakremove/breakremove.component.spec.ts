@@ -13,12 +13,12 @@ describe('BreakremoveComponent', () => {
   let closeoutFacade: CloseoutFacade;
 
   beforeEach(() => {
-    (closeoutFacade = MockService(CloseoutFacade)),
+    ((closeoutFacade = MockService(CloseoutFacade)),
       {
         breakdown$: of({ selectedBreakdown: 0 }), // Defaults to System
         onshowDefineBreakdownDDL: of(),
         BreakdownDefineDDLShow: function () {},
-      };
+      });
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -30,9 +30,7 @@ describe('BreakremoveComponent', () => {
         }),
       ],
       declarations: [BreakremoveComponent],
-      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BreakremoveComponent);

@@ -1,4 +1,4 @@
-import { UnitOfMeasureAndMetadata } from "@hcworkspace/ecui/shared/units/data-access";
+import { UnitOfMeasureAndMetadata } from '@hcworkspace/ecui/shared/units/data-access';
 
 export const unitOfMeasureAndMetadata: UnitOfMeasureAndMetadata = {
   uom: [

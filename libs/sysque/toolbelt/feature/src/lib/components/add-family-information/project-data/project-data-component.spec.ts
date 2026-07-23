@@ -17,7 +17,7 @@ import { MockComponent } from 'ng-mocks';
 import { SysQuePopupComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { SysqueTextButtonComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-text-button';
 import { AlertComponent } from '../../../../../../../shared/ui/src/lib/components/alert';
-import { AlertStatus } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
+import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('ProjectDataComponent', () => {
   let component: ProjectDataComponent;
@@ -102,7 +102,7 @@ describe('ProjectDataComponent', () => {
     nominalSize: '',
     userCustomFamilyID: '',
     isFromAdd: false,
-    hangerAsFitting: false
+    hangerAsFitting: false,
   };
   const paramSize: ParamSize[] = [{ id: '1', value: 'size1' }];
   const revitParamList: Param[] = [
@@ -118,7 +118,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: paramSize,
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     },
   ];
 
@@ -146,16 +146,11 @@ describe('ProjectDataComponent', () => {
         MockComponent(SysQuePopupComponent),
         MockComponent(SysqueTextButtonComponent),
         MockComponent(AlertComponent),
-        MockComponent(DxTooltipComponent)
+        MockComponent(DxTooltipComponent),
       ],
-      imports: [
-        CommonModule,
-        FormsModule
-      ],
+      imports: [CommonModule, FormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [{ provide: PROJECT_DATA_FACADE_TOKEN, useValue: mockFacade },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: PROJECT_DATA_FACADE_TOKEN, useValue: mockFacade }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -191,7 +186,7 @@ describe('ProjectDataComponent', () => {
           lstSizes: paramSize,
           isPushOption: true,
           index: 0,
-          isPushedChecked: false
+          isPushedChecked: false,
         },
       ],
     };
@@ -276,7 +271,7 @@ describe('ProjectDataComponent', () => {
       nominalSize: '',
       userCustomFamilyID: '',
       isFromAdd: false,
-      hangerAsFitting: false
+      hangerAsFitting: false,
     };
 
     component.editFamilyItem.parameters = paramList;
@@ -312,7 +307,7 @@ describe('ProjectDataComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
-          isPushedChecked: false
+          isPushedChecked: false,
         },
       ],
     };
@@ -419,7 +414,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: paramSize,
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
 
     component.revitDocParameterList = [item];
@@ -447,7 +442,7 @@ describe('ProjectDataComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
-          isPushedChecked: false
+          isPushedChecked: false,
         },
       ],
     };
@@ -515,7 +510,7 @@ describe('ProjectDataComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
-          isPushedChecked: false
+          isPushedChecked: false,
         },
       ],
     };
@@ -555,7 +550,7 @@ describe('ProjectDataComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
-          isPushedChecked: false
+          isPushedChecked: false,
         },
       ],
     };
@@ -591,7 +586,7 @@ describe('ProjectDataComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
-          isPushedChecked: false
+          isPushedChecked: false,
         },
       ],
     };
@@ -645,7 +640,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: false,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
 
     // Act
@@ -669,7 +664,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: false,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
 
     // Act
@@ -707,10 +702,10 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
     component.projectParameterList = [item];
-    
+
     // Act
     component.onProjectParameterValueChanged(event, item, 1);
 
@@ -747,7 +742,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
 
     component.projectParameterList = [
@@ -763,7 +758,7 @@ describe('ProjectDataComponent', () => {
         lstSizes: [],
         isPushOption: true,
         index: 0,
-        isPushedChecked: false
+        isPushedChecked: false,
       },
       {
         name: 'param2',
@@ -777,10 +772,10 @@ describe('ProjectDataComponent', () => {
         lstSizes: [],
         isPushOption: true,
         index: 1,
-        isPushedChecked: false
+        isPushedChecked: false,
       },
     ];
-    
+
     // Act
     component.onProjectParameterValueChanged(event, item, 0);
 
@@ -817,7 +812,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
     const mockSpy = jest
       .spyOn(mockFacade, 'getProjectParametersFromStorage')
@@ -860,7 +855,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
     component.projectParameterList = [item];
 
@@ -887,7 +882,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
     component.projectParameterList = [item];
 
@@ -912,7 +907,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
     component.projectParameterList = [projectDataItem];
 
@@ -937,7 +932,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
 
     // Act
@@ -961,7 +956,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
     const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
     const sendPopupRoutingActionSpy = jest.spyOn(mockFacade, 'sendPopupRoutingAction');
@@ -1017,7 +1012,7 @@ describe('ProjectDataComponent', () => {
         lstSizes: [],
         isPushOption: true,
         index: 0,
-        isPushedChecked: false
+        isPushedChecked: false,
       },
       {
         name: 'param2',
@@ -1031,7 +1026,7 @@ describe('ProjectDataComponent', () => {
         lstSizes: [],
         isPushOption: true,
         index: 1,
-        isPushedChecked: false
+        isPushedChecked: false,
       },
     ];
 
@@ -1057,7 +1052,7 @@ describe('ProjectDataComponent', () => {
         lstSizes: [],
         isPushOption: true,
         index: 0,
-        isPushedChecked: false
+        isPushedChecked: false,
       },
       {
         name: 'param2',
@@ -1071,7 +1066,7 @@ describe('ProjectDataComponent', () => {
         lstSizes: [],
         isPushOption: true,
         index: 1,
-        isPushedChecked: false
+        isPushedChecked: false,
       },
       {
         name: 'param1',
@@ -1085,7 +1080,7 @@ describe('ProjectDataComponent', () => {
         lstSizes: [],
         isPushOption: true,
         index: 2,
-        isPushedChecked: false
+        isPushedChecked: false,
       },
     ];
 
@@ -1111,7 +1106,7 @@ describe('ProjectDataComponent', () => {
         lstSizes: [],
         isPushOption: true,
         index: 0,
-        isPushedChecked: false
+        isPushedChecked: false,
       },
       {
         name: 'param2',
@@ -1125,7 +1120,7 @@ describe('ProjectDataComponent', () => {
         lstSizes: [],
         isPushOption: true,
         index: 1,
-        isPushedChecked: false
+        isPushedChecked: false,
       },
     ];
 
@@ -1151,7 +1146,7 @@ describe('ProjectDataComponent', () => {
         lstSizes: [],
         isPushOption: true,
         index: 0,
-        isPushedChecked: false
+        isPushedChecked: false,
       },
       {
         name: 'param2',
@@ -1165,7 +1160,7 @@ describe('ProjectDataComponent', () => {
         lstSizes: [],
         isPushOption: true,
         index: 1,
-        isPushedChecked: false
+        isPushedChecked: false,
       },
     ];
 
@@ -1195,7 +1190,7 @@ describe('ProjectDataComponent', () => {
         lstSizes: [],
         isPushOption: true,
         index: 0,
-        isPushedChecked: false
+        isPushedChecked: false,
       },
       {
         name: 'param2',
@@ -1209,7 +1204,7 @@ describe('ProjectDataComponent', () => {
         lstSizes: [],
         isPushOption: true,
         index: 1,
-        isPushedChecked: false
+        isPushedChecked: false,
       },
     ];
     const item: Param = {
@@ -1224,7 +1219,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
     component.projectParameterList = [item];
     const index = 0;
@@ -1254,9 +1249,9 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
-   const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
+    const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
 
     // Act
     component.storageEventListener(event);
@@ -1280,7 +1275,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
     const getStorageSpy = jest
       .spyOn(mockFacade, 'getProjectParametersFromStorage')
@@ -1310,7 +1305,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
     jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue({ updatedProjectParameters: [item] });
     component.projectParameterList = [item];
@@ -1322,7 +1317,6 @@ describe('ProjectDataComponent', () => {
     expect(component.projectParameterList.length).toBe(1);
     expect(component.projectParameterList[0].name).toBe('param1');
   });
- 
 
   it('should add each project parameter to projectParameterList', () => {
     // Arrange
@@ -1367,7 +1361,7 @@ describe('ProjectDataComponent', () => {
       isShared: '',
       isPushOption: false,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
 
     const result = component.setClassForMultipleValueText(event);
@@ -1388,7 +1382,7 @@ describe('ProjectDataComponent', () => {
       isShared: '',
       isPushOption: false,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
 
     const result = component.setClassForMultipleValueText(event);
@@ -1409,7 +1403,7 @@ describe('ProjectDataComponent', () => {
       isShared: '',
       isPushOption: false,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
 
     const result = component.setClassForMultipleValueText(event);
@@ -1433,7 +1427,7 @@ describe('ProjectDataComponent', () => {
       isShared: '',
       isPushOption: false,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
 
     const result = component.getParameterTextValue(event);
@@ -1454,13 +1448,13 @@ describe('ProjectDataComponent', () => {
       isShared: '',
       isPushOption: false,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
 
     const result = component.getParameterTextValue(event);
 
     expect(result).toBe('Value');
-  }); 
+  });
 
   it('should add a new row to the project parameter list', () => {
     const initialLength = component.projectParameterList.length;
@@ -1501,7 +1495,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: false,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
     const result = component.setClassForMultipleValueText(event);
     expect(result).toBe(false);
@@ -1520,7 +1514,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: false,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
     const result = component.setClassForMultipleValueText(event);
     expect(result).toBe(false);
@@ -1548,7 +1542,7 @@ describe('ProjectDataComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
-          isPushedChecked: false
+          isPushedChecked: false,
         },
       ],
     };
@@ -1587,7 +1581,7 @@ describe('ProjectDataComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
-          isPushedChecked: false
+          isPushedChecked: false,
         },
       ],
     };
@@ -1608,7 +1602,7 @@ describe('ProjectDataComponent', () => {
     });
     expect(component.revitDocParameterList).toEqual(revitParamList);
     expect(component.isParameterDropDownOpen).toBe(false);
-  }); 
+  });
 
   it('should return the correct CSS class for odd index and isPushedChecked is true', () => {
     // Arrange
@@ -1624,7 +1618,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: false,
       index: 0,
-      isPushedChecked: true
+      isPushedChecked: true,
     };
 
     // Act
@@ -1648,7 +1642,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: false,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
 
     // Act
@@ -1672,7 +1666,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: false,
       index: 0,
-      isPushedChecked: true
+      isPushedChecked: true,
     };
 
     // Act
@@ -1696,7 +1690,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: false,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
 
     // Act
@@ -1735,7 +1729,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: false,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
 
     const result = component.isPushValueEnabled(projectParameter);
@@ -1758,7 +1752,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
     component.projectParameterList = [item];
 
@@ -1797,8 +1791,8 @@ describe('ProjectDataComponent', () => {
         lstSizes: [],
         isPushOption: true,
         index: 0,
-        isPushedChecked: false
-      }
+        isPushedChecked: false,
+      },
     ];
     const projectParameterList = [
       {
@@ -1813,11 +1807,13 @@ describe('ProjectDataComponent', () => {
         lstSizes: [],
         isPushOption: true,
         index: 0,
-        isPushedChecked: false
-      }
+        isPushedChecked: false,
+      },
     ];
     component.projectParameterList = projectParameterList;
-    jest.spyOn(mockFacade, 'getLocalProjectParametersFromStorage').mockReturnValue({ updatedProjectParameters: localProjectParameters });
+    jest
+      .spyOn(mockFacade, 'getLocalProjectParametersFromStorage')
+      .mockReturnValue({ updatedProjectParameters: localProjectParameters });
     const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
 
     // Act
@@ -1825,7 +1821,10 @@ describe('ProjectDataComponent', () => {
 
     // Assert
     expect(component.projectParameterList[0].value).toBe('newValue1');
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_ITEM, component.editFamilyItem);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(
+      GlobalConstants.FAMILY_INFORMATION_ITEM,
+      component.editFamilyItem
+    );
   });
 
   it('should not update project parameters if no matching parameter is found in projectParameterList', () => {
@@ -1843,8 +1842,8 @@ describe('ProjectDataComponent', () => {
         lstSizes: [],
         isPushOption: true,
         index: 0,
-        isPushedChecked: false
-      }
+        isPushedChecked: false,
+      },
     ];
     const projectParameterList = [
       {
@@ -1859,11 +1858,13 @@ describe('ProjectDataComponent', () => {
         lstSizes: [],
         isPushOption: true,
         index: 1,
-        isPushedChecked: false
-      }
+        isPushedChecked: false,
+      },
     ];
     component.projectParameterList = projectParameterList;
-    jest.spyOn(mockFacade, 'getLocalProjectParametersFromStorage').mockReturnValue({ updatedProjectParameters: localProjectParameters });
+    jest
+      .spyOn(mockFacade, 'getLocalProjectParametersFromStorage')
+      .mockReturnValue({ updatedProjectParameters: localProjectParameters });
     const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
 
     // Act
@@ -1871,7 +1872,10 @@ describe('ProjectDataComponent', () => {
 
     // Assert
     expect(component.projectParameterList[0].value).toBe('newValue2');
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_ITEM, component.editFamilyItem);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(
+      GlobalConstants.FAMILY_INFORMATION_ITEM,
+      component.editFamilyItem
+    );
   });
 
   it('should delete project parameter', () => {
@@ -1887,7 +1891,7 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-      isPushedChecked: false
+      isPushedChecked: false,
     };
     component.projectParameterList = [projectDataItem];
     component.projectParameters = [{ name: 'param1', value: 'value1', index: 0 } as Param];
@@ -1899,8 +1903,7 @@ describe('ProjectDataComponent', () => {
     expect(component.projectParameterList.length).toBe(0);
   });
 
-
- it('should add a new row to the project parameter list', () => {
+  it('should add a new row to the project parameter list', () => {
     component.projectParameterList = [];
     component.projectParameters = [];
     component.editFamilyItem = { name: 'test' } as IFamilyInformationItem;
@@ -1975,10 +1978,4 @@ describe('ProjectDataComponent', () => {
     expect(component.projectParameterList[0].isPushedChecked).toBe(false);
     expect(component.projectParameterList[1].isPushedChecked).toBe(false);
   });
-
-
-
-
-
-
 });

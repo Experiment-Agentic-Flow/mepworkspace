@@ -46,9 +46,7 @@
         "CSI#1": "wbs-div-03"
       },
       "costItemsByCode": {},
-      "assemblySpecVariablesResolved": [
-        4000
-      ],
+      "assemblySpecVariablesResolved": [4000],
       "assemblyMembersResolved": [
         {
           "id": "item-concrete-4000",

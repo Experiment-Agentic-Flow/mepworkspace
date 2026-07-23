@@ -1,5 +1,5 @@
 export enum MultiDownloadOptions {
-    RFA = 'rfa',
-    ITM = 'itm',
-    ALL = 'all'
-  }
+  RFA = 'rfa',
+  ITM = 'itm',
+  ALL = 'all',
+}

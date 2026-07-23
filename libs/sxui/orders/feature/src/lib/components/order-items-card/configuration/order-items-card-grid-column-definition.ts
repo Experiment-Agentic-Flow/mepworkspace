@@ -2,15 +2,18 @@ import { Injectable } from '@angular/core';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
-import { ComponentNameCellTemplateComponent } from "../../order-items/templates/component-name-cell-template.component";
-import { OrderItemsCellTemplateComponent } from "../../order-items/templates/order-items-cell-template.component";
-import { TotalCostCellTemplateComponent } from "../../order-items/templates/total-cost-cell-template.component";
+import { ComponentNameCellTemplateComponent } from '../../order-items/templates/component-name-cell-template.component';
+import { OrderItemsCellTemplateComponent } from '../../order-items/templates/order-items-cell-template.component';
+import { TotalCostCellTemplateComponent } from '../../order-items/templates/total-cost-cell-template.component';
 
 @Injectable()
 export class OrderItemsCardGridColumnDefinitions {
   private readonly translationBaseSelector = 'orders.orderItems';
 
-  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
 
   get manufacturerName() {
     return createColumnOptions({
@@ -35,7 +38,7 @@ export class OrderItemsCardGridColumnDefinitions {
       name: 'componentName',
       customCellTemplate: {
         templateName: 'componentNameCellTemplate',
-        component: ComponentNameCellTemplateComponent
+        component: ComponentNameCellTemplateComponent,
       },
     });
   }
@@ -44,7 +47,7 @@ export class OrderItemsCardGridColumnDefinitions {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.size`),
       dataField: 'size',
-      name: 'size'
+      name: 'size',
     });
   }
 
@@ -57,9 +60,9 @@ export class OrderItemsCardGridColumnDefinitions {
       editorOptions: { format: '#0', step: 0, showClearButton: true },
       customCellTemplate: {
         templateName: 'orderItemsNotificationCellTemplate',
-        component: OrderItemsCellTemplateComponent
+        component: OrderItemsCellTemplateComponent,
       },
-      minWidth: 80
+      minWidth: 80,
     });
   }
 
@@ -72,14 +75,14 @@ export class OrderItemsCardGridColumnDefinitions {
       dataType: 'number',
       customCellTemplate: {
         templateName: 'orderItemsNotificationCellTemplate',
-        component: OrderItemsCellTemplateComponent
+        component: OrderItemsCellTemplateComponent,
       },
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
-      minWidth: 80
+      minWidth: 80,
     });
   }
 
-  get uomQuantity(){
+  get uomQuantity() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.uom`),
       dataField: 'requestPricing.uomQuantity',
@@ -87,8 +90,8 @@ export class OrderItemsCardGridColumnDefinitions {
       name: 'uomQuantity',
       customCellTemplate: {
         templateName: 'orderItemsNotificationCellTemplate',
-        component: OrderItemsCellTemplateComponent
-      }
+        component: OrderItemsCellTemplateComponent,
+      },
     });
   }
 
@@ -101,9 +104,9 @@ export class OrderItemsCardGridColumnDefinitions {
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
       customCellTemplate: {
         templateName: 'orderItemsNotificationCellTemplate',
-        component: OrderItemsCellTemplateComponent
+        component: OrderItemsCellTemplateComponent,
       },
-    })
+    });
   }
 
   get totalPrice() {
@@ -123,6 +126,6 @@ export class OrderItemsCardGridColumnDefinitions {
   localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
     this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
       minimumFractionDigits,
-      maximumFractionDigits
+      maximumFractionDigits,
     });
 }

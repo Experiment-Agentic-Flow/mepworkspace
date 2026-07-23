@@ -23,9 +23,7 @@ describe('BasePopupComponent', () => {
       declarations: [BasePopupComponent],
       imports: [DxPopupModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BasePopupComponent);
@@ -73,7 +71,7 @@ describe('BasePopupComponent', () => {
 
     expect(result).toBe(false);
     document.body.removeChild(spinner);
-  })
+  });
 
   it('should return true when clicking outside the exception element', () => {
     const event = new MouseEvent('click', { bubbles: true });

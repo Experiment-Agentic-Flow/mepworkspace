@@ -1,4 +1,4 @@
-import { ReportResults } from "../models/admin-assist-service/responses/report-results.model";
+import { ReportResults } from '../models/admin-assist-service/responses/report-results.model';
 
 export class ReportMapper {
   // Overload for a single class mapping (Returns T[])
@@ -14,10 +14,7 @@ export class ReportMapper {
   ): { [K in keyof T]: T[K][] };
 
   // Implementation of the report mapping logic
-  static mapResult(
-    report: ReportResults | null,
-    classesOrClass: any
-  ): any {
+  static mapResult(report: ReportResults | null, classesOrClass: any): any {
     if (!report?.resultSets || report.resultSets.length === 0) return [];
 
     const multipleSets = Array.isArray(classesOrClass);
@@ -38,6 +35,6 @@ export class ReportMapper {
       return resultSet.rows.map((row: any[]) => new rowClass(row, fieldMap));
     });
 
-    return (!multipleSets && mappedData.length === 1) ? mappedData[0] : mappedData;
+    return !multipleSets && mappedData.length === 1 ? mappedData[0] : mappedData;
   }
 }

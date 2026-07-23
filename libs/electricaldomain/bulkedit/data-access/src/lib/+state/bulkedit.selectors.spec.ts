@@ -60,52 +60,49 @@ describe('BulkEdit Selectors', () => {
   describe('protective device selectors', () => {
     beforeEach(() => {
       state = {
-        bulkEdit: bulkEditAdapter.setAll(
-          [createBulkEditEntity('PRODUCT-AAA'), createBulkEditEntity('PRODUCT-BBB')],
-          {
-            ...initialBulkEditState,
-            loaded: true,
-            bulkProtectiveDevices: [
-              {
-                ownerId: 'owner-1',
-                locationId: 'loc-1',
-                displayableOwnerName: 'Owner 1',
-                protectedComponentName: 'Component 1',
-              },
-              {
-                ownerId: 'owner-2',
-                locationId: 'loc-2',
-                displayableOwnerName: 'Owner 2',
-                protectedComponentName: 'Component 2',
-              },
-            ],
-            bulkProtectiveDevicesLoaded: true,
-            bulkProtectiveDevicesError: 'protective device error',
-            protectiveDeviceRowOptions: {
-              'owner-1': {
-                ownerId: 'owner-1',
-                stateHash: 'hash-1',
-                options: { ocpd: { hasRcd: true, hasAfdd: false } },
-                loading: false,
-                error: null,
-              },
+        bulkEdit: bulkEditAdapter.setAll([createBulkEditEntity('PRODUCT-AAA'), createBulkEditEntity('PRODUCT-BBB')], {
+          ...initialBulkEditState,
+          loaded: true,
+          bulkProtectiveDevices: [
+            {
+              ownerId: 'owner-1',
+              locationId: 'loc-1',
+              displayableOwnerName: 'Owner 1',
+              protectedComponentName: 'Component 1',
             },
-            batchUpdatingProtectiveDevices: true,
-            batchApplyingProtectiveDevices: true,
-            batchApplyErrorProtectiveDevices: 'apply protective error',
-            batchApplyResponseProtectiveDevices: {
-              success: true,
-              errors: [],
-              eventIds: [],
-              warningsByProtectiveDeviceId: {},
-              errorsByProtectiveDeviceId: {},
-              updatedProtectiveDeviceIds: ['pd-1'],
-              failedProtectiveDeviceIds: [],
+            {
+              ownerId: 'owner-2',
+              locationId: 'loc-2',
+              displayableOwnerName: 'Owner 2',
+              protectedComponentName: 'Component 2',
             },
-            modifiedProtectiveDeviceKeys: ['owner-1|loc-1'],
-            regulation: Regulation.Vde2023,
-          }
-        ),
+          ],
+          bulkProtectiveDevicesLoaded: true,
+          bulkProtectiveDevicesError: 'protective device error',
+          protectiveDeviceRowOptions: {
+            'owner-1': {
+              ownerId: 'owner-1',
+              stateHash: 'hash-1',
+              options: { ocpd: { hasRcd: true, hasAfdd: false } },
+              loading: false,
+              error: null,
+            },
+          },
+          batchUpdatingProtectiveDevices: true,
+          batchApplyingProtectiveDevices: true,
+          batchApplyErrorProtectiveDevices: 'apply protective error',
+          batchApplyResponseProtectiveDevices: {
+            success: true,
+            errors: [],
+            eventIds: [],
+            warningsByProtectiveDeviceId: {},
+            errorsByProtectiveDeviceId: {},
+            updatedProtectiveDeviceIds: ['pd-1'],
+            failedProtectiveDeviceIds: [],
+          },
+          modifiedProtectiveDeviceKeys: ['owner-1|loc-1'],
+          regulation: Regulation.Vde2023,
+        }),
       };
     });
 

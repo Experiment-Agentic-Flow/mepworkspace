@@ -95,8 +95,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
         take(1),
         takeUntil(this.unsubscribe$),
         filter(
-          (selectedSchedule: Schedule) =>
-            selectedSchedule?.schedulePath != null || selectedSchedule?.path != null
+          (selectedSchedule: Schedule) => selectedSchedule?.schedulePath != null || selectedSchedule?.path != null
         ),
         tap((selectedSchedule: Schedule) => {
           if (selectedSchedule?.schedulePath) {
@@ -197,9 +196,13 @@ export class TreeViewComponent implements OnInit, OnDestroy {
       this.previousNodeSelected = event.itemElement;
       this.itemClicked = true;
 
-      this.treeView?.instance.selectItem(event.itemData);      
+      this.treeView?.instance.selectItem(event.itemData);
       // eslint-disable-next-line max-len
-      this.searchFacade.selectSchedule(event.itemData.id as string, event.itemData.schedulePath as string, event.itemData.manufProductLine as number);
+      this.searchFacade.selectSchedule(
+        event.itemData.id as string,
+        event.itemData.schedulePath as string,
+        event.itemData.manufProductLine as number
+      );
 
       this.searchFacade.clearSelectedProductsWithFiles();
     }

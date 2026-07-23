@@ -1,5 +1,9 @@
 import { Action, createReducer, on } from '@ngrx/store';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceCombinationEntityByLocationId } from '../../../../../common/data-access/src/lib/common.models';
+import {
+  CircuitProtectionDeviceType,
+  DeviceCombinationEntity,
+  DeviceCombinationEntityByLocationId,
+} from '../../../../../common/data-access/src/lib/common.models';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { DeviceData, GetFilteredResponse } from './protectivedevice.models';
 
@@ -10,7 +14,7 @@ export interface ProtectivedeviceState {
   error?: string | null;
   isApplying: boolean;
   applySuccess?: boolean;
-  applyErrors?: Array<string>
+  applyErrors?: Array<string>;
 
   deviceCombinationEntity?: DeviceCombinationEntity;
 
@@ -38,14 +42,19 @@ const reducer = createReducer(
   on(ProtectivedeviceActions.getFilteredSuccess, (state, { getFilteredResponse }) => ({
     ...state,
     loaded: true,
-    getFilteredResponse: getFilteredResponse
+    getFilteredResponse: getFilteredResponse,
   })),
   on(ProtectivedeviceActions.getFilteredFailure, (state, { error }) => ({ ...state, error, loaded: true })),
-  on(ProtectivedeviceActions.getCombinationOptions, (state) => ({ ...state, loaded: false, error: null, deviceCombinationEntity: undefined })),
+  on(ProtectivedeviceActions.getCombinationOptions, (state) => ({
+    ...state,
+    loaded: false,
+    error: null,
+    deviceCombinationEntity: undefined,
+  })),
   on(ProtectivedeviceActions.getCombinationOptionsSuccess, (state, { deviceCombinationEntity }) => ({
     ...state,
     loaded: true,
-    deviceCombinationEntity: deviceCombinationEntity
+    deviceCombinationEntity: deviceCombinationEntity,
   })),
   on(ProtectivedeviceActions.getCombinationOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
@@ -53,24 +62,30 @@ const reducer = createReducer(
   on(ProtectivedeviceActions.updateCombinationOptionsSuccess, (state, { deviceCombinationEntity }) => ({
     ...state,
     loaded: true,
-    deviceCombinationEntity: deviceCombinationEntity
+    deviceCombinationEntity: deviceCombinationEntity,
   })),
-  on(ProtectivedeviceActions.updateCombinationOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+  on(ProtectivedeviceActions.updateCombinationOptionsFailure, (state, { error }) => ({
+    ...state,
+    error,
+    loaded: true,
+  })),
 
-   on(ProtectivedeviceActions.changeDeviceUpdateCombinationOptions, (state, { currentState }) => ({ 
-    ...state, 
-    loaded: false, 
+  on(ProtectivedeviceActions.changeDeviceUpdateCombinationOptions, (state, { currentState }) => ({
+    ...state,
+    loaded: false,
     error: null,
-    deviceCombinationEntity: state.deviceCombinationEntity ? {
-      ...state.deviceCombinationEntity,
-      currentState: currentState
-    } : undefined
+    deviceCombinationEntity: state.deviceCombinationEntity
+      ? {
+          ...state.deviceCombinationEntity,
+          currentState: currentState,
+        }
+      : undefined,
   })),
 
   on(ProtectivedeviceActions.applyCombinationChanges, (state) => ({
-     ...state, 
-     loaded: false,
-     isApplying: true,
+    ...state,
+    loaded: false,
+    isApplying: true,
   })),
   on(ProtectivedeviceActions.applyCombinationChangesSuccess, (state, { applyResponse }) => ({
     ...state,
@@ -78,12 +93,12 @@ const reducer = createReducer(
     error: null,
     isApplying: false,
     applySuccess: applyResponse.success,
-    applyErrors: applyResponse.errors
+    applyErrors: applyResponse.errors,
   })),
   on(ProtectivedeviceActions.applyCombinationChangesFailure, (state, { error }) => ({
-    ...state, 
+    ...state,
     loaded: true,
-    error: error, 
+    error: error,
     isApplying: false,
   })),
 
@@ -91,54 +106,69 @@ const reducer = createReducer(
   on(ProtectivedeviceActions.getCurrentlySelectedDeviceSuccess, (state, { getDeviceResponse }) => ({
     ...state,
     loaded: true,
-    currentlySelectedDeviceData: getDeviceResponse
+    currentlySelectedDeviceData: getDeviceResponse,
   })),
-  on(ProtectivedeviceActions.getCurrentlySelectedDeviceFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+  on(ProtectivedeviceActions.getCurrentlySelectedDeviceFailure, (state, { error }) => ({
+    ...state,
+    error,
+    loaded: true,
+  })),
 
   on(ProtectivedeviceActions.getCombinationOptionsForConductor, (state) => ({ ...state, loaded: false, error: null })),
   on(ProtectivedeviceActions.getCombinationOptionsForConductorSuccess, (state, { deviceCombinationEntity }) => ({
     ...state,
     loaded: true,
-    deviceCombinationEntity: deviceCombinationEntity
+    deviceCombinationEntity: deviceCombinationEntity,
   })),
-  on(ProtectivedeviceActions.getCombinationOptionsForConductorFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+  on(ProtectivedeviceActions.getCombinationOptionsForConductorFailure, (state, { error }) => ({
+    ...state,
+    error,
+    loaded: true,
+  })),
 
   on(ProtectivedeviceActions.getBulkCombinationOptions, (state) => ({ ...state, loaded: false, error: null })),
   on(ProtectivedeviceActions.getBulkCombinationOptionsSuccess, (state, { getBulkCombinationOptionsResponse }) => ({
     ...state,
     loaded: true,
-    getBulkCombinationOptionsResponse: getBulkCombinationOptionsResponse
+    getBulkCombinationOptionsResponse: getBulkCombinationOptionsResponse,
   })),
-  on(ProtectivedeviceActions.getBulkCombinationOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+  on(ProtectivedeviceActions.getBulkCombinationOptionsFailure, (state, { error }) => ({
+    ...state,
+    error,
+    loaded: true,
+  })),
 
-  on(ProtectivedeviceActions.setIsExemptFromEarthFaultSelectivityChecks, (state, { isExemptFromEarthFaultSelectivityChecks, deviceType }) => {
-    const currentState = state.deviceCombinationEntity?.currentState;
-    if (!currentState) return state;
+  on(
+    ProtectivedeviceActions.setIsExemptFromEarthFaultSelectivityChecks,
+    (state, { isExemptFromEarthFaultSelectivityChecks, deviceType }) => {
+      const currentState = state.deviceCombinationEntity?.currentState;
+      if (!currentState) return state;
 
-    // Map deviceType to property name
-    const deviceMap: Record<CircuitProtectionDeviceType, keyof typeof currentState> = {
-      [CircuitProtectionDeviceType.Ocpd]: 'ocpd',
-      [CircuitProtectionDeviceType.AddOnRcd]: 'rcd',
-      [CircuitProtectionDeviceType.AddOnAfdd]: 'afdd',
-    };
+      // Map deviceType to property name
+      const deviceMap: Record<CircuitProtectionDeviceType, keyof typeof currentState> = {
+        [CircuitProtectionDeviceType.Ocpd]: 'ocpd',
+        [CircuitProtectionDeviceType.AddOnRcd]: 'rcd',
+        [CircuitProtectionDeviceType.AddOnAfdd]: 'afdd',
+      };
 
-    const deviceKey = deviceMap[deviceType];
-    if (!deviceKey || !currentState[deviceKey]) return state;
+      const deviceKey = deviceMap[deviceType];
+      if (!deviceKey || !currentState[deviceKey]) return state;
 
-    return {
-      ...state,
-      deviceCombinationEntity: {
-        ...state.deviceCombinationEntity,
-        currentState: {
-          ...currentState,
-          [deviceKey]: {
-            ...currentState[deviceKey],
-            isExemptFromEarthFaultSelectivityChecks,
+      return {
+        ...state,
+        deviceCombinationEntity: {
+          ...state.deviceCombinationEntity,
+          currentState: {
+            ...currentState,
+            [deviceKey]: {
+              ...currentState[deviceKey],
+              isExemptFromEarthFaultSelectivityChecks,
+            },
           },
         },
-      },
-    };
-  }),
+      };
+    }
+  )
 );
 
 export function protectivedeviceReducer(state: ProtectivedeviceState | undefined, action: Action) {

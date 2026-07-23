@@ -24,7 +24,11 @@ import Calculate from './calculate';
 import { LocalizationUtilities } from './localization-utilities';
 import { ObjectUtils } from './utilities.object';
 import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
-import { PointTexts, SegmentLengths, VerticalLengths } from '@hcworkspace/shared/estimating/user-company-settings/model';
+import {
+  PointTexts,
+  SegmentLengths,
+  VerticalLengths,
+} from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 
 @Injectable({
@@ -35,20 +39,36 @@ export default class Decoration {
     private annotationObjectInfo: AnnotationObjectInfo,
     private localizationUtilities: LocalizationUtilities,
     private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
   ) {}
 
   private _sessionOverrides?: {
-  showSegmentLengths?: 'always' | 'whenSelected' | 'never';
-  showVerticalLengths?: 'always' | 'whenSelected' | 'never';
-};
+    showSegmentLengths?: 'always' | 'whenSelected' | 'never';
+    showVerticalLengths?: 'always' | 'whenSelected' | 'never';
+  };
+
+  setSessionOverrides(overrides: {
+    showSegmentLengths?: 'always' | 'whenSelected' | 'never';
+    showVerticalLengths?: 'always' | 'whenSelected' | 'never';
+  }) {
+    this._sessionOverrides = overrides;
+  }
+
+  clearSessionOverrides() {
+    this._sessionOverrides = undefined;
+  }
 
   get showSegmentLengths(): 'always' | 'whenSelected' | 'never' {
     if (this._sessionOverrides?.showSegmentLengths !== undefined) {
       return this._sessionOverrides.showSegmentLengths;
     }
+
     const v = this.sharedUserCompanySettingsApi.canvasSettings().showSegmentLength;
-    return v === SegmentLengths.showAlways ? 'always' : v === SegmentLengths.showWhenSelected ? 'whenSelected' : 'never';
+    return v === SegmentLengths.showAlways
+      ? 'always'
+      : v === SegmentLengths.showWhenSelected
+        ? 'whenSelected'
+        : 'never';
   }
 
   get showVerticalLengths(): 'always' | 'whenSelected' | 'never' {
@@ -56,7 +76,11 @@ export default class Decoration {
       return this._sessionOverrides.showVerticalLengths;
     }
     const v = this.sharedUserCompanySettingsApi.canvasSettings().showVerticalLength;
-    return v === VerticalLengths.showAlways ? 'always' : v === VerticalLengths.showWhenSelected ? 'whenSelected' : 'never';
+    return v === VerticalLengths.showAlways
+      ? 'always'
+      : v === VerticalLengths.showWhenSelected
+        ? 'whenSelected'
+        : 'never';
   }
 
   get showPointText(): 'always' | 'whenSelected' | 'never' {
@@ -271,14 +295,16 @@ export default class Decoration {
             decoration.specialType === DecorationSpecialTypes.adderDecoration ||
             decoration.specialType === DecorationSpecialTypes.elevationDecoration
           ) {
-            visible = _this.showVerticalLengths !== 'never' && Boolean(_this.showVerticalLengths === 'always' || objDecorated.visibleDecorations);
+            visible =
+              _this.showVerticalLengths !== 'never' &&
+              Boolean(_this.showVerticalLengths === 'always' || objDecorated.visibleDecorations);
           } else if (decoration.specialType === DecorationSpecialTypes.textDecoration) {
             visible =
               _this.showPointText === 'always' ||
               (_this.showPointText === 'whenSelected' && Boolean(objDecorated.visibleDecorations));
           } else if (decoration.specialType === DecorationSpecialTypes.lengthDecoration) {
             visible =
-              _this.showSegmentLengths !== 'never' &&
+              (_this.showSegmentLengths !== 'never') &&
               Boolean(_this.showSegmentLengths === 'always' || objDecorated.visibleDecorations);
           }
 
@@ -416,22 +442,22 @@ export default class Decoration {
     });
   }
 
-    bindObjectDecorationsForExport(
-      objects: FabricObject[],
-      scale: Scale,
-      overrides: {
-        showSegmentLengths?: 'always' | 'never';
-        showVerticalLengths?: 'always' | 'whenSelected';
-      }
-    ) {
-      this._sessionOverrides = overrides;
-      try {
-        this.bindObjectDecorations(objects, scale);
-      } finally {
-        this._sessionOverrides = undefined;
-      }
+  bindObjectDecorationsForExport(
+    objects: FabricObject[],
+    scale: Scale,
+    overrides: {
+      showSegmentLengths?: 'always' | 'never';
+      showVerticalLengths?: 'always' | 'whenSelected';
     }
-    
+  ) {
+    this.setSessionOverrides(overrides);
+    try {
+      this.bindObjectDecorations(objects, scale);
+    } finally {
+      this.clearSessionOverrides();
+    }
+  }
+
   private bindElevationIndicator(previousElevation: number, obj: FabricLengthTakeoffCircleAnnotation, scale: Scale) {
     if (this.showVerticalLengths === 'never') {
       return;

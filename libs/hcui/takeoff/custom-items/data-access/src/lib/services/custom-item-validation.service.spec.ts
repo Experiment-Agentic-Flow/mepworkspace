@@ -25,14 +25,11 @@ describe('CustomItemValidationService', () => {
       const subject: CustomItemValidationService = TestBed.inject(CustomItemValidationService);
 
       let emittedResult = null;
-      subject
-        .customItemExists('estimate-id', 'item-description')
-        .subscribe((result) => (emittedResult = result));
+      subject.customItemExists('estimate-id', 'item-description').subscribe((result) => (emittedResult = result));
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const expectedUrl =
-        estimateLineItemURI +
-        '/v1/estimate-id/components/exists?itemDescription=item-description&catalog=Custom';
+        estimateLineItemURI + '/v1/estimate-id/components/exists?itemDescription=item-description&catalog=Custom';
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');

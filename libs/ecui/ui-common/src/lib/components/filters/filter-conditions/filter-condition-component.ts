@@ -1,16 +1,14 @@
-import { Component, Input, Output, EventEmitter } from "@angular/core";
-import { FilterCondition } from "./filter-condition";
-import { TranslocoDirective } from "@jsverse/transloco";
+import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { FilterCondition } from './filter-condition';
+import { TranslocoDirective } from '@jsverse/transloco';
 
-import { FormsModule } from "@angular/forms";
+import { FormsModule } from '@angular/forms';
 
 @Component({
-  selector: "filter-condition",
-  templateUrl: "./filter-condition-component.html",
-  styleUrls: [
-    "./filter-condition-component.css"
-  ],
-  imports: [TranslocoDirective, FormsModule]
+  selector: 'filter-condition',
+  templateUrl: './filter-condition-component.html',
+  styleUrls: ['./filter-condition-component.css'],
+  imports: [TranslocoDirective, FormsModule],
 })
 export class FilterConditionComponent {
   @Input() id: string;

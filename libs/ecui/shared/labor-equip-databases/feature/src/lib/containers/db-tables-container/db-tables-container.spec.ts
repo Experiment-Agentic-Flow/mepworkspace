@@ -5,7 +5,15 @@ import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqTradeDto, LabEqRateTableDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import {
+  LabEqBlendedRateTableDto,
+  LabEqCrewDto,
+  LabEqDbDto,
+  LabEqDbsFacade,
+  LabEqTradeDto,
+  LabEqRateTableDto,
+  LabEqType,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -16,16 +24,14 @@ import { LabEqItem } from '../../models/lab-eq-item.interface';
 import { LabEqItemRow } from '../../models/lab-eq-item-row';
 import { MockComponent } from 'ng-mocks';
 import { LabEqDatabaseTablesContainer } from './db-tables-container';
-import { LabEqDbTableDefinition, TableType } from "../../models/tables";
+import { LabEqDbTableDefinition, TableType } from '../../models/tables';
 
 describe(LabEqDatabaseTablesContainer.name, () => {
   let component: LabEqDatabaseTablesContainer;
   let fixture: ComponentFixture<LabEqDatabaseTablesContainer>;
 
   const selectedDb = new LabEqDbDto();
-  selectedDb.id = 'test-id',
-  selectedDb.name = 'DB',
-  selectedDb.isDeleted = false
+  ((selectedDb.id = 'test-id'), (selectedDb.name = 'DB'), (selectedDb.isDeleted = false));
 
   const LabEqDbFacadeStub = <any>{
     get databases$() {
@@ -44,7 +50,6 @@ describe(LabEqDatabaseTablesContainer.name, () => {
       return of([]);
     },
 
-
     get selectedDbId$() {
       return of('test-id');
     },
@@ -56,30 +61,30 @@ describe(LabEqDatabaseTablesContainer.name, () => {
     get deletedTrade$() {
       return of([]);
     },
-    updateLabEqDb: () => { },
-    setSelectedDbID: () => { },
+    updateLabEqDb: () => {},
+    setSelectedDbID: () => {},
 
-    createTrade: () => { },
-    updateTrade: () => { },
-    deleteTrade: () => { },
+    createTrade: () => {},
+    updateTrade: () => {},
+    deleteTrade: () => {},
 
-    createCrew: () => { },
-    updateCrew: () => { },
-    deleteCrewById: () => { },
+    createCrew: () => {},
+    updateCrew: () => {},
+    deleteCrewById: () => {},
 
-    createBlendedRateTable: () => { },
-    updateBlendedRateTable: () => { },
-    deleteBlendedRateTableById: () => { },
+    createBlendedRateTable: () => {},
+    updateBlendedRateTable: () => {},
+    deleteBlendedRateTableById: () => {},
 
-    createRateTable: () => { },
-    updateRateTable: () => { },
-    deleteRateTableById: () => { },
-    setSelectedRateTableId: () => {}
+    createRateTable: () => {},
+    updateRateTable: () => {},
+    deleteRateTableById: () => {},
+    setSelectedRateTableId: () => {},
   };
 
   const snackBarServiceStub = <any>{
-    show() { },
-    clearEntry() { }
+    show() {},
+    clearEntry() {},
   };
 
   beforeEach(async () => {
@@ -94,20 +99,20 @@ describe(LabEqDatabaseTablesContainer.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
         LabEqDatabaseTablesContainer,
-        MockComponent(LabEqDbTableComponent)
+        MockComponent(LabEqDbTableComponent),
       ],
       providers: [
         { provide: Store },
         { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -119,7 +124,8 @@ describe(LabEqDatabaseTablesContainer.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create the component', () => { // COVERAGE_ONLY
+    it('should create the component', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -174,8 +180,8 @@ describe(LabEqDatabaseTablesContainer.name, () => {
       const item = <LabEqTradeDto>{
         id: 'test-1',
         name: 'test-item-name',
-        code: 'item-code'
-      }
+        code: 'item-code',
+      };
       component.database = selectedDb;
       component.onTradeCreateItem(item);
       expect(facadeStubSpy).toHaveBeenCalledWith(item);
@@ -190,8 +196,8 @@ describe(LabEqDatabaseTablesContainer.name, () => {
       const item = <LabEqTradeDto>{
         id: 'test-1',
         name: 'test-item-name',
-        code: 'item-code'
-      }
+        code: 'item-code',
+      };
       component.onTradeUpdateItem(item);
       expect(facadeStubSpy).toHaveBeenCalledWith(item);
     });
@@ -204,17 +210,17 @@ describe(LabEqDatabaseTablesContainer.name, () => {
       const item = <LabEqItem>{
         id: 'test-1',
         name: 'test-item-name',
-        code: 'item-code'
-      }
+        code: 'item-code',
+      };
       component.onTradeDeleteItem(item.id);
       expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
       expect(component.tableLoading).toBe(true);
     });
   });
 
-
   describe('onBackToDbClicked', () => {
-    it('should navigate back to the database list when clicked', () => { // COVERAGE_ONLY
+    it('should navigate back to the database list when clicked', () => {
+      // COVERAGE_ONLY
       component.onBackToDbClicked();
     });
   });
@@ -226,8 +232,8 @@ describe(LabEqDatabaseTablesContainer.name, () => {
       const item = <LabEqCrewDto>{
         id: 'test-1',
         name: 'test-item-name',
-        code: 'item-code'
-      }
+        code: 'item-code',
+      };
       component.database = selectedDb;
       component.onCrewCreateItem(item);
       expect(facadeStubSpy).toHaveBeenCalledWith(item);
@@ -242,8 +248,8 @@ describe(LabEqDatabaseTablesContainer.name, () => {
       const item = <LabEqCrewDto>{
         id: 'test-1',
         name: 'test-item-name',
-        code: 'item-code'
-      }
+        code: 'item-code',
+      };
       component.onCrewUpdateItem(item);
       expect(facadeStubSpy).toHaveBeenCalledWith(item);
     });
@@ -256,8 +262,8 @@ describe(LabEqDatabaseTablesContainer.name, () => {
       const item = <LabEqItem>{
         id: 'test-1',
         name: 'test-item-name',
-        code: 'item-code'
-      }
+        code: 'item-code',
+      };
       component.onCrewDeleteItem(item.id);
       expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
     });
@@ -270,7 +276,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
       const item = {
         id: 'test-1',
         name: 'test-item-name',
-        code: 'item-code'
+        code: 'item-code',
       } as any as LabEqRateTableDto;
       component.database = selectedDb;
       component.onBlendedRateTableCreate(item);
@@ -286,8 +292,8 @@ describe(LabEqDatabaseTablesContainer.name, () => {
       const item = {
         id: 'test-1',
         name: 'test-item-name',
-        code: 'item-code'
-      }  as any as LabEqRateTableDto;
+        code: 'item-code',
+      } as any as LabEqRateTableDto;
       component.onBlendedRateTableUpdate(item);
       expect(facadeStubSpy).toHaveBeenCalledWith(item);
     });
@@ -300,8 +306,8 @@ describe(LabEqDatabaseTablesContainer.name, () => {
       const item = <LabEqItem>{
         id: 'test-1',
         name: 'test-item-name',
-        code: 'item-code'
-      }
+        code: 'item-code',
+      };
       component.onBlendedRateTableDelete(item.id);
       expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
     });
@@ -311,18 +317,18 @@ describe(LabEqDatabaseTablesContainer.name, () => {
     it('should call createRateTable with default columns and databaseId set when onRateTableCreateItem is called', () => {
       const facadeStub = TestBed.inject(LabEqDbsFacade);
       const facadeStubSpy = jest.spyOn(facadeStub, 'createRateTable');
-      const item = <LabEqRateTableDto><unknown>{
+      const item = <LabEqRateTableDto>(<unknown>{
         id: 'test-1',
         name: 'test-item-name',
-        code: 'item-code'
-      }
+        code: 'item-code',
+      });
       component.database = selectedDb;
       component.onRateTableCreateItem(item);
       expect(facadeStubSpy).toHaveBeenCalledWith(item);
       expect(item.databaseId).toBe(selectedDb.id);
       expect(item.baseRateColumns.length).toBe(2);
       expect(item.userRateColumns.length).toBe(3);
-      expect(item.userRateColumns[0].name).toBe(component.defaultColumnDisplayName("userRate", 0));
+      expect(item.userRateColumns[0].name).toBe(component.defaultColumnDisplayName('userRate', 0));
     });
   });
 
@@ -333,7 +339,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
       const item = {
         id: 'test-1',
         name: 'test-item-name',
-        code: 'item-code'
+        code: 'item-code',
       } as any as LabEqRateTableDto;
       component.onRateTableUpdateItem(item);
       expect(facadeStubSpy).toHaveBeenCalledWith(item);
@@ -347,8 +353,8 @@ describe(LabEqDatabaseTablesContainer.name, () => {
       const item = <LabEqItem>{
         id: 'test-1',
         name: 'test-item-name',
-        code: 'item-code'
-      }
+        code: 'item-code',
+      };
       component.onRateTableDeleteItem(item.id);
       expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
     });
@@ -360,20 +366,28 @@ describe(LabEqDatabaseTablesContainer.name, () => {
       const item = <LabEqItem>{
         id: 'test-1',
         name: 'test-item-name',
-        code: 'item-code'
-      }
+        code: 'item-code',
+      };
       component.blendTable = new LabEqDbTableDefinition(TableType.blends, translocoServiceStub, snackBarServiceStub);
       component.blendTable.selectedRow = new LabEqItemRow(TableType.blends, item);
-      component.selectedTableRow(new LabEqDbTableDefinition(TableType.crews, translocoServiceStub, snackBarServiceStub));
+      component.selectedTableRow(
+        new LabEqDbTableDefinition(TableType.crews, translocoServiceStub, snackBarServiceStub)
+      );
       expect(component.blendTable.selectedRow).toBe(undefined);
 
       component.tradesTable = new LabEqDbTableDefinition(TableType.trades, translocoServiceStub, snackBarServiceStub);
       component.crewsTable = new LabEqDbTableDefinition(TableType.crews, translocoServiceStub, snackBarServiceStub);
-      component.rateTablesTable = new LabEqDbTableDefinition(TableType.rateTables, translocoServiceStub, snackBarServiceStub);
+      component.rateTablesTable = new LabEqDbTableDefinition(
+        TableType.rateTables,
+        translocoServiceStub,
+        snackBarServiceStub
+      );
       component.blendTable = new LabEqDbTableDefinition(TableType.blends, translocoServiceStub, snackBarServiceStub);
       const tradesRow = new LabEqItemRow(TableType.trades, item);
       component.tradesTable.selectedRow = tradesRow;
-      component.selectedTableRow(new LabEqDbTableDefinition(TableType.trades, translocoServiceStub, snackBarServiceStub));
+      component.selectedTableRow(
+        new LabEqDbTableDefinition(TableType.trades, translocoServiceStub, snackBarServiceStub)
+      );
       expect(component.crewsTable.selectedRow).toBe(undefined);
       expect(component.rateTablesTable.selectedRow).toBe(undefined);
       expect(component.blendTable.selectedRow).toBe(undefined);
@@ -382,30 +396,31 @@ describe(LabEqDatabaseTablesContainer.name, () => {
   });
 
   describe('validateDatabaseNameKey', () => {
-    it('should return falsy when name exceeds max length and truthy when name is valid when validating on key press', ()=> {
+    it('should return falsy when name exceeds max length and truthy when name is valid when validating on key press', () => {
       component.databaseNameLogic.value = '';
       expect(component.databaseNameLogic.errorCode).toBe('');
 
       component.databaseNameLogic.value = 'Database Name';
       expect(component.databaseNameLogic.validatorKey()).toBeTruthy();
 
-      component.databaseNameLogic.value = 'Just validating the database name weather it has eighty characters of length or not ';
+      component.databaseNameLogic.value =
+        'Just validating the database name weather it has eighty characters of length or not ';
       expect(component.databaseNameLogic.validatorKey()).toBeFalsy();
     });
   });
 
   describe('validateDatabaseNameBlur', () => {
-    it('should enforce length limits and detect duplicate names when validating on blur', ()=> {
+    it('should enforce length limits and detect duplicate names when validating on blur', () => {
       component.databaseNameLogic.value = '';
       expect(component.databaseNameLogic.validatorBlur()).toBeFalsy();
 
       let database = new LabEqDbDto();
       database.id = '1';
-      database.name = 'DB 1'
+      database.name = 'DB 1';
 
       let database2 = new LabEqDbDto();
       database2.id = '2';
-      database2.name = 'DB 2'
+      database2.name = 'DB 2';
 
       component.databases = [database, database2];
       component.database = database;
@@ -413,7 +428,8 @@ describe(LabEqDatabaseTablesContainer.name, () => {
       component.databaseNameLogic.value = 'Database Name';
       expect(component.databaseNameLogic.validatorBlur()).toBeTruthy();
 
-      component.databaseNameLogic.value = 'Just validating the database name weather it has eighty characters of length or not ';
+      component.databaseNameLogic.value =
+        'Just validating the database name weather it has eighty characters of length or not ';
       expect(component.databaseNameLogic.validatorBlur()).toBeFalsy();
 
       component.databaseNameLogic.value = '1';
@@ -425,29 +441,29 @@ describe(LabEqDatabaseTablesContainer.name, () => {
 
       component.databaseNameLogic.value = 'DB 2';
       expect(component.databaseNameLogic.validatorBlur()).toBeFalsy();
-
     });
   });
 
-
   describe('general', () => {
-    it('should do something when OnXYZDuplicateItem', () => { // COVERAGE_ONLY
+    it('should do something when OnXYZDuplicateItem', () => {
+      // COVERAGE_ONLY
       const item = <LabEqItem>{
         id: 'test-1',
         name: 'test-item-name',
-        code: 'item-code'
-      }
+        code: 'item-code',
+      };
       component.onTradeDuplicateItem(item);
       component.onCrewDuplicateItem(item);
       component.onRateTableDuplicateItem(item);
     });
 
-    it('should do something when OnXYZEditItem', () => { // COVERAGE_ONLY
+    it('should do something when OnXYZEditItem', () => {
+      // COVERAGE_ONLY
       const item = <LabEqItem>{
         id: 'test-1',
         name: 'test-item-name',
-        code: 'item-code'
-      }
+        code: 'item-code',
+      };
       component.onCrewEditItem(item);
       component.onRateTableUpdateItem(item);
     });
@@ -467,6 +483,4 @@ describe(LabEqDatabaseTablesContainer.name, () => {
       expect(spy).toHaveBeenCalledWith(database);
     });
   });
-
-
 });

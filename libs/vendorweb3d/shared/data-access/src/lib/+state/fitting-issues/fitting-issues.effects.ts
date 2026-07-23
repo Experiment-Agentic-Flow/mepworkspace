@@ -6,10 +6,7 @@ import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { Action, Store } from '@ngrx/store';
 import { StateRestoreService } from '../../services/state-restore/state-restore.service';
-import {
-  fittingIssuesInitialState,
-  Vendorweb3dFittingIssuesState,
-} from './fitting-issues.reducer';
+import { fittingIssuesInitialState, Vendorweb3dFittingIssuesState } from './fitting-issues.reducer';
 import { FittingIssuesService } from '../../services/fitting-issues/fitting-issues.service';
 import { getFittingIssuesState } from './fitting-issues.selectors';
 

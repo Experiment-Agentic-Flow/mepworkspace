@@ -9,7 +9,7 @@ export abstract class EstimateTakeoffApi {
     itemDescription: string;
     lineItemType: AnnotationGroupType;
   }>;
-  
+
   abstract toggleTakeoff$: Observable<{ toggleTakeoff: boolean }>;
   abstract readonly isAssemblyReplaced: Signal<boolean>;
   abstract getSelectedItems(): EstimateLineItem[];

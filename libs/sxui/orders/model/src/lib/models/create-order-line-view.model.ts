@@ -1,5 +1,5 @@
-import { OriginalItem } from "@hcworkspace/sxui/procurement-projects/model";
-import { Pricing } from "./common/pricing.model";
+import { OriginalItem } from '@hcworkspace/sxui/procurement-projects/model';
+import { Pricing } from './common/pricing.model';
 
 export interface CreateOrderLineViewModel {
   bomLineId: string;
@@ -15,5 +15,5 @@ export interface CreateOrderLineViewModel {
   costCode: string;
   requestPricing: Pricing;
   isAlternate: boolean;
-  originalItem: OriginalItem
+  originalItem: OriginalItem;
 }

@@ -5,7 +5,7 @@ import { FormControl } from '@angular/forms';
   selector: 'mep-form-license-block',
   templateUrl: './form-license-block.component.html',
   styleUrl: './form-license-block.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class FormLicenseBlockComponent {
   @Input() formControl: FormControl;

@@ -9,8 +9,8 @@ export class EditingUnitRow {
   codeLogic: TextInputLogic = new TextInputLogic();
   nameLogic: TextInputLogic = new TextInputLogic();
   aliasesLogic: TextInputLogic = new TextInputLogic();
-  sourceValueLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V16");
-  targetValueLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V16");
+  sourceValueLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, 'V16');
+  targetValueLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, 'V16');
   unitType: UnitType = new UnitType();
   unitSystem: UnitSystem = new UnitSystem();
   //defaultConversionUnitID: string;
@@ -104,7 +104,7 @@ export class EditingUnitRow {
     );
   }
 
-  static fromUnitVM(unit: UnitVM, allUnits: {id: string; code: string}[]): EditingUnitRow {
+  static fromUnitVM(unit: UnitVM, allUnits: { id: string; code: string }[]): EditingUnitRow {
     let editingUnitRow: EditingUnitRow;
     editingUnitRow = new EditingUnitRow();
     editingUnitRow.unit = unit;
@@ -134,7 +134,7 @@ export class EditingUnitRow {
     return unit;
   }
 
-  applyVMChanges(allUnits: {id: string, code: string}[], forced: boolean = false) {
+  applyVMChanges(allUnits: { id: string; code: string }[], forced: boolean = false) {
     if (this.unit) {
       if (forced) {
         this.codeLogic.errorCode = '';
@@ -145,9 +145,7 @@ export class EditingUnitRow {
         this.codeLogic.setInitialValue(this.unit.code);
         this.sourceCodeLogic.setInitialValue(this.unit.code);
         this.nameLogic.setInitialValue(this.unit.name);
-        this.aliasesLogic.setInitialValue(
-          UnitVM.stringifyAliasCodes(UnitVM.parseAliasCodes(this.unit.aliasCodes))
-        );
+        this.aliasesLogic.setInitialValue(UnitVM.stringifyAliasCodes(UnitVM.parseAliasCodes(this.unit.aliasCodes)));
         this.unitType = this.unit.unitType;
         this.unitSystem = this.unit.unitSystem;
         //this.defaultConversionUnitID = undefined;
@@ -159,12 +157,12 @@ export class EditingUnitRow {
         this.sourceValueLogic.setInitialValue(utf.fromFactor);
         this.targetValueLogic.setInitialValue(utf.toFactor);
 
-        const found = allUnits.find(u => u.code === utf.toCode);
+        const found = allUnits.find((u) => u.code === utf.toCode);
 
         if (found) {
           this.targetUnitID = found.id;
           if (utf.toPower) {
-            this.targetUnitID += "_^" + utf.toPower;
+            this.targetUnitID += '_^' + utf.toPower;
           }
         }
 
@@ -180,9 +178,7 @@ export class EditingUnitRow {
         }
 
         if (this.unit.aliasCodes && this.aliasCodes === this.unit.aliasCodes) {
-          this.aliasesLogic.setInitialValue(
-            UnitVM.stringifyAliasCodes(UnitVM.parseAliasCodes(this.unit.aliasCodes))
-          );
+          this.aliasesLogic.setInitialValue(UnitVM.stringifyAliasCodes(UnitVM.parseAliasCodes(this.unit.aliasCodes)));
         }
 
         const utf = new UnitOfMeasureToFrom();
@@ -200,12 +196,12 @@ export class EditingUnitRow {
           this.defaultConversionUnitCode = this.unit.defaultConversionUnitCode;
         }
 
-        const found = allUnits.find(u => u.code === utf.toCode);
+        const found = allUnits.find((u) => u.code === utf.toCode);
 
         if (found && this.targetUnitID === found.id) {
           this.targetUnitID = found.id;
           if (utf.toPower) {
-            this.targetUnitID += "_^" + utf.toPower;
+            this.targetUnitID += '_^' + utf.toPower;
           }
         }
       }

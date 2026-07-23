@@ -95,6 +95,8 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       return;
     }
 
+    this.decoration.setSessionOverrides({ showSegmentLengths: 'always' });
+
     const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as LengthTakeoffAnnotationTool;
 
     const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
@@ -348,6 +350,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     args.notify ??= !args.continueRun;
 
     this.runStarted = false;
+    this.decoration.clearSessionOverrides();
 
     this.objectsToSave.forEach((obj) => {
       if ('decorations' in obj) {
@@ -583,6 +586,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   }
 
   resetToolState() {
+    this.decoration.clearSessionOverrides();
     this.additionStarts = 0;
     this.checkedDetailScale = false;
     this.isoLengthEntries.length = 0;
@@ -744,7 +748,8 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     elevationPoint.showDecorations(false);
 
     if (elevationPoint.decorations) {
-      elevationPoint.visibleDecorations = this.sharedUserCompanySettingsApi.canvasSettings().showVerticalLength === VerticalLengths.showAlways;
+      elevationPoint.visibleDecorations =
+        this.sharedUserCompanySettingsApi.canvasSettings().showVerticalLength === VerticalLengths.showAlways;
       elevationPoint.showDecorations(true, true);
     }
 

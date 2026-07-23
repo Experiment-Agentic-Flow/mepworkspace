@@ -9,9 +9,7 @@ describe('DisclaimerPopupContentComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [DisclaimerPopupContentComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DisclaimerPopupContentComponent);

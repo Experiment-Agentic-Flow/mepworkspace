@@ -154,6 +154,7 @@ describe('DimensionAnnotationToolHandler', () => {
       subject.onMouseUp({ e: new MouseEvent('test') });
 
       expect(objectFactory.buildLine).toHaveBeenCalled();
+      expect(decoration.setSessionOverrides).toHaveBeenCalledWith({ showSegmentLengths: 'always' });
 
       const pCoords = spyResults.canvas.getPointer;
       const buildLineCoords = jest.spyOn(objectFactory, 'buildLine').mock.lastCall[1];
@@ -206,6 +207,8 @@ describe('DimensionAnnotationToolHandler', () => {
           })
         );
       });
+
+      expect(decoration.clearSessionOverrides).toHaveBeenCalled();
     });
   });
 
@@ -260,6 +263,7 @@ describe('DimensionAnnotationToolHandler', () => {
         expect(canvasRemoveCalls[2][0]).toBe(endVertex);
 
         expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
+        expect(decoration.clearSessionOverrides).toHaveBeenCalled();
 
         expect(result.isExternal).toBe(isExternal);
       });

@@ -63,7 +63,7 @@ describe('Orders Actions', () => {
 
   it('should return load order summaries action', () => {
     expect(OrdersActions.loadOrderSummaries.type).toEqual('[Orders] Load Order Summaries');
-  })
+  });
 
   it('should return load order summaries success action', () => {
     expect(OrdersActions.loadOrderSummariesSuccess.type).toEqual('[Orders] Load Order Summaries Success');

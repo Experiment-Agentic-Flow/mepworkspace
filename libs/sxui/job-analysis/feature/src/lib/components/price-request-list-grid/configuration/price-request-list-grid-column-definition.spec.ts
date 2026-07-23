@@ -1,13 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
-import { PriceRequestListGridColumnDefinition } from "./price-request-list-grid-column-definition";
-import { DistributorPriceItemCellTemplateComponent } from "../templates/distributor-price-item-cell-template.component";
-import { DistributorPriceAltCellTemplateComponent } from "../templates/distributor-price-alt-cell-template.component";
+import { PriceRequestListGridColumnDefinition } from './price-request-list-grid-column-definition';
+import { DistributorPriceItemCellTemplateComponent } from '../templates/distributor-price-item-cell-template.component';
+import { DistributorPriceAltCellTemplateComponent } from '../templates/distributor-price-alt-cell-template.component';
 
 describe('PriceRequestListGridColumnDefinition', () => {
   beforeEach(() => {
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -15,14 +14,11 @@ describe('PriceRequestListGridColumnDefinition', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        PriceRequestListGridColumnDefinition,
-        provideTranslocoLocale(),
-      ],
+      providers: [PriceRequestListGridColumnDefinition, provideTranslocoLocale()],
     });
   });
 
@@ -45,8 +41,8 @@ describe('PriceRequestListGridColumnDefinition', () => {
           filterType: 'exclude',
           allowSorting: true,
           sortOrder: 'asc',
-          allowHeaderFiltering: false
-        }
+          allowHeaderFiltering: false,
+        },
       },
       {
         propertyName: 'branch',
@@ -57,7 +53,7 @@ describe('PriceRequestListGridColumnDefinition', () => {
           allowFiltering: true,
           filterType: 'exclude',
           allowSorting: true,
-          allowHeaderFiltering: true
+          allowHeaderFiltering: true,
         },
       },
       {
@@ -69,7 +65,7 @@ describe('PriceRequestListGridColumnDefinition', () => {
           allowFiltering: true,
           filterType: 'exclude',
           allowSorting: true,
-          allowHeaderFiltering: true
+          allowHeaderFiltering: true,
         },
       },
       {

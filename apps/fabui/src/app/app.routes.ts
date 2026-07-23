@@ -20,7 +20,11 @@ import { menuType } from './menu/menu-type';
 import { MepCustomerComponent } from './mep-customer/mep-customer.component';
 import { modusPreloadResolver } from './module-services/modus-preload.resolver';
 
-const protectedRouteGuards = [canCaptureReturnUrl, canActivateAfterSessionValidation, canActivateWithValidAuthentication];
+const protectedRouteGuards = [
+  canCaptureReturnUrl,
+  canActivateAfterSessionValidation,
+  canActivateWithValidAuthentication,
+];
 const protectedRouteGuardsWithoutReturnUrl = [canActivateAfterSessionValidation, canActivateWithValidAuthentication];
 
 export const appRoutes: Route[] = [

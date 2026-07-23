@@ -155,17 +155,14 @@ We identified and fixed issues with the Transloco localization configuration in 
 ### Current Transloco Configuration
 
 1. **File Structure**
-
    - Translation files are stored in: `apps/fabui-design/src/assets/i18n/`
    - Available files: `en-US.json`, `en.json`
 
 2. **Loader Implementation**
-
    - TranslocoHttpLoader is defined in: `apps/fabui-design/src/app/transloco.loader.ts`
    - The loader looks for files at: `/assets/i18n/${lang}.json`
 
 3. **Angular Configuration**
-
    - Uses the modern functional API with `provideTransloco()` in `app.module.ts`
    - Imports TranslocoModule and TranslocoLocaleModule
 
@@ -198,7 +195,6 @@ The FABUI application was using the SharedApplicationNavigationFeatureModule whi
 ### Fix Applied
 
 1. Created a NavigationStateService implementation in FABUI that implements the required StateService interface:
-
    - Created `apps/fabui-design/src/app/module-services/navigation-state.service.ts`
    - Implemented all required properties and methods from the StateService interface
 
@@ -330,7 +326,6 @@ FABUI was not properly importing the Trimble theme styles, and included unnecess
 ### Fix Applied
 
 1. Created a styles directory structure in FABUI matching the HCUI pattern:
-
    - Added `variables.scss` with color definitions
    - Added `bootstrap-overrides.scss` for Bootstrap customizations
    - Added `devextreme-overrides.scss` for DevExtreme component styling

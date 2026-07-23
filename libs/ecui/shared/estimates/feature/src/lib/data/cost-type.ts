@@ -1,28 +1,33 @@
-import { Estimate } from './estimate'
-import { CostItem } from './cost-item'
-import { ViewRecParent } from '@hcworkspace/ecui/ui-common'
-import { FieldValueRec, FlagField, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
-import { RepositoryById } from "@hcworkspace/ecui/utils-common";
-import { TypeId } from './TypeId'
+import { Estimate } from './estimate';
+import { CostItem } from './cost-item';
+import { ViewRecParent } from '@hcworkspace/ecui/ui-common';
+import { FieldValueRec, FlagField, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { RepositoryById } from '@hcworkspace/ecui/utils-common';
+import { TypeId } from './TypeId';
 import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostTypeFlags, CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostTypeBase } from './cost-type-base';
-import { EstimatingEntity } from './estimating-entity'
+import { EstimatingEntity } from './estimating-entity';
 
 export class CostType extends CostTypeBase implements FieldValueRec, ViewRecParent {
   static typeId = TypeId.CostType;
   static nameof = (name: keyof CostType) => name; // safe way of referencing field names as strings - Intellisense and compiler will complain if name not valid
-  static typeDisplayName = "Cost Type"; // TODO: nomenclature // only for debugging, at this point.
+  static typeDisplayName = 'Cost Type'; // TODO: nomenclature // only for debugging, at this point.
 
   // this is the list of all costItems in the estimate, excluding those that are part of assembly headers or totalling group rows.
   // So any value in these cost items is contributing to the total for the estimate.
   public costItems: RepositoryById<CostItem>;
 
+  constructor(
+    estimateOrEstimateId: string | Estimate,
+    id: string,
+    name: string,
+    code: string,
+    costCategory = CostCategory.Labor
+  ) {
+    super(estimateOrEstimateId, CostType.typeId, id);
 
-  constructor(estimateOrEstimateId: string | Estimate, id: string, name: string, code: string, costCategory = CostCategory.Labor) {
-    super(estimateOrEstimateId, CostType.typeId, id)
-
-    this.name = name || "";
+    this.name = name || '';
     this.code = code ? code : this.name.toIdentifier();
     this.costCategory = costCategory;
     this.costTypeFlags = CostTypeFlags.None;
@@ -34,7 +39,11 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
         this.costTypeFlags = CostTypeFlags.HasRate;
         break;
       case CostCategory.Material:
-        this.costTypeFlags = CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc | CostTypeFlags.QuantityIsNotTotalizable | CostTypeFlags.HasUnit;
+        this.costTypeFlags =
+          CostTypeFlags.ConversionZeroIsOne |
+          CostTypeFlags.ConversionDoNotRecalc |
+          CostTypeFlags.QuantityIsNotTotalizable |
+          CostTypeFlags.HasUnit;
         break;
     }
 
@@ -43,7 +52,10 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
 
   private initialize() {
     //DVRBCB if (!this.costItems)
-    this.costItems = new RepositoryById<CostItem>(ci => this.addCostItem(this, ci), ci => this.removeCostItem(this, ci));
+    this.costItems = new RepositoryById<CostItem>(
+      (ci) => this.addCostItem(this, ci),
+      (ci) => this.removeCostItem(this, ci)
+    );
 
     // TODO: move iconName and costCategory into CostType so we don't need to go to the template
     // TODO: Uncomment if used
@@ -73,43 +85,43 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
 
     Object.setPrototypeOf(defaultRec, CostType.prototype);
 
-    defaultObject[CostType.nameof("id")] = "";
-    defaultObject[CostType.nameof("estimateId")] = "";
+    defaultObject[CostType.nameof('id')] = '';
+    defaultObject[CostType.nameof('estimateId')] = '';
 
-    defaultObject[CostType.nameof("name")] = "";
-    defaultObject[CostType.nameof("code")] = "";
-    defaultObject[CostType.nameof("conversionFlags")] = 0;
+    defaultObject[CostType.nameof('name')] = '';
+    defaultObject[CostType.nameof('code')] = '';
+    defaultObject[CostType.nameof('conversionFlags')] = 0;
 
-    defaultObject[CostType.nameof("quantityAdjustmentMethod")] = 0;
-    defaultObject[CostType.nameof("costAdjustmentMethod")] = 0;
+    defaultObject[CostType.nameof('quantityAdjustmentMethod')] = 0;
+    defaultObject[CostType.nameof('costAdjustmentMethod')] = 0;
 
-    defaultObject[CostType.nameof("iconName")] = "";
-    defaultObject[CostType.nameof("costCategory")] = "";
-    defaultObject[CostType.nameof("order")] = 0;
+    defaultObject[CostType.nameof('iconName')] = '';
+    defaultObject[CostType.nameof('costCategory')] = '';
+    defaultObject[CostType.nameof('order')] = 0;
 
-    defaultObject[CostType.nameof("displayNameConversion")] = "";
-    defaultObject[CostType.nameof("displayNameConversionAdjusted")] = "";
-    defaultObject[CostType.nameof("displayNameConversionUnit")] = "";
+    defaultObject[CostType.nameof('displayNameConversion')] = '';
+    defaultObject[CostType.nameof('displayNameConversionAdjusted')] = '';
+    defaultObject[CostType.nameof('displayNameConversionUnit')] = '';
 
-    defaultObject[CostType.nameof("displayNameCode")] = "";
-    defaultObject[CostType.nameof("displayNameRateTableDatabaseName")] = "";
-    defaultObject[CostType.nameof("displayNameRateTableName")] = "";
-    defaultObject[CostType.nameof("displayNameRateTableColumnName")] = "";
-    defaultObject[CostType.nameof("displayNameQuantity")] = "";
-    defaultObject[CostType.nameof("displayNameQuantityAdjustment")] = "";
-    defaultObject[CostType.nameof("displayNameQuantityAdjustmentMethod")] = "";
-    defaultObject[CostType.nameof("displayNameQuantityAdjusted")] = "";
-    defaultObject[CostType.nameof("displayNameUnit")] = "";
-    defaultObject[CostType.nameof("displayNameRate")] = "";
-    defaultObject[CostType.nameof("displayNameCostAdjustment")] = "";
-    defaultObject[CostType.nameof("displayNameCostAdjustmentMethod")] = "";
-    defaultObject[CostType.nameof("displayNameRateAdjusted")] = "";
-    defaultObject[CostType.nameof("displayNameUnitCost")] = "";
-    defaultObject[CostType.nameof("displayNameUnitCostAdjusted")] = "";
-    defaultObject[CostType.nameof("displayNameTotal")] = "";
-    defaultObject[CostType.nameof("displayNameTotalAdjusted")] = "";
-    defaultObject[CostType.nameof("displayNameGrossUnitCost")] = "";
-    defaultObject[CostType.nameof("displayNameGrossTotal")] = "";
+    defaultObject[CostType.nameof('displayNameCode')] = '';
+    defaultObject[CostType.nameof('displayNameRateTableDatabaseName')] = '';
+    defaultObject[CostType.nameof('displayNameRateTableName')] = '';
+    defaultObject[CostType.nameof('displayNameRateTableColumnName')] = '';
+    defaultObject[CostType.nameof('displayNameQuantity')] = '';
+    defaultObject[CostType.nameof('displayNameQuantityAdjustment')] = '';
+    defaultObject[CostType.nameof('displayNameQuantityAdjustmentMethod')] = '';
+    defaultObject[CostType.nameof('displayNameQuantityAdjusted')] = '';
+    defaultObject[CostType.nameof('displayNameUnit')] = '';
+    defaultObject[CostType.nameof('displayNameRate')] = '';
+    defaultObject[CostType.nameof('displayNameCostAdjustment')] = '';
+    defaultObject[CostType.nameof('displayNameCostAdjustmentMethod')] = '';
+    defaultObject[CostType.nameof('displayNameRateAdjusted')] = '';
+    defaultObject[CostType.nameof('displayNameUnitCost')] = '';
+    defaultObject[CostType.nameof('displayNameUnitCostAdjusted')] = '';
+    defaultObject[CostType.nameof('displayNameTotal')] = '';
+    defaultObject[CostType.nameof('displayNameTotalAdjusted')] = '';
+    defaultObject[CostType.nameof('displayNameGrossUnitCost')] = '';
+    defaultObject[CostType.nameof('displayNameGrossTotal')] = '';
 
     Object.assign(defaultRec, defaultObject);
     CostType.defaultCostType = defaultRec;
@@ -147,7 +159,7 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
     const defaultCostType = CostType.defaultRecord();
     const defaultCostTypeKeys = this.defaultObjectKeys();
 
-    defaultCostTypeKeys.forEach(key => {
+    defaultCostTypeKeys.forEach((key) => {
       if (this[key] !== undefined) {
         dto[key] = this[key];
       } else if (!sparse) {
@@ -162,7 +174,7 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
     const defaultCostType = CostType.defaultRecord();
     const defaultCostTypeKeys = this.defaultObjectKeys();
 
-    defaultCostTypeKeys.forEach(key => {
+    defaultCostTypeKeys.forEach((key) => {
       if (dto[key] != undefined) {
         this[key] = dto[key];
       } else if (!sparse) {
@@ -172,7 +184,7 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
   }
 
   static decomposeCostKey(key: string): string[] {
-    return key.split("@");
+    return key.split('@');
   }
 
   public getAllChildren(typeId: string): CostItem[] {
@@ -210,8 +222,7 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
     }
   }
 
-  public removeCostItem(costType: CostType, costItem: CostItem): void {
-  }
+  public removeCostItem(costType: CostType, costItem: CostItem): void {}
 
   public initializeCostItem(costItem: CostItem): void {
     costItem.costType = this;
@@ -254,7 +265,11 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
   }
 
   static hasHours(costType: CostType) {
-    return costType.costCategory === CostCategory.Labor || costType.costCategory === CostCategory.Equipment || costType.costCategory === CostCategory.Subcontractor;
+    return (
+      costType.costCategory === CostCategory.Labor ||
+      costType.costCategory === CostCategory.Equipment ||
+      costType.costCategory === CostCategory.Subcontractor
+    );
   }
 
   public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any): TrackableChangeUpdate {

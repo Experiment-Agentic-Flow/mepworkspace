@@ -17,7 +17,10 @@ describe('BidBreakdownDefinitionsGridColumnDefinition', () => {
     });
 
     TestBed.configureTestingModule({
-      providers: [BidBreakdownDefinitionsGridColumnDefinition, { provide: TranslocoService, useValue: translocoService }],
+      providers: [
+        BidBreakdownDefinitionsGridColumnDefinition,
+        { provide: TranslocoService, useValue: translocoService },
+      ],
     });
 
     service = TestBed.inject(BidBreakdownDefinitionsGridColumnDefinition);
@@ -91,7 +94,9 @@ describe('BidBreakdownDefinitionsGridColumnDefinition', () => {
     it('should translate column captions', () => {
       service.getColumns();
 
-      expect(translocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownDefinitionsGrid.columns.name');
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'bidBreakdownFeature.bidBreakdownDefinitionsGrid.columns.name'
+      );
       expect(translocoService.translate).toHaveBeenCalledWith(
         'bidBreakdownFeature.bidBreakdownDefinitionsGrid.columns.unallocatedCost'
       );

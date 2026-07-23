@@ -4,7 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
 import { ProtectionComponent } from 'libs/electricaldomain/common/components/protection/src/lib/protection/protection.component';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import {
+  CircuitProtectionDeviceType,
+  DeviceCombinationEntity,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
@@ -12,10 +15,10 @@ import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/d
 import { Observable, Subscription } from 'rxjs';
 
 @Component({
-    selector: 'mep-distributionboard-incomerprotection',
-    templateUrl: './distributionboard-incomerprotection.component.html',
-    styleUrls: ['./distributionboard-incomerprotection.component.scss'],
-    imports: [CommonModule, FormsModule, UiconfigDirective, ProtectionComponent]
+  selector: 'mep-distributionboard-incomerprotection',
+  templateUrl: './distributionboard-incomerprotection.component.html',
+  styleUrls: ['./distributionboard-incomerprotection.component.scss'],
+  imports: [CommonModule, FormsModule, UiconfigDirective, ProtectionComponent],
 })
 export class DistributionBoardIncomerProtectionComponent implements OnInit, OnDestroy {
   projectId: string;
@@ -23,15 +26,16 @@ export class DistributionBoardIncomerProtectionComponent implements OnInit, OnDe
   locationId: string;
 
   deviceCombinationEntity$: Observable<DeviceCombinationEntity | undefined>;
-  subscriptions: Subscription[] = []
-  isInputEnabledSignal: Signal<boolean>; 
+  subscriptions: Subscription[] = [];
+  isInputEnabledSignal: Signal<boolean>;
 
-  constructor(private protectivedeviceFacade: ProtectivedeviceFacade, 
+  constructor(
+    private protectivedeviceFacade: ProtectivedeviceFacade,
     route: ActivatedRoute,
-    private navigationService: ProtectivedeviceSelectorNavigationService, 
-    private saveService: ProtectivedeviceSaveService, 
-    private uiConfigReaderService: UiConfigReaderService) {
-
+    private navigationService: ProtectivedeviceSelectorNavigationService,
+    private saveService: ProtectivedeviceSaveService,
+    private uiConfigReaderService: UiConfigReaderService
+  ) {
     this.projectId = route.parent?.snapshot.paramMap.get('projectId') ?? '';
     this.dbId = route.parent?.snapshot.paramMap.get('dbId') ?? '';
     this.locationId = 'INPUT';
@@ -40,11 +44,11 @@ export class DistributionBoardIncomerProtectionComponent implements OnInit, OnDe
 
     this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$;
 
-   this.isInputEnabledSignal = protectivedeviceFacade.inputEnabledSignal
+    this.isInputEnabledSignal = protectivedeviceFacade.inputEnabledSignal;
   }
 
   ngOnInit(): void {
-    if(!this.uiConfigReaderService.getUiConfig('distributionboard.navigation.protection').visible) {
+    if (!this.uiConfigReaderService.getUiConfig('distributionboard.navigation.protection').visible) {
       return;
     }
 
@@ -72,9 +76,12 @@ export class DistributionBoardIncomerProtectionComponent implements OnInit, OnDe
     this.protectivedeviceFacade.removeDevice(this.projectId, this.dbId, this.locationId, deviceType);
   }
 
-  onUpdateIsExemptFromEarthFaultSelectivityChecks(event: { isExempt: boolean; deviceType: CircuitProtectionDeviceType }): void {
+  onUpdateIsExemptFromEarthFaultSelectivityChecks(event: {
+    isExempt: boolean;
+    deviceType: CircuitProtectionDeviceType;
+  }): void {
     this.protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks(event.isExempt, event.deviceType);
-  } 
+  }
 
   saveDbIncomerProtection(): void {
     this.protectivedeviceFacade.applyCombinationChanges(this.projectId, this.dbId, this.locationId);

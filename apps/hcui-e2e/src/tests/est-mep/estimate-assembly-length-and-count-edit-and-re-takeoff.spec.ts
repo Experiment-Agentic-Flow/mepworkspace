@@ -5,16 +5,16 @@
 // spec: specs/est-mep-estimate-assembly-length-and-count-edit-and-re-takeoff.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import type { IEstimateLineItem } from "../../core/configuration/types";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { EstimatePage } from "../../pages/estimate.page";
+import { test, expect } from '../../fixtures/index';
+import type { IEstimateLineItem } from '../../core/configuration/types';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { EstimatePage } from '../../pages/estimate.page';
 import {
   assertRowFieldValuesForDescription,
   assertRowTextValuesForDescription,
   assertSingleAuditRowMatches,
   type AuditTrailRowExpectation,
-} from "../../utils/audit-trail-assertions";
+} from '../../utils/audit-trail-assertions';
 
 /**
  * HON-38423 — Edit a length+count composite Trimble assembly takeoff and
@@ -67,20 +67,20 @@ function normaliseLineItemResponse(
   estimateId: string
 ): IEstimateLineItem {
   return {
-    id: raw.header?.id ?? "",
+    id: raw.header?.id ?? '',
     estimateId,
     itemDescription: raw.header?.itemDescription,
     children: (raw.components ?? []).map((c) => ({
-      id: c.id ?? "",
+      id: c.id ?? '',
       estimateId,
     })),
   };
 }
 
-test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
+test.describe('Estimate Assembly Length + Count Edit + Re-Takeoff (UI)', () => {
   test.setTimeout(300_000);
 
-  test("edit a length+count assembly takeoff and re-take it off from Estimate Assemblies tab", async ({
+  test('edit a length+count assembly takeoff and re-take it off from Estimate Assemblies tab', async ({
     page,
     sharedTakeoffEstimate,
     estimatesApi,
@@ -122,9 +122,7 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
     // ── Step 2 — Navigate to the Estimate detail page ─────────────
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
     await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);
@@ -149,9 +147,8 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
     // `/assemblies/` prefix.
     const seedResponsePromise = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(
-          resp.url()
-        ) && resp.request().method() === "POST",
+        /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url()) &&
+        resp.request().method() === 'POST',
       { timeout: 60_000 }
     );
 
@@ -178,7 +175,7 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
 
     const seedRawResponse = await seedResponsePromise;
     if (!seedRawResponse.ok()) {
-      const body = await seedRawResponse.text().catch(() => "<unreadable body>");
+      const body = await seedRawResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[EstimateAssemblyLengthAndCountEditAndReTakeoff] Seed POST returned ` +
           `${seedRawResponse.status()} ${seedRawResponse.statusText()} - ${body}`
@@ -187,10 +184,7 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
 
     // v1 response shape: { header: { id, itemDescription, ... }, components: [...] }
     const seedRaw = await seedRawResponse.json();
-    const seedLineItem = normaliseLineItemResponse(
-      seedRaw,
-      sharedTakeoffEstimate.estimateId
-    );
+    const seedLineItem = normaliseLineItemResponse(seedRaw, sharedTakeoffEstimate.estimateId);
 
     lineItemCleanup.stashIds(seedLineItem);
     expect(
@@ -203,15 +197,11 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
 
     // ── Step 4 — Verify seeded row in Audit Trail ─────────────────
     const expectedAfterSeed: AuditTrailRowExpectation = {
-      text: { origin: "Manual", drawingId: "No drawing" },
+      text: { origin: 'Manual', drawingId: 'No drawing' },
       numeric: { length: seedLength, count: seedCount },
     };
     let auditTrail = await estimatePage.openAuditTrailTab();
-    await assertSingleAuditRowMatches(
-      auditTrail,
-      assemblyDescription,
-      expectedAfterSeed
-    );
+    await assertSingleAuditRowMatches(auditTrail, assemblyDescription, expectedAfterSeed);
 
     // ── Step 5 — Edit description only (catalog flip requirement) ──
     //
@@ -232,9 +222,8 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
     // only create uses v1.
     const editResponsePromise = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v2\/assemblylineitem\/update(?:\?|$)/.test(
-          resp.url()
-        ) && resp.request().method() === "POST",
+        /\/estimatelineitem\/v2\/assemblylineitem\/update(?:\?|$)/.test(resp.url()) &&
+        resp.request().method() === 'POST',
       { timeout: 60_000 }
     );
 
@@ -244,7 +233,7 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
 
     const editRawResponse = await editResponsePromise;
     if (!editRawResponse.ok()) {
-      const body = await editRawResponse.text().catch(() => "<unreadable body>");
+      const body = await editRawResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[EstimateAssemblyLengthAndCountEditAndReTakeoff] Edit POST returned ` +
           `${editRawResponse.status()} ${editRawResponse.statusText()} - ${body}`
@@ -253,10 +242,7 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
 
     // v2 /assemblylineitem/update echoes { id } only (in-place mutation).
     const editBody = (await editRawResponse.json()) as { id?: string };
-    expect(
-      editBody.id,
-      "Edit POST must echo the SAME id as the seed (in-place mutation)."
-    ).toBe(seedLineItem.id);
+    expect(editBody.id, 'Edit POST must echo the SAME id as the seed (in-place mutation).').toBe(seedLineItem.id);
 
     await expect(editPanel.panel).toBeHidden({ timeout: 30_000 });
 
@@ -270,27 +256,21 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
     // that were not part of the edit payload.
     auditTrail = await estimatePage.openAuditTrailTab();
     const expectedAfterEdit: AuditTrailRowExpectation = {
-      text: { origin: "Manual", drawingId: "No drawing" },
+      text: { origin: 'Manual', drawingId: 'No drawing' },
       numeric: { length: seedLength, count: seedCount },
     };
-    await assertSingleAuditRowMatches(
-      auditTrail,
-      editedDescription,
-      expectedAfterEdit
-    );
+    await assertSingleAuditRowMatches(auditTrail, editedDescription, expectedAfterEdit);
 
     // ── Step 7 — Re-takeoff via Estimate Assemblies tab ───────────
-    const estimateAssembliesTab =
-      await estimatePage.openEstimateAssembliesTab();
+    const estimateAssembliesTab = await estimatePage.openEstimateAssembliesTab();
     await estimateAssembliesTab.selectRowByDescription(editedDescription);
 
     // Register the create-POST listener for the re-takeoff — same
     // v1 endpoint as the seed (see Step 3 listener comment above).
     const reTakeoffResponsePromise = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(
-          resp.url()
-        ) && resp.request().method() === "POST",
+        /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url()) &&
+        resp.request().method() === 'POST',
       { timeout: 60_000 }
     );
 
@@ -307,9 +287,7 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
 
     const reTakeoffRawResponse = await reTakeoffResponsePromise;
     if (!reTakeoffRawResponse.ok()) {
-      const body = await reTakeoffRawResponse
-        .text()
-        .catch(() => "<unreadable body>");
+      const body = await reTakeoffRawResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[EstimateAssemblyLengthAndCountEditAndReTakeoff] Re-takeoff POST returned ` +
           `${reTakeoffRawResponse.status()} ${reTakeoffRawResponse.statusText()} - ${body}`
@@ -323,10 +301,7 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
     );
 
     lineItemCleanup.stashIds(reTakeoffLineItem);
-    expect(
-      reTakeoffLineItem.id,
-      "Re-takeoff POST must return a new parent id distinct from the seed."
-    ).toBeTruthy();
+    expect(reTakeoffLineItem.id, 'Re-takeoff POST must return a new parent id distinct from the seed.').toBeTruthy();
     expect(reTakeoffLineItem.id).not.toBe(seedLineItem.id);
     expect(reTakeoffLineItem.itemDescription).toBe(editedDescription);
 
@@ -334,34 +309,17 @@ test.describe("Estimate Assembly Length + Count Edit + Re-Takeoff (UI)", () => {
 
     // ── Step 8 — Verify audit trail has 2 rows with lengths [10,20] and counts [5,10]
     auditTrail = await estimatePage.openAuditTrailTab();
-    await expect
-      .poll(
-        async () => auditTrail.rowByDescription(editedDescription).count(),
-        { timeout: 60_000 }
-      )
-      .toBe(2);
+    await expect.poll(async () => auditTrail.rowByDescription(editedDescription).count(), { timeout: 60_000 }).toBe(2);
 
     // Assert the length axis across both rows (order-independent).
-    await assertRowFieldValuesForDescription(auditTrail, editedDescription, "length", [
-      seedLength,
-      reTakeoffLength,
-    ]);
+    await assertRowFieldValuesForDescription(auditTrail, editedDescription, 'length', [seedLength, reTakeoffLength]);
 
     // Assert the count axis across both rows (order-independent).
-    await assertRowFieldValuesForDescription(auditTrail, editedDescription, "count", [
-      seedCount,
-      reTakeoffCount,
-    ]);
+    await assertRowFieldValuesForDescription(auditTrail, editedDescription, 'count', [seedCount, reTakeoffCount]);
 
     // Assert the text fields across both rows (order-independent).
-    await assertRowTextValuesForDescription(auditTrail, editedDescription, "origin", [
-      "Manual",
-      "Manual",
-    ]);
-    await assertRowTextValuesForDescription(auditTrail, editedDescription, "drawingId", [
-      "No drawing",
-      "No drawing",
-    ]);
+    await assertRowTextValuesForDescription(auditTrail, editedDescription, 'origin', ['Manual', 'Manual']);
+    await assertRowTextValuesForDescription(auditTrail, editedDescription, 'drawingId', ['No drawing', 'No drawing']);
 
     // ── Step 9 — Clean up created line items ─────────────────────
     // Happy-path explicit delete; the lineItemCleanup fixture will also

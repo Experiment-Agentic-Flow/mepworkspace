@@ -23,7 +23,7 @@ import { TakeoffLaborGridColumnDefinition } from './configuration/takeoff-labor-
       multi: true,
     },
   ],
-  standalone: false
+  standalone: false,
 })
 export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
   @Input() laborColumnCaption: string = null;

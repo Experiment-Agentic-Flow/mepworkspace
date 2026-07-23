@@ -28,8 +28,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
     private estimatesFacade: HcuiEstimatesFacade,
     private route: ActivatedRoute,
     private projectsApi: ProjectsApi,
-    private authenticateApi: AuthenticateApi, 
-
+    private authenticateApi: AuthenticateApi
   ) {
     this.isAuthenticated$ = authenticateApi.isAuthenticated$;
 
@@ -61,7 +60,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
 
         if (!selectedProject) {
           this.projectsApi.setProjectWithoutAccess(this.projectId);
-          } else {
+        } else {
           this.projectsApi.selectProject(this.projectId);
         }
       });

@@ -10,9 +10,7 @@ import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-
 import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 import { HcuiMcaaFeatureModule } from '@hcworkspace/hcui/mcaa/feature';
-import {
-  HcuiProjectsFeatureModule,
-} from '@hcworkspace/hcui/projects/feature';
+import { HcuiProjectsFeatureModule } from '@hcworkspace/hcui/projects/feature';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
 import { HcuiSharedUtilBreadcrumbsModule } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { StateService as TakeoffCustomItemsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
@@ -36,9 +34,7 @@ import {
 import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-import {
-  SharedApplicationLoginOrchestrationDataAccessModule,
-} from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   NAVIGATION_STATE_SERVICE,
@@ -217,7 +213,6 @@ import { of } from 'rxjs';
 import { TrimbleContentExplorerSearchConfigFactory } from './services/factories/trimble-content-explorer-search-config.factory';
 import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
-
 const providers: EnvironmentProviders | Provider = [
   {
     provide: ENVIRONMENT_TYPE,
@@ -321,6 +316,8 @@ const providers: EnvironmentProviders | Provider = [
       feature_debugPanel: featureFlagsApi.getFlagStatus('LC_DebugTools'),
       feature_mergeSplit: featureFlagsApi.getFlagStatus('TruEst_LC_MergeSplitAnnotations'),
       feature_multiPage: featureFlagsApi.getFlagStatus('TruEst_LC_MultiPageRuns'),
+      feature_ai_auto_count: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoCountAI'),
+      feature_ai_auto_count_toggle: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoCountAIToggle'),
       feature_ai_takeoff_receptacles: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles'),
       feature_ai_takeoff_all: computed(
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffAll')()
@@ -371,9 +368,9 @@ const providers: EnvironmentProviders | Provider = [
     provide: NAVIGATION_STATE_SERVICE,
     useExisting: NavigationStateService,
   },
-  { 
-    provide: LOGIN_ORCHESTRATION_SKU, 
-    useValue: 'estimationmepSku' 
+  {
+    provide: LOGIN_ORCHESTRATION_SKU,
+    useValue: 'estimationmepSku',
   },
   {
     provide: EstimatesConfig,

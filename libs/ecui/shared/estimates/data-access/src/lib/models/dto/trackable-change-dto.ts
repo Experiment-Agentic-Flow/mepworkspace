@@ -1,4 +1,4 @@
-import { ChangeMethod, ChangeType } from "@hcworkspace/ecui/utils-common-model";
+import { ChangeMethod, ChangeType } from '@hcworkspace/ecui/utils-common-model';
 
 // TODO: Sync up w/ backend's
 export class TrackableChangeDto {
@@ -13,8 +13,8 @@ export class TrackableChangeDto {
   timeStamp: Date;
   userId: string;
   userName: string;
-  fromValues: {[fieldName: string]: any};
-  toValues: {[fieldName: string]: any};
+  fromValues: { [fieldName: string]: any };
+  toValues: { [fieldName: string]: any };
   addedRecord: any;
   deletedRecord: any;
 }

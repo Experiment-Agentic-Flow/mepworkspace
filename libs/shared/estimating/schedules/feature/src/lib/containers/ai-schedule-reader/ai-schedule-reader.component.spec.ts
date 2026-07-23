@@ -117,16 +117,15 @@ describe('AiScheduleReaderComponent ', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-          }).overrideComponent(AiScheduleReaderComponent, {
+    })
+      .overrideComponent(AiScheduleReaderComponent, {
         set: {
-          providers: [
-            { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
-          ],
+          providers: [{ provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi }],
         },
-    }).compileComponents();
-   
+      })
+      .compileComponents();
   });
 
   function initComponent() {
@@ -168,14 +167,14 @@ describe('AiScheduleReaderComponent ', () => {
             selectedEstimateId: signal('123'),
             selectedEstimateId$: estimateIdSubject.asObservable(),
             selectedEstimate$: selectedEstimateSubject.asObservable(),
-          }
+          },
         });
 
         TestBed.overrideProvider(AnnotationStylesApi, {
           useValue: {
             jobStyles$: testJobStylesSubject.asObservable(),
             loadJobStyles: jest.fn(),
-          }
+          },
         });
 
         initComponent();
@@ -206,14 +205,14 @@ describe('AiScheduleReaderComponent ', () => {
             selectedEstimateId: signal('current-job-id'),
             selectedEstimateId$: estimateIdSubject.asObservable(),
             selectedEstimate$: selectedEstimateSubject.asObservable(),
-          }
+          },
         });
 
         TestBed.overrideProvider(AnnotationStylesApi, {
           useValue: {
             jobStyles$: testJobStylesSubject.asObservable(),
             loadJobStyles: jest.fn(),
-          }
+          },
         });
 
         initComponent();
@@ -244,14 +243,14 @@ describe('AiScheduleReaderComponent ', () => {
             selectedEstimateId: signal('same-job-id'),
             selectedEstimateId$: estimateIdSubject.asObservable(),
             selectedEstimate$: selectedEstimateSubject.asObservable(),
-          }
+          },
         });
 
         TestBed.overrideProvider(AnnotationStylesApi, {
           useValue: {
             jobStyles$: testJobStylesSubject.asObservable(),
             loadJobStyles: jest.fn(),
-          }
+          },
         });
 
         initComponent();
@@ -436,7 +435,7 @@ describe('AiScheduleReaderComponent ', () => {
           cancelSelectionRectangle: jest.fn(),
           cancelAllSelectionRectangles: jest.fn(),
         };
-        
+
         const estimate: Estimate = {
           id: '123',
           name: 'estimateName',
@@ -453,18 +452,18 @@ describe('AiScheduleReaderComponent ', () => {
             selectedEstimateId: signal('123'),
             selectedEstimateId$: estimateIdSubject.asObservable(),
             selectedEstimate$: selectedEstimateSubject.asObservable(),
-          }
+          },
         });
 
         TestBed.overrideProvider(AnnotationStylesApi, {
           useValue: {
             jobStyles$: testJobStylesSubject.asObservable(),
             loadJobStyles: jest.fn(),
-          }
+          },
         });
-        
+
         TestBed.overrideProvider(SharedGraphicalTakeoffApi, { useValue: mockApi });
-        
+
         initComponent();
         tick();
 
@@ -472,11 +471,8 @@ describe('AiScheduleReaderComponent ', () => {
         loadedDrawingSubject.next('1');
 
         tick(10);
-        
-        expect(mockApi.setCanvasTool).toHaveBeenCalledWith(
-          { name: MiscFabricGroupType.selectionRectangle },
-          false
-        );
+
+        expect(mockApi.setCanvasTool).toHaveBeenCalledWith({ name: MiscFabricGroupType.selectionRectangle }, false);
       }));
 
       it('should not activate the lasso tool when drawing id is null', fakeAsync(() => {
@@ -506,18 +502,18 @@ describe('AiScheduleReaderComponent ', () => {
             selectedEstimateId: signal('123'),
             selectedEstimateId$: estimateIdSubject.asObservable(),
             selectedEstimate$: selectedEstimateSubject.asObservable(),
-          }
+          },
         });
 
         TestBed.overrideProvider(AnnotationStylesApi, {
           useValue: {
             jobStyles$: testJobStylesSubject.asObservable(),
             loadJobStyles: jest.fn(),
-          }
+          },
         });
-        
+
         TestBed.overrideProvider(SharedGraphicalTakeoffApi, { useValue: mockApi });
-        
+
         initComponent();
         tick();
 
@@ -558,14 +554,14 @@ describe('AiScheduleReaderComponent ', () => {
             selectedEstimateId: signal('123'),
             selectedEstimateId$: estimateIdSubject.asObservable(),
             selectedEstimate$: selectedEstimateSubject.asObservable(),
-          }
+          },
         });
 
         TestBed.overrideProvider(AnnotationStylesApi, {
           useValue: {
             jobStyles$: testJobStylesSubject.asObservable(),
             loadJobStyles: jest.fn(),
-          }
+          },
         });
 
         TestBed.overrideProvider(SchedulesFacade, { useValue: mockFacade });
@@ -614,14 +610,14 @@ describe('AiScheduleReaderComponent ', () => {
             selectedEstimateId: signal('123'),
             selectedEstimateId$: estimateIdSubject.asObservable(),
             selectedEstimate$: selectedEstimateSubject.asObservable(),
-          }
+          },
         });
 
         TestBed.overrideProvider(AnnotationStylesApi, {
           useValue: {
             jobStyles$: testJobStylesSubject.asObservable(),
             loadJobStyles: jest.fn(),
-          }
+          },
         });
 
         TestBed.overrideProvider(SchedulesFacade, { useValue: mockFacade });
@@ -671,14 +667,14 @@ describe('AiScheduleReaderComponent ', () => {
             selectedEstimateId: signal('123'),
             selectedEstimateId$: estimateIdSubject.asObservable(),
             selectedEstimate$: selectedEstimateSubject.asObservable(),
-          }
+          },
         });
 
         TestBed.overrideProvider(AnnotationStylesApi, {
           useValue: {
             jobStyles$: testJobStylesSubject.asObservable(),
             loadJobStyles: jest.fn(),
-          }
+          },
         });
 
         TestBed.overrideProvider(SchedulesFacade, { useValue: mockFacade });
@@ -691,9 +687,9 @@ describe('AiScheduleReaderComponent ', () => {
         // Emit from failed observable
         failedSubject.next({ error: 'Test error' });
         tick();
-        
+
         expect(component.noResultsFound).toBe(true);
-        
+
         // Reset for next test
         component.noResultsFound = false;
 
@@ -709,7 +705,7 @@ describe('AiScheduleReaderComponent ', () => {
   describe('onSelectedDrawingChanged', () => {
     it('should call scheduleDrawingSelected with the provided drawing', () => {
       const mockDrawing = { id: '1', name: 'Test Drawing', isDigitalDrawing: true } as Drawing;
-      
+
       jest.spyOn(schedulesFacade, 'scheduleDrawingSelected');
       initComponent();
 
@@ -719,12 +715,11 @@ describe('AiScheduleReaderComponent ', () => {
     });
   });
 
-   describe('onClosePopUp', () => {
+  describe('onClosePopUp', () => {
     it('should emit cancelButton clicked and reset the reader state', () => {
       initComponent();
       jest.spyOn(component.cancelButtonClicked, 'emit');
       jest.spyOn(component, 'resetReader').mockReturnValue();
-
 
       component.onClosePopUp();
       expect(component.cancelButtonClicked.emit).toHaveBeenCalled();
@@ -736,7 +731,7 @@ describe('AiScheduleReaderComponent ', () => {
     it('should reset the reader state', () => {
       jest.spyOn(schedulesFacade, 'scheduleDrawingSelected');
       jest.spyOn(sharedGraphicalTakeoffApi, 'cancelAllSelectionRectangles');
-      initComponent();  
+      initComponent();
 
       component.resetReader();
 
@@ -748,13 +743,13 @@ describe('AiScheduleReaderComponent ', () => {
   describe('onCancelButtonClicked', () => {
     it('should collect pending schedule IDs for the selected drawing and call facade.createAiDesignationCancelled', () => {
       initComponent();
-      
+
       jest.spyOn(schedulesFacade, 'cancelAllScannedSchedules');
       jest.spyOn(component, 'resetReader').mockReturnValue();
       jest.spyOn(component.cancelButtonClicked, 'emit');
 
       component.onCancelButtonClicked(new Event('click'));
-      
+
       expect(schedulesFacade.cancelAllScannedSchedules).toHaveBeenCalled();
       expect(component.resetReader).toHaveBeenCalled();
       expect(component.cancelButtonClicked.emit).toHaveBeenCalled();
@@ -775,16 +770,16 @@ describe('AiScheduleReaderComponent ', () => {
           drawingId: 'drawing-2',
           designations: [<any>{ id: '12345' }],
           name: 'Schedule 2',
-        }
+        },
       ] as AISchedule[];
-      
+
       schedulesFacade.aiSchedulesPending = signal(mockSchedules);
       jest.spyOn(schedulesFacade, 'aiSchedulesPending').mockReturnValue(mockSchedules);
-      
+
       initComponent();
-      
+
       fixture.detectChanges();
-      
+
       estimatesApi.selectedEstimateId = signal('estimate-1');
       schedulesFacade.aiSelectedDrawing = signal({ id: 'drawing-1' } as Drawing);
 

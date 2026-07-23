@@ -35,19 +35,22 @@ describe('AppComponent', () => {
       imports: [RouterTestingModule],
       declarations: [LayoutComponent],
       providers: [
-        { 
-          provide: TranslocoService, 
-          useFactory: () => MockService(TranslocoService, {
-            missingHandler: { logMissingKey: false },
-            events$: of(EMPTY),
-          } as any),
+        {
+          provide: TranslocoService,
+          useFactory: () =>
+            MockService(TranslocoService, {
+              missingHandler: { logMissingKey: false },
+              events$: of(EMPTY),
+            } as any),
         },
-        { 
-          provide: TranslocoLocaleService, 
+        {
+          provide: TranslocoLocaleService,
           useValue: {
-            getLocale() { return 'en-US' },
+            getLocale() {
+              return 'en-US';
+            },
             setLocale() {},
-          }
+          },
         },
         {
           provide: MepAuthenticateFacade,
@@ -77,7 +80,7 @@ describe('AppComponent', () => {
               initLogRocket(): void {},
             }),
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
     TestBed.overrideComponent(AppComponent, {

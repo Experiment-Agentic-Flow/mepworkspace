@@ -14,7 +14,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
   selector: 'mep-landing-page',
   templateUrl: './landing-page.component.html',
   styleUrls: ['./landing-page.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class LandingPageComponent implements OnInit, OnDestroy, AfterViewInit {
   loadErpProjectsEvent: EventEmitter<boolean> = new EventEmitter<boolean>();

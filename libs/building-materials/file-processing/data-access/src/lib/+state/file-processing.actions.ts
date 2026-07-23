@@ -3,6 +3,7 @@ import { FileProcessingState } from './file-processing.reducer';
 import {
   FileProcessingEntity,
   FileJob,
+  User,
   Manufacturer,
   FileMetadata,
   TargetField,
@@ -177,7 +178,8 @@ export const saveCalculations = createAction(
   props<{ fileId: string; calculations: FileCalculation[]; primaryKeyTargetFields: string[] }>()
 );
 export const saveCalculationsSuccess = createAction(
-  '[FileProcessing Calculations Step Page] Save Calculations Success'
+  '[FileProcessing Calculations Step Page] Save Calculations Success',
+  props<{ calculations: FileCalculation[] }>()
 );
 export const saveCalculationsFailure = createAction(
   '[FileProcessing Calculations Step Page] Save Calculations Failure',
@@ -254,5 +256,15 @@ export const downloadRawFile = createAction(
 export const downloadRawFileSuccess = createAction('[FileProcessing Dashboard] Download Raw File Success');
 export const downloadRawFileFailure = createAction(
   '[FileProcessing Dashboard] Download Raw File Failure',
+  props<{ error: string }>()
+);
+
+export const loadUsers = createAction('[FileProcessing Dashboard] Load Users');
+export const loadUsersSuccess = createAction(
+  '[FileProcessing Dashboard] Load Users Success',
+  props<{ users: User[] }>()
+);
+export const loadUsersFailure = createAction(
+  '[FileProcessing Dashboard] Load Users Failure',
   props<{ error: string }>()
 );

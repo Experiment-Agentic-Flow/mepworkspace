@@ -30,31 +30,33 @@ describe('QuantityTakeoffItemDetailReducer', () => {
   });
 
   describe('rowsSelected', () => {
-    it('should replace selectedRows when multiselectEnabled is false', () => {
-      const existing = { id: '0' } as QuantityTakeoffItem;
+    it('should replace selectedRows for the active parent bucket', () => {
+      const existingOtherParent = { id: '0', parentId: 'other-parent' } as QuantityTakeoffItem;
       const newRow = {
         id: '1',
+        parentId: null,
         itemDescription: 'item',
         itemType: ArchitecturalItemTypes.objectType,
       } as QuantityTakeoffItem;
-      state.selectedRows = [existing];
+      const existingSameBucket = { id: '2', parentId: null } as QuantityTakeoffItem;
+      state.selectedRows = [existingOtherParent, existingSameBucket];
 
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.rowsSelected({ items: [newRow], parentId: null, multiselectEnabled: false })
+        quantityTakeoffManagerAction.rowsSelected({ items: [newRow], parentId: null })
       );
 
-      expect(result.selectedRows).toEqual([newRow]);
+      expect(result.selectedRows).toEqual([existingOtherParent, newRow]);
     });
 
-    it('should merge selectedRows filtering by parentId when multiselectEnabled is true', () => {
+    it('should merge selectedRows filtering by parentId', () => {
       const existingOtherParent = { id: '0', parentId: 'other-parent' } as QuantityTakeoffItem;
       const newRow = { id: '1', parentId: undefined } as QuantityTakeoffItem;
       state.selectedRows = [existingOtherParent];
 
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.rowsSelected({ items: [newRow], parentId: null, multiselectEnabled: true })
+        quantityTakeoffManagerAction.rowsSelected({ items: [newRow], parentId: null })
       );
 
       expect(result.selectedRows).toEqual([existingOtherParent, newRow]);
@@ -303,10 +305,7 @@ describe('QuantityTakeoffItemDetailReducer', () => {
     it('should set isQuantityTakeoffLoading to false', () => {
       state.isQuantityTakeoffLoading = true;
 
-      const result = quantityTakeoffManagerReducer(
-        state,
-        quantityTakeoffManagerAction.deleteTakeoffEntriesSuccess()
-      );
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.deleteTakeoffEntriesSuccess());
 
       expect(result.isQuantityTakeoffLoading).toBe(false);
     });

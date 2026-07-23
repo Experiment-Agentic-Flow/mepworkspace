@@ -11,8 +11,8 @@ import { MockComponent } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('ConduitHangerAttributesComponent', () => {
-  let component: ConduitHangerAttributesComponent
-  let fixture: ComponentFixture<ConduitHangerAttributesComponent>;;
+  let component: ConduitHangerAttributesComponent;
+  let fixture: ComponentFixture<ConduitHangerAttributesComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -20,13 +20,11 @@ describe('ConduitHangerAttributesComponent', () => {
         ConduitHangerAttributesComponent,
         MockComponent(DxButtonComponent),
         MockComponent(DxSelectBoxComponent),
-        MockComponent(DxNumberBoxComponent)
+        MockComponent(DxNumberBoxComponent),
       ],
       imports: [CommonModule, FormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConduitHangerAttributesComponent);

@@ -24,10 +24,7 @@ export class BomQueryWorkerService {
 
   private worker: Worker | null = null;
   private reqId = 0;
-  private readonly pending = new Map<
-    number,
-    { resolve: (v: unknown) => void; reject: (e: Error) => void }
-  >();
+  private readonly pending = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void }>();
 
   /** Same model id as BomDataService cache key */
   private activeModelId: string | null = null;
@@ -123,7 +120,10 @@ export class BomQueryWorkerService {
     }
   }
 
-  async queryPage(filter: BomQueryFilterPack, loadOptions: LoadOptions<BOMItem>): Promise<{ data: BOMItem[]; totalCount: number }> {
+  async queryPage(
+    filter: BomQueryFilterPack,
+    loadOptions: LoadOptions<BOMItem>
+  ): Promise<{ data: BOMItem[]; totalCount: number }> {
     bomPerfMark('worker-query-start');
     const load: BomWorkerLoadOptions = {
       skip: loadOptions.skip,
@@ -142,7 +142,7 @@ export class BomQueryWorkerService {
 
   async queryAllFiltered(
     filter: BomQueryFilterPack,
-    sort?: Array<{ selector: string; desc?: boolean }>,
+    sort?: Array<{ selector: string; desc?: boolean }>
   ): Promise<{ data: BOMItem[]; totalCount: number }> {
     bomPerfMark('worker-queryAll-start');
     const raw = (await this.post<Record<string, unknown>>({

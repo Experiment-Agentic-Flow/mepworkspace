@@ -5,19 +5,17 @@ import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 
 describe('HVACContentProviderFactory', () => {
-    const featureFlagsApiStub = MockService(FeatureFlagsApi, {
-        getFlagStatus: () => signal(false),
-    });
-    
+  const featureFlagsApiStub = MockService(FeatureFlagsApi, {
+    getFlagStatus: () => signal(false),
+  });
+
   beforeEach(() => {
-
     TestBed.configureTestingModule({
-        providers: [
-            HVACContentProviderFactory,
-            { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
-            { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
-
-        ],
+      providers: [
+        HVACContentProviderFactory,
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
+      ],
     });
   });
 
@@ -25,8 +23,4 @@ describe('HVACContentProviderFactory', () => {
     const subject = TestBed.inject(HVACContentProviderFactory);
     expect(subject).toBeTruthy();
   });
-
-
 });
-
-

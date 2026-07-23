@@ -36,9 +36,11 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { ConnectFilePsetDefinition, ConnectFileVersion } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ConnectFilePsetDefinition, ConnectFileVersion, ElementCustomPropertyValues } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ProcessingMetadata } from '../models/processing-metadata.interface';
 import { generateChecksum, generateModelChecksums, areChecksumsEqual } from '../utils/checksum.util';
+import { CustomPropertiesService } from './custom-properties.service';
+import { CustomPropertiesFacade } from '../+state/custom-properties/custom-properties.facade';
 
 /**
  * Interface for the fresh data object used in reprocessing checks
@@ -47,6 +49,7 @@ interface FreshData {
   psetDefinitions: ConnectFilePsetDefinition[];
   changeSetDetails: ChangeSetDetails[];
   manualTakeoffData: ConnectFileItem[];
+  customPropertiesData: ElementCustomPropertyValues[];
 }
 
 /**
@@ -56,6 +59,7 @@ interface DataChecksums {
   changeSetChecksum: string;
   manualTakeoffChecksum: string;
   modelChecksums: Record<string, string>;
+  customPropertiesChecksum: string;
 }
 
 /**
@@ -89,7 +93,9 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     private estimatesApi: EstimatesApi,
     private opfsService: OPFSService,
     private quantityTakeoffService: QuantityTakeoffService,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private customPropertiesService: CustomPropertiesService,
+    private customPropertiesFacade: CustomPropertiesFacade
   ) {
     this.featureFlagsApi.featureFlagData$
       .pipe(
@@ -334,49 +340,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   replaceEstimateItems(updatedItems: ConnectFileItem | ConnectFileItem[]): Promise<boolean> {
     return this.opfsService.replaceEstimateItems(this.estimateId, updatedItems);
-  }
-
-  /**
-   * Applies a parent item's property to all its child elements
-   * This method should be called explicitly when a parent property changes that needs to be synchronized to children
-   *
-   * @param parentItemId The ID of the parent item whose property changed
-   * @param propertyName The property name to update (e.g., 'itemType')
-   * @param propertyValue The new property value
-   * @returns Promise<boolean> indicating whether the update was successful
-   */
-  async updateEstimateElementOnItemTypeChange(
-    parentItemId: string,
-    propertyName: string,
-    propertyValue: any
-  ): Promise<boolean> {
-    try {
-      // With the new structure, we only need to load elements for this specific parent
-      const childElements = await firstValueFrom(this.loadEstimateElementsByParentId(parentItemId));
-
-      if (childElements.length === 0) {
-        return true; // Nothing to do
-      }
-
-      // Filter for elements that need updating
-      const elementsToUpdate = childElements.filter((element) => element[propertyName] !== propertyValue);
-
-      // If we have elements to update, process them
-      if (elementsToUpdate.length > 0) {
-        // Update all matching elements
-        elementsToUpdate.forEach((element) => {
-          element[propertyName] = propertyValue;
-        });
-
-        // Save the updated elements directly to this parent's file
-        return await this.opfsService.saveEstimateElementsForParent(this.estimateId, parentItemId, childElements);
-      }
-
-      return true; // No elements needed updating
-    } catch (error) {
-      console.error(`Error applying parent item type to child elements:`, error);
-      return false;
-    }
   }
 
   /**
@@ -714,6 +677,8 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * Applies error fallbacks to ensure graceful degradation
    */
   private fetchFreshData(hasModels: boolean, connectFileVersions: ConnectFileVersion[]): Observable<FreshData> {
+    const hasCustomProperties = hasModels && this.customPropertiesFacade.customProperties().length > 0;
+
     return forkJoin({
       psetDefinitions: hasModels
         ? this.quantityTakeoffService.getPsetDefinitions(connectFileVersions).pipe(catchError(() => of([])))
@@ -724,6 +689,9 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       manualTakeoffData: this.quantityTakeoffService
         .getManualTakeoffEntries(this.estimateId)
         .pipe(catchError(() => of([]))),
+      customPropertiesData: hasCustomProperties
+        ? this.customPropertiesService.getAllCustomPropertyValuesByEstimate().pipe(catchError(() => of([])))
+        : of([]),
     });
   }
 
@@ -788,6 +756,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       changeSetChecksum: currentChecksums.changeSetChecksum,
       manualTakeoffChecksum: currentChecksums.manualTakeoffChecksum,
       modelChecksums: currentChecksums.modelChecksums,
+      customPropertiesChecksum: currentChecksums.customPropertiesChecksum,
     };
 
     return from(this.opfsService.saveProcessingMetadata(this.estimateId, newMetadata)).pipe(
@@ -806,9 +775,10 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   private async calculateDataChecksums(freshData: FreshData, jobModelsList: Model3D[]): Promise<DataChecksums> {
     // Generate checksums in parallel for better performance
-    const [changeSetChecksum, manualTakeoffChecksum] = await Promise.all([
+    const [changeSetChecksum, manualTakeoffChecksum, customPropertiesChecksum] = await Promise.all([
       generateChecksum(freshData.changeSetDetails),
       generateChecksum(freshData.manualTakeoffData),
+      generateChecksum(freshData.customPropertiesData),
     ]);
 
     // Checksums for each model's mutable configuration only.
@@ -829,6 +799,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       changeSetChecksum,
       manualTakeoffChecksum,
       modelChecksums,
+      customPropertiesChecksum,
     };
   }
 
@@ -846,6 +817,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     return (
       existingMetadata.changeSetChecksum !== currentChecksums.changeSetChecksum ||
       existingMetadata.manualTakeoffChecksum !== currentChecksums.manualTakeoffChecksum ||
+      existingMetadata.customPropertiesChecksum !== currentChecksums.customPropertiesChecksum ||
       !areChecksumsEqual(existingMetadata.modelChecksums, currentChecksums.modelChecksums)
     );
   }
@@ -864,6 +836,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
             this.opfsService.saveManualTakeoffData(this.estimateId, data.manualTakeoffData),
             this.opfsService.savePSetDefinitions(data.psetDefinitions),
             this.opfsService.saveChangesets(this.estimateId, data.changeSetDetails),
+            this.opfsService.saveCustomPropertiesData(this.estimateId, data.customPropertiesData),
           ]);
           return true;
         } catch (error) {
@@ -888,6 +861,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       estimateId: this.estimateId,
       estimateIndustry,
       isMetricJob,
+      estimateCustomProperties: this.customPropertiesFacade.customProperties(),
     };
 
     // Send to worker for processing

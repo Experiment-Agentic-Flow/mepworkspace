@@ -135,9 +135,7 @@ describe('ModelsService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const quantityTakeoffBaseURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
 
-      const request = httpTestingController.expectOne(
-        (req) => req.url === `${quantityTakeoffBaseURI}/Connect3DModel`
-      );
+      const request = httpTestingController.expectOne((req) => req.url === `${quantityTakeoffBaseURI}/Connect3DModel`);
 
       expect(request.request.method).toEqual('DELETE');
       expect(request.request.params.getAll('modelIds')).toEqual(modelIds);

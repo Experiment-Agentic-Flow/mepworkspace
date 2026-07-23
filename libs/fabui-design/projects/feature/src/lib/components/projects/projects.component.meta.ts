@@ -13,7 +13,7 @@ export const meta: ComponentMeta = {
     'Grid/table requires keyboard navigation for row selection',
     'View mode toggle needs aria-label',
     'Search input needs aria-label',
-    'Filter panel trigger must be keyboard-accessible'
+    'Filter panel trigger must be keyboard-accessible',
   ],
   analytics: [
     'projects_list_viewed',
@@ -21,7 +21,7 @@ export const meta: ComponentMeta = {
     'project_card_clicked',
     'projects_filtered',
     'projects_view_mode_changed',
-    'projects_sorted'
+    'projects_sorted',
   ],
-  relatedScenarios: ['PROJECTS_FILTER_PANEL_WORKFLOW_EXTRACTION.md']
+  relatedScenarios: ['PROJECTS_FILTER_PANEL_WORKFLOW_EXTRACTION.md'],
 };

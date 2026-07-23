@@ -6,5 +6,5 @@ import { Observable } from 'rxjs';
  * `FavoriteListsApi` - Defines state and operations that are exposed as part of the libraries public interface
  */
 export abstract class FavoriteListsApi {
-  abstract getSearchConfig(region: Region, sourceFilters: string[]): Observable<ContentSearchProviderConfig>
+  abstract getSearchConfig(region: Region, sourceFilters: string[]): Observable<ContentSearchProviderConfig>;
 }

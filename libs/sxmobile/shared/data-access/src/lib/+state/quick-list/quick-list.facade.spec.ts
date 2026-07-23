@@ -19,7 +19,7 @@ describe('ProjectsFacade', () => {
     items: MOCK_PURCHASE_LIST_ITEMS,
     needByDate: new Date().toISOString(),
     comment: 'test comment',
-    deliveryAddressId: 'deliveryAddressId'
+    deliveryAddressId: 'deliveryAddressId',
   };
 
   beforeEach(() => {
@@ -135,7 +135,7 @@ describe('ProjectsFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(
         QuickListActions.removeQuickListItemComment({
           projectId: 'projectId',
-          productItem: MOCK_PURCHASE_LIST_ITEMS[0]
+          productItem: MOCK_PURCHASE_LIST_ITEMS[0],
         })
       );
     });

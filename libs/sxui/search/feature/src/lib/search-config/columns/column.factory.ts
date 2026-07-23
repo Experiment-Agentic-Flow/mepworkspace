@@ -8,7 +8,10 @@ import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-
 @Injectable({ providedIn: 'root' })
 export class SxuiColumnFactory {
   private translationScope: ProviderScope | undefined;
-  constructor(private translocoService: TranslocoService, @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]) {
+  constructor(
+    private translocoService: TranslocoService,
+    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
+  ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
@@ -33,7 +36,7 @@ export class SxuiColumnFactory {
 
     const translatedColumns = columns.map((column) => {
       return this.translocoService.selectTranslate(`columns.${column.dataField}`, {}, this.translationScope).pipe(
-        map((translatedCaption) => ({ ...column, caption: translatedCaption } as MEPColumnOptions)),
+        map((translatedCaption) => ({ ...column, caption: translatedCaption }) as MEPColumnOptions),
         take(1)
       );
     });

@@ -13,7 +13,7 @@ export * from './lib/models/sync-order/distributor.model';
 export { Pricing as SyncPricing } from './lib/models/sync-order/pricing.model';
 export * from './lib/models/sync-order/project.model';
 export * from './lib/models/sync-order/purchase-order-item.model';
-export * from './lib/models/sync-order/sync-order.model'
+export * from './lib/models/sync-order/sync-order.model';
 export * from './lib/models/sync-order/work-break-down.model';
 export * from './lib/models/enum/resolution-enum';
 export * from './lib/models/common/paginated.model';

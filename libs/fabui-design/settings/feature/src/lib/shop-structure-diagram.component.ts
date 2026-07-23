@@ -138,7 +138,10 @@ export class ShopStructureDiagramComponent {
     const areaRules = workArea.routingRules ?? [];
     const globalRules = this.shopStructure.routingRules().filter((rule) => rule.targetWorkAreaSlug === workArea.slug);
     const seen = new Set(areaRules.map((r) => `${r.conditionType}:${r.conditionValue}:${r.targetWorkAreaSlug}`));
-    return [...areaRules, ...globalRules.filter((r) => !seen.has(`${r.conditionType}:${r.conditionValue}:${r.targetWorkAreaSlug}`))];
+    return [
+      ...areaRules,
+      ...globalRules.filter((r) => !seen.has(`${r.conditionType}:${r.conditionValue}:${r.targetWorkAreaSlug}`)),
+    ];
   });
 
   open(): void {

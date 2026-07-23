@@ -4,7 +4,7 @@ import { Component, EventEmitter, Output } from '@angular/core';
   selector: 'mep-downloads-popup-title',
   templateUrl: './downloads-popup-title.component.html',
   styleUrl: './downloads-popup-title.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class DownloadsPopupTitleComponent {
   @Output() closePopup = new EventEmitter<void>();

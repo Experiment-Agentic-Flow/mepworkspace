@@ -24,7 +24,7 @@ export const ChangeApplyPanelDialogSizeSuccess = createAction(
 
 export const ApplyPanelData = createAction(
   ApplyPanelDataActionsNames.ApplyPanelDataClick(),
-  props<{ item:SelectedPanelDataItem }>()
+  props<{ item: SelectedPanelDataItem }>()
 );
 
 export const ApplyPanelDataSuccess = createAction(

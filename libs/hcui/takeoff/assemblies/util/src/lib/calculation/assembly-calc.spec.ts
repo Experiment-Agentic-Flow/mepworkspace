@@ -1,22 +1,27 @@
 import { TestBed } from '@angular/core/testing';
-import * as AssemblyCalc from './assembly-calc'
-import { AssemblyType, CalculationBaseType, ItemMeasureType } from "@hcworkspace/data-models/estimate-models";
+import * as AssemblyCalc from './assembly-calc';
+import { AssemblyType, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 describe('AssemblyCalc', () => {
-
   let itemsEmpty: AssemblyItem[] = [];
-  let itemsCount: AssemblyItem[] = [ { measureType: ItemMeasureType.Count, calculationBase: CalculationBaseType.Count } as AssemblyItem];
-  let itemsLength: AssemblyItem[] = [ { measureType: ItemMeasureType.Length, calculationBase: CalculationBaseType.Length } as AssemblyItem];
-  let itemsLengthAndCount: AssemblyItem[] = [ { measureType: ItemMeasureType.Count, calculationBase: CalculationBaseType.Count } as AssemblyItem,
-     { measureType: ItemMeasureType.Length, calculationBase: CalculationBaseType.Length } as AssemblyItem];
-  let itemsAbsolute: AssemblyItem[] = [ 
-    { measureType: ItemMeasureType.Count, calculationBase: CalculationBaseType.Absolute } as AssemblyItem,
-    { measureType: ItemMeasureType.Length, calculationBase: CalculationBaseType.Absolute } as AssemblyItem
+  let itemsCount: AssemblyItem[] = [
+    { measureType: ItemMeasureType.Count, calculationBase: CalculationBaseType.Count } as AssemblyItem,
   ];
-  let itemsAbsoluteAndLength: AssemblyItem[] = [ 
+  let itemsLength: AssemblyItem[] = [
+    { measureType: ItemMeasureType.Length, calculationBase: CalculationBaseType.Length } as AssemblyItem,
+  ];
+  let itemsLengthAndCount: AssemblyItem[] = [
+    { measureType: ItemMeasureType.Count, calculationBase: CalculationBaseType.Count } as AssemblyItem,
+    { measureType: ItemMeasureType.Length, calculationBase: CalculationBaseType.Length } as AssemblyItem,
+  ];
+  let itemsAbsolute: AssemblyItem[] = [
     { measureType: ItemMeasureType.Count, calculationBase: CalculationBaseType.Absolute } as AssemblyItem,
-    { measureType: ItemMeasureType.Length, calculationBase: CalculationBaseType.Length } as AssemblyItem
+    { measureType: ItemMeasureType.Length, calculationBase: CalculationBaseType.Absolute } as AssemblyItem,
+  ];
+  let itemsAbsoluteAndLength: AssemblyItem[] = [
+    { measureType: ItemMeasureType.Count, calculationBase: CalculationBaseType.Absolute } as AssemblyItem,
+    { measureType: ItemMeasureType.Length, calculationBase: CalculationBaseType.Length } as AssemblyItem,
   ];
 
   beforeEach(() => {
@@ -43,7 +48,6 @@ describe('AssemblyCalc', () => {
 
       expect(result).toEqual(5);
     });
-
   });
 
   describe('calculateCountBasedTotalQuantity', () => {
@@ -65,7 +69,6 @@ describe('AssemblyCalc', () => {
       expect(result).toEqual(5);
     });
   });
-
 
   describe('recalculateAssemblyType', () => {
     it('should return Length if empty', () => {
@@ -91,7 +94,7 @@ describe('AssemblyCalc', () => {
 
       expect(result).toEqual(AssemblyType.LengthAndCount);
     });
-  });  
+  });
 
   describe('recalculateAssemblyTypeCalculationBase', () => {
     it('should return Length if empty', () => {

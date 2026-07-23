@@ -1,20 +1,20 @@
 import {
   AIDetectionStatus,
   AISymbol,
-  PatternSymbolCategory,
   AutocountContext,
   AutocountContextType,
   Match,
   MatchExtended,
   MatchSelection,
+  PatternSymbolCategory,
   PendingMissedSymbolsData,
   SearchResult,
+  ReviewStyleAndLayerDraft,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 import {
   closeContext,
-  resetContext,
   commitPendingMissedSymbols,
   createPatternSearch,
   definePrimarySearch,
@@ -26,13 +26,13 @@ import {
   deletePatternSearchMatches,
   deletePatternSubSearch,
   deletePatternSubSearchFailure,
-  drawPrimarySearch,
   drawAndSaveSearchResults,
+  drawPrimarySearch,
   drawSecondarySearch,
   editSearch,
   loadAISymbolCategoriesSuccess,
   loadAISymbolsSuccess,
-  loadDoneAIDetectionsForEstimateSuccess,
+  loadAiDetectionsForEstimateSuccess,
   loadSearches,
   loadSearchesSuccess,
   patchAISymbolsSuccess,
@@ -40,16 +40,18 @@ import {
   patchSubSearchSuccess,
   pendingMissedSymbolsChanged,
   rerunSearch,
+  resetContext,
   review,
   reviewInGrid,
   reviewOnDrawing,
-  runAIForSelectedDrawingsSuccess,
+  runAIForSelectedDrawingsV2,
   setSelectedSearchId,
   setTranslationLoaded,
   toggleAddingMissedSymbols,
   toggleListingResults,
   updateCountsSuccess,
   updateSelectedMatches,
+  saveStyleAndLayerId,
 } from './autocount.actions';
 
 export const AUTOCOUNT_FEATURE_KEY = 'autocount';
@@ -71,10 +73,10 @@ export interface AutocountState {
 
   isTranslationLoaded: boolean;
   isCountedUpdated: boolean;
-  pendingAIDetections: AIDetectionStatus[];
-  doneAIDetections: AIDetectionStatus[];
+  aiDetections: AIDetectionStatus;
   AISymbols: AISymbol[];
   AISymbolCategories: PatternSymbolCategory[];
+  reviewDrafts: Record<string, ReviewStyleAndLayerDraft>;
 }
 
 export interface AutocountPartialState {
@@ -98,26 +100,41 @@ export const initialState: AutocountState = {
   isTranslationLoaded: false,
   isCountedUpdated: false,
 
-  pendingAIDetections: [],
-  doneAIDetections: [],
+  aiDetections: { pendingDrawingUrls: [], doneDrawingUrls: [] },
   AISymbols: [],
   AISymbolCategories: [],
+  reviewDrafts: {},
 };
 
 const reducer = createReducer(
   initialState,
+  on(saveStyleAndLayerId, (state, { searchId, styleId, layerId }) => ({
+    ...state,
+    reviewDrafts: {
+      ...state.reviewDrafts,
+      [searchId]: {
+        styleId,
+        layerId,
+      },
+    },
+  })),
   on(toggleListingResults, (state) => {
     state = {
       ...state,
       activeContext:
-        state.activeContext.type === AutocountContextType.ListingResults || state.activeContext.type === AutocountContextType.ReviewingOnDrawing
+        state.activeContext.type === AutocountContextType.ListingResults ||
+        state.activeContext.type === AutocountContextType.ReviewingOnDrawing
           ? { type: AutocountContextType.None }
           : { type: AutocountContextType.ListingResults },
     };
     return state;
   }),
   on(resetContext, (state) => {
-    return { ...state, activeContext: { type: AutocountContextType.None } };
+    return {
+      ...state,
+      activeContext: { type: AutocountContextType.None },
+      reviewDrafts: {},
+    };
   }),
   on(closeContext, (state) => {
     switch (state.activeContext.type) {
@@ -197,6 +214,7 @@ const reducer = createReducer(
         activeDrawingSearches: [],
         selectedSearchId: null,
         selectedMatches: [],
+        reviewDrafts: {},
       };
 
       if (state.activeContext.type === AutocountContextType.NotifyingAutomatedFound) {
@@ -536,69 +554,23 @@ const reducer = createReducer(
       activeDrawingSearches,
     };
   }),
-  on(runAIForSelectedDrawingsSuccess, (state, action) => {
-    const pendingAIDetections: AIDetectionStatus[] = cloneDeep(state.pendingAIDetections);
+  on(runAIForSelectedDrawingsV2, (state, action) => {
+    const aiDetections = cloneDeep(state.aiDetections);
 
-    action.drawings.forEach((status) => {
-      const existingStatus = pendingAIDetections.find(
-        (pendingAIDetection) => pendingAIDetection.drawingUrl === status.drawingUrl
-      );
-      if (!existingStatus) {
-        pendingAIDetections.push(status);
-        return;
-      }
-
-      const index = pendingAIDetections.findIndex((x) => x.drawingUrl === existingStatus.drawingUrl);
-      pendingAIDetections[index] = {
-        drawingUrl: status.drawingUrl,
-        symbolCategories: [...new Set([...existingStatus.symbolCategories, ...status.symbolCategories])],
-        otherCategories: [...new Set([...existingStatus.otherCategories, ...status.otherCategories])],
-      };
-    });
+    aiDetections.pendingDrawingUrls = [
+      ...new Set([...aiDetections.pendingDrawingUrls, ...action.drawingsUrls.map((x) => x.pngDrawingUrl)]),
+    ];
 
     state = {
       ...state,
-      pendingAIDetections,
+      aiDetections,
     };
     return state;
   }),
-  on(loadDoneAIDetectionsForEstimateSuccess, (state, action) => {
-    const pendingAIDetections = cloneDeep(state.pendingAIDetections);
-    const doneAIDetections = action.drawings;
-
-    doneAIDetections.forEach((doneDetection) => {
-      const existingPending = pendingAIDetections.find(
-        (pendingAIDetection) => pendingAIDetection.drawingUrl === doneDetection.drawingUrl
-      );
-
-      if (existingPending) {
-        const index = pendingAIDetections.findIndex((x) => x.drawingUrl === existingPending.drawingUrl);
-
-        const remainingSymbolCategories = existingPending.symbolCategories.filter(
-          (cat) => !doneDetection.symbolCategories.includes(cat)
-        );
-        const remainingOtherCategories = existingPending.otherCategories.filter(
-          (cat) => !doneDetection.otherCategories.includes(cat)
-        );
-
-        if (remainingSymbolCategories.length === 0 && remainingOtherCategories.length === 0) {
-          // all done, remove from pending
-          pendingAIDetections.splice(index, 1);
-        } else {
-          // only some done, update pending
-          pendingAIDetections[index] = {
-            drawingUrl: doneDetection.drawingUrl,
-            symbolCategories: remainingSymbolCategories,
-            otherCategories: remainingOtherCategories,
-          };
-        }
-      }
-    });
-
+  on(loadAiDetectionsForEstimateSuccess, (state, action) => {
     state = {
       ...state,
-      pendingAIDetections,
-      doneAIDetections,
+      aiDetections: action.aiDetections,
     };
     return state;
   }),

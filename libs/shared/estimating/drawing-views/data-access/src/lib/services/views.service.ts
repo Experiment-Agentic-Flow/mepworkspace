@@ -8,7 +8,10 @@ import { ViewsConfig } from '../config/views.config';
   providedIn: 'root',
 })
 export class ViewsService {
-  constructor(@Inject(ViewsConfig) private env: ViewsConfig, private httpClient: HttpClient) {}
+  constructor(
+    @Inject(ViewsConfig) private env: ViewsConfig,
+    private httpClient: HttpClient
+  ) {}
 
   getViewsForEstimate(estimateId: string): Observable<any> {
     return this.httpClient.get<View[]>(this.env.viewsURI + '/' + estimateId);

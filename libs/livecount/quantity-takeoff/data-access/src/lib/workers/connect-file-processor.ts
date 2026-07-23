@@ -15,6 +15,7 @@ import {
 import { getCovertedPropertyValue, getUnitForPropertyType } from '../utils/unit-conversion.util';
 import {
   EXCLUDED_NON_GEOMETRIC_IFC_CLASSES,
+  ElementCustomPropertyValues,
   getIfcClassNamesMapByItemTypes,
   getItemTypesByIndustry,
   OriginType,
@@ -50,15 +51,19 @@ export class ConnectFileProcessor {
       ])
     );
 
+    // Prepare custom property definitions for O(1) lookup by ID
+    const customPropertiesMap = new Map((processingRequest.estimateCustomProperties ?? []).map((cp) => [cp.id, cp]));
+
     // Group items by composite key
-    const groups = this.normalizeUnitsAndGroupItemsByProperties(processingRequest, psetDefMap);
+    const groups = this.normalizeUnitsAndGroupItemsByProperties(processingRequest, psetDefMap, customPropertiesMap);
 
     // Create result array with headers and children
     return this.createHeadersAndChildItems(
       groups,
       processingRequest.modelId,
       processingRequest.changeSetDetails,
-      psetDefMap
+      psetDefMap,
+      customPropertiesMap
     );
   }
 
@@ -71,10 +76,19 @@ export class ConnectFileProcessor {
    */
   private normalizeUnitsAndGroupItemsByProperties(
     processingRequest: ConnectFileProcessingRequest,
-    psetDefMap: Map<string, PsetDefinition>
+    psetDefMap: Map<string, PsetDefinition>,
+    customPropertiesMap: Map<string, PsetDefinition>
   ): Map<string, ConnectFileItem[]> {
     let groups = new Map<string, ConnectFileItem[]>();
     const manualElements: ConnectFileItem[] = [];
+
+    // Build lookup map for custom properties data by element ID
+    const customPropsDataMap = new Map<string, Record<string, string | number>>();
+    if (processingRequest.customPropertiesData?.length) {
+      for (const entry of processingRequest.customPropertiesData) {
+        customPropsDataMap.set(entry.elementId, entry.propertyValues);
+      }
+    }
 
     // Process only 3D elements
     for (const item of processingRequest.Items) {
@@ -84,6 +98,10 @@ export class ConnectFileProcessor {
       } else {
         // Convert and group 3D elements
         const convertedItem = this.convertItemPropertyValues(item, processingRequest.isMetricJob, psetDefMap);
+
+        // Apply custom property values from PSet service
+        this.applyCustomPropertyValues(convertedItem, customPropsDataMap, customPropertiesMap, processingRequest.isMetricJob);
+
         groups = this.addItemToGroup(
           convertedItem,
           processingRequest.groupBy,
@@ -145,6 +163,48 @@ export class ConnectFileProcessor {
       }
     });
     return converted;
+  }
+
+  /**
+   * Applies custom property values from PSet service to a converted item
+   * Matches the item's original ID against custom properties data and creates PropertyDetail objects
+   * @param item The converted ConnectFileItem to apply custom property values to
+   * @param customPropsDataMap Map of element ID → property values
+   * @param customPropertiesMap Map of custom property ID → definition, loaded from NgRx state (for type/unit info)
+   * @param isMetricJob Whether the job uses metric (true) or imperial (false) units
+   */
+  private applyCustomPropertyValues(
+    item: ConnectFileItem,
+    customPropsDataMap: Map<string, Record<string, string | number>>,
+    customPropertiesMap: Map<string, PsetDefinition>,
+    isMetricJob: boolean
+  ): void {
+    if (customPropsDataMap.size === 0 || !item.id) {
+      return;
+    }
+
+    const elementProps = customPropsDataMap.get(item.id);
+    if (!elementProps) {
+      return;
+    }
+
+    for (const [propertyId, value] of Object.entries(elementProps)) {
+      // Look up the custom property definition to determine the type
+      const customPropDef = customPropertiesMap.get(propertyId);
+      const propertyType = customPropDef?.propertyType ?? null;
+      const unit = propertyType ? getUnitForPropertyType(propertyType, isMetricJob) : undefined;
+
+      item[propertyId] = {
+        quantityTakeoffId: null,
+        value,
+        propertyType,
+        annotationId: null,
+        hasAnnotation: false,
+        originalValue: null,
+        isManuallyEdited: false,
+        unit,
+      } as PropertyDetail;
+    }
   }
 
   /**
@@ -239,13 +299,15 @@ export class ConnectFileProcessor {
    * @param modelId Model ID to assign to created items
    * @param changeSetDetails Array of change sets to apply to items
    * @param psetDefMap Map of property definitions for change set application
+   * @param customPropertiesMap Map of custom property ID → definition, used to resolve property type for header-level custom property changesets
    * @returns Flat array containing both header records and their child items, with deleted items filtered out
    */
   private createHeadersAndChildItems(
     groups: Map<string, ConnectFileItem[]>,
     modelId: string,
     changeSetDetails: ChangeSetDetails[],
-    psetDefMap: Map<string, PsetDefinition>
+    psetDefMap: Map<string, PsetDefinition>,
+    customPropertiesMap: Map<string, PsetDefinition> = new Map()
   ): ConnectFileItem[] {
     // Early return for empty data
     if (!groups.size) {
@@ -299,10 +361,6 @@ export class ConnectFileProcessor {
           // Apply change sets to child items (manual elements won't have changesets, so this safely does nothing for them)
           this.applyChangeSetToItem(childItem, changeSetMap.get(childItem.id), psetDefMap);
 
-          // Propagate itemType from parent to ALL child elements (both 3D and manual)
-          // This ensures manual elements inherit parent itemType changes
-          this.propagateItemTypeChangeToChildElement(childItem, changeSetMap);
-
           return childItem;
         })
         .filter((item) => item !== null);
@@ -321,36 +379,13 @@ export class ConnectFileProcessor {
     });
 
     // Apply change sets to header records
+    // Custom properties are only ever changeset-saved at the header (item) level,
+    // so customPropertiesMap is passed here and not for child elements.
     headerRecords.forEach((header) => {
-      this.applyChangeSetToItem(header, changeSetMap.get(header.id), psetDefMap);
+      this.applyChangeSetToItem(header, changeSetMap.get(header.id), psetDefMap, customPropertiesMap);
     });
     result.push(...headerRecords);
     return result;
-  }
-
-  /**
-   * Propagates itemType changes from parent to child elements
-   * @param childItem The child element item to update with parent's itemType
-   * @param changeSetMap Map of change sets indexed by item ID
-   * @description Ensures child items inherit itemType changes from their parent elements
-   */
-  private propagateItemTypeChangeToChildElement(
-    childItem: ConnectFileItem,
-    changeSetMap: Map<string, ChangeSetDetails>
-  ): void {
-    // Get parent change set directly using the child's parentId
-    const parentId = childItem.parentId;
-
-    // Get parent change set using the parentId
-    const parentChangeSet = changeSetMap.get(parentId);
-
-    // Extract parent itemType change value if it exists
-    const parentItemTypeChange = parentChangeSet?.changesets?.find((cs) => cs.fieldName === 'itemType')?.value;
-
-    // Always set child itemType from parent if parent has an itemType change
-    if (parentItemTypeChange !== undefined) {
-      childItem.itemType = parentItemTypeChange;
-    }
   }
 
   /**
@@ -405,12 +440,16 @@ export class ConnectFileProcessor {
    * @param item The ConnectFileItem to update with changes
    * @param changeSet The change set containing modifications to apply
    * @param psetDefMap Map of property definitions for type information
+   * @param customPropertiesMap Map of custom property ID → definition, used to resolve property type when the changeset
+   * fieldName is a custom property. Only applicable at header (item) level, since element-level custom
+   * property edits are saved directly to the PSet service rather than via changesets.
    * @description Handles both primitive fields and property detail objects differently
    */
   private applyChangeSetToItem(
     item: ConnectFileItem,
     changeSet: ChangeSetDetails | undefined,
-    psetDefMap: Map<string, PsetDefinition>
+    psetDefMap: Map<string, PsetDefinition>,
+    customPropertiesMap?: Map<string, PsetDefinition>
   ): void {
     if (!changeSet?.changesets?.length) {
       return;
@@ -421,9 +460,11 @@ export class ConnectFileProcessor {
 
       const fieldName = change.fieldName;
 
+      // Custom properties (header-level only) take precedence over model pset definitions
+      const customPropDef = customPropertiesMap?.get(fieldName);
+      const propertyType = customPropDef ? customPropDef.propertyType : psetDefMap.get(fieldName)?.propertyType;
+
       // Determine if this field is quantitative based on property type
-      const psetDefinition = psetDefMap.get(fieldName);
-      const propertyType = psetDefinition?.propertyType;
       const isQuantitative = this.isQuantitativeProperty(fieldName, propertyType);
 
       // Only convert to number if it's a quantitative property AND the value is not empty
@@ -588,6 +629,7 @@ export class ConnectFileProcessor {
       propertyType === PropertyType.LengthMeasure ||
       propertyType === PropertyType.AreaMeasure ||
       propertyType === PropertyType.VolumeMeasure ||
+      propertyType === PropertyType.Count ||
       key === 'count' // Count is always treated as a summable numeric property
     );
   }
@@ -607,7 +649,7 @@ export class ConnectFileProcessor {
    * Aggregates a descriptive property by checking for value consistency AND field presence
    * @param values Array of property values to aggregate
    * @param totalRowCount Total number of rows in the group being aggregated
-   * @returns Aggregated PropertyDetail with consistent value or "Varies"
+   * @returns Aggregated PropertyDetail with consistent value, empty value, or "Varies"
    * @private
    * @remarks This method now correctly handles the case where some rows are missing the field entirely.
    * Example: If 2 rows have "Level 1" and 1 row is missing the field, result is "Varies" (not "Level 1")

@@ -9,8 +9,5 @@
     "skipLibCheck": true,
     "baseUrl": "."
   },
-  "include": [
-    "scripts/**/*.ts",
-    "src/**/*.ts"
-  ]
+  "include": ["scripts/**/*.ts", "src/**/*.ts"]
 }

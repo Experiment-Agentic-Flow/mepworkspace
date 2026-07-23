@@ -84,7 +84,9 @@ export class SharedGraphicalTakeoffFacade {
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
   calculateCanvasViewPort$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.calculateCanvasViewPort));
-  cancelAllSelectionRectangles$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles));
+  cancelAllSelectionRectangles$ = this.actions$.pipe(
+    ofType(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles)
+  );
   getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
   pendingCalibration = toSignal(this.getPendingCalibration$);
 
@@ -564,6 +566,10 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.togglePointText());
   }
 
+  setPointTextHidden(isPointTextHidden: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setPointTextHidden({ isPointTextHidden }));
+  }
+
   openLayerSelector() {
     this.store.dispatch(SharedGraphicalTakeoffActions.openLayerSelector());
   }
@@ -776,5 +782,4 @@ export class SharedGraphicalTakeoffFacade {
   completeAutoTakeoff(): void {
     this.clearTakeoffInProgress();
   }
-
 }

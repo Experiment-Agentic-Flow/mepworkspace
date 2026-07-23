@@ -7,7 +7,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #FFFFFFE5;
+  background-color: #ffffffe5;
   z-index: 1000;
 }
 
@@ -19,26 +19,26 @@
 }
 
 .subtitle {
-  color: #171C1E;
+  color: #171c1e;
   font-weight: 400;
   font-size: 16px;
 }
 
 .error-message {
-  color: #AB1F26;
+  color: #ab1f26;
   font-weight: 400;
   font-size: 12px;
 }
 
 :host ::ng-deep {
   .red-border {
-    border: 1px solid #AB1F26 !important;
+    border: 1px solid #ab1f26 !important;
   }
 
   .modus-wc-btn-secondary {
     background-color: #006638 !important;
     border: #006638 !important;
-    color: #FFFFFF !important;
+    color: #ffffff !important;
   }
 
   .modus-wc-textarea {
@@ -56,11 +56,11 @@
 
   .modus-wc-modal-box {
     gap: 20px;
-    background-color: #FFFFFF;
+    background-color: #ffffff;
   }
 
   .modus-wc-input-label {
-    color: #6A6E79;
+    color: #6a6e79;
     font-weight: 700;
     font-size: 16px !important;
   }

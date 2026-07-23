@@ -27,19 +27,27 @@
     @for (searchResult of searchResults; track searchResult.searchId; let i = $index) {
       <details [class.hasSubSearches]="searchResult.subSearches?.length > 0">
         <summary>
-          <div class="search-pattern-image" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
-            <img src="{{ patternDataUrls[searchResult.searchId] }}" />
-          </div>
-          <mep-autocount-editable-name
-            id="searchItemNameContainer_{{ category }}_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
-            class="nameContainer"
-            [search]="searchResult"
-            [primarySearchId]="searchResult.searchId"
-            textStyle="h6text"
-            (toggleEditing)="onToggleEditingSearchName($event, searchResult.searchId)"
-            (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
-          >
-          </mep-autocount-editable-name>
+          @if (searchResult.isAutomated && !searchResult.isDone) {
+            <div class="read-only-name">
+              {{ searchResult.name }}
+            </div>
+          } @else {
+            <div class="search-pattern-image" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
+              <img src="{{ patternDataUrls[searchResult.searchId] }}" />
+            </div>
+            <mep-autocount-editable-name
+              id="searchItemNameContainer_{{ category }}_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{
+                i
+              }}"
+              class="nameContainer"
+              [search]="searchResult"
+              [primarySearchId]="searchResult.searchId"
+              textStyle="h6text"
+              (toggleEditing)="onToggleEditingSearchName($event, searchResult.searchId)"
+              (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
+            >
+            </mep-autocount-editable-name>
+          }
           <div
             id="searchItemActionContainer_{{ category }}_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{
               i
@@ -48,26 +56,24 @@
             [class.editing]="currentlyEditingSearchId() && currentlyEditingSearchId() === searchResult.searchId"
           >
             <div #displayGrid class="display-grid">
+              @if (searchResult.isAutoScheduleDetection) {
+                <i
+                  id="autoScheduleDetection_{{ category }}_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{
+                    i
+                  }}"
+                  class="automated-search-icon fixture-schedule-detection-icon"
+                  (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
+                ></i>
+              } @else if (searchResult.isAutomated) {
+                <i
+                  id="autoGenericSymbolRecognition_{{ category }}_{{
+                    searchResult.isAutomated ? 'automated' : 'custom'
+                  }}_{{ i }}"
+                  class="automated-search-icon generic-symbol-recognition-icon"
+                  (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
+                ></i>
+              }
               @if (searchResult.isDone) {
-                @if (searchResult.isAutomated && searchResult.isAutoScheduleDetection) {
-                  <i
-                    id="autoScheduleDetection_{{ category }}_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{
-                      i
-                    }}"
-                    class="automated-search-icon fixture-schedule-detection-icon"
-                    (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
-                  ></i>
-                }
-                @if (searchResult.isAutomated && !searchResult.isAutoScheduleDetection) {
-                  <i
-                    id="autoGenericSymbolRecognition_{{ category }}_{{
-                      searchResult.isAutomated ? 'automated' : 'custom'
-                    }}_{{ i }}"
-                    class="automated-search-icon generic-symbol-recognition-icon"
-                    (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
-                  ></i>
-                }
-
                 <div class="searchItemMatches" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
                   {{ searchResult.matches?.length - searchResult.totalCounted }}/{{ searchResult.matches?.length }}
                 </div>
@@ -99,30 +105,28 @@
               <div *dxTemplate="let searchResult of 'content'">{{ t('automateTakeoffCannotBeDeleted') }}</div>
             </dx-tooltip>
 
-            @if (searchResult.isDone) {
-              @if (searchResult.isAutoScheduleDetection) {
-                <dx-tooltip
-                  target="#autoScheduleDetection_{{ category }}_{{
-                    searchResult.isAutomated ? 'automated' : 'custom'
-                  }}_{{ i }}"
-                  position="top"
-                  showEvent="dxhoverstart"
-                  hideEvent="dxhoverend"
-                >
-                  <div *dxTemplate="let searchResult of 'content'">{{ t('scannedFromScheduleTooltip') }}</div>
-                </dx-tooltip>
-              } @else {
-                <dx-tooltip
-                  target="#autoGenericSymbolRecognition_{{ category }}_{{
-                    searchResult.isAutomated ? 'automated' : 'custom'
-                  }}_{{ i }}"
-                  position="top"
-                  showEvent="dxhoverstart"
-                  hideEvent="dxhoverend"
-                >
-                  <div *dxTemplate="let searchResult of 'content'">{{ t('AISymbolRecognitionTooltip') }}</div>
-                </dx-tooltip>
-              }
+            @if (searchResult.isAutoScheduleDetection) {
+              <dx-tooltip
+                target="#autoScheduleDetection_{{ category }}_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{
+                  i
+                }}"
+                position="top"
+                showEvent="dxhoverstart"
+                hideEvent="dxhoverend"
+              >
+                <div *dxTemplate="let searchResult of 'content'">{{ t('scannedFromScheduleTooltip') }}</div>
+              </dx-tooltip>
+            } @else {
+              <dx-tooltip
+                target="#autoGenericSymbolRecognition_{{ category }}_{{
+                  searchResult.isAutomated ? 'automated' : 'custom'
+                }}_{{ i }}"
+                position="top"
+                showEvent="dxhoverstart"
+                hideEvent="dxhoverend"
+              >
+                <div *dxTemplate="let searchResult of 'content'">{{ t('AISymbolRecognitionTooltip') }}</div>
+              </dx-tooltip>
             }
           }
         </summary>
@@ -182,6 +186,10 @@
       </details>
     }
   </ng-template>
+
+  @if (showAutoCountAiToggle()) {
+    <mep-autocount-enable-ai />
+  }
 
   <footer>
     <button

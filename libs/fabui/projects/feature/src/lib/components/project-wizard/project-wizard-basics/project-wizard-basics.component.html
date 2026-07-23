@@ -7,10 +7,7 @@
           <div class="wizard-step-form__field">
             <div>
               <div>
-                <fabui-modus-wc-label
-                  [labelText]="t('projectPhoto')"
-                  [size]="'md'"
-                ></fabui-modus-wc-label>
+                <fabui-modus-wc-label [labelText]="t('projectPhoto')" [size]="'md'"></fabui-modus-wc-label>
               </div>
               <div class="wizard-step-form__photo-preview" (click)="onPhotoPreviewClick($event)">
                 @if (form.get('projectPhoto')?.value; as photoUrl) {
@@ -44,17 +41,17 @@
           </div>
         </div>
         @if (form.get('projectPhoto')?.value) {
-        <div class="wizard-step-form__field-group photo-action-group">
-          <div class="wizard-step-form__field">
-            <button
-              type="button"
-              class="modus-wc-btn modus-wc-btn-xs modus-wc-btn-filled"
-              (click)="onPhotoDeleteClick($event)"
-            >
-              <span class="">Remove</span>
-            </button>
+          <div class="wizard-step-form__field-group photo-action-group">
+            <div class="wizard-step-form__field">
+              <button
+                type="button"
+                class="modus-wc-btn modus-wc-btn-xs modus-wc-btn-filled"
+                (click)="onPhotoDeleteClick($event)"
+              >
+                <span class="">Remove</span>
+              </button>
+            </div>
           </div>
-        </div>
         }
       </div>
     </fieldset>
@@ -65,10 +62,7 @@
           <div class="wizard-step-form__field">
             <div>
               <div>
-                <fabui-modus-wc-label
-                  [labelText]="t('projectColor')"
-                  [size]="'md'"
-                ></fabui-modus-wc-label>
+                <fabui-modus-wc-label [labelText]="t('projectColor')" [size]="'md'"></fabui-modus-wc-label>
               </div>
               <div class="wizard-step-form__color-palette">
                 @for (color of projectColors; track color.id) {

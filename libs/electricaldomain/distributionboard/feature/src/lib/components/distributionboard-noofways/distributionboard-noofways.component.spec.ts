@@ -16,9 +16,9 @@ describe('DistributionboardNoofwaysComponent', () => {
     updateDetailsValidationErrors: jest.fn(),
   });
   const pdFacadeStub = MockService(ProtectivedeviceFacade);
-  
+
   beforeEach(async () => {
-    applyService = { } as unknown as jest.Mocked<ApplyStateService>;
+    applyService = {} as unknown as jest.Mocked<ApplyStateService>;
     await TestBed.configureTestingModule({
       imports: [
         DistributionboardNoofwaysComponent,
@@ -27,24 +27,24 @@ describe('DistributionboardNoofwaysComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
-      ],      
+          },
+        }),
+      ],
       providers: [
-        {provide: DistributionBoardFacade, useFactory: () => dbFacadeStub},
-        {provide: ProtectivedeviceFacade, useFactory: () => pdFacadeStub},
-        {provide: ApplyStateService, useValue: applyService},
-         provideMockStore(),
-        provideZoneChangeDetection()
-      ]
+        { provide: DistributionBoardFacade, useFactory: () => dbFacadeStub },
+        { provide: ProtectivedeviceFacade, useFactory: () => pdFacadeStub },
+        { provide: ApplyStateService, useValue: applyService },
+        provideMockStore(),
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DistributionboardNoofwaysComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
     jest.clearAllMocks();
-  });  
-  
+  });
+
   afterEach(() => {
     // restore the spy created with spyOn
     jest.restoreAllMocks();
@@ -54,7 +54,7 @@ describe('DistributionboardNoofwaysComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should no of ways be valid', ()=>{
+  it('should no of ways be valid', () => {
     let noOfWays = 5;
     let noOfWaysOptions = {
       available: true,
@@ -66,12 +66,12 @@ describe('DistributionboardNoofwaysComponent', () => {
       decimalPlaces: 0,
       selectAlternativeStep: 1,
       preferredAlternativeValue: 1,
-      additionalInfo: ""
+      additionalInfo: '',
     };
     expect(component.isNoOfWaysValid(noOfWays, noOfWaysOptions)).toBe(true);
   });
 
-  it('should no of ways be invalid', ()=>{
+  it('should no of ways be invalid', () => {
     let noOfWays = 5;
     let noOfWaysOptions = {
       available: true,
@@ -83,12 +83,12 @@ describe('DistributionboardNoofwaysComponent', () => {
       decimalPlaces: 0,
       selectAlternativeStep: 1,
       preferredAlternativeValue: 8,
-      additionalInfo: ""
+      additionalInfo: '',
     };
     expect(component.isNoOfWaysValid(noOfWays, noOfWaysOptions)).toBe(false);
   });
 
-  it('should update no of ways be called', ()=>{
+  it('should update no of ways be called', () => {
     let noOfWays = 5;
     let noOfWaysOptions = {
       available: true,
@@ -100,7 +100,7 @@ describe('DistributionboardNoofwaysComponent', () => {
       decimalPlaces: 0,
       selectAlternativeStep: 1,
       preferredAlternativeValue: 4,
-      additionalInfo: ""
+      additionalInfo: '',
     };
 
     var spy = jest.spyOn(dbFacadeStub, 'updateNoOfWays');
@@ -108,7 +108,7 @@ describe('DistributionboardNoofwaysComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should update no of ways not be called', ()=>{
+  it('should update no of ways not be called', () => {
     let noOfWays = 5;
     let noOfWaysOptions = {
       available: true,
@@ -120,7 +120,7 @@ describe('DistributionboardNoofwaysComponent', () => {
       decimalPlaces: 0,
       selectAlternativeStep: 1,
       preferredAlternativeValue: 8,
-      additionalInfo: ""
+      additionalInfo: '',
     };
 
     var spy = jest.spyOn(dbFacadeStub, 'updateNoOfWays');
@@ -128,7 +128,7 @@ describe('DistributionboardNoofwaysComponent', () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
-  it('should return no of ways error message', ()=>{
+  it('should return no of ways error message', () => {
     let noOfWaysOptions = {
       available: true,
       notAvailableReason: '',
@@ -139,7 +139,7 @@ describe('DistributionboardNoofwaysComponent', () => {
       decimalPlaces: 0,
       selectAlternativeStep: 1,
       preferredAlternativeValue: 8,
-      additionalInfo: ""
+      additionalInfo: '',
     };
     expect(component.getNoOfWaysError('Number Of Ways', noOfWaysOptions)).toBeDefined();
   });
@@ -155,34 +155,37 @@ describe('DistributionboardNoofwaysComponent', () => {
       decimalPlaces: 0,
       selectAlternativeStep: 1,
       preferredAlternativeValue: 1,
-      additionalInfo: ""
+      additionalInfo: '',
     };
 
     it.each`
-      noOfWays   | isValid   | mouseOver | shouldCall | shouldSetApply
-      ${5}       | ${true}   | ${false}  | ${true}    | ${false}
-      ${null}    | ${false}  | ${false}  | ${false}   | ${false}
-      ${-1.2}    | ${false}  | ${false}  | ${false}   | ${false}
-      ${7}       | ${true}   | ${true}   | ${true}    | ${true}
-    `('when noOfWays=$noOfWays, isValid=$isValid, mouseOver=$mouseOver: updateNoOfWays called=$shouldCall, applyAfterChangeState set=$shouldSetApply', ({ noOfWays, isValid, mouseOver, shouldCall, shouldSetApply }) => {
-      // Arrange
-      jest.spyOn(component, 'isNoOfWaysValid').mockReturnValue(isValid);
-      applyService.mouseOverApplyState = mouseOver;
-      applyService.applyAfterChangeState = false;
-      const spy = jest.spyOn(dbFacadeStub, 'updateNoOfWays');
+      noOfWays | isValid  | mouseOver | shouldCall | shouldSetApply
+      ${5}     | ${true}  | ${false}  | ${true}    | ${false}
+      ${null}  | ${false} | ${false}  | ${false}   | ${false}
+      ${-1.2}  | ${false} | ${false}  | ${false}   | ${false}
+      ${7}     | ${true}  | ${true}   | ${true}    | ${true}
+    `(
+      'when noOfWays=$noOfWays, isValid=$isValid, mouseOver=$mouseOver: updateNoOfWays called=$shouldCall, applyAfterChangeState set=$shouldSetApply',
+      ({ noOfWays, isValid, mouseOver, shouldCall, shouldSetApply }) => {
+        // Arrange
+        jest.spyOn(component, 'isNoOfWaysValid').mockReturnValue(isValid);
+        applyService.mouseOverApplyState = mouseOver;
+        applyService.applyAfterChangeState = false;
+        const spy = jest.spyOn(dbFacadeStub, 'updateNoOfWays');
 
-      // Act
-      component.onNoOfWaysEditComplete(noOfWays, noOfWaysOptions);
+        // Act
+        component.onNoOfWaysEditComplete(noOfWays, noOfWaysOptions);
 
-      // Assert
-      expect(component.isNoOfWaysValid).toHaveBeenCalledWith(noOfWays, noOfWaysOptions);
+        // Assert
+        expect(component.isNoOfWaysValid).toHaveBeenCalledWith(noOfWays, noOfWaysOptions);
 
-      if (shouldCall) {
-        expect(spy).toHaveBeenCalledWith(noOfWays);
-      } else {
-        expect(spy).not.toHaveBeenCalled();
+        if (shouldCall) {
+          expect(spy).toHaveBeenCalledWith(noOfWays);
+        } else {
+          expect(spy).not.toHaveBeenCalled();
+        }
+        expect(applyService.applyAfterChangeState).toBe(shouldSetApply);
       }
-      expect(applyService.applyAfterChangeState).toBe(shouldSetApply);
-    });
+    );
   });
 });

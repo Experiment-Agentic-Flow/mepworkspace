@@ -24,31 +24,40 @@ const mockedState = {
   hangersOptions: {
     TableName: '',
     EqualDistances: false,
-    DistanceFromFitting: 0.0
+    DistanceFromFitting: 0.0,
   },
   table: {
     id: '1',
     presetName: 'dummy',
-    distributionDimensionsList: [{ diameter: 1, maxHangersDistance: 2 }, { diameter: 10, maxHangersDistance: 23 }]
+    distributionDimensionsList: [
+      { diameter: 1, maxHangersDistance: 2 },
+      { diameter: 10, maxHangersDistance: 23 },
+    ],
   },
   tables: [
     {
       id: '1',
       presetName: 'dummy',
-      distributionDimensionsList: [{ diameter: 1, maxHangersDistance: 2 }, { diameter: 10, maxHangersDistance: 23 }]
+      distributionDimensionsList: [
+        { diameter: 1, maxHangersDistance: 2 },
+        { diameter: 10, maxHangersDistance: 23 },
+      ],
     },
     {
       id: '2',
       presetName: 'dummytwo',
-      distributionDimensionsList: [{ diameter: 5, maxHangersDistance: 78 }, { diameter: 1, maxHangersDistance: 25 }]
-    }
+      distributionDimensionsList: [
+        { diameter: 5, maxHangersDistance: 78 },
+        { diameter: 1, maxHangersDistance: 25 },
+      ],
+    },
   ],
   hangersOptionsLoaded: false,
   validSelection: false,
   distributionPreferences: { equalDistances: false, distanceFromFitting: 0, tableId: '1' },
   spinnerLabel: '',
   spinnerVisible: false,
-  warningVisible: false
+  warningVisible: false,
 };
 
 describe('OptionsComponent', () => {
@@ -58,31 +67,28 @@ describe('OptionsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [Store, provideMockStore({ initialState: mockedState }),
-        provideZoneChangeDetection()
-      ],
+      providers: [Store, provideMockStore({ initialState: mockedState }), provideZoneChangeDetection()],
       declarations: [OptionsComponent],
       imports: [
         DevextremeTestDoublesModule,
         StoreModule.forRoot({
-          reducer: hangersReducer
+          reducer: hangersReducer,
         }),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-      
-      ]
+      ],
     }).compileComponents();
   });
 
   beforeEach(() => {
     store = TestBed.inject<Store<HangersState>>(Store) as MockStore<HangersState>;
     store.setState({
-      ...mockedState
+      ...mockedState,
     });
     store.refreshState();
     jest.clearAllTimers();
@@ -114,23 +120,23 @@ describe('OptionsComponent', () => {
 
   it('should dispatch UpdateEqualDistance', () => {
     const spyDispatch = jest.spyOn(store, 'dispatch');
-  
+
     const e = {
-      value: true
+      value: true,
     };
     component.updateEqualDistance(e);
-  
+
     const actionArgs = spyDispatch.mock.calls[0][0];
     const expectedAction = initializeActions.UpdateEqualDistance({ useEqualDistance: true });
-  
+
     expect(actionArgs).toEqual(expectedAction);
-  });  
+  });
 
   it('should dispatch updateDistanceFromFitting', () => {
     const spyDispatch = jest.spyOn(store, 'dispatch');
 
     const e = {
-      value: 123
+      value: 123,
     };
     component.updateDistanceFromFitting(e);
 

@@ -1,31 +1,30 @@
 {
-	"selection": {
-		"select": "Selectare",
-		"elementsSelected": "{{numberOfSelectedElements}} Elemente selectate",
-		"systemsElementsSelected": "{{numberOfSelectedSystems}} Sisteme, {{numberOfSelectedElements}} Elemente selectate",
-		"systemsOfSelectedElements": "Sisteme ale elementelor selectate",
-		"selectedElements": "Elemente selectate",
-		"currentView": "Vederea curentă",
-		"entireModel": "Tot modelul"
-	},
-	"distribution": {
-		"diametersAndDistances": "Diametre și distanțe",
-		"diameter": "Diametru (mm)",
-		"maximumSpacing": "Spațiere maximă (m)",
-		"edit": "Editare",
-		"insert": "Inserare",
-		"delete": "Ștergere"
-	},
-	"options": {
-		"distributeWithEqualDistances": "Distribuie cu distanțe egale",
-		"distanceFromFitting": "Distanță față de fiting"
-	},
-	"footer": {
-		"place": "Plasare",
-		"cancel": "Anulare",
-		"processingDistribution": "Procesare distribuție",
-		"updatingModel": "Actualizare model",
-		"unableToProcessDistribution": "Distribuția nu poate fi procesată"
-	}
+  "selection": {
+    "select": "Selectare",
+    "elementsSelected": "{{numberOfSelectedElements}} Elemente selectate",
+    "systemsElementsSelected": "{{numberOfSelectedSystems}} Sisteme, {{numberOfSelectedElements}} Elemente selectate",
+    "systemsOfSelectedElements": "Sisteme ale elementelor selectate",
+    "selectedElements": "Elemente selectate",
+    "currentView": "Vederea curentă",
+    "entireModel": "Tot modelul"
+  },
+  "distribution": {
+    "diametersAndDistances": "Diametre și distanțe",
+    "diameter": "Diametru (mm)",
+    "maximumSpacing": "Spațiere maximă (m)",
+    "edit": "Editare",
+    "insert": "Inserare",
+    "delete": "Ștergere"
+  },
+  "options": {
+    "distributeWithEqualDistances": "Distribuie cu distanțe egale",
+    "distanceFromFitting": "Distanță față de fiting"
+  },
+  "footer": {
+    "place": "Plasare",
+    "cancel": "Anulare",
+    "processingDistribution": "Procesare distribuție",
+    "updatingModel": "Actualizare model",
+    "unableToProcessDistribution": "Distribuția nu poate fi procesată"
+  }
 }
-
