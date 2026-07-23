@@ -2392,7 +2392,7 @@
   },
   "labEqRateTable": {
     "loadFailed": "Unable to load a Rate Table with this ID",
-    "columnChangesSaveFailed": "One or more column operation failed.",
+    "columnChangesSaveFailed": "One or more column operations failed.",
     "defaultUserRateColumnName": "Custom Rate",
     "defaultLaborBaseRateColumnName": "Regular Time",
     "defaultEquipmentBaseRateColumnName": "Daily Rate",
