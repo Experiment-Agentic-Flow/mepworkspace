@@ -15,6 +15,8 @@ import { loginToSite } from '../auth/login-helper';
 import { EstimatesPage } from '../pages/estimates.page';
 import { restrictAuthFilePermissions } from '../utils/secure-auth-file';
 
+const workerViewport = { width: 1920, height: 1080 };
+
 const ALLOWED_API_HOSTS =
   /\.stage\.|\.stg\.|\b\.dev\.|\btest\.|localhost|\b(dev|stg|staging|test)-[^.]+\.trimbleplatform\.ninja$/i;
 
@@ -101,7 +103,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       // Cognito form.
       let context = await browser.newContext({
         baseURL: envConfig.baseUrl,
-        viewport: { width: 1920, height: 1080 },
+        viewport: workerViewport,
         storageState: fs.existsSync(AUTH_FILE) ? AUTH_FILE : undefined,
       });
       let page = await context.newPage();
@@ -121,7 +123,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         await context.close();
         context = await browser.newContext({
           baseURL: envConfig.baseUrl,
-          viewport: { width: 1920, height: 1080 },
+          viewport: workerViewport,
         });
         page = await context.newPage();
         estimatesPage = new EstimatesPage(page);
