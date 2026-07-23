@@ -193,21 +193,44 @@ describe('DrawingsTextSearchEffects', () => {
       expect(effects.searchDrawing$).toBeObservable(expected);
     });
 
-    it('should fail search when service reports TEXT_SCAN_FAILED', () => {
+    it('should trigger scanning when service reports TEXT_SCAN_FAILED', () => {
       const failedError = { textScanStatus: 'TEXT_SCAN_FAILED', httpStatus: 404, message: 'failed', cause: {} };
       drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => failedError));
 
       actions$ = hot('-a', {
-        a: TextSearchActions.searchDrawing({ drawingId: 'd1', fileKey: 'key1', query: 'test' }),
+        a: TextSearchActions.searchDrawing({ drawingId: 'd1', fileKey: 'key1', pdfPath: 'path.pdf', query: 'test' }),
       });
 
       const expected = cold('-b', {
-        b: TextSearchActions.searchDrawingFailure({
-          error: new Error('Text scanning failed for this drawing. Trigger scanning and try again.'),
+        b: TextSearchActions.triggerTextScanning({
+          drawingId: 'd1',
+          fileKey: 'key1',
+          pdfPath: 'path.pdf',
+          query: 'test',
         }),
       });
 
       expect(effects.searchDrawing$).toBeObservable(expected);
+    });
+
+    it('should return empty results when rescanning is disabled and service reports TEXT_SCAN_FAILED', () => {
+      isDrawingRescanningEnabledSignal.set(false);
+      const failedError = {
+        textScanStatus: 'TEXT_SCAN_FAILED',
+        httpStatus: 404,
+        message: 'failed',
+        cause: {},
+      };
+      let emittedAction: unknown = null;
+
+      drawingTextSearchService.searchDrawing = jest.fn(() => throwError(() => failedError));
+      actions$ = of(TextSearchActions.searchDrawing({ drawingId: 'd1', fileKey: 'key1', query: 'test' }));
+
+      effects.searchDrawing$.subscribe((action) => {
+        emittedAction = action;
+      });
+
+      expect(emittedAction).toEqual(TextSearchActions.searchDrawingSuccess({ drawingId: 'd1', matches: [] }));
     });
 
     it('should dispatch failure when service reports an UNKNOWN textScanStatus', () => {
@@ -300,16 +323,19 @@ describe('DrawingsTextSearchEffects', () => {
 
     it('should dispatch failure when service.triggerTextScanning throws', () => {
       const error = new Error('Scanning failed');
-      let emittedAction: unknown = null;
+      const emittedActions: unknown[] = [];
       drawingTextSearchService.triggerTextScanning = jest.fn(() => throwError(() => error));
 
       actions$ = of(TextSearchActions.triggerTextScanning({ drawingId: 'd1', fileKey: 'key1', query: 'test' }));
 
       effects.triggerTextScanning$.subscribe((action) => {
-        emittedAction = action;
+        emittedActions.push(action);
       });
 
-      expect(emittedAction).toEqual(TextSearchActions.triggerTextScanningFailure({ error }));
+      expect(emittedActions).toEqual([
+        TextSearchActions.triggerTextScanningFailure({ error }),
+        TextSearchActions.searchDrawingFailure({ error }),
+      ]);
     });
 
     it('should dispatch success and not call service when rescanning feature flag is disabled', () => {
