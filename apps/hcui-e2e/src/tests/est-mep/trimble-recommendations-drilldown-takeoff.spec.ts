@@ -5,14 +5,14 @@
 // spec: specs/est-mep-trimble-recommendations-drilldown-takeoff.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import type { IEstimateLineItem } from "../../core/configuration/types";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
-import { EstimatePage } from "../../pages/estimate.page";
-import type { AssemblyTakeoffPanelPage } from "../../pages/assembly-takeoff-panel.page";
-import type { LibraryTakeoffPanelPage } from "../../pages/library-takeoff-panel.page";
-import type { FavoritesResultSource } from "../../pages/favorites-tab.page";
+import { test, expect } from '../../fixtures/index';
+import type { IEstimateLineItem } from '../../core/configuration/types';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { AuditTrailGridPage } from '../../pages/audit-trail-grid.page';
+import { EstimatePage } from '../../pages/estimate.page';
+import type { AssemblyTakeoffPanelPage } from '../../pages/assembly-takeoff-panel.page';
+import type { LibraryTakeoffPanelPage } from '../../pages/library-takeoff-panel.page';
+import type { FavoritesResultSource } from '../../pages/favorites-tab.page';
 
 /**
  * HON-38431 — Drill into the platform-seeded
@@ -120,10 +120,7 @@ async function assertSingleAuditRowMatches(
   await expect
     .poll(
       async () => {
-        const snapshot = await auditTrail.getCellValuesForRow(
-          description,
-          allFields
-        );
+        const snapshot = await auditTrail.getCellValuesForRow(description, allFields);
         if (snapshot === null) return null;
         const normalised: Record<string, string | number> = {};
         for (const field of textFields) {
@@ -133,8 +130,7 @@ async function assertSingleAuditRowMatches(
           // Empty cell normalises to 0 — same contract HON-38253 /
           // HON-38322 / HON-38340 / HON-38421 / HON-38428 use against
           // DevExtreme's `precisionTwoCell` template.
-          normalised[field] =
-            snapshot[field] === "" ? 0 : Number(snapshot[field]);
+          normalised[field] = snapshot[field] === '' ? 0 : Number(snapshot[field]);
         }
         return normalised;
       },
@@ -161,9 +157,7 @@ async function verifyAuditTrailChildren(
   apiResponse: IEstimateLineItem,
   parentDescription: string
 ): Promise<void> {
-  const apiChildrenRaw = Array.isArray(apiResponse.children)
-    ? apiResponse.children
-    : [];
+  const apiChildrenRaw = Array.isArray(apiResponse.children) ? apiResponse.children : [];
   const apiChildren = apiChildrenRaw as readonly Record<string, unknown>[];
 
   await auditTrail.expandRowByDescription(parentDescription);
@@ -189,16 +183,14 @@ async function verifyAuditTrailChildren(
   for (let i = 0; i < apiChildren.length; i++) {
     const child = apiChildren[i];
     const dom = detailSnapshot[i];
-    const apiDescription =
-      typeof child.itemDescription === "string" ? child.itemDescription : "";
+    const apiDescription = typeof child.itemDescription === 'string' ? child.itemDescription : '';
     expect(
       apiDescription,
       `[TrimbleRecommendationsDrilldownTakeoff] Child at API index ${i} is ` +
         `missing an itemDescription, which is required for the positional ` +
         `match. Child body: ${JSON.stringify(child).slice(0, 800)}`
     ).toBeTruthy();
-    const expectedNormalised =
-      AuditTrailGridPage.normalizeCellText(apiDescription);
+    const expectedNormalised = AuditTrailGridPage.normalizeCellText(apiDescription);
     expect(
       dom.itemDescription,
       `[TrimbleRecommendationsDrilldownTakeoff:child[index=${i}]] Positional ` +
@@ -211,7 +203,7 @@ async function verifyAuditTrailChildren(
   }
 }
 
-test.describe("Trimble Recommendations Drilldown Takeoff (UI)", () => {
+test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
   // Same 300 s budget as the sibling assembly takeoff specs. The
   // drilldown walker adds at most one or two clicks per tree level
   // (expand container, settle lazy-load), well within budget.
@@ -235,16 +227,9 @@ test.describe("Trimble Recommendations Drilldown Takeoff (UI)", () => {
   });
 
   test.afterEach(async ({ estimatesApi }) => {
-    if (
-      createdLineItemIds &&
-      createdLineItemIds.length > 0 &&
-      estimateIdForCleanup
-    ) {
+    if (createdLineItemIds && createdLineItemIds.length > 0 && estimateIdForCleanup) {
       try {
-        await estimatesApi.deleteLineItems(
-          estimateIdForCleanup,
-          createdLineItemIds
-        );
+        await estimatesApi.deleteLineItems(estimateIdForCleanup, createdLineItemIds);
       } catch (e) {
         // `console.error` rather than `console.warn` — CI dashboards
         // collapse warn lines but surface error lines. Cleanup failures
@@ -254,9 +239,7 @@ test.describe("Trimble Recommendations Drilldown Takeoff (UI)", () => {
         console.error(
           `[TrimbleRecommendationsDrilldownTakeoff] Failed to delete line ` +
             `items ${JSON.stringify(createdLineItemIds)} from estimate ` +
-            `${estimateIdForCleanup}: ${
-              e instanceof Error ? e.message : String(e)
-            }`
+            `${estimateIdForCleanup}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
@@ -291,17 +274,15 @@ test.describe("Trimble Recommendations Drilldown Takeoff (UI)", () => {
     //     on that panel; the test detects which and fills that
     //     value).
     const seededRootName = envConfig.testData.trimbleRecommendationsRootName;
-    const assemblyLength = "10";
-    const assemblyCount = "5";
+    const assemblyLength = '10';
+    const assemblyCount = '5';
     const LIBRARY_FILL_LENGTH = assemblyLength;
     const LIBRARY_FILL_COUNT = assemblyCount;
 
     // Step 2 — Navigate to the Estimate detail page.
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
     await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);
@@ -322,22 +303,15 @@ test.describe("Trimble Recommendations Drilldown Takeoff (UI)", () => {
     // Step 4 — Walk the drilldown tree from the seeded root to its
     // first leaf. The walker internally waits for each lazy-load
     // round-trip and ends with the results grid populated.
-    const leafDescription = await favoritesTab.drillToFirstLeafFromRoot(
-      seededRootName
-    );
-    console.log(
-      `[TrimbleRecommendationsDrilldownTakeoff] Drilldown landed on leaf ` +
-        `"${leafDescription}".`
-    );
+    const leafDescription = await favoritesTab.drillToFirstLeafFromRoot(seededRootName);
+    console.log(`[TrimbleRecommendationsDrilldownTakeoff] Drilldown landed on leaf ` + `"${leafDescription}".`);
 
     // Step 5 — Read the first result row's Source cell to determine
     // which panel will mount after Takeoff. Branches the rest of the
     // test's commit pipeline.
-    const resultSource: FavoritesResultSource =
-      await favoritesTab.getFirstResultRowSource();
+    const resultSource: FavoritesResultSource = await favoritesTab.getFirstResultRowSource();
     console.log(
-      `[TrimbleRecommendationsDrilldownTakeoff] First result row's Source ` +
-        `cell resolved to "${resultSource}".`
+      `[TrimbleRecommendationsDrilldownTakeoff] First result row's Source ` + `cell resolved to "${resultSource}".`
     );
 
     // Step 6 — Select the first row. `selectFirstResult` waits for
@@ -365,19 +339,17 @@ test.describe("Trimble Recommendations Drilldown Takeoff (UI)", () => {
     // a generic listener timeout. Identical pattern to every other
     // commit-await in this suite.
     const commitResponsePromise =
-      resultSource === "TrimbleAssemblies"
+      resultSource === 'TrimbleAssemblies'
         ? page.waitForResponse(
             (resp) =>
-              /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(
-                resp.url()
-              ) && resp.request().method() === "POST",
+              /\/estimatelineitem\/v1\/[^/]+\/assemblies\/create(?:\?|$)/.test(resp.url()) &&
+              resp.request().method() === 'POST',
             { timeout: 60_000 }
           )
         : page.waitForResponse(
             (resp) =>
-              /\/estimatelineitem\/v1\/[^/]+\/components\/create(?:\?|$)/.test(
-                resp.url()
-              ) && resp.request().method() === "POST",
+              /\/estimatelineitem\/v1\/[^/]+\/components\/create(?:\?|$)/.test(resp.url()) &&
+              resp.request().method() === 'POST',
             { timeout: 60_000 }
           );
 
@@ -396,7 +368,7 @@ test.describe("Trimble Recommendations Drilldown Takeoff (UI)", () => {
     let filledCount = 0;
     let commitPanel: AssemblyTakeoffPanelPage | LibraryTakeoffPanelPage;
 
-    if (resultSource === "TrimbleAssemblies") {
+    if (resultSource === 'TrimbleAssemblies') {
       const panel = await favoritesTab.clickTakeoff();
       commitPanel = panel;
 
@@ -476,9 +448,7 @@ test.describe("Trimble Recommendations Drilldown Takeoff (UI)", () => {
     // post-await flow is shared.
     const commitResponse = await commitResponsePromise;
     if (!commitResponse.ok()) {
-      const body = await commitResponse
-        .text()
-        .catch(() => "<unreadable body>");
+      const body = await commitResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[TrimbleRecommendationsDrilldownTakeoff] Commit POST (source=` +
           `${resultSource}) returned ${commitResponse.status()} ` +
@@ -496,9 +466,7 @@ test.describe("Trimble Recommendations Drilldown Takeoff (UI)", () => {
     expect(
       created.id,
       `[TrimbleRecommendationsDrilldownTakeoff] Commit POST must return a ` +
-        `parent line item id for cleanup. Actual body: ${JSON.stringify(
-          commitRawBody
-        ).slice(0, 2000)}`
+        `parent line item id for cleanup. Actual body: ${JSON.stringify(commitRawBody).slice(0, 2000)}`
     ).toBeTruthy();
     expect(
       created.itemDescription,
@@ -514,11 +482,9 @@ test.describe("Trimble Recommendations Drilldown Takeoff (UI)", () => {
     // appears twice (e.g. orchestrator retry that wrote the parent
     // twice into the response). Identical pattern to HON-38421's
     // `stashIdsForCleanup`.
-    const childrenRaw = Array.isArray(created.children)
-      ? (created.children as readonly Record<string, unknown>[])
-      : [];
+    const childrenRaw = Array.isArray(created.children) ? (created.children as readonly Record<string, unknown>[]) : [];
     const childIds = childrenRaw
-      .map((c) => (typeof c.id === "string" ? c.id : null))
+      .map((c) => (typeof c.id === 'string' ? c.id : null))
       .filter((id): id is string => id !== null);
     createdLineItemIds = [created.id, ...childIds];
 
@@ -536,10 +502,7 @@ test.describe("Trimble Recommendations Drilldown Takeoff (UI)", () => {
     // parent row never surfaces, before the subset poll starts
     // diffing field-by-field.
     await expect
-      .poll(
-        async () => auditTrail.rowByDescription(assemblyDescription).count(),
-        { timeout: 60_000 }
-      )
+      .poll(async () => auditTrail.rowByDescription(assemblyDescription).count(), { timeout: 60_000 })
       .toBeGreaterThan(0);
 
     // Row-count delta — at least one new row. Asserting a delta
@@ -563,21 +526,17 @@ test.describe("Trimble Recommendations Drilldown Takeoff (UI)", () => {
     // works for Count-only, Length-only, Count & Length assemblies,
     // and for Trade Service items in either measure-type mode.
     const expectedParent: AuditTrailRowExpectation = {
-      text: { origin: "Manual", drawingId: "No drawing" },
+      text: { origin: 'Manual', drawingId: 'No drawing' },
       numeric: { length: filledLength, count: filledCount },
     };
-    await assertSingleAuditRowMatches(
-      auditTrail,
-      assemblyDescription,
-      expectedParent
-    );
+    await assertSingleAuditRowMatches(auditTrail, assemblyDescription, expectedParent);
 
     // Step 9 — For the Trimble Assemblies path only, expand the
     // master-detail row and verify positional children. The Trade
     // Service path commits a single line item with no children
     // (the create POST's `children` array is empty/absent), so
     // there's nothing to expand.
-    if (resultSource === "TrimbleAssemblies") {
+    if (resultSource === 'TrimbleAssemblies') {
       // Explicit assertion BEFORE delegating to the helper —
       // matches HON-38428's structural fix from the four-lens
       // pre-push review (a zero-children Assembly takeoff is a

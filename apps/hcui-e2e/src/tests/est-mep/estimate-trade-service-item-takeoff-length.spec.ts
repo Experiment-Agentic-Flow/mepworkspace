@@ -5,10 +5,10 @@
 // spec: specs/est-mep-estimate-trade-service-item-takeoff-length.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import type { IEstimateLineItem } from "../../core/configuration/types";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { EstimatePage } from "../../pages/estimate.page";
+import { test, expect } from '../../fixtures/index';
+import type { IEstimateLineItem } from '../../core/configuration/types';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { EstimatePage } from '../../pages/estimate.page';
 
 /**
  * HON-38343 — Length-based Trade Service item takeoff via UI (with
@@ -67,7 +67,7 @@ import { EstimatePage } from "../../pages/estimate.page";
  *   8. (Cleanup) Delete the created line item via API in `afterEach`.
  */
 
-test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", () => {
+test.describe('Estimate Items Tab — Trade Service length-based takeoff (UI)', () => {
   // Same 300 s budget as the sibling takeoff specs. The catalog-search
   // path has slightly different costs than the custom-item path:
   // it adds the provider-config network round-trip + the Topaz search
@@ -95,10 +95,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
   test.afterEach(async ({ estimatesApi }) => {
     if (createdLineItemId && estimateIdForCleanup) {
       try {
-        await estimatesApi.deleteLineItem(
-          estimateIdForCleanup,
-          createdLineItemId
-        );
+        await estimatesApi.deleteLineItem(estimateIdForCleanup, createdLineItemId);
       } catch (e) {
         // `console.error` rather than `console.warn`: CI log dashboards
         // (Bitbucket Pipelines, Jenkins console-log filters, etc.)
@@ -116,9 +113,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
         // `estimate-assembly-takeoff.spec.ts`.
         console.error(
           `[EstimateTradeServiceItemTakeoffLength] Failed to delete line item ${createdLineItemId} ` +
-            `from estimate ${estimateIdForCleanup}: ${
-              e instanceof Error ? e.message : String(e)
-            }`
+            `from estimate ${estimateIdForCleanup}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
@@ -126,7 +121,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
     estimateIdForCleanup = undefined;
   });
 
-  test("take off a length-based Trade Service item and verify audit-trail row", async ({
+  test('take off a length-based Trade Service item and verify audit-trail row', async ({
     page,
     envConfig,
     sharedTakeoffEstimate,
@@ -156,9 +151,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
     // /all-estimates-vs-/projects choice.
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
     await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);
@@ -170,7 +163,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
     // users, but `ensureProvider` is idempotent so it's safe to call
     // even when the default is already correct.
     const itemsTab = await estimatePage.openLibraryTab();
-    await itemsTab.ensureProvider("Trade Service");
+    await itemsTab.ensureProvider('Trade Service');
 
     // Step 4 — Search for "THHN-2-RED-STR-AL-1000R" and click Search.
     // The POM also waits for the search spinner overlay to retract
@@ -208,8 +201,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
     // (!createResponse.ok())` block below).
     const createLineItemResponse = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) &&
-        resp.request().method() === "POST",
+        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) && resp.request().method() === 'POST',
       { timeout: 30_000 }
     );
 
@@ -239,9 +231,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
       // Surface the server's real error (validation message, auth
       // hint, etc.) rather than letting a downstream JSON-parse
       // exception consume the failure with a less-useful trace.
-      const body = await createResponse
-        .text()
-        .catch(() => "<unreadable body>");
+      const body = await createResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[EstimateTradeServiceItemTakeoffLength] POST /estimatelineitem/v1/.../components/create ` +
           `returned ${createResponse.status()} ${createResponse.statusText()} — ${body}`
@@ -312,7 +302,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
     const auditTrail = await estimatePage.openAuditTrailTab();
     await auditTrail.verifyRowFromBackend(created, {
       extraInvariants: {
-        catalog: "Trade Service",
+        catalog: 'Trade Service',
         // For length-based items the grid renders the entered quantity
         // in the "length" column (not "count"). The shared
         // BACKEND_TO_GRID_FIELD mapping routes `quantity → count` and
