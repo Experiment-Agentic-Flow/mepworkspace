@@ -94,6 +94,7 @@
                   <fabui-project-models-list-item
                     [projectId]="projectId()"
                     [model]="model"
+                    [thumbnailUrl]="getThumbnailUrl(model.modelId)"
                     [configActions]="getItemActions(model.id ?? '', fabricationGroupActions())"
                     (selected)="onModelSelected(model)"
                     (actionTriggered)="onModelAction($event)"
@@ -136,6 +137,7 @@
                   <fabui-project-models-list-item
                     [projectId]="projectId()"
                     [model]="model"
+                    [thumbnailUrl]="getThumbnailUrl(model.modelId)"
                     [configActions]="getItemActions(model.id ?? '', otherGroupActions())"
                     (selected)="onModelSelected(model)"
                     (actionTriggered)="onModelAction($event)"
