@@ -117,6 +117,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
 
   readonly isSaving = signal(false);
   readonly isFirstLoadDone = signal(false);
+  readonly totalItems = signal(0);
   private readonly fileProcessingJob = toSignal(this.fileProcessingFacade.fileProcessingJob$, { initialValue: null });
 
   readonly isContinueDisabled = computed(
@@ -226,6 +227,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
               this.currentPageRows.set(rows);
               this.stepLoadingService.markLoaded();
               this.isFirstLoadDone.set(true);
+              this.totalItems.set(results.products.totalItems);
 
               return {
                 data: rows,

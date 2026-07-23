@@ -114,4 +114,14 @@
   .header-count {
     color: $col_neutral_gray_4;
   }
+
+  .changes-grid .dx-datagrid-headers .dx-header-row > td,
+  .changes-grid .dx-datagrid-headers .dx-template-wrapper {
+    font-size: $font-size-14!important;
+  }
+
+  #cancel-modal-btn,
+  #confirm-modal-btn {
+    font-size: $font-size-16;
+  }
 }
