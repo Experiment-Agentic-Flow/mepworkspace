@@ -278,7 +278,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
           itemDescription: this.selectedLineItemDescription,
           annotationGroupType,
           isLinkToEstimatingStep: true,
-          presentation:  this.linkedDesignation() ? 'none' : 'primary',
+          presentation: 'primary',
         });
       });
   }
