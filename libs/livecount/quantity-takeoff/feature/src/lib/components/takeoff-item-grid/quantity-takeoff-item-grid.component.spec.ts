@@ -3588,6 +3588,78 @@ describe(TakeoffItemGridComponent.name, () => {
         done();
       });
     });
+
+    it('should scroll grid to far right when scrollToEndAfterColumnUpdate is true', (done) => {
+      const scrollToSpy = jest.fn();
+      component.itemsGrid = {
+        dxGrid: {
+          instance: {
+            option: jest.fn(),
+            state: jest.fn(),
+            instance: jest.fn().mockReturnValue({ endCustomLoading: jest.fn() }),
+            getScrollable: jest.fn().mockReturnValue({
+              scrollTo: scrollToSpy,
+              scrollWidth: jest.fn().mockReturnValue(2000),
+            }),
+          },
+        },
+      } as any as MEPGridComponent;
+
+      component.gridOptions = {
+        columns: [{ dataField: 'existingColumn', name: 'existingColumn' }],
+      };
+      component.activeColumnsList = [{ id: 'existingColumn' }] as PropertyInfo[];
+      component.currentGridStateInfo = {
+        columns: [{ dataField: 'existingColumn', name: 'existingColumn', visible: true }],
+      };
+      component['scrollToEndAfterColumnUpdate'] = true;
+
+      takeoffManagerLoadedSuccessSubject.next({});
+
+      // First rAF applies the state, second rAF scrolls
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          expect(scrollToSpy).toHaveBeenCalledWith({ left: 2000 });
+          expect(component['scrollToEndAfterColumnUpdate']).toBe(false);
+          done();
+        });
+      });
+    });
+
+    it('should NOT scroll grid when scrollToEndAfterColumnUpdate is false', (done) => {
+      const scrollToSpy = jest.fn();
+      component.itemsGrid = {
+        dxGrid: {
+          instance: {
+            option: jest.fn(),
+            state: jest.fn(),
+            instance: jest.fn().mockReturnValue({ endCustomLoading: jest.fn() }),
+            getScrollable: jest.fn().mockReturnValue({
+              scrollTo: scrollToSpy,
+              scrollWidth: jest.fn().mockReturnValue(2000),
+            }),
+          },
+        },
+      } as any as MEPGridComponent;
+
+      component.gridOptions = {
+        columns: [{ dataField: 'existingColumn', name: 'existingColumn' }],
+      };
+      component.activeColumnsList = [{ id: 'existingColumn' }] as PropertyInfo[];
+      component.currentGridStateInfo = {
+        columns: [{ dataField: 'existingColumn', name: 'existingColumn', visible: true }],
+      };
+      component['scrollToEndAfterColumnUpdate'] = false;
+
+      takeoffManagerLoadedSuccessSubject.next({});
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          expect(scrollToSpy).not.toHaveBeenCalled();
+          done();
+        });
+      });
+    });
   });
 
   describe('selectedView$', () => {
@@ -5192,6 +5264,7 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(mergedCol).toBeDefined();
       expect(mergedCol?.propertyOrigin).toBe(PropertyOrigin.Merged);
       expect(mergedCol?.name).toBe('Combined');
+      expect(component['scrollToEndAfterColumnUpdate']).toBe(true);
     }));
 
     it('should hide source properties when merged property is saved successfully', fakeAsync(() => {
@@ -5258,6 +5331,7 @@ describe(TakeoffItemGridComponent.name, () => {
       tick();
 
       expect(toastService.error).toHaveBeenCalled();
+      expect(component['scrollToEndAfterColumnUpdate']).toBe(false);
     }));
   });
 });

@@ -134,6 +134,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   fileSaver: fileSaverType = { saveAs };
   excelExporter: excelExporterType = { exportDataGrid };
   private activeAddTakeoffWorkflow = AddTakeoffWorkflow.None;
+  private scrollToEndAfterColumnUpdate = false;
 
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() viewInactiveColumnInfo: EventEmitter<{ inactiveColumnInfo?: string[] }> = new EventEmitter();
@@ -513,6 +514,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.toastService.success(
             this.translocoService.translate('quantityTakeoffFeature.mergeProperties.saveSuccessful')
           );
+          this.scrollToEndAfterColumnUpdate = true;
           this.finalizeColumnConfigurationChange();
         } else {
           this.toastService.error(this.translocoService.translate('quantityTakeoffFeature.mergeProperties.saveFailed'));
@@ -1694,6 +1696,16 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     requestAnimationFrame(() => {
       this.itemsGrid.dxGrid.instance.state(this.currentGridStateInfo);
+
+      if (this.scrollToEndAfterColumnUpdate) {
+        this.scrollToEndAfterColumnUpdate = false;
+        requestAnimationFrame(() => {
+          const scrollable = this.itemsGrid.dxGrid?.instance?.getScrollable();
+          if (scrollable) {
+            scrollable.scrollTo({ left: scrollable.scrollWidth() });
+          }
+        });
+      }
     });
   }
 
