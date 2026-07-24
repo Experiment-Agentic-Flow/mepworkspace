@@ -69,13 +69,7 @@ export class WorkflowToolbarButtonsConfig {
     onClick: () => {
       const activeContextType = this.autocountApi.activeContext().type;
 
-       if (
-        activeContextType === AutocountContextType.None ||
-        activeContextType === AutocountContextType.NotifyingAutomatedFound ||
-        activeContextType === AutocountContextType.ReviewingInGrid ||
-        activeContextType === AutocountContextType.ReviewingOnDrawing ||
-        activeContextType === AutocountContextType.AddingMissedSymbols
-      ) {
+      if (activeContextType === AutocountContextType.None) {
         this.autocountApi.toggleListingResults();
         return;
       }
