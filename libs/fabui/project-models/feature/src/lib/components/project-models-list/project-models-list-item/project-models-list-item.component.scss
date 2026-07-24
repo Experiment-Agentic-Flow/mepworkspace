@@ -36,8 +36,58 @@
       & .image-icon {
         width: 2.5rem;
         height: 2.5rem;
-        border: 1px solid var(--fab-color-border-default);
         border-radius: var(--fab-radius-sm);
+        overflow: hidden;
+
+        & .model-icon {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          height: 100%;
+          border: 1px solid var(--fab-color-border-default);
+          border-radius: var(--fab-radius-sm);
+          overflow: hidden;
+
+          &.has-thumbnail {
+            background: transparent;
+            padding: 0;
+            border: none;
+          }
+
+          &.placeholder {
+            background: linear-gradient(
+              135deg,
+              var(--modus-wc-color-primary-light) 0%,
+              var(--modus-wc-color-primary-lighter, #c7d2fe) 100%
+            );
+            border: 1px solid var(--modus-wc-color-primary-border, #a5b4fc);
+          }
+
+          & .thumbnail-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: var(--fab-radius-sm);
+            border: 1px solid var(--fab-color-border-default);
+          }
+
+          & .thumbnail-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+
+            & .file-extension {
+              font-size: 0.625rem;
+              font-weight: 700;
+              color: var(--modus-wc-color-primary-dark);
+              letter-spacing: 0.025em;
+              text-transform: uppercase;
+            }
+          }
+        }
       }
     }
 

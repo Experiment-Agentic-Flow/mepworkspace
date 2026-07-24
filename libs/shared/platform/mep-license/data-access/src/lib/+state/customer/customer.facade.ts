@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
-import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { Customer, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { Store } from '@ngrx/store';
 import * as LicenseActions from './../license/license.actions';
 import * as CustomerActions from './customer.actions';
@@ -31,5 +31,9 @@ export class CustomerFacade {
 
   selectCustomer(customerId: string, licenseType: LicenseType) {
     this.store.dispatch(LicenseActions.loadLicense({ customerId: customerId, licenseType }));
+  }
+
+  setCustomer(customer: Customer) {
+    this.store.dispatch(CustomerActions.SetCustomer({ customer }));
   }
 }
