@@ -1,5 +1,4 @@
 export * from './lib/hcui-takeoff-assemblies-data-access.module';
-export * from './lib/services/assemblies-content-provider-factory';
 export * from './lib/services/assembly-takeoff.service';
 export * from './lib/services/assembly-takeoff.service';
 export * from './lib/+state/shared/assembly-takeoff.facade';

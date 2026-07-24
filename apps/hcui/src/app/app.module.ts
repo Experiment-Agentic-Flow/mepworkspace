@@ -210,8 +210,14 @@ import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared
 import { of } from 'rxjs';
 import { TrimbleContentExplorerSearchConfigFactory } from './services/factories/trimble-content-explorer-search-config.factory';
 import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { ContentProviderFactory } from './services/factories/content-provider.factory';
-import { AssembliesContentProviderFactory } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import {
+  TopazComponentContentProvider,
+  TrimbleLibraryAssembliesContentProvider,
+  WorkbenchAssembliesContentProvider,
+} from '@hcworkspace/hcui/content-providers/feature';
+import {
+  ItemLibraryContentProvider,
+} from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import {
   FAVORITE_LIST_ASSEMBLY_PROVIDERS,
   FAVORITE_LIST_COMPONENT_PROVIDERS,
@@ -413,14 +419,19 @@ const providers: EnvironmentProviders | Provider = [
   },
   {
     provide: FAVORITE_LIST_ASSEMBLY_PROVIDERS,
-    useFactory: (assembliesContentProviderFactory: AssembliesContentProviderFactory) =>
-      assembliesContentProviderFactory.assembliesContentProviders$,
-    deps: [AssembliesContentProviderFactory],
+    useFactory: (
+      trimbleLibraryAssembliesContentProvider: TrimbleLibraryAssembliesContentProvider,
+      workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider
+    ) => of([trimbleLibraryAssembliesContentProvider, workbenchAssembliesContentProvider]),
+    deps: [TrimbleLibraryAssembliesContentProvider, WorkbenchAssembliesContentProvider],
   },
   {
     provide: FAVORITE_LIST_COMPONENT_PROVIDERS,
-    useFactory: (contentProviderFactory: ContentProviderFactory) => contentProviderFactory.contentProviders$,
-    deps: [ContentProviderFactory],
+    useFactory: (
+      topazComponentContentProvider: TopazComponentContentProvider,
+      itemLibraryProvider: ItemLibraryContentProvider
+    ) => of([topazComponentContentProvider, itemLibraryProvider]),
+    deps: [TopazComponentContentProvider, ItemLibraryContentProvider],
   },
   provideDrawingsConfig(() => {
     // Presence of `delegateScaleChangeHandling` is used as a boolean flag by DrawingsConfigService.

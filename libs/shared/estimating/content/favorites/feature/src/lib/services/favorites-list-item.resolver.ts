@@ -16,10 +16,8 @@ export class FavoritesListItemResolver implements ContentListItemResolver {
   scope = FEATURE_SCOPE_IDENTIFIER;
 
   constructor(  
-    @Inject(FAVORITE_LIST_ASSEMBLY_PROVIDERS)
-    private assemblyProviders$: Observable<ContentProvider<Assembly>[]>,
-    @Inject(FAVORITE_LIST_COMPONENT_PROVIDERS)
-    private componentProviders$: Observable<ContentProvider<Component>[]>
+    @Inject(FAVORITE_LIST_ASSEMBLY_PROVIDERS) private assemblyProviders$: Observable<ContentProvider<Assembly>[]>,
+    @Inject(FAVORITE_LIST_COMPONENT_PROVIDERS) private componentProviders$: Observable<ContentProvider<Component>[]>
   ) {}
 
   resolveSearchItem(itemProvider: string, itemId: string): Observable<ResolvedListItem> {
