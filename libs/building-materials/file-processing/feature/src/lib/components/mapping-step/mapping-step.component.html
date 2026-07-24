@@ -176,12 +176,16 @@
 
       <div *dxTemplate="let cell of 'originCellTemplate'">
         <div [class]="'origin-cell ' + (cell.value?.toLowerCase() || '')">
-          <modus-wc-icon
-            custom-class="origin-icon mr-1"
-            size="xs"
-            [name]="MAPPING_STEP_ORIGIN_ICON[cell.value]"
-            [variant]="cell.value === mappingOrigin.Manual ? 'solid' : 'outlined'"
-          ></modus-wc-icon>
+          @if (cell.value === mappingOrigin.Ai) {
+            <span class="ai-mapped-by-icon"></span>
+          } @else {
+            <modus-wc-icon
+              custom-class="origin-icon mr-1"
+              size="xs"
+              [name]="MAPPING_STEP_ORIGIN_ICON[cell.value]"
+              [variant]="cell.value === mappingOrigin.Manual ? 'solid' : 'outlined'"
+            ></modus-wc-icon>
+          }
           <span class="origin-label">{{ cell.value }}</span>
         </div>
       </div>
