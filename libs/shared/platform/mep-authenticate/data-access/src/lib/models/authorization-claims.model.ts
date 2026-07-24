@@ -1,6 +1,7 @@
 export interface AuthorizationClaims {
   // MEP claims
   role?: string[];
+  mep_license_id?: string;
   CustomerId?: string;
 
   // TIDv4 claims
