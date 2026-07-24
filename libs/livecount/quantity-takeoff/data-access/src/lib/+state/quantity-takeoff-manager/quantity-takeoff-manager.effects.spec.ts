@@ -66,8 +66,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     } as unknown as jest.Mocked<OPFSService>;
 
     quantityTakeoffOPFSServiceMock = {
-      downloadConnectModels: jest.fn(),
-      processConnectFilesData: jest.fn(),
+      downloadAndProcessInWorker: jest.fn(),
       loadEstimateItems: jest.fn(),
       ngOnDestroy: jest.fn(),
       addTakeoffEntries: jest.fn(),
@@ -378,153 +377,105 @@ describe('QuantityTakeoffManagerEffects', () => {
     });
   });
 
-  describe('downloadConnectModelsData$', () => {
-    it('should download connect models successfully', () => {
+  describe('loadQuantityTakeoffData$', () => {
+    it('should process quantity takeoff data successfully', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits: any[] = [];
-      const jobModelsList: Model3D[] = [
-        {
-          id: 'model1',
-        } as Model3D,
-        {
-          id: 'model2',
-        } as Model3D,
-      ];
+      const jobModelsList: Model3D[] = [{ id: 'model1' } as Model3D, { id: 'model2' } as Model3D];
 
-      // Mock the OPFS service
       const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
-      jest.spyOn(quantityTakeoffOPFSService, 'downloadConnectModels').mockReturnValue(of(true));
+      jest.spyOn(quantityTakeoffOPFSService, 'downloadAndProcessInWorker').mockReturnValue(of(true));
 
-      // Subscribe to the effect and trigger the action
-      effect.downloadConnectModelsData$.subscribe((action) => emits.push(action));
-      actions$.next(QuantityTakeoffAction.downloadConnectModels({ jobModelsList }));
+      effect.loadQuantityTakeoffData$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.loadQuantityTakeoffData({ jobModelsList }));
 
-      // Verify the result
-      expect(quantityTakeoffOPFSService.downloadConnectModels).toHaveBeenCalledWith(jobModelsList);
+      expect(quantityTakeoffOPFSService.downloadAndProcessInWorker).toHaveBeenCalledWith(jobModelsList);
+      expect(emits[0]).toEqual(QuantityTakeoffAction.processConnectModelsDataSuccess({ result: true }));
+    });
+
+    it('should dispatch failure when worker returns false', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits: any[] = [];
+      const jobModelsList: Model3D[] = [{ id: 'model1' } as Model3D];
+
+      const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
+      jest.spyOn(quantityTakeoffOPFSService, 'downloadAndProcessInWorker').mockReturnValue(of(false));
+
+      effect.loadQuantityTakeoffData$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.loadQuantityTakeoffData({ jobModelsList }));
+
+      expect(quantityTakeoffOPFSService.downloadAndProcessInWorker).toHaveBeenCalledWith(jobModelsList);
       expect(emits[0]).toEqual(
-        QuantityTakeoffAction.downloadConnectModelsSuccess({
-          result: true,
-          jobModelsList,
+        QuantityTakeoffAction.processConnectModelsDataFailure({
+          error: new Error('Connect files processing failed'),
         })
       );
     });
 
-    it('should handle download failure', () => {
+    it('should dispatch failure when worker throws', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits: any[] = [];
-      const jobModelsList: Model3D[] = [
-        {
-          id: 'model1',
-        } as Model3D,
-      ];
+      const jobModelsList: Model3D[] = [{ id: 'model1' } as Model3D];
       const error = new Error('Download failed');
 
-      // Mock the OPFS service to return an error
       const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
-      jest.spyOn(quantityTakeoffOPFSService, 'downloadConnectModels').mockReturnValue(throwError(error));
+      jest.spyOn(quantityTakeoffOPFSService, 'downloadAndProcessInWorker').mockReturnValue(throwError(error));
 
-      // Subscribe to the effect and trigger the action
-      effect.downloadConnectModelsData$.subscribe((action) => emits.push(action));
-      actions$.next(QuantityTakeoffAction.downloadConnectModels({ jobModelsList }));
+      effect.loadQuantityTakeoffData$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.loadQuantityTakeoffData({ jobModelsList }));
 
-      // Verify the error action is dispatched
-      expect(quantityTakeoffOPFSService.downloadConnectModels).toHaveBeenCalledWith(jobModelsList);
-      expect(emits[0]).toEqual(QuantityTakeoffAction.downloadConnectModelsFailure({ error }));
+      expect(quantityTakeoffOPFSService.downloadAndProcessInWorker).toHaveBeenCalledWith(jobModelsList);
+      expect(emits[0]).toEqual(QuantityTakeoffAction.processConnectModelsDataFailure({ error }));
     });
   });
 
   describe('processConnectModelsData$', () => {
-    it('should process connect models data successfully', () => {
+    it('should process connect models data successfully on processModelUpdates', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits: any[] = [];
       const jobModelsList: Model3D[] = [
-        {
-          id: 'model1',
-          groupingDefinition: ['Product Name,Product'],
-        } as Model3D,
-        {
-          id: 'model2',
-          groupingDefinition: ['Product Name,Product'],
-        } as Model3D,
+        { id: 'model1', groupingDefinition: ['Product Name,Product'] } as Model3D,
+        { id: 'model2', groupingDefinition: ['Product Name,Product'] } as Model3D,
       ];
 
-      // Mock the OPFS service
       const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
-      jest.spyOn(quantityTakeoffOPFSService, 'processConnectFilesData').mockReturnValue(of(true));
+      jest.spyOn(quantityTakeoffOPFSService, 'downloadAndProcessInWorker').mockReturnValue(of(true));
 
-      // Subscribe to the effect and trigger the action
       effect.processConnectModelsData$.subscribe((action) => emits.push(action));
-      actions$.next(
-        QuantityTakeoffAction.downloadConnectModelsSuccess({
-          result: true,
-          jobModelsList,
-        })
-      );
       actions$.next(QuantityTakeoffAction.processModelUpdates({ jobModelsList }));
 
-      // Verify the result
-      expect(quantityTakeoffOPFSService.processConnectFilesData).toHaveBeenCalledWith(jobModelsList);
-      expect(emits[0]).toEqual(
-        QuantityTakeoffAction.processConnectModelsDataSuccess({
-          result: true,
-        })
-      );
+      expect(quantityTakeoffOPFSService.downloadAndProcessInWorker).toHaveBeenCalledWith(jobModelsList);
+      expect(emits[0]).toEqual(QuantityTakeoffAction.processConnectModelsDataSuccess({ result: true }));
     });
 
     it('should handle processing failure', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits: any[] = [];
-      const jobModelsList: Model3D[] = [
-        {
-          id: 'model1',
-          groupingDefinition: ['Product Name,Product'],
-        } as Model3D,
-      ];
+      const jobModelsList: Model3D[] = [{ id: 'model1', groupingDefinition: ['Product Name,Product'] } as Model3D];
       const error = new Error('Processing failed');
 
-      // Mock the OPFS service to return an error
       const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
-      jest.spyOn(quantityTakeoffOPFSService, 'processConnectFilesData').mockReturnValue(throwError(error));
+      jest.spyOn(quantityTakeoffOPFSService, 'downloadAndProcessInWorker').mockReturnValue(throwError(error));
 
-      // Subscribe to the effect and trigger the action
       effect.processConnectModelsData$.subscribe((action) => emits.push(action));
-      actions$.next(
-        QuantityTakeoffAction.downloadConnectModelsSuccess({
-          result: true,
-          jobModelsList,
-        })
-      );
+      actions$.next(QuantityTakeoffAction.processModelUpdates({ jobModelsList }));
 
-      // Verify the error action is dispatched
-      expect(quantityTakeoffOPFSService.processConnectFilesData).toHaveBeenCalledWith(jobModelsList);
+      expect(quantityTakeoffOPFSService.downloadAndProcessInWorker).toHaveBeenCalledWith(jobModelsList);
       expect(emits[0]).toEqual(QuantityTakeoffAction.processConnectModelsDataFailure({ error }));
     });
 
     it('should handle case when processing returns false', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits: any[] = [];
-      const jobModelsList: Model3D[] = [
-        {
-          id: 'model1',
-          groupingDefinition: ['Product Name,Product'],
-        } as Model3D,
-      ];
+      const jobModelsList: Model3D[] = [{ id: 'model1', groupingDefinition: ['Product Name,Product'] } as Model3D];
 
-      // Mock the OPFS service to return false (processing failed but no error)
       const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
-      jest.spyOn(quantityTakeoffOPFSService, 'processConnectFilesData').mockReturnValue(of(false));
+      jest.spyOn(quantityTakeoffOPFSService, 'downloadAndProcessInWorker').mockReturnValue(of(false));
 
-      // Subscribe to the effect and trigger the action
       effect.processConnectModelsData$.subscribe((action) => emits.push(action));
-      actions$.next(
-        QuantityTakeoffAction.downloadConnectModelsSuccess({
-          result: true,
-          jobModelsList,
-        })
-      );
+      actions$.next(QuantityTakeoffAction.processModelUpdates({ jobModelsList }));
 
-      // Verify the failure action is dispatched for false result
-      expect(quantityTakeoffOPFSService.processConnectFilesData).toHaveBeenCalledWith(jobModelsList);
+      expect(quantityTakeoffOPFSService.downloadAndProcessInWorker).toHaveBeenCalledWith(jobModelsList);
       expect(emits[0]).toEqual(
         QuantityTakeoffAction.processConnectModelsDataFailure({
           error: new Error('Connect files processing failed'),
