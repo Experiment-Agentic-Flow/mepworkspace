@@ -12,7 +12,7 @@ import {
   HostListener,
   WritableSignal,
 } from '@angular/core';
-import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
+import { DxDataGridModule, DxSelectBoxModule, DxTextBoxModule, DxTooltipModule } from 'devextreme-angular';
 import {
   CalculationSourceField,
   DATA_TYPE_LABELS,
@@ -36,17 +36,23 @@ import { UpdateDictionaryModalComponent } from '../update-dictionary-modal/updat
 import { ConfirmationModalComponent } from '../confirmation-modal/confirmation-modal.component';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { Observable, Subject } from 'rxjs';
+import { ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
+
+export const CREATE_NEW_FORMULA_VALUE = '__CREATE_NEW__';
 
 @Component({
   selector: 'mep-business-rules-configuration-step',
   imports: [
     DxDataGridModule,
+    DxSelectBoxModule,
+    DxTextBoxModule,
     DxTooltipModule,
     SampleValuesOverflowDirective,
     TextOverflowDirective,
     TargetFieldDropdownComponent,
     UpdateDictionaryModalComponent,
     ConfirmationModalComponent,
+    ModusWcIcon,
   ],
   templateUrl: './business-rules-configuration-step.component.html',
   styleUrls: ['./business-rules-configuration-step.component.scss'],
@@ -75,11 +81,15 @@ export class BusinessRulesConfigurationStepComponent
 
   readonly isSaving = signal(false);
   private readonly isContinueMode: WritableSignal<boolean> = signal(false);
+  readonly clearedRequiredFields = signal<Set<string>>(new Set());
   private readonly primaryKeyTargetFields = toSignal(this.fileProcessingFacade.primaryKeyTargetFields$, {
     initialValue: [],
   });
   readonly isContinueDisabled = computed(
-    () => !this.isReadOnly() && (!this.primaryKeyTargetFields().length || !!this.pendingRows().length)
+    () =>
+      this.isSaving() ||
+      (this.isReadOnly() && !this.isStepCompleted()) ||
+      (!this.isReadOnly() && (!this.primaryKeyTargetFields().length || !!this.pendingRows().length))
   );
   readonly hasDraftSave = signal(true);
 
@@ -133,15 +143,23 @@ export class BusinessRulesConfigurationStepComponent
       requiresDeleteConfirmation: false,
       canTogglePk: false,
     }));
-    const rows = [...serverRows, ...added].map((calculation) => ({
-      ...calculation,
-      extraFieldsTooltip: (calculation.sourceFields ?? [])
-        .slice(1)
-        .map((f: CalculationSourceField) => `${f.name}(${f.sampleValues.join(', ')})`)
-        .join('\n'),
-      hiddenSamplesTooltip: (visibleCount: number) =>
-        (calculation.sourceFields?.[0]?.sampleValues ?? []).slice(visibleCount).join('\n'),
-    }));
+    const rows = [...serverRows, ...added].map((calculation) => {
+      const formulaDropdownItems: { label: string; value: string; isCreate: boolean }[] = [];
+      if (calculation.formula?.length) {
+        formulaDropdownItems.push({ label: calculation.formula, value: calculation.formula, isCreate: false });
+      }
+      formulaDropdownItems.push({ label: 'Create New Business Rule', value: CREATE_NEW_FORMULA_VALUE, isCreate: true });
+      return {
+        ...calculation,
+        formulaDropdownItems,
+        extraFieldsTooltip: (calculation.sourceFields ?? [])
+          .slice(1)
+          .map((f: CalculationSourceField) => `${f.name}(${f.sampleValues.join(', ')})`)
+          .join('\n'),
+        hiddenSamplesTooltip: (visibleCount: number) =>
+          (calculation.sourceFields?.[0]?.sampleValues ?? []).slice(visibleCount).join('\n'),
+      };
+    });
     const pkFields = this.primaryKeyTargetFields();
     return rows.sort((a, b) => {
       const pkDiff = Number(b.isPrimaryKey) - Number(a.isPrimaryKey);
@@ -189,9 +207,7 @@ export class BusinessRulesConfigurationStepComponent
     if (!this.hasBusinessRulesChanged()) {
       return true;
     }
-    this.leaveConfirmation$ = new Subject<boolean>();
-    this.leaveConfirmationModal()?.open();
-    return this.leaveConfirmation$.asObservable();
+    return window.confirm('You have unsaved changes. Are you sure you want to leave?');
   }
 
   onLeaveConfirmation(confirmed: boolean): void {
@@ -312,6 +328,31 @@ export class BusinessRulesConfigurationStepComponent
       message: ' field was removed',
       type: ToastNotificationType.Success,
     });
+  }
+
+  createNewFormula(targetField: string): void {
+    // TODO: Open sidebar to create new business rule
+  }
+
+  onFormulaChanged(
+    event: { value: string | null; previousValue: string | null; component: unknown },
+    targetField: string
+  ): void {
+    if (event.value === CREATE_NEW_FORMULA_VALUE) {
+      (event.component as { option: (key: string, value: unknown) => void }).option('value', event.previousValue);
+      this.createNewFormula(targetField);
+      return;
+    }
+
+    if (!event.value) {
+      this.clearedRequiredFields.update((set) => new Set(set).add(targetField));
+    } else {
+      this.clearedRequiredFields.update((set) => {
+        const newSet = new Set(set);
+        newSet.delete(targetField);
+        return newSet;
+      });
+    }
   }
 
   deleteRequiredRow(targetField: string): void {

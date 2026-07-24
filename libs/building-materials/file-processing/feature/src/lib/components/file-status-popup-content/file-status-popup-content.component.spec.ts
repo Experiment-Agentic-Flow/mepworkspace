@@ -99,6 +99,16 @@ describe('FileStatusPopupContentComponent', () => {
       expect(result).toBeUndefined();
     });
 
+    it('should return if step is Failed', () => {
+      fixture.componentRef.setInput('file', makeFile());
+      fixture.detectChanges();
+      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.Failed };
+
+      const result = component.onStepClick(step as any);
+
+      expect(result).toBeUndefined();
+    });
+
     it('should trigger discard changes modal when navigating to a different step', () => {
       fixture.componentRef.setInput('file', makeFile());
       fixture.componentRef.setInput('hasUnsavedChanges', true);

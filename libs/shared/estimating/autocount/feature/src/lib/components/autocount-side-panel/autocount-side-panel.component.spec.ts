@@ -1,5 +1,6 @@
 import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   AutocountContext,
@@ -27,6 +28,7 @@ import { of } from 'rxjs';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { featureScopeName } from '../../transloco.scope';
 import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
+import { AutoCountEnableAiComponent } from '../autocount-enable-ai/autocount-enable-ai.component';
 import { AutocountReviewOnDrawingComponent } from '../autocount-review-on-drawing/autocount-review-on-drawing.component';
 import { AutoCountSidePanelComponent } from './autocount-side-panel.component';
 
@@ -147,10 +149,17 @@ describe('AutoCountSidePanelComponent', () => {
       totalCounted: 0,
     };
 
-    autocountFacade = MockService(AutocountFacade);
+    autocountFacade = MockService(AutocountFacade, {
+      autocountAiToggleFlag: signal(false),
+      autocountAiEnabled: signal(false),
+      autocountAiToggleSetting: signal(false),
+    });
     spyOnAllFunctions(autocountFacade);
     autocountFacade.activeDrawingSearches = signal([]);
     autocountFacade.activeContext = signal({ type: AutocountContextType.None } as AutocountContext);
+    jest.spyOn(autocountFacade, 'autocountAiToggleFlag').mockReturnValue(false);
+    jest.spyOn(autocountFacade, 'autocountAiEnabled').mockReturnValue(false);
+    jest.spyOn(autocountFacade, 'autocountAiToggleSetting').mockReturnValue(false);
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: jest.fn().mockImplementation(() => signal(true)),
@@ -187,6 +196,7 @@ describe('AutoCountSidePanelComponent', () => {
             defaultLang: 'en',
           },
         }),
+        AutoCountEnableAiComponent,
       ],
       declarations: [
         AutoCountSidePanelComponent,
@@ -219,6 +229,20 @@ describe('AutoCountSidePanelComponent', () => {
   }
 
   describe('constructor', () => {
+    it('should render AI AutoCount toggle when the toggle flag is enabled', () => {
+      jest.spyOn(autocountFacade, 'autocountAiToggleFlag').mockReturnValue(true);
+
+      createComponent();
+
+      expect(fixture.debugElement.query(By.directive(AutoCountEnableAiComponent))).toBeTruthy();
+    });
+
+    it('should not render AI AutoCount toggle when the toggle flag is disabled', () => {
+      createComponent();
+
+      expect(fixture.debugElement.query(By.directive(AutoCountEnableAiComponent))).toBeNull();
+    });
+
     it('should initialize automatedSearchResults and customSearchResults lists', () => {
       const automatedSearchResultA: SearchResult = {
         searchId: '_automated_searchId_',

@@ -296,7 +296,9 @@ export interface DisplayableComplianceRules {
 export interface DisplayableInGroundProperties {
   depthOfLayAvailable?: boolean | null;
   depthOfLayValidation?: NumberValidation | null;
-  soilThermalResistivitySelOptionsAvailable?: boolean | null;
+  biccInGroundThermalResistivityAvailable?: boolean | null;
+  biccInGroundThermalResistivityValidation?: NumberValidation | null;
+  standardInGroundThermalResistivityAvailable?: boolean | null;
 }
 
 export interface DisplayableConfiguration {
@@ -752,27 +754,27 @@ export interface DisplayableViewDistributionBoard extends ViewDistributionBoard 
   demandThresholdDisplayName?: string | null;
 }
 
-export interface ApplyResponseForMultipleDistributionBoards {
-  // Whether the overall apply operation succeeded.
-  success: boolean;
-
+export interface ApplyResponseForMultipleBoards {
   // General messages from the apply operation.
   messages: string[];
 
   // Warnings keyed by distribution board ID.
-  warningsByDistributionBoardId: { [distributionBoardId: string]: string[] };
+  warningsByBoardId: { [distributionBoardId: string]: string[] };
 
   // Errors keyed by distribution board ID.
-  errorsByDistributionBoardId: { [distributionBoardId: string]: string[] };
+  errorsByBoardId: { [distributionBoardId: string]: string[] };
 
   // Distribution board IDs that were successfully updated.
-  updatedDistributionBoardIds: string[];
+  updatedBoardIds: string[];
 
   // Distribution board IDs that failed to update.
-  failedDistributionBoardIds: string[];
+  failedBoardIds: string[];
 
   // Event IDs to emit back to the host application.
   eventIds: string[];
+
+  // Whether the overall apply operation succeeded.
+  success: boolean;
 }
 
 export interface BatchUpdateDistributionBoardsRequest {
