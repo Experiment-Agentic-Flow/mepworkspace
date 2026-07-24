@@ -487,7 +487,10 @@ export class ConfigurationHelper {
         'tradeServiceLengthCatalogNumber'
       ),
       trimbleAssemblyNameCount: ConfigurationHelper.requireTestDataString(raw, 'trimbleAssemblyNameCount'),
-      trimbleAssemblyNameLength: ConfigurationHelper.requireTestDataString(raw, 'trimbleAssemblyNameLength'),
+      trimbleAssemblyNameLengthAndCount: ConfigurationHelper.requireTestDataString(
+        raw,
+        'trimbleAssemblyNameLengthAndCount'
+      ),
       trimbleAssemblyNameDuct: ConfigurationHelper.requireTestDataString(raw, 'trimbleAssemblyNameDuct'),
       trimbleAssemblyNameCanvas: ConfigurationHelper.requireTestDataString(raw, 'trimbleAssemblyNameCanvas'),
       customLibrarySizeString: ConfigurationHelper.requireTestDataString(raw, 'customLibrarySizeString'),

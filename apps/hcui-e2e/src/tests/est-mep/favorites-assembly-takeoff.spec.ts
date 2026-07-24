@@ -130,7 +130,7 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
   let assemblyName: string;
 
   test.beforeAll(async ({ envConfig }) => {
-    assemblyName = envConfig.testData.trimbleAssemblyNameLength;
+    assemblyName = envConfig.testData.trimbleAssemblyNameLengthAndCount;
   });
 
   // Length + count match HON-38340's values. Aligning these is
