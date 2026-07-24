@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, computed, effect, HostListener, inject, OnDestroy, OnInit, Signal, TemplateRef, untracked, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
@@ -63,6 +64,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
   private readonly autocountApi = inject(AutocountApi);
+  private readonly coreTakeoffApi = inject(CoreTakeoffApi);
   private readonly schedulesApi = inject(SchedulesApi);
 
   private readonly linkedDesignation = computed(() => {
@@ -126,6 +128,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
 
     this.prepareAnnotationLink();
     this.setRunOnTakeoffStarted();
+    this.createRunOnTakeoffStartedForDesignation();
     this.resetRunOnTakeoffFinished();
     this.resetRunOnTakeoffQuantityCleared();
     this.handleCancelRunSuccess();
@@ -297,6 +300,17 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
       });
   }
 
+  private createRunOnTakeoffStartedForDesignation() {
+    this.coreTakeoffApi.takeoffStarted$
+      .pipe(
+        takeUntilDestroyed(),
+        filter((takeoff) => takeoff.mode === TakeoffMode.Add && !!this.linkedDesignation())
+      )
+      .subscribe((takeoff) => {
+        this.setTakeoffTool(takeoff.measureType, takeoff.description);
+      });
+  }
+
   private resetRunOnTakeoffFinished() {
     this.splitWindowDrawingFacade.finishTakeoffFromSplitTakeoff$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.sharedGraphicalTakeoffApi.cancelRun(true);
@@ -380,7 +394,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
       itemDescription,
       annotationGroupType,
       isLinkToEstimatingStep: false,
-      presentation: 'secondary',
+      presentation: this.linkedDesignation() ? 'none' : 'secondary',
     });
   }
 
