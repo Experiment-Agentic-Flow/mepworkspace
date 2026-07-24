@@ -43,9 +43,15 @@ export const forceCalculationSuccess = createAction('[Bid Breakdown] Force Calcu
 
 export const forceCalculationFailed = createAction('[Bid Breakdown] Force Calculation Failed');
 
-export const createBidBreakdownCalculationHub = createAction('[Bid Breakdown] Create Bid Breakdown Calculation Hub');
+export const createBidBreakdownCalculationHub = createAction(
+  '[Bid Breakdown] Create Bid Breakdown Calculation Hub',
+  props<{ estimateId: string }>()
+);
 
-export const stopBidBreakdownCalculationHub = createAction('[Bid Breakdown] Stop Bid Breakdown Calculation Hub');
+export const stopBidBreakdownCalculationHub = createAction(
+  '[Bid Breakdown] Stop Bid Breakdown Calculation Hub',
+  props<{ estimateId: string }>()
+);
 
 export const bidBreakdownCalculationCompleted = createAction(
   '[Bid Breakdown] Bid Breakdown Calculation Completed',
