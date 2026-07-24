@@ -8,7 +8,7 @@ import { DeviceCombination } from '@hcworkspace/electricaldomain/common/data-acc
 import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
 import {
   ApplyResponseForMultipleCables,
-  ApplyResponseForMultipleDistributionBoards,
+  ApplyResponseForMultipleBoards,
   ApplyResponseForMultipleLoads,
   ApplyResponseForMultipleProtectiveDevices,
   BatchCalculateCurrentRequest,
@@ -284,11 +284,11 @@ export class BulkEditService {
   batchApplyDistributionBoards(
     projectId: string,
     proposedStates: ViewDistributionBoard[]
-  ): Observable<ApplyResponseForMultipleDistributionBoards> {
+  ): Observable<ApplyResponseForMultipleBoards> {
     const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     const url = `${this.env.distributionBoardLogic_URI}/${DISTRIBUTIONBOARD_ENDPOINT}/batchapply/${projectId}`;
 
-    return this.httpClient.post<ApplyResponseForMultipleDistributionBoards>(url, proposedStates, {
+    return this.httpClient.post<ApplyResponseForMultipleBoards>(url, proposedStates, {
       headers: { 'Accept-Language': lang },
     });
   }

@@ -52,6 +52,7 @@ describe('AutocountEffects', () => {
       matchSelections$: of([]),
       uncountedMatches$: of([]),
       aiDetections$: of({ pendingDrawingUrls: [], doneDrawingUrls: [] }),
+      autocountAiEnabled: signal(false),
     });
 
     mepToastService = MockService(MepToastService);
@@ -936,7 +937,7 @@ describe('AutocountEffects', () => {
   });
 
   describe('runAIForSelectedDrawingsV2$', () => {
-    it('should dispatch runAIForSelectedDrawingsSuccess on success with data', () => {
+    it('should request model version one when AI AutoCount is disabled', () => {
       (autocountService.runAIForSelectedDrawingsV2 as jest.Mock).mockImplementation(() => {
         return of({ data: true });
       });
@@ -968,12 +969,14 @@ describe('AutocountEffects', () => {
           ],
           categories: [PatternSymbolCategory.OutletsAndReceptacles, PatternSymbolCategory.SwitchesAndSensors],
           scheduleItems,
+          modelVersion: 1,
         } as RunAiForDrawingsRequest);
       });
     });
 
-    it('should dispatch runAIForSelectedDrawingsSuccess when no drawings are selected', () => {
+    it('should request model version two when AI AutoCount is enabled', () => {
       (autocountService.runAIForSelectedDrawingsV2 as jest.Mock).mockReturnValue(of({ data: true }));
+      jest.spyOn(autocountFacade, 'autocountAiEnabled').mockReturnValue(true);
       actions$ = hot('-a-|', {
         a: AutocountActions.runAIForSelectedDrawingsV2({
           estimateId: 'estimateId',
@@ -995,6 +998,7 @@ describe('AutocountEffects', () => {
           drawings: [],
           categories: [PatternSymbolCategory.OutletsAndReceptacles],
           scheduleItems: [],
+          modelVersion: 2,
         } as RunAiForDrawingsRequest);
       });
     });

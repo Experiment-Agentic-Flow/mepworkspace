@@ -32,18 +32,21 @@ export class BulkEditComponent {
     () =>
       this.bulkEditFacade.batchApplyingSignal() ||
       this.bulkEditFacade.batchApplyingProtectiveDevicesSignal() ||
-      this.bulkEditFacade.batchApplyingLoadsSignal()
+      this.bulkEditFacade.batchApplyingLoadsSignal() ||
+      this.bulkEditFacade.batchApplyDistributionBoardsSignal()
   );
   readonly updating = computed(
     () =>
       this.bulkEditFacade.batchUpdatingSignal() ||
       this.bulkEditFacade.batchUpdatingProtectiveDevicesSignal() ||
-      this.bulkEditFacade.batchUpdatingLoadsSignal()
+      this.bulkEditFacade.batchUpdatingLoadsSignal() ||
+      this.bulkEditFacade.batchUpdateDistributionBoardsSignal()
   );
   readonly modifiedCableIds = this.bulkEditFacade.modifiedCableIdsSignal;
   readonly hasValidationErrors = this.bulkEditFacade.hasValidationErrorsSignal;
   readonly modifiedProtectiveDeviceKeys = this.bulkEditFacade.modifiedProtectiveDeviceKeysSignal;
   readonly modifiedLoadIds = this.bulkEditFacade.modifiedLoadIdsSignal;
+  readonly modifiedDistributionBoardIds = this.bulkEditFacade.modifiedDistributionBoardIdsSignal;
 
   // Disable Apply only when there are no pending cable, protective-device, or load changes.
   readonly applyDisabled = computed(
@@ -52,7 +55,8 @@ export class BulkEditComponent {
       this.updating() ||
       (this.modifiedCableIds().length === 0 &&
         this.modifiedProtectiveDeviceKeys().length === 0 &&
-        this.modifiedLoadIds().length === 0) ||
+        this.modifiedLoadIds().length === 0 &&
+        this.modifiedDistributionBoardIds().length === 0) ||
       this.hasValidationErrors()
   );
 
