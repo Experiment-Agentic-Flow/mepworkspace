@@ -31,6 +31,16 @@
       }
     }
 
+    & .models--header-search {
+      display: flex;
+      margin-top: 0.5rem;
+      width: 100%;
+
+      @media (max-width: 768px) {
+        flex-grow: 1;
+      }
+    }
+
     & .models--header-actions {
       display: flex;
       flex-direction: column;

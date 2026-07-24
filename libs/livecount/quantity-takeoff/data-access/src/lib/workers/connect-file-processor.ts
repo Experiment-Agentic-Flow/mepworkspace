@@ -15,7 +15,6 @@ import {
 import { getCovertedPropertyValue, getUnitForPropertyType } from '../utils/unit-conversion.util';
 import {
   EXCLUDED_NON_GEOMETRIC_IFC_CLASSES,
-  ElementCustomPropertyValues,
   getIfcClassNamesMapByItemTypes,
   getItemTypesByIndustry,
   OriginType,
