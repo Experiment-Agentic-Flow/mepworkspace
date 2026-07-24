@@ -2,7 +2,8 @@ import { Component, EventEmitter, Output, provideZoneChangeDetection, signal } f
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
@@ -41,6 +42,8 @@ import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/da
 import { Action } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 import { SplitWindowDrawingComponent } from './split-window-drawing.component';
 
 @Component({ selector: 'mep-drawing-compare-align-v2-container', template: '', standalone: false })
