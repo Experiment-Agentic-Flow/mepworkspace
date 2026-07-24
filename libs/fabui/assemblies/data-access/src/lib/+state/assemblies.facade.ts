@@ -42,7 +42,7 @@ export class AssembliesFacade {
   public readonly selectionMode$: Observable<'assemblies' | 'parts'>;
 
   public readonly createAssemblySuccess$: Observable<{ assembly: IAssembly }>;
-  public readonly createAssemblyFailure$: Observable<void>;
+  public readonly createAssemblyFailure$: Observable<{ error: string }>;
   public readonly updateAssemblySuccess$: Observable<{ assembly: IAssembly }>;
   public readonly updateAssemblyFailure$: Observable<void>;
   public readonly deleteAssemblySuccess$: Observable<{ id: string }>;
