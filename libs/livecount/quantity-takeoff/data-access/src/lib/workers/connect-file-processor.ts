@@ -348,10 +348,6 @@ export class ConnectFileProcessor {
         // Apply change sets to child items (manual elements won't have changesets, so this safely does nothing for them)
         this.applyChangeSetToItem(item, changeSetMap.get(item.id), psetDefMap);
 
-        // Propagate itemType from parent to ALL child elements (both 3D and manual)
-        // This ensures manual elements inherit parent itemType changes
-        this.propagateItemTypeChangeToChildElement(item, changeSetMap);
-
         childItems.push(item);
       }
 
