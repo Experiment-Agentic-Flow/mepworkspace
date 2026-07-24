@@ -21,6 +21,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
+    private CanvasSnackbarPage _canvasSnackbarPage;
     private DrawingsPage _drawingsPage;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
@@ -39,6 +40,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasSetupHelper canvasSetupHelper,
+      CanvasSnackbarPage canvasSnackbarPage,
       DrawingsPage drawingsPage,
       GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
       GraphicalTakeoffAutoCountPage graphicalTakeoffAutoCountPage,
@@ -54,6 +56,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
+      _canvasSnackbarPage = canvasSnackbarPage;
       _drawingsPage = drawingsPage;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _graphicalTakeoffAutoCountPage = graphicalTakeoffAutoCountPage;
@@ -124,7 +127,8 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _automatedTakeoffHelper.RunAutomatedTakeoffProcessFromDrawingsPage();
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickFitToWindowButton();
-      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
+      _canvasSnackbarPage.IsReviewSnackbarButtonDisplayed();
+      _canvasSnackbarPage.ClickReviewSnackbarButton();
       _spinner.WaitForMepMiniBlueSpinnerToBeInvisible();
       _assertHelper.AutomatedTakeoffResultsAssertHelper("AA-2", "1/1", 0);
       _assertHelper.AutomatedTakeoffResultsAssertHelper("CC", "2/2", 3);
