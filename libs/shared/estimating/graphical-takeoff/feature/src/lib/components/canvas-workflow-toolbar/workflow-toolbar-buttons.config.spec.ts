@@ -87,7 +87,16 @@ describe('WorkflowToolbarButtonsConfig', () => {
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        { provide: ToolbarButtonsConfig, useValue: config },
+        {
+          provide: ToolbarButtonsConfig,
+          useValue: {
+            autoCount: {
+              get isActive$() {
+                return of(sharedGraphicalTakeoffFacade.rightCanvasPanelData()?.id === 'autoCount');
+              },
+            },
+          },
+        },
         { provide: TranslocoService, useValue: translocoService },
       ],
     });
@@ -231,25 +240,20 @@ describe('WorkflowToolbarButtonsConfig', () => {
 
     [
       {
-        contextType: AutocountContextType.None,
+        rightCanvasPanelData: { id: 'autoCount' },
+        isActive: true,
+        description: 'be active when the auto-count panel is open',
+      },
+      {
+        rightCanvasPanelData: undefined,
         isActive: false,
-        description: 'not be active when autocount is closed',
-      },
-      {
-        contextType: AutocountContextType.ListingResults,
-        isActive: true,
-        description: 'be active when listing results are open',
-      },
-      {
-        contextType: AutocountContextType.DrawingPrimarySearch,
-        isActive: true,
-        description: 'stay active while a new search is being drawn',
+        description: 'not be active when no right panel is open',
       },
     ].forEach((data) => {
       it(`should ${data.description}`, async () => {
         jest
-          .spyOn(autocountApi, 'activeContext$', 'get')
-          .mockReturnValue(of({ type: data.contextType } as AutocountContext));
+          .spyOn(sharedGraphicalTakeoffFacade, 'rightCanvasPanelData')
+          .mockImplementation(signal(data.rightCanvasPanelData as RightCanvasPanelData));
 
         expect(await firstValueFrom(config().autoCount.isActive$)).toBe(data.isActive);
       });

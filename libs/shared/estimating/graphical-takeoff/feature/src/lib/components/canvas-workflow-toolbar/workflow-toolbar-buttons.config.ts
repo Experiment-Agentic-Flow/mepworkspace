@@ -82,9 +82,6 @@ export class WorkflowToolbarButtonsConfig {
 
       this.sharedGraphicalTakeoffFacade.toggleRightCanvasPanel();
     },
-    isActive$: this.autocountApi.activeContext$.pipe(
-      map((context) => context?.type != null && context.type !== AutocountContextType.None)
-    ),
     dataProductId: 'autoCountRightToolbarButton',
   };
 
