@@ -70,6 +70,9 @@ describe('SplitWindowDrawingComponent', () => {
   let estimatesApi: EstimatesApi;
   let authenticateApi: AuthenticateApi;
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
+  let coreTakeoffApi: CoreTakeoffApi;
+  let autocountApi: AutocountApi;
+  let schedulesApi: SchedulesApi;
 
   beforeEach(() => {
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade, {
@@ -180,6 +183,24 @@ describe('SplitWindowDrawingComponent', () => {
       disconnectTakeoffHub: jest.fn(),
     });
 
+    coreTakeoffApi = MockService(CoreTakeoffApi, {
+      takeoffStarted$: new Subject<ActiveTakeoff>(),
+    });
+
+    autocountApi = MockService(AutocountApi, {
+      get selectedSearch() {
+        return signal(null);
+      },
+      registerReviewPanelTemplate: jest.fn(),
+      clearReviewPanelTemplate: jest.fn(),
+    });
+
+    schedulesApi = MockService(SchedulesApi, {
+      get loadedSchedules() {
+        return signal([]);
+      },
+    });
+
     TestBed.configureTestingModule({
       declarations: [
         SplitWindowDrawingComponent,
@@ -201,6 +222,9 @@ describe('SplitWindowDrawingComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
+        { provide: CoreTakeoffApi, useValue: coreTakeoffApi },
+        { provide: AutocountApi, useValue: autocountApi },
+        { provide: SchedulesApi, useValue: schedulesApi },
         provideZoneChangeDetection(),
       ],
     })
@@ -639,6 +663,114 @@ describe('SplitWindowDrawingComponent', () => {
         ).next(activeTakeOff);
 
         expect(takeoffAutomaticFittingService.initFittingsGeneration).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('linkedDesignation effect', () => {
+      it('should call autocountApi.registerReviewPanelTemplate when a linked designation is present', () => {
+        jest.spyOn(autocountApi, 'selectedSearch').mockReturnValue({
+          isAutoScheduleDetection: true,
+          name: 'DES-1',
+        } as any);
+        jest.spyOn(schedulesApi, 'loadedSchedules').mockReturnValue([
+          {
+            listCategories: ['Estimating:Designations'],
+            designations: [{ key: 'DES-1', description: 'Designation 1' }],
+          },
+        ] as any);
+
+        initComponent();
+
+        expect(autocountApi.registerReviewPanelTemplate).toHaveBeenCalledWith(
+          expect.objectContaining({
+            onDrawAndClose: expect.any(Function),
+            onDrawAndContinue: expect.any(Function),
+          })
+        );
+
+        const { onDrawAndClose, onDrawAndContinue } = (autocountApi.registerReviewPanelTemplate as jest.Mock).mock.calls[0][0];
+        expect(() => onDrawAndClose({ items: [] })).not.toThrow();
+        expect(() => onDrawAndContinue({ items: [] })).not.toThrow();
+      });
+
+      it('should call autocountApi.clearReviewPanelTemplate when no linked designation is present', () => {
+        initComponent();
+
+        expect(autocountApi.clearReviewPanelTemplate).toHaveBeenCalled();
+      });
+    });
+
+    describe('createRunOnTakeoffStartedForDesignation', () => {
+      it('should call startTakeoff with presentation none when takeoffStarted$ emits with TakeoffMode.Add and a linked designation is present', () => {
+        jest.spyOn(autocountApi, 'selectedSearch').mockReturnValue({
+          isAutoScheduleDetection: true,
+          name: 'DES-1',
+        } as any);
+        jest.spyOn(schedulesApi, 'loadedSchedules').mockReturnValue([
+          {
+            listCategories: ['Estimating:Designations'],
+            designations: [{ key: 'DES-1', description: 'Designation 1' }],
+          },
+        ] as any);
+
+        initComponent();
+
+        (drawingsApi.selectedDrawing$ as Subject<Drawing>).next({
+          id: '1',
+          isDigitalDrawing: true,
+        } as Drawing);
+
+        (coreTakeoffApi.takeoffStarted$ as Subject<ActiveTakeoff>).next({
+          mode: TakeoffMode.Add,
+          measureType: ItemMeasureType.Count,
+          description: 'test designation',
+          id: 'item-1',
+        } as ActiveTakeoff);
+
+        expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith(
+          expect.objectContaining({
+            presentation: 'none',
+            annotationGroupType: AnnotationGroupType.manualCountTakeoff,
+            isLinkToEstimatingStep: false,
+          })
+        );
+      });
+
+      it('should NOT call startTakeoff when takeoffStarted$ emits with TakeoffMode.Add but no linked designation is present', () => {
+        initComponent();
+
+        (coreTakeoffApi.takeoffStarted$ as Subject<ActiveTakeoff>).next({
+          mode: TakeoffMode.Add,
+          measureType: ItemMeasureType.Count,
+          description: 'test',
+          id: 'item-1',
+        } as ActiveTakeoff);
+
+        expect(sharedGraphicalTakeoffApi.startTakeoff).not.toHaveBeenCalled();
+      });
+
+      it('should NOT call startTakeoff when takeoffStarted$ emits with mode other than TakeoffMode.Add even when a linked designation is present', () => {
+        jest.spyOn(autocountApi, 'selectedSearch').mockReturnValue({
+          isAutoScheduleDetection: true,
+          name: 'DES-1',
+        } as any);
+        jest.spyOn(schedulesApi, 'loadedSchedules').mockReturnValue([
+          {
+            listCategories: ['Estimating:Designations'],
+            designations: [{ key: 'DES-1', description: 'Designation 1' }],
+          },
+        ] as any);
+
+        initComponent();
+
+        (coreTakeoffApi.takeoffStarted$ as Subject<ActiveTakeoff>).next({
+          mode: TakeoffMode.Edit,
+          measureType: ItemMeasureType.Count,
+          description: 'test',
+          id: 'item-1',
+        } as ActiveTakeoff);
+
+        expect(sharedGraphicalTakeoffApi.startTakeoff).not.toHaveBeenCalled();
       });
     });
 
