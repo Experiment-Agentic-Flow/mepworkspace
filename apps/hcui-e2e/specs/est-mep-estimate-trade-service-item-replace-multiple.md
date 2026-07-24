@@ -4,7 +4,7 @@ Jira: HON-39028
 
 ## Application overview
 
-HCUI's Estimate detail page (`/estimate-takeoff`) exposes the Estimate Audit Trail grid and a left sidebar of takeoff sources. This scenario validates the audit-trail *replace multiple identical instances* flow for Trade Service items.
+HCUI's Estimate detail page (`/estimate-takeoff`) exposes the Estimate Audit Trail grid and a left sidebar of takeoff sources. This scenario validates the audit-trail _replace multiple identical instances_ flow for Trade Service items.
 
 The Replace panel is opened from one selected audit-trail row by clicking the audit-trail Replace toolbar button (`#replace`). Bulk behavior is enabled by checking the Replace panel checkbox (`Replace N other identical item(s)`), not by selecting multiple rows in the grid.
 
@@ -14,7 +14,7 @@ The Replace panel is opened from one selected audit-trail row by clicking the au
 - **Row selection checkbox** - `.dx-command-select` on a single audit-trail row
 - **Replace toolbar button** - `#replace` (enabled after selecting a replaceable row)
 - **Replace slider panel** - `#replaceItemSlider`
-- **Replace identical items checkbox** - `.replace-checkbox` in the Replace panel
+- **Replace identical items checkbox** - `#replaceCheckbox` in the Replace panel
 - **Replacement search** - `<mep-content-search>` inside the Replace slider panel
 - **Selected replacement item summary** - `mep-takeoff-selected-replacement-item-grid`
 - **Commit button** - `#replaceItemButton`
@@ -40,44 +40,42 @@ When a user replaces multiple identical Trade Service line items from the audit 
 
 **Data setup source:** `src/tests/est-mep/estimate-trade-service-item-replace-multiple.spec.ts` (API helpers in the same file)
 
-**Setup model used by this test:** The test creates its own project and estimate, then seeds identical Trade Service line items using API helpers before opening the UI.
+**Setup model used by this test:** The test uses the worker-shared takeoff project fixture and creates its own estimate, then seeds identical Trade Service line items using API helpers before opening the UI.
 
 **Pre-conditions**
 
-- The test user is authenticated and has access to create project + estimate.
+- The test user is authenticated and has access to create an estimate in the shared takeoff project fixture.
 - Trade Service provider data is available for search term `TP7102` (source item) and `TP7152` (replacement item).
 - API setup creates one estimate and inserts identical Trade Service line items (`callApi = 2`, quantity/count value = 5).
 
 **Steps**
 
-1. Create a temporary project via API.
-2. Create an estimate with one Trade Service line item via API (`searchTerm = TP7102`, `count = 5`).
-3. Add one more identical Trade Service line item to the same estimate via API (`callApi = 2` total identical rows).
-4. Store created ids for cleanup and assert original item description is non-empty.
-5. Navigate to `/all-estimates`, open the created estimate, and wait for estimate page readiness.
-6. Open the **Audit Trail** tab.
-7. Poll audit-trail backend items until identical original-description rows equal `callApi` (2).
-8. Click the row selection checkbox (`.dx-command-select`) for one target row matched by original description.
-9. Click the audit-trail Replace toolbar button (`#replace`) to open the Replace slider panel.
-10. In Replace panel, click **Search** tab.
-11. Set provider dropdown to **Trade Service**.
-12. Search replacement term `TP7152`.
-13. Select the first search result.
-14. Verify selected replacement grid shows the chosen replacement.
-15. Check **Replace N other identical item(s)** (`setReplaceIdenticalItems(true)`).
-16. Start `waitForResponse` listener for `POST /estimatelineitem/v1/{estimateId}/components/replace`.
-17. Click **Replace Item**.
-18. Assert replace response is successful; if not, fail with status + body.
-19. Parse request payload and assert `isReplaceAllInstances === true`.
-20. Parse request payload and assert `replacementComponent.itemDescription` exists.
-21. Assert Replace slider panel closes.
-22. UI verify: replacement description row count becomes `callApi` (2).
-23. UI verify: original description row count becomes `0`.
-24. Backend verify via audit-trail API that `replacedCount === callApi`.
-25. Backend verify via audit-trail API that `oldCount === 0`.
-26. Backend verify all replaced rows have measure type containing `count`.
-27. Backend verify all replaced rows have `quantity === 5`.
-28. Resolve replacement row ids for cleanup.
+1. Create an estimate in the shared takeoff project and seed identical Trade Service line items via API helper (`searchTerm = TP7102`, `count = 5`, default seeded identical rows = 2).
+2. Store created ids for cleanup and assert original item description is non-empty.
+3. Navigate to `/all-estimates`, open the created estimate, and wait for estimate page readiness.
+4. Open the **Audit Trail** tab.
+5. Poll audit-trail backend items until identical original-description rows equal `callApi` (2).
+6. Click the first row selection checkbox (`.dx-command-select`).
+7. Click the audit-trail Replace toolbar button (`#replace`) to open the Replace slider panel.
+8. In Replace panel, click **Search** tab.
+9. Set provider dropdown to **Trade Service**.
+10. Search replacement term `TP7152`.
+11. Select the first search result.
+12. Verify selected replacement grid shows the chosen replacement.
+13. Check **Replace N other identical item(s)** by toggling `#replaceCheckbox` when not already checked.
+14. Start `waitForResponse` listener for `POST /estimatelineitem/v1/{estimateId}/components/replace`.
+15. Click **Replace Item**.
+16. Assert replace response is successful; if not, fail with status + body.
+17. Parse request payload and assert `isReplaceAllInstances === true`.
+18. Parse request payload and assert `replacementComponent` exists.
+19. Assert Replace slider panel closes.
+20. UI verify: replacement description row count becomes `callApi` (2).
+21. UI verify: original description row count becomes `0`.
+22. Backend verify via audit-trail API that `replacedCount === callApi`.
+23. Backend verify via audit-trail API that `oldCount === 0`.
+24. Backend verify all replaced rows have measure type containing `count`.
+25. Backend verify all replaced rows have `quantity === 5`.
+26. Resolve replacement row ids for cleanup.
 
 ## Expected outcomes
 

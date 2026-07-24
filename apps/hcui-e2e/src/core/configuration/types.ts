@@ -722,7 +722,7 @@ export interface IEnvironmentConfiguration {
    * Topaz Discovery API base URL (Trade Service / BuildingData catalog).
    * Defaults to `https://cloud.stage.api.trimblecloud.com/topaz/discovery`
    * when absent. Override in environment JSON for non-stage Trimble Cloud hosts.
-   * See `DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL` in `fixtures/index.ts`.
+   * See `DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL` in `fixtures/index.ts`.
    */
   topazDiscoveryApiBaseUrl?: string;
   /**
