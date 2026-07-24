@@ -71,6 +71,7 @@ import { API_SERVICE_BASE_URI } from './tokens';
 import { WorkPackagesDataAccessConfig } from '@hcworkspace/fabui/work-packages/data-access';
 import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { ProjectModelsDataAccessConfig } from '@hcworkspace/fabui/project-models/data-access';
+import { AssembliesDataAccessConfig } from '@hcworkspace/fabui/assemblies/data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -162,6 +163,11 @@ import { ProjectModelsDataAccessConfig } from '@hcworkspace/fabui/project-models
     {
       provide: WorkPackagesDataAccessConfig,
       useFactory: (corsaApiUrl: string): WorkPackagesDataAccessConfig => ({ corsaApiUrl }),
+      deps: [API_SERVICE_BASE_URI],
+    },
+    {
+      provide: AssembliesDataAccessConfig,
+      useFactory: (corsaApiUrl: string): AssembliesDataAccessConfig => ({ corsaApiUrl }),
       deps: [API_SERVICE_BASE_URI],
     },
     {

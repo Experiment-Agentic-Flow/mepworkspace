@@ -400,5 +400,34 @@
     "sortAscending": "Sort ascending",
     "sortDescending": "Sort descending",
     "loadedOfTotal": "Loaded {{ loaded }} of {{ total }} projects"
+  },
+    "viewer3d": {
+    "assembliesPanel": {
+      "ariaLabel": "Assemblies panel",
+      "title": "Assemblies",
+      "settingsAriaLabel": "Settings",
+      "closeAriaLabel": "Close",
+      "creatingTitle": "Creating Assemblies",
+      "boxIn3dLabel": "Box In 3D",
+      "sortAriaLabel": "Sort",
+      "newButton": "+ Assembly",
+      "listAriaLabel": "Assemblies list",
+      "loading": "Loading assemblies...",
+      "empty": {
+        "title": "No assemblies created yet",
+        "subtitle": "Open the create form and add your first assembly."
+      },
+      "partCount": "{{count}} parts"
+    },
+    "errorModal": {
+      "title": "Could not create assembly",
+      "confirmButton": "OK",
+      "updateFailed": "Could not update assembly"
+    },
+    "toast": {
+      "assemblyCreated": "\"{{name}}\" created successfully",
+      "assemblyUpdated": "\"{{name}}\" updated successfully"
+    },
+    "partTypeDefault": "Part"
   }
 }
