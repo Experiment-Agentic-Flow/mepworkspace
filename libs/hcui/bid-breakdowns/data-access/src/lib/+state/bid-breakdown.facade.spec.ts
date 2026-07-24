@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   AllocationMethod,
@@ -5,7 +6,9 @@ import {
   BidBreakdownDefinition,
   BidBreakdownGroupBy,
 } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { MockService } from 'ng-mocks';
 import * as BidBreakdownActions from './bid-breakdown.actions';
 import { BidBreakdownFacade } from './bid-breakdown.facade';
 import { initialBidBreakdownState } from './bid-breakdown.reducer';
@@ -14,6 +17,7 @@ import { bidBreakdownQuery } from './bid-breakdown.selectors';
 describe('BidBreakdownFacade', () => {
   let facade: BidBreakdownFacade;
   let store: MockStore;
+  let estimatesApi: EstimatesApi;
 
   const mockBidBreakdowns: BidBreakdownDefinition[] = [
     {
@@ -35,6 +39,9 @@ describe('BidBreakdownFacade', () => {
   ];
 
   beforeEach(() => {
+    estimatesApi = MockService(EstimatesApi);
+    estimatesApi.selectedEstimateId = signal('estimate-123');
+
     TestBed.configureTestingModule({
       providers: [
         BidBreakdownFacade,
@@ -43,6 +50,7 @@ describe('BidBreakdownFacade', () => {
             bidBreakdown: initialBidBreakdownState,
           },
         }),
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     });
 
@@ -141,12 +149,28 @@ describe('BidBreakdownFacade', () => {
   });
 
   describe('stopBidBreakdownCalculationHub', () => {
-    it('should dispatch stopBidBreakdownCalculationHub action', () => {
+    it('should dispatch stopBidBreakdownCalculationHub with the active hub estimateId', () => {
+      store.overrideSelector(bidBreakdownQuery.getActiveHubEstimateId, 'est-active');
+      store.refreshState();
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
       facade.stopBidBreakdownCalculationHub();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.stopBidBreakdownCalculationHub());
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        BidBreakdownActions.stopBidBreakdownCalculationHub({ estimateId: 'est-active' })
+      );
+    });
+
+    it('should fall back to the currently selected estimateId when no hub is active', () => {
+      store.overrideSelector(bidBreakdownQuery.getActiveHubEstimateId, null);
+      store.refreshState();
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.stopBidBreakdownCalculationHub();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        BidBreakdownActions.stopBidBreakdownCalculationHub({ estimateId: 'estimate-123' })
+      );
     });
   });
 
