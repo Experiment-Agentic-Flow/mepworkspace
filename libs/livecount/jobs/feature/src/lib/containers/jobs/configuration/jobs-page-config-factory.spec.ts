@@ -5,18 +5,14 @@ import { AllJobsPageConfig } from './all-jobs-page-config';
 import { ProjectJobsPageConfig } from './project-jobs-page-config';
 import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
 import { MockService } from 'ng-mocks';
-import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TestBed } from '@angular/core/testing';
 
 describe('JobsPageConfigFactory', () => {
   let route: ActivatedRoute;
   let injector: Injector;
-  let estimateGridColumnDefinitions: EstimateGridColumnDefinition;
   let allJobsPageConfig: AllJobsPageConfig;
   let projectJobsPageConfig: ProjectJobsPageConfig;
   beforeEach(() => {
-    estimateGridColumnDefinitions = MockService(EstimateGridColumnDefinition);
-
     allJobsPageConfig = MockService(AllJobsPageConfig);
     projectJobsPageConfig = MockService(ProjectJobsPageConfig);
 

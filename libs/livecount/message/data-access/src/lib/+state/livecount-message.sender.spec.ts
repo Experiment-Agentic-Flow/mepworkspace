@@ -362,7 +362,6 @@ describe('LiveCountMessageSender', () => {
         expect(sendMessage).not.toHaveBeenCalled();
 
         selectedAnnotationGroupSubject.next(annotationGroup);
-        //annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
         expect(sendMessage).not.toHaveBeenCalled();
       });
     });
