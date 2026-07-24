@@ -216,7 +216,9 @@ export class BulkEditService {
 
   getBulkDistributionBoards(projectId: string, boardIds?: string[]): Observable<DisplayableDistributionBoard[]> {
     const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
+    console.log('%cGetBulkDistributionBoards URL:', 'background: black; color: Orange');
     const url = `${this.env.distributionBoardLogic_URI}/${DISTRIBUTIONBOARD_ENDPOINT}/getBoards/${projectId}`;
+    console.log(url);
 
     return this.httpClient.post<DisplayableDistributionBoard[]>(url, boardIds ?? [], {
       headers: { 'Accept-Language': lang },
