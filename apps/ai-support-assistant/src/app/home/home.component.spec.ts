@@ -22,10 +22,7 @@ describe('HomeComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [HomeComponent],
-      providers: [
-        AgentNameService,
-        provideZoneChangeDetection()
-      ],
+      providers: [AgentNameService, provideZoneChangeDetection()],
     }).compileComponents();
     agentNameService = TestBed.inject(AgentNameService);
     fixture = TestBed.createComponent(HomeComponent);

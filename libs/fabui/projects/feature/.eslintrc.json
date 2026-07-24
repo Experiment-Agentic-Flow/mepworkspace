@@ -31,6 +31,7 @@
                 "sourceTag": "scope:fabui-projects",
                 "onlyDependOnLibsWithTags": [
                   "scope:fabui-projects",
+                  "scope:fabui-assemblies",
                   "scope:fabui-project-models",
                   "scope:fabui-work-packages",
                   "scope:fabui-shared-picklist",

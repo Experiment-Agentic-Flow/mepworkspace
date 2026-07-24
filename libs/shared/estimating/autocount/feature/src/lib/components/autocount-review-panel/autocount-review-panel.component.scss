@@ -100,40 +100,10 @@ i[role='button'] {
   margin-left: 8px;
 }
 
-.view-toggle {
-  display: flex;
+.segmented-toggle-button {
   margin-left: auto;
-  border: 1px solid var(--modus-border-color, #d0d0d0);
-  border-radius: 4px;
-  overflow: hidden;
   align-self: center;
   flex-shrink: 0;
-  background: $col_neutral_gray_0;
-
-  .view-toggle-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 28px;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    padding: 4px;
-
-    & + .view-toggle-btn {
-      border-left: 1px solid var(--modus-border-color, #d0d0d0);
-    }
-
-    &.active {
-      background: $col_neutral_white;
-    }
-
-    img {
-      width: 16px;
-      height: 16px;
-    }
-  }
 }
 
 hr {

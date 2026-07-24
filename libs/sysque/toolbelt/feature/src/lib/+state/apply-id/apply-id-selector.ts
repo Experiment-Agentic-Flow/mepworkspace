@@ -1,5 +1,5 @@
-import { createFeatureSelector, createSelector } from "@ngrx/store";
-import { ApplyIdKey, ApplyIdState } from "./apply-id-reducer";
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { ApplyIdKey, ApplyIdState } from './apply-id-reducer';
 
 export const selectApplyIdState = createFeatureSelector<ApplyIdState>(ApplyIdKey);
 

@@ -12,9 +12,7 @@ describe('CounterButtonComponent', () => {
       declarations: [CounterButtonComponent],
       imports: [FormsModule, ReactiveFormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CounterButtonComponent);

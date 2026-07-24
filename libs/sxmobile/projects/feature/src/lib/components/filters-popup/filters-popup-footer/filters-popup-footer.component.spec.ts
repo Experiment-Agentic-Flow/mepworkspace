@@ -25,7 +25,7 @@ describe('FiltersPopupFooterComponent', () => {
           useFactory: () => projectsFacadeStub,
         },
         { provide: PopupControlService, useValue: mockPopupControlService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

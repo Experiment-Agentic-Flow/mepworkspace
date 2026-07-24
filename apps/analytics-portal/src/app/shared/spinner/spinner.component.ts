@@ -1,20 +1,20 @@
 /*
-* Copyright © 2021, Trimble Inc.
-* All rights reserved.
-*
-* The entire contents of this file is protected by U.S. and
-* International Copyright Laws. Unauthorized reproduction,
-* reverse-engineering, and distribution of all or any portion of
-* the code contained in this file is strictly prohibited and may
-* result in severe civil and criminal penalties and will be
-* prosecuted to the maximum extent possible under the law.
-*
-* CONFIDENTIALITY
-*
-* This source code and all resulting intermediate files, as well as the
-* application design, are confidential and proprietary trade secrets of
-* Trimble Inc.
-*/
+ * Copyright © 2021, Trimble Inc.
+ * All rights reserved.
+ *
+ * The entire contents of this file is protected by U.S. and
+ * International Copyright Laws. Unauthorized reproduction,
+ * reverse-engineering, and distribution of all or any portion of
+ * the code contained in this file is strictly prohibited and may
+ * result in severe civil and criminal penalties and will be
+ * prosecuted to the maximum extent possible under the law.
+ *
+ * CONFIDENTIALITY
+ *
+ * This source code and all resulting intermediate files, as well as the
+ * application design, are confidential and proprietary trade secrets of
+ * Trimble Inc.
+ */
 
 import { Component, OnInit } from '@angular/core';
 
@@ -22,7 +22,7 @@ import { Component, OnInit } from '@angular/core';
   selector: 'app-spinner',
   templateUrl: './spinner.component.html',
   styleUrls: ['./spinner.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SpinnerComponent implements OnInit {
   public defaultLoadingText = 'Loading...';
@@ -32,8 +32,7 @@ export class SpinnerComponent implements OnInit {
     this.resetLoadingText();
   }
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   public setLoadingText(newLoadingText: string): void {
     this.loadingText = newLoadingText;

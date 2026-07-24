@@ -439,7 +439,7 @@ describe('QuantityTakeoffManagerFacade', () => {
   });
 
   describe('rowsSelected', () => {
-    it('should dispatch rowsSelected action with items, parentId, and multiselectEnabled', () => {
+    it('should dispatch rowsSelected action with items and parentId', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const items: QuantityTakeoffItem[] = [
@@ -451,14 +451,11 @@ describe('QuantityTakeoffManagerFacade', () => {
         } as QuantityTakeoffItem,
       ];
       const parentId = 'parent-1';
-      const multiselectEnabled = true;
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.rowsSelected(items, parentId, multiselectEnabled);
+      subject.rowsSelected(items, parentId);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.rowsSelected({ items, parentId, multiselectEnabled })
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.rowsSelected({ items, parentId }));
     });
 
     it('should dispatch rowsSelected action with empty items array', () => {
@@ -466,11 +463,9 @@ describe('QuantityTakeoffManagerFacade', () => {
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.rowsSelected([], null, false);
+      subject.rowsSelected([], null);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.rowsSelected({ items: [], parentId: null, multiselectEnabled: false })
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.rowsSelected({ items: [], parentId: null }));
     });
   });
 

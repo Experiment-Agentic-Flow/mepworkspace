@@ -48,7 +48,7 @@ describe('GeneralPageHeaderComponent', () => {
         { provide: UserAccessLevelFacade, useValue: mockUserAccessLevelFacade },
         { provide: Router, useValue: routerMock },
         { provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -60,7 +60,7 @@ describe('GeneralPageHeaderComponent', () => {
     fixture.detectChanges();
   });
 
-   it('should create', () => {
+  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
@@ -73,8 +73,8 @@ describe('GeneralPageHeaderComponent', () => {
     component.openSingInPopup();
     expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.SignIn);
   });
-  
-    it('should set isUserAuthenticated to true initially from facade', () => {
+
+  it('should set isUserAuthenticated to true initially from facade', () => {
     expect(component.hasExtendedAccess).toBe(false);
   });
 

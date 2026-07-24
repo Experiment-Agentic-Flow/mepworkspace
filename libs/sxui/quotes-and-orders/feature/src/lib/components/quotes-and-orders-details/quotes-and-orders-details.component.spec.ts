@@ -110,14 +110,14 @@ describe('QuotesAndOrdersDetailComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

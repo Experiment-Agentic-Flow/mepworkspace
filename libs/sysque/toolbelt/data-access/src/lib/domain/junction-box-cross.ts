@@ -1,5 +1,5 @@
-import { AddDefaultItem } from "./add-default-item";
+import { AddDefaultItem } from './add-default-item';
 
 export interface JunctionBoxCross {
-    addDefaultItem: AddDefaultItem
-  }
+  addDefaultItem: AddDefaultItem;
+}

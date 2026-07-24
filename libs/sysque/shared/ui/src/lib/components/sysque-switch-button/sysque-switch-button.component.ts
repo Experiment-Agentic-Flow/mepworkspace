@@ -9,7 +9,7 @@ import { SysqueSwitchButtonVM } from '../../models/sysque-switch-button-vm';
   selector: 'sysque-switch-button',
   templateUrl: './sysque-switch-button.component.html',
   styleUrls: ['./sysque-switch-button.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SysqueToggleButtonComponent implements OnInit {
   @Input() buttonInfo: SysqueSwitchButtonVM;

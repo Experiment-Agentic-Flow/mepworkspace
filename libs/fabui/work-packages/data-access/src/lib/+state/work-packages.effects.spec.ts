@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
-import { ReplaySubject, firstValueFrom, of, throwError } from 'rxjs';
+import { ReplaySubject, Subject, firstValueFrom, of, throwError } from 'rxjs';
 
 import { WorkPackagesService } from '../services/work-packages.service';
 import * as WorkPackagesActions from './work-packages.actions';
@@ -119,6 +119,47 @@ describe('WorkPackagesEffects', () => {
     const result = await resultPromise;
 
     expect(result).toEqual(WorkPackagesActions.getWorkPackagesByProjectFailure({ error: 'project failed' }));
+  });
+
+  it('should cancel an in-flight getWorkPackagesByProject request when a newer action arrives', async () => {
+    const firstResponse = { data: [{ id: 'first' }], pagination: { pageIndex: 0, pageSize: 10 } };
+    const secondResponse = { data: [{ id: 'second' }], pagination: { pageIndex: 0, pageSize: 10 } };
+
+    const firstRequest$ = new Subject<any>();
+    const secondRequest$ = new Subject<any>();
+    workPackagesService.getWorkPackagesByProject
+      .mockReturnValueOnce(firstRequest$)
+      .mockReturnValueOnce(secondRequest$);
+
+    const resultPromise = firstValueFrom(effects.getWorkPackagesByProject$);
+
+    actions$.next(
+      WorkPackagesActions.getWorkPackagesByProject({
+        projectId: 'project-001',
+        request: { pagination: { pageNumber: 1, pageSize: 10 } },
+      })
+    );
+    actions$.next(
+      WorkPackagesActions.getWorkPackagesByProject({
+        projectId: 'project-001',
+        request: { pagination: { pageNumber: 2, pageSize: 10 } },
+      })
+    );
+
+    firstRequest$.next(firstResponse as any);
+    firstRequest$.complete();
+    secondRequest$.next(secondResponse as any);
+    secondRequest$.complete();
+
+    const result = await resultPromise;
+
+    expect(result).toEqual(
+      WorkPackagesActions.getWorkPackagesByProjectSuccess({
+        workPackages: secondResponse.data as any,
+        pagination: secondResponse.pagination as any,
+      })
+    );
+    expect(workPackagesService.getWorkPackagesByProject).toHaveBeenCalledTimes(2);
   });
 
   it('should dispatch getAllWorkPackagesSuccess with fallback defaults when payload fields are missing', async () => {

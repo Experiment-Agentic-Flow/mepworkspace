@@ -38,9 +38,7 @@ export class TakeoffPricingGridColumnDefinition {
     validationRules: [
       createRangeRule({
         min: 0.001,
-        message: this.translocoService.translate(
-          'coreTakeoffFeature.takeoffPricing.priceLaborValidationRangeMessage'
-        ),
+        message: this.translocoService.translate('coreTakeoffFeature.takeoffPricing.priceLaborValidationRangeMessage'),
       }),
     ],
     caption: 'Price Unit',

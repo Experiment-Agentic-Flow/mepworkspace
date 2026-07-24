@@ -16,7 +16,7 @@ import { SourcePriceCellTemplateComponent } from './source-price-cell-template.c
       [isGroupingApplied]="isGroupingApplied"
     ></mep-source-price-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -33,7 +33,7 @@ let notificationOption: MEPCellNotificationOptions;
 @Directive({
   selector: '[mepCellNotification]',
   exportAs: 'mepCellNotification',
-  standalone: false
+  standalone: false,
 })
 export class MEPCellNotificationDirective {
   @Input() set notificationOption(value: MEPCellNotificationOptions) {
@@ -42,18 +42,14 @@ export class MEPCellNotificationDirective {
 }
 
 describe('SourcePriceCellTemplate', () => {
-  beforeEach(
-    waitForAsync(() => {
-      notificationOption = undefined;
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule],
-        declarations: [WrapperComponent, SourcePriceCellTemplateComponent, MEPCellNotificationDirective],
-        providers: [
-          provideZoneChangeDetection()
-        ]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    notificationOption = undefined;
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule],
+      declarations: [WrapperComponent, SourcePriceCellTemplateComponent, MEPCellNotificationDirective],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

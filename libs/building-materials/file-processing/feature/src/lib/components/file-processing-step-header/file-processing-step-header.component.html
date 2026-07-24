@@ -80,10 +80,7 @@
 
         <div class="header-actions">
           @if (hasUnsavedChanges()) {
-            <mep-discard-confirmation-dropdown
-              variant="cancel"
-              (discard)="onDiscard()"
-            />
+            <mep-discard-confirmation-dropdown variant="cancel" (discard)="onDiscard()" />
           } @else {
             <modus-wc-button color="tertiary" size="sm" variant="borderless" (buttonClick)="onDiscard()"
               >Cancel</modus-wc-button
@@ -92,10 +89,7 @@
 
           @if (showBackButton()) {
             @if (hasUnsavedChanges()) {
-              <mep-discard-confirmation-dropdown
-                variant="back"
-                (discard)="onConfirmBack()"
-              />
+              <mep-discard-confirmation-dropdown variant="back" (discard)="onConfirmBack()" />
             } @else {
               <modus-wc-button
                 color="tertiary"
@@ -118,7 +112,7 @@
               [isSaving]="isSaving()"
               (confirm)="onConfirmApproval()"
             />
-          } @else if (showStatusButtons() && hasUnsavedChanges()) {
+          } @else if (showStatusButtons() && hasUnsavedChanges() && isStepCompleted()) {
             <mep-continue-confirmation-dropdown
               [buttonText]="continueButton().text"
               [buttonIcon]="continueButton().icon"

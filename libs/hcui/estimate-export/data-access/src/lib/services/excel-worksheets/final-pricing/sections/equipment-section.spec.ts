@@ -9,20 +9,18 @@ import { CellFormat } from '../../../../models/cell-format.enum';
 describe('EquipmentSection', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule,
+      imports: [
+        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        EquipmentSection,
-        provideTranslocoLocale(),
-      ],
+      providers: [EquipmentSection, provideTranslocoLocale()],
     });
   });
 
@@ -78,8 +76,8 @@ describe('EquipmentSection', () => {
             {
               cellValue: 247.5,
               translatedHeader: 'estimateExport.finalPricing.rentalEquipmentHeader',
-              cellFormat: CellFormat.TwoDecimalsWithComma
-            }
+              cellFormat: CellFormat.TwoDecimalsWithComma,
+            },
           ],
           deleteRow: false,
         },
@@ -87,13 +85,13 @@ describe('EquipmentSection', () => {
           cellValue: 272.25,
           translatedHeader: 'estimateExport.finalPricing.total ($):',
           deleteRow: false,
-          cellFormat: CellFormat.TwoDecimalsWithComma
+          cellFormat: CellFormat.TwoDecimalsWithComma,
         },
         equipment_subtotal: {
-          cellValue: 247.50,
+          cellValue: 247.5,
           translatedHeader: 'estimateExport.finalPricing.subtotal ($):',
           deleteRow: false,
-          cellFormat: CellFormat.TwoDecimalsWithComma
+          cellFormat: CellFormat.TwoDecimalsWithComma,
         },
         equipment_adjustment: {
           cellValue: '10%',
@@ -158,9 +156,21 @@ describe('EquipmentSection', () => {
 
       const equipmentData = equipmentSection.getData(closeOutState, estimate);
 
-      expect(equipmentSection.formatEquipmentHeader).toHaveBeenCalledWith('Forklift', '1', 'estimateExport.finalPricing.rateTypeList.weeks');
-      expect(equipmentSection.formatEquipmentHeader).toHaveBeenCalledWith('Portaloo', '7', 'estimateExport.finalPricing.rateTypeList.days');
-      expect(equipmentSection.formatEquipmentHeader).toHaveBeenCalledWith('Fence', '5', 'estimateExport.finalPricing.rateTypeList.months');
+      expect(equipmentSection.formatEquipmentHeader).toHaveBeenCalledWith(
+        'Forklift',
+        '1',
+        'estimateExport.finalPricing.rateTypeList.weeks'
+      );
+      expect(equipmentSection.formatEquipmentHeader).toHaveBeenCalledWith(
+        'Portaloo',
+        '7',
+        'estimateExport.finalPricing.rateTypeList.days'
+      );
+      expect(equipmentSection.formatEquipmentHeader).toHaveBeenCalledWith(
+        'Fence',
+        '5',
+        'estimateExport.finalPricing.rateTypeList.months'
+      );
 
       expect(equipmentData.equipment.childRows.length).toEqual(3);
       expect(equipmentData.equipment.childRows[0].cellValue).toEqual(250);
@@ -202,13 +212,13 @@ describe('EquipmentSection', () => {
           cellValue: 0,
           translatedHeader: 'estimateExport.finalPricing.total ($):',
           deleteRow: true,
-          cellFormat: CellFormat.TwoDecimalsWithComma
+          cellFormat: CellFormat.TwoDecimalsWithComma,
         },
         equipment_subtotal: {
           cellValue: 0,
           translatedHeader: 'estimateExport.finalPricing.subtotal ($):',
           deleteRow: true,
-          cellFormat: CellFormat.TwoDecimalsWithComma
+          cellFormat: CellFormat.TwoDecimalsWithComma,
         },
         equipment_adjustment: {
           cellValue: '0%',

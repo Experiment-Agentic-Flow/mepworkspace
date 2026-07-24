@@ -1,4 +1,4 @@
 export enum SortDirectionEnum {
-    Asc = 'Asc',
-    Desc = 'Desc'
+  Asc = 'Asc',
+  Desc = 'Desc',
 }

@@ -24,4 +24,3 @@ export class UploadStatusPipe implements PipeTransform {
     }
   }
 }
-

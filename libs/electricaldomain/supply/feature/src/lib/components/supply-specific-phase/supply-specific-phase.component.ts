@@ -7,10 +7,10 @@ import { FormsModule } from '@angular/forms';
 import { SpecificPhaseComponent } from 'specific-phase';
 
 @Component({
-    selector: 'mep-supply-specific-phase',
-    imports: [CommonModule, FormsModule, SpecificPhaseComponent],
-    templateUrl: './supply-specific-phase.component.html',
-    styleUrl: './supply-specific-phase.component.scss'
+  selector: 'mep-supply-specific-phase',
+  imports: [CommonModule, FormsModule, SpecificPhaseComponent],
+  templateUrl: './supply-specific-phase.component.html',
+  styleUrl: './supply-specific-phase.component.scss',
 })
 export class SupplySpecificPhaseComponent {
   specificPhase$: Observable<SpecificPhase | undefined>;

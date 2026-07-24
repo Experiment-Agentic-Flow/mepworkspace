@@ -117,6 +117,17 @@ export class ProjectsToolbarPanelComponent {
   panelLayoutWidth = computed(() => (this.isOpen() ? this.panelSize() : 0));
   reservedWidth = computed(() => this.toolbarRailWidth + (this.isOpen() ? this.panelSize() : 0));
 
+  // Filter button badge and tooltip overrides
+  filterToolBadges = computed((): Partial<Record<ToolbarToolId, number>> => {
+    const count = this.activeFilterCount();
+    return count > 0 ? { filter: count } : {};
+  });
+
+  filterToolTooltips = computed((): Partial<Record<ToolbarToolId, string>> => {
+    const count = this.activeFilterCount();
+    return count > 0 ? { filter: `${count} ${this.filtersActiveTranslation()}` } : {};
+  });
+
   /**
    * Toggle panel open/close
    */

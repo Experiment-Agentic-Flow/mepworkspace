@@ -18,9 +18,7 @@ describe('ShiftSegmentComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ShiftSegmentComponent, MockComponent(DxButtonComponent)],
       imports: [CommonModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

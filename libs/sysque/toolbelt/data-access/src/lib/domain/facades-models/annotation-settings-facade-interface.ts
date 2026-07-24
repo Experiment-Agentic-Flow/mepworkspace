@@ -13,11 +13,11 @@ import {
 } from 'libs/sysque/toolbelt/feature/src/lib/models/annotation-settings';
 import { Observable } from 'rxjs';
 
-export interface IAnnotationSettingsFacade {  
+export interface IAnnotationSettingsFacade {
   getAnnotationSettings(): Observable<AnnotationSettings>;
   saveAnnotationSettings(annotationSettings: AnnotationSettings): void;
   getRevitInformation(): void;
-  getRevitInformationFromStore(): Observable<RevitInformation>
+  getRevitInformationFromStore(): Observable<RevitInformation>;
   getRevitVersionFromLocalStorage(): string;
   getTagLocationPath(): Observable<string>;
   getFittingsTagLocationPath(): Observable<string>;

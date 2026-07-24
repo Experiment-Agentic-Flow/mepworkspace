@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
-import { FileJob, ToastNotificationType } from '@hcworkspace/building-materials/file-processing/model';
+import { FileJob, User, ToastNotificationType } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingDashboardComponent } from './file-processing-dashboard.component';
 import { FileProcessingStatusPollingService } from '../../services/file-processing-status-polling.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
@@ -11,8 +11,10 @@ describe('FileProcessingDashboardComponent', () => {
   let fixture: ComponentFixture<FileProcessingDashboardComponent>;
   let facade: {
     getFiles: jest.Mock;
+    loadUsers: jest.Mock;
     getManufacturers: jest.Mock;
     fileProcessingJobs$: BehaviorSubject<FileJob[]>;
+    users$: BehaviorSubject<User[]>;
     comparisonApproved$: BehaviorSubject<boolean>;
     clearComparisonApproved: jest.Mock;
   };
@@ -27,6 +29,7 @@ describe('FileProcessingDashboardComponent', () => {
       uploadFileError$: new BehaviorSubject<string | null>(null),
       manufacturers$: new BehaviorSubject([]),
       fileProcessingJobs$: new BehaviorSubject<FileJob[]>([]),
+      users$: new BehaviorSubject<User[]>([]),
       comparisonApproved$: new BehaviorSubject<boolean>(false),
       downloadRawFileFailure$: downloadFailureSubject.asObservable(),
       clearComparisonApproved: jest.fn(),
@@ -35,6 +38,7 @@ describe('FileProcessingDashboardComponent', () => {
       getManufacturers: jest.fn(),
       saveFileMetadata: jest.fn(),
       getFiles: jest.fn(),
+      loadUsers: jest.fn(),
       downloadRawFile: jest.fn(),
     } as any;
 
@@ -70,6 +74,12 @@ describe('FileProcessingDashboardComponent', () => {
       component.ngOnInit();
 
       expect(facade.getFiles).toHaveBeenCalled();
+    });
+
+    it('should call loadUsers on init', () => {
+      component.ngOnInit();
+
+      expect(facade.loadUsers).toHaveBeenCalled();
     });
 
     it('should sync status polling from files signal', () => {
@@ -253,6 +263,20 @@ describe('FileProcessingDashboardComponent', () => {
     it('should not show a toast when downloadRawFileFailure$ has not emitted', () => {
       const toastSpy = jest.spyOn(component.toastService, 'show');
       expect(toastSpy).not.toHaveBeenCalledWith(expect.objectContaining({ type: ToastNotificationType.Error }));
+    });
+  });
+
+  describe('users signal', () => {
+    it('should emit an empty array initially', () => {
+      expect(component.users()).toEqual([]);
+    });
+
+    it('should reflect updates from facade.users$', () => {
+      const mockUsers: User[] = [{ userId: 'u1', firstName: 'Alice', lastName: 'Smith', email: 'alice@example.com' }];
+      facade.users$.next(mockUsers);
+      fixture.detectChanges();
+
+      expect(component.users()).toEqual(mockUsers);
     });
   });
 });

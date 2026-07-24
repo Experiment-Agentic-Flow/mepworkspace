@@ -6,23 +6,22 @@ import { RowTemplate } from '../../../models/row-template.model';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { TranslocoService } from '@jsverse/transloco';
 import { FinalPricingSheetTemplate } from '../../../models/estimate-export-sheet.model';
-import { MaterialSection} from './sections/material-section';
-import { LabourSection} from './sections/labour-section';
-import { EstimateDetailsAndTotalsSection} from './sections/estimate-details-and-totals-section';
-import { FinalMarkupSection} from './sections/final-markup-section';
-import { EquipmentSection} from './sections/equipment-section';
-import { ExpensesSection} from './sections/expenses-section';
-import { SubContractorsSection} from './sections/sub-contractors-section';
+import { MaterialSection } from './sections/material-section';
+import { LabourSection } from './sections/labour-section';
+import { EstimateDetailsAndTotalsSection } from './sections/estimate-details-and-totals-section';
+import { FinalMarkupSection } from './sections/final-markup-section';
+import { EquipmentSection } from './sections/equipment-section';
+import { ExpensesSection } from './sections/expenses-section';
+import { SubContractorsSection } from './sections/sub-contractors-section';
 import { QuotesSection } from './sections/quotes-section';
 import { Injectable } from '@angular/core';
 
 @Injectable()
 export class FinalPricingWorksheet {
-
   constructor(
     private translocoService: TranslocoService,
-    private translocoLocaleService: TranslocoLocaleService,
-  ) { }
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
 
   export(
     workbook: Workbook,
@@ -47,7 +46,7 @@ export class FinalPricingWorksheet {
         const dataCell: RowTemplate = finalPricingData[headerCell.name];
 
         if (dataCell != null) {
-          if (dataCell.deleteRow){
+          if (dataCell.deleteRow) {
             rowsToDelete.push(rowNumber);
           }
           //if data cell is a removable one for the estimate region, add it to the delete array
@@ -64,7 +63,7 @@ export class FinalPricingWorksheet {
             const valueCell = worksheet.getCell('B' + rowNumber);
             headerCell.value = dataCell.translatedHeader;
             valueCell.value = dataCell.cellValue;
-            if(dataCell.cellFormat){
+            if (dataCell.cellFormat) {
               valueCell.style = { ...valueCell.style, numFmt: dataCell.cellFormat };
             }
 
@@ -79,8 +78,8 @@ export class FinalPricingWorksheet {
                 : columnValueWidth;
 
             //remove the header cell name which was used as a property key for value mapping
-            if (removeName){
-               headerCell.removeName(headerCell.name);
+            if (removeName) {
+              headerCell.removeName(headerCell.name);
             }
           }
         }
@@ -94,24 +93,24 @@ export class FinalPricingWorksheet {
 
       //delete the blank row after the last row of a deleted section
       let nextRowNumberToDelete = index < rowsToDelete.length - 1 ? rowsToDelete[index + 1] : 0;
-      let isFirstRowOfSection = ! nextRowNumberToDelete || nextRowNumberToDelete > rowNumber + 1;
-      if (isFirstRowOfSection && ! worksheet.getCell('A' + rowNumber).value) {
+      let isFirstRowOfSection = !nextRowNumberToDelete || nextRowNumberToDelete > rowNumber + 1;
+      if (isFirstRowOfSection && !worksheet.getCell('A' + rowNumber).value) {
         worksheet.spliceRows(rowNumber - index - extra, 1); // delete the same row one more time to delete the blank row
         ++extra;
       }
     });
 
-    Object.keys(insert).forEach(key => {
+    Object.keys(insert).forEach((key) => {
       let rowNum = this.getRowNumberByHeaderName(worksheet, key);
       //Remove named ranged from cell
       const headerCell = worksheet.getCell('A' + rowNum);
       if (rowNum > 0) {
-        insert[key].childRows.forEach(childRow => {
+        insert[key].childRows.forEach((childRow) => {
           rowNum = rowNum + 1;
           worksheet.spliceRows(rowNum, 0, [childRow.translatedHeader, childRow.cellValue]);
           const valueCell = worksheet.getCell('B' + rowNum);
           valueCell.alignment = { horizontal: 'right' };
-          if(childRow.cellFormat){
+          if (childRow.cellFormat) {
             valueCell.style = { ...valueCell.style, numFmt: childRow.cellFormat };
           }
         });
@@ -129,24 +128,61 @@ export class FinalPricingWorksheet {
     return worksheet;
   }
 
-  getFinalPricingData(closeoutState: CloseoutState, estimate: Estimate, quotes: CloseoutQuoteResponse[]): FinalPricingSheetTemplate {
-
-    const estimateDetailsAndTotalsData = new EstimateDetailsAndTotalsSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
-    const finalMarkupData = new FinalMarkupSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
-    const materialData = new MaterialSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
-    const labourData = new LabourSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
-    const equipmentData = new EquipmentSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
-    const expensesData = new ExpensesSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
-    const subContractorsData = new SubContractorsSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
-    const quotesData = new QuotesSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate, quotes);
-    return {...estimateDetailsAndTotalsData,...finalMarkupData, ...materialData, ...labourData,...equipmentData,...expensesData,...subContractorsData,...quotesData};
+  getFinalPricingData(
+    closeoutState: CloseoutState,
+    estimate: Estimate,
+    quotes: CloseoutQuoteResponse[]
+  ): FinalPricingSheetTemplate {
+    const estimateDetailsAndTotalsData = new EstimateDetailsAndTotalsSection(
+      this.translocoService,
+      this.translocoLocaleService
+    ).getData(closeoutState, estimate);
+    const finalMarkupData = new FinalMarkupSection(this.translocoService, this.translocoLocaleService).getData(
+      closeoutState,
+      estimate
+    );
+    const materialData = new MaterialSection(this.translocoService, this.translocoLocaleService).getData(
+      closeoutState,
+      estimate
+    );
+    const labourData = new LabourSection(this.translocoService, this.translocoLocaleService).getData(
+      closeoutState,
+      estimate
+    );
+    const equipmentData = new EquipmentSection(this.translocoService, this.translocoLocaleService).getData(
+      closeoutState,
+      estimate
+    );
+    const expensesData = new ExpensesSection(this.translocoService, this.translocoLocaleService).getData(
+      closeoutState,
+      estimate
+    );
+    const subContractorsData = new SubContractorsSection(this.translocoService, this.translocoLocaleService).getData(
+      closeoutState,
+      estimate
+    );
+    const quotesData = new QuotesSection(this.translocoService, this.translocoLocaleService).getData(
+      closeoutState,
+      estimate,
+      quotes
+    );
+    return {
+      ...estimateDetailsAndTotalsData,
+      ...finalMarkupData,
+      ...materialData,
+      ...labourData,
+      ...equipmentData,
+      ...expensesData,
+      ...subContractorsData,
+      ...quotesData,
+    };
   }
 
   private getRowNumberByHeaderName(worksheet, headerName) {
     let rowNumberToReturn = 0;
     worksheet.eachRow((row: Row, rowNumber: number) => {
       const headerCell = worksheet.getCell('A' + rowNumber);
-      if (headerCell.name === headerName){
+      if (headerCell.name === headerName) {
         rowNumberToReturn = rowNumber;
       }
     });

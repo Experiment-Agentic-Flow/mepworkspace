@@ -22,9 +22,15 @@ export class QuickListProjectResolverService {
       this.projectsService.getProjectById(id);
     }
 
-    const success$ = this.actions$.pipe(ofType(SxmobileProjectsActions.loadProjectByIdSuccess), map( () => true));
+    const success$ = this.actions$.pipe(
+      ofType(SxmobileProjectsActions.loadProjectByIdSuccess),
+      map(() => true)
+    );
 
-    const error$ = this.actions$.pipe(ofType(SxmobileProjectsActions.loadProjectByIdFailure), map( () => false));
+    const error$ = this.actions$.pipe(
+      ofType(SxmobileProjectsActions.loadProjectByIdFailure),
+      map(() => false)
+    );
 
     return merge(success$, error$).pipe(take(1));
   }

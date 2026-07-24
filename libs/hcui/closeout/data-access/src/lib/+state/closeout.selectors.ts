@@ -8,156 +8,118 @@ const getCloseoutState = createFeatureSelector<CloseoutState>(CLOSEOUT_FEATURE_K
 const getError = createSelector(getCloseoutState, (state: CloseoutState) => state.error);
 
 //begin labor
-const getLoadedLabor = createSelector(
-  getCloseoutState,
-  (state: CloseoutState) => state.laborLoaded);
+const getLoadedLabor = createSelector(getCloseoutState, (state: CloseoutState) => state.laborLoaded);
 
-const getLabor = createSelector(
-  getCloseoutState,
-  getLoadedLabor,
-  (state: CloseoutState, isLoaded) => {
-    return isLoaded ? state.labor : null;
-  });
+const getLabor = createSelector(getCloseoutState, getLoadedLabor, (state: CloseoutState, isLoaded) => {
+  return isLoaded ? state.labor : null;
+});
 
-const getCrewRateList = createSelector(
-  getCloseoutState,
-  getLoadedLabor,
-  (state: CloseoutState, isLoaded) => {
-    return isLoaded ? state.labor.crewItemList : [];
-  });
+const getCrewRateList = createSelector(getCloseoutState, getLoadedLabor, (state: CloseoutState, isLoaded) => {
+  return isLoaded ? state.labor.crewItemList : [];
+});
 //end labor
 
 //begin equipment
-const getLoadedEquipment = createSelector(
-  getCloseoutState,
-  (state: CloseoutState) => state.equipmentLoaded);
+const getLoadedEquipment = createSelector(getCloseoutState, (state: CloseoutState) => state.equipmentLoaded);
 
-const getEquipment = createSelector(
-  getCloseoutState,
-  getLoadedEquipment,
-  (state: CloseoutState, isLoaded) => {
-    return isLoaded ? state.equipment : null;
-  });
+const getEquipment = createSelector(getCloseoutState, getLoadedEquipment, (state: CloseoutState, isLoaded) => {
+  return isLoaded ? state.equipment : null;
+});
 
-const getEquipmentList = createSelector(
-  getCloseoutState,
-  getLoadedEquipment,
-  (state: CloseoutState, isLoaded) => {
-    return isLoaded ? state.equipment.equipmentList : [];
-  });
+const getEquipmentList = createSelector(getCloseoutState, getLoadedEquipment, (state: CloseoutState, isLoaded) => {
+  return isLoaded ? state.equipment.equipmentList : [];
+});
 //end equipment
 
 //begin general expense
-const getLoadedGeneralExpense = createSelector(
-  getCloseoutState,
-  (state: CloseoutState) => state.generalExpenseLoaded);
+const getLoadedGeneralExpense = createSelector(getCloseoutState, (state: CloseoutState) => state.generalExpenseLoaded);
 
 const getGeneralExpense = createSelector(
   getCloseoutState,
   getLoadedGeneralExpense,
   (state: CloseoutState, isLoaded) => {
     return isLoaded ? state.generalExpense : null;
-  });
+  }
+);
 
 const getGeneralExpenseList = createSelector(
   getCloseoutState,
   getLoadedGeneralExpense,
   (state: CloseoutState, isLoaded) => {
     return isLoaded ? state.generalExpense.generalExpenseList : [];
-  });
+  }
+);
 //end general expense
 
 //begin subcontracctors
-const getSavingSub = createSelector(
-  getCloseoutState,
-  (state: CloseoutState) => state.subSaving);
+const getSavingSub = createSelector(getCloseoutState, (state: CloseoutState) => state.subSaving);
 
-const getLoadedSub = createSelector(
-  getCloseoutState,
-  (state: CloseoutState) => state.subLoaded);
+const getLoadedSub = createSelector(getCloseoutState, (state: CloseoutState) => state.subLoaded);
 
-const getSub = createSelector(
-  getCloseoutState,
-  getLoadedSub,
-  (state: CloseoutState, isLoaded) => {
-    return isLoaded ? state.sub : null;
-  });
+const getSub = createSelector(getCloseoutState, getLoadedSub, (state: CloseoutState, isLoaded) => {
+  return isLoaded ? state.sub : null;
+});
 
-const getSubGroup = createSelector(
-  getCloseoutState,
-  getLoadedSub,
-  (state: CloseoutState, isLoaded) => {
-    if (state.sub) {
-      if (state.sub.groups) {
-        return isLoaded ? state.sub.groups : [];
-      }
+const getSubGroup = createSelector(getCloseoutState, getLoadedSub, (state: CloseoutState, isLoaded) => {
+  if (state.sub) {
+    if (state.sub.groups) {
+      return isLoaded ? state.sub.groups : [];
     }
-  });
+  }
+});
 //end subcontracctors
 
 //begin finalpricing
-const getLoadedFinalPricing = createSelector(
-  getCloseoutState,
-  (state: CloseoutState) => state.finalPricingLoaded);
+const getLoadedFinalPricing = createSelector(getCloseoutState, (state: CloseoutState) => state.finalPricingLoaded);
 
-const getFinalPricing = createSelector(
-  getCloseoutState,
-  getLoadedFinalPricing,
-  (state: CloseoutState, isLoaded) => {
-    return isLoaded ? state.finalPricing : null;
-  });
+const getFinalPricing = createSelector(getCloseoutState, getLoadedFinalPricing, (state: CloseoutState, isLoaded) => {
+  return isLoaded ? state.finalPricing : null;
+});
 
 const getQuotationReportFinalPricingTotal = createSelector(
   getCloseoutState,
-  (state: CloseoutState) => state.quotationReport?.closeoutFinalPricingTotal ?? null);
+  (state: CloseoutState) => state.quotationReport?.closeoutFinalPricingTotal ?? null
+);
 
-const getMaterialPricing = createSelector(
-  getCloseoutState,
-  getLoadedFinalPricing,
-  (state: CloseoutState, isLoaded) => {
-    return isLoaded ? state.finalPricing.materialPricing : null;
-  });
+const getMaterialPricing = createSelector(getCloseoutState, getLoadedFinalPricing, (state: CloseoutState, isLoaded) => {
+  return isLoaded ? state.finalPricing.materialPricing : null;
+});
 
-const getLaborPricing = createSelector(
-  getCloseoutState,
-  getLoadedFinalPricing,
-  (state: CloseoutState, isLoaded) => {
-    return isLoaded ? state.finalPricing.laborPricing : null;
-  });
+const getLaborPricing = createSelector(getCloseoutState, getLoadedFinalPricing, (state: CloseoutState, isLoaded) => {
+  return isLoaded ? state.finalPricing.laborPricing : null;
+});
 
 const getRentalEquipmentPricing = createSelector(
   getCloseoutState,
   getLoadedFinalPricing,
   (state: CloseoutState, isLoaded) => {
     return isLoaded ? state.finalPricing.rentalEquipmentPricing : null;
-  });
+  }
+);
 
 const getGeneralExpensePricing = createSelector(
   getCloseoutState,
   getLoadedFinalPricing,
   (state: CloseoutState, isLoaded) => {
     return isLoaded ? state.finalPricing.generalExpensePricing : null;
-  });
+  }
+);
 
 const getSubcontractorPricing = createSelector(
   getCloseoutState,
   getLoadedFinalPricing,
   (state: CloseoutState, isLoaded) => {
     return isLoaded ? state.finalPricing.subContractorsPricing : null;
-  });
+  }
+);
 
-const getQuotesPricing = createSelector(
-  getCloseoutState,
-  getLoadedFinalPricing,
-  (state: CloseoutState, isLoaded) => {
-    return isLoaded ? state.finalPricing.quotesPricing : null;
-  });
+const getQuotesPricing = createSelector(getCloseoutState, getLoadedFinalPricing, (state: CloseoutState, isLoaded) => {
+  return isLoaded ? state.finalPricing.quotesPricing : null;
+});
 //end finalpricing
 
 //begin breakdown
-const getLoadedBreakdown = createSelector(
-  getCloseoutState,
-  (state: CloseoutState) => state.breakdownLoaded);
+const getLoadedBreakdown = createSelector(getCloseoutState, (state: CloseoutState) => state.breakdownLoaded);
 
 const getBreakdown = createSelector(getCloseoutState, getLoadedBreakdown, (state: CloseoutState, isLoaded) => {
   if (isLoaded) {
@@ -170,33 +132,29 @@ const getBreakdown = createSelector(getCloseoutState, getLoadedBreakdown, (state
   return null;
 });
 
-const getGlobalFactor = createSelector(
-  getCloseoutState,
-  getLoadedBreakdown,
-  (state: CloseoutState, isLoaded) => {
-    return isLoaded ? state.breakdown.globalFactors : null;
-  });
+const getGlobalFactor = createSelector(getCloseoutState, getLoadedBreakdown, (state: CloseoutState, isLoaded) => {
+  return isLoaded ? state.breakdown.globalFactors : null;
+});
 
 const getSystemBreakdownList = createSelector(
   getCloseoutState,
   getLoadedBreakdown,
   (state: CloseoutState, isLoaded) => {
     return isLoaded ? state.breakdown.systemBreakdowns : [];
-  });
+  }
+);
 
 const getDrawingBreakdownList = createSelector(
   getCloseoutState,
   getLoadedBreakdown,
   (state: CloseoutState, isLoaded) => {
     return isLoaded ? state.breakdown.drawingBreakdowns : [];
-  });
+  }
+);
 //end breakdown
 
 //begin line item data
-const getLineItemBreakdowns = createSelector(
-  getCloseoutState,
-  (state: CloseoutState) => state.lineItemBreakdowns
-);
+const getLineItemBreakdowns = createSelector(getCloseoutState, (state: CloseoutState) => state.lineItemBreakdowns);
 
 const getLineItemTotalLaborAndPrice = createSelector(
   getCloseoutState,
@@ -204,10 +162,7 @@ const getLineItemTotalLaborAndPrice = createSelector(
 );
 //end line item data
 
-const getCostAllocations = createSelector(
-  getCloseoutState,
-  (state: CloseoutState) => state.costAllocations
-);
+const getCostAllocations = createSelector(getCloseoutState, (state: CloseoutState) => state.costAllocations);
 
 const getStatus = createSelector(getCloseoutState, (state) => state.isBusy);
 
@@ -244,5 +199,5 @@ export const closeoutQuery = {
   getStatus,
   getLineItemBreakdowns,
   getLineItemTotalLaborAndPrice,
-  getCostAllocations
+  getCostAllocations,
 };

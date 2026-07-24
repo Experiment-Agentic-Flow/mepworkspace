@@ -41,7 +41,7 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
         this.dataGrid.instance.clearSelection();
       }
     });
-}
+  }
 
   onSelectionChanged(event: SelectionChangedEvent) {
     this.selectFile.emit(event.selectedRowsData);

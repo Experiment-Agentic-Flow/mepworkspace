@@ -8,33 +8,34 @@
     </div>
     <div class="use-parent-checkbox">
       <dx-check-box
-        [elementAttr]="{ id: 'globalSettingsUseParentCheckbox'}"
+        [elementAttr]="{ id: 'globalSettingsUseParentCheckbox' }"
         text="{{ t('useParent') }}"
         [(value)]="isUseParentChecked"
-        (onOptionChanged)="onUseParentValueChange($event)"></dx-check-box>
+        (onOptionChanged)="onUseParentValueChange($event)"
+      ></dx-check-box>
     </div>
     <div class="fx-layout-row options-select">
       <div class="processing-select-box">
         <label id="globalSettingsProcessingOptionLabel">{{ t('processingOption') }}</label>
         <div>
           <dx-drop-down-box
-            [elementAttr]="{ id: 'globalSettingsProcessingOption'}"
+            [elementAttr]="{ id: 'globalSettingsProcessingOption' }"
             [dataSource]="processingOptions"
             [(value)]="selectedProcessingOptions"
             displayExpr="name"
             valueExpr="id"
-            placeholder="{{t('select')}}"
+            placeholder="{{ t('select') }}"
             [showClearButton]="true"
             [showCheckBoxesMode]="normal"
             [disabled]="checkDisabled()"
             (onValueChanged)="onProcessingOptionChange($event)"
           >
-          <dxo-drop-down-box-drop-down-options [wrapperAttr]="{ class: 'processing-option-value-options'}">
-          </dxo-drop-down-box-drop-down-options>
-            <div *dxTemplate="let data of 'content'" >
+            <dxo-drop-down-box-drop-down-options [wrapperAttr]="{ class: 'processing-option-value-options' }">
+            </dxo-drop-down-box-drop-down-options>
+            <div *dxTemplate="let data of 'content'">
               <dx-tree-view
                 #ProcessingOptionView
-                [elementAttr]="{id:'globalSettingsProcessingOptionValue'}"
+                [elementAttr]="{ id: 'globalSettingsProcessingOptionValue' }"
                 displayExpr="name"
                 valueExpr="id"
                 [dataSource]="processingOptions"
@@ -53,24 +54,24 @@
         <label id="globalSettingsForceOptionLabel">{{ t('forceOption') }}</label>
         <div>
           <dx-drop-down-box
-            [elementAttr]="{id:'globalSettingsForceOption', class: 'processing-option-value'}"
+            [elementAttr]="{ id: 'globalSettingsForceOption', class: 'processing-option-value' }"
             [dataSource]="forceOptions"
             [inputAttr]="{ id: 'inputId' }"
             [(value)]="selectedForceOptions"
             displayExpr="name"
             valueExpr="id"
-            placeholder="{{t('select')}}"
+            placeholder="{{ t('select') }}"
             [showClearButton]="true"
             [showCheckBoxesMode]="normal"
             [disabled]="checkDisabled()"
             (onValueChanged)="onForceOptionChange($event)"
           >
-          <dxo-drop-down-box-drop-down-options [wrapperAttr]="{ class: 'processing-option-value-options'}">
-          </dxo-drop-down-box-drop-down-options>
+            <dxo-drop-down-box-drop-down-options [wrapperAttr]="{ class: 'processing-option-value-options' }">
+            </dxo-drop-down-box-drop-down-options>
             <div *dxTemplate="let data of 'content'" class="test">
               <dx-tree-view
                 #ForceOptionView
-                [elementAttr]="{id:'globalSettingsForceOptionValue'}"
+                [elementAttr]="{ id: 'globalSettingsForceOptionValue' }"
                 displayExpr="name"
                 valueExpr="id"
                 [dataSource]="forceOptions"
@@ -145,7 +146,9 @@
         </button>
       </dxi-toolbar-item>
       <dxi-toolbar-item location="after">
-        <button id="notificationSettingsSaveBtn" class="theme-button-primary" type="submit" (click)="onSaveBtnClick()">{{ t('save') }}</button>
+        <button id="notificationSettingsSaveBtn" class="theme-button-primary" type="submit" (click)="onSaveBtnClick()">
+          {{ t('save') }}
+        </button>
       </dxi-toolbar-item>
     </dx-toolbar>
   </div>

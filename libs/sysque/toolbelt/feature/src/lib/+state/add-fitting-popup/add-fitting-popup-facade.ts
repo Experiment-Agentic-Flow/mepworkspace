@@ -13,7 +13,10 @@ import { GlobalConstants } from '../../constants/global-constants';
 
 @Injectable({ providedIn: 'root' })
 export class AddFittingPopupFacade implements IAddFittingPopupFacade {
-  constructor(public store: Store, private stateManager: SystemStateManager) {}
+  constructor(
+    public store: Store,
+    private stateManager: SystemStateManager
+  ) {}
 
   public selectManageMode(): Observable<boolean> {
     return this.store.select(selectManageMode);

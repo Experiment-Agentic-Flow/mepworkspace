@@ -1,7 +1,11 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
-import { BidBreakdownDefinition, BidBreakdownGroupBy, CalculationStatusState } from '@hcworkspace/hcui/bid-breakdowns/model';
+import {
+  BidBreakdownDefinition,
+  BidBreakdownGroupBy,
+  CalculationStatusState,
+} from '@hcworkspace/hcui/bid-breakdowns/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockModule, MockService } from 'ng-mocks';
 import { BidBreakdownDefinitionsComponent } from './bid-breakdown-definitions.component';

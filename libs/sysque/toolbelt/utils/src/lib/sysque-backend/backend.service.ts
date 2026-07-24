@@ -14,7 +14,10 @@ import {
 } from '../file-folder.utils';
 import { FittingTreeView } from 'libs/sysque/toolbelt/feature/src/lib/models/fitting-tree-view-vm';
 import { DownloadFamiliesReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes';
-import { ElectricalSettingsInformation, ElectricalSettingsObjectInformation } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-information';
+import {
+  ElectricalSettingsInformation,
+  ElectricalSettingsObjectInformation,
+} from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-information';
 import { ElectricalSettingsStatusResult } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return';
 import { ElectricalSettingsObject } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-shortcuts';
 import { ElectricalSettingsReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return-codes';
@@ -30,7 +33,6 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 import { SystemManagerExportReturnCodes } from '@hcworkspace/sysque/shared/ui';
 import { Param } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types';
 
-
 @Injectable({
   providedIn: 'root',
 })
@@ -41,26 +43,36 @@ export class BackendService {
 
   public sendPopupRouting(route: string, width: number, height: number): void {
     const values = Array.from(dialogMap.values());
-    
+
     const keys = Array.from(dialogMap.keys());
     if (values.filter((v) => v === route).length > 0) {
       const routingKey = keys.find((key) => dialogMap.get(key) === route);
       this.popupRoutingValue = `dialog/${routingKey}`;
-      console.log('Before making the request, value of the route of add fitting dialog', this.popupRoutingValue)
-      from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnToolBeltItemClick, [this.popupRoutingValue, width, height]));
+      console.log('Before making the request, value of the route of add fitting dialog', this.popupRoutingValue);
+      from<Promise<any>>(
+        this.messageHandler.sendRequestAsync(GlobalConstants.OnToolBeltItemClick, [
+          this.popupRoutingValue,
+          width,
+          height,
+        ])
+      );
     }
   }
 
   public onAddProjectClick(width: number, height: number): Observable<any> {
-   return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnAddProjectClick, [width, height]));
+    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnAddProjectClick, [width, height]));
   }
 
   public onSystemManagerItemClick(route: string, width: number, height: number): Observable<any> {
-    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnSystemManagerItemClick, [route, width, height]));
+    return from<Promise<any>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.OnSystemManagerItemClick, [route, width, height])
+    );
   }
 
   public getRevitInformation(): Observable<DisplayUnit> {
-    return from<Promise<DisplayUnit>>(this.messageHandler.sendRequestAsync(GlobalConstants.GET_REVIT_INFORMATION_METHOD_NAME));
+    return from<Promise<DisplayUnit>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.GET_REVIT_INFORMATION_METHOD_NAME)
+    );
   }
 
   public changeDialogHeight(height: number): Observable<any> {
@@ -109,17 +121,14 @@ export class BackendService {
 
   public getTreeViewRootDirectory(): Observable<FittingTreeView[]> {
     return from(this.messageHandler.sendRequestAsync(GlobalConstants.GetTreeViewRootDirectory)).pipe(
-      map(filesAndFolders => convertFileOrFolderItemsToTreeViewItems(filesAndFolders as FileOrFolder[]))
+      map((filesAndFolders) => convertFileOrFolderItemsToTreeViewItems(filesAndFolders as FileOrFolder[]))
     );
   }
 
   public updateTreeViewNodeOnExpansionChanged(treeViewItem: FittingTreeView): Promise<FittingTreeView> {
-    return this.messageHandler.sendRequestAsync(GlobalConstants.UpdateNodeOnExpansionChanged, [
-      convertTreeViewItemToFileOrFolder(treeViewItem)
-    ]).then(
-      response => convertFileOrFolderItemToTreeView(response as FileOrFolder)
-     
-    );
+    return this.messageHandler
+      .sendRequestAsync(GlobalConstants.UpdateNodeOnExpansionChanged, [convertTreeViewItemToFileOrFolder(treeViewItem)])
+      .then((response) => convertFileOrFolderItemToTreeView(response as FileOrFolder));
   }
 
   public downloadMissingFamilies(): Observable<boolean> {
@@ -131,11 +140,15 @@ export class BackendService {
   }
 
   public downloadUnreferencedFamilies(system: string): Observable<boolean> {
-    return from<Promise<boolean>>(this.messageHandler.sendRequestAsync(GlobalConstants.DownloadUnreferencedFamilies, [system]));
+    return from<Promise<boolean>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.DownloadUnreferencedFamilies, [system])
+    );
   }
 
-  public updateGenericFittings(): Observable<DownloadFamiliesReturnCodes>{
-    return from<Promise<DownloadFamiliesReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.UpdateGenericFittings));
+  public updateGenericFittings(): Observable<DownloadFamiliesReturnCodes> {
+    return from<Promise<DownloadFamiliesReturnCodes>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.UpdateGenericFittings)
+    );
   }
 
   // Apply ID
@@ -162,18 +175,22 @@ export class BackendService {
 
   // Electrical settings
   public getElectricalSystemsInformation(): Observable<ElectricalSettingsObjectInformation> {
-    const result = from<Promise<ElectricalSettingsObjectInformation>>(this.messageHandler.sendRequestAsync(GlobalConstants.LoadSystem));
+    const result = from<Promise<ElectricalSettingsObjectInformation>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.LoadSystem)
+    );
     return result;
   }
 
   public getElectricalShortcutsModifiersInformation(): Observable<ElectricalSettingsObject> {
-    return from<Promise<ElectricalSettingsObject>>(this.messageHandler.sendRequestAsync(GlobalConstants.LoadSystemModifiersKeys));
+    return from<Promise<ElectricalSettingsObject>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.LoadSystemModifiersKeys)
+    );
   }
 
-  public onApplyClick(
-    electricalSettings: ElectricalSettingsInformation
-  ): Observable<ElectricalSettingsStatusResult> {
-    return from<Promise<ElectricalSettingsStatusResult>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnApplyShortcutsClick, [electricalSettings]));
+  public onApplyClick(electricalSettings: ElectricalSettingsInformation): Observable<ElectricalSettingsStatusResult> {
+    return from<Promise<ElectricalSettingsStatusResult>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.OnApplyShortcutsClick, [electricalSettings])
+    );
   }
 
   public onApplyPreferencesClick(electricalSettings: ElectricalSettingsInformation): void {
@@ -181,7 +198,9 @@ export class BackendService {
   }
 
   public checkInvalidShortcutsOnOpening(): Observable<ElectricalSettingsReturnCodes> {
-    return from<Promise<ElectricalSettingsReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.CheckInvalidShortcuts));
+    return from<Promise<ElectricalSettingsReturnCodes>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.CheckInvalidShortcuts)
+    );
   }
 
   public getProjectsList(): Observable<ProjectRecords[]> {
@@ -189,16 +208,18 @@ export class BackendService {
   }
 
   public addProject(addProjectInfo: AddProjectInfo): Observable<AddProjectReturnCodes> {
-    return from<Promise<AddProjectReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.AddProject, [addProjectInfo]));
+    return from<Promise<AddProjectReturnCodes>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.AddProject, [addProjectInfo])
+    );
   }
 
   // Right click menu logic
 
-  public setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): Promise<FittingDefaultReturnCodes> {
-    return this.messageHandler.sendRequestAsync(GlobalConstants.SetRemoveDefaultFitting, [
-      menuItemFitting,
-      isDefault,
-    ]);
+  public setRemoveDefaultFitting(
+    menuItemFitting: MenuItemProperties,
+    isDefault: boolean
+  ): Promise<FittingDefaultReturnCodes> {
+    return this.messageHandler.sendRequestAsync(GlobalConstants.SetRemoveDefaultFitting, [menuItemFitting, isDefault]);
   }
 
   public enableDisableFitting(menuItemFitting: MenuItemProperties): Promise<FittingEnableDisableReturnCodes> {
@@ -206,19 +227,27 @@ export class BackendService {
   }
 
   public deleteItem(menuItemProperties: MenuItemProperties): Observable<DeleteItemReturnCodes> {
-    return from<Promise<DeleteItemReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.DeleteItem, [menuItemProperties]));
+    return from<Promise<DeleteItemReturnCodes>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.DeleteItem, [menuItemProperties])
+    );
   }
 
   // System Manager
   public getVisibleInvisibleSystems(): Observable<SystemInfo[]> {
-    return from<Promise<SystemInfo[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetVisibleInvisibleSystems));
+    return from<Promise<SystemInfo[]>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.GetVisibleInvisibleSystems)
+    );
   }
 
   public onExportButtonClicked(selectedSystems: string[]): Observable<SystemManagerExportReturnCodes> {
-    return from<Promise<SystemManagerExportReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnExportButtonClicked, [selectedSystems]));
+    return from<Promise<SystemManagerExportReturnCodes>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.OnExportButtonClicked, [selectedSystems])
+    );
   }
 
   public readParametersFromDocument(selectedCategory: string): Observable<Param[]> {
-    return from<Promise<Param[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.ReadParametersFromDocument, [selectedCategory]));
+    return from<Promise<Param[]>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.ReadParametersFromDocument, [selectedCategory])
+    );
   }
 }

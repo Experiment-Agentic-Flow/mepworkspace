@@ -9,7 +9,6 @@
 @import '../styles/variables.scss';
 @import 'buildable-content-colors.scss';
 
-
 .dx-datagrid-search-panel.dx-texteditor.dx-editor-outlined {
   border-radius: 0;
 
@@ -26,13 +25,13 @@
   margin-bottom: 16px;
 }
 
-.dx-row.dx-freespace-row { 
+.dx-row.dx-freespace-row {
   display: none !important;
 }
 
 .dx-header-filter-menu {
   .dx-popup-content {
-    padding: 20px 20px 0 20px !important;  
+    padding: 20px 20px 0 20px !important;
 
     .dx-list-item {
       padding: 9px 0 8px !important;
@@ -60,8 +59,7 @@
   font-size: $font-size-xsmall;
 }
 
-.dx-list:not(.dx-list-select-decorator-enabled)
-.dx-list-item.dx-list-item-selected {
+.dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected {
   font-family: $primary-font;
   font-size: $font-size-small;
   color: $trimble_gray;
@@ -111,9 +109,8 @@
 
   tr.dx-header-row td {
     background: $white !important;
-    
-    span.dx-header-filter-empty 
-    {
+
+    span.dx-header-filter-empty {
       color: $primary-prog-grey6 !important;
     }
 
@@ -126,7 +123,9 @@
     }
   }
 
-  div.dx-datagrid-headers, .dx-datagrid-table .dx-row > td, &.dx-gridbase-container div.dx-datagrid-headers {
+  div.dx-datagrid-headers,
+  .dx-datagrid-table .dx-row > td,
+  &.dx-gridbase-container div.dx-datagrid-headers {
     border: none !important;
   }
   .dx-datagrid-content .dx-datagrid-table .dx-row > td {
@@ -233,12 +232,7 @@
   .dx-progressbar-animating-container {
     background-color: $gray_1;
     border-color: $gray_1;
-    background-image: linear-gradient(
-        -90deg,
-        transparent 5%,
-        $orange_dark,
-        transparent 95%
-    );
+    background-image: linear-gradient(-90deg, transparent 5%, $orange_dark, transparent 95%);
   }
 }
 
@@ -339,7 +333,7 @@
   border: 0;
 }
 
-#drawingSelectHeader .dx-dropdowneditor-button{
+#drawingSelectHeader .dx-dropdowneditor-button {
   background-color: $trimble_blue_mid !important;
 }
 
@@ -382,7 +376,9 @@
 // TODO: this block overrides styles for all components, not only popups.
 //  Investigate how changes like ".dx-popup-wrapper > .dx-overlay-content" will affect existing functionality
 // DevExtreme Popup Override
-.dx-overlay-content, .dx-item-content, .dx-popup-content {
+.dx-overlay-content,
+.dx-item-content,
+.dx-popup-content {
   padding: 0;
 }
 
@@ -414,7 +410,8 @@
   white-space: normal;
 }
 
-.dx-toolbar-label > div, .dx-toolbar-label .dx-toolbar-item-content > div {
+.dx-toolbar-label > div,
+.dx-toolbar-label .dx-toolbar-item-content > div {
   overflow: unset;
   white-space: normal;
 }
@@ -466,15 +463,16 @@
 }
 
 .dx-treeview .dx-treeview-toggle-item-visibility:before {
-  content: "\f010";
+  content: '\f010';
   font-size: 15px;
 }
 
 .dx-treeview .dx-treeview-toggle-item-visibility.dx-treeview-toggle-item-visibility-opened:before {
-  content: "\f016";
+  content: '\f016';
 }
 
-.dx-scrollbar-vertical.dx-scrollbar-hoverable .dx-scrollable-scroll.dx-state-invisible, .dx-scrollbar-vertical.dx-scrollbar-hoverable .dx-scrollable-scroll {
+.dx-scrollbar-vertical.dx-scrollbar-hoverable .dx-scrollable-scroll.dx-state-invisible,
+.dx-scrollbar-vertical.dx-scrollbar-hoverable .dx-scrollable-scroll {
   width: 8px;
   border-radius: 8px;
   background-color: $primary-prog-grey4;
@@ -491,7 +489,7 @@
 
 .dx-checkbox.dx-checkbox-checked .dx-checkbox-icon {
   background-color: $buildable-content-primary !important;
-  &::before { 
+  &::before {
     color: $primaty-prog-white !important;
   }
 }

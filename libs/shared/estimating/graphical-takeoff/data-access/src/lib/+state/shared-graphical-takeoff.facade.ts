@@ -566,6 +566,10 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.togglePointText());
   }
 
+  setPointTextHidden(isPointTextHidden: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setPointTextHidden({ isPointTextHidden }));
+  }
+
   openLayerSelector() {
     this.store.dispatch(SharedGraphicalTakeoffActions.openLayerSelector());
   }

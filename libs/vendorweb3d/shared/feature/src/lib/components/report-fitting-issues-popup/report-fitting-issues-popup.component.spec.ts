@@ -17,12 +17,12 @@ describe('ReportFittingIssuesPopupComponent', () => {
       setPopupResponse: jest.fn(),
       switchPopup: jest.fn(),
     };
-   
+
     reportFittingIssueProductInfoSubject = new BehaviorSubject<ReportFittingIssueProductInfo>({
       fileType: 'itm',
       applicationVersion: null,
       fileName: 'test',
-      productId: 1
+      productId: 1,
     });
 
     const fittingIssuesFacadeStub = {
@@ -34,7 +34,7 @@ describe('ReportFittingIssuesPopupComponent', () => {
       providers: [
         { provide: Vendorweb3dFittingIssuesFacade, useValue: fittingIssuesFacadeStub },
         { provide: PopupControlService, useValue: popupControlServiceMock },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -60,7 +60,7 @@ describe('ReportFittingIssuesPopupComponent', () => {
       fileType: 'itm',
       applicationVersion: null,
       fileName: 'test',
-      productId: 1
+      productId: 1,
     };
     expect(component.reportFittingIssueProductInfo).toEqual(expectedInfo);
     expect(component.fileDetails).toBe('ITM');
@@ -71,7 +71,7 @@ describe('ReportFittingIssuesPopupComponent', () => {
       fileType: 'dwg',
       applicationVersion: undefined,
       fileName: 'test2',
-      productId: 2
+      productId: 2,
     });
     fixture.detectChanges();
     expect(component.fileDetails).toBe('DWG');
@@ -82,7 +82,7 @@ describe('ReportFittingIssuesPopupComponent', () => {
       fileType: 'rfa',
       applicationVersion: 2025,
       fileName: 'test3',
-      productId: 3
+      productId: 3,
     });
     fixture.detectChanges();
     expect(component.fileDetails).toBe('RFA, 2025');

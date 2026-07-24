@@ -9,31 +9,35 @@ import { signal, provideZoneChangeDetection } from '@angular/core';
 describe('CableSupportUi', () => {
   let component: CableSupportUi;
   let fixture: ComponentFixture<CableSupportUi>;
-  let opts : SelectionOptions<number> = {
-    availableOptions: [{
-      available : true,
-      displayValue: "2",
-      notAvailableReason: '',
-      value : 2
-    }],
+  let opts: SelectionOptions<number> = {
+    availableOptions: [
+      {
+        available: true,
+        displayValue: '2',
+        notAvailableReason: '',
+        value: 2,
+      },
+    ],
     available: true,
-    notAvailableReason: ''
-  }
-  let cableFacade : Partial<CableFacade> = {
-    groupedNoOfSupports$ : of(2),
-    groupedNoOfSupportsOpts$ : of(opts),
-    groupedNoInGroup$ : of(2),
+    notAvailableReason: '',
+  };
+  let cableFacade: Partial<CableFacade> = {
+    groupedNoOfSupports$: of(2),
+    groupedNoOfSupportsOpts$: of(opts),
+    groupedNoInGroup$: of(2),
     inputEnabledSignal: signal(true),
-  }
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CableSupportUi, TranslocoTestingModule.forRoot({
-        langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-      })],
-      providers : [{provide: CableFacade, useValue: cableFacade},
-        provideZoneChangeDetection()
-      ]
+      imports: [
+        CableSupportUi,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
+      ],
+      providers: [{ provide: CableFacade, useValue: cableFacade }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableSupportUi);

@@ -231,7 +231,7 @@ describe('AutomaticFittingsFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(AutomaticFittingsActions.clearSolutions());
   });
-  
+
   it('setNextConnector() should dispatch a setNextConnector() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jest.fn();
@@ -239,6 +239,8 @@ describe('AutomaticFittingsFacade', () => {
 
     subject.setNextConnector(<any>{ id: 'next-connector' });
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(AutomaticFittingsActions.setNextConnector({ nextConnector: <any>{ id: 'next-connector' }}));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      AutomaticFittingsActions.setNextConnector({ nextConnector: <any>{ id: 'next-connector' } })
+    );
   });
 });

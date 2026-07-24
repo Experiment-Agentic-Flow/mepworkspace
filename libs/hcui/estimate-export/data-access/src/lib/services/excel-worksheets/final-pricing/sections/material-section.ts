@@ -9,14 +9,13 @@ import { CellFormat } from '../../../../models/cell-format.enum';
 
 @Injectable()
 export class MaterialSection {
-
   constructor(
     private translocoService: TranslocoService,
-    private translocoLocaleService: TranslocoLocaleService,
-  ) { }
-  
-  getData(closeoutState: CloseoutState, estimate: Estimate) {   
-    const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;   
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
+
+  getData(closeoutState: CloseoutState, estimate: Estimate) {
+    const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
     const data: FinalPricingSheetTemplate = {
       material: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.material'),
@@ -26,7 +25,7 @@ export class MaterialSection {
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
-        cellFormat: CellFormat.TwoDecimalsWithComma
+        cellFormat: CellFormat.TwoDecimalsWithComma,
       },
       materialPricing_tax: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -62,7 +61,7 @@ export class MaterialSection {
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
-        cellFormat: CellFormat.TwoDecimalsWithComma
+        cellFormat: CellFormat.TwoDecimalsWithComma,
       },
     } as FinalPricingSheetTemplate;
     return data;

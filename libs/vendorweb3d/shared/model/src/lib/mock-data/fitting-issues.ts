@@ -23,4 +23,3 @@ export const REPORT_ISSUES_EMPTY_STATE = {
   ],
   loading: true,
 };
-

@@ -1,14 +1,23 @@
-import { Injectable } from "@angular/core";
-import { Router } from "@angular/router";
-import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes";
-import { GetSession, MepAuthenticateActionTypes, MepAuthenticateFacade } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
-import { Actions, createEffect, ofType } from "@ngrx/effects";
-import { catchError, map, of, switchMap, tap } from "rxjs";
-import { LoadUserProfile, LoadUserProfileFailure, LoadUserProfileSuccess, LoginOrchestrationActionTypes } from "./login-orchestration.actions";
-import { AdminAssistService } from "../../services/admin-assist.service";
+import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
+import {
+  GetSession,
+  MepAuthenticateActionTypes,
+  MepAuthenticateFacade,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { catchError, map, of, switchMap, tap } from 'rxjs';
+import {
+  LoadUserProfile,
+  LoadUserProfileFailure,
+  LoadUserProfileSuccess,
+  LoginOrchestrationActionTypes,
+} from './login-orchestration.actions';
+import { AdminAssistService } from '../../services/admin-assist.service';
 
 @Injectable()
-export class LoginOrchestrationEffects { 
+export class LoginOrchestrationEffects {
   constructor(
     private router: Router,
     private actions$: Actions,
@@ -22,13 +31,10 @@ export class LoginOrchestrationEffects {
       map(() => new GetSession())
     )
   );
- 
+
   checkIfUserIsInternal$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        MepAuthenticateActionTypes.LoginIsValid,
-        MepAuthenticateActionTypes.SessionAcquired
-      ),
+      ofType(MepAuthenticateActionTypes.LoginIsValid, MepAuthenticateActionTypes.SessionAcquired),
       map(() => new LoadUserProfile())
     )
   );
@@ -50,28 +56,27 @@ export class LoginOrchestrationEffects {
     )
   );
 
-  navigateToHomePage$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LoginOrchestrationActionTypes.LoadUserProfileSuccess),
-      tap(() => {
-        this.router.navigate([AdminAssistPortalRoutes.Home]);
-        localStorage.setItem('isInternalUser', JSON.stringify(true));
-      })
-    ),
-    { dispatch: false } 
+  navigateToHomePage$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(LoginOrchestrationActionTypes.LoadUserProfileSuccess),
+        tap(() => {
+          this.router.navigate([AdminAssistPortalRoutes.Home]);
+          localStorage.setItem('isInternalUser', JSON.stringify(true));
+        })
+      ),
+    { dispatch: false }
   );
 
-  logout$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        MepAuthenticateActionTypes.GetSessionError,
-        LoginOrchestrationActionTypes.LoadUserProfileFailure
+  logout$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(MepAuthenticateActionTypes.GetSessionError, LoginOrchestrationActionTypes.LoadUserProfileFailure),
+        tap(() => {
+          this.mepAuthenticateFacade.logout(AdminAssistPortalRoutes.Transition);
+          localStorage.setItem('isInternalUser', JSON.stringify(false));
+        })
       ),
-      tap(() => {
-        this.mepAuthenticateFacade.logout(AdminAssistPortalRoutes.Transition);
-        localStorage.setItem('isInternalUser', JSON.stringify(false));
-      })
-    ),
-    { dispatch: false } 
+    { dispatch: false }
   );
 }

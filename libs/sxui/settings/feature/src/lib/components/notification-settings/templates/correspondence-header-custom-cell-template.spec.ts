@@ -6,17 +6,21 @@ import { CorrespondenceHeaderCustomCellTemplateComponent } from './correspondenc
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column [dataField]="dataField" [caption]="caption" headerCellTemplate="headerCustomCellTemplate"></dxi-data-grid-column>
+    <dxi-data-grid-column
+      [dataField]="dataField"
+      [caption]="caption"
+      headerCellTemplate="headerCustomCellTemplate"
+    ></dxi-data-grid-column>
     <mep-correspondence-header-custom-cell-template></mep-correspondence-header-custom-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
     {
       type: '',
       frequency: '',
-      contacts: ''
+      contacts: '',
     },
   ];
 
@@ -35,16 +39,14 @@ describe('HeaderCustomTemplateComponent', () => {
       dataField: 'contacts',
       caption: 'Contacts',
       expectField: 'contactsHeader',
-    }
+    },
   ];
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
       declarations: [CorrespondenceHeaderCustomCellTemplateComponent, WrapperComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   }));
 

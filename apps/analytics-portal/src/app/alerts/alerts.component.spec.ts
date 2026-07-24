@@ -42,25 +42,24 @@ describe('AlertsComponent', () => {
     dataStartDate: 'startDate',
     dataEndDate: 'endDate',
     notificationEndDate: 'notifEndDate',
-    emailSharing: null
+    emailSharing: null,
   } as AlertViewModel;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AlertsComponent ],
+      declarations: [AlertsComponent],
       providers: [
         { provide: StateService, useClass: MockStateService },
         { provide: AlertsService, useClass: MockAlertsService },
-        { provide: FiltersService, useClass: MockFiltersService},
-        { provide: ToastService, useClass: MockToastService},
-        { provide: CustomerService, useClass: MockCustomerService},
-        { provide: ErrorService, useClass: MockErrorService},
-        { provide: InternalNotificationService, useClass: MockInternalNotificationService},
-        provideZoneChangeDetection()
+        { provide: FiltersService, useClass: MockFiltersService },
+        { provide: ToastService, useClass: MockToastService },
+        { provide: CustomerService, useClass: MockCustomerService },
+        { provide: ErrorService, useClass: MockErrorService },
+        { provide: InternalNotificationService, useClass: MockInternalNotificationService },
+        provideZoneChangeDetection(),
       ],
-      imports: [RouterTestingModule.withRoutes([{path: 'home', component: HomeManufacturerComponent}])]
-    })
-    .compileComponents();
+      imports: [RouterTestingModule.withRoutes([{ path: 'home', component: HomeManufacturerComponent }])],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -79,34 +78,40 @@ describe('AlertsComponent', () => {
     const alert = new GetAlertViewModel();
     alert.searchFilters = new AlertSearchFiltersViewModel();
     response.data = [alert];
-    const getAlertsSpy = jest.spyOn(component.alertsService, 'getAlerts').mockReturnValue(new BehaviorSubject(response));
+    const getAlertsSpy = jest
+      .spyOn(component.alertsService, 'getAlerts')
+      .mockReturnValue(new BehaviorSubject(response));
     const setAlertsSpy = jest.spyOn(component.stateService, 'setAlerts');
     component.ngOnInit();
     tick(10);
     expect(getAlertsSpy).toHaveBeenCalled();
-    expect(setAlertsSpy).toHaveBeenCalledWith([{
-      alertDefinitionId: undefined,
-      trigger: undefined,
-      count: undefined,
-      monitor: undefined,
-      ads: undefined,
-      catalogKeys: undefined,
-      regionalFilters: undefined,
-      name: undefined,
-      dataStartDate: undefined,
-      dataEndDate: undefined,
-      notificationEndDate: undefined,
-      emailSharing: undefined
-    }]);
+    expect(setAlertsSpy).toHaveBeenCalledWith([
+      {
+        alertDefinitionId: undefined,
+        trigger: undefined,
+        count: undefined,
+        monitor: undefined,
+        ads: undefined,
+        catalogKeys: undefined,
+        regionalFilters: undefined,
+        name: undefined,
+        dataStartDate: undefined,
+        dataEndDate: undefined,
+        notificationEndDate: undefined,
+        emailSharing: undefined,
+      },
+    ]);
   }));
 
   it('should unsubscribe from all subscriptions when calling ngOnDestroy', () => {
-    component.subscriptions.push(of('test').subscribe(() => {
-      component.ngOnDestroy();
-      component.subscriptions.forEach((s: Subscription) => {
-        expect(s.closed).toEqual(true);
-      });
-    }));
+    component.subscriptions.push(
+      of('test').subscribe(() => {
+        component.ngOnDestroy();
+        component.subscriptions.forEach((s: Subscription) => {
+          expect(s.closed).toEqual(true);
+        });
+      })
+    );
   });
 
   it('should set isCreating to true and start a new alert model when initiateCreationProcess is called', () => {
@@ -176,7 +181,9 @@ describe('AlertsComponent', () => {
   });
 
   it('should navigate to the error page if requestPremium fails', () => {
-    jest.spyOn(component.internalNotificationService, 'sendRequestPremium').mockReturnValue(throwError({status:500}));
+    jest
+      .spyOn(component.internalNotificationService, 'sendRequestPremium')
+      .mockReturnValue(throwError({ status: 500 }));
     const spy = jest.spyOn(component.errorService, 'navigateToErrorPage');
     component.sendMarketingEmail();
     expect(spy).toHaveBeenCalled();

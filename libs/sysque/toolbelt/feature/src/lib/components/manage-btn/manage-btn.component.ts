@@ -10,16 +10,15 @@ import { Store } from '@ngrx/store';
   selector: 'sysque-manage-btn',
   templateUrl: './manage-btn.component.html',
   styleUrls: ['./manage-btn.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ManageBtnComponent {
-  rootPathValue="";
-  @Output()notify: EventEmitter<any> = new EventEmitter();
-  constructor(private store:Store) {}
-  
-  setManageMode(){
+  rootPathValue = '';
+  @Output() notify: EventEmitter<any> = new EventEmitter();
+  constructor(private store: Store) {}
+
+  setManageMode() {
     this.notify.emit();
-    this.store.dispatch(setManageModeAction({mode: true}))
-    
+    this.store.dispatch(setManageModeAction({ mode: true }));
   }
 }

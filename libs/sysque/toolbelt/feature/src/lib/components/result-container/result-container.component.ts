@@ -6,7 +6,7 @@ import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit } from '@angula
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { CurateSearchVm } from '../../models/curate-search-vm';
 import { ResultInformation } from '../../models/result-information';
-import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import {
   IResultContainerFacade,
   RESULT_CONTAINER_FACADE_TOKEN,

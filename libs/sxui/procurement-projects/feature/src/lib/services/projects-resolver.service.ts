@@ -12,7 +12,7 @@ import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/mana
 @Injectable({
   providedIn: 'root',
 })
-export class ProjectsResolverService  {
+export class ProjectsResolverService {
   constructor(
     private actions$: Actions,
     private projectsFacade: SxuiProjectsFacade,

@@ -21,7 +21,7 @@ const baseTruePowerOptions: TruePowerOptions = {
   decimalPlaces: 2,
   selectAlternativeStep: 0,
   preferredAlternativeValue: 0,
-  additionalInfo: ''
+  additionalInfo: '',
 };
 
 describe('LoadLoadingComponent', () => {
@@ -48,14 +48,10 @@ describe('LoadLoadingComponent', () => {
         RouterModule.forRoot([]),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
-          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-        })
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
       ],
-      providers: [
-        { provide: LoadFacade, useValue: loadFacade },
-        provideMockStore(),
-        provideZoneChangeDetection()
-      ]
+      providers: [{ provide: LoadFacade, useValue: loadFacade }, provideMockStore(), provideZoneChangeDetection()],
     }).compileComponents();
   });
 

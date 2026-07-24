@@ -16,7 +16,7 @@ describe('HomePage Reducer', () => {
           pageNumber: null,
           pageSize: null,
         },
-        loading: false
+        loading: false,
       },
       action
     );
@@ -35,7 +35,7 @@ describe('HomePage Reducer', () => {
           pageNumber: null,
           pageSize: null,
         },
-        loading: false
+        loading: false,
       };
 
       const action = HomePageActions.updateHomePageState({ restoredState });

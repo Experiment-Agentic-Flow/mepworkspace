@@ -1,31 +1,30 @@
 {
-	"selection": {
-		"select": "Auswählen",
-		"elementsSelected": "{{numberOfSelectedElements}} Elemente ausgewählt",
-		"systemsElementsSelected": "{{numberOfSelectedSystems}} System(e), {{numberOfSelectedElements}} Elemente ausgewählt",
-		"systemsOfSelectedElements": "System(e) von ausgewählten Elementen",
-		"selectedElements": "Ausgewählte Elemente",
-		"currentView": "Aktuelle Ansicht",
-		"entireModel": "Ganzes Modell"
-	},
-	"distribution": {
-		"diametersAndDistances": "Durchmesser und Abstände",
-		"diameter": "Durchmesser (mm)",
-		"maximumSpacing": "Maximaler Abstand (m)",
-		"edit": "Bearbeiten",
-		"insert": "Einfügen",
-		"delete": "Löschen"
-	},
-	"options": {
-		"distributeWithEqualDistances": "Verteilen mit gleichen Abständen",
-		"distanceFromFitting": "Entfernung von der Armatur"
-	},
-	"footer": {
-		"place": "Anbringen",
-		"cancel": "Abbrechen",
-		"processingDistribution": "Verteilung bearbeiten",
-		"updatingModel": "Modell aktualisieren",
-		"unableToProcessDistribution": "Verteilung kann nicht bearbeitet werden"
-	}
+  "selection": {
+    "select": "Auswählen",
+    "elementsSelected": "{{numberOfSelectedElements}} Elemente ausgewählt",
+    "systemsElementsSelected": "{{numberOfSelectedSystems}} System(e), {{numberOfSelectedElements}} Elemente ausgewählt",
+    "systemsOfSelectedElements": "System(e) von ausgewählten Elementen",
+    "selectedElements": "Ausgewählte Elemente",
+    "currentView": "Aktuelle Ansicht",
+    "entireModel": "Ganzes Modell"
+  },
+  "distribution": {
+    "diametersAndDistances": "Durchmesser und Abstände",
+    "diameter": "Durchmesser (mm)",
+    "maximumSpacing": "Maximaler Abstand (m)",
+    "edit": "Bearbeiten",
+    "insert": "Einfügen",
+    "delete": "Löschen"
+  },
+  "options": {
+    "distributeWithEqualDistances": "Verteilen mit gleichen Abständen",
+    "distanceFromFitting": "Entfernung von der Armatur"
+  },
+  "footer": {
+    "place": "Anbringen",
+    "cancel": "Abbrechen",
+    "processingDistribution": "Verteilung bearbeiten",
+    "updatingModel": "Modell aktualisieren",
+    "unableToProcessDistribution": "Verteilung kann nicht bearbeitet werden"
+  }
 }
-

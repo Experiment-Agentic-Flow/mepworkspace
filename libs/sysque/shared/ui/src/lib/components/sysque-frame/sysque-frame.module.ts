@@ -10,6 +10,6 @@ import { SysQuePopupComponent } from './sysque-frame.component';
   declarations: [SysQuePopupComponent],
   imports: [CommonModule],
   exports: [SysQuePopupComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueFrameModule {}

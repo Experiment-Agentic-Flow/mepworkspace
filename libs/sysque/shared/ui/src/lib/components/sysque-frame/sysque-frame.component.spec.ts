@@ -14,11 +14,9 @@ describe('SysQuePopupComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysQuePopupComponent],
-      imports: [ CommonModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      imports: [CommonModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

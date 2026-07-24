@@ -2,7 +2,7 @@
 @import 'trimbleThemes/core/theme-variables.scss';
 @import 'trimbleThemes/core/table.scss';
 
- // Specific fix after the upgrade to DevExtreme 24.1 to keep the desired padding for the cell text editors
- :host ::ng-deep .dx-datagrid-content .dx-datagrid-table .dx-row .dx-editor-cell:not(.dx-datagrid-cell-expandable) {
-  padding-left: $tb_row_padding_left; 
+// Specific fix after the upgrade to DevExtreme 24.1 to keep the desired padding for the cell text editors
+:host ::ng-deep .dx-datagrid-content .dx-datagrid-table .dx-row .dx-editor-cell:not(.dx-datagrid-cell-expandable) {
+  padding-left: $tb_row_padding_left;
 }

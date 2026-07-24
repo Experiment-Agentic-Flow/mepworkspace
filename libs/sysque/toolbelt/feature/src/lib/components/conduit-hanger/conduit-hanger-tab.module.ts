@@ -11,6 +11,6 @@ import { SysqueTabModule } from '../../../../../../shared/ui/src/lib/components/
   declarations: [ConduitHangerTabComponent],
   imports: [CommonModule, SysqueTabModule],
   exports: [ConduitHangerTabComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ConduitHangerTabModule {}

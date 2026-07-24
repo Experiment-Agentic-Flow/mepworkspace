@@ -4,9 +4,9 @@
   [selectedItems]="selectedItems"
   itemTemplate="sectionContents"
   [collapsible]="true"
-  (onSelectionChanged)="onSelectionChanged($event)">
-
-  <div id="sectionHeading" *dxTemplate="let head of 'title'">{{heading}}</div>
+  (onSelectionChanged)="onSelectionChanged($event)"
+>
+  <div id="sectionHeading" *dxTemplate="let head of 'title'">{{ heading }}</div>
 
   <div id="sectionContentsTemplate" *dxTemplate="let item of 'sectionContents'">
     <ng-template [ngTemplateOutlet]="sectionContents"></ng-template>

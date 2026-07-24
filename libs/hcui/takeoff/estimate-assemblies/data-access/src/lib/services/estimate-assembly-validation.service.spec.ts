@@ -7,7 +7,10 @@ describe('EstimateAssemblyValidationService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [EstimateAssemblyValidationService, { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },],
+      providers: [
+        EstimateAssemblyValidationService,
+        { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },
+      ],
     });
   });
 
@@ -26,15 +29,15 @@ describe('EstimateAssemblyValidationService', () => {
         .estimateAssemblyExists('item-id', 'estimate-id', 'item-description')
         .subscribe((result) => (emittedResult = result));
 
-        const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-        const expectedUrl =
-          estimateLineItemURI +
-          '/v2/assemblylineitem/records/exists?itemId=item-id&estimateId=estimate-id&itemDescription=item-description';
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const expectedUrl =
+        estimateLineItemURI +
+        '/v2/assemblylineitem/records/exists?itemId=item-id&estimateId=estimate-id&itemDescription=item-description';
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');
       request.flush('true');
       expect(emittedResult).toBeTruthy();
-     });
-   });
+    });
+  });
 });

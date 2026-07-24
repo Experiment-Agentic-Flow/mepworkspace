@@ -47,7 +47,7 @@ describe('SystemManagerComponent', () => {
       show: jest.fn(),
       hide: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
-    
+
     systemManagerFacade = {
       getVisibleInvisibleSystems: jest.fn().mockReturnValue(of([])),
       onExportClick: jest.fn(),
@@ -60,10 +60,7 @@ describe('SystemManagerComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [
-        SystemManagerComponent,
-        MockComponent(DxMenuComponent)
-      ],
+      declarations: [SystemManagerComponent, MockComponent(DxMenuComponent)],
       imports: [
         CommonModule,
         FormsModule,
@@ -73,14 +70,14 @@ describe('SystemManagerComponent', () => {
         SysqueContextMenuModule,
         SystemManagerRowTemplateModule,
         DxButtonComponent,
-        DxListModule
+        DxListModule,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: SYSTEM_MANAGER_FACADE_TOKEN, useValue: systemManagerFacade },
         { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
         { provide: ChangeDetectorRef, useValue: cd },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -139,7 +136,7 @@ describe('SystemManagerComponent', () => {
     component.visibleInvisibleSystems = [
       { label: 'System1', order: '1', switchValue: true, index: '0', shape: 'Shape1' },
       { label: 'System2', order: '2', switchValue: false, index: '1', shape: 'Shape2' },
-      { label: 'System3', order: '3', switchValue: false, index: '2', shape: ContainmentTypes.LadderCableTray }
+      { label: 'System3', order: '3', switchValue: false, index: '2', shape: ContainmentTypes.LadderCableTray },
     ];
     component.systemsSwitched = [
       { label: 'System1', isSwitched: true },
@@ -219,7 +216,7 @@ describe('SystemManagerComponent', () => {
     component.visibleInvisibleSystems = [
       { label: 'System1', order: '1', switchValue: false, index: '0', shape: 'Shape1' },
       { label: 'System2', order: '2', switchValue: false, index: '1', shape: 'Shape2' },
-      { label: 'System3', order: '3', switchValue: false, index: '2', shape: ContainmentTypes.LadderCableTray }
+      { label: 'System3', order: '3', switchValue: false, index: '2', shape: ContainmentTypes.LadderCableTray },
     ];
     component.systemsSwitched = [
       { label: 'System1', isSwitched: true },
@@ -320,7 +317,7 @@ describe('SystemManagerComponent', () => {
         index: '1',
         shape: 'FielfabConduit',
         selected: false,
-      }
+      },
     ];
     component.allSystemsSelected = false;
     component.visibleInvisibleSystems = JSON.parse(JSON.stringify(systems));
@@ -588,30 +585,34 @@ describe('SystemManagerComponent', () => {
 
     component.onImportClick();
 
-    expect(systemManagerFacade.updateLocalStorage).not.toHaveBeenCalledWith(GlobalConstants.IMPORT_SYSTEMS_FILE, component.filePath);
+    expect(systemManagerFacade.updateLocalStorage).not.toHaveBeenCalledWith(
+      GlobalConstants.IMPORT_SYSTEMS_FILE,
+      component.filePath
+    );
     expect(systemManagerFacade.onSystemManagerItemClick).not.toHaveBeenCalled();
   });
 
   it('should show a warning if a file with an invalid extension is selected', () => {
     const invalidFilePath = 'path/to/invalid_file.txt';
     const spy = jest.spyOn(component, 'showAlert');
-    jest.spyOn(systemManagerFacade, 'browseFile').mockImplementation(() => of(
-      'first_value_to_be_skipped', 
-      invalidFilePath 
-    ));
+    jest
+      .spyOn(systemManagerFacade, 'browseFile')
+      .mockImplementation(() => of('first_value_to_be_skipped', invalidFilePath));
 
     component.onImportClick();
 
     expect(spy).toHaveBeenCalledWith('Please select a valid SYSELECTRICAL file', AlertStatus.Warning);
-    expect(systemManagerFacade.updateLocalStorage).not.toHaveBeenCalledWith(GlobalConstants.IMPORT_SYSTEMS_FILE, component.filePath);
+    expect(systemManagerFacade.updateLocalStorage).not.toHaveBeenCalledWith(
+      GlobalConstants.IMPORT_SYSTEMS_FILE,
+      component.filePath
+    );
   });
 
   it('should proceed with a valid .SYSELECTRICAL file', () => {
     const validFilePath = 'path/to/valid_file.SYSELECTRICAL';
-    jest.spyOn(systemManagerFacade, 'browseFile').mockImplementation(() => of(
-      'first_value_to_be_skipped', 
-      validFilePath 
-    ));
+    jest
+      .spyOn(systemManagerFacade, 'browseFile')
+      .mockImplementation(() => of('first_value_to_be_skipped', validFilePath));
 
     component.onImportClick();
 
@@ -809,7 +810,7 @@ describe('SystemManagerComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
     const dialogRoute = 'dialog/delete-system-dialog';
     const sysquePopupConfig = { width: 505, height: 225 };
@@ -860,7 +861,7 @@ describe('SystemManagerComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
     const dialogRoute = 'dialog/rename-system-dialog';
     const sysquePopupConfig = { width: 505, height: 240 };
@@ -944,7 +945,7 @@ describe('SystemManagerComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
     const dialogRoute = 'dialog/duplicate-system-dialog';
     const sysquePopupConfig = { width: 505, height: 240 };
@@ -992,7 +993,7 @@ describe('SystemManagerComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
     const dialogRoute = 'dialog/fitting-prioritization-dialog';
     const sysquePopupConfig = { width: 450, height: 712 };
@@ -1586,10 +1587,10 @@ describe('SystemManagerComponent', () => {
         switchValue: false,
         index: '0',
         shape: 'Conduit',
-        selected: true
+        selected: true,
       },
     ];
-    component.systemsSwitched = [ { label: 'test', isSwitched: false } ];
+    component.systemsSwitched = [{ label: 'test', isSwitched: false }];
     component.allSystemsSelected = true;
     component.visibleInvisibleSystems = systems;
 
@@ -1613,10 +1614,10 @@ describe('SystemManagerComponent', () => {
         switchValue: true,
         index: '0',
         shape: 'Conduit',
-        selected: true
+        selected: true,
       },
     ];
-    component.systemsSwitched = [ { label: 'test', isSwitched: true } ];
+    component.systemsSwitched = [{ label: 'test', isSwitched: true }];
     component.allSystemsSelected = true;
     component.visibleInvisibleSystems = systems;
 
@@ -1638,10 +1639,10 @@ describe('SystemManagerComponent', () => {
         switchValue: true,
         index: '0',
         shape: 'Conduit',
-        selected: true
+        selected: true,
       },
     ];
-    component.systemsSwitched = [ { label: 'test', isSwitched: true } ];
+    component.systemsSwitched = [{ label: 'test', isSwitched: true }];
     component.allSystemsSelected = false;
     component.visibleInvisibleSystems = JSON.parse(JSON.stringify(systems));
     component.specificMenuSystems = JSON.parse(JSON.stringify(systems));

@@ -15,10 +15,10 @@ import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { FormControl } from '@angular/forms';
 
 @Component({
-    selector: 'mep-subheader',
-    templateUrl: './subheader.component.html',
-    styleUrl: './subheader.component.scss',
-    standalone: false
+  selector: 'mep-subheader',
+  templateUrl: './subheader.component.html',
+  styleUrl: './subheader.component.scss',
+  standalone: false,
 })
 export class SubheaderComponent implements OnInit, OnChanges {
   @Input() data: ProcurementProject | PurchaseList | PresetList | undefined;

@@ -1,4 +1,4 @@
-<div class="project-list__layout--widget-controls-container">
+<div class="project-list__layout--widget-controls-container" *transloco="let t; read: 'projects'">
   <div class="project-list__layout--widget">
     <div class="project-list__controls">
       <div class="project-list__control-group view-mode-group">
@@ -61,7 +61,7 @@
           [style.width.%]="100"
           type="search"
           name="projectSearch"
-          placeholder="search..."
+          [placeholder]="t('searchProjects')"
           [value]="searchTerm()"
           (inputChange)="onSearchTermChange($any($event.target).value)"
           (clearClick)="onSearchTermChange('')"
@@ -81,7 +81,7 @@
           class=""
           type="text"
           name="projectSearchTags"
-          placeholder="Search by tags (comma separated)"
+          [placeholder]="t('list.searchTagsPlaceholder')"
           [value]="searchTags().join(', ')"
           (inputChange)="onSearchTagsChange($any($event.target).value)"
           (clearClick)="onSearchTagsChange('')"
@@ -93,7 +93,7 @@
           [size]="'sm'"
           [color]="'tertiary'"
           [variant]="'borderless'"
-          [title]="sortOrder() === 'desc' ? 'Sort ascending' : 'Sort descending'"
+          [title]="sortOrder() === 'desc' ? t('list.sortAscending') : t('list.sortDescending')"
           (click)="onSortOrderChange(sortOrder() === 'desc' ? 'asc' : 'desc')"
         >
           <modus-wc-icon [name]="sortOrder() === 'desc' ? 'sort_down' : 'sort_up'"></modus-wc-icon>
@@ -126,7 +126,9 @@
       <div class="project-list__control-group pagination-group">
         <!-- pagination details for infinite scroll lists... weird, we shouldn't display this -->
         <!-- this kind of translations require a more complex setup - translation templates!!! -->
-        <span class="pagination-details">Loaded {{ paginationLoaded() }} of {{ paginationTotal() }} projects</span>
+        <span class="pagination-details">{{
+          t('list.loadedOfTotal', { loaded: paginationLoaded(), total: paginationTotal() })
+        }}</span>
       </div>
     </div>
   </div>

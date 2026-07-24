@@ -6,12 +6,12 @@ import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { PriceRequestListGridComponent } from './price-request-list-grid.component';
 import { EMPTY, of } from 'rxjs';
 import { DxDataGridModule } from 'devextreme-angular';
-import { JobAnalysisFacade } from "@hcworkspace/sxui/job-analysis/data-access";
-import { provideTranslocoLocale, TranslocoLocaleModule } from "@jsverse/transloco-locale";
-import { StateService } from "@hcworkspace/sxui/procurement-projects/feature";
-import { By } from "@angular/platform-browser";
+import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { StateService } from '@hcworkspace/sxui/procurement-projects/feature';
+import { By } from '@angular/platform-browser';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import mockData from "../../assets/json/mockdata.json";
+import mockData from '../../assets/json/mockdata.json';
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('PriceRequestListGridComponent', () => {
@@ -45,8 +45,8 @@ describe('PriceRequestListGridComponent', () => {
     sessionToken$: EMPTY,
     userId$: EMPTY,
     isDigitalOrdersEnabled$: of(false),
-    createOrders: () => { },
-    publishItemsForDistributorPricing: () => { },
+    createOrders: () => {},
+    publishItemsForDistributorPricing: () => {},
   });
 
   beforeEach(async () => {
@@ -56,23 +56,20 @@ describe('PriceRequestListGridComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
-        DxDataGridModule
+        DxDataGridModule,
       ],
-      declarations: [
-        PriceRequestListGridComponent,
-        MockComponent(MEPGridComponent)
-      ],
+      declarations: [PriceRequestListGridComponent, MockComponent(MEPGridComponent)],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: Router, useFactory: () => routerStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub },
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -113,16 +110,16 @@ describe('PriceRequestListGridComponent', () => {
       component.onRowDoubleClick(idColumn);
       const breadCrumbs = [
         {
-          id: "jobAnalysisLink",
+          id: 'jobAnalysisLink',
           name: transloco?.translate(`jobAnalysis.jobAnalysisListGrid.jobAnalysis`),
           path: '/jobAnalysis',
         },
         {
-          id: "jobAnalysisId",
+          id: 'jobAnalysisId',
           name: idColumn.data.id,
           path: '',
         },
-      ]
+      ];
       expect(router.navigate).toHaveBeenCalledWith(['/jobAnalysis/priceRequestDetails'], {
         state: {
           breadCrumbs: breadCrumbs,
@@ -131,7 +128,7 @@ describe('PriceRequestListGridComponent', () => {
     });
   });
 
-  const placeHolderValues = ["Start", "End"];
+  const placeHolderValues = ['Start', 'End'];
 
   describe('onDateFilterPreparing', () => {
     placeHolderValues.forEach((placeholder) => {
@@ -146,8 +143,8 @@ describe('PriceRequestListGridComponent', () => {
           placeholder: placeholder,
           editorOptions: {
             onInitialized: jasmine.createSpy('onInitialized'),
-            onValueChanged: jasmine.createSpy('onValueChanged')
-          }
+            onValueChanged: jasmine.createSpy('onValueChanged'),
+          },
         };
         if (placeholder === 'Start') {
           component.endDate = { option: jasmine.createSpy('option') };
@@ -159,7 +156,14 @@ describe('PriceRequestListGridComponent', () => {
         const initializeEvent = { component: new Date() };
         event.editorOptions.onInitialized(initializeEvent);
 
-        const changeEvent = { value: new Date(), component: { option: () => { return new Date() } } };
+        const changeEvent = {
+          value: new Date(),
+          component: {
+            option: () => {
+              return new Date();
+            },
+          },
+        };
         event.editorOptions.onValueChanged(changeEvent);
 
         expect(event.editorOptions.onInitialized).toEqual(jasmine.any(Function));
@@ -187,14 +191,13 @@ describe('PriceRequestListGridComponent', () => {
 
     component.mepGrid = {
       dxGrid: {
-        instance: dxGridSpy
-      }
+        instance: dxGridSpy,
+      },
     } as any;
 
     component.ngAfterViewInit();
     expect(component.mepGrid?.dxGrid?.instance?.clearFilter).toHaveBeenCalled();
   });
-
 
   describe('Grid Configuration', () => {
     let mepGrid: MEPGridComponent;

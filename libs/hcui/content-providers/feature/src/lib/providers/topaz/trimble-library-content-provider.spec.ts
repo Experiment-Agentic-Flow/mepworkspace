@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -14,7 +14,6 @@ describe('TrimbleLibraryContentProvider', () => {
   let estimateApi: EstimatesApi;
 
   beforeEach(() => {
-
     estimateApi = MockService(EstimatesApi);
     estimateApi.selectedEstimate$ = of({
       id: '1111',
@@ -36,7 +35,7 @@ describe('TrimbleLibraryContentProvider', () => {
             ...item,
           }))
         );
-      }
+      },
     });
 
     estimateApi = MockService(EstimatesApi);
@@ -47,7 +46,7 @@ describe('TrimbleLibraryContentProvider', () => {
         TrimbleLibraryContentProvider,
         { provide: TopazComponentContentProvider, useValue: topazComponentProvider },
         { provide: EstimatesApi, useValue: estimateApi },
-        { provide: TrimbleContentExplorerApi, useValue: trimbleContentExplorerApi }
+        { provide: TrimbleContentExplorerApi, useValue: trimbleContentExplorerApi },
       ],
     });
   });
@@ -79,12 +78,14 @@ describe('TrimbleLibraryContentProvider', () => {
 
       jest.spyOn(topazComponentProvider, 'getContentDetails').mockReturnValue(of(contentItem));
 
-      jest.spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').mockReturnValue(
-        Promise.resolve([])
-      );
+      jest
+        .spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties')
+        .mockReturnValue(Promise.resolve([]));
 
       subject.getContentDetails('id-1').subscribe(() => {
-        expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties.mock.calls).toEqual([[[contentItem], LaborUnits.NECADifficult]]);
+        expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties.mock.calls).toEqual([
+          [[contentItem], LaborUnits.NECADifficult],
+        ]);
         done();
       });
     });

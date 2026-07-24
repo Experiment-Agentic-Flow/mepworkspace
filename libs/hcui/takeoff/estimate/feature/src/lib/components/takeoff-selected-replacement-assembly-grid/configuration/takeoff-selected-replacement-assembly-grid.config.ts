@@ -12,7 +12,7 @@ import { Subject, takeUntil } from 'rxjs';
 export class TakeoffSelectedReplacementAssemblyGridConfig implements OnDestroy {
   options: MEPGridOptions;
   private readonly destroy$ = new Subject<void>();
-  
+
   private columnDefinitions = inject(TakeoffSelectedReplacementAssemblyGridColumnDefinition);
   private hcuiEstimatesApi = inject(HcuiEstimatesApi);
 
@@ -21,12 +21,10 @@ export class TakeoffSelectedReplacementAssemblyGridConfig implements OnDestroy {
       columns: this.getGridColumns(),
       editing: { allowUpdating: false },
     });
-    
-    this.hcuiEstimatesApi.currencySymbol$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((symbol) => {
-        this.options.currencySymbol = symbol;
-      });
+
+    this.hcuiEstimatesApi.currencySymbol$.pipe(takeUntil(this.destroy$)).subscribe((symbol) => {
+      this.options.currencySymbol = symbol;
+    });
   }
 
   ngOnDestroy(): void {

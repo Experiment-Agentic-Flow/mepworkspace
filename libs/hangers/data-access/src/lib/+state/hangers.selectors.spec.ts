@@ -20,7 +20,7 @@ import {
   getDistributionPreferences,
   getSpinnerLabel,
   getSpinnerVisible,
-  getWarningVisible
+  getWarningVisible,
 } from './hangers.selectors';
 
 const createState = {
@@ -44,7 +44,7 @@ const createState = {
     distributionPreferences: { equalDistances: false, distanceFromFitting: 250, tableId: HarcodedUserTables.Table.id },
     spinnerLabel: '',
     spinnerVisible: false,
-    warningVisible: false
+    warningVisible: false,
   },
 };
 

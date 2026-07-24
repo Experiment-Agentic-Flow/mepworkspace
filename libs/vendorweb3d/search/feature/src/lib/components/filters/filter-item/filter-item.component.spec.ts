@@ -37,7 +37,7 @@ describe('FilterItemComponent', () => {
         { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },
         { provide: QueryParamsService, useValue: mockQueryParamsService },
         { provide: SearchControlService, useValue: mockSearchControlService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -267,7 +267,7 @@ describe('FilterItemComponent', () => {
     jest.useFakeTimers();
     const optionSpy = jest.fn();
     component.selectBox = {
-      instance: { option: optionSpy }
+      instance: { option: optionSpy },
     };
     component.filters = [{ key: '1', field: 'A', value: 'A' }];
     component.activeValue = null;
@@ -291,24 +291,20 @@ describe('FilterItemComponent', () => {
   it('displayExprFn should return fallback value if previousValue matches a filter', () => {
     component.filters = [
       { key: '1', field: 'A', value: 'Test Value' },
-      { key: '2', field: 'B', value: 'Other Value' }
+      { key: '2', field: 'B', value: 'Other Value' },
     ];
     component.previousValue = '2';
     expect(component.displayExprFn(null)).toBe('Other Value');
   });
 
   it('displayExprFn should return previousValue if no filter matches', () => {
-    component.filters = [
-      { key: '1', field: 'A', value: 'Test Value' }
-    ];
+    component.filters = [{ key: '1', field: 'A', value: 'Test Value' }];
     component.previousValue = 'notfound';
     expect(component.displayExprFn(null)).toBe('notfound');
   });
 
   it('displayExprFn should return undefined if no item and no previousValue', () => {
-    component.filters = [
-      { key: '1', field: 'A', value: 'Test Value' }
-    ];
+    component.filters = [{ key: '1', field: 'A', value: 'Test Value' }];
     component.previousValue = undefined;
     expect(component.displayExprFn(null)).toBeUndefined();
   });
@@ -343,21 +339,17 @@ describe('FilterItemComponent', () => {
     expect(component.activeValue).toBeNull();
   });
 
-   describe('selectedItemTooltip', () => {
+  describe('selectedItemTooltip', () => {
     it('should return undefined when activeValue is null', () => {
       component.activeValue = null;
-      component.filters = [
-        { key: '1', field: 'Test Item', value: 'Category: Test Item' }
-      ];
+      component.filters = [{ key: '1', field: 'Test Item', value: 'Category: Test Item' }];
 
       expect(component.selectedItemTooltip).toBeUndefined();
     });
 
     it('should return undefined when activeValue is undefined', () => {
       component.activeValue = undefined;
-      component.filters = [
-        { key: '1', field: 'Test Item', value: 'Category: Test Item' }
-      ];
+      component.filters = [{ key: '1', field: 'Test Item', value: 'Category: Test Item' }];
 
       expect(component.selectedItemTooltip).toBeUndefined();
     });
@@ -366,7 +358,7 @@ describe('FilterItemComponent', () => {
       component.activeValue = DEFAULT_FILTER_VALUE;
       component.filters = [
         { key: DEFAULT_FILTER_VALUE, field: 'All Categories', value: 'Category: All' },
-        { key: '1', field: 'Test Item', value: 'Category: Test Item' }
+        { key: '1', field: 'Test Item', value: 'Category: Test Item' },
       ];
 
       expect(component.selectedItemTooltip).toBeUndefined();
@@ -377,7 +369,7 @@ describe('FilterItemComponent', () => {
       component.filters = [
         { key: DEFAULT_FILTER_VALUE, field: 'All Categories', value: 'Category: All' },
         { key: '1', field: 'Test Item', value: 'Category: Test Item' },
-        { key: '2', field: 'Another Item', value: 'Category: Another Item' }
+        { key: '2', field: 'Another Item', value: 'Category: Another Item' },
       ];
 
       expect(component.selectedItemTooltip).toBe('Test Item');
@@ -387,7 +379,7 @@ describe('FilterItemComponent', () => {
       component.filters = [
         { key: DEFAULT_FILTER_VALUE, field: 'All Materials', value: 'Materials: All' },
         { key: 'copper', field: 'Copper', value: 'Materials: Copper' },
-        { key: 'steel', field: 'Steel', value: 'Materials: Steel' }
+        { key: 'steel', field: 'Steel', value: 'Materials: Steel' },
       ];
 
       component.activeValue = 'copper';
@@ -399,9 +391,7 @@ describe('FilterItemComponent', () => {
 
     it('should return undefined when activeValue does not match any filter', () => {
       component.activeValue = 'nonexistent';
-      component.filters = [
-        { key: '1', field: 'Test Item', value: 'Category: Test Item' }
-      ];
+      component.filters = [{ key: '1', field: 'Test Item', value: 'Category: Test Item' }];
 
       expect(component.selectedItemTooltip).toBeUndefined();
     });

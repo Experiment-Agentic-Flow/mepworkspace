@@ -555,7 +555,14 @@ describe('StageItemsComponent', () => {
       component.lengthMultiplierControl.setValue(2, { emitEvent: false });
       component.lengthAdditionControl.setValue(10, { emitEvent: false });
 
-      selectedStageHeader.set({ ...header, headerKey: 'new header key', length: 80, numberOfRuns: 9, lengthMultiplier: 5, lengthAddition: 20 });
+      selectedStageHeader.set({
+        ...header,
+        headerKey: 'new header key',
+        length: 80,
+        numberOfRuns: 9,
+        lengthMultiplier: 5,
+        lengthAddition: 20,
+      });
       tick();
       fixture.detectChanges();
 
@@ -607,37 +614,6 @@ describe('StageItemsComponent', () => {
 
       expect(component.stageTitleKey()).toBe('wiringTitle');
     });
-  });
-
-  describe('resetOnAssemblyCategoryChange', () => {
-    it('should deselect stage item when category changes after init', fakeAsync(() => {
-      const assemblyCategorySignal = assemblyFacadeMock.assemblyCategory as WritableSignal<
-        AssemblyCategory | undefined
-      >;
-
-      setup();
-      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Wiring);
-      fixture.detectChanges();
-
-      assemblyCategorySignal.set(AssemblyCategory.SpecializedAccessories);
-      tick();
-      fixture.detectChanges();
-
-      expect(assemblyFacadeMock.specializedStageItemDeselected).toHaveBeenCalled();
-    }));
-
-    it('should ignore initial assembly category value (skip first emission)', fakeAsync(() => {
-      (assemblyFacadeMock.assemblyCategory as WritableSignal<AssemblyCategory | undefined>).set(
-        AssemblyCategory.SpecializedAccessories
-      );
-
-      setup();
-      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
-      fixture.detectChanges();
-      tick();
-
-      expect(assemblyFacadeMock.specializedStageItemDeselected).not.toHaveBeenCalled();
-    }));
   });
 
   describe('disabledFormatter', () => {

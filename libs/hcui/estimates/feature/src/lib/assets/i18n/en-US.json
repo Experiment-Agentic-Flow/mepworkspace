@@ -8,7 +8,7 @@
     "duplicate": "Duplicate",
     "duplicateEstimate": "Duplicate Estimate",
     "duplicateEstimateOptions": {
-       "duplicateAll": "All",
+      "duplicateAll": "All",
       "duplicateDrawings": "Drawings",
       "duplicateEstimateWorkBreakdowns": "Estimate Work Breakdowns",
       "duplicateTakeoffs": "Takeoffs",
@@ -119,8 +119,8 @@
     "draft": "Draft",
     "lost": "Lost",
     "onhold": "On Hold",
-    "pending": "Submitted",   
-    "won": "Won"    
+    "pending": "Submitted",
+    "won": "Won"
   },
   "projectPlaceholder": "Select Project",
   "requiredProject": "Project is required",

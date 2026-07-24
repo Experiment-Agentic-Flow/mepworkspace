@@ -5,6 +5,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './base.page';
 import { generateRunId } from '../utils/run-id';
+import { isUuid } from '../utils/uuid';
 
 /** Static routes, labels, and patterns for the Cost Libraries feature. */
 export const COST_LIBRARIES = {
@@ -18,7 +19,6 @@ export const COST_LIBRARIES = {
   nameInputLabel: /name/i,
   detailUrlPathSegment: '/libraries/costs/',
   detailUrlIdPattern: /\/libraries\/costs\/([a-f0-9-]{36})/,
-  uuidPattern: /^[a-f0-9-]+$/,
 } as const;
 
 const READY_TIMEOUT_MS = 30_000;
@@ -41,7 +41,7 @@ export class CostLibrariesPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.content = page.locator('#content');
+    this.content = page.locator('#content:visible').first();
     this.sectionTitle = page.locator('#section-title');
     this.addCostLibraryButton = page.getByRole('button', {
       name: COST_LIBRARIES.buttons.addCostLibrary,
@@ -65,7 +65,7 @@ export class CostLibrariesPage extends BasePage {
 
   /** Returns true when `id` looks like a valid cost library UUID. */
   static isValidCostLibraryId(id: string | null | undefined): id is string {
-    return typeof id === 'string' && COST_LIBRARIES.uuidPattern.test(id);
+    return isUuid(id);
   }
 
   async goto(): Promise<void> {
@@ -100,17 +100,12 @@ export class CostLibrariesPage extends BasePage {
   async waitForDetailPageNavigation(): Promise<void> {
     await this.page.waitForURL((url) => {
       const path = url.pathname;
-      return (
-        path.includes(COST_LIBRARIES.detailUrlPathSegment) &&
-        !path.endsWith('/create')
-      );
+      return path.includes(COST_LIBRARIES.detailUrlPathSegment) && !path.endsWith('/create');
     });
   }
 
   extractCostLibraryIdFromUrl(): string | null {
-    const idMatch = new URL(this.page.url()).pathname.match(
-      COST_LIBRARIES.detailUrlIdPattern
-    );
+    const idMatch = new URL(this.page.url()).pathname.match(COST_LIBRARIES.detailUrlIdPattern);
     return idMatch?.[1] ?? null;
   }
 
@@ -134,5 +129,23 @@ export class CostLibrariesPage extends BasePage {
 
   async expectLibraryCardVisible(name: string): Promise<void> {
     await expect(this.libraryCard(name)).toBeVisible();
+  }
+
+  async openLibraryByName(name: string): Promise<void> {
+    const card = this.page
+      .locator('#cost-library-tile-view-card')
+      .filter({ hasText: name })
+      .first();
+    await card.locator('#cost-library-card-default-image').click();
+    await this.waitForDetailPageNavigation();
+    await this.waitForReady();
+  }
+
+  async expectItemVisible(itemText: string): Promise<void> {
+    const itemInList = this.page
+      .locator('#items-list')
+      .getByText(itemText, { exact: true })
+      .first();
+    await expect(itemInList).toBeVisible({ timeout: READY_TIMEOUT_MS });
   }
 }

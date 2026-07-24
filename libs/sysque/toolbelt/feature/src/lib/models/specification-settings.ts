@@ -1,5 +1,5 @@
-import { SpecificationStates } from "./specification-states";
+import { SpecificationStates } from './specification-states';
 
 export class SpecificationSettingsInfo {
-    selectedTabName: SpecificationStates;
+  selectedTabName: SpecificationStates;
 }

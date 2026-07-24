@@ -82,18 +82,23 @@ export class AssemblyTakeoffEffects {
       ofType(AssemblyAction.designationDrawAndCommit),
       switchMap(({ resultsToDraw, itemId, name }) => {
         const annotationGroups = this.sharedGraphicalTakeoffApi.drawSearchResults(resultsToDraw);
-       
+
         this.takeoffOrchestratorApi.setTakeoffAnnotationGroups(annotationGroups as TakeoffAnnotationGroup[]);
-        this.assemblyFacade.assemblySelectedForTakeoff(WORKBENCH_ASSEMBLIES_PROVIDER_KEY, itemId,name,AssemblyCategory.Designation);
+        this.assemblyFacade.assemblySelectedForTakeoff(
+          WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+          itemId,
+          name,
+          AssemblyCategory.Designation
+        );
 
         return this.actions$.pipe(
-            ofType(AssemblyAction.assemblyLoaded),
-            take(1),
-            map(() => {
-              this.coreTakeoffApi.updateTakeoffCount(resultsToDraw.matches.length);
-              return AssemblyAction.takeoffCommitted();
-            })
-          );
+          ofType(AssemblyAction.assemblyLoaded),
+          take(1),
+          map(() => {
+            this.coreTakeoffApi.updateTakeoffCount(resultsToDraw.matches.length);
+            return AssemblyAction.takeoffCommitted();
+          })
+        );
       })
     )
   );

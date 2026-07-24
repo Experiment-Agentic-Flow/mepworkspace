@@ -1,29 +1,45 @@
 <div class="page-container" *transloco="let t; read: 'login'">
-    <div class="container-left">
-        <img class="trimble-logo" src="/assets/images/trimble-logo-white.png" alt="Trimble Logo">
-    </div>
+  <div class="container-left">
+    <img class="trimble-logo" src="/assets/images/trimble-logo-white.png" alt="Trimble Logo" />
+  </div>
 
-    <div class="container-right">
-        <div class="flex-column">
-            <modus-wc-card layout="vertical" padding="normal">
-              <span id="welcomeMessage" slot="title" class="title">{{ t('welcome') }} <span class="medium-bold">{{ t('applicationName') }}</span></span>
-              <span id="signInMessage" slot="subtitle">{{ t('subtitle') }}</span>
+  <div class="container-right">
+    <div class="flex-column">
+      <modus-wc-card layout="vertical" padding="normal">
+        <span id="welcomeMessage" slot="title" class="title"
+          >{{ t('welcome') }} <span class="medium-bold">{{ t('applicationName') }}</span></span
+        >
+        <span id="signInMessage" slot="subtitle">{{ t('subtitle') }}</span>
 
-              <div slot="actions" class="modus-wc-justify-end">
-                <modus-wc-button id="signInButton" aria-label="Sign In" (click)="signInClick()">{{ t('signInBtn') }}</modus-wc-button>
-              </div>
-            </modus-wc-card>
-
-            <a id="copyrightLink" class="copyright" href="https://www.trimble.com/en/about" target="blank">
-                <span>© Copyright {{copyrightStartYear}} - {{copyrightCurrentYear}}, Trimble Inc.</span>
-            </a>
+        <div slot="actions" class="modus-wc-justify-end">
+          <modus-wc-button id="signInButton" aria-label="Sign In" (click)="signInClick()">{{
+            t('signInBtn')
+          }}</modus-wc-button>
         </div>
+      </modus-wc-card>
+
+      <a id="copyrightLink" class="copyright" href="https://www.trimble.com/en/about" target="blank">
+        <span>© Copyright {{ copyrightStartYear }} - {{ copyrightCurrentYear }}, Trimble Inc.</span>
+      </a>
     </div>
+  </div>
 
-    <modus-wc-modal modal-id="error-modal" fullscreen="false" backdrop="false" position="center" show-close="true" show-fullscreen-toggle="false">
-        <span id="loginErrorTitle" slot="header">{{ t('loginErrorModal.title') }}</span>
-        <span id="loginErrorMessage" slot="content">{{ t('loginErrorModal.message') }}<a id="tradeServiceLiveLink" href="{{ tradeServiceLink }}" target="_blank">Trade Service</a>.</span>
+  <modus-wc-modal
+    modal-id="error-modal"
+    fullscreen="false"
+    backdrop="false"
+    position="center"
+    show-close="true"
+    show-fullscreen-toggle="false"
+  >
+    <span id="loginErrorTitle" slot="header">{{ t('loginErrorModal.title') }}</span>
+    <span id="loginErrorMessage" slot="content"
+      >{{ t('loginErrorModal.message')
+      }}<a id="tradeServiceLiveLink" href="{{ tradeServiceLink }}" target="_blank">Trade Service</a>.</span
+    >
 
-        <modus-wc-button id="loginErrorButton" slot="footer" (click)="closeModal()">{{ t('loginErrorModal.closeBtn') }}</modus-wc-button>
-    </modus-wc-modal>
+    <modus-wc-button id="loginErrorButton" slot="footer" (click)="closeModal()">{{
+      t('loginErrorModal.closeBtn')
+    }}</modus-wc-button>
+  </modus-wc-modal>
 </div>
