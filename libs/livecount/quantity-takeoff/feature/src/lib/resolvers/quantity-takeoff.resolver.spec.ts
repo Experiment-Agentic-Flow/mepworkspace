@@ -387,14 +387,14 @@ describe('QuantityTakeoffResolver', () => {
 
       // Assert - download must not happen before custom properties settle
       await new Promise((resolve) => setTimeout(resolve, 20));
-      expect(quantityTakeoffManagerFacade.downloadConnectModelsData).not.toHaveBeenCalled();
+      expect(quantityTakeoffManagerFacade.loadQuantityTakeoffData).not.toHaveBeenCalled();
 
       // Now let custom properties settle
       success$.next({ customProperties: [] });
       await resultPromise;
 
       // Assert - download proceeds only after custom properties resolved
-      expect(quantityTakeoffManagerFacade.downloadConnectModelsData).toHaveBeenCalledWith(mockModels);
+      expect(quantityTakeoffManagerFacade.loadQuantityTakeoffData).toHaveBeenCalledWith(mockModels);
     });
 
     it('should not lose the custom properties outcome when models take longer to load (no hanging resolver)', async () => {
@@ -420,7 +420,7 @@ describe('QuantityTakeoffResolver', () => {
 
       // Assert - the earlier custom properties emission was not lost; resolver still completes
       expect(result).toBe(true);
-      expect(quantityTakeoffManagerFacade.downloadConnectModelsData).toHaveBeenCalledWith(mockModels);
+      expect(quantityTakeoffManagerFacade.loadQuantityTakeoffData).toHaveBeenCalledWith(mockModels);
     });
 
     it('should only take one emission when both success$ and failure$ emit', async () => {
@@ -441,7 +441,7 @@ describe('QuantityTakeoffResolver', () => {
       await resultPromise;
 
       // Assert - only one download should have been triggered
-      expect(quantityTakeoffManagerFacade.downloadConnectModelsData).toHaveBeenCalledTimes(1);
+      expect(quantityTakeoffManagerFacade.loadQuantityTakeoffData).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -498,14 +498,14 @@ describe('QuantityTakeoffResolver', () => {
 
       // Assert - download must not happen before merge properties settle
       await new Promise((resolve) => setTimeout(resolve, 20));
-      expect(quantityTakeoffManagerFacade.downloadConnectModelsData).not.toHaveBeenCalled();
+      expect(quantityTakeoffManagerFacade.loadQuantityTakeoffData).not.toHaveBeenCalled();
 
       // Now let merge properties settle
       success$.next({ mergedProperties: [] });
       await resultPromise;
 
       // Assert - download proceeds only after merge properties resolved
-      expect(quantityTakeoffManagerFacade.downloadConnectModelsData).toHaveBeenCalledWith(mockModels);
+      expect(quantityTakeoffManagerFacade.loadQuantityTakeoffData).toHaveBeenCalledWith(mockModels);
     });
 
     it('should not lose the merge properties outcome when models take longer to load (no hanging resolver)', async () => {
@@ -531,7 +531,7 @@ describe('QuantityTakeoffResolver', () => {
 
       // Assert - the earlier merge properties emission was not lost; resolver still completes
       expect(result).toBe(true);
-      expect(quantityTakeoffManagerFacade.downloadConnectModelsData).toHaveBeenCalledWith(mockModels);
+      expect(quantityTakeoffManagerFacade.loadQuantityTakeoffData).toHaveBeenCalledWith(mockModels);
     });
   });
 });
