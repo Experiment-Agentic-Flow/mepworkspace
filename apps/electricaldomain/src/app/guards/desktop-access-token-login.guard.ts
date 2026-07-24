@@ -39,6 +39,8 @@ export class DesktopAccessTokenLoginGuard {
         email: '',
         roles: [],
         jwt: '',
+        licenseId: '',
+        customerId: '',
       };
       // We only need the access token to make the API calls to ExtendedProjectService
       // Since we don't need licensing and other MEP services we don't need the authorization service
