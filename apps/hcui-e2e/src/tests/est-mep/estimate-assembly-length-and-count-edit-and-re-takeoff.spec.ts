@@ -105,7 +105,7 @@ test.describe('Estimate Assembly Length + Count Edit + Re-Takeoff (UI)', () => {
 
     // Length+count composite assembly. Both length and count inputs are
     // enabled for this assembly type.
-    const assemblyDescription = envConfig.testData.trimbleAssemblyNameLength;
+    const assemblyDescription = envConfig.testData.trimbleAssemblyNameLengthAndCount;
 
     // " - Estimate Assembly" suffix mirrors HON-38421/38422 convention:
     // self-documenting in screenshots, ASCII-only, no collision with the

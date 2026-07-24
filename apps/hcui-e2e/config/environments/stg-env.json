@@ -29,7 +29,7 @@
     "tradeServiceReplaceCatalogNumber": "TP7152",
     "tradeServiceLengthCatalogNumber": "THHN-2-RED-STR-AL-1000R",
     "trimbleAssemblyNameCount": "1 x 15A S/P Switch (1/2\" EMT)",
-    "trimbleAssemblyNameLength": "1 1/2\" PVC in Slab - 3 #1 THHN Copper",
+    "trimbleAssemblyNameLengthAndCount": "1 1/2\" PVC in Slab - 3 #1 THHN Copper",
     "trimbleAssemblyNameDuct": "12 x 3\" EB Duct Bank",
     "trimbleAssemblyNameCanvas": "30A 250/600V Non-Fusible Safety Switch NEMA 1",
     "customLibrarySizeString": "1/2 in",

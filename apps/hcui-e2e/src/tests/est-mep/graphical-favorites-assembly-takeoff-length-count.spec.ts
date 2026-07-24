@@ -171,7 +171,7 @@ test.describe('HON-38505 — Graphical Favorites assembly takeoff (length+count 
   test.setTimeout(600_000);
 
   test.beforeAll(async ({ envConfig }) => {
-    ASSEMBLY_NAME = envConfig.testData.trimbleAssemblyNameLength;
+    ASSEMBLY_NAME = envConfig.testData.trimbleAssemblyNameLengthAndCount;
   });
 
   // -------------------------------------------------------------------------

@@ -883,7 +883,7 @@ export interface IEnvironmentConfiguration {
     /** Description of a count-based Trimble Assembly, e.g. `1 x 15A S/P Switch (1/2" EMT)`. */
     trimbleAssemblyNameCount: string;
     /** Description of a length+count Trimble Assembly, e.g. `1 1/2" PVC in Slab - 3 #1 THHN Copper`. */
-    trimbleAssemblyNameLength: string;
+    trimbleAssemblyNameLengthAndCount: string;
     /** Description of a length-only Trimble Assembly, e.g. `12 x 3" EB Duct Bank`. */
     trimbleAssemblyNameDuct: string;
     /** Description of the Trimble Assembly used by the drawing-backed canvas takeoff spec, e.g. "30A 250/600V Non-Fusible Safety Switch NEMA 1". */

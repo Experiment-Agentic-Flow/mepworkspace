@@ -49,7 +49,7 @@ test.describe('Estimate Assembly Takeoff (UI)', () => {
     estimatesApi,
     lineItemCleanup,
   }) => {
-    const assemblyName = envConfig.testData.trimbleAssemblyNameLength;
+    const assemblyName = envConfig.testData.trimbleAssemblyNameLengthAndCount;
     const length = '10';
     const count = '5';
 
