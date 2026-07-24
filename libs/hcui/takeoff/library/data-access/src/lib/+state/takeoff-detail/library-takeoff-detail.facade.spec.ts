@@ -39,7 +39,7 @@ describe('LibraryTakeoffDetailFacade', () => {
   describe('selectedSize$', () => {
     it('should provide the selected size in state', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(LibraryTakeoffSelector.getLibraryTakeoffState, { itemSize: 'item-size'} as any);
+      storeMock.overrideSelector(LibraryTakeoffSelector.getLibraryTakeoffState, { itemSize: 'item-size' } as any);
 
       const subject = TestBed.inject(LibraryTakeoffDetailFacade);
       let selectedSize;

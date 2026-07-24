@@ -106,15 +106,11 @@ describe('AddProjectParameterComponent', () => {
         MockComponent(DxSelectBoxComponent),
         MockComponent(DxListComponent),
         MockComponent(DxButtonComponent),
-        MockComponent(AlertComponent)
+        MockComponent(AlertComponent),
       ],
-      imports: [
-        CommonModule
-      ],
+      imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [{ provide: PROJECT_DATA_FACADE_TOKEN, useValue: mockFacade },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: PROJECT_DATA_FACADE_TOKEN, useValue: mockFacade }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -276,7 +272,6 @@ describe('AddProjectParameterComponent', () => {
       addedItems,
       removedItems,
     };
- 
 
     // Act
     component.onCategoriesListSelectionChanged(mockEvent);
@@ -302,7 +297,7 @@ describe('AddProjectParameterComponent', () => {
       isShared: true,
     };
     component.projectParameterInfo = mockProjectParameterInfo;
- 
+
     // Act
     component.onCategoriesListSelectionChanged(mockEvent);
 
@@ -327,13 +322,13 @@ describe('AddProjectParameterComponent', () => {
       isShared: true,
     };
     component.projectParameterInfo = mockProjectParameterInfo;
- 
+
     // Act
     component.onCategoriesListSelectionChanged(mockEvent);
 
     // Assert
     expect(component.projectParameterInfo.categorySet).toEqual('Category 2,Category 1');
-  }); 
+  });
 
   it('should update removed items when categories list selection changes', () => {
     // Arrange
@@ -562,5 +557,4 @@ describe('AddProjectParameterComponent', () => {
     expect(component.alertStatus).toEqual(AlertStatus.Warning);
     expect(component.warningMessage).toEqual(GlobalConstants.ADD_SHARED_PARAMETER_ERROR);
   });
-  
 });

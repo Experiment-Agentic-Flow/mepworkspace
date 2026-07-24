@@ -27,19 +27,23 @@ describe('SelectionComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         RouterTestingModule,
         HttpClientTestingModule,
         StoreModule.forRoot({
-          reducer: hangersReducer
-        })
+          reducer: hangersReducer,
+        }),
       ],
       declarations: [SelectionComponent],
-      providers: [DistributionRouter, SelectionService, DotNetRequestMessageService, Store,
-        provideZoneChangeDetection()
-      ]
+      providers: [
+        DistributionRouter,
+        SelectionService,
+        DotNetRequestMessageService,
+        Store,
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -56,14 +60,16 @@ describe('SelectionComponent', () => {
   it('should send systems of selected elements selection', async () => {
     const event = {
       itemData: {
-        ID: 'dummySelection'
-      }
+        ID: 'dummySelection',
+      },
     };
 
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const expectedResponse = { result: { item1: 1, item2: 1 }};
-    const requestHandlerSpy = jest.spyOn(requestHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(expectedResponse));
-   
+    const expectedResponse = { result: { item1: 1, item2: 1 } };
+    const requestHandlerSpy = jest
+      .spyOn(requestHandler, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve(expectedResponse));
+
     await component.sendSelectionMethod(event);
 
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
@@ -74,14 +80,16 @@ describe('SelectionComponent', () => {
   it('should send selection', async () => {
     const event = {
       itemData: {
-        ID: 'dummySelection'
-      }
+        ID: 'dummySelection',
+      },
     };
 
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const expectedResponse = { result: { item1: 1, item2: 0 }};
-    const requestHandlerSpy = jest.spyOn(requestHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(expectedResponse));
-    
+    const expectedResponse = { result: { item1: 1, item2: 0 } };
+    const requestHandlerSpy = jest
+      .spyOn(requestHandler, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve(expectedResponse));
+
     await component.sendSelectionMethod(event);
 
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
@@ -92,12 +100,12 @@ describe('SelectionComponent', () => {
   it('should send selection and not dispatch valid selection', async () => {
     const event = {
       itemData: {
-        ID: 'dummySelection'
-      }
+        ID: 'dummySelection',
+      },
     };
 
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const expectedPromise = Promise.resolve({ result: { item1: 0, item2: 0 }});
+    const expectedPromise = Promise.resolve({ result: { item1: 0, item2: 0 } });
     const requestHandlerSpy = jest.spyOn(requestHandler, 'sendRequestAsync').mockReturnValue(expectedPromise);
 
     const expectedResult = await expectedPromise;
@@ -111,7 +119,7 @@ describe('SelectionComponent', () => {
 
   it('should send no selection', () => {
     const event = {
-      selectedItem: null
+      selectedItem: null,
     };
 
     const expectedNumberOfSelectedElement = 0;
@@ -130,8 +138,8 @@ describe('SelectionComponent', () => {
   it('should get no response', () => {
     const event = {
       itemData: {
-        ID: 'dummySelection'
-      }
+        ID: 'dummySelection',
+      },
     };
 
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);

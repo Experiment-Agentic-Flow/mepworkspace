@@ -6,7 +6,7 @@ import { FormsModule, ReactiveFormsModule, FormControl } from '@angular/forms';
 
 @Component({
   template: `<input type="text" mepIntegerOnly [(ngModel)]="value" />`,
-  standalone: false
+  standalone: false,
 })
 class TestComponent {
   value: number;
@@ -25,9 +25,7 @@ describe('IntegerOnlyDirective', () => {
     TestBed.configureTestingModule({
       declarations: [IntegerOnlyDirective, TestComponent],
       imports: [FormsModule, ReactiveFormsModule],
-      providers: [{ provide: NgControl, useClass: MockNgControl },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: NgControl, useClass: MockNgControl }, provideZoneChangeDetection()],
     });
 
     fixture = TestBed.createComponent(TestComponent);

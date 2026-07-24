@@ -144,7 +144,7 @@ describe('HcuiEstimateGridComponent', () => {
           },
         },
         { provide: Router, useValue: router },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

@@ -1,9 +1,5 @@
 <div class="status-buttons">
-  <div
-    class="required-fields-wrapper business-rules-pending"
-    (mouseenter)="showPopup()"
-    (mouseleave)="hidePopup()"
-  >
+  <div class="required-fields-wrapper business-rules-pending" (mouseenter)="showPopup()" (mouseleave)="hidePopup()">
     <button class="status-btn status-warning">
       <modus-wc-icon name="alert" size="xs"></modus-wc-icon>
       <span>{{ pendingCount() }} business rule{{ pendingCount() === 1 ? '' : 's' }} required</span>

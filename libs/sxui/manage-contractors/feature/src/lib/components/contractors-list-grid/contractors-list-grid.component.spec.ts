@@ -12,12 +12,9 @@ import {
   DxDrawerModule,
   DxDropDownBoxModule,
   DxPopupModule,
-  DxTemplateModule
+  DxTemplateModule,
 } from 'devextreme-angular';
-import {
-  ContractorService,
-  ManageContractorsFacade
-} from '@hcworkspace/sxui/manage-contractors/data-access';
+import { ContractorService, ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { DistributorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/distributor.-summary.model';
 import {
   BatchResponse,
@@ -27,16 +24,14 @@ import {
   DistributorResponse,
   Relationship,
   RelationshipResponse,
-  RelationshipStatusEnum
+  RelationshipStatusEnum,
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
 import { ContractorSummary } from 'libs/sxui/manage-contractors/model/src/lib/models/contractor-summary.model';
 import { AddressResponse } from 'libs/sxui/manage-contractors/model/src/lib/models/address-response.model';
 import { BrowserTestingModule } from '@angular/platform-browser/testing';
 import { ContractorCustomCellTemplateComponent } from './templates/contractor-custom-cell-template.component';
-import {
-  ContractorGroupHeaderCustomCellTemplateComponent
-} from './templates/contractor-group-header-cell-template.component';
+import { ContractorGroupHeaderCustomCellTemplateComponent } from './templates/contractor-group-header-cell-template.component';
 import { ContractorActionsCellTemplateComponent } from './templates/contractor-actions-cell-template.component';
 import { ContractorStatusDateCellTemplateComponent } from './templates/contractor-status-date-cell-template.component';
 import { ContractorStatusCellTemplateComponent } from './templates/contractor-status-cell-template.component';
@@ -69,41 +64,34 @@ describe('ContractorsListGridComponent', () => {
       height: '500px',
       editing: {},
       columns: [{}] as any,
-      dataSource: []
+      dataSource: [],
     });
 
     const manageContractorsTranslocoLoadServiceStub = MockService(ManageContractorsTranslocoLoadService, {
-      isTranslationLoaded$: of(true)
+      isTranslationLoaded$: of(true),
     });
 
     const contractorServiceStub = MockService(ContractorService, {});
 
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
-      openAssignPopUp: () => {
-      },
-      closeAssignPopUp: () => {
-      },
-      openUploadPopUp: () => {
-      },
-      closeUploadPopUp: () => {
-      },
-      openEditPopUp: () => {
-      },
-      closeEditPopUp: () => {
-      },
-      loadAllRelationships: () => {
-      }
+      openAssignPopUp: () => {},
+      closeAssignPopUp: () => {},
+      openUploadPopUp: () => {},
+      closeUploadPopUp: () => {},
+      openEditPopUp: () => {},
+      closeEditPopUp: () => {},
+      loadAllRelationships: () => {},
     });
 
     mockDistributorSummary = {
       id: '1',
       name: 'distributorTestName',
-      url: 'distributorTestUrl'
+      url: 'distributorTestUrl',
     } as DistributorSummary;
     mockContractorSummary = {
       id: '2',
       name: 'contractorTestName',
-      url: 'contractorTestUrl'
+      url: 'contractorTestUrl',
     } as ContractorSummary;
 
     mockRelationshipResponse = {
@@ -112,7 +100,7 @@ describe('ContractorsListGridComponent', () => {
       contractor: mockContractorSummary,
       status: 'pending',
       statusUtc: '2020-10-10',
-      details: []
+      details: [],
     } as RelationshipResponse;
 
     mockRelationship = {
@@ -121,7 +109,7 @@ describe('ContractorsListGridComponent', () => {
       orderingEnabled: false,
       accountNumber: 12314,
       priceColumn: '100',
-      contractorPointOfContact: '12'
+      contractorPointOfContact: '12',
     } as Relationship;
 
     mockRelationships = {
@@ -130,7 +118,7 @@ describe('ContractorsListGridComponent', () => {
       totalPages: 1,
       totalItems: 1,
       pageNumber: 1,
-      pageSize: 100
+      pageSize: 100,
     } as Paginated<Relationship>;
 
     mockAddressResponse = {
@@ -139,7 +127,7 @@ describe('ContractorsListGridComponent', () => {
       city: 'city-test',
       country: 'country-test',
       stateProvince: 'state-test',
-      postalCode: 'postal-code-test'
+      postalCode: 'postal-code-test',
     } as AddressResponse;
 
     mockDistributorResponse = {
@@ -147,8 +135,7 @@ describe('ContractorsListGridComponent', () => {
       name: 'distributorTestName',
       branchName: 'distributorBranchName',
       phone: '834848309',
-      address: mockAddressResponse
-
+      address: mockAddressResponse,
     } as DistributorResponse;
 
     mockDistributors = {
@@ -157,33 +144,33 @@ describe('ContractorsListGridComponent', () => {
       totalPages: 2,
       totalItems: 2,
       pageNumber: 1,
-      pageSize: 1
+      pageSize: 1,
     } as Paginated<DistributorResponse>;
 
     mockContractorResponse = {
       id: '2',
       name: 'contractorTestName',
       phone: '2134232-322',
-      address: mockAddressResponse
+      address: mockAddressResponse,
     } as ContractorResponse;
 
     mockContactResponse = {
       userId: '10',
       name: 'testUser',
       contractor: mockContractorResponse,
-      email: 'something@gmail.com'
+      email: 'something@gmail.com',
     } as ContactResponse;
 
     mockContactResponseItem = {
       identifier: '10',
-      item: mockContactResponse
+      item: mockContactResponse,
     } as ContactResponseItem;
 
     mockContractorDetails = {
       requestCount: 1,
       missingCount: 0,
       itemCount: 1,
-      items: [mockContactResponseItem]
+      items: [mockContactResponseItem],
     } as BatchResponse<ContactResponseItem>;
 
     TestBed.configureTestingModule({
@@ -194,8 +181,8 @@ describe('ContractorsListGridComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-            defaultLang: 'en'
-          }
+            defaultLang: 'en',
+          },
         }),
         HttpClientTestingModule,
         MockModule(DxTemplateModule),
@@ -203,7 +190,7 @@ describe('ContractorsListGridComponent', () => {
         MockModule(DxPopupModule),
         MockModule(DxDropDownBoxModule),
         MockModule(DxButtonModule),
-        MockModule(DxDataGridModule)
+        MockModule(DxDataGridModule),
       ],
       declarations: [
         ContractorsListGridComponent,
@@ -214,16 +201,16 @@ describe('ContractorsListGridComponent', () => {
         MockComponent(ContractorStatusDateCellTemplateComponent),
         MockComponent(ContractorStatusCellTemplateComponent),
         MockComponent(ContractorHeaderCustomCellTemplateComponent),
-        MockDirective(SpinnerDirective)
+        MockDirective(SpinnerDirective),
       ],
       providers: [
         { provide: ManageContractorsTranslocoLoadService, useFactory: () => manageContractorsTranslocoLoadServiceStub },
         { provide: ContractorService, useFactory: () => contractorServiceStub },
         [ContractorService, { provide: CONTRACTOR_BASE_URI, useFactory: () => 'http://contractorServiceUrl' }],
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-      schemas: [NO_ERRORS_SCHEMA]
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ContractorsListGridComponent);
@@ -250,9 +237,9 @@ describe('ContractorsListGridComponent', () => {
         component: {
           selectRows(keys: Array<any>, preserve: boolean): DxPromise<Array<any>> {
             return undefined;
-          }
+          },
         },
-        expected: false
+        expected: false,
       },
       {
         columnIndex: 5,
@@ -260,9 +247,9 @@ describe('ContractorsListGridComponent', () => {
         component: {
           selectRows(keys: Array<any>, preserve: boolean): DxPromise<Array<any>> {
             return undefined;
-          }
+          },
         },
-        expected: false
+        expected: false,
       },
       {
         columnIndex: 6,
@@ -270,11 +257,11 @@ describe('ContractorsListGridComponent', () => {
         component: {
           selectRows(keys: Array<any>, preserve: boolean): DxPromise<Array<any>> {
             return undefined;
-          }
+          },
         },
         rowType: ' data',
-        expected: true
-      }
+        expected: true,
+      },
     ];
     cases.forEach((testData) => {
       it(`should open and close drawer based on column index: ${testData.columnIndex}`, () => {
@@ -290,12 +277,12 @@ describe('ContractorsListGridComponent', () => {
     const cases: any = [
       {
         count: 1,
-        expected: 'contractorRelationship'
+        expected: 'contractorRelationship',
       },
       {
         count: 4,
-        expected: 'contractorRelationships'
-      }
+        expected: 'contractorRelationships',
+      },
     ];
 
     cases.forEach((testData) => {
@@ -319,12 +306,12 @@ describe('ContractorsListGridComponent', () => {
                 return [
                   { id: 1, name: 'Contractor 1' },
                   { id: 2, name: 'Contractor 2' },
-                  { id: 3, name: 'Contractor 3' }
+                  { id: 3, name: 'Contractor 3' },
                 ];
-              }
+              },
             };
-          }
-        }
+          },
+        },
       };
 
       mepGrid.gridOptions.onContentReady(mockEvent);
@@ -350,18 +337,18 @@ describe('ContractorsListGridComponent', () => {
       {
         value1: new Date('2018-04-30T02:15:12.356Z'),
         value2: new Date('2018-04-30T02:15:12.356Z'),
-        expected: 0
+        expected: 0,
       },
       {
         value1: new Date('2018-04-30T02:15:12.356Z'),
         value2: new Date('2018-04-30T02:16:12.356Z'),
-        expected: 1
+        expected: 1,
       },
       {
         value1: new Date('2018-04-30T02:16:12.356Z'),
         value2: new Date('2018-04-30T02:15:12.356Z'),
-        expected: -1
-      }
+        expected: -1,
+      },
     ];
     cases.forEach((testData) => {
       it(`should sort date`, () => {
@@ -376,7 +363,7 @@ describe('ContractorsListGridComponent', () => {
     it('should update contractors array when called with an existing relationshipId', () => {
       const data = {
         updatedData: { status: RelationshipStatusEnum.Approved, branch: mockDistributorResponse.branchName },
-        relationshipId: mockRelationshipResponse.id
+        relationshipId: mockRelationshipResponse.id,
       };
 
       component.relationships = mockRelationships.items;
@@ -385,9 +372,9 @@ describe('ContractorsListGridComponent', () => {
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
-            repaint: jasmine.createSpy('repaint')
-          }
-        }
+            repaint: jasmine.createSpy('repaint'),
+          },
+        },
       };
 
       component.onUpdate(data);
@@ -396,7 +383,7 @@ describe('ContractorsListGridComponent', () => {
 
       expect(updatedContractors.length).toBe(component.contractors.length);
 
-      const updatedContractor = updatedContractors.find(c => c.relationshipId === data.relationshipId);
+      const updatedContractor = updatedContractors.find((c) => c.relationshipId === data.relationshipId);
       expect(updatedContractor).toBeTruthy();
 
       expect(updatedContractor).toEqual(jasmine.objectContaining(data.updatedData));
@@ -405,7 +392,7 @@ describe('ContractorsListGridComponent', () => {
 
   describe('getContractorDetails$', () => {
     it('should stop spinner and show no data', fakeAsync(() => {
-      let getContractorDetails$: Subject<any> = new Subject<any>;
+      let getContractorDetails$: Subject<any> = new Subject<any>();
 
       const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
 
@@ -422,7 +409,7 @@ describe('ContractorsListGridComponent', () => {
     }));
 
     it('should stop loader and set grid data', fakeAsync(() => {
-      let getContractorDetails$: Subject<any> = new Subject<any>;
+      let getContractorDetails$: Subject<any> = new Subject<any>();
 
       const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
 
@@ -442,4 +429,3 @@ describe('ContractorsListGridComponent', () => {
     }));
   });
 });
-

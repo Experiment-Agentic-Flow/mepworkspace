@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import type { APIRequestContext, APIResponse, Page } from "@playwright/test";
-import { CostLibrariesPage } from "../../pages/cost-libraries.page";
+import type { APIRequestContext, APIResponse, Page } from '@playwright/test';
+import { CostLibrariesPage } from '../../pages/cost-libraries.page';
 
 /**
  * Shape of a Cost Library resource returned by the Cost Libraries API.
@@ -14,11 +14,63 @@ export interface ICostLibrary {
   readonly [key: string]: unknown;
 }
 
+export interface ICostType {
+  readonly id: string;
+  readonly code?: string;
+  readonly name?: string;
+  readonly [key: string]: unknown;
+}
+
+/**
+ * Shape of a Cost Library Item resource returned by the Cost Libraries API.
+ */
+export interface ICostLibraryItem {
+  readonly id: string;
+  readonly libraryId: string;
+  readonly code: string;
+  readonly description: string;
+  readonly takeoffUnit: string;
+  readonly [key: string]: unknown;
+}
+
 /**
  * Request body sent to POST /costlibraries/libraries.
  */
 export interface ICreateCostLibraryRequest {
   name: string;
+  isOnline?: boolean;
+}
+
+/**
+ * Request body sent to POST /costlibraries/items.
+ *
+ * Mirrors the ItemDto shape used by ECUI cost-library services.
+ */
+export interface ICreateCostLibraryItemRequest {
+  libraryId: string;
+  code: string;
+  description: string;
+  takeoffUnit?: string;
+  keyQuantityType?: string;
+  partNumber?: string;
+  priceCode?: string;
+  note?: string;
+  memo?: string;
+  imageId?: string;
+  imageName?: string;
+  formulaId?: string;
+  costs?: Record<string, unknown>;
+  workBreakDownIds?: Record<string, string>;
+  isAssemblyHeader?: boolean;
+  isDeleted?: boolean;
+  isTaxable?: boolean;
+}
+
+interface IJsonPatchItem {
+  op: "add" | "replace" | "remove" | "move";
+  path: string;
+  value?: unknown;
+  from?: string;
 }
 
 /**
@@ -37,42 +89,39 @@ export class CostLibraries {
   /** Path prefix for the cost libraries collection. */
   private readonly librariesPath = "/costlibraries/libraries";
 
+  /** Path prefix for system cost types. */
+  private readonly costTypesPath = "/costlibraries/costtypes";
+
   /**
    * Path prefix for the cost library items collection.
    * The items controller is mounted at {costLibraryURI}/items (flat, not nested under
    * libraries), matching the CostLibraryItemService URL: `${costLibraryURI}/items/{id}`.
    * This is confirmed by the PATCH URL observed in e2e tests: `costlibraries/items/{id}`.
    */
-  private readonly itemsPath = "/costlibraries/items";
+  private readonly itemsPath = '/costlibraries/items';
 
-  constructor(
-    request: APIRequestContext,
-    bearerToken: string,
-    apiBaseUrl: string
-  ) {
+  constructor(request: APIRequestContext, bearerToken: string, apiBaseUrl: string) {
     this.request = request;
     this.bearerToken = bearerToken;
-    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, "");
+    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, '');
   }
 
   private get authHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.bearerToken}`,
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     };
   }
 
   private async assertOk(response: APIResponse, context: string): Promise<APIResponse> {
     if (!response.ok()) {
-      const body = await response.text().catch(() => "<unreadable body>");
+      const body = await response.text().catch(() => '<unreadable body>');
       const hint =
         response.status() === 401
-          ? "\n[Hint] Bearer token has expired or the session was invalidated server-side. " +
-            "Delete .auth/ProjectOwner.json and re-run, or set PLAYWRIGHT_FORCE_REAUTH=1."
-          : "";
-      throw new Error(
-        `[CostLibraries API] ${context} failed with status ${response.status()}: ${body}${hint}`
-      );
+          ? '\n[Hint] Bearer token has expired or the session was invalidated server-side. ' +
+            'Delete .auth/ProjectOwner.json and re-run, or set PLAYWRIGHT_FORCE_REAUTH=1.'
+          : '';
+      throw new Error(`[CostLibraries API] ${context} failed with status ${response.status()}: ${body}${hint}`);
     }
     return response;
   }
@@ -81,10 +130,17 @@ export class CostLibraries {
    * Creates a new Cost Library via POST.
    *
    * @param name - The display name for the new cost library.
+   * @param options - Optional creation flags.
    * @returns The server-assigned identifier of the created library.
    */
-  async createCostLibrary(name: string): Promise<string> {
-    const payload: ICreateCostLibraryRequest = { name };
+  async createCostLibrary(
+    name: string,
+    options?: { isOnline?: boolean }
+  ): Promise<string> {
+    const payload: ICreateCostLibraryRequest = {
+      name,
+      isOnline: options?.isOnline ?? true,
+    };
     const response = await this.request.post(
       `${this.apiBaseUrl}${this.librariesPath}`,
       {
@@ -104,15 +160,110 @@ export class CostLibraries {
   }
 
   /**
+   * Creates a Cost Library Item via POST /costlibraries/items.
+   *
+   * The API accepts full ItemDto; callers typically provide the identity
+   * fields (`libraryId`, `code`, `description`) and override optional fields
+   * as needed for scenario realism.
+   *
+   * @param request - Item payload to create.
+   * @returns Created item document including server-assigned id.
+   */
+  async createCostLibraryItem(
+    request: ICreateCostLibraryItemRequest
+  ): Promise<ICostLibraryItem> {
+    const payload: ICreateCostLibraryItemRequest = {
+      takeoffUnit: "",
+      keyQuantityType: "",
+      partNumber: "",
+      priceCode: "",
+      note: "",
+      memo: "",
+      imageId: "",
+      imageName: "",
+      formulaId: "",
+      costs: {},
+      workBreakDownIds: {},
+      isAssemblyHeader: false,
+      isDeleted: false,
+      isTaxable: false,
+      ...request,
+    };
+
+    const response = await this.request.post(
+      `${this.apiBaseUrl}${this.itemsPath}/`,
+      {
+        headers: this.authHeaders,
+        data: payload,
+      }
+    );
+    await this.assertOk(response, `POST ${this.itemsPath}`);
+
+    const body = (await response.json()) as Partial<ICostLibraryItem>;
+    if (!body.id) {
+      throw new Error(
+        `[CostLibraries API] POST ${this.itemsPath} succeeded but response contained no "id" field. ` +
+          `Body: ${JSON.stringify(body)}`
+      );
+    }
+
+    return body as ICostLibraryItem;
+  }
+
+  async patchCostLibraryItem(id: string, patch: IJsonPatchItem[]): Promise<void> {
+    const itemPath = `${this.itemsPath}/${encodeURIComponent(id)}`;
+    const response = await this.request.patch(
+      `${this.apiBaseUrl}${itemPath}`,
+      {
+        headers: this.authHeaders,
+        data: patch,
+      }
+    );
+    await this.assertOk(response, `PATCH ${itemPath}`);
+  }
+
+  async getAllCostTypes(): Promise<ICostType[]> {
+    const response = await this.request.get(
+      `${this.apiBaseUrl}${this.costTypesPath}`,
+      { headers: this.authHeaders }
+    );
+    await this.assertOk(response, `GET ${this.costTypesPath}`);
+    return (await response.json()) as ICostType[];
+  }
+
+  /**
+   * Activates a Cost Library by setting `isOnline=true`.
+   *
+   * Product code performs this as a JSON Patch update on the library resource,
+   * and the Add-items dialog commonly surfaces online/shared libraries.
+   */
+  async activateCostLibrary(id: string): Promise<void> {
+    const patch: IJsonPatchItem[] = [
+      {
+        op: "replace",
+        path: "/isOnline",
+        value: true,
+      },
+    ];
+
+    const path = `${this.librariesPath}/${encodeURIComponent(id)}`;
+    const response = await this.request.patch(
+      `${this.apiBaseUrl}${path}`,
+      {
+        headers: this.authHeaders,
+        data: patch,
+      }
+    );
+    await this.assertOk(response, `PATCH ${path}`);
+  }
+
+  /**
    * Retrieves all Cost Libraries via GET.
    *
    * @returns An array of all cost libraries accessible to the current user.
    */
   async getAllCostLibraries(): Promise<ICostLibrary[]> {
-    const response = await this.request.get(
-      `${this.apiBaseUrl}${this.librariesPath}`,
-      { headers: this.authHeaders }
-    );
+    const response = await this.request.get(`${this.apiBaseUrl}${this.librariesPath}`, { headers: this.authHeaders });
     await this.assertOk(response, `GET ${this.librariesPath}`);
     const body = (await response.json()) as ICostLibrary[] | { value?: ICostLibrary[] };
 
@@ -132,10 +283,9 @@ export class CostLibraries {
    * @param id - The server-assigned cost library identifier.
    */
   async deleteCostLibrary(id: string): Promise<void> {
-    const response = await this.request.delete(
-      `${this.apiBaseUrl}${this.librariesPath}/${encodeURIComponent(id)}`,
-      { headers: this.authHeaders }
-    );
+    const response = await this.request.delete(`${this.apiBaseUrl}${this.librariesPath}/${encodeURIComponent(id)}`, {
+      headers: this.authHeaders,
+    });
     await this.assertOk(response, `DELETE ${this.librariesPath}/${id}`);
   }
 
@@ -151,10 +301,7 @@ export class CostLibraries {
    */
   async deleteCostLibraryItem(_libraryId: string, itemId: string): Promise<void> {
     const itemPath = `${this.itemsPath}/${encodeURIComponent(itemId)}`;
-    const response = await this.request.delete(
-      `${this.apiBaseUrl}${itemPath}`,
-      { headers: this.authHeaders }
-    );
+    const response = await this.request.delete(`${this.apiBaseUrl}${itemPath}`, { headers: this.authHeaders });
     await this.assertOk(response, `DELETE ${itemPath}`);
   }
 
@@ -191,9 +338,13 @@ export class CostLibraries {
       // Listing page: verify the library row is visible before deleting.
       const exists = await costLibrariesPage.verifyCostLibraryExistsInUI(libraryName);
       if (exists) {
-        console.log(`[CostLibraries API] Verified: Cost Library "${libraryName}" exists in UI. Proceeding with API deletion.`);
+        console.log(
+          `[CostLibraries API] Verified: Cost Library "${libraryName}" exists in UI. Proceeding with API deletion.`
+        );
       } else {
-        console.warn(`[CostLibraries API] Cost Library "${libraryName}" not found in listing UI. Skipping API deletion to avoid orphaning other libraries.`);
+        console.warn(
+          `[CostLibraries API] Cost Library "${libraryName}" not found in listing UI. Skipping API deletion to avoid orphaning other libraries.`
+        );
       }
       return exists;
     } catch (e) {

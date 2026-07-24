@@ -60,7 +60,7 @@ export class CurateSearchService {
   public async getFittingDataByQuery(fittingDataQuery: CurateSearchVm, unitType: string): Promise<ResultInformation[]> {
     this.localStorageService.updateStorage('resultLength', 1);
     const queries = this.createQueries(fittingDataQuery);
-  
+
     const allQueryResults = await Promise.all(
       queries.map((query) => this.buildDataApiService.GetFittingDataByQuery(query))
     );
@@ -73,12 +73,10 @@ export class CurateSearchService {
         return this.getResultInformation(doc, unitType);
       })
     );
-    const validResults = results.filter(
-      (item): item is ResultInformation => !!item
-    );
+    const validResults = results.filter((item): item is ResultInformation => !!item);
     this.localStorageService.updateStorage('resultState', true);
     return validResults;
-  }  
+  }
 
   private createQueries(fittingDataQuery: CurateSearchVm): QueryParams[] {
     const queries = [];
@@ -131,7 +129,6 @@ export class CurateSearchService {
     try {
       const sizes = await this.buildDataApiService.getSizeData(fittingData.fittingEntryID);
       resultInfo.sizes = this.getDataSource(sizes);
-     
     } catch (error) {
       console.error('Error fetching size data:', error);
       return null;

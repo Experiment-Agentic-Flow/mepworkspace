@@ -13,11 +13,13 @@ import { MapingsService } from '../services/mappings/mapings.service';
 import { CalculationsService } from '../services/calculations/calculations.service';
 import { TransformationService } from '../services/transformation/transformation.service';
 import { ComparisonResultsService } from '../services/comparison-results/comparison-results.service';
+import { UsersService } from '../services/users/users.service';
 import * as FileProcessingActions from './file-processing.actions';
 import {
   FileJob,
   FileMapping,
   FileMetadata,
+  User,
   Manufacturer,
   MappingOrigin,
   TargetField,
@@ -37,6 +39,7 @@ describe('FileProcessingEffects', () => {
   let calculationsService: jest.Mocked<CalculationsService>;
   let transformationService: jest.Mocked<TransformationService>;
   let comparisonResultsService: jest.Mocked<ComparisonResultsService>;
+  let usersService: jest.Mocked<UsersService>;
   let router: jest.Mocked<Router>;
 
   beforeEach(() => {
@@ -82,6 +85,10 @@ describe('FileProcessingEffects', () => {
       confirmComparison: jest.fn(),
     };
 
+    const usersServiceStub = {
+      getUsers: jest.fn(),
+    };
+
     const routerStub = {
       navigate: jest.fn(),
     };
@@ -96,6 +103,7 @@ describe('FileProcessingEffects', () => {
         { provide: CalculationsService, useValue: calculationsServiceStub },
         { provide: TransformationService, useValue: transformationServiceStub },
         { provide: ComparisonResultsService, useValue: comparisonResultsServiceStub },
+        { provide: UsersService, useValue: usersServiceStub },
         { provide: Router, useValue: routerStub },
         provideMockActions(() => actions$),
         provideMockStore(),
@@ -110,6 +118,7 @@ describe('FileProcessingEffects', () => {
     calculationsService = TestBed.inject(CalculationsService) as jest.Mocked<CalculationsService>;
     transformationService = TestBed.inject(TransformationService) as jest.Mocked<TransformationService>;
     comparisonResultsService = TestBed.inject(ComparisonResultsService) as jest.Mocked<ComparisonResultsService>;
+    usersService = TestBed.inject(UsersService) as jest.Mocked<UsersService>;
     router = TestBed.inject(Router) as jest.Mocked<Router>;
   });
 
@@ -714,7 +723,9 @@ describe('FileProcessingEffects', () => {
         hasChanges: true,
         fileId,
         primaryKeyChanges: [{ previousPrimaryKeys: ['OldPK'], newPrimaryKey: ['NewPK'] }],
-        mappingChanges: [{ sourceField: 'Source', previousTargetFields: ['OldTarget'], newTargetFields: ['NewTarget'] }],
+        mappingChanges: [
+          { sourceField: 'Source', previousTargetFields: ['OldTarget'], newTargetFields: ['NewTarget'] },
+        ],
         calculationChanges: [{ targetField: 'Field', previousFormula: 'OldFormula', newFormula: 'NewFormula' }],
       };
       calculationsService.getCalculationChanges.mockReturnValue(of(changes));
@@ -1232,7 +1243,7 @@ describe('FileProcessingEffects', () => {
       actions$.next(FileProcessingActions.saveCalculations({ fileId, calculations, primaryKeyTargetFields }));
       const result = await resultPromise;
 
-      expect(result).toEqual(FileProcessingActions.saveCalculationsSuccess());
+      expect(result).toEqual(FileProcessingActions.saveCalculationsSuccess({ calculations }));
       expect(calculationsService.saveCalculations).toHaveBeenCalledWith({
         fileId,
         calculations,
@@ -1295,6 +1306,54 @@ describe('FileProcessingEffects', () => {
       expect(result).toEqual(
         FileProcessingActions.confirmCalculationsFailure({ error: 'Failed to confirm calculations' })
       );
+    });
+  });
+
+  describe('loadUsers$', () => {
+    const mockUsers: User[] = [
+      { userId: 'u1', firstName: 'Alice', lastName: 'Smith', email: 'alice@example.com' },
+      { userId: 'u2', firstName: 'Bob', lastName: 'Jones', email: 'bob@example.com' },
+    ];
+
+    it('should dispatch loadUsersSuccess with returned users', async () => {
+      usersService.getUsers.mockReturnValue(of(mockUsers));
+
+      const resultPromise = firstValueFrom(effects.loadUsers$);
+      actions$.next(FileProcessingActions.loadUsers());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.loadUsersSuccess({ users: mockUsers }));
+      expect(usersService.getUsers).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch loadUsersFailure with error message when service throws an Error', async () => {
+      usersService.getUsers.mockReturnValue(throwError(() => new Error('Network error')));
+
+      const resultPromise = firstValueFrom(effects.loadUsers$);
+      actions$.next(FileProcessingActions.loadUsers());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.loadUsersFailure({ error: 'Network error' }));
+    });
+
+    it('should dispatch loadUsersFailure with fallback message when error has no message', async () => {
+      usersService.getUsers.mockReturnValue(throwError(() => ({ code: 500 })));
+
+      const resultPromise = firstValueFrom(effects.loadUsers$);
+      actions$.next(FileProcessingActions.loadUsers());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.loadUsersFailure({ error: 'Failed to load users' }));
+    });
+
+    it('should dispatch loadUsersFailure with fallback message when null is thrown', async () => {
+      usersService.getUsers.mockReturnValue(throwError(() => null));
+
+      const resultPromise = firstValueFrom(effects.loadUsers$);
+      actions$.next(FileProcessingActions.loadUsers());
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.loadUsersFailure({ error: 'Failed to load users' }));
     });
   });
 });

@@ -19,7 +19,7 @@ describe('MenuHomeConfig', () => {
       return <any>{ id: 'menuMyBoms' };
     },
     search() {
-      return <any>{ id: "menuSearch" };
+      return <any>{ id: 'menuSearch' };
     },
     myDistributors() {
       return <any>{ id: 'menuMyDistributors' };
@@ -45,7 +45,7 @@ describe('MenuHomeConfig', () => {
     isDistributorPortalEnabled$: of(true),
   };
 
-   const SearchStateServiceStub: any = <any>{
+  const SearchStateServiceStub: any = <any>{
     isSearchItemEnabled$: of(true),
   };
 
@@ -82,15 +82,14 @@ describe('MenuHomeConfig', () => {
     link: '',
     icon: '',
     items: [],
-  }
+  };
   const priceFileProcessingMockData = {
     id: 'menuPriceFileProcessing',
     text: '',
     link: '',
     icon: '',
     items: [],
-  }
-
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -134,9 +133,7 @@ describe('MenuHomeConfig', () => {
 
   it('should get the home menu with MyBoms', () => {
     let featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    spyOnProperty(featureFlagsApi, 'featureFlagData$').and.returnValue(
-      of(<any>{ SX_MyBomsGrid: true })
-    );
+    spyOnProperty(featureFlagsApi, 'featureFlagData$').and.returnValue(of(<any>{ SX_MyBomsGrid: true }));
     const subject = TestBed.inject(MenuHomeConfig);
 
     const emissions = [];
@@ -172,7 +169,7 @@ describe('MenuHomeConfig', () => {
     expect(emissions[0].menuTop[3].id).toEqual('menuContractorManagement');
   });
 
-it('should allow to push in array ', () => {
+  it('should allow to push in array ', () => {
     const mockData = [];
 
     const subject = TestBed.inject(MenuHomeConfig);

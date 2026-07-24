@@ -19,7 +19,7 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
   selector: 'mep-break-work-breakdown-structure',
   templateUrl: './break-work-breakdown-structure.component.html',
   styleUrls: ['./break-work-breakdown-structure.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
   @Output() wbsBreakdownsChanged: EventEmitter<Breakdown[]> = new EventEmitter();

@@ -1,6 +1,6 @@
-import { NgZone } from "@angular/core";
-import { LocalStorageService } from "./local-storage.service";
-import { TestBed } from "@angular/core/testing";
+import { NgZone } from '@angular/core';
+import { LocalStorageService } from './local-storage.service';
+import { TestBed } from '@angular/core/testing';
 
 describe('LocalStorageService', () => {
   let service: LocalStorageService;
@@ -10,7 +10,6 @@ describe('LocalStorageService', () => {
   Storage.prototype.setItem = jest.fn();
 
   beforeEach(() => {
-
     TestBed.configureTestingModule({
       providers: [LocalStorageService],
     });
@@ -23,7 +22,6 @@ describe('LocalStorageService', () => {
     TestBed.inject(NgZone);
     expect(service).toBeTruthy();
   });
-
 
   it('should call localStorage.setItem with the correct arguments', () => {
     TestBed.inject(NgZone);
@@ -49,7 +47,7 @@ describe('LocalStorageService', () => {
 
   it('should return the correct value when localStorage.getItem returns a value', () => {
     TestBed.inject(NgZone);
-    const getItemSpy = jest.spyOn(localStorage, 'getItem').mockReturnValue(JSON.stringify({ testKey: 'testValue' }))
+    const getItemSpy = jest.spyOn(localStorage, 'getItem').mockReturnValue(JSON.stringify({ testKey: 'testValue' }));
     const mockKey = 'mockKey';
 
     const result = service.getStorage(mockKey);

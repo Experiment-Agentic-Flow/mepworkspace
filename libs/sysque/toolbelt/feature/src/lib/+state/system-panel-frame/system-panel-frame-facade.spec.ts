@@ -108,7 +108,7 @@ describe('SystemPanelFrameFacade', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
   };
 
   beforeEach(() => {
@@ -132,7 +132,7 @@ describe('SystemPanelFrameFacade', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
-  })
+  });
 
   it('should return the add fitting mode state', () => {
     const spy = jest.spyOn(stateManager, 'getAddFittingModeState');
@@ -188,8 +188,8 @@ describe('SystemPanelFrameFacade', () => {
     const spy = jest.spyOn(dataInitializerService, 'initializeFittingsList').mockResolvedValue([]);
 
     await facade.getFittingsList(systemName, category, isSysQueConnect);
-    
-    expect(spy).toHaveBeenCalledWith(systemName, category, isSysQueConnect);    
+
+    expect(spy).toHaveBeenCalledWith(systemName, category, isSysQueConnect);
   });
 
   it('should update localStorage when updateLocalStorage is called', () => {
@@ -259,7 +259,7 @@ describe('SystemPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
 
     const result = facade.getTooltipItemInfo(item, 'Conduit');
@@ -425,7 +425,7 @@ describe('SystemPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -436,7 +436,11 @@ describe('SystemPanelFrameFacade', () => {
 
     const expectedResult: Item[] = await facade.getFittings(systemName, categoryName);
 
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName, false]);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [
+      systemName,
+      categoryName,
+      false,
+    ]);
     expect(expectedResult).toEqual(mockResult);
   });
 

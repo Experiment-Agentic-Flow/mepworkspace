@@ -1,7 +1,7 @@
 # SXMobile
 
 **MepWorkspace Trigger**  
-[![Build Status](https://builddashboardservice.mepdevelopment.com/api/build/MEPPTF-V2PWTS-latest)](https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS/latest)    
+[![Build Status](https://builddashboardservice.mepdevelopment.com/api/build/MEPPTF-V2PWTS-latest)](https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS/latest)  
 [![Build Status](https://builddashboardservice.mepdevelopment.com/api/history/MEPPTF-V2PWTS)](https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS/latest)  
 **WorkspaceSXMobile**  
 [![Build Status](https://builddashboardservice.mepdevelopment.com/api/build/MEPPTF-PCSXM-latest)](https://bamboo.trimble.tools/browse/MEPPTF-PCSXM/latest)  
@@ -136,24 +136,25 @@ See [Workspace README](../../README.md) for workspace-wide prerequisites, setup,
 SXMobile uses multiple license layers:
 
 - **Product entitlement license (business access):**
-	- Business access requires one of these license paths: **TSL license** or **Mobile (EMS) license**.
-	- Primary flow checks Mobile/EMS license (configured via `licenseFeatures`) through shared `mep-license` data-access.
-	- If no valid Mobile/EMS license is found, fallback checks TSL entitlement (`TSO Entitlement`) via `LicenseApiService`.
+  - Business access requires one of these license paths: **TSL license** or **Mobile (EMS) license**.
+  - Primary flow checks Mobile/EMS license (configured via `licenseFeatures`) through shared `mep-license` data-access.
+  - If no valid Mobile/EMS license is found, fallback checks TSL entitlement (`TSO Entitlement`) via `LicenseApiService`.
 - **UI license (technical dependencies):**
-	- **DevExtreme** is used directly in SXMobile and validated at app startup (`validateDevExtremeLicense()`).
-	- License key files are generated at install time by workspace scripts (`setup-dx.mjs`, `setup-wijmo.mjs`) using environment variables (`DEVEXTREME_LICENSE_KEY`, `WIJMO_LICENSE_KEY`) or CI secrets.
+  - **DevExtreme** is used directly in SXMobile and validated at app startup (`validateDevExtremeLicense()`).
+  - License key files are generated at install time by workspace scripts (`setup-dx.mjs`, `setup-wijmo.mjs`) using environment variables (`DEVEXTREME_LICENSE_KEY`, `WIJMO_LICENSE_KEY`) or CI secrets.
 
 For SXMobile, the DevExtreme license is required for production deployments. Local development does not require a DevExtreme production license key.
 
 ## Deployment <a name="deployment" id="deployment"></a>
 
-| Environment | Trigger | Branch Flow | Tag Rule |
-| ----------- | ------- | ----------- | -------- |
-| DEV | Merge event | merge into `develop` | Not required |
-| STG | Merge event | merge from `develop` into `main/sxmobile` | tag latest commit on `main/sxmobile` using `sxmobile/stg/<year>/<week-number>/<deploy-number>` |
-| PROD | Tag event + Spinnaker manual judgment approval | tag latest commit on `main/sxmobile` | `sxmobile/prod/<year>/<week-number>/<deploy-number>` |
+| Environment | Trigger                                        | Branch Flow                               | Tag Rule                                                                                       |
+| ----------- | ---------------------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| DEV         | Merge event                                    | merge into `develop`                      | Not required                                                                                   |
+| STG         | Merge event                                    | merge from `develop` into `main/sxmobile` | tag latest commit on `main/sxmobile` using `sxmobile/stg/<year>/<week-number>/<deploy-number>` |
+| PROD        | Tag event + Spinnaker manual judgment approval | tag latest commit on `main/sxmobile`      | `sxmobile/prod/<year>/<week-number>/<deploy-number>`                                           |
 
 **STG merge flow (recommended)**:
+
 - Go to [Bitbucket](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse)
 - Create pull request from **develop** branch to **main/sxmobile** branch
 - Merge pull request after it was approved by 2 colleagues
@@ -167,6 +168,7 @@ For SXMobile, the DevExtreme license is required for production deployments. Loc
 **STG tag example:** `sxmobile/stg/2026/10/1`
 
 Tag format explanation:
+
 - `2026` = release year
 - `10` = week number in that year
 - `1` = deployment sequence number for that week
@@ -175,11 +177,11 @@ Tag format explanation:
 
 ### UI Environments
 
-| Environment | URL                         |
-| ----------- | --------------------------- |
-| DEV         | [View](https://dev-sxmobile.trimbleplatform.ninja/)
-| STG         | [View](https://stg-sxmobile.trimbleplatform.ninja)
-| PROD        | [View](https://supplierxchangefield.trimble.com/)
+| Environment | URL                                                 |
+| ----------- | --------------------------------------------------- |
+| DEV         | [View](https://dev-sxmobile.trimbleplatform.ninja/) |
+| STG         | [View](https://stg-sxmobile.trimbleplatform.ninja)  |
+| PROD        | [View](https://supplierxchangefield.trimble.com/)   |
 
 ## Logs <a name="logs" id="logs"></a>
 
@@ -199,15 +201,15 @@ Tag format explanation:
 
 ### Gainsight
 
-| Service           | URL                               | Notes                 |
-| ----------------- | --------------------------------- | --------------------- |
+| Service           | URL                               | Notes                                                                                             |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Gainsight&nbsp;PX | [View](https://app.aptrinsic.com) | Search for the application 'Supplier Xchange Mobile'. If you don't have access, ask your manager. |
 
 ## Documentation <a name="documentation" id="documentation"></a>
 
 - [Regression testing](https://docs.google.com/spreadsheets/d/1FmmaiN6KgfCeSETZHgpj1B5aaaPRHcOB73tf1qHdS64/edit?usp=sharing)
 - [Testing Guide (Google Doc)](https://docs.google.com/document/d/11TkyVtz2z7Q6U9tetHWok0drB44wMRrFHfVCcJvVh30/edit?tab=t.0#heading=h.oq5hl1f93dy) - Contains information about resolutions used in past testing, the TSL workflow, and links to older Excel test scenario spreadsheets
-	- Note: test users listed in this document are no longer valid. For testing access, ask the team for updated credentials.
+  - Note: test users listed in this document are no longer valid. For testing access, ask the team for updated credentials.
 - [Workspace README](../../README.md) - Monorepo overview and common commands
 - [Nx Patterns](../../.github/skills/nx-patterns/SKILL.md) - Layering and dependency conventions
 - [Angular Patterns](../../.github/skills/angular-patterns/SKILL.md) - Angular implementation guidance

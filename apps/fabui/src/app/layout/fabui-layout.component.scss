@@ -261,7 +261,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  color: var(--modus-wc-color-base-900);
+  color: var(--fab-color-text-primary);
   text-decoration: none;
   transition: all 0.2s;
   border-radius: 0.375rem;
@@ -336,7 +336,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.625rem 1rem 0.625rem 2.5rem;
-  color: var(--modus-wc-color-base-900);
+  color: var(--fab-color-text-primary);
   text-decoration: none;
   transition: all 0.2s;
   font-size: 0.875rem;
@@ -382,7 +382,7 @@
 .sub-nav-icon {
   font-size: 18px;
   flex-shrink: 0;
-  color: var(--modus-wc-color-base-900);
+  color: var(--fab-color-text-primary);
   transition: color 0.2s;
 }
 
@@ -437,7 +437,7 @@
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  color: var(--modus-wc-color-base-900);
+  color: var(--fab-color-text-primary);
   transition: all 0.2s;
   border-radius: 0.375rem;
   padding: 0.375rem 0.75rem;
@@ -468,7 +468,7 @@
   .user-name {
     font-size: 0.875rem;
     font-weight: 500;
-    color: var(--modus-wc-color-base-900);
+    color: var(--fab-color-text-primary);
 
     @media (max-width: 768px) {
       display: none;
@@ -477,7 +477,7 @@
 
   .chevron-icon {
     font-size: 20px;
-    color: var(--modus-wc-color-base-900);
+    color: var(--fab-color-text-primary);
   }
 }
 
@@ -526,7 +526,7 @@
 .dropdown-user-name {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--modus-wc-color-base-900);
+  color: var(--fab-color-text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -546,7 +546,7 @@
   padding: 0.75rem 1rem;
   background: none;
   border: none;
-  color: var(--modus-wc-color-base-900);
+  color: var(--fab-color-text-primary);
   font-size: 0.875rem;
   cursor: pointer;
   transition: background-color 0.2s;
@@ -554,7 +554,7 @@
 
   .modus-icons {
     font-size: 1.25rem;
-    color: var(--modus-wc-color-base-900);
+    color: var(--fab-color-text-primary);
   }
 
   &:hover {

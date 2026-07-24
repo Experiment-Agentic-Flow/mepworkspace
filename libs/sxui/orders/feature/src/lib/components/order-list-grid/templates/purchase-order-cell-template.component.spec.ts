@@ -17,7 +17,11 @@ validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column dataField="purchaseOrderNo" caption="PO" cellTemplate="purchaseOrderTemplate"></dxi-data-grid-column>
+    <dxi-data-grid-column
+      dataField="purchaseOrderNo"
+      caption="PO"
+      cellTemplate="purchaseOrderTemplate"
+    ></dxi-data-grid-column>
     <mep-purchase-order-cell-template></mep-purchase-order-cell-template>
   </dx-data-grid>`,
   standalone: false,

@@ -15,9 +15,7 @@ export class ProcurementProjectsStateService extends StateService {
   sessionToken$: Observable<SessionToken>;
   isProjectAddressVisible$: Observable<boolean>;
 
-  constructor(
-    private readonly mepAuthenticateFacade: MepAuthenticateFacade,
-  ) {
+  constructor(private readonly mepAuthenticateFacade: MepAuthenticateFacade) {
     super();
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.sessionToken$ = this.mepAuthenticateFacade.sessionToken$;

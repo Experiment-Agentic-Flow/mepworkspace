@@ -10,6 +10,6 @@ import { SysqueCheckBoxContainerComponent } from './sysque-check-box-container.c
   declarations: [SysqueCheckBoxContainerComponent],
   imports: [CommonModule],
   exports: [SysqueCheckBoxContainerComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueCheckBoxContainerModule {}

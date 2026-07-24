@@ -9,12 +9,12 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
   selector: 'mep-hangers-shell',
   templateUrl: './hangers-shell.component.html',
   styleUrls: ['./hangers-shell.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class HangersShellComponent implements OnInit {
-  constructor(private messageHandler: DotNetRequestMessageService) { }
+  constructor(private messageHandler: DotNetRequestMessageService) {}
 
-  ngOnInit() {} 
+  ngOnInit() {}
 
   // Send OnResizeCommand to the client side, in order to be able to resize the
   // entire window, without changing the client source code

@@ -11,56 +11,56 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
 
 describe('CableTraySystemFacade', () => {
-    let facade: CableTraySystemFacade;
-    let localStorageService: LocalStorageService;
-    let backendServiceMock = <BackendService><unknown>{
-        applyPanelDataLogic: jest.fn().mockReturnValue(true),
-        messageHandler: {
-            sendRequestAsync: jest.fn(),
-        },
-    }
+  let facade: CableTraySystemFacade;
+  let localStorageService: LocalStorageService;
+  let backendServiceMock = <BackendService>(<unknown>{
+    applyPanelDataLogic: jest.fn().mockReturnValue(true),
+    messageHandler: {
+      sendRequestAsync: jest.fn(),
+    },
+  });
 
-    beforeEach(() => {
-        TestBed.configureTestingModule({
-            providers: [
-                CableTraySystemFacade,
-                provideMockStore(),
-                { provide: LocalStorageService, useValue: { getStorage: jest.fn() } },
-                { provide: BackendService, useValue: backendServiceMock }
-            ],
-        });
-        facade = new CableTraySystemFacade(TestBed.inject(LocalStorageService), TestBed.inject(BackendService));
-        localStorageService = TestBed.inject(LocalStorageService);
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        CableTraySystemFacade,
+        provideMockStore(),
+        { provide: LocalStorageService, useValue: { getStorage: jest.fn() } },
+        { provide: BackendService, useValue: backendServiceMock },
+      ],
     });
+    facade = new CableTraySystemFacade(TestBed.inject(LocalStorageService), TestBed.inject(BackendService));
+    localStorageService = TestBed.inject(LocalStorageService);
+  });
 
-    it('should apply wire fill spec', () => {
-        const panelData: SelectedPanelDataItem = {
-            selectedProjectName: 'project',
-            selectedPanelName: '',
-            selectedCircuitLists: [],
-            selectedSystemName: 'system',
-            selectedCategory: 'testcategory',
-            selectedWireFillSpec: 'wirefillspec'
-          };
+  it('should apply wire fill spec', () => {
+    const panelData: SelectedPanelDataItem = {
+      selectedProjectName: 'project',
+      selectedPanelName: '',
+      selectedCircuitLists: [],
+      selectedSystemName: 'system',
+      selectedCategory: 'testcategory',
+      selectedWireFillSpec: 'wirefillspec',
+    };
 
-        jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync');
+    jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync');
 
-        facade.applyPanelDataLogic(panelData,true);
+    facade.applyPanelDataLogic(panelData, true);
 
-        expect(backendServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
-            GlobalConstants.ApplyPanelDataLogic,[panelData, true]
-        );
-    });
+    expect(backendServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
+      GlobalConstants.ApplyPanelDataLogic,
+      [panelData, true]
+    );
+  });
 
-    it('should get local storage', () => {
-        const key = 'testKey';
-        const expectedValue = 'testValue';
-        jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedValue);
+  it('should get local storage', () => {
+    const key = 'testKey';
+    const expectedValue = 'testValue';
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedValue);
 
-        const result = facade.getLocalStorage(key);
+    const result = facade.getLocalStorage(key);
 
-        expect(localStorageService.getStorage).toHaveBeenCalledWith(key);
-        expect(result).toEqual(expectedValue);
-    });
-
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(key);
+    expect(result).toEqual(expectedValue);
+  });
 });

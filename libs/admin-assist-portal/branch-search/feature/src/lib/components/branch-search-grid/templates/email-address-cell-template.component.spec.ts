@@ -7,29 +7,25 @@ import { EmailAddressCellTemplateComponent } from './email-address-cell-template
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column
-      dataField="users"
-      caption="Email"
-      cellTemplate="emailAddressTemplate"
-    ></dxi-data-grid-column>
+    <dxi-data-grid-column dataField="users" caption="Email" cellTemplate="emailAddressTemplate"></dxi-data-grid-column>
     <mep-email-address-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
     ></mep-email-address-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
     {
-      users: [ 
+      users: [
         {
           tsoUserId: 1,
           userStatus: 'Active',
           emailAddress: 'vlad_dancu@trimble.com',
           firstName: 'Vlad',
-          lastName: 'Dancu'
-        } 
+          lastName: 'Dancu',
+        },
       ] as User[],
     },
   ];
@@ -38,15 +34,13 @@ class WrapperComponent {
 }
 
 describe('EmailAddressCellTemplateComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule],
-        declarations: [WrapperComponent, EmailAddressCellTemplateComponent],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule],
+      declarations: [WrapperComponent, EmailAddressCellTemplateComponent],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
@@ -78,16 +72,16 @@ describe('EmailAddressCellTemplateComponent', () => {
 
   it('should handle no email addresses gracefully', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;  
+    const component = fixture.componentInstance;
     component.dataSource[0].users = [];
 
     fixture.detectChanges();
-    tick(100);  
-    
+    tick(100);
+
     const emailSpan = fixture.debugElement.nativeElement.querySelector('#emailAddress0') as HTMLSpanElement;
     expect(emailSpan).toBeNull();
   }));
-  
+
   it('should not display dropdown when only one email address is present', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
@@ -101,15 +95,13 @@ describe('EmailAddressCellTemplateComponent', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
 
-    component.dataSource[0].users.push(
-      {
-        tsoUserId: 2,
-        userStatus: 'Active',
-        emailAddress: 'test@gmail.com',
-        firstName: 'Test',
-        lastName: 'User'
-      }
-    );
+    component.dataSource[0].users.push({
+      tsoUserId: 2,
+      userStatus: 'Active',
+      emailAddress: 'test@gmail.com',
+      firstName: 'Test',
+      lastName: 'User',
+    });
 
     fixture.detectChanges();
     tick(100);

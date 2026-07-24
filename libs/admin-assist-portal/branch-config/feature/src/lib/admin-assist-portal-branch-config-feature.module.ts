@@ -11,7 +11,7 @@ export const branchConfigFeatureRoutes: Routes = [
   {
     path: ':id',
     component: BranchConfigComponent,
-  }
+  },
 ];
 
 @NgModule({
@@ -21,7 +21,7 @@ export const branchConfigFeatureRoutes: Routes = [
     TranslocoModule,
     TranslocoLocaleModule,
     AdminAssistPortalSharedFeatureModule,
-    RouterModule.forChild(branchConfigFeatureRoutes)
+    RouterModule.forChild(branchConfigFeatureRoutes),
   ],
   declarations: [BranchConfigComponent],
   providers: [
@@ -29,7 +29,7 @@ export const branchConfigFeatureRoutes: Routes = [
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
+    },
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

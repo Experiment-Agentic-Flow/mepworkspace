@@ -6,7 +6,7 @@ import { DEFAULT_IMAGE, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/
   selector: 'mep-manufacturers-item',
   templateUrl: './manufacturers-item.component.html',
   styleUrls: ['./manufacturers-item.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ManufacturersItemComponent {
   @Input() manufacturer: Manufacturer;

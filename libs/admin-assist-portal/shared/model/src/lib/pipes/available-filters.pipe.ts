@@ -6,9 +6,9 @@ export class AvailableFiltersPipe implements PipeTransform {
     if (!allOptions) return [];
     if (!allActiveFilters) return allOptions;
 
-    const takenIds = allActiveFilters.map(f => f.id);
+    const takenIds = allActiveFilters.map((f) => f.id);
 
-    return allOptions.filter(opt => {
+    return allOptions.filter((opt) => {
       return !takenIds.includes(opt.id) || opt.id === currentId;
     });
   }

@@ -33,6 +33,7 @@ export const ASSEMBLY_TAKEOFF_FEATURE_KEY = 'assemblyTakeoff';
 /** Map of StageHeader arrays keyed by AssemblyCategory */
 type StageHeadersMap = Record<string, StageHeader[]>;
 
+const DEFAULT_LENGTH = 1;
 const DEFAULT_LENGTH_ADDITION = 15;
 const DEFAULT_NUMBER_OF_RUNS = 1;
 const DEFAULT_LENGTH_MULTIPLIER = 1;
@@ -69,7 +70,7 @@ export const initialState: AssemblyTakeoffState = {
   selectedStageHeader: undefined,
   stageHeaders: {},
   selectedStageItem: undefined,
-  assemblyItems: undefined,
+  assemblyItems: [],
   previewItems: [],
   previewTotalPrice: undefined,
   previewTotalLabor: undefined,
@@ -131,6 +132,9 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyType: action.assembly.assemblyType,
     specializedAssemblyDescription:
       action.assembly.assemblyCategory === AssemblyCategory.SpecializedBase ? action.assembly.description : undefined,
+    selectedStageHeader: state.selectedStageHeader
+      ? { ...state.selectedStageHeader, assemblyType: action.assembly.assemblyType }
+      : undefined,
     assemblyCategory: action.assembly.assemblyCategory,
     annotationGroupId: action.assembly.annotationGroupId,
     key: action.assembly.key,
@@ -151,8 +155,11 @@ export const assemblyTakeoffReducer = createReducer(
   on(AssemblyAction.assemblyCategoryChanged, (state, action) => ({
     ...state,
     assemblyCategory: action.category,
-    selectedStageHeader:
-      action.category === AssemblyCategory.SpecializedBase ? getSpecializedBaseHeader(state) : undefined,
+    assemblyType: undefined,
+    assemblyCount: undefined,
+    assemblyLength: undefined,
+    assemblyItems: [],
+    selectedStageHeader: undefined,
   })),
   on(AssemblyAction.assemblyCountChanged, (state, action) => {
     const assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { count: action.count });
@@ -440,7 +447,7 @@ export const assemblyTakeoffReducer = createReducer(
         assemblyItems: items,
         assemblyType: newAssemblyType,
         isAllAbsoluteAssembly,
-        selectedStageHeader: {...state.selectedStageHeader, assemblyType: newAssemblyType },
+        selectedStageHeader: { ...state.selectedStageHeader, assemblyType: newAssemblyType },
       };
     }
 
@@ -625,7 +632,8 @@ export const assemblyTakeoffReducer = createReducer(
       assemblyCategory: currentCategory,
       count: updatedHeader.count,
       length: updatedHeader.length,
-      lengthMultiplier: currentCategory === AssemblyCategory.SpecializedWiring ? updatedHeader.lengthMultiplier : undefined,
+      lengthMultiplier:
+        currentCategory === AssemblyCategory.SpecializedWiring ? updatedHeader.lengthMultiplier : undefined,
       lengthAddition: currentCategory === AssemblyCategory.SpecializedWiring ? updatedHeader.lengthAddition : undefined,
       parallelRuns: currentCategory === AssemblyCategory.SpecializedBase ? updatedHeader.numberOfRuns : undefined,
       runsToFill: currentCategory !== AssemblyCategory.SpecializedBase ? updatedHeader.numberOfRuns : undefined,
@@ -651,6 +659,22 @@ export const assemblyTakeoffReducer = createReducer(
       : undefined,
   })),
   on(AssemblyAction.specializedStageItemDeselected, (state) => {
+    if (state.assemblyCategory === AssemblyCategory.SpecializedBase) {
+      const items =
+        state.previewItems
+          .filter((item) => item.assemblyCategory === state.assemblyCategory)
+          .map((item) => item as AssemblyItem) ?? [];
+      const baseAssemblyHeader = getSpecializedBaseHeader(state);
+      return {
+        ...state,
+        assemblyCount: baseAssemblyHeader?.count,
+        assemblyLength: baseAssemblyHeader?.length,
+        assemblyType: baseAssemblyHeader?.assemblyType,
+        selectedStageHeader: baseAssemblyHeader,
+        assemblyItems: items,
+      };
+    }
+
     const listId = state.selectedStageItem?.listId;
     const listItem = listId
       ? state.specializedItems.find(
@@ -661,11 +685,11 @@ export const assemblyTakeoffReducer = createReducer(
     return {
       ...state,
       selectedStageItem: listItem,
+      assemblyType: undefined,
       assemblyCount: undefined,
       assemblyLength: undefined,
       assemblyItems: [],
-      selectedStageHeader:
-        state.assemblyCategory == AssemblyCategory.SpecializedBase ? getSpecializedBaseHeader(state) : undefined,
+      selectedStageHeader: undefined,
     };
   }),
   on(CoreTakeoffAction.descriptionUpdated, (state, action) => {
@@ -851,7 +875,7 @@ const getLastCreatedHeader = (state: AssemblyTakeoffState): StageHeader | undefi
 
 const getLength = (state: AssemblyTakeoffState): number | undefined => {
   if (state.assemblyCategory === AssemblyCategory.SpecializedWiring) {
-    return getSpecializedBaseHeader(state)?.length;
+    return getSpecializedBaseHeader(state)?.length ?? DEFAULT_LENGTH;
   }
   return state.assemblyLength;
 };
@@ -862,10 +886,7 @@ const getNumberOfRuns = (state: AssemblyTakeoffState): number | undefined => {
   }
   // try to use the number of runs from the last created header if it exists and is not the default value
   const lastCreatedHeader = getLastCreatedHeader(state);
-  if (
-    lastCreatedHeader &&
-    lastCreatedHeader.numberOfRuns !== DEFAULT_NUMBER_OF_RUNS
-  ) {
+  if (lastCreatedHeader && lastCreatedHeader.numberOfRuns !== DEFAULT_NUMBER_OF_RUNS) {
     return lastCreatedHeader?.numberOfRuns;
   }
   // if there are any headers for the SpecializedBase category, use the number of runs from the last one

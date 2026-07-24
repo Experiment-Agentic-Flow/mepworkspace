@@ -3,6 +3,7 @@ import { Action } from '@ngrx/store';
 import * as FileProcessingActions from './file-processing.actions';
 import {
   FileProcessingEntity,
+  User,
   MappingField,
   MappingOrigin,
   TargetField,
@@ -818,6 +819,80 @@ describe('FileProcessing Reducer', () => {
     });
   });
 
+  describe('saveCalculationsSuccess', () => {
+    it('should update calculations and originalCalculations with saved calculations', () => {
+      const calculations = [{ targetField: 'UPC', dataType: 'String', formula: null, sourceFields: [] }];
+      const action = FileProcessingActions.saveCalculationsSuccess({ calculations });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.calculations).toEqual(calculations);
+      expect(result.originalCalculations).toEqual(calculations);
+    });
+
+    it('should reset originalPrimaryKeyTargetFields to match primaryKeyTargetFields after save', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        primaryKeyTargetFields: ['UPC', 'GTIN'],
+        originalPrimaryKeyTargetFields: ['OldPK'],
+      };
+      const calculations = [{ targetField: 'UPC', dataType: 'String', formula: null, sourceFields: [] }];
+      const action = FileProcessingActions.saveCalculationsSuccess({ calculations });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.originalPrimaryKeyTargetFields).toEqual(['UPC', 'GTIN']);
+    });
+
+    it('should reset addedCalculationRows to empty after save', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        addedCalculationRows: [{ targetField: 'NewField', dataType: 'String', formula: null, sourceFields: [] }],
+      };
+      const calculations = [{ targetField: 'UPC', dataType: 'String', formula: null, sourceFields: [] }];
+      const action = FileProcessingActions.saveCalculationsSuccess({ calculations });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.addedCalculationRows).toEqual([]);
+    });
+
+    it('should reset dismissedCalculationFields to empty after save', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        dismissedCalculationFields: ['DismissedField', 'AnotherField'],
+      };
+      const calculations = [{ targetField: 'UPC', dataType: 'String', formula: null, sourceFields: [] }];
+      const action = FileProcessingActions.saveCalculationsSuccess({ calculations });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.dismissedCalculationFields).toEqual([]);
+    });
+
+    it('should reset all business rules tracking state after successful save', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        primaryKeyTargetFields: ['UPC', 'GTIN'],
+        originalPrimaryKeyTargetFields: ['OldPK'],
+        addedCalculationRows: [{ targetField: 'NewField', dataType: 'String', formula: null, sourceFields: [] }],
+        dismissedCalculationFields: ['DismissedField'],
+        calculations: [{ targetField: 'OldCalc', dataType: 'String', formula: null, sourceFields: [] }],
+        originalCalculations: [{ targetField: 'OldCalc', dataType: 'String', formula: null, sourceFields: [] }],
+      };
+      const newCalculations = [{ targetField: 'UPC', dataType: 'String', formula: null, sourceFields: [] }];
+      const action = FileProcessingActions.saveCalculationsSuccess({ calculations: newCalculations });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.calculations).toEqual(newCalculations);
+      expect(result.originalCalculations).toEqual(newCalculations);
+      expect(result.originalPrimaryKeyTargetFields).toEqual(['UPC', 'GTIN']);
+      expect(result.addedCalculationRows).toEqual([]);
+      expect(result.dismissedCalculationFields).toEqual([]);
+    });
+  });
+
   describe('getComparisonResultsSuccess', () => {
     it('should set comparisonResults in state', () => {
       const results = { fileId: 'file-123' } as any;
@@ -1370,6 +1445,29 @@ describe('FileProcessing Reducer', () => {
       const result = fileProcessingReducer(previousState, action);
 
       expect(result).toBe(previousState);
+    });
+  });
+
+  describe('loadUsers', () => {
+    const mockUsers: User[] = [
+      { userId: 'u1', firstName: 'Alice', lastName: 'Smith', email: 'alice@example.com' },
+      { userId: 'u2', firstName: 'Bob', lastName: 'Jones', email: 'bob@example.com' },
+    ];
+
+    it('should populate users on success', () => {
+      const action = FileProcessingActions.loadUsersSuccess({ users: mockUsers });
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.users).toEqual(mockUsers);
+    });
+
+    it('should clear users and set error on failure', () => {
+      const previousState: FileProcessingState = { ...initialFileProcessingState, users: mockUsers };
+      const action = FileProcessingActions.loadUsersFailure({ error: 'Failed' });
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.users).toEqual([]);
+      expect(result.error).toBe('Failed');
     });
   });
 });

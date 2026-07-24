@@ -8,9 +8,9 @@ import {
   SharedUserInterfaceMepGridNotificationsModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
-import { TranslocoService } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { DxTemplateModule } from 'devextreme-angular';
-import { featureScopeName } from '../../../transloco.scope';
+import { featureScopeFactory, featureScopeName } from '../../../transloco.scope';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import dxDataGrid, { Column } from 'devextreme/ui/data_grid';
@@ -18,23 +18,32 @@ import dxDataGrid, { Column } from 'devextreme/ui/data_grid';
 @Component({
   selector: 'mep-net-price-cell-template',
   template: `
-    <div
-      *dxTemplate="let cell of 'netPriceCellTemplate'"
-      [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField"
-      [title]="getCellTooltip(cell)"
-      [ngClass]="{
-        'cell-value-manually-changed': isCellManuallyChanged(cell),
-      }"
-      mepCellNotification
-      [notificationOption]="showCellNotification(cell)"
-    >
-      {{ cell.text }}
-    </div>
+    <ng-container *transloco="let t; prefix: 'takeoffSharedUi'">
+      <div
+        *dxTemplate="let cell of 'netPriceCellTemplate'"
+        [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField"
+        [title]="getCellTooltip(cell)"
+        [ngClass]="{
+          'cell-value-manually-changed': isCellManuallyChanged(cell),
+        }"
+        mepCellNotification
+        [notificationOption]="showCellNotification(cell)"
+      >
+        {{ cell.text }}
+      </div>
+    </ng-container>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, DxTemplateModule, SharedUserInterfaceMepGridNotificationsModule],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
+  imports: [CommonModule, DxTemplateModule, TranslocoModule, SharedUserInterfaceMepGridNotificationsModule],
 })
 export class NetPriceCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
@@ -74,7 +83,10 @@ export class NetPriceCellTemplateComponent extends BaseCellTemplateComponent {
       return;
     }
 
-    if (cell.data.priceOrigin === PriceOrigin.EstimatePriced || cell.data.priceOrigin === PriceOrigin.EstimateDiscounted) {
+    if (
+      cell.data.priceOrigin === PriceOrigin.EstimatePriced ||
+      cell.data.priceOrigin === PriceOrigin.EstimateDiscounted
+    ) {
       return this.createUserModifiedNetPriceNotification();
     }
 

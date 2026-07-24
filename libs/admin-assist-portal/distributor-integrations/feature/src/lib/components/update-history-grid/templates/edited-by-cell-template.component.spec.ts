@@ -25,7 +25,7 @@ class MockEditedByPipe implements PipeTransform {
       [isGroupingApplied]="isGroupingApplied"
     ></mep-edited-by-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -38,15 +38,13 @@ class WrapperComponent {
 }
 
 describe('EditedByCellTemplate', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, MockEditedByPipe],
-        declarations: [WrapperComponent, EditedByCellTemplateComponent],
-        schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule, MockEditedByPipe],
+      declarations: [WrapperComponent, EditedByCellTemplateComponent],
+      schemas: [NO_ERRORS_SCHEMA, CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

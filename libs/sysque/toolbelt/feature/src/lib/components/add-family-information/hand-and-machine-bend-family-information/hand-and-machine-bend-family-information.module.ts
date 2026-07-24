@@ -14,23 +14,25 @@ import { RouterModule, Routes } from '@angular/router';
 import { HandAndMachineBendFamilyInformation } from './hand-and-machine-bend-family-information.component';
 import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
-
-const routes: Routes = [{ path: 'dialog/hand-and-machine-bend-family-information-dialog', component: HandAndMachineBendFamilyInformation }];
+const routes: Routes = [
+  { path: 'dialog/hand-and-machine-bend-family-information-dialog', component: HandAndMachineBendFamilyInformation },
+];
 
 @NgModule({
   declarations: [HandAndMachineBendFamilyInformation],
   imports: [
-    CommonModule, 
+    CommonModule,
     SysquePropertiesListModule,
     SysqueDropdownConnectorsModule,
     SysqueToggleButtonModule,
     SysqueTextBoxDescriptionModule,
     SysqueDatagridSizeRangeModule,
-    DxButtonModule, 
+    DxButtonModule,
     DxTabPanelModule,
-    AlertModule, 
-    RouterModule.forChild(routes)],
+    AlertModule,
+    RouterModule.forChild(routes),
+  ],
   exports: [HandAndMachineBendFamilyInformation],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class HandAndMachineBendFamilyInformationModule {}

@@ -101,7 +101,7 @@ describe('SummaryGridComponent', () => {
       userId$: EMPTY,
       isPublishItemsForDistributorPricingSuccess$: EMPTY,
       isPublishItemsForDistributorPricingFailure$: EMPTY,
-      publishItemsForDistributorPricing: () => { },
+      publishItemsForDistributorPricing: () => {},
     });
 
     const summaryFacadeStub = MockService(SummaryFacade, {
@@ -305,9 +305,7 @@ describe('SummaryGridComponent', () => {
       stateService.sessionToken$ = of(<any>{ accessToken: 'access-token' });
 
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      jest
-        .spyOn(estimateLineItemSummaryService, 'getSummaryDataSource')
-        .mockReturnValue(['item 1', 'item 2'] as any);
+      jest.spyOn(estimateLineItemSummaryService, 'getSummaryDataSource').mockReturnValue(['item 1', 'item 2'] as any);
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
@@ -317,7 +315,6 @@ describe('SummaryGridComponent', () => {
     });
 
     it('should use selectedEstimateId and current group keys to create the summary data source', () => {
-
       const stateService = TestBed.inject(StateService);
       stateService.selectedEstimateId$ = of('estimate-id');
       stateService.sessionToken$ = of(<any>{ accessToken: 'access-token' });
@@ -663,7 +660,7 @@ describe('SummaryGridComponent', () => {
           element() {
             return grid;
           },
-          refresh() { },
+          refresh() {},
         },
       };
 
@@ -2441,7 +2438,7 @@ describe('SummaryGridComponent', () => {
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [
               { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary, componentProperties: { tsi: 'tsi-1' } },
-              { id: ['2'], itemId: 'item-id2', catalog: Catalog.ItemLibrary, componentProperties: { tsi: "tsi-2" } },
+              { id: ['2'], itemId: 'item-id2', catalog: Catalog.ItemLibrary, componentProperties: { tsi: 'tsi-2' } },
               { id: ['3'], itemId: 'item-id3', catalog: Catalog.BuildingData },
               { id: ['4'], itemId: 'item-id4', catalog: Catalog.TopazComponent },
             ],
@@ -2459,17 +2456,17 @@ describe('SummaryGridComponent', () => {
               size: undefined,
               uom: undefined,
               budget: undefined,
-              componentInstanceIds: ["1"]
+              componentInstanceIds: ['1'],
             }),
             expect.objectContaining({
-              identifier: "tsi-2",
+              identifier: 'tsi-2',
               source: IdentifierSource.LUCKINS,
               itemDescription: undefined,
               quantity: undefined,
               size: undefined,
               uom: undefined,
               budget: undefined,
-              componentInstanceIds: ["2"]
+              componentInstanceIds: ['2'],
             }),
             expect.objectContaining({
               identifier: 'item-id4',
@@ -2479,12 +2476,12 @@ describe('SummaryGridComponent', () => {
               size: undefined,
               uom: undefined,
               budget: undefined,
-              componentInstanceIds: ["4"]
+              componentInstanceIds: ['4'],
             }),
           ]);
         });
 
-         it('should  not publish ItemLibrary items without tsi code for supplier pricing when content type is UK and has FF for supplier price', () => {
+        it('should  not publish ItemLibrary items without tsi code for supplier pricing when content type is UK and has FF for supplier price', () => {
           const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
           jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
             if (flag === 'TruEst_SupplierPricing_CustomItems') {
@@ -2507,8 +2504,8 @@ describe('SummaryGridComponent', () => {
 
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [
-              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary, componentProperties: { } },
-              { id: ['2'], itemId: 'item-id2', catalog: Catalog.ItemLibrary, componentProperties: { } },
+              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary, componentProperties: {} },
+              { id: ['2'], itemId: 'item-id2', catalog: Catalog.ItemLibrary, componentProperties: {} },
             ],
           });
 
@@ -2561,7 +2558,7 @@ describe('SummaryGridComponent', () => {
               size: undefined,
               uom: undefined,
               budget: undefined,
-              componentInstanceIds: ["1"]
+              componentInstanceIds: ['1'],
             }),
 
             expect.objectContaining({
@@ -2572,7 +2569,7 @@ describe('SummaryGridComponent', () => {
               size: undefined,
               uom: undefined,
               budget: undefined,
-              componentInstanceIds: ["2"]
+              componentInstanceIds: ['2'],
             }),
             expect.objectContaining({
               identifier: 'item-id4',
@@ -2582,7 +2579,7 @@ describe('SummaryGridComponent', () => {
               size: undefined,
               uom: undefined,
               budget: undefined,
-              componentInstanceIds: ["4"]
+              componentInstanceIds: ['4'],
             }),
             expect.objectContaining({
               identifier: 'item-id5',
@@ -2592,11 +2589,10 @@ describe('SummaryGridComponent', () => {
               size: undefined,
               uom: undefined,
               budget: undefined,
-              componentInstanceIds: ["5"]
+              componentInstanceIds: ['5'],
             }),
           ]);
         });
-
 
         it('should not publish ItemLibrary without upc code for supplier pricing when content type is NA and has FF for supplier price', () => {
           const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
@@ -2629,7 +2625,7 @@ describe('SummaryGridComponent', () => {
           // Act
           getPricesToolbarItem.itemClicked({});
 
-           expect(stateService.publishItemsForDistributorPricing).not.toHaveBeenCalled();
+          expect(stateService.publishItemsForDistributorPricing).not.toHaveBeenCalled();
         });
 
         it(`should not publish the items for supplier pricing when unsupported supplier items dialog get cancelled`, () => {
@@ -2732,10 +2728,10 @@ describe('SummaryGridComponent', () => {
         let emit: boolean;
 
         fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
-          selectedRowsData: [{ id: 1, catalog: Catalog.ItemLibrary, componentProperties: {} },
-          { id: 2, catalog: Catalog.Assemblies, componentProperties: {} }
+          selectedRowsData: [
+            { id: 1, catalog: Catalog.ItemLibrary, componentProperties: {} },
+            { id: 2, catalog: Catalog.Assemblies, componentProperties: {} },
           ],
-
         });
 
         getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
@@ -3088,11 +3084,11 @@ describe('SummaryGridComponent', () => {
 
       component.mepGrid.dxGrid = <any>{
         instance: {
-          option() { },
+          option() {},
           columnOption: jest.fn(),
           beginUpdate: jest.fn(),
           endUpdate: jest.fn(),
-          getVisibleColumns() { },
+          getVisibleColumns() {},
         },
       };
     });

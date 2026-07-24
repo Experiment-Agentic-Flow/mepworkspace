@@ -1,165 +1,165 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { LoginComponent } from "./login.component";
-import { Router } from "@angular/router";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LoginComponent } from './login.component';
+import { Router } from '@angular/router';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
-import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes";
-import { StateService } from "../application-services/state.service";
-import { EMPTY, of } from "rxjs";
+import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
+import { StateService } from '../application-services/state.service';
+import { EMPTY, of } from 'rxjs';
 
 describe('LoginComponent', () => {
-    let component: LoginComponent;
-    let fixture: ComponentFixture<LoginComponent>;
+  let component: LoginComponent;
+  let fixture: ComponentFixture<LoginComponent>;
 
-    //#region Service Mocks
+  //#region Service Mocks
 
-    const routerStub = {
-        navigate: jest.fn()
-    } as Partial<Router>;
+  const routerStub = {
+    navigate: jest.fn(),
+  } as Partial<Router>;
 
-    const stateServiceStub = {
-        isAuthenticated$: EMPTY,
-        validAuthentication$: EMPTY,
-        tradeServiceUrl: 'https://example.com/trade-service'
-    };
+  const stateServiceStub = {
+    isAuthenticated$: EMPTY,
+    validAuthentication$: EMPTY,
+    tradeServiceUrl: 'https://example.com/trade-service',
+  };
 
-    //#endregion
+  //#endregion
 
-    //#region Unit Tests Setup
+  //#region Unit Tests Setup
 
-    beforeEach(() => {
-        TestBed.configureTestingModule({
-            declarations: [LoginComponent],
-            imports: [],
-            providers: [
-                { provide: Router, useFactory: () => routerStub },
-                { provide: StateService, useFactory: () => stateServiceStub },
-        provideZoneChangeDetection()
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      declarations: [LoginComponent],
+      imports: [],
+      providers: [
+        { provide: Router, useFactory: () => routerStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        provideZoneChangeDetection(),
       ],
-            schemas:[CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
-        }).compileComponents();
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
+    }).compileComponents();
 
-        fixture = TestBed.createComponent(LoginComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-    });
+    fixture = TestBed.createComponent(LoginComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
 
-    afterEach(() => {
-        stateServiceStub.isAuthenticated$ = EMPTY;
-        stateServiceStub.validAuthentication$ = EMPTY;
-        jest.clearAllMocks();
-    });
+  afterEach(() => {
+    stateServiceStub.isAuthenticated$ = EMPTY;
+    stateServiceStub.validAuthentication$ = EMPTY;
+    jest.clearAllMocks();
+  });
 
-    //#endregion
+  //#endregion
 
-    //#region Tests
+  //#region Tests
 
-    it("should create the component", () => {
-        expect(component).toBeTruthy()
-    });
+  it('should create the component', () => {
+    expect(component).toBeTruthy();
+  });
 
-    it("should initialize copyright years correctly", () => {
-        const currentYear = new Date().getFullYear();
-        expect(component.copyrightStartYear).toBe(2018);
-        expect(component.copyrightCurrentYear).toBe(currentYear);
-    });
+  it('should initialize copyright years correctly', () => {
+    const currentYear = new Date().getFullYear();
+    expect(component.copyrightStartYear).toBe(2018);
+    expect(component.copyrightCurrentYear).toBe(currentYear);
+  });
 
-    it("should initialize tradeServiceLink correctly", () => {
-        expect(component.tradeServiceLink).toBe(stateServiceStub.tradeServiceUrl);
-    });
+  it('should initialize tradeServiceLink correctly', () => {
+    expect(component.tradeServiceLink).toBe(stateServiceStub.tradeServiceUrl);
+  });
 
-    it("should navigate to the Transition page on signInClick", () => {
-        const router = TestBed.inject(Router);
-        const navigateSpy = jest.spyOn(router, 'navigate');
+  it('should navigate to the Transition page on signInClick', () => {
+    const router = TestBed.inject(Router);
+    const navigateSpy = jest.spyOn(router, 'navigate');
 
-        component.signInClick();
+    component.signInClick();
 
-        expect(navigateSpy).toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Transition]);
-    });
+    expect(navigateSpy).toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Transition]);
+  });
 
-     it('should call close on #error-modal dialog', () => {
-        const dialog = document.createElement('dialog');
-        dialog.id = 'error-modal';
-        dialog.close = jest.fn();
-        document.body.appendChild(dialog);
+  it('should call close on #error-modal dialog', () => {
+    const dialog = document.createElement('dialog');
+    dialog.id = 'error-modal';
+    dialog.close = jest.fn();
+    document.body.appendChild(dialog);
 
-        component.closeModal();
+    component.closeModal();
 
-        expect(dialog.close).toHaveBeenCalled();
-        document.body.removeChild(dialog);
-    });
+    expect(dialog.close).toHaveBeenCalled();
+    document.body.removeChild(dialog);
+  });
 
-    it('should show error modal if isInternalUser is false', () => {
-        localStorage.setItem('isInternalUser', JSON.stringify(false));
+  it('should show error modal if isInternalUser is false', () => {
+    localStorage.setItem('isInternalUser', JSON.stringify(false));
 
-        const dialog = document.createElement('dialog');
-        dialog.id = 'error-modal';
-        dialog.showModal = jest.fn();
-        document.body.appendChild(dialog);
+    const dialog = document.createElement('dialog');
+    dialog.id = 'error-modal';
+    dialog.showModal = jest.fn();
+    document.body.appendChild(dialog);
 
-        component.showErrorModal();
+    component.showErrorModal();
 
-        expect(dialog.showModal).toHaveBeenCalled();
-        expect(localStorage.getItem('isInternalUser')).toBeNull();
+    expect(dialog.showModal).toHaveBeenCalled();
+    expect(localStorage.getItem('isInternalUser')).toBeNull();
 
-        dialog.remove();
-    });
+    dialog.remove();
+  });
 
-    it('should call showErrorModal on window load', () => {
-        localStorage.setItem('isInternalUser', JSON.stringify(false));
+  it('should call showErrorModal on window load', () => {
+    localStorage.setItem('isInternalUser', JSON.stringify(false));
 
-        const dialog = document.createElement('dialog');
-        dialog.id = 'error-modal';
-        dialog.showModal = jest.fn();
-        document.body.appendChild(dialog);
+    const dialog = document.createElement('dialog');
+    dialog.id = 'error-modal';
+    dialog.showModal = jest.fn();
+    document.body.appendChild(dialog);
 
-        window.addEventListener('load', () => component.showErrorModal());
+    window.addEventListener('load', () => component.showErrorModal());
 
-        window.dispatchEvent(new Event('load'));
+    window.dispatchEvent(new Event('load'));
 
-        expect(dialog.showModal).toHaveBeenCalled();
-        expect(localStorage.getItem('isInternalUser')).toBeNull();
+    expect(dialog.showModal).toHaveBeenCalled();
+    expect(localStorage.getItem('isInternalUser')).toBeNull();
 
-        dialog.remove();
-    });
+    dialog.remove();
+  });
 
-    it('should navigate to Home page if the authentication is valid', () => {
-        const router = TestBed.inject(Router);
-        const stateService = TestBed.inject(StateService);
-        const navigateSpy = jest.spyOn(router, 'navigate');
+  it('should navigate to Home page if the authentication is valid', () => {
+    const router = TestBed.inject(Router);
+    const stateService = TestBed.inject(StateService);
+    const navigateSpy = jest.spyOn(router, 'navigate');
 
-        stateService.isAuthenticated$ = of(true);
-        stateService.validAuthentication$ = of(true);
+    stateService.isAuthenticated$ = of(true);
+    stateService.validAuthentication$ = of(true);
 
-        component.ngOnInit();
+    component.ngOnInit();
 
-        expect(navigateSpy).toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Home]);
-    });
+    expect(navigateSpy).toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Home]);
+  });
 
-    it('should not navigate to Home page if the authentication is invalid', () => {
-        const router = TestBed.inject(Router);
-        const stateService = TestBed.inject(StateService);
-        const navigateSpy = jest.spyOn(router, 'navigate');
+  it('should not navigate to Home page if the authentication is invalid', () => {
+    const router = TestBed.inject(Router);
+    const stateService = TestBed.inject(StateService);
+    const navigateSpy = jest.spyOn(router, 'navigate');
 
-        stateService.isAuthenticated$ = of(true);
-        stateService.validAuthentication$ = of(false);
+    stateService.isAuthenticated$ = of(true);
+    stateService.validAuthentication$ = of(false);
 
-        component.ngOnInit();
+    component.ngOnInit();
 
-        expect(navigateSpy).not.toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Home]);
-    });
+    expect(navigateSpy).not.toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Home]);
+  });
 
-    it('should not navigate to Home page in case user is not authenticated', () => {
-        const router = TestBed.inject(Router);
-        const stateService = TestBed.inject(StateService);
-        const navigateSpy = jest.spyOn(router, 'navigate');
+  it('should not navigate to Home page in case user is not authenticated', () => {
+    const router = TestBed.inject(Router);
+    const stateService = TestBed.inject(StateService);
+    const navigateSpy = jest.spyOn(router, 'navigate');
 
-        stateService.isAuthenticated$ = of(false);
-        stateService.validAuthentication$ = of(false);
+    stateService.isAuthenticated$ = of(false);
+    stateService.validAuthentication$ = of(false);
 
-        component.ngOnInit();
+    component.ngOnInit();
 
-        expect(navigateSpy).not.toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Home]);
-    });
+    expect(navigateSpy).not.toHaveBeenCalledWith(['/', AdminAssistPortalRoutes.Home]);
+  });
 
-    //#endregion
+  //#endregion
 });

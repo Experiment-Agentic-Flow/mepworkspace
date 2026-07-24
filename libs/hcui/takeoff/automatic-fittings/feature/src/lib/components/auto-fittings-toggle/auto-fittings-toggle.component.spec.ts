@@ -41,7 +41,7 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
       providers: [
         { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacade },
         { provide: CoreTakeoffApi, useValue: coreTakeoffApiMock },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

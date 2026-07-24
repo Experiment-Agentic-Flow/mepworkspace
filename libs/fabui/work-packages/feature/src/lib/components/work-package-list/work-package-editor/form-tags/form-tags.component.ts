@@ -7,7 +7,7 @@ import { TagsFacade } from '@hcworkspace/fabui/shared/tags/data-access';
 import { TagType } from '@hcworkspace/fabui/shared/tags/models';
 import { IWorkPackage } from '@hcworkspace/fabui/work-packages/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { debounceTime, distinctUntilChanged, map, startWith } from 'rxjs';
+import { debounceTime, distinctUntilChanged, filter, map, startWith } from 'rxjs';
 import { featureScopeFactory } from '../../../../transloco.scope';
 
 type TagsFormGroup = FormGroup<{
@@ -36,6 +36,7 @@ export class WpFormTagsComponent {
 
   readonly valueChange = output<{ tags: string[] }>();
   readonly validityChange = output<boolean>();
+  readonly touched = output<void>();
 
   private readonly formBuilder = inject(FormBuilder);
   private readonly tagsFacade = inject(TagsFacade);
@@ -68,6 +69,25 @@ export class WpFormTagsComponent {
       .slice(0, 10);
   });
 
+  readonly showCreateOption = computed(() => {
+    const query = this.tagQuery();
+    if (!query) return false;
+    return !this.tags().includes(query) && !this.suggestions().includes(query);
+  });
+
+  private readonly navigableOptionsCount = computed(
+    () => this.suggestions().length + (this.showCreateOption() ? 1 : 0)
+  );
+
+  readonly highlightedIndex = signal(-1);
+  private readonly suggestionsDismissed = signal(false);
+  readonly suggestionsOpen = computed(
+    () =>
+      !this.isTagLimitReached() && !this.suggestionsDismissed() && (this.suggestions().length > 0 || !!this.tagQuery())
+  );
+
+  private _touchedEmitted = false;
+
   constructor() {
     this.form.controls.tag.valueChanges
       .pipe(
@@ -82,6 +102,8 @@ export class WpFormTagsComponent {
           return;
         }
         this.tagQuery.set(value);
+        this.suggestionsDismissed.set(false);
+        this.highlightedIndex.set(-1);
         if (value.length > 0) {
           this.tagsFacade.getTags({ tagType: TagType.WorkPackage, query: value, pageIndex: 0, pageSize: 10 });
         }
@@ -89,15 +111,12 @@ export class WpFormTagsComponent {
 
     effect(() => {
       const incoming = [...(this.workPackage()?.tags ?? [])];
+      this._touchedEmitted = false;
+      this.form.markAsPristine();
       const current = untracked(() => this.tags());
       if (!this.areTagsEqual(current, incoming)) {
         this.tags.set(incoming);
       }
-    });
-
-    effect(() => {
-      this.valueChange.emit({ tags: this.tags() });
-      this.validityChange.emit(true);
     });
 
     effect(() => {
@@ -111,6 +130,22 @@ export class WpFormTagsComponent {
       }
       if (tagControl.disabled) tagControl.enable({ emitEvent: false });
     });
+
+    effect(() => {
+      // Suggestions can change asynchronously (e.g. when the API response for
+      // tagsFacade.tags$ lands) independent of the debounced input handler.
+      // Reset the highlight whenever the suggestion list itself changes so a
+      // stale index can never point at a different/missing row.
+      this.suggestions();
+      untracked(() => this.highlightedIndex.set(-1));
+    });
+
+    this.form.valueChanges
+      .pipe(
+        filter(() => this.form.dirty),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => this.emitTouchedOnce());
   }
 
   addTag(): void {
@@ -121,11 +156,15 @@ export class WpFormTagsComponent {
     if (current.some((t) => t.toLowerCase() === value.toLowerCase())) {
       this.form.controls.tag.setValue('');
       this.tagQuery.set('');
+      this.closeSuggestions();
       return;
     }
     this.tags.set([...current, value]);
     this.form.controls.tag.setValue('');
     this.tagQuery.set('');
+    this.closeSuggestions();
+    this.emitTouchedOnce();
+    this.emitChange();
   }
 
   selectSuggestion(tag: string): void {
@@ -133,8 +172,26 @@ export class WpFormTagsComponent {
     this.addTag();
   }
 
+  setHighlightedIndex(index: number): void {
+    this.highlightedIndex.set(index);
+  }
+
   removeTag(tag: string): void {
     this.tags.set(this.tags().filter((t) => t !== tag));
+    this.emitTouchedOnce();
+    this.emitChange();
+  }
+
+  private emitTouchedOnce(): void {
+    if (!this._touchedEmitted) {
+      this._touchedEmitted = true;
+      this.touched.emit();
+    }
+  }
+
+  private emitChange(): void {
+    this.valueChange.emit({ tags: this.tags() });
+    this.validityChange.emit(true);
   }
 
   onTagInputFocusChange(isFocused: boolean): void {
@@ -142,10 +199,48 @@ export class WpFormTagsComponent {
   }
 
   onTagInputKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      this.addTag();
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault();
+        this.suggestionsDismissed.set(false);
+        this.moveHighlight(1);
+        return;
+      case 'ArrowUp':
+        event.preventDefault();
+        this.suggestionsDismissed.set(false);
+        this.moveHighlight(-1);
+        return;
+      case 'Escape':
+        event.preventDefault();
+        this.suggestionsDismissed.set(true);
+        this.highlightedIndex.set(-1);
+        return;
+      case 'Enter': {
+        event.preventDefault();
+        const index = this.highlightedIndex();
+        const suggestions = this.suggestions();
+        if (index >= 0 && index < suggestions.length) {
+          this.selectSuggestion(suggestions[index]);
+          return;
+        }
+        this.addTag();
+        return;
+      }
     }
+  }
+
+  private moveHighlight(direction: 1 | -1): void {
+    const count = this.navigableOptionsCount();
+    if (count === 0) return;
+    const current = this.highlightedIndex();
+    const next =
+      current === -1 ? (direction === 1 ? 0 : count - 1) : Math.min(Math.max(current + direction, 0), count - 1);
+    this.highlightedIndex.set(next);
+  }
+
+  private closeSuggestions(): void {
+    this.highlightedIndex.set(-1);
+    this.suggestionsDismissed.set(false);
   }
 
   private areTagsEqual(a: string[], b: string[]): boolean {

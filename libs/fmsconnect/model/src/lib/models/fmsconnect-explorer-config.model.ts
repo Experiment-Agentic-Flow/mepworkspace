@@ -1,5 +1,4 @@
-
 export interface ExplorerConfig {
-    projectId: string,
-    folderId?: string, //(optional)
+  projectId: string;
+  folderId?: string; //(optional)
 }

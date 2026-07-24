@@ -3,7 +3,7 @@ export class CheckBoxConfig {
   checked: boolean;
   order?: number;
 
-  public static create(label:string, checked:boolean, order?: number): CheckBoxConfig {
+  public static create(label: string, checked: boolean, order?: number): CheckBoxConfig {
     const config = new CheckBoxConfig();
     config.label = label;
     config.checked = checked;

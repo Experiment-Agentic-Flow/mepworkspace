@@ -1,5 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BusinessRulesConfigurationStepComponent } from './business-rules-configuration-step.component';
+import {
+  BusinessRulesConfigurationStepComponent,
+  CREATE_NEW_FORMULA_VALUE,
+} from './business-rules-configuration-step.component';
 import {
   CalculationChangesResponse,
   DATA_TYPE_LABELS,
@@ -95,7 +98,8 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       overrides?.getCalculationChangesSuccess$ ?? new Subject<{ changes: CalculationChangesResponse }>();
     const getCalculationChangesFailure$ = overrides?.getCalculationChangesFailure$ ?? new Subject<{ error: string }>();
     const confirmCalculationsSuccess$ = overrides?.confirmCalculationsSuccess$ ?? new Subject<void>();
-    const saveAndConfirmCalculationsFailure$ = overrides?.saveAndConfirmCalculationsFailure$ ?? new Subject<{ error: string }>();
+    const saveAndConfirmCalculationsFailure$ =
+      overrides?.saveAndConfirmCalculationsFailure$ ?? new Subject<{ error: string }>();
     const confirmCalculationsFailure$ = overrides?.confirmCalculationsFailure$ ?? new Subject<{ error: string }>();
     const fileId = overrides?.fileId !== undefined ? overrides.fileId : 'test-file-id';
     const mockFacade = {
@@ -133,6 +137,7 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       hasBusinessRulesChanged$: of(false),
       addCalculationRow: jest.fn(),
       removeCalculationRow: jest.fn(),
+      updateCalculationFormula: jest.fn(),
       saveCalculations: jest.fn(),
       confirmCalculations: jest.fn(),
     } as unknown as jest.Mocked<FileProcessingFacade>;
@@ -159,7 +164,10 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         FileProcessingToastService,
         { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
         { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-        { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+        {
+          provide: FileProcessingNavigationService,
+          useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() },
+        },
       ],
     }).compileComponents();
 
@@ -1274,7 +1282,13 @@ describe('BusinessRulesConfigurationStepComponent', () => {
 
     it('should set requiresDeleteConfirmation to true when no source but has formula', async () => {
       const calcNoSourceWithFormula: CalcWithPk[] = [
-        { targetField: 'NO_SOURCE_FORMULA', dataType: 'string', sourceFields: [], formula: 'TRIM(Field)', isPrimaryKey: false },
+        {
+          targetField: 'NO_SOURCE_FORMULA',
+          dataType: 'string',
+          sourceFields: [],
+          formula: 'TRIM(Field)',
+          isPrimaryKey: false,
+        },
       ];
       const { component: c } = await setupComponent(calcNoSourceWithFormula);
       const row = c.calculationRows().find((r) => r.targetField === 'NO_SOURCE_FORMULA')!;
@@ -1300,7 +1314,13 @@ describe('BusinessRulesConfigurationStepComponent', () => {
 
     it('should set requiresDeleteConfirmation to false when no source and no formula', async () => {
       const calcNoSourceNoFormula: CalcWithPk[] = [
-        { targetField: 'NO_SOURCE_NO_FORMULA', dataType: 'string', sourceFields: [], formula: null, isPrimaryKey: false },
+        {
+          targetField: 'NO_SOURCE_NO_FORMULA',
+          dataType: 'string',
+          sourceFields: [],
+          formula: null,
+          isPrimaryKey: false,
+        },
       ];
       const { component: c } = await setupComponent(calcNoSourceNoFormula);
       const row = c.calculationRows().find((r) => r.targetField === 'NO_SOURCE_NO_FORMULA')!;
@@ -1358,7 +1378,14 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           FileProcessingToastService,
           { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
         ],
       }).compileComponents();
 
@@ -1382,20 +1409,24 @@ describe('BusinessRulesConfigurationStepComponent', () => {
 
   describe('canDeactivate()', () => {
     it('should return true when skipGuard returns true', async () => {
-      const mockNavService = TestBed.inject(FileProcessingNavigationService) as jest.Mocked<FileProcessingNavigationService>;
+      const mockNavService = TestBed.inject(
+        FileProcessingNavigationService
+      ) as jest.Mocked<FileProcessingNavigationService>;
       (mockNavService.skipGuard as jest.Mock).mockReturnValue(true);
 
       expect(component.canDeactivate()).toBe(true);
     });
 
     it('should return true when hasBusinessRulesChanged is false', async () => {
-      const mockNavService = TestBed.inject(FileProcessingNavigationService) as jest.Mocked<FileProcessingNavigationService>;
+      const mockNavService = TestBed.inject(
+        FileProcessingNavigationService
+      ) as jest.Mocked<FileProcessingNavigationService>;
       (mockNavService.skipGuard as jest.Mock).mockReturnValue(false);
 
       expect(component.canDeactivate()).toBe(true);
     });
 
-    it('should return Observable and open modal when hasBusinessRulesChanged is true', async () => {
+    it('should call window.confirm and return true when user confirms leaving', async () => {
       TestBed.resetTestingModule();
       const hasBusinessRulesChanged$ = of(true);
       await TestBed.configureTestingModule({
@@ -1443,7 +1474,14 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           FileProcessingToastService,
           { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
         ],
       }).compileComponents();
 
@@ -1451,19 +1489,15 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       const testComponent = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      const result = testComponent.canDeactivate();
-      expect(typeof result).not.toBe('boolean');
+      const confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(true);
 
-      // Simulate user confirming to leave
-      let emittedValue: boolean | undefined;
-      (result as Observable<boolean>).subscribe((value) => {
-        emittedValue = value;
-      });
-      testComponent.onLeaveConfirmation(true);
-      expect(emittedValue).toBe(true);
+      const result = testComponent.canDeactivate();
+
+      expect(confirmSpy).toHaveBeenCalledWith('You have unsaved changes. Are you sure you want to leave?');
+      expect(result).toBe(true);
     });
 
-    it('should emit false from Observable when user cancels leaving', async () => {
+    it('should return false when user cancels leaving via window.confirm', async () => {
       TestBed.resetTestingModule();
       const hasBusinessRulesChanged$ = of(true);
       await TestBed.configureTestingModule({
@@ -1511,7 +1545,14 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           FileProcessingToastService,
           { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
         ],
       }).compileComponents();
 
@@ -1519,17 +1560,65 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       const testComponent = testFixture.componentInstance;
       testFixture.detectChanges();
 
+      const confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(false);
+
       const result = testComponent.canDeactivate();
-      let emittedValue: boolean | undefined;
-      (result as Observable<boolean>).subscribe((value) => {
-        emittedValue = value;
-      });
-      testComponent.onLeaveConfirmation(false);
-      expect(emittedValue).toBe(false);
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(result).toBe(false);
     });
 
     afterEach(() => {
       jest.restoreAllMocks();
+    });
+  });
+
+  describe('onLeaveConfirmation()', () => {
+    it('should emit value and complete leaveConfirmation$ subject when it exists', async () => {
+      const { component: c } = await setupComponent();
+
+      // Access private property via casting for testing
+      const subject = new Subject<boolean>();
+      const nextSpy = jest.spyOn(subject, 'next');
+      const completeSpy = jest.spyOn(subject, 'complete');
+      (c as any).leaveConfirmation$ = subject;
+
+      c.onLeaveConfirmation(true);
+
+      expect(nextSpy).toHaveBeenCalledWith(true);
+      expect(completeSpy).toHaveBeenCalled();
+      expect((c as any).leaveConfirmation$).toBeNull();
+    });
+
+    it('should emit false when called with false', async () => {
+      const { component: c } = await setupComponent();
+
+      const subject = new Subject<boolean>();
+      const nextSpy = jest.spyOn(subject, 'next');
+      (c as any).leaveConfirmation$ = subject;
+
+      c.onLeaveConfirmation(false);
+
+      expect(nextSpy).toHaveBeenCalledWith(false);
+    });
+
+    it('should not throw when leaveConfirmation$ is null', async () => {
+      const { component: c } = await setupComponent();
+
+      (c as any).leaveConfirmation$ = null;
+
+      expect(() => c.onLeaveConfirmation(true)).not.toThrow();
+    });
+
+    it('should set leaveConfirmation$ to null after being called', async () => {
+      const { component: c } = await setupComponent();
+
+      const subject = new Subject<boolean>();
+      (c as any).leaveConfirmation$ = subject;
+
+      c.onLeaveConfirmation(true);
+
+      expect((c as any).leaveConfirmation$).toBeNull();
     });
   });
 
@@ -1598,7 +1687,14 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           FileProcessingToastService,
           { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
         ],
       }).compileComponents();
 
@@ -1660,7 +1756,14 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           FileProcessingToastService,
           { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
         ],
       }).compileComponents();
 
@@ -1729,7 +1832,14 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           FileProcessingToastService,
           { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
         ],
       }).compileComponents();
 
@@ -1797,7 +1907,14 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           FileProcessingToastService,
           { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
         ],
       }).compileComponents();
 
@@ -1839,7 +1956,7 @@ describe('BusinessRulesConfigurationStepComponent', () => {
   });
 
   describe('isReadOnly affecting isContinueDisabled', () => {
-    it('should return false for isContinueDisabled when isReadOnly is true regardless of PK', async () => {
+    it('should return true for isContinueDisabled when isReadOnly is true and step is not completed', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -1886,7 +2003,79 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           FileProcessingToastService,
           { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(true) } },
           { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      expect(testComponent.isContinueDisabled()).toBe(true);
+    });
+
+    it('should return false for isContinueDisabled when isReadOnly is true and step is completed', async () => {
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          {
+            provide: FileProcessingFacade,
+            useValue: {
+              calculations$: of([]),
+              getCalculations: jest.fn(),
+              togglePrimaryKey: jest.fn(),
+              getCalculationsSuccess$: EMPTY,
+              getCalculationsFailure$: EMPTY,
+              getCalculationChanges: jest.fn(),
+              getCalculationChangesSuccess$: EMPTY,
+              getCalculationChangesFailure$: EMPTY,
+              confirmCalculationsSuccess$: EMPTY,
+              confirmCalculationsFailure$: EMPTY,
+              calculationChanges$: of(null),
+              primaryKeyTargetFields$: of([]),
+              targetFields$: of([]),
+              setPendingCalculationFields: jest.fn(),
+              getTargetFields: jest.fn(),
+              fileProcessingJob$: of(null),
+              addedCalculationRows$: of([]),
+              dismissedCalculationFields$: of([]),
+              saveAndConfirmCalculations: jest.fn(),
+              saveAndConfirmCalculationsSuccess$: EMPTY,
+              saveAndConfirmCalculationsFailure$: EMPTY,
+              saveCalculationsFailure$: EMPTY,
+              saveCalculationsSuccess$: EMPTY,
+              hasBusinessRulesChanged$: of(false),
+              addCalculationRow: jest.fn(),
+              removeCalculationRow: jest.fn(),
+              saveCalculations: jest.fn(),
+              confirmCalculations: jest.fn(),
+            },
+          },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(true) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(true) } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
         ],
       }).compileComponents();
 
@@ -1895,6 +2084,17 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       testFixture.detectChanges();
 
       expect(testComponent.isContinueDisabled()).toBe(false);
+    });
+
+    it('should return true for isContinueDisabled when isSaving is true', async () => {
+      const { component: c } = await setupComponent(mockCalculations, {
+        primaryKeyTargetFields$: of(['UPC']),
+        calculations$: of([{ targetField: 'UPC', dataType: 'String', formula: 'CONCAT(A)', sourceFields: [] }]),
+      });
+
+      c.isSaving.set(true);
+
+      expect(c.isContinueDisabled()).toBe(true);
     });
   });
 
@@ -1941,7 +2141,9 @@ describe('BusinessRulesConfigurationStepComponent', () => {
   describe('ngOnInit — resetSkipGuard', () => {
     it('should call resetSkipGuard on navigation service', async () => {
       await setupComponent();
-      const navService = TestBed.inject(FileProcessingNavigationService) as jest.Mocked<FileProcessingNavigationService>;
+      const navService = TestBed.inject(
+        FileProcessingNavigationService
+      ) as jest.Mocked<FileProcessingNavigationService>;
 
       expect(navService.resetSkipGuard).toHaveBeenCalled();
     });
@@ -1994,7 +2196,14 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           FileProcessingToastService,
           { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
-          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
         ],
       }).compileComponents();
 
@@ -2021,17 +2230,17 @@ describe('BusinessRulesConfigurationStepComponent', () => {
     it('should allow setting collapsedSampleValues', async () => {
       const { component: c } = await setupComponent();
 
-      c.collapsedSampleValues.set({ 'GTIN': true });
+      c.collapsedSampleValues.set({ GTIN: true });
 
-      expect(c.collapsedSampleValues()).toEqual({ 'GTIN': true });
+      expect(c.collapsedSampleValues()).toEqual({ GTIN: true });
     });
 
     it('should allow setting visibleValuesCount', async () => {
       const { component: c } = await setupComponent();
 
-      c.visibleValuesCount.set({ 'GTIN': 3 });
+      c.visibleValuesCount.set({ GTIN: 3 });
 
-      expect(c.visibleValuesCount()).toEqual({ 'GTIN': 3 });
+      expect(c.visibleValuesCount()).toEqual({ GTIN: 3 });
     });
   });
 
@@ -2102,6 +2311,124 @@ describe('BusinessRulesConfigurationStepComponent', () => {
     it('should expose dataTypeLabels', async () => {
       const { component: c } = await setupComponent();
       expect(c.dataTypeLabels).toBe(DATA_TYPE_LABELS);
+    });
+  });
+
+  describe('clearedRequiredFields signal', () => {
+    it('should initialize as empty set', async () => {
+      const { component: c } = await setupComponent();
+      expect(c.clearedRequiredFields().size).toBe(0);
+    });
+
+    it('should allow adding fields to the set', async () => {
+      const { component: c } = await setupComponent();
+
+      c.clearedRequiredFields.update((set) => new Set(set).add('GTIN'));
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(true);
+    });
+
+    it('should allow removing fields from the set', async () => {
+      const { component: c } = await setupComponent();
+
+      c.clearedRequiredFields.update((set) => new Set(set).add('GTIN'));
+      c.clearedRequiredFields.update((set) => {
+        const newSet = new Set(set);
+        newSet.delete('GTIN');
+        return newSet;
+      });
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(false);
+    });
+  });
+
+  describe('onFormulaChanged()', () => {
+    it('should add field to clearedRequiredFields when value is cleared', async () => {
+      const { component: c } = await setupComponent();
+      const mockEvent = {
+        value: null,
+        previousValue: 'SOME_FORMULA',
+        component: { option: jest.fn() },
+      };
+
+      c.onFormulaChanged(mockEvent, 'GTIN');
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(true);
+    });
+
+    it('should add field to clearedRequiredFields when value is empty string', async () => {
+      const { component: c } = await setupComponent();
+      const mockEvent = {
+        value: '',
+        previousValue: 'SOME_FORMULA',
+        component: { option: jest.fn() },
+      };
+
+      c.onFormulaChanged(mockEvent, 'VENDOR_CATALOG_NO');
+
+      expect(c.clearedRequiredFields().has('VENDOR_CATALOG_NO')).toBe(true);
+    });
+
+    it('should remove field from clearedRequiredFields when a value is selected', async () => {
+      const { component: c } = await setupComponent();
+      // First add field to clearedRequiredFields
+      c.clearedRequiredFields.update((set) => new Set(set).add('GTIN'));
+
+      const mockEvent = {
+        value: 'NEW_FORMULA',
+        previousValue: null,
+        component: { option: jest.fn() },
+      };
+
+      c.onFormulaChanged(mockEvent, 'GTIN');
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(false);
+    });
+
+    it('should call createNewFormula and revert value when CREATE_NEW_FORMULA_VALUE is selected', async () => {
+      const { component: c } = await setupComponent();
+      const mockOption = jest.fn();
+      const mockEvent = {
+        value: CREATE_NEW_FORMULA_VALUE,
+        previousValue: 'OLD_FORMULA',
+        component: { option: mockOption },
+      };
+      const createNewFormulaSpy = jest.spyOn(c, 'createNewFormula');
+
+      c.onFormulaChanged(mockEvent, 'GTIN');
+
+      expect(mockOption).toHaveBeenCalledWith('value', 'OLD_FORMULA');
+      expect(createNewFormulaSpy).toHaveBeenCalledWith('GTIN');
+    });
+
+    it('should not modify clearedRequiredFields when CREATE_NEW_FORMULA_VALUE is selected', async () => {
+      const { component: c } = await setupComponent();
+      const mockEvent = {
+        value: CREATE_NEW_FORMULA_VALUE,
+        previousValue: 'OLD_FORMULA',
+        component: { option: jest.fn() },
+      };
+
+      c.onFormulaChanged(mockEvent, 'GTIN');
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(false);
+    });
+
+    it('should handle multiple fields independently', async () => {
+      const { component: c } = await setupComponent();
+
+      // Clear two fields
+      c.onFormulaChanged({ value: null, previousValue: 'F1', component: { option: jest.fn() } }, 'GTIN');
+      c.onFormulaChanged({ value: null, previousValue: 'F2', component: { option: jest.fn() } }, 'UPC');
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(true);
+      expect(c.clearedRequiredFields().has('UPC')).toBe(true);
+
+      // Select value for one field
+      c.onFormulaChanged({ value: 'NEW_F1', previousValue: null, component: { option: jest.fn() } }, 'GTIN');
+
+      expect(c.clearedRequiredFields().has('GTIN')).toBe(false);
+      expect(c.clearedRequiredFields().has('UPC')).toBe(true);
     });
   });
 });

@@ -41,7 +41,6 @@ namespace liveCount_e2e.Helper
 
     public void AddMissingSymbolsHelper(PointCoords[] xyPointCoords)
     {
-      _graphicalTakeoffAutoCountPage.ClickReviewOnDrawingButton();
       _graphicalTakeoffAutoCountPage.ClickAddMissedSymbolsToggle();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _graphicalTakeoffAutoCountPage.ClickAddMissedSymbolsToggle();

@@ -30,7 +30,7 @@ describe('McaaUserSettingComponent', () => {
           provide: ApplicationSettingsApi,
           useFactory: () => MockService(ApplicationSettingsApi, { region: signal<Region>(null) }),
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

@@ -6,7 +6,7 @@ import { Category } from '@hcworkspace/vendorweb3d/homepage/model';
   selector: 'mep-home-page-content',
   templateUrl: './home-page-content.component.html',
   styleUrl: './home-page-content.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class HomePageContentComponent {
   @Input() manufacturers: Manufacturer[];

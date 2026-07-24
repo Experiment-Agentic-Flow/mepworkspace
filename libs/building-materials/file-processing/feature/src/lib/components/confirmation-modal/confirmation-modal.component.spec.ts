@@ -20,6 +20,21 @@ describe('ConfirmationModalComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('width input', () => {
+    it('should default to 383px', () => {
+      expect(component.width()).toBe('383px');
+    });
+
+    it('should set --bm-modal-width CSS variable on host element', () => {
+      fixture = TestBed.createComponent(ConfirmationModalComponent);
+      fixture.componentRef.setInput('width', '480px');
+      fixture.detectChanges();
+
+      const hostStyle = (fixture.nativeElement as HTMLElement).style.getPropertyValue('--bm-modal-width');
+      expect(hostStyle).toBe('480px');
+    });
+  });
+
   describe('confirm()', () => {
     it('should close the dialog and emit true when called with true', () => {
       const mockDialog = { showModal: jest.fn(), close: jest.fn() };

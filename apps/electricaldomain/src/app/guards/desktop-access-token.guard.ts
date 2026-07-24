@@ -3,20 +3,29 @@ import { ActivatedRoute, ActivatedRouteSnapshot, Router, UrlTree } from '@angula
 import { Observable, of, from } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { ElectricalDomainAuthService, accessModeAuthentication, accessModeExternal } from 'libs/electricaldomain/common/data-access/src/lib/auth.services';
-import { accessTokenConstant, externalAuthenticationConstant } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import {
+  ElectricalDomainAuthService,
+  accessModeAuthentication,
+  accessModeExternal,
+} from 'libs/electricaldomain/common/data-access/src/lib/auth.services';
+import {
+  accessTokenConstant,
+  externalAuthenticationConstant,
+} from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ExternalRoutingService } from 'libs/electricaldomain/common/data-access/src/lib/services/external-routing-service';
 
 @Injectable({
   providedIn: 'root',
 })
 // This guard is used to prevent the user from accessing the home page without an accessToken (common use case when manually testing)
-export class DesktopAccessTokenGuard  {
+export class DesktopAccessTokenGuard {
   public window = window;
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade,
-     private router: Router, 
-     private authService: ElectricalDomainAuthService,
-     private externalRoutingService: ExternalRoutingService) {}
+  constructor(
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private router: Router,
+    private authService: ElectricalDomainAuthService,
+    private externalRoutingService: ExternalRoutingService
+  ) {}
 
   buildTree(): Observable<UrlTree> {
     const url = 'login';
@@ -29,9 +38,9 @@ export class DesktopAccessTokenGuard  {
     let accessToken = route.queryParams[accessTokenConstant];
     let externalMode = route.queryParams[externalAuthenticationConstant];
 
-    if (accessToken != null && accessToken != ""){
+    if (accessToken != null && accessToken != '') {
       this.authService.setQueryParameterMode(accessToken);
-    } else if (externalMode === "true") {
+    } else if (externalMode === 'true') {
       this.authService.setExternalMode();
       this.externalRoutingService.subscribeToExternalRouting();
     }
@@ -54,19 +63,23 @@ export class DesktopAccessTokenGuard  {
           }
         })
       );
-    } else if  (accessMode === accessModeExternal){
+    } else if (accessMode === accessModeExternal) {
       return from(this.ensureHasExternalAccessToken());
     } else {
       return of(true);
     }
   }
 
-  private async ensureHasExternalAccessToken() : Promise<boolean>{
+  private async ensureHasExternalAccessToken(): Promise<boolean> {
     let token = this.authService.getAccessToken();
     const startTime = Date.now();
-    while (token === null && this.authService.getAccessMode() === accessModeExternal && (Date.now() - startTime) < 30000) {
+    while (
+      token === null &&
+      this.authService.getAccessMode() === accessModeExternal &&
+      Date.now() - startTime < 30000
+    ) {
       this.authService.requestExternalAccessToken();
-      await new Promise( resolve => setTimeout(resolve, 1000));
+      await new Promise((resolve) => setTimeout(resolve, 1000));
       token = this.authService.getAccessToken();
     }
     return token !== null;

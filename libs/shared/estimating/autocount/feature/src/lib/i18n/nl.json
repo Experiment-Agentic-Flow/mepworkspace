@@ -13,11 +13,11 @@
     "cancelButton": "Annuleren",
     "secondarySearchAreaOutside": "Het secundaire zoekgebied kan niet buiten het gedefinieerde primaire zoekgebied liggen. Teken een rechthoek in het gebied dat u hebt gebruikt voor uw bestaande primaire zoekopdracht."
   },
+  "beta": "Beta",
   "autoTakeoffReviewOnDrawing": {
     "weAutomaticallyDetected": "We hebben automatisch gedetecteerd",
     "symbols": "Symbolen",
     "onYourDrawingToReview": "op uw tekening. Wilt u de resultaten bekijken?",
-    "beta": "Beta",
     "review": "Controleren"
   },
   "panel": {
@@ -112,6 +112,9 @@
     "drawingsLabel": "Tekeningen",
     "repeatSearchesToaster": "Auto Count geïnitieerd. Resultaten zijn te vinden in het zijpaneel wanneer de zoekopdracht is voltooid"
   },
+  "enableAiAutoCount": "AI Auto Count inschakelen",
+  "testOutAiAutoCount": "Test de nieuwe AI Auto Count-functie uit en begin met het opbouwen van uw <b>AI-symbolenbibliotheek</b> in de instellingen. Symbolen uit de bibliotheek worden gebruikt wanneer u <b>Auto takeoff</b> uitvoert vanuit de pagina Tekeningen op toekomstige tekeningen.",
+  "thisFeatureIsStillInBeta": "Deze functie bevindt zich nog in de bètafase. De prestaties en nauwkeurigheid zullen in de loop van de tijd worden verbeterd.",
   "category": "Categorie",
   "setCategory": "Stel categorie in",
   "uncategorized": "Ongecategoriseerd",

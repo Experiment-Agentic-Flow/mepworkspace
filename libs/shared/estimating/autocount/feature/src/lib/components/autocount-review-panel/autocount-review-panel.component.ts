@@ -45,6 +45,7 @@ export class AutocountReviewPanelComponent {
   readonly showCloseButton = input<boolean>(false);
   readonly showBackButton = input<boolean>(false);
   readonly selectedSearch = this.autocountFacade.selectedSearch;
+  readonly reviewDraft = this.autocountFacade.reviewDraft;
   readonly allUncountedMatchesSelected$ = this.autocountFacade.areAllUncountedMatchesSelected$;
   readonly isAnyMatchSelected$ = this.autocountFacade.isAnyUncountedMatchSelected$;
   readonly uncountedMatches = toSignal(this.autocountFacade.uncountedMatches$);
@@ -86,16 +87,16 @@ export class AutocountReviewPanelComponent {
   });
 
   readonly selectedAutoCountStyleId = linkedSignal(
-    () => this.searchResult()?.styleId || this.stylesFacade.activeStyleId()
+    () => this.reviewDraft()?.styleId || this.searchResult()?.styleId || this.stylesFacade.activeStyleId()
   );
 
   readonly selectedAutoCountLayerId = linkedSignal(
-    () => this.searchResult()?.layerId || this.layersFacade.activeLayerId()
+    () => this.reviewDraft()?.layerId || this.searchResult()?.layerId || this.layersFacade.activeLayerId()
   );
 
   readonly currentSearchConfidence = computed(() => Math.trunc((this.searchResult()?.confidence || 0) * 100));
   currentConfidence = 1;
-  readonly aiSymbolLibrary = this.sharedGraphicalTakeoffFeatures.aiSymbolLibrary;
+  readonly aiSymbolLibrary = this.autocountFacade.symbolLibraryEnabled;
   readonly designationLinkAutocount = this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations;
   private readonly matchSelections = toSignal(this.autocountFacade.matchSelections$, {
     initialValue: [] as MatchSelection[],
@@ -154,6 +155,12 @@ export class AutocountReviewPanelComponent {
 
   onSelectedAutoCountStyleChanged(styleId: string) {
     this.selectedAutoCountStyleId.set(styleId);
+    const searchId = this.searchResult()?.searchId;
+    if (!searchId) {
+      return;
+    }
+
+    this.autocountFacade.saveStyleAndLayerId(searchId, styleId, this.selectedAutoCountLayerId());
   }
 
   onSelectedAutoCountLayerChanged(layer: Layer) {
@@ -162,6 +169,13 @@ export class AutocountReviewPanelComponent {
     if (layer.styleId) {
       this.selectedAutoCountStyleId.set(layer.styleId);
     }
+
+    const searchId = this.searchResult()?.searchId;
+    if (!searchId) {
+      return;
+    }
+
+    this.autocountFacade.saveStyleAndLayerId(searchId, layer.styleId || this.selectedAutoCountStyleId(), layer.id);
   }
 
   private loadSchedules() {
@@ -352,5 +366,13 @@ export class AutocountReviewPanelComponent {
   toggleAddingMissedSymbolsFromLabel() {
     const currentState = this.addingMissedSymbolsSwitch.value;
     this.onToggleAddingMissedSymbols({ value: !currentState });
+  }
+
+  onSegmentedToggleChanged(isDrawingActive: boolean): void {
+    if (isDrawingActive) {
+      this.onReviewOnDrawing();
+    } else {
+      this.onReviewInGrid();
+    }
   }
 }

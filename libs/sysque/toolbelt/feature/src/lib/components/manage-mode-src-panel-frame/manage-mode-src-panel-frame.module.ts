@@ -21,9 +21,9 @@ import { RootPathSelectorModule } from '../root-path-selector';
     SysqueContextMenuModule,
     SelectCategoryModule,
     CategoryScopeModule,
-    RootPathSelectorModule
+    RootPathSelectorModule,
   ],
   exports: [ManageModeSrcPanelFrameComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ManageModeSrcPanelFrameModule {}

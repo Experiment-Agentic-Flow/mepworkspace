@@ -4,7 +4,11 @@
 
 import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { ConfigurationLocationInfo } from '../../../models/configuration-location-model';
-import { ConfigurationLocationApplyReturnCodes, ConfigurationLocationPathPicker, ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';
+import {
+  ConfigurationLocationApplyReturnCodes,
+  ConfigurationLocationPathPicker,
+  ConfigurationLocationReturnCodes,
+} from '../../../models/configuration-location-return-codes';
 import { EMPTY, Observable, Subject, Subscription } from 'rxjs';
 import { filter, switchMap, take, takeUntil } from 'rxjs/operators';
 import {
@@ -16,13 +20,13 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SystemInfo } from '../../../../../../data-access/src/lib/domain/system-info';
 import { SysQueStateService } from '../../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
-import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
+import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-configuration-location',
   templateUrl: './configuration-location.component.html',
   styleUrls: ['./configuration-location.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
@@ -58,8 +62,9 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   private readonly closed$ = new Subject<void>();
 
   constructor(
-    @Inject(CONFIGURATION_LOCATION_FACADE_TOKEN) private configurationLocationFacade: IConfigurationLocationFacade, 
-    private sysqueStateService: SysQueStateService, private acrylicSurfaceService: AcrylicSurfaceService
+    @Inject(CONFIGURATION_LOCATION_FACADE_TOKEN) private configurationLocationFacade: IConfigurationLocationFacade,
+    private sysqueStateService: SysQueStateService,
+    private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
 
   public ngOnInit(): void {
@@ -97,7 +102,7 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   }
 
   public closeWindow(): void {
-    if(this.shouldShowMessageLinkedProject){
+    if (this.shouldShowMessageLinkedProject) {
       this.configurationLocationFacade.updateLocalStorage(GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE, true);
     }
     const response = this.configurationLocationFacade.closeWindow();
@@ -108,27 +113,27 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   }
 
   public onFileSelected(): void {
-    this.selectedFolderName$ = this.configurationLocationFacade.folderSelection().pipe(
-      filter(response => response.path !== 'initial folder path')
-    );
+    this.selectedFolderName$ = this.configurationLocationFacade
+      .folderSelection()
+      .pipe(filter((response) => response.path !== 'initial folder path'));
     this.selectedFolderNameSub = this.selectedFolderName$.subscribe((response) => {
       this.alertName = 'Failure';
-        switch (response.returnCode) {
-          case ConfigurationLocationReturnCodes.DirectoryNotFound: {
-            this.showAlert('Directory does not exist.', AlertStatus.Warning);
-            break;
-          }
-          case ConfigurationLocationReturnCodes.DirectoryNoPermission: {
-            this.showAlert('Directory requires administrative privileges', AlertStatus.Warning);
-            break;
-          }
-          case ConfigurationLocationReturnCodes.Success: {
-            if (response.path != '') {
-              this.folderName = response.path;
-            }
-            break;
-          }
+      switch (response.returnCode) {
+        case ConfigurationLocationReturnCodes.DirectoryNotFound: {
+          this.showAlert('Directory does not exist.', AlertStatus.Warning);
+          break;
         }
+        case ConfigurationLocationReturnCodes.DirectoryNoPermission: {
+          this.showAlert('Directory requires administrative privileges', AlertStatus.Warning);
+          break;
+        }
+        case ConfigurationLocationReturnCodes.Success: {
+          if (response.path != '') {
+            this.folderName = response.path;
+          }
+          break;
+        }
+      }
     });
   }
 
@@ -140,36 +145,44 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
 
   public onRevertClick(): void {
     this.linkProject = false;
-    this.configurationLocationFacade.revertConfigurationLocation().pipe(take(1)).subscribe(lastSavedConfigurationPath => {
-      this.folderName = lastSavedConfigurationPath;
-    })
+    this.configurationLocationFacade
+      .revertConfigurationLocation()
+      .pipe(take(1))
+      .subscribe((lastSavedConfigurationPath) => {
+        this.folderName = lastSavedConfigurationPath;
+      });
   }
 
   public onApplyClick(): void {
-    this.configurationLocationFacade.verifyDirectory(this.folderName).pipe(
-      take(1),
-      switchMap(verifiedPath => {
-        this.alertName = 'Failure';
-        switch (verifiedPath) { 
-          case ConfigurationLocationReturnCodes.DirectoryNotFound:
-            this.showAlert('Directory does not exist.', AlertStatus.Warning);
-            return EMPTY; 
-          case ConfigurationLocationReturnCodes.DirectoryNoPermission:
-            this.showAlert('Directory requires administrative privileges', AlertStatus.Warning);
-            return EMPTY;
-          case ConfigurationLocationReturnCodes.Success:
-            return this.configurationLocationFacade.applyNewConfigurationLocation(this.folderName, this.linkProject).pipe(take(1));
-          default:
-            return EMPTY; 
+    this.configurationLocationFacade
+      .verifyDirectory(this.folderName)
+      .pipe(
+        take(1),
+        switchMap((verifiedPath) => {
+          this.alertName = 'Failure';
+          switch (verifiedPath) {
+            case ConfigurationLocationReturnCodes.DirectoryNotFound:
+              this.showAlert('Directory does not exist.', AlertStatus.Warning);
+              return EMPTY;
+            case ConfigurationLocationReturnCodes.DirectoryNoPermission:
+              this.showAlert('Directory requires administrative privileges', AlertStatus.Warning);
+              return EMPTY;
+            case ConfigurationLocationReturnCodes.Success:
+              return this.configurationLocationFacade
+                .applyNewConfigurationLocation(this.folderName, this.linkProject)
+                .pipe(take(1));
+            default:
+              return EMPTY;
+          }
+        })
+      )
+      .subscribe((response) => {
+        if (response.returnCode === ConfigurationLocationApplyReturnCodes.SuccessLinkedProject) {
+          this.shouldShowMessageLinkedProject = true;
         }
-      })
-    ).subscribe(response => {
-      if (response.returnCode === ConfigurationLocationApplyReturnCodes.SuccessLinkedProject) {
-        this.shouldShowMessageLinkedProject = true;
-      }
-      this.updateDockState(response.systemsList);
-      this.closeWindow();
-    });
+        this.updateDockState(response.systemsList);
+        this.closeWindow();
+      });
   }
 
   public showAlert(messageAlert: string, alertStatus: AlertStatus): void {
@@ -183,6 +196,9 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
     this.dockedState = new SysqueElectricalState();
     this.dockedState.systemList = systemInfo;
     this.configurationLocationFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-    this.configurationLocationFacade.updateLocalStorage(GlobalConstants.CONFIGURATION_LOCATION, 'Configuration location changed');
+    this.configurationLocationFacade.updateLocalStorage(
+      GlobalConstants.CONFIGURATION_LOCATION,
+      'Configuration location changed'
+    );
   }
 }

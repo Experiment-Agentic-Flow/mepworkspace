@@ -1,10 +1,8 @@
-import { BomMetaData } from "./bom-metadata-model";
+import { BomMetaData } from './bom-metadata-model';
 
 export interface UploadBomFileResponse {
-    fileUrn: string;
-    metadata: BomMetaData;
-    sharedUploadUrl: string;
-    metadataHeaderKey: string;
-  }
-
-  
+  fileUrn: string;
+  metadata: BomMetaData;
+  sharedUploadUrl: string;
+  metadataHeaderKey: string;
+}

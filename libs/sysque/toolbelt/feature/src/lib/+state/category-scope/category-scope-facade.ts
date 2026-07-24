@@ -56,7 +56,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
       this.sysqueStateService.updateDestProperty('fittingList', state.fittingList);
     } else {
       state.fittingList.find((fitting) => fitting.id === item.id).isCopyState = true;
-    }  
+    }
   }
 
   public updateManageDestStateFittingListProperty(state: SysqueElectricalState): void {

@@ -74,7 +74,6 @@ describe('QuantityTakeoffManagerEffects', () => {
       performTakeoffDeletion: jest.fn(),
       updateEstimateItem: jest.fn(),
       updateEstimateElement: jest.fn(),
-      updateEstimateElementOnItemTypeChange: jest.fn(),
       replaceEstimateItems: jest.fn(),
       deleteTakeoffEntriesFromOPFS: jest.fn(),
     } as unknown as jest.Mocked<QuantityTakeoffOPFSService>;
@@ -156,7 +155,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       const emits: any[] = [];
       effect.highlightElements$.subscribe((action) => emits.push(action));
 
-      actions$.next(QuantityTakeoffAction.rowsSelected({ items: [], parentId: null, multiselectEnabled: true }));
+      actions$.next(QuantityTakeoffAction.rowsSelected({ items: [], parentId: null }));
       await flushPromises();
 
       expect(emits[0]).toEqual(QuantityTakeoffAction.clearObjects3DIdentifiers());
@@ -177,9 +176,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       const emits: any[] = [];
       effect.highlightElements$.subscribe((action) => emits.push(action));
 
-      actions$.next(
-        QuantityTakeoffAction.rowsSelected({ items: [manualItem], parentId: null, multiselectEnabled: true })
-      );
+      actions$.next(QuantityTakeoffAction.rowsSelected({ items: [manualItem], parentId: null }));
       await flushPromises();
 
       expect(emits[0]).toEqual(QuantityTakeoffAction.clearObjects3DIdentifiers());
@@ -205,9 +202,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       const emits: any[] = [];
       effect.highlightElements$.subscribe((action) => emits.push(action));
 
-      actions$.next(
-        QuantityTakeoffAction.rowsSelected({ items: [parentItem], parentId: null, multiselectEnabled: true })
-      );
+      actions$.next(QuantityTakeoffAction.rowsSelected({ items: [parentItem], parentId: null }));
       await flushPromises();
 
       expect(quantityTakeoffOPFSService.getModel3DIndicesAssociatedWithTakeoffItem$).toHaveBeenCalledWith('item-1');
@@ -234,9 +229,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       const emits: any[] = [];
       effect.highlightElements$.subscribe((action) => emits.push(action));
 
-      actions$.next(
-        QuantityTakeoffAction.rowsSelected({ items: [childElement], parentId: 'parent-1', multiselectEnabled: true })
-      );
+      actions$.next(QuantityTakeoffAction.rowsSelected({ items: [childElement], parentId: 'parent-1' }));
       await flushPromises();
 
       expect(emits[0]).toEqual(
@@ -272,9 +265,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       const emits: any[] = [];
       effect.highlightElements$.subscribe((action) => emits.push(action));
 
-      actions$.next(
-        QuantityTakeoffAction.rowsSelected({ items: [item1, item2], parentId: null, multiselectEnabled: true })
-      );
+      actions$.next(QuantityTakeoffAction.rowsSelected({ items: [item1, item2], parentId: null }));
       await flushPromises();
 
       expect(emits[0]).toEqual(
@@ -302,9 +293,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       const emits: any[] = [];
       effect.highlightElements$.subscribe((action) => emits.push(action));
 
-      actions$.next(
-        QuantityTakeoffAction.rowsSelected({ items: [parentItem], parentId: null, multiselectEnabled: true })
-      );
+      actions$.next(QuantityTakeoffAction.rowsSelected({ items: [parentItem], parentId: null }));
       await flushPromises();
 
       expect(emits[0]).toEqual(
@@ -1351,7 +1340,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     });
 
     describe('itemType Updates', () => {
-      it('should propagate itemType changes to child elements', (done) => {
+      it('should update parent itemType without cascading to child elements', (done) => {
         // Arrange
         const itemToUpdate = {
           id: 'parent-1',
@@ -1369,20 +1358,20 @@ describe('QuantityTakeoffManagerEffects', () => {
         // Mock service calls
         jest.spyOn(quantityTakeoffService, 'updateTakeoffItem').mockReturnValue(of(true));
         jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateItem').mockResolvedValue(true);
-        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateElementOnItemTypeChange').mockResolvedValue(true);
 
         // Act
         actions$.next(action);
 
-        // Assert
+        // Assert - verify parent updated but no child cascading occurred
         effects.updateTakeoffEntry$.pipe(take(1)).subscribe((resultAction) => {
           expect(resultAction).toEqual(QuantityTakeoffAction.updateTakeoffEntrySuccess({ result: true }));
-          expect(quantityTakeoffOPFSService.updateEstimateItem).toHaveBeenCalled();
-          expect(quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange).toHaveBeenCalledWith(
+          expect(quantityTakeoffOPFSService.updateEstimateItem).toHaveBeenCalledWith(
             'parent-1',
             'itemType',
             ArchitecturalItemTypes.objectType
           );
+          // Verify no child element update was attempted
+          expect(quantityTakeoffOPFSService.updateEstimateElement).not.toHaveBeenCalled();
           done();
         });
       });
@@ -1402,15 +1391,14 @@ describe('QuantityTakeoffManagerEffects', () => {
           parentToUpdate: undefined,
         });
 
-        // Mock service calls
+        // Mock service calls with failure
         jest.spyOn(quantityTakeoffService, 'updateTakeoffItem').mockReturnValue(of(true));
-        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateItem').mockResolvedValue(true);
-        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateElementOnItemTypeChange').mockResolvedValue(false);
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateItem').mockResolvedValue(false);
 
         // Act
         actions$.next(action);
 
-        // Assert
+        // Assert - verify failure propagation
         effects.updateTakeoffEntry$.pipe(take(1)).subscribe((resultAction) => {
           expect(resultAction).toEqual(
             QuantityTakeoffAction.updateTakeoffEntryFailure({

@@ -2,44 +2,68 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { FamilyInformationService } from "../../../../../utils/src/lib/sysque-backend/family-information.service";
-import { FamilyInformationEffects } from "./add-family-information-effects";
-import { TestBed } from "@angular/core/testing";
-import { provideMockActions } from "@ngrx/effects/testing";
-import { Observable, of } from "rxjs";
-import { ApplyDeviceEquipmentDetails, ApplyDeviceEquipmentDetailsSuccess, ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, DeleteServiceType, DeleteServiceTypeSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, GetUserCustomImage, GetUserCustomImageSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveServiceType, SaveServiceTypeSuccess, SendClosePopupAction, SendClosePopupActionSuccess, ValidateAndGetData, ValidateAndGetDataSuccess } from "./add-family-information-actions";
-import { InputData } from "../../models/family-information-model";
-import { IFamilyInformationItem } from "../../components/add-family-information/add-family-information-types";
-import { DeviceEquipmentDetailsInputData } from "../../models/device-equipment-details-return-codes";
+import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
+import { FamilyInformationEffects } from './add-family-information-effects';
+import { TestBed } from '@angular/core/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { Observable, of } from 'rxjs';
+import {
+  ApplyDeviceEquipmentDetails,
+  ApplyDeviceEquipmentDetailsSuccess,
+  ChangeFamilyInformationDialogDimensions,
+  ChangeFamilyInformationDialogDimensionsSuccess,
+  DeleteServiceType,
+  DeleteServiceTypeSuccess,
+  GetAddFamilyInformationDialogType,
+  GetAddFamilyInformationDialogTypeSuccess,
+  GetPdfLocationPath,
+  GetPdfLocationPathSuccess,
+  GetUserCustomImage,
+  GetUserCustomImageSuccess,
+  OpenPdfFile,
+  OpenPdfFileSuccess,
+  SaveFamilyInformationInXml,
+  SaveFamilyInformationInXmlSuccess,
+  SaveServiceType,
+  SaveServiceTypeSuccess,
+  SendClosePopupAction,
+  SendClosePopupActionSuccess,
+  ValidateAndGetData,
+  ValidateAndGetDataSuccess,
+} from './add-family-information-actions';
+import { InputData } from '../../models/family-information-model';
+import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
+import { DeviceEquipmentDetailsInputData } from '../../models/device-equipment-details-return-codes';
 
 describe('FamilyInformationEffects', () => {
-    let actions$: Observable<any>;
-    let effects: FamilyInformationEffects;
-    const familyInformationService = <FamilyInformationService>{};
-    familyInformationService.getAddFamilyInformationDialogType = jest.fn(() => of('OK'));
-    familyInformationService.saveFamilyInformationInXml = jest.fn(() => of());
-    familyInformationService.changeDialogDimensions = jest.fn(() => of(undefined));
-    familyInformationService.getPdfLocationPath = jest.fn(() => of('OK'));
-    familyInformationService.openPdfFile = jest.fn(() => of(7));
-    familyInformationService.sendClosePopupAction = jest.fn(() => of(undefined));
-    familyInformationService.saveServiceType = jest.fn(() => of(undefined));
-    familyInformationService.deleteServiceType = jest.fn(() => of(undefined));
-    familyInformationService.getUserCustomImage = jest.fn(() => of('OK'));
-    familyInformationService.validateAndGetData = jest.fn(() => of(new DeviceEquipmentDetailsInputData()));
-    familyInformationService.deviceEquipmentDetailsApplyData = jest.fn(() => of(undefined));
+  let actions$: Observable<any>;
+  let effects: FamilyInformationEffects;
+  const familyInformationService = <FamilyInformationService>{};
+  familyInformationService.getAddFamilyInformationDialogType = jest.fn(() => of('OK'));
+  familyInformationService.saveFamilyInformationInXml = jest.fn(() => of());
+  familyInformationService.changeDialogDimensions = jest.fn(() => of(undefined));
+  familyInformationService.getPdfLocationPath = jest.fn(() => of('OK'));
+  familyInformationService.openPdfFile = jest.fn(() => of(7));
+  familyInformationService.sendClosePopupAction = jest.fn(() => of(undefined));
+  familyInformationService.saveServiceType = jest.fn(() => of(undefined));
+  familyInformationService.deleteServiceType = jest.fn(() => of(undefined));
+  familyInformationService.getUserCustomImage = jest.fn(() => of('OK'));
+  familyInformationService.validateAndGetData = jest.fn(() => of(new DeviceEquipmentDetailsInputData()));
+  familyInformationService.deviceEquipmentDetailsApplyData = jest.fn(() => of(undefined));
 
-    beforeEach(() => {
-        TestBed.configureTestingModule({
-            providers: [
-                FamilyInformationEffects,
-                provideMockActions(() => actions$),
-                {
-                    provide: FamilyInformationService, useValue: familyInformationService
-                }
-            ]
-        });
-        effects = TestBed.inject(FamilyInformationEffects);
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        FamilyInformationEffects,
+        provideMockActions(() => actions$),
+        {
+          provide: FamilyInformationService,
+          useValue: familyInformationService,
+        },
+      ],
     });
+    effects = TestBed.inject(FamilyInformationEffects);
+  });
 
   it('should be created', () => {
     expect(effects).toBeTruthy();
@@ -247,5 +271,4 @@ describe('FamilyInformationEffects', () => {
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
-
 });

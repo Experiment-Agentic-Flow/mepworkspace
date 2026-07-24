@@ -1,11 +1,7 @@
-import type { APIRequestContext, APIResponse } from "@playwright/test";
-import { randomUUID } from "crypto";
-import type {
-  ICreateEstimateRequest,
-  IEstimate,
-  IEstimateLineItem,
-} from "../../core/configuration/types";
-import { Estimates } from "./estimates";
+import type { APIRequestContext, APIResponse } from '@playwright/test';
+import { randomUUID } from 'crypto';
+import type { ICreateEstimateRequest, IEstimate, IEstimateLineItem } from '../../core/configuration/types';
+import { Estimates } from './estimates';
 
 export interface IEstimateWithTakeoffItem {
   readonly estimate: IEstimate;
@@ -23,17 +19,12 @@ export class EstimateWithTakeoffItem {
   private readonly apiBaseUrl: string;
   private readonly topazDiscoveryBaseUrl: string;
 
-  constructor(
-    request: APIRequestContext,
-    bearerToken: string,
-    apiBaseUrl: string,
-    topazDiscoveryBaseUrl: string
-  ) {
+  constructor(request: APIRequestContext, bearerToken: string, apiBaseUrl: string, topazDiscoveryBaseUrl: string) {
     this.estimatesApi = new Estimates(request, bearerToken, apiBaseUrl);
     this.request = request;
     this.bearerToken = bearerToken;
-    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, "");
-    this.topazDiscoveryBaseUrl = topazDiscoveryBaseUrl.replace(/\/$/, "");
+    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, '');
+    this.topazDiscoveryBaseUrl = topazDiscoveryBaseUrl.replace(/\/$/, '');
   }
 
   async createEstimateWithTradeServiceItem(
@@ -46,8 +37,8 @@ export class EstimateWithTakeoffItem {
     region: string,
     catalogNumber: string,
     count: number,
-    continentCode: string = "NA",
-    tradeDiscipline: string = "Electrical"
+    continentCode: string = 'NA',
+    tradeDiscipline: string = 'Electrical'
   ): Promise<IEstimateWithTakeoffItem> {
     const estimate = await this.estimatesApi.createEstimate(
       this.buildCreateEstimateRequest(
@@ -89,23 +80,20 @@ export class EstimateWithTakeoffItem {
     continentCode: string,
     tradeDiscipline: string
   ): Promise<Record<string, unknown>> {
-    const url = `${this.topazDiscoveryBaseUrl}/v3/componentSearches?pageNumber=1&pageSize=10`;
+    const url = `${this.topazDiscoveryBaseUrl}/componentSearches?pageNumber=1&pageSize=10`;
     const body = {
       filters: [
-        { property: "ContinentCode", values: [continentCode] },
-        { property: "TradeDisciplines", values: [tradeDiscipline] },
+        { property: 'ContinentCode', values: [continentCode] },
+        { property: 'TradeDisciplines', values: [tradeDiscipline] },
       ],
-      search: { mode: "end", text: searchText },
+      search: { mode: 'end', text: searchText },
     };
     const response = await this.request.post(url, {
       headers: this.topazHeaders,
       data: body,
       timeout: 30_000,
     });
-    await this.assertOk(
-      response,
-      `POST /topaz/discovery/v3/componentSearches (search="${searchText}")`
-    );
+    await this.assertOk(response, `POST /topaz/discovery/v3/componentSearches (search="${searchText}")`);
     const result = (await response.json()) as { items?: unknown[] };
     if (!Array.isArray(result.items) || result.items.length === 0) {
       throw new Error(
@@ -121,74 +109,50 @@ export class EstimateWithTakeoffItem {
     estimateId: string,
     count: number
   ): Record<string, unknown> {
-    const product = (item["product"] ?? {}) as Record<string, unknown>;
-    const references = (item["references"] ?? {}) as Record<string, unknown>;
-    const attributes = (item["attributes"] ?? {}) as Record<string, unknown>;
+    const product = (item['product'] ?? {}) as Record<string, unknown>;
+    const references = (item['references'] ?? {}) as Record<string, unknown>;
+    const attributes = (item['attributes'] ?? {}) as Record<string, unknown>;
 
     return {
       estimateId,
       id: randomUUID(),
       quantity: count,
       wbsMetadata: {},
-      catalog: "TopazComponent",
-      catalogNumber:
-        references["catalogNumber"] != null
-          ? String(references["catalogNumber"])
-          : "",
-      itemDescription: String(product["name"] ?? ""),
-      itemId: String(item["componentId"] ?? ""),
-      itemType:
-        product["type"] != null ? String(product["type"]) : undefined,
-      measureType:
-        attributes["measureType"] != null
-          ? String(attributes["measureType"])
-          : "count",
-      material:
-        attributes["material"] != null
-          ? String(attributes["material"])
-          : undefined,
-      installationType:
-        product["installationType"] != null
-          ? String(product["installationType"]) : undefined,
-      color:
-        attributes["color"] != null ? String(attributes["color"]) : undefined,
-      finish:
-        attributes["finish"] != null ? String(attributes["finish"]) : undefined,
-      manufacturer:
-        product["manufacturerName"] != null
-          ? String(product["manufacturerName"])
-          : undefined,
+      catalog: 'TopazComponent',
+      catalogNumber: references['catalogNumber'] != null ? String(references['catalogNumber']) : '',
+      itemDescription: String(product['name'] ?? ''),
+      itemId: String(item['componentId'] ?? ''),
+      itemType: product['type'] != null ? String(product['type']) : undefined,
+      measureType: attributes['measureType'] != null ? String(attributes['measureType']) : 'count',
+      material: attributes['material'] != null ? String(attributes['material']) : undefined,
+      installationType: product['installationType'] != null ? String(product['installationType']) : undefined,
+      color: attributes['color'] != null ? String(attributes['color']) : undefined,
+      finish: attributes['finish'] != null ? String(attributes['finish']) : undefined,
+      manufacturer: product['manufacturerName'] != null ? String(product['manufacturerName']) : undefined,
       discountMultiplier: 1,
       priceQuantity: 1,
       laborQuantity: 1,
-      origin: "Manual",
+      origin: 'Manual',
     };
   }
 
-  private async createComponentLineItem(
-    payload: Record<string, unknown>
-  ): Promise<IEstimateLineItem> {
-    const estimateId = payload["estimateId"] as string;
-    const url = `${this.apiBaseUrl}/estimatelineitem/v1/${encodeURIComponent(
-      estimateId
-    )}/components/create`;
+  private async createComponentLineItem(payload: Record<string, unknown>): Promise<IEstimateLineItem> {
+    const estimateId = payload['estimateId'] as string;
+    const url = `${this.apiBaseUrl}/estimatelineitem/v1/${encodeURIComponent(estimateId)}/components/create`;
     const response = await this.request.post(url, {
       headers: this.authHeaders,
       data: payload,
       timeout: 60_000,
     });
-    await this.assertOk(
-      response,
-      `POST /estimatelineitem/v1/${estimateId}/components/create`
-    );
+    await this.assertOk(response, `POST /estimatelineitem/v1/${estimateId}/components/create`);
     return (await response.json()) as IEstimateLineItem;
   }
 
   private get authHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.bearerToken}`,
-      "Content-Type": "application/json",
-      "x-application": "mep",
+      'Content-Type': 'application/json',
+      'x-application': 'mep',
     };
   }
 
@@ -199,20 +163,16 @@ export class EstimateWithTakeoffItem {
     // Topaz Discovery endpoints. See docs/architecture/auth.md for rationale.
     return {
       Authorization: `Bearer ${this.bearerToken}`,
-      "Content-Type": "application/json",
-      Accept: "application/json, text/plain, */*",
+      'Content-Type': 'application/json',
+      Accept: 'application/json, text/plain, */*',
     };
   }
 
-  private async assertOk(
-    response: APIResponse,
-    context: string
-  ): Promise<APIResponse> {
+  private async assertOk(response: APIResponse, context: string): Promise<APIResponse> {
     if (!response.ok()) {
-      const body = await response.text().catch(() => "<unreadable body>");
+      const body = await response.text().catch(() => '<unreadable body>');
       throw new Error(
-        `[EstimateWithTakeoffItem] ${context} failed with ` +
-          `${response.status()} ${response.statusText()} — ${body}`
+        `[EstimateWithTakeoffItem] ${context} failed with ` + `${response.status()} ${response.statusText()} — ${body}`
       );
     }
     return response;
@@ -238,21 +198,21 @@ export class EstimateWithTakeoffItem {
       options: { bidBreakdownsFeatureFlag: false },
       newEstimate: {
         name: estimateName,
-        estimateid: "",
-        estimatorName: "Playwright",
+        estimateid: '',
+        estimatorName: 'Playwright',
         industry,
         region,
-        laborUnits: "Trimble Labor",
-        availableLaborUnits: ["Trimble Labor"],
+        laborUnits: 'Trimble Labor',
+        availableLaborUnits: ['Trimble Labor'],
         mcaaLaborChosen: false,
-        currency: "USD",
-        status: "Draft",
-        measurementSystem: "US customary units (feet, inches)",
+        currency: 'USD',
+        status: 'Draft',
+        measurementSystem: 'US customary units (feet, inches)',
         dueDate: null,
         version: 2,
         isDeleted: false,
         isModelBased: false,
-        contentLanguage: "en",
+        contentLanguage: 'en',
         physicalDrawings: [],
         projectName,
       },

@@ -105,7 +105,7 @@ describe('EstimateTagsComponent', () => {
         },
         { provide: MepToastService, useFactory: () => toastService },
         { provide: WbsTagsService, useFactory: () => wbsTagsServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(EstimateTagsComponent, {

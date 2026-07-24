@@ -3,7 +3,7 @@ import { RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
 export const requisitionTabsConst = {
   All: {
     id: 1,
-    label: RequisitionStatuses.All
+    label: RequisitionStatuses.All,
   },
   Submitted: {
     id: 2,

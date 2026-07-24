@@ -15,9 +15,9 @@ import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../.
     CommonModule,
     SysqueDropdownOptionsLineModule,
     SysqueCheckBoxOptionsLineModule,
-    SysqueLocationOptionsLineModule
+    SysqueLocationOptionsLineModule,
   ],
   exports: [CableTrayItemNumberTagComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CableTrayItemNumberTagModule {}

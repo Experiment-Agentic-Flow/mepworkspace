@@ -6,9 +6,7 @@ import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { TakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import {
-  ContentSearchProviderConfig
-} from '@hcworkspace/shared/content/unified-search/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AssemblyTakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
@@ -35,7 +33,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
     libraryTakeoffFacade = MockService(LibraryTakeoffFacade);
     assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade);
     coreTakeoffApi = MockService(CoreTakeoffApi, {
-      takeoffFinished$: EMPTY
+      takeoffFinished$: EMPTY,
     });
 
     TestBed.configureTestingModule({
@@ -44,8 +42,8 @@ describe('FavoriteTakeoffSearchComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
@@ -59,7 +57,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
         { provide: LibraryTakeoffFacade, useValue: libraryTakeoffFacade },
         { provide: AssemblyTakeoffFacade, useValue: assemblyTakeoffFacade },
         { provide: TakeoffFavoritesFeatureStateServiceInterface, useValue: stateService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -177,7 +175,9 @@ describe('FavoriteTakeoffSearchComponent', () => {
           const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
 
           // Act
-          fixture.componentInstance.onTakeoffClicked({ item: { source: assemblyCatalog, sourceIdentifier: 'item-id' } });
+          fixture.componentInstance.onTakeoffClicked({
+            item: { source: assemblyCatalog, sourceIdentifier: 'item-id' },
+          });
 
           // Assert
           expect(assemblyTakeoffFacade.takeoffAssembly).toHaveBeenCalledWith(assemblyCatalog, 'item-id');
@@ -198,7 +198,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
           const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
 
           // Act
-          fixture.componentInstance.onTakeoffClicked({ item: { source: Catalog.Topaz }});
+          fixture.componentInstance.onTakeoffClicked({ item: { source: Catalog.Topaz } });
           fixture.detectChanges();
 
           // Assert

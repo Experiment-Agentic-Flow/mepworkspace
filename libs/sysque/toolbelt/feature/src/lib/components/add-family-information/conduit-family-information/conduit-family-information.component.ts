@@ -33,7 +33,7 @@ import { filter } from 'rxjs';
   selector: 'sysque-conduit-family-information',
   templateUrl: './conduit-family-information.component.html',
   styleUrls: ['./conduit-family-information.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ConduitFamilyInformation implements OnInit {
   //#region Public members
@@ -240,7 +240,7 @@ export class ConduitFamilyInformation implements OnInit {
         height: '30',
         width: '124',
         disabled: !this.isElectricalTypeItems,
-        minValue: 0
+        minValue: 0,
       },
     ];
   }
@@ -258,7 +258,7 @@ export class ConduitFamilyInformation implements OnInit {
     if (this.item.connectorCount === 0) {
       return;
     }
-    if(this.item.hangerAsFitting) {
+    if (this.item.hangerAsFitting) {
       this.isHangerVisible = false;
       this.areConnectorsVisible = false;
       return;
@@ -323,7 +323,7 @@ export class ConduitFamilyInformation implements OnInit {
   private sizeRangeInit(): void {
     this.dataGrid = new SysqueSizeRangeVM();
     this.dataGrid.title = GlobalConstants.SIZE_RANGE_LABEL;
-    if(this.item.sizeRange){
+    if (this.item.sizeRange) {
       this.dataGrid.sizeRangeItems = this.addFamilyInformationFacade.convertConduitStringToSysqueSizeRangeVM(
         this.item.sizeRange
       );
@@ -387,13 +387,13 @@ export class ConduitFamilyInformation implements OnInit {
   }
 
   public onAngleValueChanged($event: { value: string; label: string }): void {
-    this.isAddDefaultItem === true ? this.item.angle = $event.value : this.item.totalBendRun = $event.value;
+    this.isAddDefaultItem === true ? (this.item.angle = $event.value) : (this.item.totalBendRun = $event.value);
   }
 
   public onConnectorValueChanged($event: { value: string; label: string }): void {
     const index = Number($event.label.replace('C', '')) - 1;
     let selectedConnectors;
-    if(this.item.connectors === null) {
+    if (this.item.connectors === null) {
       selectedConnectors = [];
     } else {
       selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
@@ -560,7 +560,7 @@ export class ConduitFamilyInformation implements OnInit {
       item.id = data.Id;
       item.manufacturer = data.Manufacturer;
       item.fittingType = data.FittingType;
-    } 
+    }
     item.connectorCount = data.ConnectorCount;
     item.angle = data.Angle ?? item.angle;
     item.isWall = data.IsWall;
@@ -650,22 +650,24 @@ export class ConduitFamilyInformation implements OnInit {
   public openLineGraphicsDialog(): void {
     // Get patterns from facade
     let patterns;
-    this.addFamilyInformationFacade.getPatterns().pipe(filter(data => data !== undefined))
-    .subscribe((data) => {
-      patterns = data;
-      // Set dialog config here
-      this.lineGraphicsDialogConfig = {
-        color: this.item.serviceTypeColor ? this.item.serviceTypeColor : '#000000',
-        patterns: patterns,
-        currentPattern: this.item.linePattern ? this.item.linePattern : patterns[0],
-        lineWeight: this.item.lineWeight ? Number(this.item.lineWeight) : 1,
-        apply: () => this.applyChanges(),
-        close: () => this.closeLineGraphicsDialog(),
-      };
+    this.addFamilyInformationFacade
+      .getPatterns()
+      .pipe(filter((data) => data !== undefined))
+      .subscribe((data) => {
+        patterns = data;
+        // Set dialog config here
+        this.lineGraphicsDialogConfig = {
+          color: this.item.serviceTypeColor ? this.item.serviceTypeColor : '#000000',
+          patterns: patterns,
+          currentPattern: this.item.linePattern ? this.item.linePattern : patterns[0],
+          lineWeight: this.item.lineWeight ? Number(this.item.lineWeight) : 1,
+          apply: () => this.applyChanges(),
+          close: () => this.closeLineGraphicsDialog(),
+        };
 
-      // Open dialog
-      this.isLineGraphicsDialogOpen = true;
-    });
+        // Open dialog
+        this.isLineGraphicsDialogOpen = true;
+      });
   }
 
   /**

@@ -18,14 +18,15 @@ import { DbDataAccessConfig } from './config/db.config';
     ),
     EffectsModule.forFeature([DistributionBoardEffects]),
     BrowserModule,
-    HttpClientModule
+    HttpClientModule,
   ],
   providers: [DistributionBoardFacade],
 })
-export class ElectricaldomainDistributionBoardDataAccessModule 
-{static forRoot(config: DbDataAccessConfig): ModuleWithProviders<ElectricaldomainDistributionBoardDataAccessModule> {
-  return {
-    ngModule: ElectricaldomainDistributionBoardDataAccessModule,
-    providers: [{ provide: DbDataAccessConfig, useValue: config }]
-  };
-}}
+export class ElectricaldomainDistributionBoardDataAccessModule {
+  static forRoot(config: DbDataAccessConfig): ModuleWithProviders<ElectricaldomainDistributionBoardDataAccessModule> {
+    return {
+      ngModule: ElectricaldomainDistributionBoardDataAccessModule,
+      providers: [{ provide: DbDataAccessConfig, useValue: config }],
+    };
+  }
+}

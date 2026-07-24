@@ -582,19 +582,6 @@ export class QuantityTakeoffManagerEffects {
       return false;
     }
 
-    // If itemType changed on a parent, propagate to children
-    if (!isElement && propertyName === 'itemType') {
-      const propagateSuccess = await this.quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
-        itemToUpdate.id!,
-        propertyName,
-        itemToUpdate[propertyName]
-      );
-
-      if (!propagateSuccess) {
-        return false;
-      }
-    }
-
     // Update parent if provided (element edits)
     if (parentToUpdate && isElement) {
       return await this.quantityTakeoffOPFSService.updateEstimateItem(

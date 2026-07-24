@@ -14,10 +14,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/asset-iq-portal/home/feature/**/*.ts",
-          "libs/asset-iq-portal/home/feature/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/asset-iq-portal/home/feature/**/*.ts", "libs/asset-iq-portal/home/feature/**/*.html"]
       }
     },
     "test": {

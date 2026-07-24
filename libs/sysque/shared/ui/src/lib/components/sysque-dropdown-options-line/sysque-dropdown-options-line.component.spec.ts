@@ -16,11 +16,9 @@ describe('SysqueDropdownOptionsLineComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueDropdownOptionsLineComponent, MockComponent(SysqueSelectBoxComponent)],
-      imports: [ CommonModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      imports: [CommonModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -35,7 +33,7 @@ describe('SysqueDropdownOptionsLineComponent', () => {
 
   it('should emit onValueChanged event when the value is changed', () => {
     jest.spyOn(component.valueChanged, 'emit');
-    component.onValueChanged("test");
-    expect(component.valueChanged.emit).toHaveBeenCalledWith("test");
+    component.onValueChanged('test');
+    expect(component.valueChanged.emit).toHaveBeenCalledWith('test');
   });
 });

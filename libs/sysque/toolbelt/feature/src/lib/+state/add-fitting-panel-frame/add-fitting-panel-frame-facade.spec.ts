@@ -80,7 +80,7 @@ describe('AddFittingPanelFrameFacade', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
   };
 
   beforeEach(() => {
@@ -106,10 +106,10 @@ describe('AddFittingPanelFrameFacade', () => {
             checkForDuplicateItems: jest.fn(),
             resetFittingMode: jest.fn(),
             resetManageMode: jest.fn(),
-            getDockedModeState: jest.fn()
+            getDockedModeState: jest.fn(),
           },
         },
-        { provide: BackendService, useValue: { messageHandler: { sendRequestAsync: jest.fn() } } }
+        { provide: BackendService, useValue: { messageHandler: { sendRequestAsync: jest.fn() } } },
       ],
     });
 
@@ -324,7 +324,7 @@ describe('AddFittingPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
@@ -379,7 +379,7 @@ describe('AddFittingPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -387,7 +387,11 @@ describe('AddFittingPanelFrameFacade', () => {
     backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(mockResult);
     const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockResolvedValue(mockResult);
     const expectedResult: Observable<Item[]> = facade.getFittings(systemName, categoryName);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName, false]);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [
+      systemName,
+      categoryName,
+      false,
+    ]);
     expectedResult.subscribe((result) => {
       expect(result).toEqual(mockResult);
     });

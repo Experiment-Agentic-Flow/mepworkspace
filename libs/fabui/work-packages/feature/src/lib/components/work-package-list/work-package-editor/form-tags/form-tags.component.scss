@@ -86,7 +86,8 @@
   align-items: center;
 
   &:hover,
-  &:focus-visible {
+  &:focus-visible,
+  &.active {
     background-color: var(--fab-color-interactive-pale);
     outline: none;
   }

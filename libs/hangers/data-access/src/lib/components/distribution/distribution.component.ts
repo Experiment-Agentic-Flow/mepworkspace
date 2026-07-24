@@ -16,7 +16,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-hangers-distribution',
   templateUrl: './distribution.component.html',
   styleUrls: ['./distribution.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class DistributionComponent implements OnInit {
   readonly MaxTableSize: number = 1000;
@@ -30,7 +30,10 @@ export class DistributionComponent implements OnInit {
   connected$ = new BehaviorSubject<boolean>(false);
   connState: boolean;
 
-  constructor(protected store: Store<HangersState>, private translocoService: TranslocoService) {}
+  constructor(
+    protected store: Store<HangersState>,
+    private translocoService: TranslocoService
+  ) {}
 
   ngOnInit() {
     this.getTable();

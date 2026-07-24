@@ -27,9 +27,7 @@ describe('EstimateAssembliesTakeoffContainerComponent', () => {
         MockComponent(EstimateAssembliesGridComponent),
         MockComponent(AssemblyTakeoffPanelComponent),
       ],
-      providers: [{ provide: CoreTakeoffApi, useValue: coreTakeoffApi },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: CoreTakeoffApi, useValue: coreTakeoffApi }, provideZoneChangeDetection()],
     }).compileComponents();
 
     TestBed.overrideProvider(EstimateAssembliesTakeoffContainerFacade, {

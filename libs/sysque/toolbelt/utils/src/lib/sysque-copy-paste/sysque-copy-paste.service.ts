@@ -21,7 +21,7 @@ export class SysQueCopyPasteService {
   }
 
   public getDuplicateItemsList(): PastedItemsInfo[] {
-    return [ ...this.duplicateItemListSubject.getValue() ];
+    return [...this.duplicateItemListSubject.getValue()];
   }
 
   //#endregion
@@ -36,7 +36,7 @@ export class SysQueCopyPasteService {
   }
 
   public getCopiedItemsName(): string[] {
-    return [ ...this.copiedItemsNameSubject.getValue() ];
+    return [...this.copiedItemsNameSubject.getValue()];
   }
 
   //#endregion
@@ -51,23 +51,23 @@ export class SysQueCopyPasteService {
   }
 
   public getCopiedItemsList(): Item[] {
-    return [ ...this.copiedItemsListSubject.getValue() ];
+    return [...this.copiedItemsListSubject.getValue()];
   }
 
   //#endregion
 
-   //#region unique Src Copied Items
+  //#region unique Src Copied Items
 
-   private copiedUniqueItemsListSubject: BehaviorSubject<PastedItemsInfo[]> = new BehaviorSubject<PastedItemsInfo[]>([]);
-   public copiedUniqueItemsList$: Observable<PastedItemsInfo[]> = this.copiedUniqueItemsListSubject.asObservable();
- 
-   public setUniqueCopiedItemsList(copiedItems: PastedItemsInfo[]): void {
-     this.copiedUniqueItemsListSubject.next([...copiedItems]);
-   }
- 
-   public getUniqueCopiedItemsList(): PastedItemsInfo[] {
-     return [ ...this.copiedUniqueItemsListSubject.getValue() ];
-   }
- 
-   //#endregion
+  private copiedUniqueItemsListSubject: BehaviorSubject<PastedItemsInfo[]> = new BehaviorSubject<PastedItemsInfo[]>([]);
+  public copiedUniqueItemsList$: Observable<PastedItemsInfo[]> = this.copiedUniqueItemsListSubject.asObservable();
+
+  public setUniqueCopiedItemsList(copiedItems: PastedItemsInfo[]): void {
+    this.copiedUniqueItemsListSubject.next([...copiedItems]);
+  }
+
+  public getUniqueCopiedItemsList(): PastedItemsInfo[] {
+    return [...this.copiedUniqueItemsListSubject.getValue()];
+  }
+
+  //#endregion
 }

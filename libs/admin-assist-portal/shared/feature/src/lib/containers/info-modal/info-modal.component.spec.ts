@@ -18,7 +18,7 @@ describe('InfoModalComponent', () => {
     secondaryBtnText: 'Cancel',
     width: '475',
     useEvents: true,
-    ...overrides
+    ...overrides,
   });
 
   const createDialog = (id = 'infoModal'): HTMLDialogElement => {
@@ -41,16 +41,16 @@ describe('InfoModalComponent', () => {
   const triggerNgOnChanges = (infoModal: InfoModal | undefined, previousValue: InfoModal | undefined = undefined) => {
     component.infoModal = infoModal;
     component.ngOnChanges({
-      infoModal: new SimpleChange(previousValue, infoModal, previousValue === undefined)
+      infoModal: new SimpleChange(previousValue, infoModal, previousValue === undefined),
     });
   };
 
   beforeEach(() => {
     jest.resetAllMocks();
-    sharedApiServiceStub = { 
+    sharedApiServiceStub = {
       onSubmit: jest.fn(),
       onCancel: jest.fn(),
-      resetModal: jest.fn()
+      resetModal: jest.fn(),
     } as Partial<SharedApiService>;
 
     TestBed.configureTestingModule({
@@ -65,7 +65,7 @@ describe('InfoModalComponent', () => {
   });
 
   afterEach(() => {
-    document.querySelectorAll('dialog, modus-wc-modal').forEach(el => el.remove());
+    document.querySelectorAll('dialog, modus-wc-modal').forEach((el) => el.remove());
   });
 
   it('should create the component', () => {
