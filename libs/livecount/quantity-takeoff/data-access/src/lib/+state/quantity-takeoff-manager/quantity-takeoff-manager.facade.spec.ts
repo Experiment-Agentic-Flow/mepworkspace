@@ -187,8 +187,8 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('downloadConnectModelsData', () => {
-    it('should dispatch downloadConnectModels action with jobModelsList', () => {
+  describe('loadQuantityTakeoffData', () => {
+    it('should dispatch loadQuantityTakeoffData action with jobModelsList', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const jobModelsList: Model3D[] = [
@@ -201,9 +201,9 @@ describe('QuantityTakeoffManagerFacade', () => {
       ];
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.downloadConnectModelsData(jobModelsList);
+      subject.loadQuantityTakeoffData(jobModelsList);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.downloadConnectModels({ jobModelsList }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.loadQuantityTakeoffData({ jobModelsList }));
     });
   });
 

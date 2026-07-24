@@ -24,7 +24,7 @@ import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { invisibleUnicodeText } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, PRIMITIVE_FIELDS } from '../constants/connect-file.constants';
+import { DEFAULT_CONNECT_FILE_ITEM_FIELDS_SET, PRIMITIVE_FIELDS } from '../constants/connect-file.constants';
 import { resolveParentSourceFileId, SOURCE_FILE_ID_KEY } from '../utils/connect-file-processor.utils';
 
 @Injectable({
@@ -51,7 +51,7 @@ export class ConnectFileProcessor {
     );
 
     // Prepare custom property definitions for O(1) lookup by ID
-    const customPropertiesMap = new Map((processingRequest.estimateCustomProperties ?? []).map((cp) => [cp.id, cp]));
+    const customPropertiesMap = new Map((processingRequest.customPropertyDefinitions ?? []).map((cp) => [cp.id, cp]));
 
     // Group items by composite key
     const groups = this.normalizeUnitsAndGroupItemsByProperties(processingRequest, psetDefMap, customPropertiesMap);
@@ -78,7 +78,7 @@ export class ConnectFileProcessor {
     psetDefMap: Map<string, PsetDefinition>,
     customPropertiesMap: Map<string, PsetDefinition>
   ): Map<string, ConnectFileItem[]> {
-    let groups = new Map<string, ConnectFileItem[]>();
+    const groups = new Map<string, ConnectFileItem[]>();
     const manualElements: ConnectFileItem[] = [];
 
     // Build lookup map for custom properties data by element ID
@@ -95,14 +95,12 @@ export class ConnectFileProcessor {
         // Collect manual elements
         manualElements.push(item);
       } else {
-        // Convert and group 3D elements
-        const convertedItem = this.convertItemPropertyValues(item, processingRequest.isMetricJob, psetDefMap);
-
+        // Convert properties in place and group 3D elements
+        this.convertItemPropertyValues(item, processingRequest.isMetricJob, psetDefMap);
         // Apply custom property values from PSet service
-        this.applyCustomPropertyValues(convertedItem, customPropsDataMap, customPropertiesMap, processingRequest.isMetricJob);
-
-        groups = this.addItemToGroup(
-          convertedItem,
+        this.applyCustomPropertyValues(item, customPropsDataMap, customPropertiesMap, processingRequest.isMetricJob);
+        this.addItemToGroup(
+          item,
           processingRequest.groupBy,
           processingRequest.modelId,
           processingRequest.estimateId,
@@ -113,7 +111,7 @@ export class ConnectFileProcessor {
 
     // Add manual elements based on their parentId
     for (const manualElement of manualElements) {
-      groups = this.addManualElementToGroup(manualElement, processingRequest.modelId, groups);
+      this.addManualElementToGroup(manualElement, processingRequest.modelId, groups);
     }
 
     return groups;
@@ -130,38 +128,37 @@ export class ConnectFileProcessor {
     item: ConnectFileItem,
     isMetricJob: boolean,
     psetDefinitionMap: Map<string, PsetDefinition>
-  ): ConnectFileItem {
-    const converted: ConnectFileItem = { ...item };
-    Object.keys(item).forEach((key) => {
-      if (!DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key)) {
-        const propertyValue = item[key];
-        const psetDefinition = psetDefinitionMap.get(key);
-        let convertedPropertyValue = propertyValue;
-        //convert even if the value is empty
-        if (psetDefinition) {
-          let propertyType = psetDefinition.propertyType;
-          if (
-            propertyType === PropertyType.LengthMeasure ||
-            propertyType === PropertyType.AreaMeasure ||
-            propertyType === PropertyType.VolumeMeasure
-          ) {
-            convertedPropertyValue = getCovertedPropertyValue(propertyType, propertyValue as number, isMetricJob);
-          }
+  ): void {
+    // Mutate in place — worker-local data, avoids per-item shallow copy
+    const keys = Object.keys(item);
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i];
+      if (DEFAULT_CONNECT_FILE_ITEM_FIELDS_SET.has(key)) continue;
 
-          converted[key] = {
-            quantityTakeoffId: null,
-            value: convertedPropertyValue,
-            propertyType: propertyType,
-            annotationId: null,
-            hasAnnotation: false,
-            originalValue: null,
-            isManuallyEdited: false,
-            unit: getUnitForPropertyType(propertyType, isMetricJob),
-          } as PropertyDetail;
-        }
+      const psetDefinition = psetDefinitionMap.get(key);
+      if (!psetDefinition) continue;
+
+      let convertedPropertyValue = item[key];
+      const propertyType = psetDefinition.propertyType;
+      if (
+        propertyType === PropertyType.LengthMeasure ||
+        propertyType === PropertyType.AreaMeasure ||
+        propertyType === PropertyType.VolumeMeasure
+      ) {
+        convertedPropertyValue = getCovertedPropertyValue(propertyType, convertedPropertyValue as number, isMetricJob);
       }
-    });
-    return converted;
+
+      item[key] = {
+        quantityTakeoffId: null,
+        value: convertedPropertyValue,
+        propertyType: propertyType,
+        annotationId: null,
+        hasAnnotation: false,
+        originalValue: null,
+        isManuallyEdited: false,
+        unit: getUnitForPropertyType(propertyType, isMetricJob),
+      } as PropertyDetail;
+    }
   }
 
   /**
@@ -221,7 +218,7 @@ export class ConnectFileProcessor {
     modelId: string,
     estimateId: string,
     groups: Map<string, ConnectFileItem[]>
-  ): Map<string, ConnectFileItem[]> {
+  ): void {
     // Create composite key from all groupBy fields
     const compositeKey = groupBy
       .map((field) => {
@@ -239,16 +236,16 @@ export class ConnectFileProcessor {
       groups.set(compositeKey, []);
     }
 
-    // Add model ID and estimate ID to the item
-    const itemWithIds = {
-      ...item,
-      ...(modelId && { jobModelId: modelId }),
-      ...(estimateId && { estimateId: estimateId }),
-    };
+    // Mutate in place — assign model ID and estimate ID directly
+    if (modelId) {
+      item.jobModelId = modelId;
+    }
+    if (estimateId) {
+      item.estimateId = estimateId;
+    }
 
     // Add to group
-    groups.get(compositeKey).push(itemWithIds);
-    return groups;
+    groups.get(compositeKey).push(item);
   }
 
   /**
@@ -263,7 +260,7 @@ export class ConnectFileProcessor {
     manualElement: ConnectFileItem,
     modelId: string,
     groups: Map<string, ConnectFileItem[]>
-  ): Map<string, ConnectFileItem[]> {
+  ): void {
     // Manual elements should have a parentId that matches a header record ID
     // The parentId format is: modelId_compositeKey (e.g., "model-1_ProductName")
     // We need to extract the compositeKey part to find the matching group
@@ -288,8 +285,6 @@ export class ConnectFileProcessor {
       // Create new group for this manual element
       groups.set(compositeKey, [manualElement]);
     }
-
-    return groups;
   }
 
   /**
@@ -331,46 +326,40 @@ export class ConnectFileProcessor {
       if (deletedItemIds.has(parentId)) {
         return; // Skip processing if this group is marked as deleted
       }
-      // Process child items
-      const childItems = items
-        .map((item, index) => {
-          // Manual elements retain their original ID and description; 3D elements get modelId prefix and auto-generated description
-          let childId: string;
-          let childDescription: string;
+      // Process child items — mutate in place to avoid per-item shallow copy
+      const childItems: ConnectFileItem[] = [];
+      for (let index = 0; index < items.length; index++) {
+        const item = items[index];
 
-          if (item.origin === OriginType.manual) {
-            childId = item.id;
-            childDescription = item.itemDescription;
-          } else {
-            childId = modelId ? `${modelId}_${item.id}` : item.id;
-            childDescription = `${groupKey} (${index + 1})`;
-          }
+        // Manual elements retain their original ID and description; 3D elements get modelId prefix and auto-generated description
+        if (item.origin === OriginType.manual) {
+          // manual items keep their id and description
+        } else {
+          item.id = modelId ? `${modelId}_${item.id}` : item.id;
+          item.itemDescription = `${groupKey} (${index + 1})`;
+        }
 
-          if (deletedItemIds.has(childId)) {
-            return null; // Skip processing if this child item is marked as deleted
-          }
+        if (deletedItemIds.has(item.id)) {
+          continue; // Skip processing if this child item is marked as deleted
+        }
 
-          const childItem = {
-            ...item,
-            id: childId,
-            parentId,
-            itemDescription: childDescription,
-          };
+        item.parentId = parentId;
 
-          // Apply change sets to child items (manual elements won't have changesets, so this safely does nothing for them)
-          this.applyChangeSetToItem(childItem, changeSetMap.get(childItem.id), psetDefMap);
+        // Apply change sets to child items (manual elements won't have changesets, so this safely does nothing for them)
+        this.applyChangeSetToItem(item, changeSetMap.get(item.id), psetDefMap);
 
-          return childItem;
-        })
-        .filter((item) => item !== null);
+        childItems.push(item);
+      }
 
       // Guard: Skip header creation if all children were deleted/filtered out
       if (childItems.length === 0) {
         return; // No valid children, skip this group entirely
       }
 
-      // Add child items to result
-      result.push(...childItems);
+      // Add child items to result (loop avoids stack overflow with 10K+ items per group)
+      for (let i = 0; i < childItems.length; i++) {
+        result.push(childItems[i]);
+      }
 
       const headerRecord = this.createHeaderRecord(childItems, groupKey, modelId);
       // Add header to headerRecords for later change set application
@@ -383,7 +372,9 @@ export class ConnectFileProcessor {
     headerRecords.forEach((header) => {
       this.applyChangeSetToItem(header, changeSetMap.get(header.id), psetDefMap, customPropertiesMap);
     });
-    result.push(...headerRecords);
+    for (let i = 0; i < headerRecords.length; i++) {
+      result.push(headerRecords[i]);
+    }
     return result;
   }
 
@@ -533,45 +524,36 @@ export class ConnectFileProcessor {
    */
   private collectPropertyValues(items: ConnectFileItem[], defaultFieldsToInclude: string[]): PropertyValuesMap {
     const propertyValuesMap: PropertyValuesMap = {};
+    const defaultFieldsIncludeSet = new Set(defaultFieldsToInclude);
 
-    // Step 1: Discover all unique fields across all items (dynamic field discovery)
-    const fieldsToProcess = new Set<string>();
+    // Single-pass: iterate items once, bucket each property value by key
     for (const item of items) {
       for (const key in item) {
         // Skip default fields unless explicitly included
-        if (DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key) && !defaultFieldsToInclude.includes(key)) continue;
-        fieldsToProcess.add(key);
-      }
-    }
+        if (DEFAULT_CONNECT_FILE_ITEM_FIELDS_SET.has(key) && !defaultFieldsIncludeSet.has(key)) continue;
 
-    // Step 2: For each discovered field, collect values from items that have it
-    for (const key of fieldsToProcess) {
-      propertyValuesMap[key] = [];
-
-      for (const item of items) {
         const value = item[key];
+        if (value === undefined) continue;
 
-        // Only process if the field exists in this item
-        if (value !== undefined) {
-          // Check if it's a PropertyDetail object
-          if (value && typeof value === 'object' && 'value' in value && (key === 'count' || 'propertyType' in value)) {
-            const clonedProperty = { ...value };
-            clonedProperty.isManuallyEdited = false; // Reset manual edit flag from child items
-            clonedProperty.hasAnnotation = false; // Reset annotation flag from child items
-            clonedProperty.annotationId = null; // Clear annotation ID from child items
-            clonedProperty.quantityTakeoffId = null; // Clear quantity takeoff ID from child items
-            clonedProperty.drawingId = null; // Clear drawing ID from child items
-            propertyValuesMap[key].push(clonedProperty);
-          } else {
-            // Create a PropertyDetail-like object for consistency
-            propertyValuesMap[key].push({
-              value: value,
-              propertyType: null,
-            });
-          }
+        if (!propertyValuesMap[key]) {
+          propertyValuesMap[key] = [];
         }
-        // Note: If the field doesn't exist in this item (value === undefined),
-        // we intentionally don't add anything. This is how we track "missing" fields.
+
+        // Check if it's a PropertyDetail object
+        if (value && typeof value === 'object' && 'value' in value && (key === 'count' || 'propertyType' in value)) {
+          const clonedProperty = { ...value };
+          clonedProperty.isManuallyEdited = false;
+          clonedProperty.hasAnnotation = false;
+          clonedProperty.annotationId = null;
+          clonedProperty.quantityTakeoffId = null;
+          clonedProperty.drawingId = null;
+          propertyValuesMap[key].push(clonedProperty);
+        } else {
+          propertyValuesMap[key].push({
+            value: value,
+            propertyType: null,
+          });
+        }
       }
     }
 
@@ -752,22 +734,24 @@ export class ConnectFileProcessor {
     const applicableItemTypes = getItemTypesByIndustry(estimateIndustry);
     const ifcClassToItemTypesMap = getIfcClassNamesMapByItemTypes(applicableItemTypes);
 
-    return items.reduce<ConnectFileItem[]>((result, item) => {
+    const result: ConnectFileItem[] = [];
+    for (const item of items) {
       const ifcClassName = this.resolveIfcClassName(item);
 
       // Exclude non-geometric elements (grids, annotations, etc.) that lack physical dimensions
       if (ifcClassName && EXCLUDED_NON_GEOMETRIC_IFC_CLASSES.has(ifcClassName)) {
-        return result;
+        continue;
       }
 
       const matchedTypes = this.getMatchingItemTypes(ifcClassName, ifcClassToItemTypesMap, selectedItemTypes);
 
       if (matchedTypes.length > 0) {
-        result.push({ ...item, itemType: matchedTypes[0] });
+        // Mutate in place — worker-local data, no shared references
+        item.itemType = matchedTypes[0];
+        result.push(item);
       }
-
-      return result;
-    }, []);
+    }
+    return result;
   }
 
   /**
