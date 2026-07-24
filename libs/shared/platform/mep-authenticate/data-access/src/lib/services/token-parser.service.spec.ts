@@ -56,6 +56,8 @@ describe('TokenParserService', () => {
           email: 'mona@louvre',
           roles: [],
           jwt: 'fakejwt',
+          licenseId: undefined,
+          customerId: undefined,
         },
       },
       {
@@ -71,6 +73,8 @@ describe('TokenParserService', () => {
           family_name: 'Lisa',
           email: 'mona@louvre',
           role: ['admin'],
+          mep_license_id: 'fake-license-id',
+          CustomerId: 'fake-customer-id',
         },
         expectedSessionToken: {
           expires: '2021-04-27T20:38:07Z',
@@ -80,6 +84,8 @@ describe('TokenParserService', () => {
           email: 'mona@louvre',
           roles: ['admin'],
           jwt: 'fakejwt',
+          licenseId: 'fake-license-id',
+          customerId: 'fake-customer-id',
         },
       },
     ];

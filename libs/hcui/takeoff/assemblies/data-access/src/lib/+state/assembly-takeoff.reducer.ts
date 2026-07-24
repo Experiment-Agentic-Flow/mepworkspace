@@ -630,8 +630,8 @@ export const assemblyTakeoffReducer = createReducer(
     const committedItems: SpecializedPreviewAssemblyItem[] = (state.assemblyItems ?? []).map((item) => ({
       ...item,
       assemblyCategory: currentCategory,
-      count: updatedHeader.count,
-      length: updatedHeader.length,
+      count: item.calculationBase === CalculationBaseType.Absolute ? 1 : item.calculationBase === CalculationBaseType.Count ? updatedHeader.count : undefined,
+      length: item.calculationBase === CalculationBaseType.Length ? updatedHeader.length : undefined,
       lengthMultiplier:
         currentCategory === AssemblyCategory.SpecializedWiring ? updatedHeader.lengthMultiplier : undefined,
       lengthAddition: currentCategory === AssemblyCategory.SpecializedWiring ? updatedHeader.lengthAddition : undefined,

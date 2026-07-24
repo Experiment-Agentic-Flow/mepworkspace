@@ -12,7 +12,7 @@ import {
  *
  * Custom properties are loaded here (rather than via a separate resolver) because they are only
  * ever used within quantity-takeoff, and — more importantly — model reprocessing (triggered by
- * downloadConnectModelsData below) reads CustomPropertiesFacade.customProperties() to build the
+ * loadQuantityTakeoffData below) reads CustomPropertiesFacade.customProperties() to build the
  * estimateCustomProperties used by the data-processor worker. Loading custom properties via a
  * sibling resolver in the same `resolve` array would run concurrently with this resolver, creating
  * a race condition where reprocessing could start before custom properties are available. Dispatching
@@ -32,7 +32,7 @@ import {
  * 2. Wait for modelsLoaded$ to be true
  * 3. Fetch the current models data
  * 4. Wait for custom properties to settle (success or failure) — replayed if already settled
- * 5. Trigger downloadConnectModelsData with the fetched models
+ * 5. Trigger loadQuantityTakeoffData with the fetched models
  * 6. Resolve to allow navigation
  */
 export const QuantityTakeoffResolver: ResolveFn<boolean> = (): Observable<boolean> => {
@@ -59,17 +59,17 @@ export const QuantityTakeoffResolver: ResolveFn<boolean> = (): Observable<boolea
     switchMap(() => modelsApi.models$.pipe(take(1))),
 
     // Before triggering reprocessing, ensure custom properties have settled (success or failure) —
-    // this is the last gate before downloadConnectModelsData to avoid the race condition
+    // this is the last gate before loadQuantityTakeoffData to avoid the race condition
     switchMap(models => customPropertiesLoaded$.pipe(map(() => models))),
 
-    // Trigger the download process with the fetched models
+    // Trigger the load/process flow with the fetched models
     tap((models) => {
-      quantityTakeoffManagerFacade.downloadConnectModelsData(models);
+      quantityTakeoffManagerFacade.loadQuantityTakeoffData(models);
     }),
 
     // Map to true to allow navigation to proceed
     map(() => {
-      console.log('Models loaded and download initiated, proceeding with navigation');
+      console.log('Models loaded and QTO data load initiated, proceeding with navigation');
       return true;
     }),
 

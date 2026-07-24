@@ -166,4 +166,16 @@ describe('Customer Reducer', () => {
       expect(result.showCustomerSelection).toEqual(true);
     });
   });
+
+  describe('SetCustomer', () => {
+    it('should set selected customer and mark state loaded', () => {
+      const customer = createCustomer('123', LicenseType.EmsNamed, 'Company A');
+      const action = CustomerActions.SetCustomer({ customer });
+      const result: CustomerState = customerReducer(initialCustomerState, action);
+
+      expect(result.loaded).toBe(true);
+      expect(result.customer).toEqual(customer);
+      expect(result.selectedId).toBe('123');
+    });
+  });
 });
