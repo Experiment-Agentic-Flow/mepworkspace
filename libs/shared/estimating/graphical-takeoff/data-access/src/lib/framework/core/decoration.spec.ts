@@ -146,6 +146,37 @@ describe('Decoration', () => {
         expect(objWithDecorations.updateDecorations).toHaveBeenCalledWith(true);
       });
 
+      it('should always show length decorations for dimension lines even when showSegmentLengths is never', function () {
+        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(
+          signal({ showSegmentLength: SegmentLengths.showNever } as CanvasSettings)
+        );
+
+        const dimensionLine = {
+          type: AnnotationType.line,
+          groupType: AnnotationGroupType.dimension,
+          visible: true,
+          canvas: { add: jest.fn().mockName('dimensionLine canvas add') },
+        } as any;
+
+        const lengthText = {
+          specialType: DecorationSpecialTypes.lengthDecoration,
+          persist: true,
+          isVisible: false,
+          visible: false,
+          hidden: true,
+          set: jest.fn().mockName('decoration.set'),
+        } as any;
+
+        decoration.attach(dimensionLine, lengthText, true, 'ft');
+
+        dimensionLine.showDecorations(true);
+
+        expect(dimensionLine.canvas.add).toHaveBeenCalledWith(lengthText);
+        expect(lengthText.visible).toBe(true);
+        expect(lengthText.isVisible).toBe(true);
+        expect(lengthText.hidden).toBe(false);
+      });
+
       describe('if object is visible (object.visible truthy)', function () {
         beforeEach(function () {
           objWithDecorations.visible = true;

@@ -167,22 +167,31 @@ export class QuantityTakeoffManagerEffects {
     }));
   }
 
-  removePropertyChangeset$ = createEffect(() =>
+  resetProperty$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.removePropertyChangeset),
-      switchMap((action) =>
-        this.quantityTakeoffService.updateTakeoffItem(action.removePropertyChangesetRequest).pipe(
-          map((result) => {
+      ofType(QuantityTakeoffManagerAction.resetProperty),
+      switchMap(({ propertyResetRequest }) => {
+        const takeoffEntry = propertyResetRequest.takeoffData;
+        const estimateId = this.estimatesApi.selectedEstimateId();
+        const changeSetRequest: ChangeSetUpdateRequest = {
+          id: takeoffEntry.id,
+          estimateId,
+          parentId: takeoffEntry.parentId ?? null,
+          changeset: { fieldName: propertyResetRequest.fieldName, value: null },
+        };
+        return this.quantityTakeoffService.updateTakeoffItem(changeSetRequest).pipe(
+          switchMap(async (result) => {
             if (!result) {
-              return QuantityTakeoffManagerAction.setPropertyChangesetRemovalFailure({
-                error: 'Changeset removal failed',
+              return QuantityTakeoffManagerAction.resetPropertyFailure({
+                error: new Error('Changeset removal failed'),
               });
             }
-            return QuantityTakeoffManagerAction.setPropertyChangesetRemovalSuccess();
+            await this.quantityTakeoffOPFSService.resetCellDataInOPFS(propertyResetRequest);
+            return QuantityTakeoffManagerAction.resetPropertySuccess();
           }),
-          catchError((error) => of(QuantityTakeoffManagerAction.setPropertyChangesetRemovalFailure({ error })))
-        )
-      )
+          catchError((error) => of(QuantityTakeoffManagerAction.resetPropertyFailure({ error })))
+        );
+      })
     )
   );
 
@@ -196,18 +205,21 @@ export class QuantityTakeoffManagerEffects {
     )
   );
 
-  downloadConnectModelsData$ = createEffect(() =>
+  loadQuantityTakeoffData$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.downloadConnectModels),
+      ofType(QuantityTakeoffManagerAction.loadQuantityTakeoffData),
       switchMap(({ jobModelsList }) =>
-        this.quantityTakeoffOPFSService.downloadConnectModels(jobModelsList).pipe(
+        // Worker handles everything: download from TFS (if not cached in OPFS) + API calls + processing
+        this.quantityTakeoffOPFSService.downloadAndProcessInWorker(jobModelsList).pipe(
           map((result) => {
-            return QuantityTakeoffManagerAction.downloadConnectModelsSuccess({
-              result,
-              jobModelsList,
-            });
+            if (!result) {
+              return QuantityTakeoffManagerAction.processConnectModelsDataFailure({
+                error: new Error('Connect files processing failed'),
+              });
+            }
+            return QuantityTakeoffManagerAction.processConnectModelsDataSuccess({ result });
           }),
-          catchError((error) => of(QuantityTakeoffManagerAction.downloadConnectModelsFailure({ error })))
+          catchError((error) => of(QuantityTakeoffManagerAction.processConnectModelsDataFailure({ error })))
         )
       )
     )
@@ -216,11 +228,10 @@ export class QuantityTakeoffManagerEffects {
   processConnectModelsData$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        QuantityTakeoffManagerAction.downloadConnectModelsSuccess,
         QuantityTakeoffManagerAction.processModelUpdates
       ),
       switchMap((action) => {
-        return this.quantityTakeoffOPFSService.processConnectFilesData(action.jobModelsList).pipe(
+        return this.quantityTakeoffOPFSService.downloadAndProcessInWorker(action.jobModelsList).pipe(
           map((result) => {
             if (!result) {
               return QuantityTakeoffManagerAction.processConnectModelsDataFailure({
@@ -635,8 +646,8 @@ export class QuantityTakeoffManagerEffects {
         // Model processing events - add/update models
         QuantityTakeoffManagerAction.processConnectModelsDataSuccess,
 
-        // Property changeset removal
-        QuantityTakeoffManagerAction.setPropertyChangesetRemovalSuccess,
+        // Property reset
+        QuantityTakeoffManagerAction.resetPropertySuccess,
 
         // Grid state changes (activating properties)
         QuantityTakeoffManagerAction.setCurrentGridState

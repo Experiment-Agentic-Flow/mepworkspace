@@ -236,6 +236,11 @@ export default class Decoration {
     };
 
     objDecorated.showDecorations ||= (show: boolean, flattenCrossPoints?: boolean) => {
+      const isDimensionLine =
+        objDecorated.type === AnnotationType.line &&
+        'groupType' in objDecorated &&
+        objDecorated.groupType === AnnotationGroupType.dimension;
+
       objDecorated.decorations.forEach((decoration) => {
         let showDecoration = show;
         if (!objDecorated.visible) {
@@ -257,10 +262,9 @@ export default class Decoration {
           showDecoration = true;
         } else if (
           decoration.persist &&
-          this.showSegmentLengths === 'always' &&
           decoration.specialType === DecorationSpecialTypes.lengthDecoration
         ) {
-          showDecoration = true;
+          showDecoration = isDimensionLine || this.showSegmentLengths === 'always';
         } else if (decoration.persist && decoration.specialType === DecorationSpecialTypes.linkDecoration) {
           showDecoration = true;
         }
@@ -303,9 +307,10 @@ export default class Decoration {
               _this.showPointText === 'always' ||
               (_this.showPointText === 'whenSelected' && Boolean(objDecorated.visibleDecorations));
           } else if (decoration.specialType === DecorationSpecialTypes.lengthDecoration) {
-            visible =
-              (_this.showSegmentLengths !== 'never') &&
-              Boolean(_this.showSegmentLengths === 'always' || objDecorated.visibleDecorations);
+              visible = isDimensionLine
+                ? true
+                : (_this.showSegmentLengths !== 'never') &&
+                Boolean(_this.showSegmentLengths === 'always' || objDecorated.visibleDecorations);
           }
 
           decoration.visible = decoration.isVisible = visible;

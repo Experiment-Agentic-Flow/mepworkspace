@@ -1,18 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 
-import { Customer, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 
 import * as LicenseActions from './license.actions';
 import { LicenseFacade } from './license.facade';
 import { LicensePartialState, LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { LicenseService } from '../../services/license.service';
 
 describe('LicenseFacade', () => {
   let store: MockStore<LicensePartialState>;
+  let licenseService: LicenseService;
+  let featureFlagsApi: FeatureFlagsApi;
+  let logger: Logger;
 
   beforeEach(() => {
     const ERROR_MSG = 'No Error Available';
@@ -34,9 +39,31 @@ describe('LicenseFacade', () => {
         provideMockStore({
           initialState,
         }),
+        {
+          provide: LicenseService,
+          useValue: {
+            getCheckedOutLicensesByAccount: jest.fn(),
+            getLicenseById: jest.fn(),
+          },
+        },
+        {
+          provide: FeatureFlagsApi,
+          useValue: {
+            isEmsV4$: of(true),
+          },
+        },
+        {
+          provide: Logger,
+          useValue: {
+            error: jest.fn(),
+          },
+        },
       ],
     });
     store = TestBed.inject(Store) as MockStore<LicensePartialState>;
+    licenseService = TestBed.inject(LicenseService);
+    featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    logger = TestBed.inject(Logger);
   });
 
   it('loaded$ should return true if licenses are loaded', () => {
@@ -47,7 +74,7 @@ describe('LicenseFacade', () => {
       return EMPTY;
     });
 
-    const facade = new LicenseFacade(store);
+    const facade = TestBed.inject(LicenseFacade);
     expect(facade.loaded$).toBeDefined();
 
     const emits = [];
@@ -67,7 +94,7 @@ describe('LicenseFacade', () => {
       return EMPTY;
     });
 
-    const facade = new LicenseFacade(store);
+    const facade = TestBed.inject(LicenseFacade);
     expect(facade.licenseCheckedOut$).toBeDefined();
 
     const emits = [];
@@ -87,7 +114,7 @@ describe('LicenseFacade', () => {
       return EMPTY;
     });
 
-    const facade = new LicenseFacade(store);
+    const facade = TestBed.inject(LicenseFacade);
     expect(facade.license$).toBeDefined();
 
     const emits = [];
@@ -106,7 +133,7 @@ describe('LicenseFacade', () => {
         return EMPTY;
       });
 
-      const facade = new LicenseFacade(store);
+      const facade = TestBed.inject(LicenseFacade);
 
       const emits = [];
       facade.licenseAccountId$.subscribe((license) => emits.push(license));
@@ -138,5 +165,47 @@ describe('LicenseFacade', () => {
 
     facade.sameCustomerSelection();
     expect(store.dispatch).toHaveBeenCalledWith(LicenseActions.sameCustomerSelection());
+  });
+
+  it('setLicense() should dispatch a loadLicenseSuccess action', () => {
+    const facade = TestBed.inject(LicenseFacade);
+    jest.spyOn(store, 'dispatch');
+    const license = { id: 'lic-id' } as TrimbleLicense;
+
+    facade.setLicense(license);
+
+    expect(store.dispatch).toHaveBeenCalledWith(LicenseActions.loadLicenseSuccess({ license }));
+  });
+
+  it('should return the matching license when lookup succeeds', async () => {
+    const facade = TestBed.inject(LicenseFacade);
+    const license = { id: 'license-id' } as TrimbleLicense;
+    jest.spyOn(licenseService, 'getLicenseById').mockReturnValue(of(license));
+
+    const result = await facade.getLicenseById('license-id');
+
+    expect(licenseService.getLicenseById).toHaveBeenCalledWith('license-id', true);
+    expect(result).toBe(license);
+  });
+
+  it('should return null and log an error when lookup fails', async () => {
+    const facade = TestBed.inject(LicenseFacade);
+    const error = new Error('license lookup failed');
+    jest.spyOn(licenseService, 'getLicenseById').mockReturnValue(throwError(() => error));
+
+    const result = await facade.getLicenseById('license-id');
+
+    expect(result).toBeNull();
+    expect(logger.error).toHaveBeenCalledWith('Failed to get license by id license-id', error);
+  });
+
+  it('should use feature flag value for license lookup', async () => {
+    featureFlagsApi.isEmsV4$ = of(false);
+    const facade = TestBed.inject(LicenseFacade);
+    jest.spyOn(licenseService, 'getLicenseById').mockReturnValue(of(null));
+
+    await facade.getLicenseById('license-id');
+
+    expect(licenseService.getLicenseById).toHaveBeenCalledWith('license-id', false);
   });
 });
