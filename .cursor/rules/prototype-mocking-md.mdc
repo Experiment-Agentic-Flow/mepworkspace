@@ -1,0 +1,20 @@
+---
+alwaysApply: true
+---
+
+description: Use when prototyping UI/client changes without backend modifications. Triggers: "prototype", "mock the API", "frontend only", "stub", "don't touch the backend".  globs: src/*/.{ts,tsx,js,jsx,html,scss,css}
+alwaysApply: false
+Frontend Prototyping & API Mocking
+When this rule applies, the primary goal is to create a fully functional frontend UI using mock data, bypassing any need for a running backend API.
+1. Strict Scope Boundaries
+Frontend Only: Modify ONLY client/frontend code.
+Hands Off Backend: Do NOT update, inspect, or modify backend services, database schemas, or backend unit tests.
+2. API Mocking Strategy
+Bypass Network Calls: Instead of making actual fetch, axios, or HttpClient calls, replace the implementation with functions that return static mock data.
+Match Async Patterns: Ensure mocked data is wrapped in the correct asynchronous format expected by the application (e.g., Promise.resolve(mockData) or of(mockData) for RxJS).
+Isolate Mock Data: Do not clutter components with massive JSON objects. Create dedicated mock data files (e.g., src/mocks/ or [feature].mock.ts) and import them into the service or component.
+3. Resilience & Error Prevention
+Prevent Crashes: Ensure the UI does not break or throw unhandled promise rejections if the app accidentally tries to reach a missing backend service.
+Graceful Fallbacks: If editing an existing service that attempts a network call, comment out the actual HTTP request and replace it entirely with the mock return.
+4. Tracking & Cleanup
+Mandatory Comments: Mark every stubbed API call or mocked service method with the following exact comment so it can be easily found and reverted later: // TODO: replace with real API connection
