@@ -77,8 +77,10 @@ namespace liveCount_e2e.Steps.Annotations.AutoBranching
     public void ThenTheEstimatorShouldSeeTheStartingPointConnectedToTheEndPointWithCorrectQuantities()
     {
       PointCoords[] selectCoords = { new(200, 85) };
+      PointCoords[] deselectCoords = { new(500, 500) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
-      Assert.Equal("1 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal("1 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
       Assert.Equal("1 of 1", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("14.13 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
@@ -132,6 +134,9 @@ namespace liveCount_e2e.Steps.Annotations.AutoBranching
     public void ThenTheEstimatorShouldSeeTheRouteLineNotCrossingTheAvoidanceAreaAndTheStartingPointsConnectedToTheEndPointWithCorrectQuantities()
     {
       PointCoords[] selectCoords = { new(130, 85) };
+      PointCoords[] deselectCoords = { new(500, 500) };
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       Assert.Equal("2 of 7", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("5 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());

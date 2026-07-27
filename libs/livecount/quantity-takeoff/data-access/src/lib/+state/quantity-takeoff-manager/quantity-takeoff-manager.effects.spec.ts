@@ -76,6 +76,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       updateEstimateElement: jest.fn(),
       replaceEstimateItems: jest.fn(),
       deleteTakeoffEntriesFromOPFS: jest.fn(),
+      resetCellDataInOPFS: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<QuantityTakeoffOPFSService>;
 
     featureFlagsApiMock = {
@@ -132,7 +133,10 @@ describe('QuantityTakeoffManagerEffects', () => {
         { provide: QUANTITY_TAKEOFF_BASE_URI, useValue: 'http://test-quantity-takeoff-api' },
         { provide: QuantityTakeoffManagerFacade, useValue: quantityTakeoffManagerFacade },
         { provide: CustomPropertiesService, useValue: MockService(CustomPropertiesService) },
-        { provide: CustomPropertiesFacade, useValue: MockService(CustomPropertiesFacade, { customProperties: signal([]) }) },
+        {
+          provide: CustomPropertiesFacade,
+          useValue: MockService(CustomPropertiesFacade, { customProperties: signal([]) }),
+        },
       ],
     });
   });
@@ -304,47 +308,56 @@ describe('QuantityTakeoffManagerEffects', () => {
     });
   });
 
-  describe('removePropertyChangeset$', () => {
-    it('should reset property successfully', () => {
-      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
-      const emits: any[] = [];
-      const removePropertyChangesetRequest: ChangeSetUpdateRequest = {
+  describe('resetProperty$', () => {
+    const propertyResetRequest = {
+      fieldName: 'count',
+      takeoffData: {
         id: '1',
         estimateId: 'est1',
-        changeset: {
-          fieldName: 'count',
-          value: null,
-        },
-      };
+        parentId: null,
+        count: { value: '10', originalValue: '5', isManuallyEdited: true },
+      },
+    } as any;
 
-      let service = TestBed.inject(QuantityTakeoffService);
+    it('should emit resetPropertySuccess after API call and OPFS reset succeed', async () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const service = TestBed.inject(QuantityTakeoffService);
+      const opfsService = TestBed.inject(QuantityTakeoffOPFSService);
       jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(of(true));
+      jest.spyOn(opfsService, 'resetCellDataInOPFS').mockResolvedValue(undefined);
 
-      effect.removePropertyChangeset$.subscribe((action) => emits.push(action));
-      actions$.next(QuantityTakeoffAction.removePropertyChangeset({ removePropertyChangesetRequest }));
+      const emits: any[] = [];
+      effect.resetProperty$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.resetProperty({ propertyResetRequest }));
+      await new Promise<void>((r) => setTimeout(r, 0));
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.setPropertyChangesetRemovalSuccess());
+      expect(emits[0]).toEqual(QuantityTakeoffAction.resetPropertySuccess());
     });
 
-    it('should handle error when updating takeoff item fails', () => {
+    it('should emit resetPropertyFailure when API call returns false', async () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const service = TestBed.inject(QuantityTakeoffService);
+      jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(of(false));
+
       const emits: any[] = [];
-      const removePropertyChangesetRequest: ChangeSetUpdateRequest = {
-        id: '1',
-        estimateId: 'est1',
-        changeset: {
-          fieldName: 'count',
-          value: null,
-        },
-      };
+      effect.resetProperty$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.resetProperty({ propertyResetRequest }));
+      await new Promise<void>((r) => setTimeout(r, 0));
 
-      let service = TestBed.inject(QuantityTakeoffService);
-      jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(throwError('Update failed'));
+      expect(emits[0]).toEqual(QuantityTakeoffAction.resetPropertyFailure({ error: expect.any(Error) }));
+    });
 
-      effect.removePropertyChangeset$.subscribe((action) => emits.push(action));
-      actions$.next(QuantityTakeoffAction.removePropertyChangeset({ removePropertyChangesetRequest }));
+    it('should emit resetPropertyFailure when API call throws', async () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const service = TestBed.inject(QuantityTakeoffService);
+      jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(throwError(() => new Error('network error')));
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.setPropertyChangesetRemovalFailure({ error: 'Update failed' }));
+      const emits: any[] = [];
+      effect.resetProperty$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.resetProperty({ propertyResetRequest }));
+      await new Promise<void>((r) => setTimeout(r, 0));
+
+      expect(emits[0]).toEqual(QuantityTakeoffAction.resetPropertyFailure({ error: expect.any(Error) }));
     });
   });
 
@@ -1912,7 +1925,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         jest.advanceTimersByTime(30000);
       });
 
-      it('should trigger auto-publish on setPropertyChangesetRemovalSuccess', (done) => {
+      it('should trigger auto-publish on resetPropertySuccess', (done) => {
         const estimateId = 'estimate-trigger-5';
         const mockItems: ConnectFileItem[] = [{ id: 'item5', estimateId } as ConnectFileItem];
 
@@ -1928,7 +1941,7 @@ describe('QuantityTakeoffManagerEffects', () => {
           done();
         });
 
-        actions$.next(QuantityTakeoffAction.setPropertyChangesetRemovalSuccess());
+        actions$.next(QuantityTakeoffAction.resetPropertySuccess());
         jest.advanceTimersByTime(30000);
       });
 

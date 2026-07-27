@@ -427,6 +427,7 @@ export class ConfigurationHelper {
       sharedDrawingTakeoffEstimateId: (raw['SharedDrawingTakeoffEstimateId'] as string | undefined) ?? undefined,
       sharedDrawingTakeoffProjectId: (raw['SharedDrawingTakeoffProjectId'] as string | undefined) ?? undefined,
       topazComponentDiscoveryBaseUrl: (raw['TopazComponentDiscoveryBaseUrl'] as string | undefined) ?? undefined,
+      testData: ConfigurationHelper.mapTestData((raw['testData'] ?? {}) as Record<string, unknown>),
       users: {
         userList: ((users['UserList'] ?? []) as Record<string, unknown>[]).map(
           (u): ILogin => ({
@@ -459,6 +460,70 @@ export class ConfigurationHelper {
     }
 
     return config;
+  }
+
+  /**
+   * Maps the environment JSON's `testData` block (shared search strings /
+   * catalog identifiers consumed by multiple specs) to
+   * {@link IEnvironmentConfiguration.testData}.
+   *
+   * Fails fast (throws at config-load time, i.e. on the very first
+   * `ConfigurationHelper.environmentConfiguration` access) if a key is
+   * missing, blank, or not a string — e.g. a typo'd key name in the JSON,
+   * or a value accidentally left as a number/boolean. This surfaces a
+   * clear, actionable error immediately instead of silently defaulting to
+   * `""` and letting the failure appear later as a confusing "element not
+   * found" assertion deep inside an unrelated spec.
+   */
+  private static mapTestData(raw: Record<string, unknown>): IEnvironmentConfiguration['testData'] {
+    return {
+      tradeServiceCountCatalogNumber: ConfigurationHelper.requireTestDataString(raw, 'tradeServiceCountCatalogNumber'),
+      tradeServiceReplaceCatalogNumber: ConfigurationHelper.requireTestDataString(
+        raw,
+        'tradeServiceReplaceCatalogNumber'
+      ),
+      tradeServiceLengthCatalogNumber: ConfigurationHelper.requireTestDataString(
+        raw,
+        'tradeServiceLengthCatalogNumber'
+      ),
+      trimbleAssemblyNameCount: ConfigurationHelper.requireTestDataString(raw, 'trimbleAssemblyNameCount'),
+      trimbleAssemblyNameLengthAndCount: ConfigurationHelper.requireTestDataString(
+        raw,
+        'trimbleAssemblyNameLengthAndCount'
+      ),
+      trimbleAssemblyNameDuct: ConfigurationHelper.requireTestDataString(raw, 'trimbleAssemblyNameDuct'),
+      trimbleAssemblyNameCanvas: ConfigurationHelper.requireTestDataString(raw, 'trimbleAssemblyNameCanvas'),
+      customLibrarySizeString: ConfigurationHelper.requireTestDataString(raw, 'customLibrarySizeString'),
+      trimbleRecommendationsRootName: ConfigurationHelper.requireTestDataString(raw, 'trimbleRecommendationsRootName'),
+    };
+  }
+
+  /**
+   * Reads a required `testData.<key>` value and validates it's a non-blank
+   * string, throwing a clear, actionable error otherwise. Used by
+   * {@link mapTestData} so a typo'd key name or a wrong-typed JSON value
+   * (e.g. a bare number instead of a quoted string) fails immediately at
+   * config-load time rather than masking the problem behind an `""`
+   * default that only surfaces once a spec's UI search comes up empty.
+   */
+  private static requireTestDataString(
+    raw: Record<string, unknown>,
+    key: keyof IEnvironmentConfiguration['testData']
+  ): string {
+    const value = raw[key];
+    if (value === undefined) {
+      throw new Error(
+        `[ConfigurationHelper] Missing required "testData.${key}" in the environment JSON. ` +
+          `Check for a typo in the key name, or add the missing entry.`
+      );
+    }
+    if (typeof value !== 'string' || value.trim() === '') {
+      throw new Error(
+        `[ConfigurationHelper] "testData.${key}" must be a non-empty string, ` +
+          `got ${typeof value} (${JSON.stringify(value)}).`
+      );
+    }
+    return value;
   }
 
   private static readAppExecutionEnv(): IAppExecutionEnv {

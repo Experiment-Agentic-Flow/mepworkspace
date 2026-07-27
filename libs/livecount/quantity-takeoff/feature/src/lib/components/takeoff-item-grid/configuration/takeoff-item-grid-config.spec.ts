@@ -9,6 +9,7 @@ import {
   MergePropertiesDetail,
   MergePropertiesSourceType,
   getItemTypesByIndustry,
+  getPropertyTypeFromPropertyKey,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { StateService } from '../../../application-services/state.service';
@@ -53,10 +54,8 @@ describe('TakeoffItemGridConfig', () => {
   });
 
   const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
-    getPropertyCellDataToReset$: of(undefined),
     show3DView$: new Subject<boolean>(),
     getFieldsToProject$: of([]),
-    isPropertyChangesetRemoved$: new Subject<boolean>(),
   });
 
   const storeMock = {
@@ -538,7 +537,16 @@ describe('TakeoffItemGridConfig', () => {
       const config = TestBed.inject(TakeoffItemGridConfig);
       const mockColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
 
-      const findPropertyInfoByColumnNameSpy = jest.spyOn(config as any, 'findPropertyInfoByColumnName');
+      config['modelsList'] = [
+        {
+          id: 'model1',
+          activeProperties: [
+            { propertyName: 'Property1', pSetName: 'Product', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Property2', pSetName: 'Product', propertyType: PropertyType.AreaMeasure },
+            { propertyName: 'Property3', pSetName: 'Product', propertyType: PropertyType.VolumeMeasure },
+          ],
+        } as Model3D,
+      ];
 
       // Test case 1: When 3D view is visible
       config.is3DViewerVisible = true;
@@ -551,20 +559,16 @@ describe('TakeoffItemGridConfig', () => {
       expect(config.getQuantityCellPropertyType(countCell)).toBe(PropertyType.Number);
 
       // Test case 3: For property columns, return the actual property type
-      findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: PropertyType.LengthMeasure });
-      const propertyCell1 = { column: { name: 'Property1,Product' } };
+      const propertyCell1 = { column: { name: 'Property1,Product_model1' } };
       expect(config.getQuantityCellPropertyType(propertyCell1)).toBe(PropertyType.LengthMeasure);
 
-      findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: PropertyType.AreaMeasure });
-      const propertyCell2 = { column: { name: 'Property2,Product' } };
+      const propertyCell2 = { column: { name: 'Property2,Product_model1' } };
       expect(config.getQuantityCellPropertyType(propertyCell2)).toBe(PropertyType.AreaMeasure);
 
-      findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: PropertyType.VolumeMeasure });
-      const propertyCell3 = { column: { name: 'Property3,Product' } };
+      const propertyCell3 = { column: { name: 'Property3,Product_model1' } };
       expect(config.getQuantityCellPropertyType(propertyCell3)).toBe(PropertyType.VolumeMeasure);
 
       // Test case 4: When property info is undefined
-      findPropertyInfoByColumnNameSpy.mockReturnValueOnce(undefined);
       const propertyCell4 = { column: { name: 'UnknownProperty' } };
       expect(config.getQuantityCellPropertyType(propertyCell4)).toBeUndefined();
     });
@@ -590,16 +594,22 @@ describe('TakeoffItemGridConfig', () => {
       const config = TestBed.inject(TakeoffItemGridConfig);
       config.is3DViewerVisible = false;
 
-      const findPropertyInfoByColumnNameSpy = jest.spyOn(config as any, 'findPropertyInfoByColumnName');
+      // Set up a model whose id and property name collide with the custom property's key,
+      // but with a conflicting property type, to prove custom property resolution wins.
+      config['modelsList'] = [
+        {
+          id: 'cp-overlap',
+          activeProperties: [{ propertyName: 'cp-overlap', pSetName: '', propertyType: PropertyType.LengthMeasure }],
+        } as Model3D,
+      ];
 
       customPropertiesFacadeMock.customProperties = signal([
         { id: 'cp-overlap', propertyName: 'Overlap', pSetName: '', propertyType: PropertyType.AreaMeasure },
       ]);
 
       const cell = { column: { name: 'cp-overlap' } };
+      // Should resolve to the custom property's type, not the conflicting model property's type
       expect(config.getQuantityCellPropertyType(cell)).toBe(PropertyType.AreaMeasure);
-      // Should NOT fall through to model property lookup
-      expect(findPropertyInfoByColumnNameSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -877,13 +887,14 @@ describe('TakeoffItemGridConfig', () => {
     });
   });
 
-  describe('findPropertyInfoByColumnName', () => {
+  describe('findPropertyInfoByColumnName (getPropertyTypeFromPropertyKey resolution)', () => {
     let config: TakeoffItemGridConfig;
+    let mockModelsInfos: Model3D[];
 
     beforeEach(() => {
       config = TestBed.inject(TakeoffItemGridConfig);
       config.selectedEstimateMeasurementSystem = MeasurementSystem.UsScale;
-      const mockModelsInfos = [
+      mockModelsInfos = [
         {
           id: 'model1',
           activeProperties: [
@@ -907,33 +918,26 @@ describe('TakeoffItemGridConfig', () => {
 
     it('resolves property from specified model when suffix is provided', () => {
       // Model-specific lookups should return properties from the correct model
-      expect((config as any).findPropertyInfoByColumnName('Length,Dims_model1').propertyType).toBe(
+      expect(getPropertyTypeFromPropertyKey('Length,Dims_model1', mockModelsInfos, [])).toBe(
         PropertyType.LengthMeasure
       );
-      expect((config as any).findPropertyInfoByColumnName('Length,Dims_model2').propertyType).toBe(
-        PropertyType.DoubleValue
-      );
-      expect((config as any).findPropertyInfoByColumnName('Area,Dims_model1').propertyType).toBe(
-        PropertyType.AreaMeasure
-      );
-      expect((config as any).findPropertyInfoByColumnName('Area,Dims_model2').propertyType).toBe(
-        PropertyType.MassMeasure
-      );
+      expect(getPropertyTypeFromPropertyKey('Length,Dims_model2', mockModelsInfos, [])).toBe(PropertyType.DoubleValue);
+      expect(getPropertyTypeFromPropertyKey('Area,Dims_model1', mockModelsInfos, [])).toBe(PropertyType.AreaMeasure);
+      expect(getPropertyTypeFromPropertyKey('Area,Dims_model2', mockModelsInfos, [])).toBe(PropertyType.MassMeasure);
     });
 
     it('returns undefined for various invalid cases', () => {
       // Case 1: When no suffix is provided
-      expect((config as any).findPropertyInfoByColumnName('Length,Dims')).toBeUndefined();
+      expect(getPropertyTypeFromPropertyKey('Length,Dims', mockModelsInfos, [])).toBeUndefined();
 
       // Case 2: When property doesn't exist in any model
-      expect((config as any).findPropertyInfoByColumnName('NonExistent,NoSuchSet')).toBeUndefined();
+      expect(getPropertyTypeFromPropertyKey('NonExistent,NoSuchSet', mockModelsInfos, [])).toBeUndefined();
 
       // Case 3: When model ID in suffix doesn't exist
-      expect((config as any).findPropertyInfoByColumnName('Length,Dims_nonexistentmodel')).toBeUndefined();
+      expect(getPropertyTypeFromPropertyKey('Length,Dims_nonexistentmodel', mockModelsInfos, [])).toBeUndefined();
 
       // Case 4: When modelsList is empty
-      config['modelsList'] = [];
-      expect((config as any).findPropertyInfoByColumnName('Length,Dims_model1')).toBeUndefined();
+      expect(getPropertyTypeFromPropertyKey('Length,Dims_model1', [], [])).toBeUndefined();
     });
   });
 
