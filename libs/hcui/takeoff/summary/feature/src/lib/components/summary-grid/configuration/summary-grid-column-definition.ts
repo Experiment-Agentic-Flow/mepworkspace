@@ -1,4 +1,4 @@
-import { inject, Injectable, OnDestroy, Signal } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { DiscountMultiplierCellTemplateComponent, NetPriceCellTemplateComponent } from '@hcworkspace/takeoff/shared/ui';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
 import {
@@ -20,8 +20,6 @@ import { SummaryDescriptionCellTemplateComponent } from '../templates/summary-de
 import { SummaryItemTypeGroupingTemplateComponent } from '../templates/summary-item-type-grouping-template.component';
 import { featureScopeName } from '../../../transloco.scope';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../../summary-flags';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
   LaborHoursCellTemplateComponent,
@@ -34,10 +32,6 @@ export class SummaryGridColumnDefinition implements OnDestroy {
   private contentViewType: string;
   isAlive = true;
   workBreakdownExtendedColumns: MEPColumnOptions[] = [];
-  private readonly featureFlagsApi = inject(FeatureFlagsApi);
-  private readonly isDesignationsEditPriceLaborEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_Designations_EditPriceLabor
-  );
 
   constructor(
     private translocoService: TranslocoService,
@@ -319,7 +313,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       caption: `${this.translocoService.translate('summary.grid.netPrice')} (${this.currencySymbol})`,
       allowEditing: true,
       calculateCellValue: (data) => {
-        return data.isDesignation && !this.isEditableDesignation(data) ? null : data.netPrice;
+        return data.isDesignation && data.assemblyType !== AssemblyType.Count ? null : data.netPrice;
       },
       editorOptions: { format: '#0.00', step: 0 },
       validationRules: [
@@ -337,7 +331,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
                   maximumFractionDigits: 2,
                 }),
               }),
-            shouldSkip: (data: any) => data?.isDesignation && !this.isEditableDesignation(data),
+            shouldSkip: (data: any) => data?.isDesignation && data.assemblyType !== AssemblyType.Count,
           }),
         }),
       ],
@@ -411,7 +405,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       cellTemplate: 'precisionTwoCell',
       allowFiltering: true,
       calculateCellValue: (data) => {
-        return data.isDesignation && !this.isEditableDesignation(data) ? null : data.priceTotal;
+        return data.isDesignation && data.assemblyType !== AssemblyType.Count ? null : data.priceTotal;
       },
     });
   }
@@ -456,10 +450,6 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       ? 'workBreakdown1'
       : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
   }
-
-  private isEditableDesignation = (data) => {
-    return this.isDesignationsEditPriceLaborEnabled() && data.assemblyType === AssemblyType.Count;
-  };
 
   ngOnDestroy(): void {
     this.isAlive = false;
