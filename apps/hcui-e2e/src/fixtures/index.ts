@@ -612,7 +612,11 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         // Navigate to the app so Angular bootstraps and the meta-reducer
         // re-hydrates. domcontentloaded is sufficient — we gate on the
         // localStorage checks below rather than networkidle.
-        await page.goto(envConfig.baseUrl, { waitUntil: 'domcontentloaded' });
+        // Use 60 s here instead of the global 30 s navigationTimeout: the
+        // initial Angular bootstrap on a cold CDN edge can exceed 30 s on
+        // a briefly-congested dev environment without indicating a real
+        // test failure.
+        await page.goto(envConfig.baseUrl, { waitUntil: 'domcontentloaded', timeout: 60_000 });
       } else {
         // ── Slow path: full Cognito UI login ──────────────────────────────
         if (FORCE_REAUTH) {
@@ -784,7 +788,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       await context.storageState({ path: authFilePath });
       console.log(
         canUseCache
-          ? `[loggedInContext] Session verified from cached storageState; refreshed AUTH_FILE.`
+          ? `[loggedInContext] Session verified from cached storageState; refreshed "${authFilePath}".`
           : `[loggedInContext] Live login complete; WBS bootstrap committed; ` +
               `storageState saved to "${authFilePath}".`
       );

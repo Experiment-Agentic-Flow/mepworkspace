@@ -34,7 +34,9 @@ import { chromium, request as apiRequest } from "@playwright/test";
 import { ConfigurationHelper } from "./src/core/configuration/configuration-helper";
 import { RESOLVED_CONFIG_PATH } from "./src/core/configuration/fixtures";
 import { AUTH_FILE, authFileForUser } from "./src/auth/constants";
-import { readTokenExpiry } from "./src/auth/token-helper";
+import { extractBearerToken, readTokenExpiry } from "./src/auth/token-helper";
+import { Estimates } from "./src/apis/estimates/estimates";
+import { Projects } from "./src/apis/projects/projects";
 import { loginToSite } from "./src/auth/login-helper";
 import { AllEstimatesPage } from "./src/pages/all-estimates.page";
 import {
@@ -81,6 +83,18 @@ export default async function globalSetup(): Promise<void> {
           `password=${l.password ? '***' : '(empty)'}`
       )
       .join("\n");
+
+    // ProjectOwner is required by almost all tests. A failure to resolve its
+    // credentials means every worker would spin up, attempt auth, and fail
+    // individually — surface the problem immediately instead.
+    const requiredUnresolved = unresolved.filter((l) => l.regionIndustryId === 'ProjectOwner');
+    if (requiredUnresolved.length > 0) {
+      throw new Error(
+        `[global-setup] Credential resolution failed for required account(s):\n${detail}\n` +
+          `Verify that AppConfigConnStr and the Azure service-principal variables are set correctly.`
+      );
+    }
+
     console.warn(
       `[global-setup] Credential resolution incomplete for ${unresolved.length} user(s):\n${detail}\n` +
         `Auth-state creation will be skipped for these accounts. Tests that require them will fail at fixture time.`
@@ -126,7 +140,18 @@ async function ensureAuthState(): Promise<void> {
   const config = ConfigurationHelper.environmentConfiguration;
 
   for (const login of config.users.userList) {
-    await ensureAuthStateForUser(login, config.baseUrl, config.automationLogin ?? true, FORCE_REAUTH);
+    const isRequired = login.regionIndustryId === 'ProjectOwner';
+    try {
+      await ensureAuthStateForUser(login, config.baseUrl, config.automationLogin ?? true, FORCE_REAUTH);
+    } catch (err) {
+      if (isRequired) {
+        throw err;
+      }
+      console.warn(
+        `[global-setup][${login.regionIndustryId}] Login failed — auth-state creation skipped. ` +
+          `Tests requiring this account will fail at fixture time.\n${err}`
+      );
+    }
   }
 }
 
