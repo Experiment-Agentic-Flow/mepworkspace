@@ -7,6 +7,7 @@
   "filterDrawings": "[Filter drawings]",
   "noDrawingsFound": "[No results found. Try adjusting your filter criteria.]",
   "of": "[of]",
+  "drawingsAnalyzed": "[drawings analyzed...]",
   "scanningText": "[Scanning text. Search will be available momentarily...]",
   "closeWhileScanning": "[Close text search. Scanning will continue in the background.]"
 }

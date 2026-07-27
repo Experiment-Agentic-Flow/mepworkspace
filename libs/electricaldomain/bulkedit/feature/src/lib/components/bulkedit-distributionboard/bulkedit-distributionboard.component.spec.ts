@@ -253,7 +253,7 @@ describe('BulkEditDistributionBoardComponent', () => {
       expect(bulkEditFacadeMock.getRowBulkDistributionOptionsWithCurrentState).toHaveBeenCalledWith(
         'proj-1',
         'db-1',
-        JSON.stringify({ connectionType: 1 }),
+        JSON.stringify({ connectionType: 1, noOfWays: null }), // Updated to match component's hash
         expect.objectContaining({
           id: 'db-1',
           connectionType: 1,
@@ -284,7 +284,7 @@ describe('BulkEditDistributionBoardComponent', () => {
       expect(bulkEditFacadeMock.getRowBulkDistributionOptionsWithCurrentState).toHaveBeenCalledWith(
         'proj-1',
         'db-1',
-        JSON.stringify({ connectionType: 2 }),
+        JSON.stringify({ connectionType: 2, noOfWays: null }), // Updated to match component's hash
         expect.objectContaining({
           id: 'db-1',
           connectionType: 2,
@@ -511,5 +511,56 @@ describe('BulkEditDistributionBoardComponent', () => {
 
     // Assert
     expect(bulkEditFacadeMock.setValidationErrors).toHaveBeenCalledWith(true);
+  });
+
+  it('should not dispatch batchApplyDistributionBoards if there are no modified distribution board IDs', async () => {
+    // Arrange
+    bulkEditFacadeMock.modifiedDistributionBoardIdsSignal.set([]);
+    createComponent();
+
+    (component as any).bulkEditGrid = signal({
+      gridInstance: {
+        hasEditData: jest.fn().mockReturnValue(false),
+      },
+    });
+
+    // Act
+    await registeredApplyHandler();
+
+    // Assert
+    expect(bulkEditFacadeMock.batchApplyDistributionBoards).not.toHaveBeenCalled();
+  });
+
+  it('should strip display properties from proposed states before applying', async () => {
+    // Arrange
+    const board = createDistributionBoard({
+      id: 'db-1',
+      connectionTypeDisplayName: 'Single Phase',
+      diversityModeDisplayName: 'Auto',
+      diversityBreakdownByPhaseDisplayName: 'Breakdown',
+      demandThresholdDisplayName: 'Threshold',
+    });
+    bulkEditFacadeMock.modifiedDistributionBoardIdsSignal.set(['db-1']);
+    bulkEditFacadeMock.bulkDistributionBoardsSignal.set([board] as any);
+    createComponent();
+
+    (component as any).bulkEditGrid = signal({
+      gridInstance: {
+        hasEditData: jest.fn().mockReturnValue(false),
+      },
+    });
+
+    // Act
+    await registeredApplyHandler();
+
+    // Assert
+    expect(bulkEditFacadeMock.batchApplyDistributionBoards).toHaveBeenCalledWith('proj-1', [
+      expect.not.objectContaining({
+        connectionTypeDisplayName: expect.anything(),
+        diversityModeDisplayName: expect.anything(),
+        diversityBreakdownByPhaseDisplayName: expect.anything(),
+        demandThresholdDisplayName: expect.anything(),
+      }),
+    ]);
   });
 });

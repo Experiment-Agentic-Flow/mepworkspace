@@ -1,9 +1,9 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { FileSearchMatch } from '@hcworkspace/shared/estimating/text-search/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { of } from 'rxjs';
+import { from, of } from 'rxjs';
 import { catchError, delay, map, switchMap, take } from 'rxjs/operators';
 import {
   DrawingTextSearchService,
@@ -52,24 +52,6 @@ export class DrawingsTextSearchEffects {
               boundingBox: r.boundingBox,
             }));
 
-            // If we got 0 results right after scanning, backend might still be processing the scan.
-            // Retry with polling delay until we get results or hit max retries.
-            if (matches.length === 0 && isPostScanning && retryCount < MAX_TEXT_NOT_READY_RETRIES) {
-              return of(null).pipe(
-                delay(TEXT_NOT_READY_RETRY_DELAY_MS),
-                map(() =>
-                  TextSearchActions.searchDrawing({
-                    drawingId,
-                    fileKey,
-                    pdfPath,
-                    query,
-                    retryCount: retryCount + 1,
-                    isPostScanning: true,
-                  })
-                )
-              );
-            }
-
             return of(TextSearchActions.searchDrawingSuccess({ drawingId, matches }));
           }),
           catchError((error: unknown) => {
@@ -102,19 +84,13 @@ export class DrawingsTextSearchEffects {
                 );
 
               case FileTextDataStatuses.NotScanned:
-                // Drawing hasn't been scanned yet — trigger scanning instead of failing.
+              case FileTextDataStatuses.Failed:
+                // Drawing has not been scanned successfully yet — trigger scanning instead of failing.
                 if (!this.isDrawingRescanningEnabled()) {
                   // Feature is disabled for this user: do not attempt scanning and do not surface an error.
                   return of(TextSearchActions.searchDrawingSuccess({ drawingId, matches: [] }));
                 }
                 return of(TextSearchActions.triggerTextScanning({ drawingId, fileKey, pdfPath, query }));
-
-              case FileTextDataStatuses.Failed:
-                return of(
-                  TextSearchActions.searchDrawingFailure({
-                    error: new Error('Text scanning failed for this drawing. Trigger scanning and try again.'),
-                  })
-                );
 
               default:
                 return of(TextSearchActions.searchDrawingFailure({ error }));
@@ -147,7 +123,12 @@ export class DrawingsTextSearchEffects {
                   map(() => TextSearchActions.triggerTextScanningSuccess({ drawingId, fileKey, pdfPath, query }))
                 )
               ),
-              catchError((error: unknown) => of(TextSearchActions.triggerTextScanningFailure({ error })))
+              catchError((error: unknown) =>
+                from([
+                  TextSearchActions.triggerTextScanningFailure({ error }),
+                  TextSearchActions.searchDrawingFailure({ error }),
+                ])
+              )
             )
           )
         )
