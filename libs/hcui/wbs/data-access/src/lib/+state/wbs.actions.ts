@@ -23,6 +23,17 @@ export const bulkUpdateNodesFailure = createAction(
   props<{ nodes: WbsNode[]; isReorder?: boolean }>()
 );
 
+export const reorderTag = createAction(
+  '[Wbs] Reorder Tag',
+  props<{
+    itemToMoveId: string;
+    lowerBoundKey: string | null;
+    upperBoundKey: string | null;
+    forestId: string;
+    treeId: string;
+  }>()
+);
+
 export const checkForCustomerWbsForest = createAction(
   '[Wbs] Check For Customer Wbs Forest',
   props<{ referenceTreeIdNameList: { treeId: string; treeName: string }[] }>()
@@ -151,6 +162,7 @@ const wbsActions = union({
   noDefaultNodeToUpdate,
   setSuggestedTags,
   categorySelected,
+  reorderTag,
 });
 
 export type WbsActionsUnion = typeof wbsActions;

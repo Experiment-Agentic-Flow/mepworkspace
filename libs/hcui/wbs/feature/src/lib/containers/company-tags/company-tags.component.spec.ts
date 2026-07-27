@@ -47,6 +47,7 @@ describe('CompanyTagsComponent', () => {
       tagDeletedFailure$: of(false),
       tagReorderedSuccess$: of(false),
       bulkUpdateNodes() {},
+      reorderTag() {},
     };
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -523,9 +524,8 @@ describe('CompanyTagsComponent', () => {
   });
 
   describe('onRowMoved', () => {
-    function setup(existingNodes: WbsNode[]) {
+    function setup() {
       const wbsFacade = TestBed.inject(WbsFacade);
-      wbsFacade.wbsNodes$ = of(existingNodes);
       wbsFacade.selectedCategory$ = of({
         id: 't1',
         name: 'category1',
@@ -533,96 +533,29 @@ describe('CompanyTagsComponent', () => {
         forestId: 'f1',
         industry: Industry.Electrical,
       });
-      const bulkUpdateNodesSpy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
+      const reorderTagSpy = jest.spyOn(wbsFacade, 'reorderTag');
 
       const fixture = TestBed.createComponent(CompanyTagsComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      return { component, bulkUpdateNodesSpy };
+      return { component, reorderTagSpy };
     }
 
-    it('should compute the midpoint orderKey when moved between two neighbors', () => {
-      const { component, bulkUpdateNodesSpy } = setup([
-        <any>{ id: 'a', nodeName: 'a', treeId: 't1', forestId: 'f1', orderKey: 1 },
-        <any>{ id: 'b', nodeName: 'b', treeId: 't1', forestId: 'f1', orderKey: 2 },
-        <any>{ id: 'c', nodeName: 'c', treeId: 't1', forestId: 'f1', orderKey: 3 },
-      ]);
+    it('should delegate to WbsFacade.reorderTag() with the moved item id and its new neighbors', () => {
+      const { component, reorderTagSpy } = setup();
 
       component.onRowMoved({ itemToMove: { id: 'c' }, lowerBoundKey: 'a', upperBoundKey: 'b' } as any);
 
-      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(
-        [expect.objectContaining({ id: 'c', orderKey: 1.5 })],
-        'f1',
-        't1',
-        true
-      );
+      expect(reorderTagSpy).toHaveBeenCalledWith('c', 'a', 'b', 'f1', 't1');
     });
 
-    it('should compute the top-boundary orderKey when moved to the top of the list', () => {
-      const { component, bulkUpdateNodesSpy } = setup([
-        <any>{ id: 'a', nodeName: 'a', treeId: 't1', forestId: 'f1', orderKey: 2 },
-        <any>{ id: 'b', nodeName: 'b', treeId: 't1', forestId: 'f1', orderKey: 4 },
-      ]);
+    it('should pass through null boundary keys unchanged', () => {
+      const { component, reorderTagSpy } = setup();
 
       component.onRowMoved({ itemToMove: { id: 'b' }, lowerBoundKey: null, upperBoundKey: 'a' } as any);
 
-      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(
-        [expect.objectContaining({ id: 'b', orderKey: 1 })],
-        'f1',
-        't1',
-        true
-      );
-    });
-
-    it('should compute the bottom-boundary orderKey when moved to the bottom of the list', () => {
-      const { component, bulkUpdateNodesSpy } = setup([
-        <any>{ id: 'a', nodeName: 'a', treeId: 't1', forestId: 'f1', orderKey: 2 },
-        <any>{ id: 'b', nodeName: 'b', treeId: 't1', forestId: 'f1', orderKey: 4 },
-      ]);
-
-      component.onRowMoved({ itemToMove: { id: 'a' }, lowerBoundKey: 'b', upperBoundKey: null } as any);
-
-      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(
-        [expect.objectContaining({ id: 'a', orderKey: 5 })],
-        'f1',
-        't1',
-        true
-      );
-    });
-
-    it('should materialize a whole-number baseline for every tag when the category has never been reordered', () => {
-      const { component, bulkUpdateNodesSpy } = setup([
-        <any>{ id: 'a', nodeName: 'bbb', treeId: 't1', forestId: 'f1' },
-        <any>{ id: 'b', nodeName: 'aaa', treeId: 't1', forestId: 'f1' },
-      ]);
-
-      component.onRowMoved({ itemToMove: { id: 'a' }, lowerBoundKey: 'b', upperBoundKey: null } as any);
-
-      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(
-        [expect.objectContaining({ id: 'b', orderKey: 1 }), expect.objectContaining({ id: 'a', orderKey: 2 })],
-        'f1',
-        't1',
-        true
-      );
-    });
-
-    it('should do nothing when the moved item cannot be found', () => {
-      const { component, bulkUpdateNodesSpy } = setup([
-        <any>{ id: 'a', nodeName: 'a', treeId: 't1', forestId: 'f1', orderKey: 1 },
-      ]);
-
-      component.onRowMoved({ itemToMove: { id: 'unknown' }, lowerBoundKey: null, upperBoundKey: null } as any);
-
-      expect(bulkUpdateNodesSpy).not.toHaveBeenCalled();
-    });
-
-    it('should default to orderKey 1 when the category has no other tags', () => {
-      const { component, bulkUpdateNodesSpy } = setup([<any>{ id: 'a', nodeName: 'a', treeId: 't1', forestId: 'f1' }]);
-
-      component.onRowMoved({ itemToMove: { id: 'a' }, lowerBoundKey: null, upperBoundKey: null } as any);
-
-      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith([expect.objectContaining({ id: 'a', orderKey: 1 })], 'f1', 't1', true);
+      expect(reorderTagSpy).toHaveBeenCalledWith('b', null, 'a', 'f1', 't1');
     });
   });
 

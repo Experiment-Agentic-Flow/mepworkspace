@@ -88,6 +88,24 @@ export class WbsFacade {
     );
   }
 
+  reorderTag(
+    itemToMoveId: string,
+    lowerBoundKey: string | null,
+    upperBoundKey: string | null,
+    forestId: string,
+    treeId: string
+  ) {
+    this.store.dispatch(
+      WbsActions.reorderTag({
+        itemToMoveId,
+        lowerBoundKey,
+        upperBoundKey,
+        forestId,
+        treeId,
+      })
+    );
+  }
+
   getRegionalWbsReferenceData(region: Region): Observable<WbsReferenceData[]> {
     return this.store.select(wbsQuery.getWbsByRegion, { region: region });
   }

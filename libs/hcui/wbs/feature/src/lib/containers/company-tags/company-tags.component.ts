@@ -3,21 +3,12 @@ import { CommonModule } from '@angular/common';
 import { CompanyTagsGridConfig } from './configuration/company-tags-grid-config';
 import { WbsTagsGridColumnDefinition, WbsTagsGridComponent } from '@hcworkspace/shared/estimating/wbs/feature';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { cloneDeep } from 'lodash';
 import { MEPGridOptions, RowMove } from '@hcworkspace/shared/user-interface/mep-grid';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { featureScopeFactory, featureScopeName } from '@hcworkspace/shared/estimating/wbs/feature';
 import { Observable, of, lastValueFrom } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { WbsNode } from '@hcworkspace/hcui/wbs/model';
-import {
-  computeBottomBoundaryOrderKey,
-  computeMidpointOrderKey,
-  computeTopBoundaryOrderKey,
-  materializeSequentialBaseline,
-  sortNodesByOrderKey,
-} from '@hcworkspace/hcui/wbs/util';
 import CustomStore from 'devextreme/data/custom_store';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WbsTagsService } from '../../services/wbs-tags.service';
@@ -47,7 +38,6 @@ export class CompanyTagsComponent {
   isTranslationLoaded$: Observable<boolean> = of(false);
   readonly reorderEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus('TruEst_WbsTagOrdering');
 
-  wbsNodes: WbsNode[];
   private categoryDetails: { id: string; name: string; treeName: string; forestId: string };
 
   constructor(
@@ -75,10 +65,6 @@ export class CompanyTagsComponent {
     this.wbsFacade.selectedCategory$
       .pipe(takeUntilDestroyed())
       .subscribe((selectedCategory) => (this.categoryDetails = selectedCategory));
-
-    this.wbsFacade.wbsNodes$.pipe(takeUntilDestroyed()).subscribe((wbsNodes) => {
-      this.wbsNodes = cloneDeep(wbsNodes);
-    });
   }
 
   private configureDataSource() {
@@ -124,47 +110,19 @@ export class CompanyTagsComponent {
   }
 
   /**
-   * Handles a completed drag-to-reorder move. Computes the ONE moved tag's new `orderKey` as the midpoint
-   * (or top/bottom boundary value) between its new neighbors and persists only that single node - no
-   * sibling's `orderKey` is shifted (AC1, AC2). If the category has never had an `orderKey` assigned, a
-   * whole-number decimal baseline is materialized for every tag first (A9) and persisted alongside the move.
-   * No success toast is shown on a successful reorder (AC1).
+   * Handles a completed drag-to-reorder move. Delegates orderKey computation and persistence to the
+   * WbsEffects `reorderTag$` effect (see `WbsActions.reorderTag`), which resolves the moved tag's new
+   * neighbors and reuses `bulkUpdateNodes` (isReorder: true) for the backend call. No success toast is
+   * shown on a successful reorder (AC1).
    */
   onRowMoved(rowMove: RowMove) {
-    const currentNodes = sortNodesByOrderKey(cloneDeep(this.wbsNodes ?? []));
-    let materializedSiblings: WbsNode[] = [];
-
-    if (currentNodes.length > 0 && currentNodes.every((node) => node.orderKey == null)) {
-      materializeSequentialBaseline(currentNodes);
-      materializedSiblings = currentNodes;
-    }
-
-    const movedNode = currentNodes.find((node) => node.id === rowMove.itemToMove?.id);
-    if (movedNode == null) {
-      return;
-    }
-
-    const lowerNode =
-      rowMove.lowerBoundKey != null ? currentNodes.find((node) => node.id === rowMove.lowerBoundKey) : null;
-    const upperNode =
-      rowMove.upperBoundKey != null ? currentNodes.find((node) => node.id === rowMove.upperBoundKey) : null;
-
-    if (lowerNode != null && upperNode != null) {
-      movedNode.orderKey = computeMidpointOrderKey(lowerNode.orderKey, upperNode.orderKey);
-    } else if (lowerNode == null && upperNode != null) {
-      movedNode.orderKey = computeTopBoundaryOrderKey(upperNode.orderKey);
-    } else if (lowerNode != null && upperNode == null) {
-      movedNode.orderKey = computeBottomBoundaryOrderKey(lowerNode.orderKey);
-    } else {
-      movedNode.orderKey = 1;
-    }
-
-    const nodesToPersist =
-      materializedSiblings.length > 0
-        ? materializedSiblings.filter((node) => node.id !== movedNode.id).concat(movedNode)
-        : [movedNode];
-
-    this.wbsFacade.bulkUpdateNodes(nodesToPersist, this.categoryDetails.forestId, this.categoryDetails.id, true);
+    this.wbsFacade.reorderTag(
+      rowMove.itemToMove?.id,
+      rowMove.lowerBoundKey,
+      rowMove.upperBoundKey,
+      this.categoryDetails.forestId,
+      this.categoryDetails.id
+    );
   }
 
   private handleSuccessEvents() {
