@@ -30,6 +30,8 @@ export class TokenParserService {
     return {
       expires: session.expires,
       accessToken: session.accessToken,
+      licenseId: claims.mep_license_id,
+      customerId: claims.CustomerId,
       uuid,
       name,
       email,

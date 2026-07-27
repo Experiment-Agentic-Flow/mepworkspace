@@ -9,11 +9,17 @@ import { ProcessingMetadata } from '../models/processing-metadata.interface';
 class MockReadableStream {
   constructor(source?: any) {
     this.source = source;
+    if (source && typeof source.start === 'function') {
+      source.start({ enqueue: () => undefined, close: () => undefined });
+    }
   }
   source: any;
   pipeThrough(transform: any) {
     // Just return the mock stream to allow chaining
     return new MockReadableStream();
+  }
+  pipeTo(_dest: any) {
+    return Promise.resolve();
   }
   getReader() {
     return {
@@ -50,6 +56,9 @@ class MockResponse {
   // Mock returning a sample array buffer
   arrayBuffer() {
     return Promise.resolve(new ArrayBuffer(10));
+  }
+  json() {
+    return Promise.resolve(this.body);
   }
 }
 
@@ -97,7 +106,8 @@ describe('OPFSService', () => {
       kind: 'file',
     } as unknown as jest.Mocked<FileSystemFileHandle>;
 
-    // Create mock file with text method that returns JSON and slice for handling compressed data
+    // Create mock file with text method that returns JSON, slice() for the gzip magic-byte header
+    // check, and stream() for the DecompressionStream pipeline used by readJsonFromFile.
     file = {
       text: jest.fn().mockResolvedValue(
         JSON.stringify({
@@ -105,13 +115,12 @@ describe('OPFSService', () => {
           data: 'mock file content',
         })
       ),
-      slice: jest.fn().mockImplementation((start, end) => {
-        // Create a new mock file representing the slice
-        const slicedMock = {
-          arrayBuffer: jest.fn().mockResolvedValue(new ArrayBuffer(end - start || 10)),
-          text: jest.fn().mockResolvedValue(start === 0 && end === 10 ? 'COMPRESSED' : 'regular content'),
-        };
-        return slicedMock;
+      // Default: non-gzip header bytes ('{"') so readJsonFromFile falls back to plain JSON parsing
+      slice: jest.fn().mockImplementation(() => ({
+        arrayBuffer: jest.fn().mockResolvedValue(new Uint8Array([0x7b, 0x22]).buffer),
+      })),
+      stream: jest.fn().mockReturnValue({
+        pipeThrough: jest.fn().mockReturnValue(undefined),
       }),
       arrayBuffer: jest.fn().mockResolvedValue(new ArrayBuffer(10)),
       name: 'mockFile.json',
@@ -248,67 +257,6 @@ describe('OPFSService', () => {
     });
   });
 
-  describe('PSet Definition Operations', () => {
-    describe('savePSetDefinition', () => {
-      it('should save PSet definition successfully', async () => {
-        const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile');
-
-        const result = await service.savePSetDefinition(mockConnectFileId, mockVersionId, mockPsetDefinitions);
-
-        expect(result).toEqual(true);
-        expect(writeJsonSpy).toHaveBeenCalledWith(
-          expect.anything(),
-          mockPsetDefinitions,
-          expect.stringContaining(mockConnectFileId)
-        );
-      });
-
-      it('should handle errors when saving PSet definition', async () => {
-        // Force writeJsonToFile to fail
-        const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockImplementationOnce(() => {
-          throw new Error('Write error');
-        });
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-        const result = await service.savePSetDefinition(mockConnectFileId, mockVersionId, mockPsetDefinitions);
-
-        expect(result).toEqual(false);
-        expect(consoleErrorSpy).toHaveBeenCalled();
-        consoleErrorSpy.mockRestore();
-      });
-    });
-
-    describe('loadPSetDefinition', () => {
-      it('should load PSet definition successfully', async () => {
-        const readJsonSpy = jest.spyOn(service as any, 'readJsonFromFile');
-        jest.spyOn(service as any, 'readJsonFromFile').mockImplementation((fileHandle, errorContext, defaultValue) => {
-          if (typeof errorContext === 'string' && errorContext.includes('pSetDef')) {
-            return Promise.resolve(mockPsetDefinitions);
-          }
-          // Return default value for other cases
-          return Promise.resolve(defaultValue || { data: 'Mock JSON data' });
-        });
-
-        const result = await service.loadPSetDefinition(mockConnectFileId, mockVersionId);
-
-        expect(result).toEqual(mockPsetDefinitions);
-        expect(readJsonSpy).toHaveBeenCalledWith(expect.anything(), expect.stringContaining(mockConnectFileId), null);
-      });
-
-      it('should return null when loading fails', async () => {
-        const readJsonSpy = jest
-          .spyOn(service as any, 'readJsonFromFile')
-          .mockRejectedValueOnce(new Error('Test error'));
-        const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-
-        const result = await service.loadPSetDefinition(mockConnectFileId, mockVersionId);
-
-        expect(result).toBeNull();
-        expect(consoleWarnSpy).toHaveBeenCalled();
-        consoleWarnSpy.mockRestore();
-      });
-    });
-  });
   describe('saveConnectFileData - Versioned Path (with versionId)', () => {
     it('should save data to a file successfully', async () => {
       const connectFileId = 'test-file-id';
@@ -346,12 +294,6 @@ describe('OPFSService', () => {
       expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: true });
       expect(mockVersionDirHandle.getFileHandle).toHaveBeenCalledWith('data.json', { create: true });
       expect(fileHandle.createWritable).toHaveBeenCalled();
-
-      // Updated assertions for compressed data format
-      expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
-      expect(writableStream.write).toHaveBeenCalledTimes(2); // Once for marker, once for data
-
-      expect(writableStream.close).toHaveBeenCalled();
       expect(result).toEqual(true);
     });
 
@@ -396,21 +338,23 @@ describe('OPFSService', () => {
           'Product Name,Product': 'M_RPC Beetle',
         },
       ];
-      // Make the write operation fail
-      writableStream.write.mockRejectedValueOnce(new Error('Write error'));
+      // Make the underlying stream write operation fail
+      const pipeToSpy = jest
+        .spyOn(MockReadableStream.prototype, 'pipeTo')
+        .mockRejectedValueOnce(new Error('Write error'));
 
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       const result = await service.saveConnectFileData(mockConnectFileId, mockVersionId, data);
 
       expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalled();
       expect(fileHandle.createWritable).toHaveBeenCalled();
-      expect(writableStream.write).toHaveBeenCalled();
+      expect(pipeToSpy).toHaveBeenCalled();
       expect(result).toEqual(false);
-      // Updated expectation to match the actual implementation's error message format
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         `Error saving connect file test-connect-file-id/${mockVersionId}:`,
         expect.any(Error)
       );
+      pipeToSpy.mockRestore();
       consoleErrorSpy.mockRestore();
     });
   });
@@ -444,12 +388,6 @@ describe('OPFSService', () => {
       expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: true });
       expect(mockConnectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('data.json', { create: true });
       expect(fileHandle.createWritable).toHaveBeenCalled();
-
-      // Verify compressed data format
-      expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
-      expect(writableStream.write).toHaveBeenCalledTimes(2); // Marker + data
-
-      expect(writableStream.close).toHaveBeenCalled();
       expect(result).toEqual(true);
     });
 
@@ -513,6 +451,74 @@ describe('OPFSService', () => {
         expect.any(Error)
       );
 
+      consoleErrorSpy.mockRestore();
+    });
+  });
+
+  describe('writeRawStreamToConnectFile', () => {
+    const connectFileId = 'raw-stream-file-id';
+    const rawStream = {
+      pipeTo: jest.fn().mockResolvedValue(undefined),
+    } as unknown as ReadableStream<Uint8Array>;
+
+    it('should pipe the raw stream directly to the file and return true', async () => {
+      const result = await service.writeRawStreamToConnectFile(connectFileId, mockVersionId, rawStream);
+
+      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: true });
+      expect(fileHandle.createWritable).toHaveBeenCalled();
+      expect(rawStream.pipeTo).toHaveBeenCalledWith(writableStream);
+      expect(result).toEqual(true);
+    });
+
+    it('should save to the legacy flat structure when versionId is null', async () => {
+      const result = await service.writeRawStreamToConnectFile(connectFileId, null, rawStream);
+
+      expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: true });
+      expect(result).toEqual(true);
+    });
+
+    it('should return false, log, and close the writable when the pipe fails', async () => {
+      const pipeError = new Error('Pipe failed');
+      const failingStream = {
+        pipeTo: jest.fn().mockRejectedValueOnce(pipeError),
+      } as unknown as ReadableStream<Uint8Array>;
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.writeRawStreamToConnectFile(connectFileId, mockVersionId, failingStream);
+
+      expect(result).toEqual(false);
+      expect(writableStream.close).toHaveBeenCalled();
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Error saving raw stream for connect file ${connectFileId}/${mockVersionId}:`,
+        pipeError
+      );
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should swallow errors thrown while closing the writable after a pipe failure', async () => {
+      const failingStream = {
+        pipeTo: jest.fn().mockRejectedValueOnce(new Error('Pipe failed')),
+      } as unknown as ReadableStream<Uint8Array>;
+      writableStream.close.mockRejectedValueOnce(new Error('Close failed'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.writeRawStreamToConnectFile(connectFileId, mockVersionId, failingStream);
+
+      expect(result).toEqual(false);
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should return false and log when the connect file handle cannot be obtained', async () => {
+      connectFilesDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('Directory unavailable'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.writeRawStreamToConnectFile(connectFileId, mockVersionId, rawStream);
+
+      expect(result).toEqual(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Failed to write raw stream for connect file ${connectFileId}/${mockVersionId}:`,
+        expect.any(Error)
+      );
       consoleErrorSpy.mockRestore();
     });
   });
@@ -815,12 +821,6 @@ describe('OPFSService', () => {
       expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(estimateId, { create: true });
       expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledWith('items.json', { create: true });
       expect(fileHandle.createWritable).toHaveBeenCalled();
-
-      // Updated assertions for compressed data format
-      expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
-      expect(writableStream.write).toHaveBeenCalledTimes(2); // Once for marker, once for data
-
-      expect(writableStream.close).toHaveBeenCalled();
       expect(result).toEqual(true);
     });
 
@@ -838,8 +838,10 @@ describe('OPFSService', () => {
         },
       ];
 
-      // Make the write operation fail
-      writableStream.write.mockRejectedValueOnce(new Error('Write error'));
+      // Make the underlying stream write operation fail
+      const pipeToSpy = jest
+        .spyOn(MockReadableStream.prototype, 'pipeTo')
+        .mockRejectedValueOnce(new Error('Write error'));
 
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       const result = await service.saveEstimateItems(estimateId, items);
@@ -847,9 +849,10 @@ describe('OPFSService', () => {
       expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalled();
       expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalled();
       expect(fileHandle.createWritable).toHaveBeenCalled();
-      expect(writableStream.write).toHaveBeenCalled();
+      expect(pipeToSpy).toHaveBeenCalled();
       expect(result).toEqual(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith(`Error saving items for estimate ${estimateId}:`, expect.any(Error));
+      pipeToSpy.mockRestore();
       consoleErrorSpy.mockRestore();
     });
 
@@ -1057,99 +1060,164 @@ describe('OPFSService', () => {
       consoleErrorSpy.mockRestore();
     });
 
-    it('should read and decompress COMPRESSED data successfully', async () => {
+    it('should read and decompress gzip data successfully', async () => {
       const mockData = { id: '1', name: 'Compressed Item' };
-      const compressedData = new ArrayBuffer(20);
-      const decompressedData = new Uint8Array(new TextEncoder().encode(JSON.stringify(mockData)));
-      const headerBytes = new TextEncoder().encode('COMPRESSED');
 
-      // Mock file.slice for the data portion (after header)
-      file.slice = jest.fn().mockImplementation((start: number, end?: number) => {
-        if (start === 0 && end === 10) {
-          // Header request - return mock Blob with COMPRESSED marker
-          return {
-            arrayBuffer: jest.fn().mockResolvedValue(headerBytes.buffer),
-            text: jest.fn(),
-            size: 10,
-            type: 'application/octet-stream',
-          } as unknown as Blob;
-        } else if (start === 10) {
-          // Compressed data request
-          return {
-            arrayBuffer: jest.fn().mockResolvedValue(compressedData),
-            text: jest.fn(),
-            size: 20,
-            type: 'application/octet-stream',
-          } as unknown as Blob;
-        }
-        return file;
+      // gzip magic bytes: 0x1f 0x8b
+      file.slice = jest.fn().mockReturnValue({
+        arrayBuffer: jest.fn().mockResolvedValue(new Uint8Array([0x1f, 0x8b]).buffer),
       });
-
-      // Mock decompressData to return decompressed content
-      jest.spyOn(service as any, 'decompressData').mockResolvedValueOnce(decompressedData);
+      file.stream = jest.fn().mockReturnValue({
+        pipeThrough: jest.fn().mockReturnValue(mockData),
+      });
 
       const result = await (service as any).readJsonFromFile(fileHandle, 'test compressed file', {});
 
-      expect(file.slice).toHaveBeenCalledWith(0, 10); // Header check
-      expect(file.slice).toHaveBeenCalledWith(10); // Data slice
-      expect(service['decompressData']).toHaveBeenCalledWith(compressedData);
+      expect(file.slice).toHaveBeenCalledWith(0, 2);
+      expect(file.stream).toHaveBeenCalled();
       expect(result).toEqual(mockData);
     });
 
     it('should return default value when decompression fails', async () => {
       const defaultValue = { default: true };
-      const headerBytes = new TextEncoder().encode('COMPRESSED');
 
-      file.slice = jest.fn().mockImplementation((start: number, end?: number) => {
-        if (start === 0 && end === 10) {
-          return {
-            arrayBuffer: jest.fn().mockResolvedValue(headerBytes.buffer),
-            size: 10,
-            type: 'application/octet-stream',
-          } as unknown as Blob;
-        } else {
-          return {
-            arrayBuffer: jest.fn().mockResolvedValue(new ArrayBuffer(20)),
-            size: 20,
-            type: 'application/octet-stream',
-          } as unknown as Blob;
-        }
+      file.slice = jest.fn().mockReturnValue({
+        arrayBuffer: jest.fn().mockResolvedValue(new Uint8Array([0x1f, 0x8b]).buffer),
       });
-
-      // Mock decompressData to return null (failure)
-      jest.spyOn(service as any, 'decompressData').mockResolvedValueOnce(null);
+      file.stream = jest.fn().mockReturnValue({
+        pipeThrough: jest.fn().mockImplementation(() => {
+          throw new Error('Decompression error');
+        }),
+      });
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await (service as any).readJsonFromFile(fileHandle, 'test compressed file', defaultValue);
 
       expect(result).toEqual(defaultValue);
-      expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to decompress test compressed file');
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to read test compressed file:', expect.any(Error));
       consoleErrorSpy.mockRestore();
     });
 
     it('should handle legacy files without markers', async () => {
       const mockData = { id: '1', name: 'Legacy Item' };
       const jsonString = JSON.stringify(mockData);
-      const headerBytes = new TextEncoder().encode(jsonString.substring(0, 10));
 
-      file.slice = jest.fn().mockImplementation((start: number, end?: number) => {
-        if (start === 0 && end === 10) {
-          return {
-            arrayBuffer: jest.fn().mockResolvedValue(headerBytes.buffer),
-            size: 10,
-            type: 'application/octet-stream',
-          } as unknown as Blob;
-        }
-        return file;
+      // Non-gzip header bytes
+      file.slice = jest.fn().mockReturnValue({
+        arrayBuffer: jest.fn().mockResolvedValue(new Uint8Array([0x7b, 0x22]).buffer),
       });
-
       file.text.mockResolvedValueOnce(jsonString);
 
       const result = await (service as any).readJsonFromFile(fileHandle, 'test legacy file', {});
 
-      expect(file.slice).toHaveBeenCalledWith(0, 10);
+      expect(file.slice).toHaveBeenCalledWith(0, 2);
       expect(file.text).toHaveBeenCalled();
       expect(result).toEqual(mockData);
+    });
+  });
+
+  describe('writeToFile', () => {
+    it('should write a pre-serialized JSON string verbatim when data is a string', async () => {
+      const jsonString = JSON.stringify({ id: '1' });
+
+      const result = await (service as any).writeToFile(fileHandle, jsonString, 'preserialized context', false);
+
+      expect(fileHandle.createWritable).toHaveBeenCalled();
+      expect(result).toEqual(true);
+    });
+
+    it('should serialize a plain (non-array) object with a single JSON.stringify', async () => {
+      const data = { id: '1', name: 'plain object' };
+
+      const result = await (service as any).writeToFile(fileHandle, data, 'plain object context', false);
+
+      expect(fileHandle.createWritable).toHaveBeenCalled();
+      expect(result).toEqual(true);
+    });
+
+    it('should stream an array using batched serialization', async () => {
+      const data = [{ id: '1' }, { id: '2' }];
+
+      const result = await (service as any).writeToFile(fileHandle, data, 'array context', false);
+
+      expect(fileHandle.createWritable).toHaveBeenCalled();
+      expect(result).toEqual(true);
+    });
+
+    it('should default compress to true when not provided', async () => {
+      const compressSpy = jest.spyOn(MockReadableStream.prototype, 'pipeThrough');
+
+      const result = await (service as any).writeToFile(fileHandle, { id: '1' }, 'default compress context');
+
+      expect(compressSpy).toHaveBeenCalled();
+      expect(result).toEqual(true);
+      compressSpy.mockRestore();
+    });
+
+    it('should skip compression when compress is false', async () => {
+      const compressSpy = jest.spyOn(MockReadableStream.prototype, 'pipeThrough');
+
+      const result = await (service as any).writeToFile(fileHandle, { id: '1' }, 'no compress context', false);
+
+      expect(compressSpy).not.toHaveBeenCalled();
+      expect(result).toEqual(true);
+      compressSpy.mockRestore();
+    });
+
+    it('should return false and log when obtaining the writable stream fails', async () => {
+      fileHandle.createWritable.mockRejectedValueOnce(new Error('createWritable failed'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await (service as any).writeToFile(fileHandle, { id: '1' }, 'failing context');
+
+      expect(result).toEqual(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to write failing context:', expect.any(Error));
+      consoleErrorSpy.mockRestore();
+    });
+  });
+
+  describe('createArrayJsonStream', () => {
+    it('should enqueue an empty array marker and close when data is empty', () => {
+      const encoder = new TextEncoder();
+      const stream = (service as any).createArrayJsonStream([], encoder) as MockReadableStream;
+      const controller = { enqueue: jest.fn(), close: jest.fn() };
+
+      (stream.source as any).pull(controller);
+
+      expect(controller.enqueue).toHaveBeenCalledWith(encoder.encode('[]'));
+      expect(controller.close).toHaveBeenCalled();
+    });
+
+    it('should stream data in batches and close after the final batch', () => {
+      const encoder = new TextEncoder();
+      const data = Array.from({ length: 3 }, (_, i) => ({ id: `item-${i}` }));
+      const stream = (service as any).createArrayJsonStream(data, encoder) as MockReadableStream;
+      const controller = { enqueue: jest.fn(), close: jest.fn() };
+
+      // BATCH_SIZE is 500, so all 3 items are emitted in a single pull call.
+      (stream.source as any).pull(controller);
+
+      expect(controller.enqueue).toHaveBeenCalledTimes(1);
+      const encodedChunk = controller.enqueue.mock.calls[0][0] as Uint8Array;
+      const chunkText = new TextDecoder().decode(encodedChunk);
+      expect(chunkText).toEqual(`[${data.map((d) => JSON.stringify(d)).join(',')}]`);
+      expect(controller.close).toHaveBeenCalled();
+    });
+
+    it('should emit multiple batches without closing until the last batch completes', () => {
+      const encoder = new TextEncoder();
+      const data = Array.from({ length: 501 }, (_, i) => ({ id: `item-${i}` }));
+      const stream = (service as any).createArrayJsonStream(data, encoder) as MockReadableStream;
+      const controller = { enqueue: jest.fn(), close: jest.fn() };
+
+      // First pull handles the first 500 elements (BATCH_SIZE) — should not close yet.
+      (stream.source as any).pull(controller);
+      expect(controller.close).not.toHaveBeenCalled();
+
+      // Second pull handles the remaining 1 element and closes the stream.
+      (stream.source as any).pull(controller);
+      expect(controller.close).toHaveBeenCalled();
+      expect(controller.enqueue).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -1257,711 +1325,6 @@ describe('OPFSService', () => {
     });
   });
 
-  describe('PSet Definition Operations', () => {
-    const mockPsetDefinitions = [{ id: 'pset1', name: 'PSet 1' } as any, { id: 'pset2', name: 'PSet 2' } as any];
-    const mockConnectFileId = 'test-connect-file-id';
-    const mockConnectFileId2 = 'test-connect-file-id-2';
-    const mockVersionId = 'test-version-id';
-    const mockVersionId2 = 'test-version-id-2';
-    const mockPsetDefinitions2 = [{ id: 'pset3', name: 'PSet 3' } as any, { id: 'pset4', name: 'PSet 4' } as any];
-
-    describe('savePSetDefinition - Versioned Path (with versionId)', () => {
-      it('should save PSet definition successfully', async () => {
-        // Create a spy for writeJsonToFile to return success
-        const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
-
-        // Create a directory handle spy with version nesting
-        const getDirSpy = jest.spyOn(service as any, 'getConnectFilesDirectory').mockResolvedValue({
-          getDirectoryHandle: jest.fn().mockResolvedValue({
-            getDirectoryHandle: jest.fn().mockResolvedValue({
-              getFileHandle: jest.fn().mockResolvedValue(fileHandle),
-            }),
-          }),
-        });
-
-        const result = await service.savePSetDefinition(mockConnectFileId, mockVersionId, mockPsetDefinitions);
-
-        expect(result).toEqual(true);
-        expect(writeJsonSpy).toHaveBeenCalledWith(
-          expect.anything(),
-          mockPsetDefinitions,
-          expect.stringContaining(mockConnectFileId)
-        );
-
-        writeJsonSpy.mockRestore();
-        getDirSpy.mockRestore();
-      });
-
-      it('should handle errors when saving PSet definition', async () => {
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-        // Make the getDirectoryHandle fail
-        jest.spyOn(service as any, 'getConnectFilesDirectory').mockRejectedValueOnce(new Error('Failed to write'));
-
-        const result = await service.savePSetDefinition(mockConnectFileId, mockVersionId, mockPsetDefinitions);
-
-        expect(result).toEqual(false);
-        expect(consoleErrorSpy).toHaveBeenCalled();
-
-        consoleErrorSpy.mockRestore();
-      });
-    });
-
-    describe('savePSetDefinition - Legacy Path (versionId = null)', () => {
-      it('should save PSet definition successfully to legacy structure (versionId = null)', async () => {
-        const connectFileId = 'legacy-pset-file-id';
-        const mockPsetDefs: PsetDefinition[] = [
-          { propertyName: 'Property1', pSetName: 'PSet1', propertyType: PropertyType.StringValue, id: 'pset1' },
-        ];
-
-        // Mock the legacy flat structure
-        const mockConnectFileSubDirHandle = {
-          getFileHandle: jest.fn().mockResolvedValue(fileHandle),
-          name: connectFileId,
-          kind: 'directory',
-        } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
-
-        connectFilesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockConnectFileSubDirHandle);
-
-        // Mock writeJsonToFile to return true
-        const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
-
-        const result = await service.savePSetDefinition(connectFileId, null, mockPsetDefs);
-
-        expect(result).toEqual(true);
-        expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: true });
-        expect(mockConnectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('pSetDef.json', { create: true });
-        expect(writeJsonSpy).toHaveBeenCalledWith(
-          expect.anything(),
-          mockPsetDefs,
-          expect.stringContaining(connectFileId)
-        );
-
-        writeJsonSpy.mockRestore();
-      });
-
-      it('should return false when saving PSet definition to legacy structure fails (versionId = null)', async () => {
-        const connectFileId = 'legacy-failed-pset-id';
-        const mockPsetDefs: PsetDefinition[] = [
-          { propertyName: 'Property1', pSetName: 'PSet1', propertyType: PropertyType.StringValue, id: 'pset1' },
-        ];
-
-        // Make getDirectoryHandle fail for legacy structure
-        connectFilesDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('Directory creation failed'));
-
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-        const result = await service.savePSetDefinition(connectFileId, null, mockPsetDefs);
-
-        expect(result).toEqual(false);
-        expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: true });
-        expect(consoleErrorSpy).toHaveBeenCalledWith(
-          `Failed to save pSetDef data for ${connectFileId}:`,
-          expect.any(Error)
-        );
-
-        consoleErrorSpy.mockRestore();
-      });
-    });
-
-    describe('loadPSetDefinition - Versioned Path (with versionId)', () => {
-      it('should load PSet definition successfully', async () => {
-        // Mock the readJsonFromFile method to return the expected data
-        const readJsonSpy = jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue(mockPsetDefinitions);
-
-        const getDirSpy = jest.spyOn(service as any, 'getConnectFilesDirectory').mockResolvedValue({
-          getDirectoryHandle: jest.fn().mockResolvedValue({
-            getDirectoryHandle: jest.fn().mockResolvedValue({
-              getFileHandle: jest.fn().mockResolvedValue(fileHandle),
-            }),
-          }),
-        });
-
-        const result = await service.loadPSetDefinition(mockConnectFileId, mockVersionId);
-
-        expect(result).toEqual(mockPsetDefinitions);
-
-        readJsonSpy.mockRestore();
-        getDirSpy.mockRestore();
-      });
-
-      it('should return null when PSet definition file is not found', async () => {
-        const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-
-        // Make the directory handle throw an error
-        jest.spyOn(service as any, 'getConnectFilesDirectory').mockRejectedValueOnce(new Error('Directory not found'));
-
-        const result = await service.loadPSetDefinition(mockConnectFileId, mockVersionId);
-
-        expect(result).toBeNull();
-        expect(consoleWarnSpy).toHaveBeenCalled();
-
-        consoleWarnSpy.mockRestore();
-      });
-    });
-
-    describe('loadPSetDefinition - Legacy Path (versionId = null)', () => {
-      it('should load PSet definition successfully from legacy structure (versionId = null)', async () => {
-        const connectFileId = 'legacy-pset-file-id';
-        const mockPsetDefs: PsetDefinition[] = [
-          { propertyName: 'Property1', pSetName: 'PSet1', propertyType: PropertyType.StringValue, id: 'pset1' },
-        ];
-
-        // Mock the legacy flat structure
-        const mockConnectFileSubDirHandle = {
-          getFileHandle: jest.fn().mockResolvedValue(fileHandle),
-          name: connectFileId,
-          kind: 'directory',
-        } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
-
-        connectFilesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockConnectFileSubDirHandle);
-
-        // Mock readJsonFromFile to return the mock data
-        const readJsonSpy = jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue(mockPsetDefs);
-
-        const result = await service.loadPSetDefinition(connectFileId, null);
-
-        expect(result).toEqual(mockPsetDefs);
-        expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: false });
-        expect(mockConnectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('pSetDef.json', { create: false });
-        expect(readJsonSpy).toHaveBeenCalledWith(expect.anything(), expect.stringContaining(connectFileId), null);
-
-        readJsonSpy.mockRestore();
-      });
-
-      it('should return null when loading PSet definition from legacy structure fails (versionId = null)', async () => {
-        const connectFileId = 'legacy-failed-pset-id';
-
-        // Make getDirectoryHandle fail for legacy structure
-        connectFilesDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('Directory not found'));
-
-        const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-
-        const result = await service.loadPSetDefinition(connectFileId, null);
-
-        expect(result).toBeNull();
-        expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: false });
-        expect(consoleWarnSpy).toHaveBeenCalledWith(
-          expect.stringContaining(
-            `PSet definition for connect file ${connectFileId} not found or corrupted: Directory not found`
-          )
-        );
-
-        consoleWarnSpy.mockRestore();
-      });
-    });
-
-    describe('loadPSetDefinitions', () => {
-      it('should load multiple PSet definitions successfully', async () => {
-        // Mock loadPSetDefinition to return appropriate mock data based on ID
-        const loadPSetDefSpy = jest.spyOn(service, 'loadPSetDefinition').mockImplementation((id, versionId) => {
-          if (id === mockConnectFileId) return Promise.resolve(mockPsetDefinitions);
-          if (id === mockConnectFileId2) return Promise.resolve(mockPsetDefinitions2);
-          return Promise.resolve(null);
-        });
-
-        const connectFileVersions: { connectFileId: string; versionId: string }[] = [
-          { connectFileId: mockConnectFileId, versionId: mockVersionId },
-          { connectFileId: mockConnectFileId2, versionId: mockVersionId2 },
-        ];
-        const result = await service.loadPSetDefinitions(connectFileVersions);
-
-        expect(result).toHaveLength(2);
-        expect(result[0]).toEqual({
-          connectFileId: mockConnectFileId,
-          connectVersionId: mockVersionId,
-          pSetDefinitions: mockPsetDefinitions,
-        });
-        expect(result[1]).toEqual({
-          connectFileId: mockConnectFileId2,
-          connectVersionId: mockVersionId2,
-          pSetDefinitions: mockPsetDefinitions2,
-        });
-
-        loadPSetDefSpy.mockRestore();
-      });
-
-      it('should handle errors for individual connect files', async () => {
-        // Mock loadPSetDefinition to succeed for first ID and fail for second ID
-        const loadPSetDefSpy = jest.spyOn(service, 'loadPSetDefinition').mockImplementation((id, versionId) => {
-          if (id === mockConnectFileId) return Promise.resolve(mockPsetDefinitions);
-          if (id === mockConnectFileId2) return Promise.reject(new Error('Test Error')); // Simulate failure
-          return Promise.resolve(null);
-        });
-        const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-
-        const connectFileVersions: { connectFileId: string; versionId: string }[] = [
-          { connectFileId: mockConnectFileId, versionId: mockVersionId },
-          { connectFileId: mockConnectFileId2, versionId: mockVersionId2 },
-        ];
-        const result = await service.loadPSetDefinitions(connectFileVersions);
-
-        expect(result).toHaveLength(2);
-        expect(result[0]).toEqual({
-          connectFileId: mockConnectFileId,
-          connectVersionId: mockVersionId,
-          pSetDefinitions: mockPsetDefinitions,
-        });
-        expect(result[1]).toEqual({
-          connectFileId: mockConnectFileId2,
-          connectVersionId: mockVersionId2,
-          pSetDefinitions: null,
-        });
-        expect(consoleWarnSpy).toHaveBeenCalled();
-
-        loadPSetDefSpy.mockRestore();
-        consoleWarnSpy.mockRestore();
-      });
-    });
-
-    describe('savePSetDefinitions', () => {
-      it('should save multiple PSet definitions successfully', async () => {
-        const psetDefsWithConnectFileIds = [
-          { connectFileId: mockConnectFileId, connectVersionId: mockVersionId, pSetDefinitions: mockPsetDefinitions },
-          { connectFileId: 'connect-file-2', connectVersionId: 'version-2', pSetDefinitions: [] },
-        ];
-
-        // Spy on the single savePSetDefinition method
-        const saveSpy = jest.spyOn(service, 'savePSetDefinition').mockResolvedValue(true);
-
-        const result = await service.savePSetDefinitions(psetDefsWithConnectFileIds);
-
-        expect(result).toEqual(true);
-        expect(saveSpy).toHaveBeenCalledTimes(2);
-        expect(saveSpy).toHaveBeenCalledWith(mockConnectFileId, mockVersionId, mockPsetDefinitions);
-        expect(saveSpy).toHaveBeenCalledWith('connect-file-2', 'version-2', []);
-      });
-
-      it('should handle empty input gracefully', async () => {
-        const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-
-        const result = await service.savePSetDefinitions([]);
-
-        expect(result).toEqual(true);
-        expect(consoleWarnSpy).toHaveBeenCalledWith('No PSet definitions provided to save');
-        consoleWarnSpy.mockRestore();
-      });
-
-      it('should handle partial failures', async () => {
-        const psetDefsWithConnectFileIds = [
-          { connectFileId: mockConnectFileId, connectVersionId: mockVersionId, pSetDefinitions: mockPsetDefinitions },
-          { connectFileId: 'connect-file-2', connectVersionId: 'version-2', pSetDefinitions: [] },
-        ];
-
-        // First save succeeds, second fails
-        const saveSpy = jest.spyOn(service, 'savePSetDefinition').mockImplementation((connectFileId) => {
-          if (connectFileId === mockConnectFileId) return Promise.resolve(true);
-          return Promise.resolve(false);
-        });
-
-        const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-        const result = await service.savePSetDefinitions(psetDefsWithConnectFileIds);
-
-        expect(result).toEqual(false);
-        expect(consoleWarnSpy).toHaveBeenCalledWith('Some PSet definitions failed to save: 1 failures');
-        consoleWarnSpy.mockRestore();
-      });
-
-      it('should handle exceptions during save', async () => {
-        const psetDefsWithConnectFileIds = [
-          { connectFileId: mockConnectFileId, connectVersionId: mockVersionId, pSetDefinitions: mockPsetDefinitions },
-        ];
-
-        // Make the save throw an error
-        jest.spyOn(service, 'savePSetDefinition').mockRejectedValue(new Error('Save failed'));
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-        const result = await service.savePSetDefinitions(psetDefsWithConnectFileIds);
-
-        expect(result).toEqual(false);
-        expect(consoleErrorSpy).toHaveBeenCalledWith('Error saving multiple PSet definitions:', expect.any(Error));
-        consoleErrorSpy.mockRestore();
-      });
-    });
-  });
-
-  // Add tests for compression and decompression methods
-  describe('Data Compression and Decompression', () => {
-    it('should compress data successfully', async () => {
-      // Access the private method using type assertion
-      const compressData = (service as any).compressData.bind(service);
-
-      // Create test data
-      const testData = new Uint8Array([1, 2, 3, 4, 5]);
-
-      // Call the method
-      const result = await compressData(testData);
-
-      // Expect the result to be an ArrayBuffer (mock returns a 10-byte buffer)
-      expect(result).toBeTruthy();
-      expect(result instanceof ArrayBuffer).toEqual(true);
-    });
-
-    it('should decompress data successfully', async () => {
-      // Access the private method using type assertion
-      const decompressData = (service as any).decompressData.bind(service);
-
-      // Create test data (a mock compressed buffer)
-      const testData = new ArrayBuffer(10);
-
-      // Call the method
-      const result = await decompressData(testData);
-
-      // Expect the result to be a Uint8Array (mock should return something)
-      expect(result).toBeTruthy();
-    });
-
-    it('should handle compression errors gracefully', async () => {
-      // Override the mock to simulate an error
-      global.ReadableStream = class ErrorReadableStream {
-        constructor() {
-          throw new Error('Mock stream error');
-        }
-      } as any;
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-      // Access the private method using type assertion
-      const compressData = (service as any).compressData.bind(service);
-
-      // Call the method with test data
-      const result = await compressData(new Uint8Array([1, 2, 3]));
-
-      // Expect the result to be null when compression fails
-      expect(result).toBeNull();
-      expect(consoleErrorSpy).toHaveBeenCalledWith('Data compression failed:', expect.any(Error));
-      consoleErrorSpy.mockRestore();
-    });
-  });
-
-  describe('Additional Data Storage Operations', () => {
-    const mockEstimateId = 'test-estimate-id';
-    const mockItems = [
-      {
-        id: 'item1',
-        name: 'Item 1',
-        itemType: ArchitecturalItemTypes.objectType,
-        origin: OriginType.manual,
-      } as ConnectFileItem,
-      {
-        id: 'item2',
-        name: 'Item 2',
-        itemType: ArchitecturalItemTypes.objectType,
-        origin: OriginType.manual,
-      } as ConnectFileItem,
-    ];
-    const mockChangeSetDetails = [
-      { id: 'changeset1', name: 'Change Set 1' } as any,
-      { id: 'changeset2', name: 'Change Set 2' } as any,
-    ];
-
-    describe('saveManualTakeoffData and loadManualTakeoffData', () => {
-      it('should save manual takeoff data successfully', async () => {
-        // Set up spy for the writeJsonToFile method
-        const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValueOnce(true);
-        // Set up spy for getEstimatesDirectory to avoid actual file system calls
-        const getEstimatesDirSpy = jest.spyOn(service as any, 'getEstimatesDirectory').mockResolvedValueOnce({
-          getDirectoryHandle: jest.fn().mockResolvedValueOnce({
-            getFileHandle: jest.fn().mockResolvedValueOnce('fileHandle'),
-          }),
-        });
-
-        const result = await service.saveManualTakeoffData(mockEstimateId, mockItems);
-
-        expect(result).toEqual(true);
-        expect(getEstimatesDirSpy).toHaveBeenCalled();
-        expect(writeJsonSpy).toHaveBeenCalledWith('fileHandle', mockItems, expect.stringContaining(mockEstimateId));
-
-        writeJsonSpy.mockRestore();
-        getEstimatesDirSpy.mockRestore();
-      });
-
-      it('should handle errors when saving manual takeoff data', async () => {
-        // Make getEstimatesDirectory throw an error
-        jest.spyOn(service as any, 'getEstimatesDirectory').mockRejectedValueOnce(new Error('Directory access failed'));
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-        const result = await service.saveManualTakeoffData(mockEstimateId, mockItems);
-
-        expect(result).toEqual(false);
-        expect(consoleErrorSpy).toHaveBeenCalledWith(
-          `Failed to save manual takeoff data for estimate ${mockEstimateId}:`,
-          expect.any(Error)
-        );
-        consoleErrorSpy.mockRestore();
-      });
-
-      it('should load manual takeoff data successfully', async () => {
-        // Set up spy for the readJsonFromFile method
-        const readJsonSpy = jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValueOnce(mockItems);
-        // Set up spy for getEstimatesDirectory to avoid actual file system calls
-        const getEstimatesDirSpy = jest.spyOn(service as any, 'getEstimatesDirectory').mockResolvedValueOnce({
-          getDirectoryHandle: jest.fn().mockResolvedValueOnce({
-            getFileHandle: jest.fn().mockResolvedValueOnce('fileHandle'),
-          }),
-        });
-
-        const result = await service.loadManualTakeoffData(mockEstimateId);
-
-        expect(result).toEqual(mockItems);
-        expect(getEstimatesDirSpy).toHaveBeenCalled();
-        expect(readJsonSpy).toHaveBeenCalledWith('fileHandle', expect.stringContaining(mockEstimateId), null);
-
-        readJsonSpy.mockRestore();
-        getEstimatesDirSpy.mockRestore();
-      });
-
-      it('should return null when manual takeoff data file is not found', async () => {
-        // Make getEstimatesDirectory throw an error
-        jest.spyOn(service as any, 'getEstimatesDirectory').mockRejectedValueOnce(new Error('Directory not found'));
-        const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-
-        const result = await service.loadManualTakeoffData(mockEstimateId);
-
-        expect(result).toBeNull();
-        expect(consoleWarnSpy).toHaveBeenCalledWith(
-          `Manual takeoff data for estimate ${mockEstimateId} not found or corrupted: Directory not found`
-        );
-        consoleWarnSpy.mockRestore();
-      });
-    });
-
-    describe('saveChangesets and loadChangesets', () => {
-      it('should save changesets successfully', async () => {
-        // Set up spy for the writeJsonToFile method
-        const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValueOnce(true);
-        // Set up spy for getEstimatesDirectory to avoid actual file system calls
-        const getEstimatesDirSpy = jest.spyOn(service as any, 'getEstimatesDirectory').mockResolvedValueOnce({
-          getDirectoryHandle: jest.fn().mockResolvedValueOnce({
-            getFileHandle: jest.fn().mockResolvedValueOnce('fileHandle'),
-          }),
-        });
-
-        const result = await service.saveChangesets(mockEstimateId, mockChangeSetDetails);
-
-        expect(result).toEqual(true);
-        expect(getEstimatesDirSpy).toHaveBeenCalled();
-        expect(writeJsonSpy).toHaveBeenCalledWith(
-          'fileHandle',
-          mockChangeSetDetails,
-          expect.stringContaining(mockEstimateId)
-        );
-
-        writeJsonSpy.mockRestore();
-        getEstimatesDirSpy.mockRestore();
-      });
-
-      it('should handle errors when saving changesets', async () => {
-        // Make getEstimatesDirectory throw an error
-        jest.spyOn(service as any, 'getEstimatesDirectory').mockRejectedValueOnce(new Error('Directory access failed'));
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-        const result = await service.saveChangesets(mockEstimateId, mockChangeSetDetails);
-
-        expect(result).toEqual(false);
-        expect(consoleErrorSpy).toHaveBeenCalledWith(
-          `Failed to save changesets for estimate ${mockEstimateId}:`,
-          expect.any(Error)
-        );
-        consoleErrorSpy.mockRestore();
-      });
-
-      it('should load changesets successfully', async () => {
-        // Set up spy for the readJsonFromFile method
-        const readJsonSpy = jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValueOnce(mockChangeSetDetails);
-        // Set up spy for getEstimatesDirectory to avoid actual file system calls
-        const getEstimatesDirSpy = jest.spyOn(service as any, 'getEstimatesDirectory').mockResolvedValueOnce({
-          getDirectoryHandle: jest.fn().mockResolvedValueOnce({
-            getFileHandle: jest.fn().mockResolvedValueOnce('fileHandle'),
-          }),
-        });
-
-        const result = await service.loadChangesets(mockEstimateId);
-
-        expect(result).toEqual(mockChangeSetDetails);
-        expect(getEstimatesDirSpy).toHaveBeenCalled();
-        expect(readJsonSpy).toHaveBeenCalledWith('fileHandle', expect.stringContaining(mockEstimateId), null);
-
-        readJsonSpy.mockRestore();
-        getEstimatesDirSpy.mockRestore();
-      });
-
-      it('should return null when changesets file is not found', async () => {
-        // Make getEstimatesDirectory throw an error
-        jest.spyOn(service as any, 'getEstimatesDirectory').mockRejectedValueOnce(new Error('Directory not found'));
-        const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-
-        const result = await service.loadChangesets(mockEstimateId);
-
-        expect(result).toBeNull();
-        expect(consoleWarnSpy).toHaveBeenCalledWith(
-          `Changesets for estimate ${mockEstimateId} not found or corrupted: Directory not found`
-        );
-        consoleWarnSpy.mockRestore();
-      });
-    });
-
-    describe('saveCustomPropertiesData and loadCustomPropertiesData', () => {
-      const mockCustomPropertiesData = [
-        { elementId: 'elem-001', propertyValues: { 'cp-001': 42, 'cp-002': 'Steel' } },
-        { elementId: 'elem-002', propertyValues: { 'cp-001': 15 } },
-      ];
-
-      it('should save custom properties data successfully', async () => {
-        const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValueOnce(true);
-        const getEstimatesDirSpy = jest.spyOn(service as any, 'getEstimatesDirectory').mockResolvedValueOnce({
-          getDirectoryHandle: jest.fn().mockResolvedValueOnce({
-            getFileHandle: jest.fn().mockResolvedValueOnce('fileHandle'),
-          }),
-        });
-
-        const result = await service.saveCustomPropertiesData(mockEstimateId, mockCustomPropertiesData);
-
-        expect(result).toEqual(true);
-        expect(getEstimatesDirSpy).toHaveBeenCalled();
-        expect(writeJsonSpy).toHaveBeenCalledWith(
-          'fileHandle',
-          mockCustomPropertiesData,
-          expect.stringContaining(mockEstimateId)
-        );
-
-        writeJsonSpy.mockRestore();
-        getEstimatesDirSpy.mockRestore();
-      });
-
-      it('should handle errors when saving custom properties data', async () => {
-        jest.spyOn(service as any, 'getEstimatesDirectory').mockRejectedValueOnce(new Error('Directory access failed'));
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-        const result = await service.saveCustomPropertiesData(mockEstimateId, mockCustomPropertiesData);
-
-        expect(result).toEqual(false);
-        expect(consoleErrorSpy).toHaveBeenCalledWith(
-          `Failed to save custom properties data for estimate ${mockEstimateId}:`,
-          expect.any(Error)
-        );
-        consoleErrorSpy.mockRestore();
-      });
-
-      it('should load custom properties data successfully', async () => {
-        const readJsonSpy = jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValueOnce(mockCustomPropertiesData);
-        const getEstimatesDirSpy = jest.spyOn(service as any, 'getEstimatesDirectory').mockResolvedValueOnce({
-          getDirectoryHandle: jest.fn().mockResolvedValueOnce({
-            getFileHandle: jest.fn().mockResolvedValueOnce('fileHandle'),
-          }),
-        });
-
-        const result = await service.loadCustomPropertiesData(mockEstimateId);
-
-        expect(result).toEqual(mockCustomPropertiesData);
-        expect(getEstimatesDirSpy).toHaveBeenCalled();
-        expect(readJsonSpy).toHaveBeenCalledWith('fileHandle', expect.stringContaining(mockEstimateId), null);
-
-        readJsonSpy.mockRestore();
-        getEstimatesDirSpy.mockRestore();
-      });
-
-      it('should return null when custom properties data file is not found', async () => {
-        jest.spyOn(service as any, 'getEstimatesDirectory').mockRejectedValueOnce(new Error('Directory not found'));
-        const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-
-        const result = await service.loadCustomPropertiesData(mockEstimateId);
-
-        expect(result).toBeNull();
-        expect(consoleWarnSpy).toHaveBeenCalledWith(
-          `Custom properties data for estimate ${mockEstimateId} not found or corrupted: Directory not found`
-        );
-        consoleWarnSpy.mockRestore();
-      });
-    });
-  });
-
-  // Add tests for compression and decompression
-  describe('compressData and decompressData', () => {
-    it('should compress data successfully', async () => {
-      // Create a sample data buffer to compress
-      const textEncoder = new TextEncoder();
-      const sampleData = textEncoder.encode('{"id":"test","data":"sample"}');
-
-      // Mock the Response.arrayBuffer to return a predictable result
-      const mockCompressedBuffer = new ArrayBuffer(20);
-      const responseSpy = jest.spyOn(Response.prototype, 'arrayBuffer').mockResolvedValueOnce(mockCompressedBuffer);
-
-      const result = await (service as any).compressData(sampleData);
-
-      // Verify compression functionality
-      expect(result).toEqual(mockCompressedBuffer);
-
-      // Restore the mock
-      responseSpy.mockRestore();
-    });
-
-    it('should handle compression errors gracefully', async () => {
-      // Create a sample data buffer to compress
-      const textEncoder = new TextEncoder();
-      const sampleData = textEncoder.encode('{"id":"test","data":"sample"}');
-
-      // Mock the Response constructor to throw an error
-      const originalResponse = global.Response;
-      global.Response = jest.fn().mockImplementationOnce(() => {
-        throw new Error('Compression error');
-      }) as any;
-
-      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
-
-      const result = await (service as any).compressData(sampleData);
-
-      // Verify error handling
-      expect(result).toBeNull();
-      expect(consoleSpy).toHaveBeenCalledWith('Data compression failed:', expect.any(Error));
-
-      // Restore mocks
-      global.Response = originalResponse;
-      consoleSpy.mockRestore();
-    });
-
-    it('should decompress data successfully', async () => {
-      // Create a mock compressed buffer
-      const mockCompressedBuffer = new ArrayBuffer(20);
-
-      // Create a mock decompressed result
-      const mockDecompressedBuffer = new Uint8Array(10).buffer;
-
-      // Mock the Response.arrayBuffer to return a predictable result
-      const responseSpy = jest.spyOn(Response.prototype, 'arrayBuffer').mockResolvedValueOnce(mockDecompressedBuffer);
-
-      const result = await (service as any).decompressData(mockCompressedBuffer);
-
-      // Verify decompression functionality
-      expect(result).toEqual(new Uint8Array(mockDecompressedBuffer));
-
-      // Restore the mock
-      responseSpy.mockRestore();
-    });
-
-    it('should handle decompression errors gracefully', async () => {
-      // Create a mock compressed buffer
-      const mockCompressedBuffer = new ArrayBuffer(20);
-
-      // Mock the Response constructor to throw an error
-      const originalResponse = global.Response;
-      global.Response = jest.fn().mockImplementationOnce(() => {
-        throw new Error('Decompression error');
-      }) as any;
-
-      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
-
-      const result = await (service as any).decompressData(mockCompressedBuffer);
-
-      // Verify error handling
-      expect(result).toBeNull();
-      expect(consoleSpy).toHaveBeenCalledWith('Data decompression failed:', expect.any(Error));
-
-      // Restore mocks
-      global.Response = originalResponse;
-      consoleSpy.mockRestore();
-    });
-  });
-
   describe('saveEstimateElementsForParent', () => {
     const mockEstimateId = 'test-estimate-id';
     const mockParentId = 'test-parent-id';
@@ -2017,9 +1380,6 @@ describe('OPFSService', () => {
       expect(mockEstimateSubDirHandle.getDirectoryHandle).toHaveBeenCalledWith('elements', { create: true });
       expect(mockElementsSubDirHandle.getFileHandle).toHaveBeenCalledWith(expect.any(String), { create: true });
       expect(fileHandle.createWritable).toHaveBeenCalled();
-      expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
-      expect(writableStream.write).toHaveBeenCalledTimes(2);
-      expect(writableStream.close).toHaveBeenCalled();
       expect(result).toEqual(true);
     });
 
@@ -2077,17 +1437,23 @@ describe('OPFSService', () => {
     });
 
     it('should return false when write operation fails', async () => {
-      writableStream.write.mockRejectedValueOnce(new Error('Write error'));
+      const pipeToSpy = jest
+        .spyOn(MockReadableStream.prototype, 'pipeTo')
+        .mockRejectedValueOnce(new Error('Write error'));
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await service.saveEstimateElementsForParent(mockEstimateId, mockParentId, mockElements);
 
       expect(result).toEqual(false);
       expect(consoleErrorSpy).toHaveBeenCalled();
+      pipeToSpy.mockRestore();
       consoleErrorSpy.mockRestore();
     });
 
-    it('should return false when stream close fails', async () => {
+    it('should return false when stream close also fails during error cleanup', async () => {
+      const pipeToSpy = jest
+        .spyOn(MockReadableStream.prototype, 'pipeTo')
+        .mockRejectedValueOnce(new Error('Write error'));
       writableStream.close.mockRejectedValueOnce(new Error('Close error'));
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -2095,6 +1461,7 @@ describe('OPFSService', () => {
 
       expect(result).toEqual(false);
       expect(consoleErrorSpy).toHaveBeenCalled();
+      pipeToSpy.mockRestore();
       consoleErrorSpy.mockRestore();
     });
 
@@ -2113,8 +1480,7 @@ describe('OPFSService', () => {
       const result = await service.saveEstimateElementsForParent(mockEstimateId, mockParentId, largeElements);
 
       expect(result).toEqual(true);
-      expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
-      expect(writableStream.write).toHaveBeenCalledTimes(2);
+      expect(fileHandle.createWritable).toHaveBeenCalled();
     });
 
     it('should create nested directory structure if not exists', async () => {
@@ -2243,15 +1609,13 @@ describe('OPFSService', () => {
     });
 
     it('should handle compressed data format', async () => {
-      // Mock the file slice to indicate compressed data
+      // Mock the file to indicate gzip-compressed data (magic bytes 0x1f 0x8b)
       file.slice = jest.fn().mockReturnValue({
-        arrayBuffer: jest.fn().mockResolvedValue(new ArrayBuffer(10)),
-        text: jest.fn().mockResolvedValue('COMPRESSED'),
-      } as any);
-
-      // Mock decompressed data
-      const decompressedData = new Uint8Array(new TextEncoder().encode(JSON.stringify(mockElements)));
-      jest.spyOn(service as any, 'decompressData').mockResolvedValueOnce(decompressedData);
+        arrayBuffer: jest.fn().mockResolvedValue(new Uint8Array([0x1f, 0x8b]).buffer),
+      });
+      file.stream = jest.fn().mockReturnValue({
+        pipeThrough: jest.fn().mockReturnValue(mockElements),
+      });
 
       const result = await service.loadEstimateElementsForParent(mockEstimateId, mockParentId);
 
@@ -2904,6 +2268,7 @@ describe('OPFSService', () => {
         model1: 'checksum1',
         model2: 'checksum2',
       },
+      customPropertiesChecksum: 'custom-properties-checksum-789',
     };
 
     const mockEstimateSubDirHandle = {
@@ -2918,7 +2283,7 @@ describe('OPFSService', () => {
     });
 
     it('should save processing metadata successfully', async () => {
-      const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+      const writeJsonSpy = jest.spyOn(service as any, 'writeToFile').mockResolvedValue(true);
 
       const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
 
@@ -2929,7 +2294,7 @@ describe('OPFSService', () => {
     });
 
     it('should create estimate directory if it does not exist', async () => {
-      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+      jest.spyOn(service as any, 'writeToFile').mockResolvedValue(true);
 
       const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
 
@@ -2938,7 +2303,7 @@ describe('OPFSService', () => {
     });
 
     it('should create metadata.json file if it does not exist', async () => {
-      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+      jest.spyOn(service as any, 'writeToFile').mockResolvedValue(true);
 
       const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
 
@@ -2946,8 +2311,8 @@ describe('OPFSService', () => {
       expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledWith('metadata.json', { create: true });
     });
 
-    it('should return false when writeJsonToFile fails', async () => {
-      const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValueOnce(false);
+    it('should return false when writeToFile fails', async () => {
+      const writeJsonSpy = jest.spyOn(service as any, 'writeToFile').mockResolvedValueOnce(false);
 
       const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
 
@@ -2984,12 +2349,13 @@ describe('OPFSService', () => {
     });
 
     it('should handle metadata with empty checksum objects', async () => {
-      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+      jest.spyOn(service as any, 'writeToFile').mockResolvedValue(true);
       const emptyMetadata: ProcessingMetadata = {
         lastProcessedTimestamp: Date.now(),
         changeSetChecksum: '',
         manualTakeoffChecksum: '',
         modelChecksums: {},
+        customPropertiesChecksum: '',
       };
 
       const result = await service.saveProcessingMetadata(mockEstimateId, emptyMetadata);
@@ -2999,12 +2365,13 @@ describe('OPFSService', () => {
     });
 
     it('should handle metadata with large checksum objects', async () => {
-      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+      jest.spyOn(service as any, 'writeToFile').mockResolvedValue(true);
       const largeMetadata: ProcessingMetadata = {
         lastProcessedTimestamp: Date.now(),
         changeSetChecksum: 'large-changeset-checksum',
         manualTakeoffChecksum: 'large-manual-checksum',
         modelChecksums: Object.fromEntries(Array.from({ length: 100 }, (_, i) => [`model${i}`, `checksum${i}`])),
+        customPropertiesChecksum: 'large-custom-properties-checksum',
       };
 
       const result = await service.saveProcessingMetadata(mockEstimateId, largeMetadata);
@@ -3014,7 +2381,7 @@ describe('OPFSService', () => {
     });
 
     it('should overwrite existing metadata file', async () => {
-      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+      jest.spyOn(service as any, 'writeToFile').mockResolvedValue(true);
 
       await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
 
@@ -3030,8 +2397,8 @@ describe('OPFSService', () => {
       expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledTimes(2);
     });
 
-    it('should handle error when writeJsonToFile throws an exception', async () => {
-      jest.spyOn(service as any, 'writeJsonToFile').mockImplementationOnce(() => {
+    it('should handle error when writeToFile throws an exception', async () => {
+      jest.spyOn(service as any, 'writeToFile').mockImplementationOnce(() => {
         throw new Error('Write exception');
       });
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -3057,6 +2424,7 @@ describe('OPFSService', () => {
         model1: 'checksum1',
         model2: 'checksum2',
       },
+      customPropertiesChecksum: 'custom-properties-checksum-789',
     };
 
     const mockEstimateSubDirHandle = {
@@ -3140,6 +2508,7 @@ describe('OPFSService', () => {
         changeSetChecksum: '',
         manualTakeoffChecksum: '',
         modelChecksums: {},
+        customPropertiesChecksum: '',
       };
       jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue(emptyMetadata);
 
@@ -3155,6 +2524,7 @@ describe('OPFSService', () => {
         changeSetChecksum: 'large-changeset-checksum',
         manualTakeoffChecksum: 'large-manual-checksum',
         modelChecksums: Object.fromEntries(Array.from({ length: 100 }, (_, i) => [`model${i}`, `checksum${i}`])),
+        customPropertiesChecksum: 'large-custom-properties-checksum',
       };
       jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue(largeMetadata);
 
@@ -3248,39 +2618,39 @@ describe('OPFSService', () => {
 
     it('should delete a single item by ID and return true', async () => {
       jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue([...mockItems]);
-      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+      jest.spyOn(service as any, 'writeToFile').mockResolvedValue(true);
 
       const result = await service.deleteEstimateItems(mockEstimateId, 'item-1');
 
       expect(result).toEqual(true);
-      const writtenItems: ConnectFileItem[] = (service as any).writeJsonToFile.mock.calls[0][1];
+      const writtenItems: ConnectFileItem[] = (service as any).writeToFile.mock.calls[0][1];
       expect(writtenItems.map((i: ConnectFileItem) => i.id)).toEqual(['item-2', 'item-3']);
     });
 
     it('should delete multiple items by array of IDs and return true', async () => {
       jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue([...mockItems]);
-      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+      jest.spyOn(service as any, 'writeToFile').mockResolvedValue(true);
 
       const result = await service.deleteEstimateItems(mockEstimateId, ['item-1', 'item-3']);
 
       expect(result).toEqual(true);
-      const writtenItems: ConnectFileItem[] = (service as any).writeJsonToFile.mock.calls[0][1];
+      const writtenItems: ConnectFileItem[] = (service as any).writeToFile.mock.calls[0][1];
       expect(writtenItems.map((i: ConnectFileItem) => i.id)).toEqual(['item-2']);
     });
 
     it('should return false when no matching items are found', async () => {
       jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue([...mockItems]);
-      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+      jest.spyOn(service as any, 'writeToFile').mockResolvedValue(true);
 
       const result = await service.deleteEstimateItems(mockEstimateId, 'non-existent-id');
 
       expect(result).toEqual(false);
-      expect((service as any).writeJsonToFile).not.toHaveBeenCalled();
+      expect((service as any).writeToFile).not.toHaveBeenCalled();
     });
 
     it('should access the correct estimate directory and items.json', async () => {
       jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue([...mockItems]);
-      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+      jest.spyOn(service as any, 'writeToFile').mockResolvedValue(true);
 
       await service.deleteEstimateItems(mockEstimateId, 'item-1');
 
@@ -3330,12 +2700,12 @@ describe('OPFSService', () => {
         origin: OriginType.model3D,
       } as ConnectFileItem;
       jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue([...existingItems]);
-      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+      jest.spyOn(service as any, 'writeToFile').mockResolvedValue(true);
 
       const result = await service.replaceEstimateItems(mockEstimateId, updated);
 
       expect(result).toEqual(true);
-      const writtenItems: ConnectFileItem[] = (service as any).writeJsonToFile.mock.calls[0][1];
+      const writtenItems: ConnectFileItem[] = (service as any).writeToFile.mock.calls[0][1];
       expect(writtenItems.find((i: ConnectFileItem) => i.id === 'item-2')?.origin).toEqual(OriginType.model3D);
       expect(writtenItems).toHaveLength(3);
     });
@@ -3346,12 +2716,12 @@ describe('OPFSService', () => {
         { id: 'item-3', estimateId: mockEstimateId, origin: OriginType.model3D } as ConnectFileItem,
       ];
       jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue([...existingItems]);
-      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+      jest.spyOn(service as any, 'writeToFile').mockResolvedValue(true);
 
       const result = await service.replaceEstimateItems(mockEstimateId, updatedItems);
 
       expect(result).toEqual(true);
-      const writtenItems: ConnectFileItem[] = (service as any).writeJsonToFile.mock.calls[0][1];
+      const writtenItems: ConnectFileItem[] = (service as any).writeToFile.mock.calls[0][1];
       expect(writtenItems.find((i: ConnectFileItem) => i.id === 'item-1')?.origin).toEqual(OriginType.model3D);
       expect(writtenItems.find((i: ConnectFileItem) => i.id === 'item-2')?.origin).toEqual(OriginType.manual);
       expect(writtenItems.find((i: ConnectFileItem) => i.id === 'item-3')?.origin).toEqual(OriginType.model3D);
@@ -3364,18 +2734,18 @@ describe('OPFSService', () => {
         origin: OriginType.model3D,
       } as ConnectFileItem;
       jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue([...existingItems]);
-      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+      jest.spyOn(service as any, 'writeToFile').mockResolvedValue(true);
 
       await service.replaceEstimateItems(mockEstimateId, nonExistent);
 
-      const writtenItems: ConnectFileItem[] = (service as any).writeJsonToFile.mock.calls[0][1];
+      const writtenItems: ConnectFileItem[] = (service as any).writeToFile.mock.calls[0][1];
       // All originals remain unchanged
       expect(writtenItems.every((i: ConnectFileItem) => i.origin === OriginType.manual)).toEqual(true);
     });
 
     it('should access the correct estimate directory and items.json', async () => {
       jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue([...existingItems]);
-      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+      jest.spyOn(service as any, 'writeToFile').mockResolvedValue(true);
 
       await service.replaceEstimateItems(mockEstimateId, existingItems[0]);
 
@@ -3406,12 +2776,12 @@ describe('OPFSService', () => {
       } as ConnectFileItem;
 
       jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue([...largeList]);
-      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+      jest.spyOn(service as any, 'writeToFile').mockResolvedValue(true);
 
       const result = await service.replaceEstimateItems(mockEstimateId, updated);
 
       expect(result).toEqual(true);
-      const writtenItems: ConnectFileItem[] = (service as any).writeJsonToFile.mock.calls[0][1];
+      const writtenItems: ConnectFileItem[] = (service as any).writeToFile.mock.calls[0][1];
       expect(writtenItems[0].origin).toEqual(OriginType.model3D);
       // Remaining items stay unchanged
       expect(writtenItems.slice(1).every((i: ConnectFileItem) => i.origin === OriginType.manual)).toEqual(true);

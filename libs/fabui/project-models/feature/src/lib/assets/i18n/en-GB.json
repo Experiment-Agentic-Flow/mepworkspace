@@ -1,6 +1,8 @@
 {
   "header": {
     "title": "3D Models",
+    "searchModelsPlaceholder": "Search models...",
+    "clearSearchAriaLabel": "Clear model search",
     "fetchNewModels": "Fetch New Models",
     "fetchNewModelsNote": "Check Trimble Connect for new models.",
     "open3DViewer": "Open 3D Viewer"
@@ -12,11 +14,13 @@
     "loadingMore": "Loading...",
     "fabrication": {
       "title": "Fabrication Models",
-      "empty": "No fabrication models available."
+      "empty": "No fabrication models available.",
+      "emptyFiltered": "No fabrication models match your search."
     },
     "other": {
       "title": "Other Models",
-      "empty": "No other models available."
+      "empty": "No other models available.",
+      "emptyFiltered": "No other models match your search."
     },
     "item": {
       "menu": {

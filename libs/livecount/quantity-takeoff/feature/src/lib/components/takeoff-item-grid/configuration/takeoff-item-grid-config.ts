@@ -11,7 +11,7 @@ import {
   ItemType,
   OriginType,
   OriginTypeTranslated,
-  PsetDefinition,
+  getPropertyTypeFromPropertyKey,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { TranslocoService } from '@jsverse/transloco';
@@ -212,14 +212,8 @@ export class TakeoffItemGridConfig {
     // For the count column return Number so callers know it's a count-type quantity
     if (cell.column.name === this.takeoffItemGridColumnDefinition.count.name) return PropertyType.Number;
 
-    // Check custom properties first — column name matches custom property ID
-    const customProperty = this.customPropertiesFacade.customProperties().find((cp) => cp.id === cell.column.name);
-    if (customProperty) {
-      return customProperty.propertyType;
-    }
-
-    const propertyInfo = this.findPropertyInfoByColumnName(cell.column.name);
-    return propertyInfo?.propertyType;
+    // getPropertyTypeFromPropertyKey checks custom properties first, then model active properties
+    return getPropertyTypeFromPropertyKey(cell.column.name, this.modelsList, this.customPropertiesFacade.customProperties());
   };
 
   getPropertiesColumnConfiguration(columnName: string) {
@@ -242,38 +236,15 @@ export class TakeoffItemGridConfig {
   }
 
   getUnitFor3DPropertyColumn(columnName: string): string {
-    const propertyInfo = this.findPropertyInfoByColumnName(columnName);
-    if (!propertyInfo || propertyInfo?.propertyType === undefined) {
+    const propertyType = getPropertyTypeFromPropertyKey(columnName, this.modelsList, this.customPropertiesFacade.customProperties());
+    if (propertyType === undefined) {
       return '';
     }
-
     const unitSymbol = getUnitForPropertyType(
-      propertyInfo.propertyType,
+      propertyType,
       this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale
     );
     return unitSymbol ? ` (${unitSymbol})` : '';
-  }
-
-  private findPropertyInfoByColumnName(columnName: string): PsetDefinition {
-    if (!this.modelsList?.length) {
-      return undefined;
-    }
-
-    let basePropertyKey = columnName;
-    let targetModel: Model3D | undefined;
-
-    for (const model of this.modelsList) {
-      if (model?.id && columnName.endsWith(`_${model.id}`)) {
-        basePropertyKey = columnName.replace(`_${model.id}`, '');
-        targetModel = model;
-        break;
-      }
-    }
-
-    if (targetModel?.activeProperties?.length) {
-      return targetModel.activeProperties.find((prop) => `${prop.propertyName},${prop.pSetName}` === basePropertyKey);
-    }
-    return undefined;
   }
 
   validateGridEditEvent(event: any): boolean {

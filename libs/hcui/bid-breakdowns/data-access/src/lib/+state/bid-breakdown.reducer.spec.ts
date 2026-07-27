@@ -212,4 +212,23 @@ describe('BidBreakdown Reducer', () => {
       expect(result.loadBidBreakdownState).toBe('Init');
     });
   });
+
+  describe('createBidBreakdownCalculationHub action', () => {
+    it('should set activeHubEstimateId to the estimateId in the payload', () => {
+      const action = BidBreakdownActions.createBidBreakdownCalculationHub({ estimateId: 'est-1' });
+      const result = bidBreakdownReducer(initialBidBreakdownState, action);
+
+      expect(result.activeHubEstimateId).toBe('est-1');
+    });
+  });
+
+  describe('stopBidBreakdownCalculationHub action', () => {
+    it('should clear activeHubEstimateId', () => {
+      const state: BidBreakdownState = { ...initialBidBreakdownState, activeHubEstimateId: 'est-1' };
+      const action = BidBreakdownActions.stopBidBreakdownCalculationHub({ estimateId: 'est-1' });
+      const result = bidBreakdownReducer(state, action);
+
+      expect(result.activeHubEstimateId).toBeNull();
+    });
+  });
 });

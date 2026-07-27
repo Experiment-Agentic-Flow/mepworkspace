@@ -249,6 +249,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
 
   test("drill into Trimble Recommendations - Electrical, take off the first leaf's first item, and verify the audit trail", async ({
     page,
+    envConfig,
     sharedTakeoffEstimate,
   }) => {
     // Assigned BEFORE any UI step so `afterEach` can still delete
@@ -272,7 +273,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
     //     Trade Service path (only one input is mounted at a time
     //     on that panel; the test detects which and fills that
     //     value).
-    const seededRootName = 'Trimble Recommendations - Electrical';
+    const seededRootName = envConfig.testData.trimbleRecommendationsRootName;
     const assemblyLength = '10';
     const assemblyCount = '5';
     const LIBRARY_FILL_LENGTH = assemblyLength;

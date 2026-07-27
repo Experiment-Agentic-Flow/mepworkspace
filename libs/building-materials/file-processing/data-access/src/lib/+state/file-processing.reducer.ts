@@ -243,6 +243,19 @@ const reducer = createReducer(
     calculations: null,
     error,
   })),
+  on(FileProcessingActions.saveCalculationsSuccess, (state, { calculations }) => ({
+    ...state,
+    calculations,
+    originalCalculations: calculations,
+    originalPrimaryKeyTargetFields: state.primaryKeyTargetFields,
+    addedCalculationRows: [],
+    dismissedCalculationFields: [],
+  })),
+  on(FileProcessingActions.getFileMappingFailure, (state, { error }) => ({
+    ...state,
+    originalCalculations: null,
+    error,
+  })),
   on(FileProcessingActions.getComparisonResultsSuccess, (state, { results }) => ({
     ...state,
     comparisonResults: results,
