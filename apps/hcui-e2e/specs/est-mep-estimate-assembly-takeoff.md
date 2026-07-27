@@ -1,17 +1,15 @@
 # EstMep - Assembly Length and Count Takeoff (UI) Test Plan
 
-Jira: HON-38340
-
 ## Application overview
 
 This test plan extends the count-based and length-based Estimate **Item**
 takeoff scenarios documented in
-[`est-mep-estimate-item-takeoff.md`](./est-mep-estimate-item-takeoff.md) (HON-38253)
+[`est-mep-estimate-item-takeoff.md`](./est-mep-estimate-item-takeoff.md)
 and
 [`est-mep-estimate-item-takeoff-length.md`](./est-mep-estimate-item-takeoff-length.md)
-(HON-38322) to cover the **Estimate Assembly** takeoff workflow. Where the
-HON-38253 / HON-38322 scenarios create a single custom item via the
-**Estimate Item** tab (`#estimateTakeoffCustomItem`), HON-38340 takes off
+to cover the **Estimate Assembly** takeoff workflow. Where the
+scenarios create a single custom item via the
+**Estimate Item** tab (`#estimateTakeoffCustomItem`), takes off
 a multi-component **Assembly** via the **Assemblies** tab
 (`#assembliesTakeoff`).
 
@@ -51,7 +49,7 @@ UI surface used by this test:
     `#assemblyTakeoffPanel`.
 
 - **Audit Trail grid** (`#auditTrailGrid`) — same surface and locator
-  strategy as HON-38253 / HON-38322.
+  strategy.
 
 ### Backend flow
 
@@ -125,8 +123,7 @@ test starts from a deterministic blank Estimate.
 **Steps**
 
 1. Navigate to `/all-estimates` and wait for the seeded Estimate's row
-   to surface (same `waitForEstimateRow` polling as HON-38253 /
-   HON-38322).
+   to surface (same `waitForEstimateRow` polling).
 2. Locate the seeded Estimate's row by its unique `<estimate name>`
    and double-click via `BasePage.resilientDblClickRow`. The
    orchestration effect routes to `/estimate-takeoff` (or to
@@ -143,14 +140,14 @@ test starts from a deterministic blank Estimate.
    keeps the test deterministic if either of those facts changes.
 5. Register a `page.waitForResponse(...)` listener for
    `POST /estimatelineitem/v2/assemblylineitem` **before** the
-   subsequent Commit click — HON-38228 race-prevention pattern. The
+   subsequent Commit click — race-prevention pattern. The
    listener is registered at this point (rather than just before
    Commit) so its predicate is in place ahead of any panel-side
    network activity. Match on URL + method only; assert
    `response.ok()` AFTER `await` resolves so a 4xx surfaces the real
    server payload instead of timing out.
 6. Type the assembly name into the search input
-   (`#contentSearchInput`). HON-38340 uses
+   (`#contentSearchInput`). uses
    `1 1/2" PVC in Slab - 3 #1 THHN Copper`.
 7. Click **Search** (`#btnSearch`) and wait for the results panel's
    spinner overlay to retract. The `mepSpinner` directive keeps the
@@ -195,7 +192,7 @@ test starts from a deterministic blank Estimate.
   | ----------- | -------------- | ----------------------------------------------------- |
   | `length`    | `10`           | Length typed in step 10.                              |
   | `count`     | `5`            | Count typed in step 11.                               |
-  | `origin`    | `Manual`       | Same as HON-38253 / HON-38322 — no graphical takeoff. |
+  | `origin`    | `Manual`       | No graphical takeoff. |
   | `drawingId` | `No drawing`   | No drawing linked.                                    |
 
   The `catalog` column is **not** asserted. Its value is set from the
@@ -216,14 +213,14 @@ test starts from a deterministic blank Estimate.
   previous-run cleanup failure cannot mask a missing new row.
 
   Verifying the per-component child rows in the Estimate Items grid
-  is out of scope for HON-38340 (see _Non-goals_ below) — the child
+  is out of scope for (see _Non-goals_ below) — the child
   explosion shape is library-dependent and a follow-up ticket can
   cover it once the chosen library assembly's child set is treated
   as stable.
 
 - Derived columns (`netPrice`, `priceTotal`, `laborTotal`,
   `discountMultiplier`) are **not** asserted — same rationale as
-  HON-38253 / HON-38322 (formula shifts between regions / locale
+  (formula shifts between regions / locale
   formatting). The Assembly takeoff panel exposes its own Price /
   Labor section that contributes to those derived fields; this
   scenario verifies only the length / count inputs that produced
@@ -257,12 +254,12 @@ test starts from a deterministic blank Estimate.
   length/count). The audit-trail tab does not list child component
   line items at all — they surface only in the regular Estimate
   Items grid under the parent assembly. Verifying them is out of
-  scope for HON-38340; a follow-up ticket can cover it once the
+  scope for it; a follow-up ticket can cover it once the
   chosen library assembly's child set is treated as stable.
 - **Derived audit-trail columns** (`netPrice`, `priceTotal`,
   `laborTotal`, `discountMultiplier`) — formula varies by region /
-  locale; same rationale as HON-38253 / HON-38322.
-- **Pricing / labor inputs on the assembly panel** — HON-38340's
+  locale; same rationale.
+- **Pricing / labor inputs on the assembly panel** — 
   ticket scope is the length+count takeoff; the panel exposes a
   Price / Labor section but it is left at backend defaults for
   this scenario.
@@ -272,7 +269,7 @@ test starts from a deterministic blank Estimate.
   `createAssemblyLineItemAnnotations` saga (different POST URL)
   and is out of scope here.
 - **Editing an existing assembly takeoff** — covered by
-  `editAssembly` (different POST URL) and not part of HON-38340.
+  `editAssembly` (different POST URL) and not part of it.
 - **WBS column verification** — values depend on the test
   customer's WBS forest and are not deterministic across
   environments.

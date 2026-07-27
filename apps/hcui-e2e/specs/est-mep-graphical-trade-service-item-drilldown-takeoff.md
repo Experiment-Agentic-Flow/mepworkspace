@@ -13,12 +13,11 @@ This spec is the **graphical + drilldown** combination — it merges:
   `graphical-trade-service-takeoff.spec.ts` (search-based, same canvas
   pattern), and
 - The **category drilldown** workflow from
-  `estimate-trade-service-item-drilldown-takeoff.spec.ts` (HON-38419,
-  non-graphical, form-based commit).
+  `estimate-trade-service-item-drilldown-takeoff.spec.ts` (non-graphical, form-based commit).
 
 Where `graphical-trade-service-takeoff.spec.ts` locates a specific item by
 catalog number ("TP7102"), this scenario follows the first available path in the
-Trade Service category tree — exactly as HON-38419 does — but commits via the
+Trade Service category tree — but commits via the
 Fabric.js canvas annotation surface rather than filling quantity inputs in the
 Library Takeoff panel.
 
@@ -35,7 +34,7 @@ UI surfaces exercised by this test:
     typically 3 levels deep (e.g. "Item Categories" → "Boxes & Cabinets" →
     "Box Accessories"). `LibraryTabPage.selectFirstDrilldownItem()` walks the
     first node at each `aria-level` until `#results-panel-view` contains at least
-    one result row, mirroring HON-38419's "always first child" traversal.
+    one result row, mirroring the "always first child" traversal.
 
   - **Results grid** (`#results-panel-view`) — DevExtreme grid listing catalog
     items in the selected leaf category. `LibraryTabPage.selectFirstResult()`
@@ -69,8 +68,7 @@ UI surfaces exercised by this test:
     clicks `#commitRunMenuItem`. Fires the orchestrator POST.
 
 - **Audit Trail grid** (`#auditTrailGrid`) — One row per commit. Validated using
-  the Two-Stage Polling pattern (same as `graphical-trade-service-takeoff.spec.ts`
-  and HON-38341/HON-38494/HON-38505).
+  the Two-Stage Polling pattern (same as `graphical-trade-service-takeoff.spec.ts`).
 
 ### Backend flow
 
@@ -148,7 +146,7 @@ incurring a PDF conversion at runtime.
 
 5. Call `itemsTab.selectFirstResult()` to select the first result row and enable
    the Takeoff button. Register the orchestrator `waitForResponse` listener
-   **before** clicking Takeoff (HON-38228 race-prevention pattern). Call
+   **before** clicking Takeoff (race-prevention pattern). Call
    `itemsTab.clickTakeoff()`, discarding the returned `LibraryTakeoffPanelPage`
    — the canvas drives the commit. Confirm URL remains on the graphical surface.
 

@@ -15,10 +15,10 @@ import type { AuditTrailGridPage } from '../pages/audit-trail-grid.page';
  * `length` and `count` mirror the panel inputs:
  *   - Supply `length` for a length-based or length+count assembly.
  *   - Supply `count`  for a count-based  or length+count assembly.
- *   - For a length-only assembly (HON-38341) supply only `length`;
+ *   - For a length-only assembly supply only `length`;
  *     `count` must be omitted so the helper does NOT call `fillCount`.
- *   - For a count-only assembly (HON-38342) supply only `count`.
- *   - For a length+count assembly (HON-38340) supply both.
+ *   - For a count-only assembly supply only `count`.
+ *   - For a length+count assembly supply both.
  */
 export interface AssemblyTakeoffFlowParams {
   /** Playwright Page belonging to the worker-scoped logged-in context. */
@@ -43,12 +43,12 @@ export interface AssemblyTakeoffFlowParams {
   readonly assemblyName: string;
   /**
    * Length value to type into the panel's length input.
-   * Omit for count-only assemblies (HON-38342).
+   * Omit for count-only assemblies.
    */
   readonly length?: string;
   /**
    * Count value to type into the panel's count input.
-   * Omit for length-only assemblies (HON-38341).
+   * Omit for length-only assemblies.
    */
   readonly count?: string;
 }
@@ -85,8 +85,8 @@ export interface AssemblyTakeoffFlowResult {
 /**
  * Shared takeoff flow for all Trimble assembly specs.
  *
- * Encapsulates the common steps shared by HON-38340 (length+count),
- * HON-38341 (length-only), and HON-38342 (count-only):
+ * Encapsulates the common steps shared by  (length+count),
+ *  (length-only), and  (count-only):
  *
  *   1. Navigate to `/all-estimates` and wait for the seeded estimate row.
  *   2. Double-click the estimate (lands on `/estimate-takeoff`).
@@ -98,7 +98,7 @@ export interface AssemblyTakeoffFlowResult {
  *      click **Takeoff**.
  *   7. Fill `length` if supplied; fill `count` if supplied.
  *   8. Register the `waitForResponse` listener for the assembly create
- *      POST immediately before the Commit click (HON-38228
+ *      POST immediately before the Commit click (
  *      race-prevention pattern). Registered here — not earlier — so
  *      that search, selectResultByDescription, clickTakeoff, and
  *      fill do not erode the 60 s budget before the commit fires.
@@ -179,7 +179,7 @@ export async function runAssemblyTakeoffFlow(params: AssemblyTakeoffFlowParams):
   }
 
   // Step 8 — Register the commit POST listener immediately before the
-  // Commit click (HON-38228 race-prevention pattern).
+  // Commit click ( race-prevention pattern).
   //
   // Why here and not earlier (e.g. after ensureTrimbleAssembliesProvider):
   //   Playwright's `waitForResponse` timeout starts the instant it is
@@ -252,7 +252,7 @@ export async function runAssemblyTakeoffFlow(params: AssemblyTakeoffFlowParams):
 
   // Resolve the parent row's EXACT description text. Uses exact-equality
   // matching so a future assembly rename surfaces as a test failure rather
-  // than a silent mismatch. Same resolution logic as HON-38340's inline
+  // than a silent mismatch. Same resolution logic as 's inline
   // spec block (see the comment in estimate-assembly-takeoff.spec.ts
   // explaining why substring search was replaced with exact-match here).
   const allDescriptions = await auditTrail.itemDescriptionCells.allInnerTexts();

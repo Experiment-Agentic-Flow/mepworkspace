@@ -42,11 +42,11 @@ export type CustomLibraryItemPropsOverrides = Partial<
  *   factory: () => `${serviceHostOverrideURI || platformServicesURI}/contentlistmanager`
  *   ```
  *
- * No new env-config field is needed for HON-38417 — the fixture reuses
+ * No new env-config field is needed for  — the fixture reuses
  * `estimatesApiBaseUrl` and this client appends the `/contentlistmanager`
  * path on every call.
  *
- * Endpoints exercised (HON-38417 baseline; not the full set):
+ * Endpoints exercised ( baseline; not the full set):
  *   - `POST   /contentlist/lists`                                — create list
  *   - `POST   /contentlist/lists/{listId}/items`                 — add item
  *   - `GET    /contentlist/lists?categories=...`                 — list lists
@@ -279,7 +279,7 @@ export class CustomLibraries {
       // blank `sourceIdentifier` with `'Source Identifier' must not be
       // empty.` (HTTP 400) even though the TypeScript ContentListItem
       // model marks the field optional. Empirically discovered on the
-      // first HON-38417 run: see the JSDoc on
+      // first  run: see the JSDoc on
       // `ICreateCustomLibraryItemRequest.sourceIdentifier` for the
       // rationale on why a fresh UUID is safe (the takeoff flow uses
       // `item.id`, not `sourceIdentifier`, for non-favorites results).
@@ -321,7 +321,7 @@ export class CustomLibraries {
    * afterwards.
    *
    * Why list-name == item-name
-   *   The HON-38417 UI flow searches by description: Step 5 enters the
+   *   The  UI flow searches by description: Step 5 enters the
    *   created Custom Library name into the Items-tab search, the Custom
    *   Library provider returns the matching list's items, and Step 6
    *   selects "the first result". Naming the item the same as the list
@@ -392,7 +392,7 @@ export class CustomLibraries {
    *   named public wrapper (e.g. `createAreaBasedCustomLibrary`) with a
    *   matching `deleteResidualLists` prefix. Do NOT call this method
    *   directly from test code.
-   *   Prefix isolation rule (Shwetha Devarajan, HON-38418 review): each
+   *   Prefix isolation rule (Shwetha Devarajan,  review): each
    *   wrapper's `deleteResidualLists` prefix MUST NOT be a `startsWith`-
    *   prefix of any other wrapper's prefix — in either direction. This
    *   prevents cross-spec residual cleanup collisions when multiple specs
@@ -474,7 +474,7 @@ export class CustomLibraries {
 
   /**
    * Delete every Custom Library list whose `description` starts with the
-   * supplied prefix. Used at the top of each HON-38417 test to clean up
+   * supplied prefix. Used at the top of each  test to clean up
    * residual lists from prior failed runs that did not reach the
    * `afterEach` cleanup.
    *

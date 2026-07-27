@@ -1,13 +1,11 @@
 # EstMep - Estimate Assembly Edit + Re-Takeoff (UI) Test Plan
 
-Jira: HON-38421
-
 ## Application overview
 
 This test plan extends the **Estimate Assembly Takeoff** scenario
 documented in
 [`est-mep-estimate-assembly-takeoff.md`](./est-mep-estimate-assembly-takeoff.md)
-(HON-38340) to cover the two adjacent flows that HON-38340 explicitly
+to cover the two adjacent flows that explicitly
 listed as non-goals:
 
 - **Editing** an existing assembly takeoff via the audit-trail's
@@ -15,26 +13,26 @@ listed as non-goals:
 - **Re-taking off** the (now edited) assembly from the **Estimate
   Assemblies** tab.
 
-Where HON-38340 takes off a fresh assembly from the Trimble
+Where it takes off a fresh assembly from the Trimble
 Assemblies catalog (Assemblies tab → catalog search → Takeoff),
-HON-38421 starts from an already-seeded assembly in the estimate
+It starts from an already-seeded assembly in the estimate
 and exercises the two write paths above end-to-end against the
 audit-trail grid.
 
-UI surface used by this test (additions vs HON-38340 are **bold**):
+UI surface used by this test (additions are **bold**):
 
 - **Assemblies tab** (`#assembliesTakeoffContainer`) — used for the
-  Step 3 seed. Same content-search surface as HON-38340 + one new
+  Step 3 seed. Same content-search surface as one new
   helper:
   - **`AssembliesTabPage.selectResultByDescription(description)`** —
     selects the results-grid row whose textContent contains
     `description`. The deterministic alternative to
     `selectFirstResult()` for tests that need a specific catalog
-    row (a catalog reorder would silently switch HON-38340's first-
+    row (a catalog reorder would silently switch first-
     result seed; this method fails loudly instead).
 
 - **Audit Trail grid** (`#auditTrailGrid`) — same surface as
-  HON-38253 / HON-38322 / HON-38340 + two new helpers:
+  two new helpers:
   - **`AuditTrailGridPage.selectRowByDescription(description)`** —
     clicks the leftmost row-selector cell on the row whose
     `itemDescription` text matches. Required because the audit-
@@ -112,7 +110,7 @@ UI surface used by this test (additions vs HON-38340 are **bold**):
 
 ### Backend flow
 
-HON-38421 exercises three distinct endpoints on the same base
+It exercises three distinct endpoints on the same base
 path. The end-of-path anchor `(?:\?|$)` is critical for the
 `waitForResponse` predicates because the same base path hosts
 several sibling POSTs that fire from the same panel
@@ -165,7 +163,7 @@ distinct `reTakeoffCount`).
 
 ### Why this spec does not use `verifyRowFromBackend` on assembly rows
 
-The dynamic verifier (HON-38420) was authored against an HON-38344
+The dynamic verifier was authored against a
 probe of a **non-assembly** Trade Service item. Two structural
 issues prevent it from running clean against an assembly parent
 today:
@@ -184,7 +182,7 @@ today:
    value and diffs at the 4th / 3rd decimal.
 
 Extending the verifier to handle these is tracked as a follow-up.
-For HON-38421 we use the same stable-subset check HON-38340
+We use the same stable-subset check
 settled on: `length`, `count`, `origin`, `drawingId`.
 
 ## Test scenarios
@@ -198,7 +196,7 @@ shared by every Estimate-detail UI scenario)
 
 **Worker-scoped fixture:** `sharedTakeoffEstimate` provisions the
 Trimble Connect project + Estimate + LayersTree via the platform
-APIs once per worker. The estimate seed is the SAME one HON-38340
+APIs once per worker. The estimate seed is the SAME one it
 uses, so the assembly catalog availability (US/CA Electrical +
 Trimble Assemblies provider) is identical.
 
@@ -248,7 +246,7 @@ stable across DOM whitespace normalisation.
 
 2. Navigate to `/all-estimates`, wait for the seeded Estimate's
    row, and double-click to reach `/estimate-takeoff`. Same
-   orchestration chain as HON-38253 / HON-38340.
+   orchestration chain.
 
 3. **Seed the count assembly** via the Assemblies tab — drives
    the same path a real user takes:
@@ -260,7 +258,7 @@ stable across DOM whitespace normalisation.
       depends on the SPECIFIC assembly's component decomposition.
    5. Register a `waitForResponse` listener for
       `POST /estimatelineitem/v2/assemblylineitem(?:\?|$)`
-      **before** Commit (HON-38228 race-prevention).
+      **before** Commit (race-prevention).
    6. `clickTakeoff()` → fill Count = `seedCount` → Commit.
    7. Capture the response body as `seedLineItem`; assert the
       parent id is truthy and `itemDescription === assemblyDescription`.
@@ -402,8 +400,7 @@ stable across DOM whitespace normalisation.
   are the same line items the seed already stashed. Dedup via
   `Set<string>` keeps the delete payload minimal.
 - Cleanup runs even on test failure. Failures log at
-  `console.error` (matches HON-38253 / HON-38322 / HON-38340 /
-  HON-38417 / HON-38428 — error level is CI-dashboard friendly
+  `console.error` (matches error level is CI-dashboard friendly
   without failing the test result).
 
 **Cleanup (worker teardown)**
@@ -441,14 +438,14 @@ stable across DOM whitespace normalisation.
   routes through `/update`; the Replace path is invoked from
   different UI affordances and is out of scope.
 - **Graphical (drawing-based) edits or re-takeoffs.** Same
-  exclusion as HON-38340 — the graphical path routes through
+  exclusion as this — the graphical path routes through
   a different annotation saga.
 - **Derived audit-trail columns** (`netPrice`, `priceTotal`,
   `laborTotal`, `discountMultiplier`) — same rationale as
-  HON-38253 / HON-38322 / HON-38340 (formula varies by region /
+  others (formula varies by region /
   locale formatting; precision-floor mismatch against backend
   values).
-- **WBS column verification** — same rationale as HON-38340
+- **WBS column verification** — same rationale this
   (values depend on the test customer's WBS forest and are not
   deterministic across environments).
 - **Multiple-edit sequences.** This spec exercises ONE edit + ONE

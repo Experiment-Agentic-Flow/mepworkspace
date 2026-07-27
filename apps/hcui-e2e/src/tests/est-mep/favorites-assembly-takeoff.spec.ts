@@ -14,7 +14,7 @@ import { generateRunId } from '../../utils/run-id';
 import { FAVOURITE_LIST_DESCRIPTION_PREFIX } from '../../apis/favorites/favorites';
 
 /**
- * HON-38428 — Take off a length+count Trimble Assembly from the
+ *  — Take off a length+count Trimble Assembly from the
  * Estimate's Favourites tab and verify the audit-trail row(s).
  *
  * Full flow (mirrors the ticket's 8-step plan):
@@ -61,10 +61,10 @@ import { FAVOURITE_LIST_DESCRIPTION_PREFIX } from '../../apis/favorites/favorite
  *     6.  Fill length=10, count=5, click Commit. Capture the create
  *         POST response (parent line item + children) BEFORE the commit
  *         dispatches by registering `page.waitForResponse(...)` first
- *         (HON-38228 race-prevention pattern).
+ *         ( race-prevention pattern).
  *     7a. Verify the audit-trail PARENT row carries length, count,
  *         origin="Manual", drawingId="No drawing", and the assembly's
- *         description. Stable-subset assertion — same shape HON-38340
+ *         description. Stable-subset assertion — same shape 
  *         uses for the Assemblies-tab flow; derived columns are skipped
  *         for the same regional-formula resilience reasons documented
  *         in `estimate-assembly-takeoff.spec.ts`.
@@ -72,9 +72,9 @@ import { FAVOURITE_LIST_DESCRIPTION_PREFIX } from '../../apis/favorites/favorite
  *         components against the create POST's `children` payload —
  *         positional cardinality and per-row description match. This
  *         is the "verify from backend, parent + children" depth the
- *         HON-38428 reviewer asked for, scaled to what
+ *          reviewer asked for, scaled to what
  *         `snapshotAllAssemblyDetailRows` exposes today on develop
- *         without pulling in HON-38420's dynamic verifier (which is
+ *         without pulling in 's dynamic verifier (which is
  *         module-scoped to its own spec and not yet a shared helper).
  *     8.  (afterEach) Delete the created line items via API, then
  *         delete ONLY the favourites list created above (not all of
@@ -85,13 +85,13 @@ import { FAVOURITE_LIST_DESCRIPTION_PREFIX } from '../../apis/favorites/favorite
  *   The first iteration of this spec used an unfiltered
  *   `deleteAllListsForCurrentUser()` modelled after the C#
  *   automation repo's `EstimationMEPTestFixture.ResetData()`. The
- *   HON-38428 review flagged the latent race: if `workers` is ever
+ *    review flagged the latent race: if `workers` is ever
  *   raised above 1 (forecast as suite execution time grows), the
  *   unfiltered sweep can delete a sibling worker's freshly-created
  *   list between create and select, producing flake that is nearly
  *   impossible to reproduce locally. The fix scopes the sweep to
  *   the suite's own run-prefix (`FAVOURITE_LIST_DESCRIPTION_PREFIX`),
- *   matching HON-38417's `deleteResidualLists(prefix)` pattern for
+ *   matching 's `deleteResidualLists(prefix)` pattern for
  *   Custom Libraries. The reset is now:
  *     - **Bearer-token-scoped** — only the current user's lists.
  *     - **Category-scoped** — only `[Estimating:Favorites, region]`.
@@ -106,8 +106,8 @@ import { FAVOURITE_LIST_DESCRIPTION_PREFIX } from '../../apis/favorites/favorite
  *   WBS / `Estimating:ItemLibrary`) are migrated, they should adopt
  *   the same shape.
  */
-test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
-  // Per-test budget. Mirrors HON-38340 / HON-38420 — the per-test
+test.describe(' — Favourites tab assembly takeoff', () => {
+  // Per-test budget. Mirrors  — the per-test
   // workflow comfortably exceeds the global 30 s default once the API
   // setup (reset + create list + Topaz search + add item) and the
   // worker's first-use `sharedTakeoffEstimate` provisioning are added
@@ -118,7 +118,7 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
   test.setTimeout(300_000);
 
   // The assembly under test. Matches the ticket screenshot and the
-  // catalog name HON-38340 already validates against the Assemblies
+  // catalog name  already validates against the Assemblies
   // tab flow, so the Topaz catalog id is known to be resolvable for
   // the test customer's region (US/CA Electrical NA).
   //
@@ -133,7 +133,7 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
     assemblyName = envConfig.testData.trimbleAssemblyNameLengthAndCount;
   });
 
-  // Length + count match HON-38340's values. Aligning these is
+  // Length + count match 's values. Aligning these is
   // intentional — if a future regression breaks the assembly takeoff
   // path in a way that depends on numeric values, both specs will
   // fail with the same expected vs actual pattern, making the
@@ -179,7 +179,7 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
     //
     // The sweep is scoped to `FAVOURITE_LIST_DESCRIPTION_PREFIX`
     // (see Favorites.ts) so it cannot delete a concurrent sibling
-    // worker's freshly-created list — the HON-38428 review fix for
+    // worker's freshly-created list — the  review fix for
     // the "workers > 1 in the future" forecast.
     await favoritesApi.deleteRunCreatedListsForCurrentUser();
 
@@ -263,7 +263,7 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
     sharedTakeoffEstimate,
   }) => {
     // Step 2 — Navigate to the Estimate detail page. Same orchestration
-    // chain HON-38340 / HON-38420 document at length.
+    // chain  document at length.
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
     await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
@@ -284,7 +284,7 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
     const favouritesTab = await estimatePage.openFavouritesTab();
 
     // Register the commit POST listener BEFORE any UI step that could
-    // trigger the request — HON-38228 race-prevention pattern. URL
+    // trigger the request —  race-prevention pattern. URL
     // anchor pinned to end-of-path (`?` or end-of-string) to disqualify
     // the sibling `assemblylineitem/calculate-pricelabor` /
     // `assemblylineitem/update` POSTs that the panel may fire before
@@ -350,10 +350,10 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
       ).slice(0, 2000)}`
     ).toBeTruthy();
 
-    // Stash ids for afterEach cleanup. Mirrors HON-38340's loose-cast
+    // Stash ids for afterEach cleanup. Mirrors 's loose-cast
     // pattern for `children` — the develop-branch `IEstimateLineItem`
     // interface intentionally keeps the wire shape open-ended via its
-    // `[key: string]: unknown` index signature, and HON-38421's
+    // `[key: string]: unknown` index signature, and 's
     // `children` field type narrowing has not landed on develop yet.
     // The cast is local to the cleanup-id collection step and does not
     // leak typing concerns into the audit-trail verification below.
@@ -392,10 +392,10 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
     //   `expandRowByDescription` call in Step 7b) bind to the FIRST
     //   exact text match. Without this guard, two real failure modes
     //   silently pass:
-    //     - HON-38340 (`estimate-assembly-takeoff.spec.ts`) uses the
+    //     -  (`estimate-assembly-takeoff.spec.ts`) uses the
     //       SAME `assemblyName` and shares the SAME worker-scoped
     //       estimate (`sharedTakeoffEstimate` is `scope: "worker"`).
-    //       If HON-38340 runs first in the worker and its afterEach
+    //       If  runs first in the worker and its afterEach
     //       fails to delete its line items, residue carries into this
     //       test — the `find(... === assemblyName)` would silently
     //       resolve to the stale row, the cell snapshot would happen
@@ -413,7 +413,7 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
 
     // Resolve the exact description on the cell (defends against an
     // i18n / typography divergence between the search term and the
-    // rendered cell text — same defence HON-38340 documents).
+    // rendered cell text — same defence  documents).
     const allDescriptions = await auditTrail.itemDescriptionCells.allInnerTexts();
     const parentDescription = allDescriptions.map((s) => s.trim()).find((t) => t === assemblyName) ?? '';
     expect(
@@ -422,7 +422,7 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
     ).toBeTruthy();
 
     // Stable-subset cell assertions for the parent row. Same shape
-    // HON-38340 uses for the Assemblies-tab flow:
+    //  uses for the Assemblies-tab flow:
     //   - length / count come from what we typed.
     //   - origin = "Manual" — no graphical takeoff was performed.
     //   - drawingId = "No drawing" — same.
@@ -451,8 +451,8 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
             normalized[field] = snapshot[field];
           }
           for (const field of numericFields) {
-            // Empty numeric cell → 0 mirrors HON-38253 / HON-38322 /
-            // HON-38340 (an empty numeric cell means "no value",
+            // Empty numeric cell → 0 mirrors  /
+            //  (an empty numeric cell means "no value",
             // which we treat as numeric zero so the diff stays
             // readable).
             normalized[field] = snapshot[field] === '' ? 0 : Number(snapshot[field]);
@@ -468,11 +468,11 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
     // `snapshotAllAssemblyDetailRows` exposes on develop today:
     // positional cardinality + per-row description match. A future
     // ticket can layer dynamic cell-by-cell verification on top
-    // (HON-38420 already has a candidate `verifyRowAgainstApi`
+    // ( already has a candidate `verifyRowAgainstApi`
     // helper that should be promoted to a shared utility before
-    // this spec adopts it — out of scope for HON-38428).
+    // this spec adopts it — out of scope for ).
     //
-    // Enforce HON-38428's contract that the chosen assembly DOES
+    // Enforce 's contract that the chosen assembly DOES
     // decompose into children BEFORE delegating to the verifier.
     // `verifyAuditTrailChildren` keeps a generic "0 children → log
     // and skip" fallback so it stays reusable, but for this spec
@@ -503,7 +503,7 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
  * Expand the assembly's master-detail row and assert the audit-trail
  * detail grid matches the create POST's `children` array positionally.
  *
- * Verification scope (intentionally narrower than HON-38420's dynamic
+ * Verification scope (intentionally narrower than 's dynamic
  * verifier):
  *   1. Cardinality — `detailSnapshot.length === apiChildren.length`.
  *      A divergence here means either the grid filtered/grouped some
@@ -515,7 +515,7 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
  *      child array order; mismatches indicate the grid's render
  *      order has drifted from the API's child order.
  *
- * Why we don't pull HON-38420's dynamic verifier
+ * Why we don't pull 's dynamic verifier
  *   That helper lives module-scoped in
  *   `trimble-assemblies-drilldown-takeoff.spec.ts` and is tightly coupled
  *   to a `BACKEND_TO_GRID_FIELD` map authored against the drilldown
