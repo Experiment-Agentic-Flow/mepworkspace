@@ -1,0 +1,16 @@
+{
+  "name": "fabui-ai-assistant-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui/ai-assistant/model/src",
+  "prefix": "fabui",
+  "projectType": "library",
+  "tags": ["domain:fabui", "type:model", "scope:fabui-ai-assistant"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/fabui/ai-assistant/model/**/*.ts", "libs/fabui/ai-assistant/model/**/*.html"]
+      }
+    }
+  }
+}
