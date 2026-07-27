@@ -226,9 +226,7 @@ describe('BulkEditService', () => {
   describe('batchApplyDistributionBoards', () => {
     it('should post proposed states to the distribution-board batch apply endpoint with language header', () => {
       // Arrange
-      const proposedStates = [
-        { id: 'db-1', name: 'DB 1', connectionType: 2, noOfWays: 10 }
-      ] as any[];
+      const proposedStates = [{ id: 'db-1', name: 'DB 1', connectionType: 2, noOfWays: 10 }] as any[];
       const response = { success: true } as ApplyResponseForMultipleBoards;
       (httpClientMock.post as jest.Mock).mockReturnValue(of(response));
 
@@ -240,6 +238,57 @@ describe('BulkEditService', () => {
         'http://distributionboard-api/distributionboard/batchapply/proj-1',
         proposedStates,
         { headers: { 'Accept-Language': 'en' } }
+      );
+    });
+  });
+
+  describe('getBulkDistributionBoards', () => {
+    it('should post boardIds to the getBoards endpoint with language header', () => {
+      // Arrange
+      const boardIds = ['db-1', 'db-2'];
+      const response = [{ id: 'db-1' }, { id: 'db-2' }] as any[];
+      (httpClientMock.post as jest.Mock).mockReturnValue(of(response));
+
+      // Act
+      service.getBulkDistributionBoards('proj-1', boardIds).subscribe();
+
+      // Assert
+      expect(httpClientMock.post).toHaveBeenCalledWith(
+        'http://distributionboard-api/distributionboard/getBoards/proj-1',
+        boardIds,
+        { headers: { 'Accept-Language': 'en' } }
+      );
+    });
+
+    it('should post an empty array when boardIds are not provided', () => {
+      // Arrange
+      (httpClientMock.post as jest.Mock).mockReturnValue(of([]));
+
+      // Act
+      service.getBulkDistributionBoards('proj-1').subscribe();
+
+      // Assert
+      expect(httpClientMock.post).toHaveBeenCalledWith(
+        'http://distributionboard-api/distributionboard/getBoards/proj-1',
+        [],
+        { headers: { 'Accept-Language': 'en' } }
+      );
+    });
+
+    it('should fall back to default language when no active language exists', () => {
+      // Arrange
+      (translocoServiceMock.getActiveLang as jest.Mock).mockReturnValue(null);
+      (translocoServiceMock.getDefaultLang as jest.Mock).mockReturnValue('de');
+      (httpClientMock.post as jest.Mock).mockReturnValue(of([]));
+
+      // Act
+      service.getBulkDistributionBoards('proj-1', ['db-1']).subscribe();
+
+      // Assert
+      expect(httpClientMock.post).toHaveBeenCalledWith(
+        'http://distributionboard-api/distributionboard/getBoards/proj-1',
+        ['db-1'],
+        { headers: { 'Accept-Language': 'de' } }
       );
     });
   });
