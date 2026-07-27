@@ -4,10 +4,9 @@ import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { ContactsFacade } from './contacts.facade';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { contactsQuery } from './contacts.selectors';
 
-import { EMPTY } from 'rxjs';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import * as ContactsActions from './contacts.actions';
 

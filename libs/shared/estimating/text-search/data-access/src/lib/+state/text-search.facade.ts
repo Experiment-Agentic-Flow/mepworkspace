@@ -22,6 +22,9 @@ export class TextSearchFacade {
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
 
   readonly isTextSearchEnabled = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_TextSearch');
+  readonly isDrawingRescanningEnabled = this.featureFlagsApi.getFlagStatus(
+    'TruEst_LC_2DCanvas_EnableDrawingRescanning'
+  );
   readonly isSearchTextVisible = signal<boolean>(false);
   readonly textSearchHighlights = signal<TextSearchHighlight[]>([]);
   readonly activeTextHighlightIndex = signal<number>(-1);

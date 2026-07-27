@@ -81,7 +81,7 @@ const DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL = 'https://stg-topaz.mepdevelopment.
  * origin. Environments that override it set `topazComponentDiscoveryBaseUrl`
  * in their env JSON.
  */
-const DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL = 'https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3';
+export const DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL = 'https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3';
 
 /**
  * Allowlist of non-production hostnames that the API fixtures will talk to.

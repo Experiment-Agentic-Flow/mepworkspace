@@ -1,18 +1,15 @@
 import { createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { PropertyResetRequest, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
 import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 
 export interface QuantityTakeoffManagerState {
   currentGridState: any;
   objects3DIdentifiers: Array<Objects3DIdentifier>;
-  propertyCellDataToReset?: PropertyResetRequest;
-  isPropertyChangesetRemoved?: boolean;
   isDrawingSelected: boolean;
   show3DView: boolean;
   connectModelsDataProcessed: boolean;
-  isElementResetting: boolean;
   fieldsToProject?: (keyof ConnectFileItem)[];
   isQuantityTakeoffLoading: boolean;
   selectedRows: Array<QuantityTakeoffItem>;
@@ -21,12 +18,9 @@ export interface QuantityTakeoffManagerState {
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   currentGridState: undefined,
   objects3DIdentifiers: [],
-  propertyCellDataToReset: undefined,
-  isPropertyChangesetRemoved: undefined,
   isDrawingSelected: false,
   show3DView: true,
   connectModelsDataProcessed: false,
-  isElementResetting: false,
   fieldsToProject: undefined,
   isQuantityTakeoffLoading: false,
   selectedRows: [],
@@ -46,25 +40,7 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     objects3DIdentifiers: [],
   })),
-  on(quantityTakeoffManagerAction.resetProperty, (state, action) => {
-    const isElementResetting = !!action.propertyResetRequest.takeoffData.parentId;
-    return {
-      ...state,
-      propertyCellDataToReset: action.propertyResetRequest,
-      isPropertyChangesetRemoved: undefined,
-      isElementResetting: isElementResetting,
-    };
-  }),
-  on(quantityTakeoffManagerAction.setPropertyChangesetRemovalSuccess, (state) => ({
-    ...state,
-    propertyCellDataToReset: undefined,
-    isPropertyChangesetRemoved: true,
-  })),
-  on(quantityTakeoffManagerAction.setPropertyChangesetRemovalFailure, (state) => ({
-    ...state,
-    propertyCellDataToReset: undefined,
-    isPropertyChangesetRemoved: false,
-  })),
+  on(quantityTakeoffManagerAction.resetProperty, (state) => ({ ...state })),
   on(quantityTakeoffManagerAction.setDrawingSelected, (state, action) => ({
     ...state,
     isDrawingSelected: action.drawingSelected,
@@ -77,14 +53,10 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     show3DView: action.value,
   })),
-  on(quantityTakeoffManagerAction.downloadConnectModels, (state) => ({
+  on(quantityTakeoffManagerAction.loadQuantityTakeoffData, (state) => ({
     ...state,
     connectModelsDataProcessed: false,
     isQuantityTakeoffLoading: true,
-  })),
-  on(quantityTakeoffManagerAction.downloadConnectModelsFailure, (state) => ({
-    ...state,
-    isQuantityTakeoffLoading: false,
   })),
   on(quantityTakeoffManagerAction.processConnectModelsDataSuccess, (state, action) => ({
     ...state,
@@ -104,21 +76,9 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     fieldsToProject: action.value,
   })),
-  on(quantityTakeoffManagerAction.elementResetCompleted, (state) => ({
-    ...state,
-    isElementResetting: false,
-  })),
   on(quantityTakeoffManagerAction.rowsSelected, (state, action) => {
-    let selectedRows = [];
-
-    if (action.multiselectEnabled) {
-      // Preserve selections from other parents, replace only the current parent's selections
-      selectedRows = state.selectedRows.filter((row) => row.parentId !== action.parentId);
-      selectedRows.push(...action.items);
-    } else {
-      // Single-select mode: discard all previous selections
-      selectedRows = action.items;
-    }
+    const selectedRows = state.selectedRows.filter((row) => row.parentId !== action.parentId);
+    selectedRows.push(...action.items);
 
     return {
       ...state,

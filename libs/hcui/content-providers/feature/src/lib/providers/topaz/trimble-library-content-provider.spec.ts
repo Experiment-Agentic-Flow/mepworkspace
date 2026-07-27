@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';

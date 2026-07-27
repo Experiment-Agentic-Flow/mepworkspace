@@ -25,6 +25,19 @@ const createModel = (overrides: Partial<IModel> = {}): IModel => ({
 //--- isolated from transloco scope resolution and web component rendering.
 const TEST_TEMPLATE = `
   <div data-testid="container" (click)="selected.emit(model() ?? null)">
+    <div
+      data-testid="model-icon"
+      [class.has-thumbnail]="thumbnailUrl() && !modelNeedsConversion(model()?.name ?? '')"
+      [class.placeholder]="!thumbnailUrl() || modelNeedsConversion(model()?.name ?? '')"
+    >
+      @if (thumbnailUrl() && !modelNeedsConversion(model()?.name ?? '')) {
+        <img data-testid="thumbnail-image" [src]="thumbnailUrl()" [alt]="model()?.name || 'Model thumbnail'" />
+      } @else {
+        <div data-testid="thumbnail-placeholder">
+          <span data-testid="file-extension">{{ getFileExtension(model()?.name ?? '').toUpperCase() }}</span>
+        </div>
+      }
+    </div>
     @if (showLinkAction()) {
       <a data-testid="action-link"></a>
     }
@@ -209,6 +222,111 @@ describe('ProjectModelsListItemComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.debugElement.query(By.css('[data-testid="action-ingest"]'))).toBeNull();
+    });
+  });
+
+  describe('thumbnail display', () => {
+    it('should render the thumbnail image when thumbnailUrl is set and model does not need conversion', () => {
+      createComponent();
+      fixture.componentRef.setInput('model', createModel({ name: 'model.trb' }));
+      fixture.componentRef.setInput('thumbnailUrl', 'blob:test-url');
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.css('[data-testid="thumbnail-image"]'))).toBeTruthy();
+      expect(fixture.debugElement.query(By.css('[data-testid="thumbnail-placeholder"]'))).toBeNull();
+    });
+
+    it('should set the img src and alt from thumbnailUrl and model name', () => {
+      createComponent();
+      fixture.componentRef.setInput('model', createModel({ name: 'model.trb' }));
+      fixture.componentRef.setInput('thumbnailUrl', 'blob:test-url');
+      fixture.detectChanges();
+
+      const img: HTMLImageElement = fixture.debugElement.query(By.css('[data-testid="thumbnail-image"]'))
+        .nativeElement;
+      expect(img.src).toContain('blob:test-url');
+      expect(img.alt).toBe('model.trb');
+    });
+
+    it('should render the placeholder when thumbnailUrl is null', () => {
+      createComponent();
+      fixture.componentRef.setInput('model', createModel({ name: 'model.trb' }));
+      fixture.componentRef.setInput('thumbnailUrl', null);
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.css('[data-testid="thumbnail-image"]'))).toBeNull();
+      expect(fixture.debugElement.query(By.css('[data-testid="thumbnail-placeholder"]'))).toBeTruthy();
+    });
+
+    it('should render the placeholder when model needs conversion even if thumbnailUrl is set', () => {
+      createComponent();
+      fixture.componentRef.setInput('model', createModel({ name: 'design.ifc' }));
+      fixture.componentRef.setInput('thumbnailUrl', 'blob:some-url');
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.css('[data-testid="thumbnail-image"]'))).toBeNull();
+      expect(fixture.debugElement.query(By.css('[data-testid="thumbnail-placeholder"]'))).toBeTruthy();
+    });
+
+    it('should display the file extension uppercased in the placeholder', () => {
+      createComponent();
+      fixture.componentRef.setInput('model', createModel({ name: 'design.ifc' }));
+      fixture.componentRef.setInput('thumbnailUrl', null);
+      fixture.detectChanges();
+
+      const span: HTMLElement = fixture.debugElement.query(By.css('[data-testid="file-extension"]')).nativeElement;
+      expect(span.textContent?.trim()).toBe('IFC');
+    });
+
+    it('should apply has-thumbnail class when thumbnail is shown', () => {
+      createComponent();
+      fixture.componentRef.setInput('model', createModel({ name: 'model.trb' }));
+      fixture.componentRef.setInput('thumbnailUrl', 'blob:url');
+      fixture.detectChanges();
+
+      const icon = fixture.debugElement.query(By.css('[data-testid="model-icon"]')).nativeElement as HTMLElement;
+      expect(icon.classList.contains('has-thumbnail')).toBe(true);
+      expect(icon.classList.contains('placeholder')).toBe(false);
+    });
+
+    it('should apply placeholder class when thumbnail is not shown', () => {
+      createComponent();
+      fixture.componentRef.setInput('model', createModel({ name: 'model.trb' }));
+      fixture.componentRef.setInput('thumbnailUrl', null);
+      fixture.detectChanges();
+
+      const icon = fixture.debugElement.query(By.css('[data-testid="model-icon"]')).nativeElement as HTMLElement;
+      expect(icon.classList.contains('placeholder')).toBe(true);
+      expect(icon.classList.contains('has-thumbnail')).toBe(false);
+    });
+  });
+
+  describe('getFileExtension', () => {
+    it('should return the lowercase extension', () => {
+      createComponent();
+      expect(component.getFileExtension('model.IFC')).toBe('ifc');
+    });
+
+    it('should return empty string for an empty name', () => {
+      createComponent();
+      expect(component.getFileExtension('')).toBe('');
+    });
+  });
+
+  describe('modelNeedsConversion', () => {
+    it('should return true for ifc files', () => {
+      createComponent();
+      expect(component.modelNeedsConversion('design.ifc')).toBe(true);
+    });
+
+    it('should return true for rvt files', () => {
+      createComponent();
+      expect(component.modelNeedsConversion('design.rvt')).toBe(true);
+    });
+
+    it('should return false for trb files', () => {
+      createComponent();
+      expect(component.modelNeedsConversion('model.trb')).toBe(false);
     });
   });
 });

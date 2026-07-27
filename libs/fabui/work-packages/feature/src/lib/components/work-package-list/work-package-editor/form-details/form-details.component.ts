@@ -66,6 +66,7 @@ export class WpFormDetailsComponent {
   readonly valueChange = output<Partial<DetailsFormValue>>();
   readonly validityChange = output<boolean>();
   readonly fetchingDefaultsChange = output<boolean>();
+  readonly touched = output<void>();
 
   private readonly formBuilder = inject(FormBuilder);
   private readonly workPackagesService = inject(WorkPackagesService);
@@ -75,6 +76,7 @@ export class WpFormDetailsComponent {
   readonly statusOptions = computed<ISelectOption[]>(() => this.buildOptions('workpackageStatus'));
   readonly fetchingDefaults = signal(false);
   readonly statusIsReady = signal<boolean>(false);
+  private _touched = false;
 
   readonly searchWorkshops: SearchAutocompleteItemsFn = (nameFilter?: string) =>
     this.workPackagesService
@@ -168,7 +170,15 @@ export class WpFormDetailsComponent {
     // Pre-populate from existing work package (edit mode)
     effect(() => {
       const wp = this.workPackage();
-      if (!wp) return;
+      this._touched = false;
+      this.form.markAsPristine();
+      if (!wp) {
+        if (this.isCreating()) {
+          this.form.patchValue({ status: 'draft' }, { emitEvent: false });
+          this.validityChange.emit(this.form.valid);
+        }
+        return;
+      }
       this.form.patchValue(
         {
           prefix: wp.prefix ?? null,
@@ -200,6 +210,18 @@ export class WpFormDetailsComponent {
       });
       this.validityChange.emit(this.form.valid);
     });
+
+    this.form.valueChanges
+      .pipe(
+        filter(() => this.form.dirty),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        if (!this._touched) {
+          this._touched = true;
+          this.touched.emit();
+        }
+      });
   }
 
   private setFetchingDefaults(source: 'project' | 'prefix', fetching: boolean): void {
