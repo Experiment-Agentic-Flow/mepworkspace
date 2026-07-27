@@ -1,0 +1,11 @@
+<button
+  class="ai-toggle-btn"
+  [class.active]="isPanelOpen()"
+  (click)="toggle()"
+  aria-label="AI Assistant"
+  [attr.aria-pressed]="isPanelOpen()"
+  title="AI Assistant"
+>
+  <i class="modus-icons" aria-hidden="true">ai_stars</i>
+  <span class="ai-assistant-label">AI Assistant</span>
+</button>
