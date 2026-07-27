@@ -3,7 +3,6 @@ import { By } from '@angular/platform-browser';
 import { ApplicationSettings, Region } from '@hcworkspace/shared/application-settings/model';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { FavoriteListsApi } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/api';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { FavoriteItemsGridColumnDefinition } from '../grid-config/favorite-list-items-grid-column-definition';
@@ -12,13 +11,14 @@ import { signal, provideZoneChangeDetection } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { FAVORITE_LIST_SEARCH_CONFIGS } from '../tokens/token';
 
 describe('FavoriteListsContainerComponent', () => {
   let component: FavoriteListsContainerComponent;
   let fixture: ComponentFixture<FavoriteListsContainerComponent>;
   let featureFlagsApi: FeatureFlagsApi;
   let authenticateApi: AuthenticateApi;
-  let favoriteListsApi: FavoriteListsApi;
+  let searchConfigsFactory: jest.Mock;
   let applicationSettingsApi: ApplicationSettingsApi;
 
   beforeEach(waitForAsync(() => {
@@ -38,9 +38,7 @@ describe('FavoriteListsContainerComponent', () => {
       region: signal(null),
     });
 
-    favoriteListsApi = MockService(FavoriteListsApi, {
-      getSearchConfig: () => of({} as ContentSearchProviderConfig),
-    });
+    searchConfigsFactory = jest.fn().mockReturnValue(of([{} as ContentSearchProviderConfig]));
 
     const favoriteItemsGridColumnDefinition = MockService(FavoriteItemsGridColumnDefinition, {
       getColumns(): any {
@@ -69,8 +67,8 @@ describe('FavoriteListsContainerComponent', () => {
           useValue: authenticateApi,
         },
         {
-          provide: FavoriteListsApi,
-          useValue: favoriteListsApi,
+          provide: FAVORITE_LIST_SEARCH_CONFIGS,
+          useValue: searchConfigsFactory,
         },
         provideZoneChangeDetection(),
       ],
@@ -107,8 +105,7 @@ describe('FavoriteListsContainerComponent', () => {
 
     it('should enable the add item option with search configuration', () => {
       const expectedContentSearchConfigs = [{ providerName: 'providerName' } as ContentSearchProviderConfig];
-      const favoriteListsApi = TestBed.inject(FavoriteListsApi);
-      jest.spyOn(favoriteListsApi, 'getSearchConfig').mockReturnValue(of(expectedContentSearchConfigs[0]));
+      searchConfigsFactory.mockReturnValue(of(expectedContentSearchConfigs));
 
       initComponent();
 
