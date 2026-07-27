@@ -1,4 +1,4 @@
-import { WbsNode } from '../models/wbs-node';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 
 /**
  * Minimum gap allowed between two neighboring `orderKey` values before a full category rebalance
@@ -26,7 +26,7 @@ export function sortNodesByOrderKey<T extends WbsNode>(nodes: T[]): T[] {
 }
 
 function collapseWhitespace(input: string): string {
-  return (input ?? '').replace(/\s+/g, ' ').trim();
+  return input.replace(/\s+/g, ' ').trim();
 }
 
 

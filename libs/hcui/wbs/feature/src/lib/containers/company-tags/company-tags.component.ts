@@ -10,19 +10,18 @@ import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/trans
 import { featureScopeFactory, featureScopeName } from '@hcworkspace/shared/estimating/wbs/feature';
 import { Observable, of, lastValueFrom } from 'rxjs';
 import { map, take } from 'rxjs/operators';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import {
   computeBottomBoundaryOrderKey,
   computeMidpointOrderKey,
   computeTopBoundaryOrderKey,
   materializeSequentialBaseline,
   sortNodesByOrderKey,
-  WbsNode,
-} from '@hcworkspace/hcui/wbs/model';
+} from '@hcworkspace/hcui/wbs/util';
 import CustomStore from 'devextreme/data/custom_store';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WbsTagsService } from '../../services/wbs-tags.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../wbs-flags';
 
 @Component({
   selector: 'mep-company-tags',
@@ -46,7 +45,7 @@ export class CompanyTagsComponent {
   gridOptions: MEPGridOptions;
   translationScope: ProviderScope;
   isTranslationLoaded$: Observable<boolean> = of(false);
-  readonly reorderEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_WbsTagOrdering);
+  readonly reorderEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus('TruEst_WbsTagOrdering');
 
   wbsNodes: WbsNode[];
   private categoryDetails: { id: string; name: string; treeName: string; forestId: string };

@@ -27,14 +27,7 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
 export class WbsTagsGridComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() gridOptions: MEPGridOptions;
-
-  /**
-   * Gates the grid's reorder mode (drag affordance + reorder toolbar item). When `false`, the reorder
-   * toolbar item is hidden entirely and tags display in natural-sort order (AC7).
-   */
   @Input() reorderEnabled = false;
-
-  /** Emits the moved row's neighbor bounds whenever a drag-to-reorder completes. */
   @Output() onRowMoved = new EventEmitter<RowMove>();
 
   readonly createTagDisabled$ = new BehaviorSubject(false);
@@ -156,8 +149,7 @@ export class WbsTagsGridComponent implements OnInit, OnChanges, OnDestroy {
       showColumnGrouping: false,
       reorderItems: {
         isVisible: this.reorderEnabledState.asReadonly(),
-        isDisabled: signal(false),
-        disabledText: signal(this.translocoService.translate('wbs.grid.toolbar.reorderDisabledHint')),
+        isDisabled: signal(false)
       },
     });
     return toolBarOptions;

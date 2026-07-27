@@ -359,6 +359,7 @@
       "@hcworkspace/hcui/wbs/orchestration/data-access": ["libs/hcui/wbs/orchestration/src/index.ts"],
       "@hcworkspace/hcui/wbs/tokens": ["libs/hcui/wbs/tokens.ts"],
       "@hcworkspace/hcui/wbs/ui": ["libs/hcui/wbs/ui/src/index.ts"],
+      "@hcworkspace/hcui/wbs/util": ["libs/hcui/wbs/util/src/index.ts"],
       "@hcworkspace/livecount/connect-viewer/feature": ["libs/livecount/connect-viewer/feature/src/index.ts"],
       "@hcworkspace/livecount/graphical-takeoff/feature": ["libs/livecount/graphical-takeoff/feature/src/index.ts"],
       "@hcworkspace/livecount/jobs/data-access": ["libs/livecount/jobs/data-access/src/index.ts"],
