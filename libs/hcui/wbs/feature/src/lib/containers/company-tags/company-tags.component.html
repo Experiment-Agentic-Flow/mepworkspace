@@ -1,6 +1,7 @@
 @if (isTranslationLoaded$ | async) {
   <div id="companyWbsTagsContainer" class="company-wbs-tags-container hasBreadcrumbs mep-grid mep-grid-compact">
     <mep-wbs-tags-grid
+      #wbsTagsGrid
       id="companyWbsTagsGrid"
       [gridOptions]="gridOptions"
       [reorderEnabled]="reorderEnabled()"

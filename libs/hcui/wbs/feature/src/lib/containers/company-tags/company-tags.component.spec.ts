@@ -22,7 +22,9 @@ describe('CompanyTagsComponent', () => {
     selector: 'mep-wbs-tags-grid',
     standalone: true,
   })
-  class CompanyTagsGridComponentStub {}
+  class CompanyTagsGridComponentStub {
+    refreshDataSource = jest.fn();
+  }
 
   beforeEach(() => {
     const gridConfigStub = MockService(CompanyTagsGridConfig, {
@@ -43,6 +45,7 @@ describe('CompanyTagsComponent', () => {
       tagCreatedFailure$: of(false),
       tagDeletedSuccess$: of(false),
       tagDeletedFailure$: of(false),
+      tagReorderedSuccess$: of(false),
       bulkUpdateNodes() {},
     };
 
@@ -620,6 +623,23 @@ describe('CompanyTagsComponent', () => {
       component.onRowMoved({ itemToMove: { id: 'a' }, lowerBoundKey: null, upperBoundKey: null } as any);
 
       expect(bulkUpdateNodesSpy).toHaveBeenCalledWith([expect.objectContaining({ id: 'a', orderKey: 1 })], 'f1', 't1', true);
+    });
+  });
+
+  describe('tagReorderedSuccess$', () => {
+    it('should refresh the grid data source once a reorder is persisted', () => {
+      const wbsFacade = TestBed.inject(WbsFacade);
+      const tagReorderedSuccessSubject = new BehaviorSubject(null);
+      wbsFacade.tagReorderedSuccess$ = tagReorderedSuccessSubject.asObservable();
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      fixture.detectChanges();
+
+      const wbsTagsGrid: CompanyTagsGridComponentStub = (fixture.componentInstance as any).wbsTagsGrid;
+
+      tagReorderedSuccessSubject.next(<any>{ id: 'a' });
+
+      expect(wbsTagsGrid.refreshDataSource).toHaveBeenCalled();
     });
   });
 });

@@ -64,6 +64,12 @@ export class WbsFacade {
     map((action) => action.nodes[0])
   );
 
+  tagReorderedSuccess$ = this.actions$.pipe(
+    ofType(WbsActions.bulkUpdateNodesSuccess),
+    filter((action) => action.isReorder === true),
+    map((action) => action.nodes[0])
+  );
+
   constructor(
     private actions$: Actions,
     private store: Store<WbsPartialState>

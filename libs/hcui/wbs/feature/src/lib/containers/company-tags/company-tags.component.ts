@@ -1,4 +1,4 @@
-import { Component, Inject, Signal } from '@angular/core';
+import { Component, Inject, Signal, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CompanyTagsGridConfig } from './configuration/company-tags-grid-config';
 import { WbsTagsGridColumnDefinition, WbsTagsGridComponent } from '@hcworkspace/shared/estimating/wbs/feature';
@@ -41,6 +41,8 @@ import { FeatureFlags } from '../../../../../wbs-flags';
   ],
 })
 export class CompanyTagsComponent {
+  @ViewChild("wbsTagsGrid") private wbsTagsGrid: WbsTagsGridComponent;
+
   gridOptions: MEPGridOptions;
   translationScope: ProviderScope;
   isTranslationLoaded$: Observable<boolean> = of(false);
@@ -177,6 +179,10 @@ export class CompanyTagsComponent {
       this.toastService.success(
         this.translocoService.translate('workBreakdownStructure.workBreakdownData.deleteTagSuccess')
       );
+    });
+
+    this.wbsFacade.tagReorderedSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.wbsTagsGrid?.refreshDataSource();
     });
   }
 }

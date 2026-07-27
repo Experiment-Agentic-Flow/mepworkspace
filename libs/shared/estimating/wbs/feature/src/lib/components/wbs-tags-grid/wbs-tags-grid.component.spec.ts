@@ -156,6 +156,24 @@ describe('WbsTagsGridComponent', () => {
     expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
   });
 
+  describe('refreshDataSource', () => {
+    it('should refresh the underlying dxDataGrid instance', () => {
+      initializeComponent();
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+
+      component.refreshDataSource();
+
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
+    it('should not throw when the grid is not yet available', () => {
+      initializeComponent();
+      component.mepGrid = undefined;
+
+      expect(() => component.refreshDataSource()).not.toThrow();
+    });
+  });
+
   describe('Disable create tag', () => {
     it('should set createTagDisabled$ to false by default', () => {
       initializeComponent();
