@@ -291,6 +291,7 @@ test.describe('HON-38341 — Graphical Trimble Recommendations Drilldown Takeoff
 
   test('drills into Trimble Recommendations - Electrical, takes off the first leaf item via canvas annotation, and verifies the audit trail', async ({
     page,
+    envConfig,
     estimatesApi,
     sharedDrawingTakeoffEstimate,
   }) => {
@@ -305,7 +306,7 @@ test.describe('HON-38341 — Graphical Trimble Recommendations Drilldown Takeoff
     // industry user has this row; if it's missing the test fails as a
     // pre-condition failure (account region mismatch), not a takeoff
     // failure (HON-38431 rationale preserved here).
-    const seededRootName = 'Trimble Recommendations - Electrical';
+    const seededRootName = envConfig.testData.trimbleRecommendationsRootName;
 
     // -----------------------------------------------------------------------
     // Step 1 — [Via fixture] Drawing-bearing estimate is pre-provisioned by
