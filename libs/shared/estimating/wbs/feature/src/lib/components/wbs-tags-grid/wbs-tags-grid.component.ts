@@ -84,6 +84,10 @@ export class WbsTagsGridComponent implements OnInit, OnChanges, OnDestroy {
     this.mepGridApi = gridApi;
   }
 
+  refreshDataSource(): void {
+    this.mepGrid?.dxGrid?.instance?.refresh();
+  }
+
   onEditCanceled(e) {
     this.createTagDisabled$.next(false);
     this.disableDeleteTag$.next(true);

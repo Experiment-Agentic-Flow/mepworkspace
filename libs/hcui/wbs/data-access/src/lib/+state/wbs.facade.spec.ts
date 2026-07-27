@@ -388,6 +388,41 @@ describe('WbsFacade', () => {
     expect(subject.tagReorderedFailure$).toBeObservable(hot('-'));
   });
 
+  it('tagReorderedSuccess$ should be triggered by a reorder-flagged bulkUpdateNodesSuccess', () => {
+    const subject = TestBed.inject(WbsFacade);
+    const node = <any>{ id: '112', nodeName: 'blabla', treeId: 'f1', deleted: false };
+    actions$ = hot('a', {
+      a: WbsActions.bulkUpdateNodesSuccess({
+        nodes: [node],
+        defaultDeletedNodes: [],
+        forestId: '1',
+        treeId: 'f1',
+        isReorder: true,
+      }),
+    });
+
+    expect(subject.tagReorderedSuccess$).toBeObservable(
+      hot('a', {
+        a: node,
+      })
+    );
+  });
+
+  it('tagReorderedSuccess$ should not emit for a non-reorder bulkUpdateNodesSuccess', () => {
+    const subject = TestBed.inject(WbsFacade);
+    const node = <any>{ id: '112', nodeName: 'blabla', treeId: 'f1', deleted: false };
+    actions$ = hot('a', {
+      a: WbsActions.bulkUpdateNodesSuccess({
+        nodes: [node],
+        defaultDeletedNodes: [],
+        forestId: '1',
+        treeId: 'f1',
+      }),
+    });
+
+    expect(subject.tagReorderedSuccess$).toBeObservable(hot('-'));
+  });
+
   it('tagDeletedSuccess$ should be triggered by bulkUpdateNodesSuccess and return the node being deleted', () => {
     const subject = TestBed.inject(WbsFacade);
     const node = <any>{ id: '112', nodeName: 'node1', treeId: 'f1', deleted: true };
