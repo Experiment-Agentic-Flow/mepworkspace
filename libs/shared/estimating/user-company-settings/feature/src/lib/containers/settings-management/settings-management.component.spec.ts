@@ -6,8 +6,8 @@ import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { LayerTemplatesComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StylesOverviewComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { ScalesSettingsComponent } from '@hcworkspace/shared/estimating/drawing-scales/feature';
-import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { SymbolPointsOverviewComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { UserCompanySettingsFeatures } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
@@ -41,7 +41,7 @@ describe('SettingsManagementComponent', () => {
 
   let activatedRoute: ActivatedRoute;
   let location: Location;
-  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
+  let autocountApi: AutocountApi;
   let sharedUserCompanySettingsFacade: SharedUserCompanySettingsFacade;
   let userSettingsApi: UserSettingsApi;
 
@@ -86,7 +86,7 @@ describe('SettingsManagementComponent', () => {
         polarCountEnabled: true,
         angleInterval: 45,
       },
-    },
+    } as CanvasSettings,
     performanceSettings: {} as PerformanceSettings,
     keyboardShortcuts: {} as KeyboardShortcuts,
   };
@@ -116,8 +116,8 @@ describe('SettingsManagementComponent', () => {
     userCompanySettingsFeatures = MockService(UserCompanySettingsFeatures, {
       companyDetails: signal(false),
     });
-    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
-      aiSymbolLibrary: signal(false),
+    autocountApi = MockService(AutocountApi, {
+      symbolLibraryEnabled: signal(false),
     });
     activatedRoute = MockService(ActivatedRoute);
     activatedRoute.queryParams = of({ section: 'takeoff' });
@@ -159,10 +159,7 @@ describe('SettingsManagementComponent', () => {
           provide: UserCompanySettingsFeatures,
           useValue: userCompanySettingsFeatures,
         },
-        {
-          provide: SharedGraphicalTakeoffFeatures,
-          useValue: sharedGraphicalTakeoffFeatures,
-        },
+        { provide: AutocountApi, useValue: autocountApi },
         {
           provide: ActivatedRoute,
           useValue: activatedRoute,
@@ -343,7 +340,7 @@ describe('SettingsManagementComponent', () => {
     });
 
     it('should add AI symbol library link when feature is enabled', () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockReturnValue(true);
+      jest.spyOn(autocountApi, 'symbolLibraryEnabled').mockReturnValue(true);
 
       createComponent();
 
@@ -356,7 +353,7 @@ describe('SettingsManagementComponent', () => {
     });
 
     it('should not add AI symbol library link when feature is disabled', () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockReturnValue(false);
+      jest.spyOn(autocountApi, 'symbolLibraryEnabled').mockReturnValue(false);
 
       createComponent();
 

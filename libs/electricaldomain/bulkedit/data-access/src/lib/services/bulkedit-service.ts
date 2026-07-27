@@ -5,10 +5,10 @@ import { LoadEntity, ViewLoad } from '@hcworkspace/electricaldomain/load/data-ac
 import { ViewDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { DeviceCombination } from '@hcworkspace/electricaldomain/common/data-access';
-import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
+import { Observable } from 'rxjs';
 import {
   ApplyResponseForMultipleCables,
-  ApplyResponseForMultipleDistributionBoards,
+  ApplyResponseForMultipleBoards,
   ApplyResponseForMultipleLoads,
   ApplyResponseForMultipleProtectiveDevices,
   BatchCalculateCurrentRequest,
@@ -39,16 +39,6 @@ const LOAD_ENDPOINT = 'load';
 const CALC_ENDPOINT = 'calculation';
 const DEVICECOMBINATION_ENDPOINT = 'DeviceCombination';
 const DISTRIBUTIONBOARD_ENDPOINT = 'distributionboard';
-
-//To DELETE ONCE THERE IS A BACKEND ENDPOINT FOR GETTING ALL DISTRIBUTION BOARDS IN A PROJECT
-interface IProjectComponentSummary {
-  Id?: string;
-  Discriminator?: string;
-}
-
-interface IProjectSummaryResponse {
-  components?: Record<string, IProjectComponentSummary>;
-}
 
 @Injectable({
   providedIn: 'root',
@@ -226,36 +216,13 @@ export class BulkEditService {
 
   getBulkDistributionBoards(projectId: string, boardIds?: string[]): Observable<DisplayableDistributionBoard[]> {
     const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
-    const headers = { 'Accept-Language': lang };
-    const requestedBoardIds$ =
-      boardIds && boardIds.length > 0
-        ? of(boardIds)
-        : this.httpClient
-            .get<IProjectSummaryResponse>(`${this.env.viewProject_URI}/ViewCreatedProjects/${projectId}`, { headers })
-            .pipe(
-              map((project) =>
-                Object.values(project.components ?? {})
-                  .filter((component) => component?.Discriminator === 'DistributionBoard' && !!component.Id)
-                  .map((component) => component.Id as string)
-              )
-            );
+    console.log('%cGetBulkDistributionBoards URL:', 'background: black; color: Orange');
+    const url = `${this.env.distributionBoardLogic_URI}/${DISTRIBUTIONBOARD_ENDPOINT}/getBoards/${projectId}`;
+    console.log(url);
 
-    return requestedBoardIds$.pipe(
-      switchMap((resolvedBoardIds) => {
-        if (resolvedBoardIds.length === 0) {
-          return of([]);
-        }
-
-        const boardRequests = resolvedBoardIds.map((boardId) => {
-          const boardUrl = `${this.env.distributionBoardLogic_URI}/${DISTRIBUTIONBOARD_ENDPOINT}/${projectId}/${boardId}`;
-          return this.httpClient.get<DistributionBoardEntity>(boardUrl, { headers });
-        });
-
-        return forkJoin(boardRequests).pipe(
-          map((boards) => boards.map((board) => this.toDisplayableDistributionBoard(board)))
-        );
-      })
-    );
+    return this.httpClient.post<DisplayableDistributionBoard[]>(url, boardIds ?? [], {
+      headers: { 'Accept-Language': lang },
+    });
   }
 
   getDistributionBoardOptionsWithCurrentState(
@@ -284,11 +251,11 @@ export class BulkEditService {
   batchApplyDistributionBoards(
     projectId: string,
     proposedStates: ViewDistributionBoard[]
-  ): Observable<ApplyResponseForMultipleDistributionBoards> {
+  ): Observable<ApplyResponseForMultipleBoards> {
     const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     const url = `${this.env.distributionBoardLogic_URI}/${DISTRIBUTIONBOARD_ENDPOINT}/batchapply/${projectId}`;
 
-    return this.httpClient.post<ApplyResponseForMultipleDistributionBoards>(url, proposedStates, {
+    return this.httpClient.post<ApplyResponseForMultipleBoards>(url, proposedStates, {
       headers: { 'Accept-Language': lang },
     });
   }

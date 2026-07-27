@@ -1,4 +1,3 @@
-
 <div class="fabui-toolbar-host" [class]="hostClass()" *transloco="let t; read: 'sharedUI'">
   <div class="fabui-toolbar-track" role="toolbar" [attr.aria-orientation]="orientation()">
     @for (tool of renderedTools(); track tool.id) {
@@ -16,10 +15,7 @@
           [size]="buttonSize()"
           (buttonClick)="onToolClick(tool.id)"
         >
-          <span
-            class="fabui-toolbar-icon-wrapper"
-            [class.filter-has-active]="(toolBadges()[tool.id] ?? 0) > 0"
-          >
+          <span class="fabui-toolbar-icon-wrapper" [class.filter-has-active]="(toolBadges()[tool.id] ?? 0) > 0">
             <modus-wc-icon [name]="tool.icon"></modus-wc-icon>
           </span>
         </modus-wc-button>

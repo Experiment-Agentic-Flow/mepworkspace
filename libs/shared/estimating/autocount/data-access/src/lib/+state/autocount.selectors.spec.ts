@@ -26,6 +26,7 @@ import {
   getResultsToReviewOnDrawing,
   getSelectedSearch,
   getSelectedSearchId,
+  getStyleAndLayerIdDraft,
   getSelectedUncountedMatchesSelectedCount,
   getUncountedMatches,
   isAnyUncountedMatchSelected,
@@ -77,6 +78,42 @@ describe('Autocount Selectors', () => {
       const result = getSelectedSearchId(state);
 
       expect(result).toEqual(searchId);
+    });
+  });
+
+  describe('getStyleAndLayerIdDraft', () => {
+    it('should return the temporary style and layer draft for the selected search', () => {
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = 'search-id';
+      state[AUTOCOUNT_FEATURE_KEY].reviewDrafts = {
+        'search-id': { styleId: 'style-id', layerId: 'layer-id' },
+      };
+
+      const result = getStyleAndLayerIdDraft(state);
+
+      expect(result).toEqual({
+        styleId: 'style-id',
+        layerId: 'layer-id',
+      });
+    });
+
+    it('should return null values when no search is selected', () => {
+      const result = getStyleAndLayerIdDraft(state);
+
+      expect(result).toEqual({
+        styleId: null,
+        layerId: null,
+      });
+    });
+
+    it('should return null values when the selected search has no draft', () => {
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = 'search-id';
+
+      const result = getStyleAndLayerIdDraft(state);
+
+      expect(result).toEqual({
+        styleId: null,
+        layerId: null,
+      });
     });
   });
 

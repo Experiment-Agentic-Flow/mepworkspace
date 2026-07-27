@@ -99,4 +99,41 @@ describe('WpFormDatesComponent', () => {
     expect(subject.form.controls.dueDate.hasError('required')).toBe(false);
     expect(subject.form.valid).toBe(true);
   });
+
+  describe('touched output', () => {
+    it('should emit touched once when form becomes dirty and value changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.setValue({ dueDate: '2025-01-01T00:00:00.000Z', vdcDueDate: null, fabricationStartDate: null });
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not emit touched when value changes without form being dirty', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.setValue({ dueDate: '2025-01-01T00:00:00.000Z', vdcDueDate: null, fabricationStartDate: null });
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should emit touched only once across multiple dirty value changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.setValue({ dueDate: '2025-01-01T00:00:00.000Z', vdcDueDate: null, fabricationStartDate: null });
+      subject.form.setValue({ dueDate: '2025-06-01T00:00:00.000Z', vdcDueDate: null, fabricationStartDate: null });
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should reset touched tracking when workPackage changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.setValue({ dueDate: '2025-01-01T00:00:00.000Z', vdcDueDate: null, fabricationStartDate: null });
+      expect(spy).toHaveBeenCalledTimes(1);
+
+      (subject as any).workPackage = signal({ dueDate: '2025-03-01', vdcDueDate: null, fabricationStartDate: null });
+      TestBed.flushEffects();
+
+      subject.form.markAsDirty();
+      subject.form.setValue({ dueDate: '2025-06-01T00:00:00.000Z', vdcDueDate: null, fabricationStartDate: null });
+      expect(spy).toHaveBeenCalledTimes(2);
+    });
+  });
 });

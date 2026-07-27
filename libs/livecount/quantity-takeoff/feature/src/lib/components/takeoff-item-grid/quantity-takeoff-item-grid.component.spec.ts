@@ -65,7 +65,9 @@ let fixture: ComponentFixture<TakeoffItemGridComponent>;
 let component: TakeoffItemGridComponent;
 let gridConfig: jest.Mocked<Partial<TakeoffItemGridConfig>>;
 let translocoService: jest.Mocked<Partial<TranslocoService>>;
-let quantityTakeoffManagerFacade: jest.Mocked<Partial<QuantityTakeoffManagerFacade>>;
+let quantityTakeoffManagerFacade: jest.Mocked<Partial<QuantityTakeoffManagerFacade>> & {
+  selectedRows: jest.MockedFunction<() => ConnectFileItem[]>;
+};
 let toastService: jest.Mocked<Partial<MepToastService>>;
 let dialogService: jest.Mocked<Partial<MepDialogService>>;
 let mepGridViewsApiService: Partial<GridViewsApi>;
@@ -128,7 +130,6 @@ describe(TakeoffItemGridComponent.name, () => {
     quantityTakeoffManagerFacade = {
       loadTakeoffManager$: new Subject<any>(),
       takeoffManagerLoadedSuccess$: new Subject<any>(),
-      isPropertyChangesetRemoved$: new Subject<boolean>(),
       connectModelsDataProcessed$: new Subject<boolean>(),
       addTakeoffEntryResponse$: new Subject<{
         isSuccess: boolean;
@@ -136,17 +137,15 @@ describe(TakeoffItemGridComponent.name, () => {
       deleteTakeoffEntriesResponse$: new Subject<{
         isSuccess: boolean;
       }>(),
-      getPropertyCellDataToReset$: new Subject<{ fieldName: string; takeoffData: ConnectFileItem }>(),
-      isElementResetting$: new Subject<boolean>(),
-      elementResetCompleted: jest.fn(),
+      resetProperty$: new Subject<any>(),
+      resetPropertyResponse$: new Subject<{ isSuccess: boolean }>(),
       rowsSelected: jest.fn(),
       clearRowsSelection: jest.fn(),
       setCurrentGridState: jest.fn(),
       isDrawingSelected$: new Subject<boolean>(),
-      rowsSelected$: new Subject<any>(),
       clearRowsSelection$: new Subject<any>(),
       selectedRows$: new Subject<QuantityTakeoffItem[]>(),
-      selectedRows: jest.fn().mockReturnValue([]),
+      selectedRows: jest.fn((): ConnectFileItem[] => []).mockReturnValue([]),
       set3DView: jest.fn(),
       processModelUpdates: jest.fn(),
       setFieldsToProject: jest.fn(),
@@ -198,7 +197,7 @@ describe(TakeoffItemGridComponent.name, () => {
           versions: [],
         },
       ]),
-    };
+    } as any;
     modelsApi = {
       updateModels: jest.fn(),
     };
@@ -731,11 +730,11 @@ describe(TakeoffItemGridComponent.name, () => {
               estimateId: '1',
             };
 
-            component.gridOptions.onSelectionChanged({ currentDeselectedRowKeys: [], selectedRowsData: [row] } as any);
+            component.gridOptions.onSelectionChanged({ currentSelectedRowKeys: ['1'], currentDeselectedRowKeys: [], selectedRowsData: [row] } as any);
 
             // this is just to test that the method being assigned is the component method
             expect(spy).toHaveBeenCalled();
-            expect(quantityTakeoffManagerFacade.rowsSelected).toHaveBeenCalledWith([row], null, false);
+            expect(quantityTakeoffManagerFacade.rowsSelected).toHaveBeenCalledWith([row], null);
           });
 
           it('should select the row and update the selected row data on clicking non-editable cells and enable Delete icon', (done) => {
@@ -748,10 +747,10 @@ describe(TakeoffItemGridComponent.name, () => {
               estimateId: '1',
             };
 
-            component.gridOptions.onSelectionChanged({ currentDeselectedRowKeys: [], selectedRowsData: [row] } as any);
+            component.gridOptions.onSelectionChanged({ currentSelectedRowKeys: ['1'], currentDeselectedRowKeys: [], selectedRowsData: [row] } as any);
 
             expect(spy).toHaveBeenCalled();
-            expect(quantityTakeoffManagerFacade.rowsSelected).toHaveBeenCalledWith([row], null, false);
+            expect(quantityTakeoffManagerFacade.rowsSelected).toHaveBeenCalledWith([row], null);
 
             const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
             item.disableItem$.pipe(take(1)).subscribe((x) => {
@@ -761,11 +760,8 @@ describe(TakeoffItemGridComponent.name, () => {
             (quantityTakeoffManagerFacade.selectedRows$ as Subject<any>).next([row]);
           });
 
-          describe('multiselect mode', () => {
+          describe('checkbox selection mode', () => {
             beforeEach(() => {
-              // isMultiselectEnabled is assigned once in the constructor, so we override it directly
-              (component as any).isMultiselectEnabled = () => true;
-              component['setUpGridOptions']();
             });
 
             it('should call itemsSelected with isSelected:true for each currentSelectedRowKey', () => {
@@ -1083,24 +1079,7 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         describe('createSelectionOptions', () => {
-          it('should NOT configure multiselect selection options when LC_3DQTO_Multiselect flag is disabled', () => {
-            (component as any)['isMultiselectEnabled'] = () => false;
-
-            component['setUpGridOptions']();
-
-            expect(component.gridOptions.selection).not.toEqual(
-              expect.objectContaining({
-                mode: 'multiple',
-                selectAllMode: 'allPages',
-                allowSelectAll: true,
-                showCheckBoxesMode: 'onClick',
-              })
-            );
-          });
-
-          it('should configure multiselect selection options when LC_3DQTO_Multiselect flag is enabled', () => {
-            (component as any)['isMultiselectEnabled'] = () => true;
-
+          it('should always configure checkbox selection options', () => {
             component['setUpGridOptions']();
 
             expect(component.gridOptions.selection).toEqual(
@@ -1624,141 +1603,51 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(selectedTakeoffIdSpy).toHaveBeenCalledWith('1');
         });
 
-        it('should begin loader on the property reset click', () => {
+        it('should begin loader when resetProperty$ emits', () => {
           const beginLoadingSpy = jest.fn();
           (component.itemsGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
             beginCustomLoading: beginLoadingSpy,
           } as any);
-          (
-            quantityTakeoffManagerFacade.getPropertyCellDataToReset$ as Subject<{
-              fieldName: string;
-              takeoffData: ConnectFileItem;
-            }>
-          ).next({
-            fieldName: 'count',
-            takeoffData: { id: 'item1', count: { value: '1' } } as ConnectFileItem,
-          });
+
+          (quantityTakeoffManagerFacade.resetProperty$ as Subject<any>).next({});
 
           expect(beginLoadingSpy).toHaveBeenCalled();
           expect(component.loaderEnabled).toBeTruthy();
         });
 
-        it('should end loader and reload the grid when the property is resetted', fakeAsync(() => {
+        it('should end loader and refresh the grid when resetPropertyResponse$ emits (success)', () => {
           const endLoadingSpy = jest.fn();
           component.itemsGrid = {
             dxGrid: {
               instance: {
                 refresh: jest.fn(),
-                instance: jest.fn().mockReturnValue({
-                  endCustomLoading: endLoadingSpy,
-                } as any),
+                instance: jest.fn().mockReturnValue({ endCustomLoading: endLoadingSpy } as any),
               },
             },
           } as any;
-          const dataSource = {
-            reload: jest.fn().mockReturnValue(Promise.resolve()),
-          } as any;
-          component.takeoffItems = dataSource;
 
-          // With combineLatest, we need both observables to emit
-          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
-          // Emit false for isElementResetting$ to simulate a regular item reset
-          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(false);
+          (quantityTakeoffManagerFacade.resetPropertyResponse$ as Subject<{ isSuccess: boolean }>).next({ isSuccess: true });
 
-          tick(100);
           expect(endLoadingSpy).toHaveBeenCalled();
-          expect(dataSource.reload).toHaveBeenCalledTimes(1);
           expect(component.itemsGrid.dxGrid.instance.refresh).toHaveBeenCalled();
-        }));
+        });
 
-        it('should reload grid when property changeset is removed and element is not currently resetting', fakeAsync(() => {
+        it('should end loader and refresh the grid when resetPropertyResponse$ emits (failure)', () => {
           const endLoadingSpy = jest.fn();
           component.itemsGrid = {
             dxGrid: {
               instance: {
                 refresh: jest.fn(),
-                instance: jest.fn().mockReturnValue({
-                  endCustomLoading: endLoadingSpy,
-                } as any),
+                instance: jest.fn().mockReturnValue({ endCustomLoading: endLoadingSpy } as any),
               },
             },
           } as any;
-          const dataSource = {
-            reload: jest.fn().mockReturnValue(Promise.resolve()),
-          } as any;
-          component.takeoffItems = dataSource;
 
-          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
-          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(false);
+          (quantityTakeoffManagerFacade.resetPropertyResponse$ as Subject<{ isSuccess: boolean }>).next({ isSuccess: false });
 
-          tick(100);
           expect(endLoadingSpy).toHaveBeenCalled();
-          expect(dataSource.reload).toHaveBeenCalledTimes(1);
           expect(component.itemsGrid.dxGrid.instance.refresh).toHaveBeenCalled();
-        }));
-
-        it('should not reload the dataSource when property changeset is not removed', fakeAsync(() => {
-          const dataSource = {
-            reload: jest.fn().mockReturnValue(Promise.resolve()),
-          } as any;
-          component.takeoffItems = dataSource;
-
-          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(false);
-          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(false);
-          tick(100);
-
-          expect(dataSource.reload).not.toHaveBeenCalled();
-        }));
-
-        it('should not reload the dataSource when element is still resetting', fakeAsync(() => {
-          const dataSource = {
-            reload: jest.fn().mockReturnValue(Promise.resolve()),
-          } as any;
-          component.takeoffItems = dataSource;
-
-          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
-          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(true);
-          tick(100);
-
-          expect(dataSource.reload).not.toHaveBeenCalled();
-        }));
-
-        it('should wait for both observables to emit before handling reset', fakeAsync(() => {
-          const endLoadingSpy = jest.fn();
-          component.itemsGrid = {
-            dxGrid: {
-              instance: {
-                refresh: jest.fn(),
-                instance: jest.fn().mockReturnValue({
-                  endCustomLoading: endLoadingSpy,
-                } as any),
-              },
-            },
-          } as any;
-          const dataSource = {
-            reload: jest.fn().mockReturnValue(Promise.resolve()),
-          } as any;
-          component.takeoffItems = dataSource;
-
-          // Emit only the first observable
-          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
-
-          tick(100);
-
-          // Nothing should happen yet
-          expect(endLoadingSpy).not.toHaveBeenCalled();
-          expect(dataSource.reload).not.toHaveBeenCalled();
-
-          // Now emit the second observable
-          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(false);
-
-          tick(100);
-
-          // Now the action should be performed
-          expect(endLoadingSpy).toHaveBeenCalled();
-          expect(dataSource.reload).toHaveBeenCalledTimes(1);
-          expect(component.itemsGrid.dxGrid.instance.refresh).toHaveBeenCalled();
-        }));
+        });
 
         it('should end custom loading when takeoff manager is loaded', () => {
           const endLoadingSpy = jest.fn();
@@ -1809,24 +1698,6 @@ describe(TakeoffItemGridComponent.name, () => {
             fixture.destroy();
 
             expect(nextSpy).toHaveBeenCalled();
-          });
-        });
-
-        describe('handleItemDelete', () => {
-          it('should set deleteItem to the provided event value', () => {
-            const eventValue = true;
-
-            component.updateIsOnlyRemainingElement(eventValue);
-
-            expect(component.isOnlyRemainingElement).toBe(eventValue);
-          });
-
-          it('should set deleteItem to false when event value is false', () => {
-            const eventValue = false;
-
-            component.updateIsOnlyRemainingElement(eventValue);
-
-            expect(component.isOnlyRemainingElement).toBe(eventValue);
           });
         });
 
@@ -2018,44 +1889,6 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(reloadSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should exclude rowSelector column from fieldsToProject when multiselect is disabled (single-select mode)', () => {
-      const dataSource = new DataSource({ load: () => Promise.resolve([]) });
-
-      component.itemsGrid = { dxGrid: null } as any;
-      component.itemsGrid.dxGrid = {
-        dataSource: dataSource,
-        instance: {
-          getVisibleColumns: jest.fn().mockReturnValue([]),
-        },
-      } as any;
-
-      // Set the rowSelector id on gridConfig
-      (component as any).gridConfig.rowSelector = 'rowSelectorColumn';
-
-      // isMultiselectEnabled() is already false by default (FeatureFlagsApi mock returns () => false)
-      // rowSelector is visible (isHidden: false) but must be excluded in single-select mode
-      const activeColumnsList = [
-        { id: 'itemDescription', name: 'Item Description', isHidden: false },
-        { id: 'rowSelectorColumn', name: 'Row Selector', isHidden: false }, // visible but excluded in single-select
-        { id: 'count', name: 'Count', isHidden: false },
-      ];
-
-      const setFieldsToProjectSpy = jest.spyOn(quantityTakeoffManagerFacade, 'setFieldsToProject');
-      const reloadSpy = jest.spyOn(dataSource, 'reload');
-
-      const expectedFieldsToProject = [
-        ...CORE_CONNECT_FILE_ITEM_ATTRIBUTES,
-        'itemDescription',
-        'count',
-        // 'rowSelectorColumn' must NOT appear — excluded because isMultiselectEnabled() is false
-      ];
-
-      component['initializeSubscriptions']();
-      component['activeColumnsListChange$'].next(activeColumnsList);
-
-      expect(setFieldsToProjectSpy).toHaveBeenCalledWith(expectedFieldsToProject);
-      expect(reloadSpy).toHaveBeenCalledTimes(1);
-    });
   });
 
   describe('generateActiveInactiveColumns', () => {
@@ -3465,23 +3298,20 @@ describe(TakeoffItemGridComponent.name, () => {
       requestAnimationFrame(() => {
         const defaultView = spySetDefaultView.mock.calls[1][0];
         expect(defaultView.gridConfig.columns[0]).toEqual(
-          expect.objectContaining({ dataField: 'rowSelector', name: 'rowSelector', visible: true })
-        );
-        expect(defaultView.gridConfig.columns[1]).toEqual(
           expect.objectContaining({ dataField: 'productName,model1', name: 'productName,model1', visible: false })
         );
-        expect(defaultView.gridConfig.columns[2]).toEqual(
+        expect(defaultView.gridConfig.columns[1]).toEqual(
           expect.objectContaining({
             dataField: 'another3DColumn1,model1',
             name: 'another3DColumn1,model1',
             visible: true,
           })
         );
-        expect(defaultView.gridConfig.columns[3]).toEqual(
+        expect(defaultView.gridConfig.columns[2]).toEqual(
           expect.objectContaining({ dataField: 'anotherColumn', name: 'anotherColumn', visible: true })
         );
 
-        expect(defaultView.gridConfig.columns[4]).toEqual(
+        expect(defaultView.gridConfig.columns[3]).toEqual(
           expect.objectContaining({
             dataField: 'another3DColumn2,model1',
             name: 'another3DColumn2,model1',
@@ -4628,8 +4458,7 @@ describe(TakeoffItemGridComponent.name, () => {
     });
   });
 
-  describe('constructor subscriptions (non-multiselect)', () => {
-    let rowsSelectedSubject: Subject<{ parentId: string | null }>;
+  describe('constructor subscriptions', () => {
     let clearRowsSelectionSubject: Subject<void>;
 
     const mockItemsGridWithDeselectAll = () =>
@@ -4638,9 +4467,7 @@ describe(TakeoffItemGridComponent.name, () => {
       }) as MEPGridComponent;
 
     beforeEach(() => {
-      rowsSelectedSubject = new Subject<{ parentId: string }>();
       clearRowsSelectionSubject = new Subject<void>();
-      (quantityTakeoffManagerFacade.rowsSelected$ as any) = rowsSelectedSubject.asObservable();
       (quantityTakeoffManagerFacade.clearRowsSelection$ as any) = clearRowsSelectionSubject.asObservable();
 
       estimatesApi.selectedEstimate$ = of({ id: 'estimate-1' } as any);
@@ -4655,18 +4482,6 @@ describe(TakeoffItemGridComponent.name, () => {
       fixture = TestBed.createComponent(TakeoffItemGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-    });
-
-    it('should call deselectAll when rowsSelected$ emits a truthy parentId', () => {
-      component.itemsGrid = mockItemsGridWithDeselectAll();
-      rowsSelectedSubject.next({ parentId: 'some-parent-id' });
-      expect(component.itemsGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(1);
-    });
-
-    it('should NOT call deselectAll when rowsSelected$ emits a falsy parentId', () => {
-      component.itemsGrid = mockItemsGridWithDeselectAll();
-      rowsSelectedSubject.next({ parentId: null });
-      expect(component.itemsGrid.dxGrid.instance.deselectAll).not.toHaveBeenCalled();
     });
 
     it('should call deselectAll when clearRowsSelection$ emits', () => {
@@ -4783,12 +4598,12 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should call deleteTakeoffEntries when dialog is confirmed with item rows', async () => {
       mockDxGridInstance();
 
-      const selectedItem: ConnectFileItem = { id: 'item-1', parentId: undefined } as any;
-      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([selectedItem]);
+      const selectedItem: QuantityTakeoffItem = { id: 'item-1', parentId: undefined, itemDescription: '' } as any;
+      quantityTakeoffManagerFacade.selectedRows.mockReturnValue([selectedItem]);
 
       clickDeleteButton();
       afterClosedSubject.next(true);
-      // deleteRowFromGrid is async: await resolveSelectedRows() + await computeUpdatedParents()
+      // deleteRowFromGrid is async because computeUpdatedParents is awaited.
       await flush();
 
       expect(quantityTakeoffManagerFacade.deleteTakeoffEntries).toHaveBeenCalledWith([selectedItem], []);
@@ -4797,9 +4612,13 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should call deleteTakeoffEntries with element rows and updated parents when dialog is confirmed', async () => {
       mockDxGridInstance();
 
-      const selectedElement: ConnectFileItem = { id: 'element-1', parentId: 'parent-1' } as any;
-      const updatedParent: ConnectFileItem = { id: 'parent-1', parentId: undefined } as any;
-      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([selectedElement]);
+      const selectedElement: QuantityTakeoffItem = {
+        id: 'element-1',
+        parentId: 'parent-1',
+        itemDescription: '',
+      } as any;
+      const updatedParent: QuantityTakeoffItem = { id: 'parent-1', parentId: undefined, itemDescription: '' } as any;
+      quantityTakeoffManagerFacade.selectedRows.mockReturnValue([selectedElement]);
       const dataSourceConfig = TestBed.inject(TakeoffItemDataSourceConfig);
       (dataSourceConfig.updateParentAfterElementChange as jest.Mock).mockResolvedValue(updatedParent);
 
@@ -4816,8 +4635,8 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should show success toast, reload data source, and clear selection when delete succeeds', async () => {
       mockDxGridInstance();
 
-      const selectedItem: ConnectFileItem = { id: 'item-1', parentId: undefined } as any;
-      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([selectedItem]);
+      const selectedItem: QuantityTakeoffItem = { id: 'item-1', parentId: undefined, itemDescription: '' } as any;
+      quantityTakeoffManagerFacade.selectedRows.mockReturnValue([selectedItem]);
 
       clickDeleteButton();
       afterClosedSubject.next(true);
@@ -4837,8 +4656,8 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should show error toast and not reload when delete fails', async () => {
       mockDxGridInstance();
 
-      const selectedItem: ConnectFileItem = { id: 'item-1', parentId: undefined } as any;
-      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([selectedItem]);
+      const selectedItem: QuantityTakeoffItem = { id: 'item-1', parentId: undefined, itemDescription: '' } as any;
+      quantityTakeoffManagerFacade.selectedRows.mockReturnValue([selectedItem]);
 
       clickDeleteButton();
       afterClosedSubject.next(true);
@@ -4850,33 +4669,16 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(dataSource.reload).not.toHaveBeenCalled();
     });
 
-    it('should include parent row when isOnlyRemainingElement is true in single-select mode', async () => {
-      mockDxGridInstance();
-
-      const parentRow: ConnectFileItem = { id: 'parent-1', parentId: undefined } as any;
-      const selectedElement: ConnectFileItem = { id: 'element-1', parentId: 'parent-1' } as any;
-      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([selectedElement]);
-      (component.itemsGrid.dxGrid.instance.byKey as jest.Mock).mockResolvedValue(parentRow);
-      component.isOnlyRemainingElement = true;
-
-      clickDeleteButton();
-      afterClosedSubject.next(true);
-      // byKey() is also async so needs an extra flush
-      await flush();
-      // parentRow is prepended making it an item row; element becomes its child → excluded from elementRows
-      expect(quantityTakeoffManagerFacade.deleteTakeoffEntries).toHaveBeenCalledWith([parentRow], []);
-    });
-
     it('should partition item rows and orphan element rows correctly', async () => {
       mockDxGridInstance();
 
-      const itemRow: ConnectFileItem = { id: 'item-1', parentId: undefined } as any;
-      const elementOfItem: ConnectFileItem = { id: 'element-1', parentId: 'item-1' } as any;
-      const orphanElement: ConnectFileItem = { id: 'element-2', parentId: 'other-parent' } as any;
-      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([itemRow, elementOfItem, orphanElement]);
+      const itemRow: QuantityTakeoffItem = { id: 'item-1', parentId: undefined, itemDescription: '' } as any;
+      const elementOfItem: QuantityTakeoffItem = { id: 'element-1', parentId: 'item-1', itemDescription: '' } as any;
+      const orphanElement: QuantityTakeoffItem = { id: 'element-2', parentId: 'other-parent', itemDescription: '' } as any;
+      quantityTakeoffManagerFacade.selectedRows.mockReturnValue([itemRow, elementOfItem, orphanElement]);
 
       const dataSourceConfig = TestBed.inject(TakeoffItemDataSourceConfig);
-      const updatedParent: ConnectFileItem = { id: 'other-parent', parentId: undefined } as any;
+      const updatedParent: QuantityTakeoffItem = { id: 'other-parent', parentId: undefined, itemDescription: '' } as any;
       (dataSourceConfig.updateParentAfterElementChange as jest.Mock).mockResolvedValue(updatedParent);
 
       clickDeleteButton();
@@ -4893,7 +4695,11 @@ describe(TakeoffItemGridComponent.name, () => {
 
   describe('appendCustomProperties', () => {
     const setupComponent = (customProperties: PsetDefinition[] = []) => {
-      customPropertiesFacade.customProperties = signal(customProperties);
+      Object.defineProperty(customPropertiesFacade, 'customProperties', {
+        value: signal(customProperties),
+        writable: true,
+        configurable: true,
+      });
       estimatesApi.selectedEstimate$ = of({ id: 'estimate-123' } as any);
       gridConfig.initializeConfigurations.mockReturnValue(Promise.resolve());
       gridConfig.getDataSourceConfiguration.mockReturnValue({

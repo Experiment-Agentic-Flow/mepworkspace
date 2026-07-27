@@ -26,8 +26,10 @@ describe('AutocountApiService', () => {
       aiDetections$: of({ pendingDrawingUrls: ['drawingUrl_1'], doneDrawingUrls: ['drawingUrl_2'] }),
       AISymbols: signal<AISymbol[]>([]),
       reviewPanelData: signal(null),
+      symbolLibraryEnabled: signal(false),
     });
     spyOnAllFunctions(autocountFacade);
+    jest.spyOn(autocountFacade, 'symbolLibraryEnabled').mockReturnValue(false);
 
     TestBed.configureTestingModule({
       providers: [AutocountApiService, { provide: AutocountFacade, useValue: autocountFacade }],
@@ -64,6 +66,14 @@ describe('AutocountApiService', () => {
     it('should be aiDetections$ from AutocountFacade', () => {
       const api = TestBed.inject(AutocountApiService);
       expect(api.aiDetections$).toBe(autocountFacade.aiDetections$);
+    });
+  });
+
+  describe('symbolLibraryEnabled', () => {
+    it('should be symbolLibraryEnabled from AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+
+      expect(api.symbolLibraryEnabled).toBe(autocountFacade.symbolLibraryEnabled);
     });
   });
 

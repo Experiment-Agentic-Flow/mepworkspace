@@ -151,4 +151,42 @@ describe('WpFormProjectComponent', () => {
       expect(result).toEqual([{ id: 'p-2', name: 'Valid' }]);
     });
   });
+
+  describe('touched output', () => {
+    it('should emit touched once when form becomes dirty and value changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.controls.project.setValue({ id: 'p-1', name: 'Project A' } as any);
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not emit touched when value changes without form being dirty', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.controls.project.setValue({ id: 'p-1', name: 'Project A' } as any);
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should emit touched only once across multiple dirty value changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.controls.project.setValue({ id: 'p-1', name: 'Project A' } as any);
+      subject.form.controls.project.setValue({ id: 'p-2', name: 'Project B' } as any);
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should reset touched tracking when projectId changes', () => {
+      const spy = jest.spyOn(subject.touched, 'emit');
+      subject.form.markAsDirty();
+      subject.form.controls.project.setValue({ id: 'p-1', name: 'Project A' } as any);
+      expect(spy).toHaveBeenCalledTimes(1);
+
+      (subject as any).projectId = signal('p-new');
+      (subject as any).projectName = signal('New Project');
+      TestBed.flushEffects();
+
+      subject.form.markAsDirty();
+      subject.form.controls.project.setValue({ id: 'p-3', name: 'Project C' } as any);
+      expect(spy).toHaveBeenCalledTimes(2);
+    });
+  });
 });

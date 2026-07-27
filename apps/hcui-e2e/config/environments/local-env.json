@@ -24,6 +24,17 @@
   "SharedDrawingTakeoffProjectId": "",
   "SharedDrawingTakeoffEstimateId": "",
   "_sharedDrawingTakeoff_note": "IDs of the persistent drawing-bearing estimate reused by every graphical-takeoff test (HON-38503). Local runs typically reuse the dev seed (this env JSON's EstimatesApiBaseUrl points at dev anyway), so paste the same ids that dev-env.json carries once they are populated.",
+  "testData": {
+    "tradeServiceCountCatalogNumber": "TP7102",
+    "tradeServiceReplaceCatalogNumber": "TP7152",
+    "tradeServiceLengthCatalogNumber": "THHN-2-RED-STR-AL-1000R",
+    "trimbleAssemblyNameCount": "1 x 15A S/P Switch (1/2\" EMT)",
+    "trimbleAssemblyNameLengthAndCount": "1 1/2\" PVC in Slab - 3 #1 THHN Copper",
+    "trimbleAssemblyNameDuct": "12 x 3\" EB Duct Bank",
+    "trimbleAssemblyNameCanvas": "30A 250/600V Non-Fusible Safety Switch NEMA 1",
+    "customLibrarySizeString": "1/2 in",
+    "trimbleRecommendationsRootName": "Trimble Recommendations - Electrical"
+  },
   "Users": {
     "UserList": [
       {

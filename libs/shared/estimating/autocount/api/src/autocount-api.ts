@@ -51,6 +51,8 @@ export abstract class AutocountApi {
 
   readonly selectedSearch: Signal<SearchResult | undefined>;
 
+  readonly symbolLibraryEnabled: Signal<boolean>;
+
   /**
    * Toggles between the AddingMissedSymbols and the ReviewOnDrawing context.
    */

@@ -7,11 +7,11 @@ import {
   LicenseV4Using,
   TrimbleLicense,
 } from '@hcworkspace/shared/platform/mep-license/model';
+import { LICENSE_BASE_URI } from '@hcworkspace/shared/platform/mep-license/tokens';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, map, retry } from 'rxjs/operators';
 import { MepLicenseConfig } from '../config/mep-license.config';
-import { LICENSE_BASE_URI } from '@hcworkspace/shared/platform/mep-license/tokens';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable({
   providedIn: 'root',
@@ -53,6 +53,13 @@ export class LicenseService {
         return newLicense;
       })
     );
+  }
+
+  getLicenseById(licenseId: string, isLicenseV4Enabled: boolean): Observable<TrimbleLicense> {
+    const licenseUrl = `${this.getVersionedLicenseBaseURI(isLicenseV4Enabled)}/license`;
+    return this.httpClient
+      .get(`${licenseUrl}/${licenseId}`)
+      .pipe(map((license) => this.mapLicenseToTrimbleLicense(license)));
   }
 
   renewLicense(licenseId: string, isLicenseV4Enabled: boolean): Observable<TrimbleLicense> {

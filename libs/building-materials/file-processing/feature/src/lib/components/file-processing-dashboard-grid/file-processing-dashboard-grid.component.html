@@ -59,7 +59,7 @@
     <dxi-data-grid-column caption="Status" cellTemplate="statusTemplate" dataField="status" [minWidth]="250" />
     <div *dxTemplate="let cell of 'statusTemplate'">
       @let tooltip = cell.data | fileJobStatusTooltip;
-      <modus-wc-tooltip position="right" [content]="tooltip" [disabled]="!tooltip">
+      <modus-wc-tooltip position="bottom" [content]="tooltip" [disabled]="!tooltip">
         <div [class]="'status-cell ' + (cell.data | fileJobStatusClass)" [id]="'file-name-' + cell.data.fileId">
           <modus-wc-icon
             custom-class="status-icon mr-1"

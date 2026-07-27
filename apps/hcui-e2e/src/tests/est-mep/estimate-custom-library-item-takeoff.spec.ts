@@ -143,6 +143,7 @@ test.describe('Estimate Items Tab — Custom Library count-based takeoff (UI)', 
 
   test('take off a count-based Custom Library item and verify audit-trail row', async ({
     page,
+    envConfig,
     sharedTakeoffEstimate,
     customLibrariesApi,
   }) => {
@@ -222,7 +223,7 @@ test.describe('Estimate Items Tab — Custom Library count-based takeoff (UI)', 
     //     === LaborCustomDataField.LaborHours`. So 0.5 surfaces both
     //     in the Items-tab grid and in the audit-trail row.
     const catalogNumber = `CL-CAT-${runId}`;
-    const sizeString = '1/2 in';
+    const sizeString = envConfig.testData.customLibrarySizeString;
     const unitPrice = 25.5;
     // Mirror the resolver defaults so the derivation reads as
     // literally as the formula on paper. If a future change passes
