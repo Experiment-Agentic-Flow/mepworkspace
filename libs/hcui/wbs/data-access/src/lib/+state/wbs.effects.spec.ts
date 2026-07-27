@@ -64,6 +64,9 @@ describe('WbsEffects', () => {
       get activeWbsNodes$() {
         return EMPTY;
       },
+      get wbsNodes$() {
+        return EMPTY;
+      },
     };
 
     applicationSettingsApi = MockService(ApplicationSettingsApi, {
@@ -1541,6 +1544,235 @@ describe('WbsEffects', () => {
 
       expect(translocoService.translate).toHaveBeenCalledWith('workBreakdownStructure.workBreakdownData.reorderTagFail');
       expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
+    });
+  });
+
+  describe('reorderTag$', () => {
+    function setWbsNodes(wbsNodes: WbsNode[]) {
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      jest.spyOn(wbsFacade, 'wbsNodes$', 'get').mockReturnValue(of(wbsNodes));
+    }
+
+    it('should compute the midpoint orderKey when moved between two neighbors', () => {
+      setWbsNodes([
+        <any>{ id: 'a', nodeName: 'a', treeId: 't1', forestId: 'f1', orderKey: 1 },
+        <any>{ id: 'b', nodeName: 'b', treeId: 't1', forestId: 'f1', orderKey: 2 },
+        <any>{ id: 'c', nodeName: 'c', treeId: 't1', forestId: 'f1', orderKey: 3 },
+      ]);
+
+      actions$ = hot('a', {
+        a: WbsActions.reorderTag({
+          itemToMoveId: 'c',
+          lowerBoundKey: 'a',
+          upperBoundKey: 'b',
+          forestId: 'f1',
+          treeId: 't1',
+        }),
+      });
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.reorderTag$).toBeObservable(
+        hot('a', {
+          a: WbsActions.bulkUpdateNodes({
+            nodes: [expect.objectContaining({ id: 'c', orderKey: 1.5 })],
+            forestId: 'f1',
+            treeId: 't1',
+            isReorder: true,
+          }),
+        })
+      );
+    });
+
+    it('should compute the top-boundary orderKey when moved to the top of the list', () => {
+      setWbsNodes([
+        <any>{ id: 'a', nodeName: 'a', treeId: 't1', forestId: 'f1', orderKey: 2 },
+        <any>{ id: 'b', nodeName: 'b', treeId: 't1', forestId: 'f1', orderKey: 4 },
+      ]);
+
+      actions$ = hot('a', {
+        a: WbsActions.reorderTag({
+          itemToMoveId: 'b',
+          lowerBoundKey: null,
+          upperBoundKey: 'a',
+          forestId: 'f1',
+          treeId: 't1',
+        }),
+      });
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.reorderTag$).toBeObservable(
+        hot('a', {
+          a: WbsActions.bulkUpdateNodes({
+            nodes: [expect.objectContaining({ id: 'b', orderKey: 1 })],
+            forestId: 'f1',
+            treeId: 't1',
+            isReorder: true,
+          }),
+        })
+      );
+    });
+
+    it('should compute the bottom-boundary orderKey when moved to the bottom of the list', () => {
+      setWbsNodes([
+        <any>{ id: 'a', nodeName: 'a', treeId: 't1', forestId: 'f1', orderKey: 2 },
+        <any>{ id: 'b', nodeName: 'b', treeId: 't1', forestId: 'f1', orderKey: 4 },
+      ]);
+
+      actions$ = hot('a', {
+        a: WbsActions.reorderTag({
+          itemToMoveId: 'a',
+          lowerBoundKey: 'b',
+          upperBoundKey: null,
+          forestId: 'f1',
+          treeId: 't1',
+        }),
+      });
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.reorderTag$).toBeObservable(
+        hot('a', {
+          a: WbsActions.bulkUpdateNodes({
+            nodes: [expect.objectContaining({ id: 'a', orderKey: 5 })],
+            forestId: 'f1',
+            treeId: 't1',
+            isReorder: true,
+          }),
+        })
+      );
+    });
+
+    it('should materialize a whole-number baseline for every tag when the category has never been reordered', () => {
+      setWbsNodes([
+        <any>{ id: 'a', nodeName: 'bbb', treeId: 't1', forestId: 'f1' },
+        <any>{ id: 'b', nodeName: 'aaa', treeId: 't1', forestId: 'f1' },
+      ]);
+
+      actions$ = hot('a', {
+        a: WbsActions.reorderTag({
+          itemToMoveId: 'a',
+          lowerBoundKey: 'b',
+          upperBoundKey: null,
+          forestId: 'f1',
+          treeId: 't1',
+        }),
+      });
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.reorderTag$).toBeObservable(
+        hot('a', {
+          a: WbsActions.bulkUpdateNodes({
+            nodes: [
+              expect.objectContaining({ id: 'b', orderKey: 1 }),
+              expect.objectContaining({ id: 'a', orderKey: 2 }),
+            ],
+            forestId: 'f1',
+            treeId: 't1',
+            isReorder: true,
+          }),
+        })
+      );
+    });
+
+    it('should default to orderKey 1 when the category has no other tags', () => {
+      setWbsNodes([<any>{ id: 'a', nodeName: 'a', treeId: 't1', forestId: 'f1' }]);
+
+      actions$ = hot('a', {
+        a: WbsActions.reorderTag({
+          itemToMoveId: 'a',
+          lowerBoundKey: null,
+          upperBoundKey: null,
+          forestId: 'f1',
+          treeId: 't1',
+        }),
+      });
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.reorderTag$).toBeObservable(
+        hot('a', {
+          a: WbsActions.bulkUpdateNodes({
+            nodes: [expect.objectContaining({ id: 'a', orderKey: 1 })],
+            forestId: 'f1',
+            treeId: 't1',
+            isReorder: true,
+          }),
+        })
+      );
+    });
+
+    it('should rebalance the whole category to a whole-number baseline when the new neighbors are within the rebalance threshold', () => {
+      setWbsNodes([
+        <any>{ id: 'a', nodeName: 'a', treeId: 't1', forestId: 'f1', orderKey: 1 },
+        <any>{ id: 'b', nodeName: 'b', treeId: 't1', forestId: 'f1', orderKey: 1.0000005 },
+        <any>{ id: 'c', nodeName: 'c', treeId: 't1', forestId: 'f1', orderKey: 10 },
+      ]);
+
+      actions$ = hot('a', {
+        a: WbsActions.reorderTag({
+          itemToMoveId: 'c',
+          lowerBoundKey: 'a',
+          upperBoundKey: 'b',
+          forestId: 'f1',
+          treeId: 't1',
+        }),
+      });
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.reorderTag$).toBeObservable(
+        hot('a', {
+          a: WbsActions.bulkUpdateNodes({
+            nodes: [
+              expect.objectContaining({ id: 'a', orderKey: 1 }),
+              expect.objectContaining({ id: 'b', orderKey: 2 }),
+              expect.objectContaining({ id: 'c', orderKey: 1.5 }),
+            ],
+            forestId: 'f1',
+            treeId: 't1',
+            isReorder: true,
+          }),
+        })
+      );
+    });
+
+    it('should not emit an action when the moved item cannot be found', () => {
+      setWbsNodes([<any>{ id: 'a', nodeName: 'a', treeId: 't1', forestId: 'f1', orderKey: 1 }]);
+
+      actions$ = hot('a', {
+        a: WbsActions.reorderTag({
+          itemToMoveId: 'unknown',
+          lowerBoundKey: null,
+          upperBoundKey: null,
+          forestId: 'f1',
+          treeId: 't1',
+        }),
+      });
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.reorderTag$).toBeObservable(cold('-'));
+    });
+
+    it('should not emit an action when there are no nodes to reorder', () => {
+      setWbsNodes(null);
+
+      actions$ = hot('a', {
+        a: WbsActions.reorderTag({
+          itemToMoveId: 'a',
+          lowerBoundKey: null,
+          upperBoundKey: null,
+          forestId: 'f1',
+          treeId: 't1',
+        }),
+      });
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.reorderTag$).toBeObservable(cold('-'));
     });
   });
 

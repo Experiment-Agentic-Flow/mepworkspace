@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, input, signal } from '@angular/core';
 
 import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, Observable, Subject, map, takeUntil } from 'rxjs';
@@ -24,15 +24,14 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
   styleUrls: ['./wbs-tags-grid.component.scss'],
   imports: [SharedUserInterfaceMepGridModule],
 })
-export class WbsTagsGridComponent implements OnInit, OnChanges, OnDestroy {
+export class WbsTagsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() gridOptions: MEPGridOptions;
-  @Input() reorderEnabled = false;
+  readonly reorderEnabled = input(false);
   @Output() onRowMoved = new EventEmitter<RowMove>();
 
   readonly createTagDisabled$ = new BehaviorSubject(false);
   readonly disableDeleteTag$ = new BehaviorSubject(true);
-  private readonly reorderEnabledState = signal(false);
   private readonly unsubscribe$ = new Subject<void>();
   private mepGridApi: MepGridApi;
   isCellEditing = false;
@@ -44,15 +43,8 @@ export class WbsTagsGridComponent implements OnInit, OnChanges, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.reorderEnabledState.set(this.reorderEnabled);
     this.setGridOptions();
     this.setupNoDataInfoGraphic();
-  }
-
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes['reorderEnabled']) {
-      this.reorderEnabledState.set(this.reorderEnabled);
-    }
   }
 
   private setupNoDataInfoGraphic() {
@@ -148,7 +140,7 @@ export class WbsTagsGridComponent implements OnInit, OnChanges, OnDestroy {
       showColumnPicker: false,
       showColumnGrouping: false,
       reorderItems: {
-        isVisible: this.reorderEnabledState.asReadonly(),
+        isVisible: this.reorderEnabled,
         isDisabled: signal(false)
       },
     });

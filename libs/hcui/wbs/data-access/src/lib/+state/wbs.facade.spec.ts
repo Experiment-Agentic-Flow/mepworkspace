@@ -234,6 +234,24 @@ describe('WbsFacade', () => {
     );
   });
 
+  it('reorderTag() should dispatch a reorderTag() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jest.fn();
+    const subject = TestBed.inject(WbsFacade);
+
+    subject.reorderTag('a', 'b', null, 'testForestId', 'testTreeId');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      WbsActions.reorderTag({
+        itemToMoveId: 'a',
+        lowerBoundKey: 'b',
+        upperBoundKey: null,
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+      })
+    );
+  });
+
   it('defaultNodeCopies$ should return the default nodes copies from state', () => {
     const expected: WbsNode[] = [
       <any>{
