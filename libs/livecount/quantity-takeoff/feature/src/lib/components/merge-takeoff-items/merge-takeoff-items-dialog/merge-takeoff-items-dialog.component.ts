@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { ValueChangedEvent } from 'devextreme/ui/select_box';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { TakeoffItemGridColumnDefinition } from '../../takeoff-item-grid/configuration/takeoff-item-grid-column-definition';
-import { StateService } from '../../../application-services/state.service';
-import { MergeableTakeoffItem } from './merge-takeoff-items-dialog.model';
+import { ModelsApi } from '@hcworkspace/livecount/models/api';
+import { Model3D } from '@hcworkspace/livecount/models/model';
+import { IMergedTakeoffItem } from './merge-takeoff-items-dialog.model';
 
 @Component({
   selector: 'mep-merge-takeoff-items-dialog',
@@ -21,19 +22,25 @@ export class MergeTakeoffItemsDialogComponent {
   readonly close = output<void>();
 
   private readonly quantityTakeoffManagerFacade = inject(QuantityTakeoffManagerFacade);
-  private readonly takeoffItemGridColumnDefinition = inject(TakeoffItemGridColumnDefinition);
   private readonly translocoService = inject(TranslocoService);
-  private readonly stateService = inject(StateService);
+  private readonly modelsApi = inject(ModelsApi);
+
+  /** 3D models available for the current estimate, used to resolve a merge item's model name. */
+  private readonly models = toSignal(this.modelsApi.models$, { initialValue: [] as Model3D[] });
 
   /** Only top-level selected takeoff items (no parentId) can be merge targets. */
-  readonly mergeableItems = computed<MergeableTakeoffItem[]>(() =>
+  readonly mergeableItems = computed<IMergedTakeoffItem[]>(() =>
     this.quantityTakeoffManagerFacade
       .selectedRows()
-      .filter((row) => !row.parentId)
-      .map((row) => ({
-        id: row.id,
-        description: row.itemDescription,
-        subtitle: this.resolveSubtitle(row),
+      .filter((item) => !item.parentId)
+      .map((item) => ({
+        id: item.id,
+        estimateId: item.estimateId,
+        description: item.itemDescription,
+        itemType: item.itemType,
+        subtitle: this.resolveSubtitle(item),
+        propertyOverrides: [],
+        claimedElements: [],
       }))
       .sort((a, b) => a.description.localeCompare(b.description))
   );
@@ -53,23 +60,15 @@ export class MergeTakeoffItemsDialogComponent {
     this.close.emit();
   }
 
-  private resolveSubtitle(row: QuantityTakeoffItem): string {
-    if (row.origin === OriginType.manual) {
+  /**
+   * A manually added item shows a "Custom item" subtitle. A 3D model item, or a consolidated
+   * parent whose origin varies across models, shows the resolved model name via jobModelId.
+   */
+  private resolveSubtitle(item: QuantityTakeoffItem): string {
+    if (item.origin === OriginType.manual) {
       return this.translocoService.translate('quantityTakeoffFeature.mergeTakeoff.customItem');
     }
 
-    // Resolve the generated/consolidated model name directly via jobModelId, rather than
-    // falling back to the shared grid column's "Varies" text for multi-model parent rows.
-    if (row.jobModelId) {
-      const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
-      const modelName = documentNames.find((document) => document.id === row.jobModelId)?.name;
-      if (modelName) {
-        return modelName;
-      }
-    }
-
-    const documentNameColumn = this.takeoffItemGridColumnDefinition.documentName;
-    const { calculateDisplayValue } = documentNameColumn;
-    return typeof calculateDisplayValue === 'function' ? calculateDisplayValue.call(documentNameColumn, row) : '';
+    return this.models().find((model) => model.id === item.jobModelId)!.activeVersion.name;
   }
 }
