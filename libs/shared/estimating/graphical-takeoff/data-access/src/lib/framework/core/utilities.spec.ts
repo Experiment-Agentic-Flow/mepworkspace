@@ -960,6 +960,7 @@ describe('Utilities', () => {
       expect(object.lockMovementX).toBe(false);
       expect(object.lockScalingX).toBe(false);
       expect(object.lockScalingY).toBe(false);
+      expect(object.perPixelTargetFind).toBe(false);
     });
 
     it('should set behavior for locked rectangle workspace', () => {
@@ -981,6 +982,7 @@ describe('Utilities', () => {
       expect(object.lockMovementX).toBe(true);
       expect(object.lockScalingX).toBe(true);
       expect(object.lockScalingY).toBe(true);
+      expect(object.perPixelTargetFind).toBe(false);
     });
 
     it('should set behavior for unlocked polygon workspace', () => {
@@ -1002,6 +1004,7 @@ describe('Utilities', () => {
       expect(object.lockMovementX).toBe(false);
       expect(object.lockScalingX).toBe(true);
       expect(object.lockScalingY).toBe(true);
+      expect(object.perPixelTargetFind).toBe(false);
     });
 
     it('should set behavior for locked polygon workspace', () => {
@@ -1023,6 +1026,7 @@ describe('Utilities', () => {
       expect(object.lockMovementX).toBe(true);
       expect(object.lockScalingX).toBe(true);
       expect(object.lockScalingY).toBe(true);
+      expect(object.perPixelTargetFind).toBe(false);
     });
 
     [
