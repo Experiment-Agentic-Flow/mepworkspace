@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, Input, Signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import {
   amberCellNotificationOption,
   BaseCellTemplateComponent,
@@ -11,7 +11,6 @@ import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { DxTemplateModule } from 'devextreme-angular';
 import { featureScopeFactory, featureScopeName } from '../../../transloco.scope';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import dxDataGrid, { Column } from 'devextreme/ui/data_grid';
 
@@ -49,11 +48,6 @@ export class NetPriceCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-  private readonly featureFlagsApi = inject(FeatureFlagsApi);
-  private readonly isDesignationsEditPriceLaborEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    'TruEst_Designations_EditPriceLabor'
-  );
-
   constructor(private translocoService: TranslocoService) {
     super();
   }
@@ -67,11 +61,7 @@ export class NetPriceCellTemplateComponent extends BaseCellTemplateComponent {
       return cell.text;
     }
 
-    if (
-      cell.data.isDesignation &&
-      this.isDesignationsEditPriceLaborEnabled() &&
-      cell.data.assemblyType !== AssemblyType.Count
-    ) {
+    if (cell.data.isDesignation && cell.data.assemblyType !== AssemblyType.Count) {
       return this.translocoService.translateObject(`${featureScopeName}.notifications.netPriceReadOnlyTooltip`);
     }
 
