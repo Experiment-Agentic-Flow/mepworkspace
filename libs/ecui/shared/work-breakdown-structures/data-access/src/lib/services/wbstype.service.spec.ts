@@ -6,8 +6,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
 import { WbsTypeDto, WbsTypeClients } from '../models/dto/wbstype';
 import { WbsItemDto } from '../models/dto/wbsitem';
-import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
-import { of } from 'rxjs';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 const config: WorkBreakdownStructuresConfig = <any>{ wbsURI: 'https://dev-wbsTest' };
 
@@ -166,23 +165,46 @@ describe('WbsTypeService', () => {
       expect(testRequest.request.body).toBeInstanceOf(FormData);
     });
   });
+
+  describe('update', () => {
+    it('should PATCH a wbs type when updating', () => {
+      const patch = new JsonPatch();
+      patch.replace('name', 'Updated WBS type');
+
+      service.update('type-1', patch).subscribe();
+
+      const testRequest = httpTestingController.expectOne(`${config.wbsURI}/wbstypes/type-1`);
+      testRequest.flush(wbsType('type-1', '', 'Updated WBS type'));
+
+      expect(testRequest.request.method).toEqual('PATCH');
+      expect(testRequest.request.body).toEqual(patch.items);
+    });
+  });
+
+  describe('delete', () => {
+    it('should DELETE a wbs type when deleting', () => {
+      let deleteResult: boolean;
+      service.delete('type-1').subscribe((result) => (deleteResult = result));
+
+      const testRequest = httpTestingController.expectOne(`${config.wbsURI}/wbstypes/type-1`);
+      testRequest.flush(true);
+
+      expect(testRequest.request.method).toEqual('DELETE');
+      expect(deleteResult).toBe(true);
+    });
+  });
+
+  describe('headers', () => {
+    it('should use the stored languageId as the Accept-Language header when present', () => {
+      localStorage.setItem('languageId', 'fr-CA');
+
+      service.getWbsTypes().subscribe();
+
+      const testRequest = httpTestingController.expectOne(`${config.wbsURI}/wbstypes/`);
+      testRequest.flush([]);
+
+      expect(testRequest.request.headers.get('Accept-Language')).toEqual('fr-CA');
+      localStorage.removeItem('languageId');
+    });
+  });
 });
-
-export class WbsTypeServiceStub extends CrudServiceStub {
-  static provide() {
-    return { provide: WbsTypeService, useFactory: () => new WbsTypeServiceStub() };
-  }
-
-  getWbsTypes() {
-    return of([]);
-  }
-  addHierarchy(wbsType: WbsTypeDto[]) {
-    return of(wbsType);
-  }
-  getWbsTypesByRootWorkBreakDownTypeId(rootWorkBreakDownTypeId: string) {
-    return of([]);
-  }
-  importItems(rootWorkBreakDownTypeId: string, formData: FormData) {
-    return of(true);
-  }
-}

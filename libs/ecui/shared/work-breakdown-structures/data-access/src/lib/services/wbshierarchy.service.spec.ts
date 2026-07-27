@@ -1,11 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientModule } from '@angular/common/http';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
-import { of } from 'rxjs';
 import { WbsHierarchyService } from './wbshierarchy.service';
 import { WbsHierarchyDto } from '../models/dto/wbshierarchy';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
-import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
 import { WbsTypeClients } from '../models/dto/wbstype';
 
 const config: WorkBreakdownStructuresConfig = <any>{ wbsURI: 'https://dev-wbsTest' };
@@ -124,14 +122,3 @@ describe('WbsHierarchyService', () => {
     });
   });
 });
-
-// Helper class to provide consistent service stub/mock across unit tests
-export class WbsHierarchyServiceStub {
-  static provide() {
-    return { provide: WbsHierarchyService, useFactory: () => new WbsHierarchyServiceStub() };
-  }
-
-  batchAddHierarchies(wbsHierarchyDtos: WbsHierarchyDto[]) {
-    return of(wbsHierarchyDtos);
-  }
-}

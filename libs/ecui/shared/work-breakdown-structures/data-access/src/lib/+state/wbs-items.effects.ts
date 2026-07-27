@@ -63,7 +63,7 @@ export class WbsItemsEffects {
       pessimisticUpdate({
         run: (action: WbsItemEdit) => {
           return this.wbsService
-            .update<WbsItemDto>(action.payload.id, action.patch)
+            .update(action.payload.id, action.patch)
             .pipe(mergeMap((data) => [new WbsItemEdited(data)]));
         },
         onError: (action: WbsItemEdit, error) => {

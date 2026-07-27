@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientModule } from '@angular/common/http';
 import { HttpErrorResponse } from '@angular/common/http';
 import { WbsLoadSaveService } from './wbs-load-save.service';
-import { WbsTypeServiceStub } from './wbstype.service.spec';
-import { WbsServiceStub } from './wbs.service.spec';
-import { WbsHierarchyServiceStub } from './wbshierarchy.service.spec';
+import { WbsTypeService } from './wbstype.service';
+import { WbsService } from './wbs.service';
+import { WbsHierarchyService } from './wbshierarchy.service';
 
 describe('WbsLoadSaveService', () => {
   let service: WbsLoadSaveService;
@@ -14,7 +14,11 @@ describe('WbsLoadSaveService', () => {
 
     TestBed.configureTestingModule({
       imports: [HttpClientModule],
-      providers: [WbsTypeServiceStub.provide(), WbsServiceStub.provide(), WbsHierarchyServiceStub.provide()],
+      providers: [
+        { provide: WbsTypeService, useValue: {} },
+        { provide: WbsService, useValue: {} },
+        { provide: WbsHierarchyService, useValue: {} },
+      ],
     });
 
     service = TestBed.inject(WbsLoadSaveService);
