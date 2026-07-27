@@ -1932,6 +1932,418 @@ describe('QuantityTakeoffOPFSService', () => {
       expect(console.error).toHaveBeenCalledWith('Error performing takeoff deletion in OPFS:', expect.any(Error));
     });
   });
+
+  // ---------------------------------------------------------------------------
+  // resetCellDataInOPFS and its private helpers
+  // ---------------------------------------------------------------------------
+  describe('resetCellDataInOPFS', () => {
+    const parentItemId = 'parent-123';
+    const elementId = 'element-456';
+    const quantField = 'length';
+    const descField = 'material';
+
+    const makeQuantDetail = (value: number, originalValue: number, isManuallyEdited = true): PropertyDetail => ({
+      value,
+      originalValue,
+      isManuallyEdited,
+      propertyType: PropertyType.LengthMeasure,
+      unit: 'm',
+    });
+
+    const makeDescDetail = (value: string, originalValue: string, isManuallyEdited = true): PropertyDetail => ({
+      value,
+      originalValue,
+      isManuallyEdited,
+      propertyType: PropertyType.StringValue,
+    });
+
+    describe('when resetting a parent item (no parentId) with quantitative property', () => {
+      it('should restore originalValue and persist to OPFS', async () => {
+        // Arrange
+        const takeoffEntry: ConnectFileItem = {
+          id: parentItemId, origin: OriginType.model3D,
+          [quantField]: makeQuantDetail(50, 30),
+        };
+        const request = { fieldName: quantField, takeoffData: takeoffEntry };
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(
+          of([takeoffEntry])
+        );
+        opfsServiceMock.saveEstimateItems.mockResolvedValueOnce(true);
+
+        // Act
+        await quantityTakeoffOPFSService.resetCellDataInOPFS(request);
+
+        // Assert — persisted field should equal the originalValue (30), isManuallyEdited cleared
+        expect(opfsServiceMock.saveEstimateItems).toHaveBeenCalledWith(
+          mockEstimateId,
+          [expect.objectContaining({
+            id: parentItemId,
+            [quantField]: expect.objectContaining({ value: 30, originalValue: null, isManuallyEdited: false }),
+          })]
+        );
+      });
+    });
+
+    describe('when resetting a parent item with descriptive property', () => {
+      it('should recompute value from children (single common value)', async () => {
+        // Arrange
+        const parentItem: ConnectFileItem = {
+          id: parentItemId, origin: OriginType.model3D,
+          [descField]: makeDescDetail('Varies', 'Steel'),
+        };
+        const childA: ConnectFileItem = { id: 'c1', parentId: parentItemId, origin: OriginType.model3D, [descField]: { value: 'Steel' } };
+        const childB: ConnectFileItem = { id: 'c2', parentId: parentItemId, origin: OriginType.model3D, [descField]: { value: 'Steel' } };
+
+        const request = { fieldName: descField, takeoffData: parentItem };
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of([parentItem]));
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of([childA, childB]));
+        opfsServiceMock.saveEstimateItems.mockResolvedValueOnce(true);
+
+        // Act
+        await quantityTakeoffOPFSService.resetCellDataInOPFS(request);
+
+        // Assert — value should be computed as 'Steel' (same for all children)
+        expect(opfsServiceMock.saveEstimateItems).toHaveBeenCalledWith(
+          mockEstimateId,
+          [expect.objectContaining({
+            [descField]: expect.objectContaining({ value: 'Steel', originalValue: null, isManuallyEdited: false }),
+          })]
+        );
+      });
+
+      it('should recompute value as Varies when children have different values', async () => {
+        // Arrange
+        const parentItem: ConnectFileItem = {
+          id: parentItemId, origin: OriginType.model3D,
+          [descField]: makeDescDetail('Steel', 'Aluminum'),
+        };
+        const childA: ConnectFileItem = { id: 'c1', parentId: parentItemId, origin: OriginType.model3D, [descField]: { value: 'Steel' } };
+        const childB: ConnectFileItem = { id: 'c2', parentId: parentItemId, origin: OriginType.model3D, [descField]: { value: 'Aluminum' } };
+
+        const request = { fieldName: descField, takeoffData: parentItem };
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of([parentItem]));
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of([childA, childB]));
+        opfsServiceMock.saveEstimateItems.mockResolvedValueOnce(true);
+
+        // Act
+        await quantityTakeoffOPFSService.resetCellDataInOPFS(request);
+
+        // Assert — value should be 'Varies'
+        expect(opfsServiceMock.saveEstimateItems).toHaveBeenCalledWith(
+          mockEstimateId,
+          [expect.objectContaining({
+            [descField]: expect.objectContaining({ value: 'Varies', originalValue: null, isManuallyEdited: false }),
+          })]
+        );
+      });
+
+      it('should recompute value as null when all children have no value for the property', async () => {
+        // Arrange
+        const parentItem: ConnectFileItem = {
+          id: parentItemId, origin: OriginType.model3D,
+          [descField]: makeDescDetail('Steel', 'Aluminum'),
+        };
+        const childA: ConnectFileItem = { id: 'c1', parentId: parentItemId, origin: OriginType.model3D };
+        const childB: ConnectFileItem = { id: 'c2', parentId: parentItemId, origin: OriginType.model3D };
+
+        const request = { fieldName: descField, takeoffData: parentItem };
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of([parentItem]));
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of([childA, childB]));
+        opfsServiceMock.saveEstimateItems.mockResolvedValueOnce(true);
+
+        // Act
+        await quantityTakeoffOPFSService.resetCellDataInOPFS(request);
+
+        // Assert — no children have prop so value → null
+        expect(opfsServiceMock.saveEstimateItems).toHaveBeenCalledWith(
+          mockEstimateId,
+          [expect.objectContaining({
+            [descField]: expect.objectContaining({ value: null, originalValue: null, isManuallyEdited: false }),
+          })]
+        );
+      });
+    });
+
+    describe('when resetting an element (parentId present)', () => {
+      it('should restore originalValue for quantitative element and update parent', async () => {
+        // Arrange
+        const element: ConnectFileItem = {
+          id: elementId, parentId: parentItemId, origin: OriginType.model3D,
+          [quantField]: makeQuantDetail(50, 30),
+        };
+        const parentItem: ConnectFileItem = {
+          id: parentItemId, origin: OriginType.model3D,
+          [quantField]: { value: 50, originalValue: null, isManuallyEdited: false, propertyType: PropertyType.LengthMeasure },
+        };
+        const request = { fieldName: quantField, takeoffData: element };
+
+        // stub updateEstimateElement
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of([element]));
+        opfsServiceMock.saveEstimateElementsForParent.mockResolvedValue(true);
+
+        opfsServiceMock.getEstimateItemById.mockResolvedValueOnce(parentItem);
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of([parentItem]));
+        opfsServiceMock.saveEstimateItems.mockResolvedValue(true);
+
+        // Act
+        await quantityTakeoffOPFSService.resetCellDataInOPFS(request);
+
+        // Assert — element persisted with restored value
+        expect(opfsServiceMock.saveEstimateElementsForParent).toHaveBeenCalledWith(
+          mockEstimateId,
+          parentItemId,
+          [expect.objectContaining({
+            [quantField]: expect.objectContaining({ value: 30, originalValue: null, isManuallyEdited: false }),
+          })]
+        );
+      });
+
+      it('should restore originalValue for descriptive element', async () => {
+        // Arrange
+        const element: ConnectFileItem = {
+          id: elementId, parentId: parentItemId, origin: OriginType.model3D,
+          [descField]: makeDescDetail('Copper', 'Steel'),
+        };
+        const parentItem: ConnectFileItem = {
+          id: parentItemId, origin: OriginType.model3D,
+          [descField]: { value: 'Copper', originalValue: null, isManuallyEdited: false, propertyType: PropertyType.StringValue },
+        };
+        const request = { fieldName: descField, takeoffData: element };
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of([element]));
+        opfsServiceMock.saveEstimateElementsForParent.mockResolvedValue(true);
+        opfsServiceMock.getEstimateItemById.mockResolvedValueOnce(parentItem);
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of([parentItem]));
+        opfsServiceMock.saveEstimateItems.mockResolvedValue(true);
+
+        // Act
+        await quantityTakeoffOPFSService.resetCellDataInOPFS(request);
+
+        // Assert — element persisted with originalValue ('Steel')
+        expect(opfsServiceMock.saveEstimateElementsForParent).toHaveBeenCalledWith(
+          mockEstimateId,
+          parentItemId,
+          [expect.objectContaining({
+            [descField]: expect.objectContaining({ value: 'Steel', originalValue: null, isManuallyEdited: false }),
+          })]
+        );
+      });
+    });
+
+    describe('OPFS write failures', () => {
+      it('should log error and return early when parent item OPFS write fails', async () => {
+        // Arrange
+        const takeoffEntry: ConnectFileItem = {
+          id: parentItemId, origin: OriginType.model3D,
+          [quantField]: makeQuantDetail(50, 30),
+        };
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of([takeoffEntry]));
+        opfsServiceMock.saveEstimateItems.mockResolvedValueOnce(false);
+
+        const getItemSpy = jest.spyOn(quantityTakeoffOPFSService, 'getEstimateItemById');
+
+        // Act
+        await quantityTakeoffOPFSService.resetCellDataInOPFS({ fieldName: quantField, takeoffData: takeoffEntry });
+
+        // Assert — error logged, no parent-update called
+        expect(console.error).toHaveBeenCalledWith(
+          expect.stringContaining('Failed to reset the data for item field:')
+        );
+        expect(getItemSpy).not.toHaveBeenCalled();
+      });
+
+      it('should log error and return early when element OPFS write fails', async () => {
+        // Arrange
+        const element: ConnectFileItem = {
+          id: elementId, parentId: parentItemId, origin: OriginType.model3D,
+          [quantField]: makeQuantDetail(50, 30),
+        };
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of([element]));
+        opfsServiceMock.saveEstimateElementsForParent.mockResolvedValueOnce(false);
+
+        const getItemSpy = jest.spyOn(quantityTakeoffOPFSService, 'getEstimateItemById');
+
+        // Act
+        await quantityTakeoffOPFSService.resetCellDataInOPFS({ fieldName: quantField, takeoffData: element });
+
+        // Assert
+        expect(console.error).toHaveBeenCalledWith(
+          expect.stringContaining('Failed to reset the data for element field:')
+        );
+        expect(getItemSpy).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('updateItemAfterElementReset (via resetCellDataInOPFS) — parent-not-found edge case', () => {
+      it('should warn and skip parent update when parent item is not found in OPFS', async () => {
+        // Arrange
+        const element: ConnectFileItem = {
+          id: elementId, parentId: parentItemId, origin: OriginType.model3D,
+          [quantField]: makeQuantDetail(50, 30),
+        };
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of([element]));
+        opfsServiceMock.saveEstimateElementsForParent.mockResolvedValue(true);
+        opfsServiceMock.getEstimateItemById.mockResolvedValueOnce(null); // parent not found
+
+        // Act
+        await quantityTakeoffOPFSService.resetCellDataInOPFS({ fieldName: quantField, takeoffData: element });
+
+        // Assert — warns, does not throw, does not try to persist parent
+        expect(console.warn).toHaveBeenCalledWith(
+          expect.stringContaining(`Parent item ${parentItemId} not found`)
+        );
+        // saveEstimateItems should NOT be called for parent update
+        expect(opfsServiceMock.saveEstimateItems).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('updateParentItemOnElementUpdate (via resetCellDataInOPFS)', () => {
+      it('should apply delta to non-manually-edited quantitative parent property', async () => {
+        // element was changed from 30 → 50, so reset takes it back to 30
+        // parent had value 80 (sum of 50 + 30 other element)
+        // After element reset from 50 → 30 (original): parent delta = newValue - prevValue = 30 - 50 = -20
+        // So parent value should become 80 + (30 - 50) = 60
+        const element: ConnectFileItem = {
+          id: elementId, parentId: parentItemId, origin: OriginType.model3D,
+          [quantField]: makeQuantDetail(50, 30), // current 50, original 30
+        };
+        const parentItem: ConnectFileItem = {
+          id: parentItemId, origin: OriginType.model3D,
+          [quantField]: { value: 80, originalValue: null, isManuallyEdited: false, propertyType: PropertyType.LengthMeasure },
+        };
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of([element]));
+        opfsServiceMock.saveEstimateElementsForParent.mockResolvedValue(true);
+        opfsServiceMock.getEstimateItemById.mockResolvedValueOnce(parentItem);
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of([parentItem]));
+        opfsServiceMock.saveEstimateItems.mockResolvedValue(true);
+
+        // Act
+        await quantityTakeoffOPFSService.resetCellDataInOPFS({ fieldName: quantField, takeoffData: element });
+
+        // Assert — parent value updated to 80 + (30 - 50) = 60
+        expect(opfsServiceMock.saveEstimateItems).toHaveBeenCalledWith(
+          mockEstimateId,
+          [expect.objectContaining({
+            [quantField]: expect.objectContaining({ value: 60 }),
+          })]
+        );
+      });
+
+      it('should update originalValue on manually-edited quantitative parent property', async () => {
+        const element: ConnectFileItem = {
+          id: elementId, parentId: parentItemId, origin: OriginType.model3D,
+          [quantField]: makeQuantDetail(50, 30),
+        };
+        const parentItem: ConnectFileItem = {
+          id: parentItemId, origin: OriginType.model3D,
+          [quantField]: { value: 100, originalValue: 80, isManuallyEdited: true, propertyType: PropertyType.LengthMeasure },
+        };
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of([element]));
+        opfsServiceMock.saveEstimateElementsForParent.mockResolvedValue(true);
+        opfsServiceMock.getEstimateItemById.mockResolvedValueOnce(parentItem);
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of([parentItem]));
+        opfsServiceMock.saveEstimateItems.mockResolvedValue(true);
+
+        // Act
+        await quantityTakeoffOPFSService.resetCellDataInOPFS({ fieldName: quantField, takeoffData: element });
+
+        // Assert — originalValue updated to 80 + (30 - 50) = 60, value unchanged
+        expect(opfsServiceMock.saveEstimateItems).toHaveBeenCalledWith(
+          mockEstimateId,
+          [expect.objectContaining({
+            [quantField]: expect.objectContaining({ value: 100, originalValue: 60 }),
+          })]
+        );
+      });
+
+      it('should recompute descriptive parent from children when not manually edited', async () => {
+        const element: ConnectFileItem = {
+          id: elementId, parentId: parentItemId, origin: OriginType.model3D,
+          [descField]: makeDescDetail('Copper', 'Steel'),
+        };
+        const parentItem: ConnectFileItem = {
+          id: parentItemId, origin: OriginType.model3D,
+          [descField]: { value: 'Copper', originalValue: null, isManuallyEdited: false, propertyType: PropertyType.StringValue },
+        };
+        // After element reset: element.material = 'Steel'
+        const resetElement: ConnectFileItem = { ...element, [descField]: { value: 'Steel' } };
+        const otherChild: ConnectFileItem = { id: 'other', parentId: parentItemId, origin: OriginType.model3D, [descField]: { value: 'Steel' } };
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId')
+          .mockReturnValueOnce(of([element]))  // for updateEstimateElement (load)
+          .mockReturnValueOnce(of([resetElement, otherChild]));  // for resolveDescriptiveParent
+        opfsServiceMock.saveEstimateElementsForParent.mockResolvedValue(true);
+        opfsServiceMock.getEstimateItemById.mockResolvedValueOnce(parentItem);
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of([parentItem]));
+        opfsServiceMock.saveEstimateItems.mockResolvedValue(true);
+
+        // Act
+        await quantityTakeoffOPFSService.resetCellDataInOPFS({ fieldName: descField, takeoffData: element });
+
+        // Assert — parent value updated to 'Steel' (all children same)
+        expect(opfsServiceMock.saveEstimateItems).toHaveBeenCalledWith(
+          mockEstimateId,
+          [expect.objectContaining({
+            [descField]: expect.objectContaining({ value: 'Steel' }),
+          })]
+        );
+      });
+
+      it('should warn when parent property does not exist and skip update', async () => {
+        const element: ConnectFileItem = {
+          id: elementId, parentId: parentItemId, origin: OriginType.model3D,
+          [quantField]: makeQuantDetail(50, 30),
+        };
+        const parentItem: ConnectFileItem = {
+          id: parentItemId, origin: OriginType.model3D,
+          // no quantField on parent
+        };
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of([element]));
+        opfsServiceMock.saveEstimateElementsForParent.mockResolvedValue(true);
+        opfsServiceMock.getEstimateItemById.mockResolvedValueOnce(parentItem);
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of([parentItem]));
+        opfsServiceMock.saveEstimateItems.mockResolvedValue(true);
+
+        // Act
+        await quantityTakeoffOPFSService.resetCellDataInOPFS({ fieldName: quantField, takeoffData: element });
+
+        // Assert — warn about missing property, parent still persisted (via updateEstimateItem)
+        expect(console.warn).toHaveBeenCalledWith(
+          expect.stringContaining(`property "${quantField}" does not exist on parent`)
+        );
+      });
+    });
+
+    describe('error handling in updateItemAfterElementReset', () => {
+      it('should log and swallow errors thrown inside updateItemAfterElementReset', async () => {
+        const element: ConnectFileItem = {
+          id: elementId, parentId: parentItemId, origin: OriginType.model3D,
+          [quantField]: makeQuantDetail(50, 30),
+        };
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of([element]));
+        opfsServiceMock.saveEstimateElementsForParent.mockResolvedValue(true);
+        opfsServiceMock.getEstimateItemById.mockRejectedValueOnce(new Error('OPFS error'));
+
+        // Act — should not throw
+        await expect(
+          quantityTakeoffOPFSService.resetCellDataInOPFS({ fieldName: quantField, takeoffData: element })
+        ).resolves.toBeUndefined();
+
+        expect(console.error).toHaveBeenCalledWith(
+          expect.stringContaining(`Error updating parent item ${parentItemId}`),
+          expect.any(Error)
+        );
+      });
+    });
+  });
 });
 // Helper to create a mock Signal that satisfies Angular's interface requirements
 function createMockSignal<T>(value: T): Signal<T> {
