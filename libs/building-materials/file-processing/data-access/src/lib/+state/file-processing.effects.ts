@@ -240,7 +240,7 @@ export class FileProcessingEffects {
       ofType(FileProcessingActions.saveCalculations),
       exhaustMap(({ fileId, calculations, primaryKeyTargetFields }) =>
         this.calculationsService.saveCalculations({ fileId, calculations, primaryKeyTargetFields }).pipe(
-          map(() => FileProcessingActions.saveCalculationsSuccess()),
+          map(() => FileProcessingActions.saveCalculationsSuccess({ calculations })),
           catchError((error) =>
             of(
               FileProcessingActions.saveCalculationsFailure({

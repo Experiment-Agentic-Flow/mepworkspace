@@ -140,6 +140,8 @@ describe('DesktopAccessTokenLoginGuard', () => {
         email: '',
         roles: [],
         jwt: '',
+        licenseId: '',
+        customerId: '',
       };
       expect(mepAuthenticateFacade.setToken).toHaveBeenCalledWith(sessionToken);
       expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
@@ -159,6 +161,8 @@ describe('DesktopAccessTokenLoginGuard', () => {
         email: '',
         roles: [],
         jwt: '',
+        licenseId: '',
+        customerId: '',
       };
       expect(mepAuthenticateFacade.setToken).toHaveBeenCalledWith(sessionToken);
       expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();

@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -39,7 +40,7 @@ describe('TextSearchFacade', () => {
 
   beforeEach(() => {
     estimatesApiMock = { selectedEstimateId$: new Subject<string>() };
-    featureFlagsApiMock = { getFlagStatus: jest.fn().mockReturnValue(of(false)) };
+    featureFlagsApiMock = { getFlagStatus: jest.fn().mockReturnValue(signal(false)) };
 
     TestBed.configureTestingModule({
       providers: [
@@ -61,6 +62,7 @@ describe('TextSearchFacade', () => {
   describe('isTextSearchEnabled', () => {
     it('should call getFlagStatus with the correct flag name', () => {
       expect(featureFlagsApiMock.getFlagStatus).toHaveBeenCalledWith('TruEst_LC_2DCanvas_TextSearch');
+      expect(featureFlagsApiMock.getFlagStatus).toHaveBeenCalledWith('TruEst_LC_2DCanvas_EnableDrawingRescanning');
     });
   });
 

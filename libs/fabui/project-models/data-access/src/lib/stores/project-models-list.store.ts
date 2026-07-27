@@ -1,13 +1,13 @@
-import { inject } from '@angular/core';
+import { computed, inject } from '@angular/core';
+import { FilterGroup, IModel, PaginationMetadata, SearchModelsRequest } from '@hcworkspace/fabui/project-models/models';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { computed } from '@angular/core';
 import { EMPTY, pipe } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
-import { FilterGroup, IModel, PaginationMetadata, SearchModelsRequest } from '@hcworkspace/fabui/project-models/models';
 import { ProjectModelsService } from '../services/project-models.service';
 
 const PAGE_SIZE = 20;
+const INGESTION_COMPLETED_STATUS = 'ingestionCompleted';
 
 interface PaginatedModelsState {
   models: IModel[];
@@ -44,13 +44,19 @@ function createPaginatedModelsStore(ingestedValue: boolean) {
             })
           ),
           switchMap(({ projectId, pageIndex }) => {
-            const ingestedFilter: FilterGroup = {
+            const statusFilter: FilterGroup = {
               group: 'AND',
-              conditions: [{ field: 'ingested', operator: 'beq', values: [ingestedValue] }],
+              conditions: [
+                {
+                  field: 'status',
+                  operator: ingestedValue ? 'eq' : 'ne',
+                  values: [INGESTION_COMPLETED_STATUS],
+                },
+              ],
             };
             const request: SearchModelsRequest = {
               pagination: { pageIndex, pageSize: PAGE_SIZE },
-              search: { filters: ingestedFilter },
+              search: { filters: statusFilter },
             };
             return service.searchModelsByProject(projectId, request, 'project-models-list').pipe(
               tap((response) => {

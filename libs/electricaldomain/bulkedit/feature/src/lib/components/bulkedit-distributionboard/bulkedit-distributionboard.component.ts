@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, signal, viewChild, computed } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, viewChild, computed, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BulkEditFacade } from 'libs/electricaldomain/bulkedit/data-access/src/lib/+state/bulkedit.facade';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -17,8 +17,8 @@ import {
 } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ViewDistributionBoard } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
-import { firstValueFrom } from 'rxjs';
-import { filter, skipWhile, take } from 'rxjs/operators';
+import { firstValueFrom, Observable } from 'rxjs';
+import { filter, skipWhile, take, pairwise } from 'rxjs/operators';
 
 @Component({
   selector: 'ed-bulkedit-distributionboard',
@@ -32,6 +32,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly filterProvider = inject(BulkEditFilterProviderService);
   private readonly applyService = inject(BulkEditApplyService);
+  private readonly destroyRef = inject(DestroyRef);
 
   bulkDistributionBoardsSignal = this.bulkEditFacade.bulkDistributionBoardsSignal;
   bulkDistributionBoardsLoadedSignal = this.bulkEditFacade.bulkDistributionBoardsLoadedSignal;
@@ -71,7 +72,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
     this.bulkEditFacade.batchUpdateDistributionBoardsSignal
   );
   private readonly distributionBoardRowOptions$ = toObservable(this.bulkEditFacade.distributionBoardRowOptionsSignal);
-
+  private readonly batchApplyingDistributionBoards$ = toObservable(this.bulkEditFacade.batchApplyDistributionBoardsSignal);
   private readonly baseGridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
     columnFixing: {
@@ -151,7 +152,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
   constructor() {
     this.filterProvider.requestFilter('distributionBoard');
 
-    this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
+    this.filterProvider.filter$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((filter) => {
       this.bulkEditFilterSignal.set(filter?.include as string[] | undefined);
 
       if (
@@ -163,6 +164,9 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
         this.loadBulkDistributionBoards();
       }
     });
+
+    this.repaintOnCompletion(this.batchApplyingDistributionBoards$);
+    this.repaintOnCompletion(this.batchUpdatingDistributionBoards$);
   }
 
   ngOnInit(): void {
@@ -444,5 +448,15 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
 
   onValidationErrorsChanged(hasErrors: boolean): void {
     this.bulkEditFacade.setValidationErrors(hasErrors);
+  }
+
+  private repaintOnCompletion(state$: Observable<boolean>): void {
+    state$
+      .pipe(
+        pairwise(),
+        filter(([prev, curr]) => prev === true && curr === false),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => this.bulkEditGrid()?.repaint());
   }
 }

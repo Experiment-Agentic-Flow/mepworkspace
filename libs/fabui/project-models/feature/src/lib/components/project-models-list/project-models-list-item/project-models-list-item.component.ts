@@ -1,14 +1,15 @@
 import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { IModel } from '@hcworkspace/fabui/project-models/models';
+import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
+import { getFileExtensionFromName, modelNeedsConversion } from '@hcworkspace/fabui/shared/common/util';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import {
   ModusWcButton,
-  ModusWcIcon,
   ModusWcDropdownMenu,
+  ModusWcIcon,
   ModusWcMenuItem,
 } from '@trimble-oss/moduswebcomponents-angular';
-import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
 import { featureScopeFactory } from '../../../transloco.scope';
 
 @Component({
@@ -30,6 +31,7 @@ import { featureScopeFactory } from '../../../transloco.scope';
 export class ProjectModelsListItemComponent {
   readonly projectId = input<string | null>(null);
   readonly model = input<IModel>();
+  readonly thumbnailUrl = input<string | null>(null);
 
   readonly configActions = input<{ id: string; display: boolean; menuItems?: { id: string; display: boolean }[] }[]>(
     []
@@ -52,5 +54,13 @@ export class ProjectModelsListItemComponent {
   onAction(action: string, event: Event): void {
     event.stopPropagation();
     this.actionTriggered.emit({ model: this.model(), action });
+  }
+
+  getFileExtension(name: string): string {
+    return getFileExtensionFromName(name);
+  }
+
+  modelNeedsConversion(name: string): boolean {
+    return modelNeedsConversion(name);
   }
 }

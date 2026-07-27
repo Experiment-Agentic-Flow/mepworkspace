@@ -126,4 +126,17 @@ describe('BidBreakdown Selectors', () => {
       expect(result).toBe('Loading');
     });
   });
+
+  describe('getActiveHubEstimateId', () => {
+    it('should return null when no hub is active', () => {
+      const result = bidBreakdownQuery.getActiveHubEstimateId(storeState);
+      expect(result).toBeNull();
+    });
+
+    it('should return the active hub estimateId', () => {
+      initialState.activeHubEstimateId = 'est-1';
+      const result = bidBreakdownQuery.getActiveHubEstimateId(storeState);
+      expect(result).toBe('est-1');
+    });
+  });
 });
