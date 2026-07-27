@@ -109,9 +109,6 @@ export class SummaryGridComponent implements OnInit {
   private readonly isSupplierPricingEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_SupplierPricing_CustomItems
   );
-  private readonly isDesignationsEditPriceLaborEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_Designations_EditPriceLabor
-  );
   private readonly isDxLoaderReplacementEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DxLoaderReplacement
   );
@@ -447,7 +444,7 @@ export class SummaryGridComponent implements OnInit {
       event.data.isDesignation &&
       event.column.dataField !== 'supplier' &&
       ((event.column.dataField !== 'netPrice' && event.column.dataField !== 'labor') ||
-        !this.isEditableDesignation(event.data))
+        event.data.assemblyType !== AssemblyType.Count)
     ) {
       event.cellElement.classList.add('read-only-cell');
     }
@@ -461,12 +458,16 @@ export class SummaryGridComponent implements OnInit {
     if (
       event.dataField === 'netPrice' &&
       event.row?.data?.isDesignation &&
-      !this.isEditableDesignation(event.row?.data)
+      event.row?.data?.assemblyType !== AssemblyType.Count
     ) {
       event.component.cancelEditData();
     }
 
-    if (event.dataField === 'labor' && event.row?.data?.isDesignation && !this.isEditableDesignation(event.row?.data)) {
+    if (
+      event.dataField === 'labor' &&
+      event.row?.data?.isDesignation &&
+      event.row?.data?.assemblyType !== AssemblyType.Count
+    ) {
       event.component.cancelEditData();
     }
 
@@ -474,10 +475,6 @@ export class SummaryGridComponent implements OnInit {
     if (event.dataField === 'discountMultiplier' && event.row?.data.unitPrice === 0) {
       event.component.cancelEditData();
     }
-  };
-
-  private isEditableDesignation = (data) => {
-    return this.isDesignationsEditPriceLaborEnabled() && data.assemblyType === AssemblyType.Count;
   };
 
   private onOptionChanged = (event) => {
