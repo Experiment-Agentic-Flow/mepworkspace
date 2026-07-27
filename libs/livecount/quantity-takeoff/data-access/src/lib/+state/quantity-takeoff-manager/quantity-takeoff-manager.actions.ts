@@ -1,7 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { PropertyResetRequest, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
 import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 
@@ -14,10 +13,8 @@ export enum QuantityTakeoffManagerActionTypes {
   SetObjects3DIdentifiers = '[Quantity Takeoff Manager] Set 3D Objects To Be Highlighted',
   ClearObjects3DIdentifiers = '[Quantity Takeoff Manager] Clear 3D Objects To Be Highlighted',
   ResetProperty = '[Quantity Takeoff] Property Reset',
-  ElementResetCompleted = '[Quantity Takeoff] Element Reset Completed',
-  RemovePropertyChangeset = '[Quantity Takeoff] Remove Property Changeset',
-  SetPropertyChangesetRemovalSuccess = '[Quantity Takeoff] Set Property Changeset Removal Success',
-  SetPropertyChangesetRemovalFailure = '[Quantity Takeoff] Set Property Changeset Removal Failure',
+  ResetPropertySuccess = '[Quantity Takeoff] Reset Property Success',
+  ResetPropertyFailure = '[Quantity Takeoff] Reset Property Failure',
   SetDrawingSelected = '[Quantity Takeoff] Set Drawing Selection',
   ClearDrawingSelected = '[Quantity Takeoff] Clear Drawing Selection',
   Set3DView = '[Quantity Takeoff Manager] Set 3D View',
@@ -77,16 +74,9 @@ export const resetProperty = createAction(
   QuantityTakeoffManagerActionTypes.ResetProperty,
   props<{ propertyResetRequest: PropertyResetRequest }>()
 );
-export const elementResetCompleted = createAction(QuantityTakeoffManagerActionTypes.ElementResetCompleted);
-export const removePropertyChangeset = createAction(
-  QuantityTakeoffManagerActionTypes.RemovePropertyChangeset,
-  props<{ removePropertyChangesetRequest: ChangeSetUpdateRequest }>()
-);
-export const setPropertyChangesetRemovalSuccess = createAction(
-  QuantityTakeoffManagerActionTypes.SetPropertyChangesetRemovalSuccess
-);
-export const setPropertyChangesetRemovalFailure = createAction(
-  QuantityTakeoffManagerActionTypes.SetPropertyChangesetRemovalFailure,
+export const resetPropertySuccess = createAction(QuantityTakeoffManagerActionTypes.ResetPropertySuccess);
+export const resetPropertyFailure = createAction(
+  QuantityTakeoffManagerActionTypes.ResetPropertyFailure,
   props<{ error: any }>()
 );
 export const setDrawingSelected = createAction(
