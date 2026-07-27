@@ -17,7 +17,6 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AllEstimatesMenuService } from '../services/all-estimates-menu.service';
-import { MyContentMenuService } from '../services/my-content-menu.service';
 import { MenuDefinition } from './menu-definition';
 import { MenuEstimatesConfig } from './menu-estimates-config';
 
@@ -98,10 +97,6 @@ describe('MenuEstimatesConfig', () => {
     },
   };
 
-  const myContentMenuServiceStub = {
-    myContentManagement$: of({ id: 'menuMycontent' } as Menu),
-  };
-
   const estimateFacadeStub = {
     selectedEstimate$: of(<Estimate>{ physicalDrawings: [], version: undefined }),
   };
@@ -154,10 +149,6 @@ describe('MenuEstimatesConfig', () => {
       providers: [
         MenuEstimatesConfig,
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
-        {
-          provide: MyContentMenuService,
-          useFactory: () => MockService(MyContentMenuService, myContentMenuServiceStub),
-        },
         { provide: EstimatesFacade, useFactory: () => MockService(EstimatesFacade, estimateFacadeStub) },
         { provide: DrawingsFacade, useFactory: () => MockService(DrawingsFacade, drawingFacadeStub) },
         { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade, projectsFacadeStub) },

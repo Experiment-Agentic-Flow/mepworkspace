@@ -35,7 +35,7 @@ describe('QuantityTakeoffResolver', () => {
 
     // Create mock for QuantityTakeoffManagerFacade
     quantityTakeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
-      downloadConnectModelsData: jest.fn().mockName('downloadConnectModelsData'),
+      loadQuantityTakeoffData: jest.fn().mockName('loadQuantityTakeoffData'),
     });
 
     // Create mock for CustomPropertiesFacade - resolves immediately by default so
@@ -64,8 +64,8 @@ describe('QuantityTakeoffResolver', () => {
       { id: '2', name: 'Model 2' },
     ];
 
-    // Create spy for downloadConnectModelsData
-    const downloadSpy = jest.spyOn(quantityTakeoffManagerFacade, 'downloadConnectModelsData');
+    // Create spy for loadQuantityTakeoffData
+    const downloadSpy = jest.spyOn(quantityTakeoffManagerFacade, 'loadQuantityTakeoffData');
 
     // Execute resolver (it won't complete until models are loaded)
     const resultPromise = TestBed.runInInjectionContext(() =>
@@ -82,7 +82,7 @@ describe('QuantityTakeoffResolver', () => {
     // Verify the resolver completed successfully
     expect(result).toBe(true);
 
-    // Verify downloadConnectModelsData was called with the right models
+    // Verify loadQuantityTakeoffData was called with the right models
     expect(downloadSpy).toHaveBeenCalledTimes(1);
     expect(downloadSpy).toHaveBeenCalledWith(mockModels);
   });
@@ -112,8 +112,8 @@ describe('QuantityTakeoffResolver', () => {
     expect(consoleErrorSpy).toHaveBeenCalled();
     expect(consoleErrorSpy.mock.calls[0][0]).toBe('Error in QuantityTakeoffResolver:');
 
-    // Verify downloadConnectModelsData was not called
-    expect(quantityTakeoffManagerFacade.downloadConnectModelsData).not.toHaveBeenCalled();
+    // Verify loadQuantityTakeoffData was not called
+    expect(quantityTakeoffManagerFacade.loadQuantityTakeoffData).not.toHaveBeenCalled();
 
     // Restore console.error
     consoleErrorSpy.mockRestore();
@@ -134,8 +134,8 @@ describe('QuantityTakeoffResolver', () => {
 
     // Verify success
     expect(result).toBe(true);
-    expect(consoleLogSpy).toHaveBeenCalledWith('Models loaded and download initiated, proceeding with navigation');
-    expect(quantityTakeoffManagerFacade.downloadConnectModelsData).toHaveBeenCalledWith(mockModels);
+    expect(consoleLogSpy).toHaveBeenCalledWith('Models loaded and QTO data load initiated, proceeding with navigation');
+    expect(quantityTakeoffManagerFacade.loadQuantityTakeoffData).toHaveBeenCalledWith(mockModels);
 
     // Restore console.log
     consoleLogSpy.mockRestore();
@@ -143,7 +143,7 @@ describe('QuantityTakeoffResolver', () => {
 
   it('should only take one emission from modelsLoaded$ stream', async () => {
     const mockModels = [{ id: '1', name: 'Model 1' }];
-    const downloadSpy = jest.spyOn(quantityTakeoffManagerFacade, 'downloadConnectModelsData');
+    const downloadSpy = jest.spyOn(quantityTakeoffManagerFacade, 'loadQuantityTakeoffData');
 
     // Start resolver execution
     const resultPromise = TestBed.runInInjectionContext(() =>
@@ -163,7 +163,7 @@ describe('QuantityTakeoffResolver', () => {
     modelsLoaded$.next(false);
     modelsLoaded$.next(true);
 
-    // Verify downloadConnectModelsData was only called once with the first models
+    // Verify loadQuantityTakeoffData was only called once with the first models
     expect(downloadSpy).toHaveBeenCalledTimes(1);
     expect(downloadSpy).toHaveBeenCalledWith(mockModels);
     expect(downloadSpy).not.toHaveBeenCalledWith(newModels);
@@ -196,7 +196,7 @@ describe('QuantityTakeoffResolver', () => {
 
     // Verify resolver completed and called the facade method
     expect(resolverCompleted).toBe(true);
-    expect(quantityTakeoffManagerFacade.downloadConnectModelsData).toHaveBeenCalledWith(mockModels);
+    expect(quantityTakeoffManagerFacade.loadQuantityTakeoffData).toHaveBeenCalledWith(mockModels);
   });
 
   describe('custom properties loading', () => {
@@ -250,14 +250,14 @@ describe('QuantityTakeoffResolver', () => {
 
       // Assert - download must not happen before custom properties settle
       await new Promise((resolve) => setTimeout(resolve, 20));
-      expect(quantityTakeoffManagerFacade.downloadConnectModelsData).not.toHaveBeenCalled();
+      expect(quantityTakeoffManagerFacade.loadQuantityTakeoffData).not.toHaveBeenCalled();
 
       // Now let custom properties settle
       success$.next({ customProperties: [] });
       await resultPromise;
 
       // Assert - download proceeds only after custom properties resolved
-      expect(quantityTakeoffManagerFacade.downloadConnectModelsData).toHaveBeenCalledWith(mockModels);
+      expect(quantityTakeoffManagerFacade.loadQuantityTakeoffData).toHaveBeenCalledWith(mockModels);
     });
 
     it('should not lose the custom properties outcome when models take longer to load (no hanging resolver)', async () => {
@@ -283,7 +283,7 @@ describe('QuantityTakeoffResolver', () => {
 
       // Assert - the earlier custom properties emission was not lost; resolver still completes
       expect(result).toBe(true);
-      expect(quantityTakeoffManagerFacade.downloadConnectModelsData).toHaveBeenCalledWith(mockModels);
+      expect(quantityTakeoffManagerFacade.loadQuantityTakeoffData).toHaveBeenCalledWith(mockModels);
     });
 
     it('should only take one emission when both success$ and failure$ emit', async () => {
@@ -304,7 +304,7 @@ describe('QuantityTakeoffResolver', () => {
       await resultPromise;
 
       // Assert - only one download should have been triggered
-      expect(quantityTakeoffManagerFacade.downloadConnectModelsData).toHaveBeenCalledTimes(1);
+      expect(quantityTakeoffManagerFacade.loadQuantityTakeoffData).toHaveBeenCalledTimes(1);
     });
   });
 });

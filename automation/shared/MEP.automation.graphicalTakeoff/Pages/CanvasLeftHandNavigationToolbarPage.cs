@@ -15,15 +15,15 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byActualSizeButton = By.CssSelector("#canvasNavigationToolbar button[data-test-id='canvasToolZoomActualSize']");
     private By _byCanvasDrawingListDrawingName = By.ClassName("drawing-name");
     private By _byCanvasDrawingListDrawingScale = By.ClassName("scale-name");
-    private By _byCanvasDrawingListDrawingStatus = By.CssSelector("#status-selector .drawing-status-badge-drop-down-label");
+    private By _byCanvasDrawingListDrawingStatus = By.CssSelector(".drawing-status-badge-selected");
     private By _byCanvasDrawingsList = By.CssSelector("#canvasNavigationToolbar button[data-test-id='drawingsList']");
     private By _byCanvasPanButton = By.CssSelector("#canvasNavigationToolbar button[data-test-id='canvasToolPan']");
     private By _byCanvasSelectButton = By.CssSelector("#canvasNavigationToolbar button[data-test-id='canvasToolSelect']");
     private By _byCloseLeftHandPanelButton = By.Id("closeLeftCanvasPanelBtn");
     private By _byDrawingHasAnnotationsIcon = By.CssSelector("[src='assets/estimation/images/has-annotations.svg']");
     private By _byDrawingRotationButtonRight = By.CssSelector("[data-test-id=\"rotateDrawingRight\"]");
-    private By _byDrawingStatusDropdown = By.Id("status-selector");
-    private By _byDrawingStatusDropdownOptions = By.CssSelector("[class=\"drawing-status-badge-drop-down-option\"]");
+    private By _byDrawingStatusDropdown = By.CssSelector("ng-select.status-drop-down");
+    private By _byDrawingStatusDropdownOptions = By.CssSelector(".ng-dropdown-panel .ng-option");
     private By _byDuplicatedNamedViewWarning = By.CssSelector("[class=\"theme-input-error-message\"]");
     private By _byEstimatingFiltersEnabledWarning = By.Id("estimating-filters-enabled-warning");
     private By _byFilterAnnotationsPanelButton = By.CssSelector("#canvasNavigationToolbar button[data-test-id='filterAnnotations']");

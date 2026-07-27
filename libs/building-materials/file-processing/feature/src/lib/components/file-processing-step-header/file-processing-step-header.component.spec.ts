@@ -6,6 +6,7 @@ import {
   ProcessingStep,
   FileJobStepName,
   FileJob,
+  FileJobStatus,
   STEP_ROUTE_MAP,
   WORKFLOW_STEPS_SEQUENCE,
   WORKFLOW_STEPS_METADATA,
@@ -260,6 +261,199 @@ describe('FileProcessingStepHeaderComponent', () => {
     initComponent();
 
     expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  describe('resolveNavigationStep() for failed jobs', () => {
+    it('should navigate to RawDataTransformation when RawDataTransformation step failed', () => {
+      // Arrange
+      const subject = new BehaviorSubject<FileJob | null>({
+        status: FileJobStatus.Failed,
+        steps: [
+          { name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed },
+          { name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.Completed },
+          { name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.Failed },
+        ],
+      } as FileJob);
+      mockFacade.fileProcessingJob$ = subject.asObservable();
+
+      // Act
+      initComponent();
+
+      // Assert
+      expect(router.navigate).toHaveBeenCalledWith(
+        [ProcessingStep.RawDataTransformation],
+        expect.objectContaining({ relativeTo: expect.anything() })
+      );
+    });
+
+    it('should navigate to Mapping (previous completed step) when BusinessRulesConfiguration failed', () => {
+      // Arrange
+      const subject = new BehaviorSubject<FileJob | null>({
+        status: FileJobStatus.Failed,
+        steps: [
+          { name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed },
+          { name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.Failed },
+        ],
+      } as FileJob);
+      mockFacade.fileProcessingJob$ = subject.asObservable();
+
+      // Act
+      initComponent();
+
+      // Assert
+      expect(router.navigate).toHaveBeenCalledWith(
+        [ProcessingStep.Mapping],
+        expect.objectContaining({ relativeTo: expect.anything() })
+      );
+    });
+
+    it('should navigate to RawDataTransformation (previous completed step) when MatchingAndComparison failed', () => {
+      // Arrange
+      const subject = new BehaviorSubject<FileJob | null>({
+        status: FileJobStatus.Failed,
+        steps: [
+          { name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed },
+          { name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.Completed },
+          { name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.Completed },
+          { name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.Failed },
+        ],
+      } as FileJob);
+      mockFacade.fileProcessingJob$ = subject.asObservable();
+
+      // Act
+      initComponent();
+
+      // Assert
+      expect(router.navigate).toHaveBeenCalledWith(
+        [ProcessingStep.RawDataTransformation],
+        expect.objectContaining({ relativeTo: expect.anything() })
+      );
+    });
+
+    it('should navigate to Mapping when Ingestion failed', () => {
+      // Arrange
+      const subject = new BehaviorSubject<FileJob | null>({
+        status: FileJobStatus.Failed,
+        steps: [{ name: FileJobStepName.Ingestion, status: FileJobStepStatus.Failed }],
+      } as FileJob);
+      mockFacade.fileProcessingJob$ = subject.asObservable();
+
+      // Act
+      initComponent();
+
+      // Assert
+      expect(router.navigate).toHaveBeenCalledWith(
+        [ProcessingStep.Mapping],
+        expect.objectContaining({ relativeTo: expect.anything() })
+      );
+    });
+
+    it('should fall back to Mapping when BusinessRulesConfiguration failed and no previous step is completed', () => {
+      // Arrange
+      const subject = new BehaviorSubject<FileJob | null>({
+        status: FileJobStatus.Failed,
+        steps: [{ name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.Failed }],
+      } as FileJob);
+      mockFacade.fileProcessingJob$ = subject.asObservable();
+
+      // Act
+      initComponent();
+
+      // Assert
+      expect(router.navigate).toHaveBeenCalledWith(
+        [ProcessingStep.Mapping],
+        expect.objectContaining({ relativeTo: expect.anything() })
+      );
+    });
+
+    it('should navigate to BusinessRules when MatchingAndComparison failed and RawDataTransformation also failed', () => {
+      // Arrange
+      const subject = new BehaviorSubject<FileJob | null>({
+        status: FileJobStatus.Failed,
+        steps: [
+          { name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed },
+          { name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.Completed },
+          { name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.Failed },
+          { name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.Failed },
+        ],
+      } as FileJob);
+      mockFacade.fileProcessingJob$ = subject.asObservable();
+
+      // Act
+      initComponent();
+
+      // Assert
+      expect(router.navigate).toHaveBeenCalledWith(
+        [ProcessingStep.BusinessRules],
+        expect.objectContaining({ relativeTo: expect.anything() })
+      );
+    });
+
+    it('should accept Warning status as a completed step when finding previous step', () => {
+      // Arrange
+      const subject = new BehaviorSubject<FileJob | null>({
+        status: FileJobStatus.Failed,
+        steps: [
+          { name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed },
+          { name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.Completed },
+          { name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.Warning },
+          { name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.Failed },
+        ],
+      } as FileJob);
+      mockFacade.fileProcessingJob$ = subject.asObservable();
+
+      // Act
+      initComponent();
+
+      // Assert
+      expect(router.navigate).toHaveBeenCalledWith(
+        [ProcessingStep.RawDataTransformation],
+        expect.objectContaining({ relativeTo: expect.anything() })
+      );
+    });
+
+    it('should fall back to activeStep when no step in steps array has Failed status', () => {
+      // Arrange — steps contain no Failed entry; activeStep is the fallback
+      const subject = new BehaviorSubject<FileJob | null>({
+        status: FileJobStatus.Failed,
+        activeStep: FileJobStepName.RawDataTransformation,
+        steps: [
+          { name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed },
+          { name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.InProgress },
+        ],
+      } as FileJob);
+      mockFacade.fileProcessingJob$ = subject.asObservable();
+
+      // Act
+      initComponent();
+
+      // Assert
+      expect(router.navigate).toHaveBeenCalledWith(
+        [ProcessingStep.RawDataTransformation],
+        expect.objectContaining({ relativeTo: expect.anything() })
+      );
+    });
+
+    it('should navigate to Mapping when Failed job has no Failed step and no activeStep', () => {
+      // Arrange — neither steps nor activeStep can resolve a failed step name
+      const subject = new BehaviorSubject<FileJob | null>({
+        status: FileJobStatus.Failed,
+        steps: [
+          { name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed },
+          { name: FileJobStepName.RawDataTransformation, status: FileJobStepStatus.InProgress },
+        ],
+      } as FileJob);
+      mockFacade.fileProcessingJob$ = subject.asObservable();
+
+      // Act
+      initComponent();
+
+      // Assert
+      expect(router.navigate).toHaveBeenCalledWith(
+        [ProcessingStep.Mapping],
+        expect.objectContaining({ relativeTo: expect.anything() })
+      );
+    });
   });
 
   it('should keep file null when fileProcessingJob$ emits null', () => {
