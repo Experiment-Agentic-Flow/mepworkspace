@@ -47,6 +47,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
+  amberCellNotificationOption,
   MEPGridComponent,
   MEPGridOptions,
   MepGridApi,
@@ -66,7 +67,7 @@ import {
   getToolbarSeparator,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, LaborOrigin, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -86,6 +87,7 @@ import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
+import { createMEPCellNotification } from '@hcworkspace/shared/user-interface/mep-grid';
 
 export const auditTrailGrid_settingsKey = 'auditTrailGrid';
 
@@ -286,6 +288,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     };
     const combinedExtensionMethods = {
       ...wbsCellTemplateExtensions,
+      showCellNotification: this.showCellNotification,
     };
     this.gridOptions.extensionMethods = createExtensionMethods(combinedExtensionMethods);
 
@@ -336,6 +339,30 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private isExpandableRow(data: any) {
     return data.isAssembly || data.catalog === Catalog.Typical;
   }
+
+  private showCellNotification = (cell: { data?: any; column?: { dataField?: string } }) => {
+    if (cell?.column?.dataField !== 'labor') {
+      return;
+    }
+
+    if (cell.data?.laborOrigin === LaborOrigin.UserDefined) {
+      return createMEPCellNotification({
+        iconMode: 'image',
+        iconImageUrl: './assets/images/user-icon.svg',
+        tooltip: this.translocoService.translate('takeoffSharedUi.notifications.laborUserIconTooltip'),
+        visible: true,
+      });
+    }
+
+    if (!(cell.data?.[cell.column.dataField] > 0)) {
+      const notification = amberCellNotificationOption();
+      notification.tooltip = this.translocoService.translate('takeoffSharedUi.notifications.missingLaborTooltip');
+      notification.visible = true;
+      return notification;
+    }
+
+    return;
+  };
 
   onRowUpdated(e) {
     this.estimateTakeoffFacade.auditTrailRowUpdated(e.key);
