@@ -20,14 +20,14 @@ import type { APIRequestContext, APIResponse } from '@playwright/test';
  * (`GET .../trees/LayersTree_<estimateId>`); if it 404s, the resolver's
  * `combineLatest(...) → take(1) → filter(...)` pipeline never emits and
  * the router silently cancels navigation — which is the exact failure
- * mode HON-38253 healer notes for orchestrator-API-seeded estimates.
+ * mode  healer notes for orchestrator-API-seeded estimates.
  *
  * Replicating the wizard's POST from a worker-scoped fixture closes that
  * gap so test-seeded estimates behave identically to user-created ones
  * from the takeoff routing point of view.
  *
  * Endpoint shape captured live via a one-shot Playwright MCP network
- * probe during HON-38253 (the probe spec was deleted once the wizard
+ * probe during  (the probe spec was deleted once the wizard
  * payload was captured — there is no surviving file in the workspace):
  *
  *   POST {orgApiBaseUrl}/v1/forests/{layersForestId}/trees

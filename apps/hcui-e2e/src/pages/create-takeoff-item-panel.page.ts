@@ -10,7 +10,7 @@ import { DX_NUMBER_BOX_INPUT_SELECTOR } from './devextreme-selectors';
  * The two measure modes the "Create and Takeoff Estimate Item" side panel
  * supports. The `measureType` ng-select switches between them and the
  * corresponding quantity input (count or length) is the one that becomes
- * visible. Defaults to `count` when omitted, matching HON-38253's
+ * visible. Defaults to `count` when omitted, matching 's
  * minimal-fill behaviour.
  */
 export type MeasureType = 'count' | 'length';
@@ -38,8 +38,8 @@ export type MeasureType = 'count' | 'length';
  *   under normal TypeScript usage.
  *
  * Both the count-based scenario (`estimate-item-takeoff.spec.ts`,
- * HON-38253) and the length-based scenario
- * (`estimate-item-takeoff-length.spec.ts`, HON-38322) drive the panel
+ * ) and the length-based scenario
+ * (`estimate-item-takeoff-length.spec.ts`, ) drive the panel
  * through `fillForm` with the same shared base fields: `description`
  * + pricing (`price`, `priceUnit`) + labor (`labor`, `laborUnit`).
  * Only the measure mode (and its matching quantity field) differs
@@ -361,8 +361,8 @@ export class CreateTakeoffItemPanelPage extends BasePage {
    *   5. Labor grid   — labor first, then laborUnit (laborQuantity).
    *
    * Any optional field omitted from `fields` is left at its backend
-   * default. The count-based scenario (HON-38253) fills description +
-   * count + price/labor; the length-based scenario (HON-38322) fills
+   * default. The count-based scenario fills description +
+   * count + price/labor; the length-based scenario fills
    * description + length + price/labor.
    */
   async fillForm(fields: ICreateAndTakeoffItemFields): Promise<void> {

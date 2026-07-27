@@ -12,7 +12,7 @@ import { GraphicalTakeoffCanvasPage } from '../../pages/graphical-takeoff-canvas
 import { generateRunId } from '../../utils/run-id';
 
 /**
- * HON-38763 � Estimate Item Takeoff on a drawing-bearing estimate (UI),
+ *  � Estimate Item Takeoff on a drawing-bearing estimate (UI),
  * with audit-trail row verification.
  *
  * The canvas commit dispatches TakeoffOrchestratorAction.generateLineItem which
@@ -112,7 +112,7 @@ test.describe('Graphical Estimate Item Takeoff on Drawing-Bearing Estimate (UI)'
     await canvas.placeCountAnnotations(2);
 
     // Register the orchestrator listener BEFORE clicking Commit
-    // (HON-38228 race-prevention pattern).
+    // ( race-prevention pattern).
     const orchestratorResponse = page.waitForResponse(
       (resp) =>
         /\/takeofforchestrators\/takeofforchestrator\/component-line-items/.test(resp.url()) &&
