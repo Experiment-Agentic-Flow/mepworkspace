@@ -29,7 +29,7 @@ import {
 } from '../models/data-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { ElementCustomPropertyValues } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ElementCustomPropertyValues, isQuantitativeProperty, PropertyDetail, PropertyResetRequest } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { CustomPropertiesFacade } from '../+state/custom-properties/custom-properties.facade';
 import { CustomPropertiesService } from './custom-properties.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -632,6 +632,114 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     return this.loadEstimateElementsByParentId(parentId).pipe(
       map((elements) => elements.map((el) => el.model3DItemIdIndex?.idx))
     );
+  }
+
+  /**
+   * Resets cell data in OPFS after the changeset API call succeeds.
+   * Computes the restored value, persists to OPFS, and propagates to the parent for elements.
+   */
+  async resetCellDataInOPFS(propertyCellDataToReset: PropertyResetRequest): Promise<void> {
+    const fieldName = propertyCellDataToReset.fieldName;
+    const takeoffEntry = { ...propertyCellDataToReset.takeoffData };
+    const manuallyEditedValue = takeoffEntry[fieldName]?.value;
+    const originalModelValue = takeoffEntry[fieldName]?.originalValue;
+
+    takeoffEntry[fieldName] = await this.resetTakeoffPropertyValue(takeoffEntry, fieldName);
+
+    const isElement = !!takeoffEntry.parentId;
+    let resetSuccess: boolean;
+    if (isElement) {
+      resetSuccess = await this.updateEstimateElement(
+        takeoffEntry.id, takeoffEntry.parentId, fieldName, takeoffEntry[fieldName]
+      );
+    } else {
+      resetSuccess = await this.updateEstimateItem(takeoffEntry.id, fieldName, takeoffEntry[fieldName]);
+    }
+
+    if (!resetSuccess) {
+      console.error(`Failed to reset the data for ${isElement ? 'element' : 'item'} field: ${fieldName}`);
+      return;
+    }
+
+    if (isElement) {
+      await this.updateItemAfterElementReset(takeoffEntry.parentId, fieldName, originalModelValue, manuallyEditedValue);
+    }
+  }
+
+  private async resetTakeoffPropertyValue(takeoffEntry: ConnectFileItem, fieldName: string): Promise<PropertyDetail> {
+    const propertyDetail: PropertyDetail = { ...takeoffEntry[fieldName] };
+    const quantitative = isQuantitativeProperty(propertyDetail.propertyType, fieldName);
+
+    if (quantitative) {
+      propertyDetail.value = propertyDetail.originalValue;
+    } else if (!takeoffEntry.parentId) {
+      const newParentValue = await this.resolveDescriptiveParentPropertyValueFromChildren(takeoffEntry, fieldName);
+      if (newParentValue !== undefined) {
+        propertyDetail.value = newParentValue;
+      }
+    } else {
+      propertyDetail.value = propertyDetail.originalValue;
+    }
+    propertyDetail.originalValue = null;
+    propertyDetail.isManuallyEdited = false;
+    return propertyDetail;
+  }
+
+  private async updateItemAfterElementReset(
+    parentId: string, fieldName: string,
+    originalModelValue: number | string, manuallyEditedValue: number | string
+  ): Promise<void> {
+    try {
+      const parentItem = await this.getEstimateItemById(parentId);
+      if (!parentItem) {
+        console.warn(`Parent item ${parentId} not found during element reset.`);
+        return;
+      }
+      await this.updateParentItemOnElementUpdate(parentItem, fieldName, originalModelValue, manuallyEditedValue);
+      await this.updateEstimateItem(parentItem.id, fieldName, parentItem[fieldName]);
+    } catch (err) {
+      console.error(`Error updating parent item ${parentId} after element reset:`, err);
+    }
+  }
+
+  private async updateParentItemOnElementUpdate(
+    parentItem: ConnectFileItem, prop: string,
+    newValue: number | string, prevValue: number | string
+  ): Promise<void> {
+    if (!parentItem[prop]) {
+      console.warn(`Cannot update parent item: property "${prop}" does not exist on parent`);
+      return;
+    }
+    const quantitative = isQuantitativeProperty(parentItem[prop]?.propertyType, prop);
+    if (!parentItem[prop].isManuallyEdited) {
+      if (quantitative) {
+        parentItem[prop].value = Number(parentItem[prop].value) + (Number(newValue) - Number(prevValue));
+      } else {
+        await this.updateDescriptiveProperty(parentItem, prop);
+      }
+      return;
+    }
+    if (quantitative) {
+      parentItem[prop].originalValue =
+        Number(parentItem[prop].originalValue) + (Number(newValue) - Number(prevValue));
+    }
+  }
+
+  private async updateDescriptiveProperty(parentItem: ConnectFileItem, prop: string): Promise<void> {
+    const newParentValue = await this.resolveDescriptiveParentPropertyValueFromChildren(parentItem, prop);
+    parentItem[prop].value = newParentValue ?? '';
+  }
+
+  private async resolveDescriptiveParentPropertyValueFromChildren(
+    parentItem: ConnectFileItem, prop: string
+  ): Promise<string | null | undefined> {
+    const childElements = await firstValueFrom(this.loadEstimateElementsByParentId(parentItem.id));
+    const childPropertyValues = childElements.map((child) => child[prop]?.value);
+    const uniqueValues = new Set(childPropertyValues);
+    if (uniqueValues.size > 1) {
+      return 'Varies';
+    }
+    return childPropertyValues[0] ?? null;
   }
 
   /**
