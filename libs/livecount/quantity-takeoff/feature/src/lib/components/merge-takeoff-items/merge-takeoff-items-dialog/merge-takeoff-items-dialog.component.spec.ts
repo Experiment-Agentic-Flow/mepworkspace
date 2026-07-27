@@ -1,25 +1,32 @@
-import { ChangeDetectionStrategy, provideZoneChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { of } from 'rxjs';
 import { MockModule, MockService } from 'ng-mocks';
 import { TranslocoModule, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { ValueChangedEvent } from 'devextreme/ui/select_box';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { TakeoffItemGridColumnDefinition } from '../../takeoff-item-grid/configuration/takeoff-item-grid-column-definition';
-import { StateService } from '../../../application-services/state.service';
+import { ModelsApi } from '@hcworkspace/livecount/models/api';
+import { Model3D } from '@hcworkspace/livecount/models/model';
+import { IMergedTakeoffItem } from './merge-takeoff-items-dialog.model';
 import { MergeTakeoffItemsDialogComponent } from './merge-takeoff-items-dialog.component';
 
 describe('MergeTakeoffItemsDialogComponent', () => {
   let component: MergeTakeoffItemsDialogComponent;
   let fixture: ComponentFixture<MergeTakeoffItemsDialogComponent>;
   let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
-  let takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition;
-  let stateService: StateService;
+  let modelsApi: ModelsApi;
   let translocoService: TranslocoService;
+  let selectedRowsSignal: ReturnType<typeof signal<QuantityTakeoffItem[]>>;
+
+  /** Reads the current value of the mergeableItems computed signal. */
+  const getMergeableItems = (): IMergedTakeoffItem[] => {
+    return component.mergeableItems();
+  };
 
   const bravoParentRow: QuantityTakeoffItem = {
     id: 'parent-bravo',
@@ -27,6 +34,7 @@ describe('MergeTakeoffItemsDialogComponent', () => {
     itemType: 'type',
     origin: OriginType.model3D,
     estimateId: 'estimate-1',
+    jobModelId: 'model-1',
   };
 
   const alphaManualParentRow: QuantityTakeoffItem = {
@@ -44,6 +52,15 @@ describe('MergeTakeoffItemsDialogComponent', () => {
     origin: OriginType.model3D,
     estimateId: 'estimate-1',
     parentId: 'parent-bravo',
+  };
+
+  const model3DParentRow: QuantityTakeoffItem = {
+    id: 'parent-model3d',
+    itemDescription: 'Model3D Item',
+    itemType: 'type',
+    origin: OriginType.model3D,
+    estimateId: 'estimate-1',
+    jobModelId: 'model-1',
   };
 
   const variesParentRow: QuantityTakeoffItem = {
@@ -64,16 +81,12 @@ describe('MergeTakeoffItemsDialogComponent', () => {
   beforeEach(async () => {
     jest.resetAllMocks();
 
+    selectedRowsSignal = signal<QuantityTakeoffItem[]>([]);
     quantityTakeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
-      selectedRows: jest.fn().mockReturnValue([]) as unknown as QuantityTakeoffManagerFacade['selectedRows'],
+      selectedRows: selectedRowsSignal,
     });
-    takeoffItemGridColumnDefinition = MockService(TakeoffItemGridColumnDefinition, {
-      documentName: {
-        calculateDisplayValue: jest.fn().mockReturnValue('Model A'),
-      } as unknown as TakeoffItemGridColumnDefinition['documentName'],
-    });
-    stateService = MockService(StateService, {
-      getAllDocumentNames: jest.fn().mockReturnValue([]),
+    modelsApi = MockService(ModelsApi, {
+      models$: of([{ id: 'model-1', activeVersion: { name: 'Model One' } } as Model3D]),
     });
 
     await TestBed.configureTestingModule({
@@ -88,8 +101,7 @@ describe('MergeTakeoffItemsDialogComponent', () => {
       providers: [
         provideZoneChangeDetection(),
         { provide: QuantityTakeoffManagerFacade, useValue: quantityTakeoffManagerFacade },
-        { provide: TakeoffItemGridColumnDefinition, useValue: takeoffItemGridColumnDefinition },
-        { provide: StateService, useValue: stateService },
+        { provide: ModelsApi, useValue: modelsApi },
       ],
     })
       .overrideComponent(MergeTakeoffItemsDialogComponent, {
@@ -107,7 +119,13 @@ describe('MergeTakeoffItemsDialogComponent', () => {
       .compileComponents();
 
     translocoService = TestBed.inject(TranslocoService);
-    jest.spyOn(translocoService, 'translate').mockReturnValue('Custom item');
+    jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => {
+      if (key === 'quantityTakeoffFeature.mergeTakeoff.customItem') {
+        return 'Custom item';
+      }
+      // Return the key itself for other translations
+      return key;
+    });
   });
 
   it('should create', () => {
@@ -121,94 +139,76 @@ describe('MergeTakeoffItemsDialogComponent', () => {
   describe('mergeableItems', () => {
     it('should exclude rows that have a parentId', () => {
       // Arrange
-      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([bravoParentRow, childRow]);
       createComponent();
 
       // Act
-      const result = component.mergeableItems();
+      selectedRowsSignal.set([bravoParentRow, childRow]);
 
       // Assert
-      expect(result).toEqual([expect.objectContaining({ id: 'parent-bravo' })]);
+      expect(getMergeableItems()).toEqual([expect.objectContaining({ id: 'parent-bravo' })]);
+    });
+
+    it('should include estimateId, itemType, propertyOverrides, and claimedElements for merge operations', () => {
+      // Arrange
+      createComponent();
+
+      // Act
+      selectedRowsSignal.set([bravoParentRow]);
+
+      // Assert
+      expect(getMergeableItems()[0]).toMatchObject({
+        id: 'parent-bravo',
+        estimateId: 'estimate-1',
+        itemType: 'type',
+        propertyOverrides: [],
+        claimedElements: [],
+      });
     });
 
     it('should sort mergeable items alphabetically by description', () => {
       // Arrange
-      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([bravoParentRow, alphaManualParentRow]);
       createComponent();
 
       // Act
-      const result = component.mergeableItems();
+      selectedRowsSignal.set([bravoParentRow, alphaManualParentRow]);
 
       // Assert
-      expect(result.map((item) => item.id)).toEqual(['parent-alpha', 'parent-bravo']);
+      expect(getMergeableItems().map((item) => item.id)).toEqual(['parent-alpha', 'parent-bravo']);
     });
 
     it('should resolve subtitle as the translated "Custom item" text for manual origin rows', () => {
       // Arrange
-      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([alphaManualParentRow]);
       createComponent();
 
       // Act
-      const result = component.mergeableItems();
+      selectedRowsSignal.set([alphaManualParentRow]);
 
       // Assert
-      expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.mergeTakeoff.customItem');
-      expect(result[0].subtitle).toBe('Custom item');
+      expect(getMergeableItems()[0].subtitle).toBe('Custom item');
     });
 
-    it('should resolve subtitle via the document name column definition for non-manual origin rows', () => {
+    it('should resolve subtitle via the model name resolved from ModelsApi for 3D model origin rows', () => {
       // Arrange
-      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([bravoParentRow]);
+      modelsApi.models$ = of([{ id: 'model-1', activeVersion: { name: 'Model One' } } as Model3D]);
       createComponent();
 
       // Act
-      const result = component.mergeableItems();
+      selectedRowsSignal.set([model3DParentRow]);
 
       // Assert
-      expect(takeoffItemGridColumnDefinition.documentName.calculateDisplayValue).toHaveBeenCalledWith(bravoParentRow);
-      expect(result[0].subtitle).toBe('Model A');
+      expect(getMergeableItems()[0].subtitle).toBe('Model One');
     });
 
-    it('should return an empty subtitle when the document name column has no calculateDisplayValue function', () => {
+    it('should resolve subtitle via the generated model name instead of "Varies" when jobModelId is present on a varies-origin row', () => {
       // Arrange
-      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([bravoParentRow]);
-      (takeoffItemGridColumnDefinition.documentName as { calculateDisplayValue?: unknown }).calculateDisplayValue =
-        undefined;
+      modelsApi.models$ = of([{ id: 'model-99', activeVersion: { name: 'Generated Model 99' } } as Model3D]);
       createComponent();
 
       // Act
-      const result = component.mergeableItems();
+      selectedRowsSignal.set([variesParentRow]);
 
       // Assert
-      expect(result[0].subtitle).toBe('');
-    });
-
-    it('should resolve subtitle via the generated model name instead of "Varies" when jobModelId is present', () => {
-      // Arrange
-      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([variesParentRow]);
-      (stateService.getAllDocumentNames as jest.Mock).mockReturnValue([{ id: 'model-99', name: 'Generated Model A' }]);
-      createComponent();
-
-      // Act
-      const result = component.mergeableItems();
-
-      // Assert
-      expect(result[0].subtitle).toBe('Generated Model A');
-      expect(takeoffItemGridColumnDefinition.documentName.calculateDisplayValue).not.toHaveBeenCalled();
-    });
-
-    it('should fall back to the document name column when jobModelId does not resolve to a known document', () => {
-      // Arrange
-      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([variesParentRow]);
-      (stateService.getAllDocumentNames as jest.Mock).mockReturnValue([]);
-      createComponent();
-
-      // Act
-      const result = component.mergeableItems();
-
-      // Assert
-      expect(takeoffItemGridColumnDefinition.documentName.calculateDisplayValue).toHaveBeenCalledWith(variesParentRow);
-      expect(result[0].subtitle).toBe('Model A');
+      expect(getMergeableItems()[0].subtitle).toBe('Generated Model 99');
     });
   });
 
