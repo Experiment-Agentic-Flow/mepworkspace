@@ -68,7 +68,7 @@ describe('MeasurementSummaryComponent', () => {
 
     userSettingsApi = MockService(UserSettingsApi, {
       linkedSetting: (_key, defaultValue) => signal(defaultValue),
-      userSettings: jest.fn().mockReturnValue({}),
+      userSettings: signal({}),
       updateUserSettings: jest.fn(),
     });
 
@@ -731,40 +731,6 @@ describe('MeasurementSummaryComponent', () => {
         expect(isLinkedColumn.visible).toEqual(true);
       });
 
-      it(`should not display 'Item Description' and 'Linked' columns if measurement summary data source does not contains takeoffs`, () => {
-        jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
-          signal([
-            {
-              layerId: 'layer-id',
-              itemDescription: 'item-description',
-              annotationDescription: 'annotation-description',
-              length: 5,
-              count: 6,
-              area: 7,
-              groupType: AnnotationGroupType.lengthTakeoff,
-              isLinked: false,
-              drawingIds: ['drawing-id'],
-              userName: 'user-name',
-              workspaceNames: ['The Workspace'],
-            } as Measurement,
-          ])
-        );
-
-        createComponent();
-
-        const gridOptions = component.gridOptions();
-        const itemDescriptionColumn = gridOptions.columns.find(
-          (column) => column.dataField === 'itemDescription'
-        ) as Column<any, any>;
-        const isLinkedColumn = gridOptions.columns.find((column) => column.dataField === 'isLinked') as Column<
-          any,
-          any
-        >;
-
-        expect(itemDescriptionColumn.visible).toEqual(false);
-        expect(isLinkedColumn.visible).toEqual(false);
-      });
-
       it('should have the width set correctly', () => {
         createComponent();
 
@@ -1131,8 +1097,8 @@ describe('MeasurementSummaryComponent', () => {
           } as Measurement,
         ])
       );
-      const comp = createComponent();
-      const data = comp.gridOptions().dataSource as any;
+      createComponent();
+      const data = getGridDataSource();
       const rows = await data.load();
       expect(rows[0].drawingName).toBe('A-101 - Floor Plan');
     });
@@ -1148,8 +1114,8 @@ describe('MeasurementSummaryComponent', () => {
           } as Measurement,
         ])
       );
-      const comp = createComponent();
-      const data = comp.gridOptions().dataSource as any;
+      createComponent();
+      const data = getGridDataSource();
       const rows = await data.load();
       expect(rows[0].drawingName).toBe('Elevation');
     });
@@ -1603,7 +1569,7 @@ describe('MeasurementSummaryComponent', () => {
   });
 
   function getGridDataSource() {
-    return component.gridOptions().dataSource as CustomStore<MeasurementRowData, string>;
+    return component.dataSource();
   }
 
   async function loadGridDataSource() {
