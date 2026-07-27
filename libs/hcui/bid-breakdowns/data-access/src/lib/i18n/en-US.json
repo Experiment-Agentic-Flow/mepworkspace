@@ -1,3 +1,4 @@
 {
-  "calculationFailed": "Bid breakdown calculation failed."
+  "calculationFailed": "Bid breakdown calculation failed.",
+  "loadError": "Failed to load bid breakdowns."
 }

@@ -920,35 +920,14 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         this.updateGridState();
       });
 
-    this.quantityTakeoffManagerFacade.getPropertyCellDataToReset$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((cellData) => !!cellData) // Only proceed if cellData is truthy
-      )
-      .subscribe(() => {
-        this.beginCustomLoading();
-      });
+    this.quantityTakeoffManagerFacade.resetProperty$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.beginCustomLoading();
+    });
 
-    combineLatest([
-      this.quantityTakeoffManagerFacade.isPropertyChangesetRemoved$,
-      this.quantityTakeoffManagerFacade.isElementResetting$,
-    ])
-      .pipe(
-        filter(([isPropertyChangesetRemoved, isElementResetting]) => {
-          return isPropertyChangesetRemoved && !isElementResetting;
-        }),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(() => {
-        requestAnimationFrame(() => {
-          this.endCustomLoading();
-          if (this.takeoffItems) {
-            this.takeoffItems.reload().then(() => {
-              this.itemsGrid.dxGrid?.instance.refresh();
-            });
-          }
-        });
-      });
+    this.quantityTakeoffManagerFacade.resetPropertyResponse$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.endCustomLoading();
+      this.itemsGrid.dxGrid.instance.refresh();
+    });
 
     window.onresize = () => this.addNoDataText({ component: this.itemsGrid.dxGrid.instance });
 

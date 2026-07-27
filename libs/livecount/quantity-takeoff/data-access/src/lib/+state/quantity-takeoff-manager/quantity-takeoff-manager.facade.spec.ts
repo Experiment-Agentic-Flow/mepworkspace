@@ -8,7 +8,6 @@ import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.sele
 import { ArchitecturalItemTypes, OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
-import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
 
@@ -136,28 +135,6 @@ describe('QuantityTakeoffManagerFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(
         QuantityTakeoffManagerAction.resetProperty({ propertyResetRequest: cellData })
-      );
-    });
-  });
-
-  describe('removePropertyChangeset', () => {
-    it('should dispatch removePropertyChangeset action with removePropertyChangesetRequest', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const removePropertyChangesetRequest: ChangeSetUpdateRequest = {
-        id: '1',
-        estimateId: 'est1',
-        changeset: {
-          fieldName: 'count',
-          value: null,
-        },
-      };
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.removePropertyChangeset(removePropertyChangesetRequest);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.removePropertyChangeset({ removePropertyChangesetRequest })
       );
     });
   });
@@ -311,18 +288,38 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('elementResetCompleted', () => {
-    it('should dispatch elementResetCompleted action with the provided boolean value', () => {
-      // Arrange
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+  describe('resetProperty$', () => {
+    it('should emit when resetProperty action is dispatched via actions$', (done) => {
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      const cellData = { fieldName: 'count', takeoffData: { id: '1' } } as any;
+      const action = QuantityTakeoffManagerAction.resetProperty({ propertyResetRequest: cellData });
 
-      // Act - Test with true value
-      subject.elementResetCompleted();
+      subject.resetProperty$.subscribe((emitted) => {
+        expect(emitted.type).toBe(action.type);
+        done();
+      });
 
-      // Assert
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.elementResetCompleted());
+      actions$.next(action);
+    });
+  });
+
+  describe('resetPropertyResponse$', () => {
+    it('should emit { isSuccess: true } on resetPropertySuccess', (done) => {
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.resetPropertyResponse$.subscribe((response) => {
+        expect(response).toEqual({ isSuccess: true });
+        done();
+      });
+      actions$.next(QuantityTakeoffManagerAction.resetPropertySuccess());
+    });
+
+    it('should emit { isSuccess: false } on resetPropertyFailure', (done) => {
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.resetPropertyResponse$.subscribe((response) => {
+        expect(response).toEqual({ isSuccess: false });
+        done();
+      });
+      actions$.next(QuantityTakeoffManagerAction.resetPropertyFailure({ error: new Error('fail') }));
     });
   });
 
@@ -465,7 +462,9 @@ describe('QuantityTakeoffManagerFacade', () => {
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.rowsSelected([], null);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.rowsSelected({ items: [], parentId: null }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.rowsSelected({ items: [], parentId: null })
+      );
     });
   });
 
