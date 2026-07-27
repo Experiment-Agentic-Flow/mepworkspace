@@ -5,24 +5,35 @@ import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.action
 import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
 import { map, merge } from 'rxjs';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { PropertyResetRequest, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Injectable()
 export class QuantityTakeoffManagerFacade {
   getCurrentGridState$ = this.store.select(quantityTakeoffManagerQuery.getCurrentGridState);
   objects3DIdentifiers$ = this.store.select(quantityTakeoffManagerQuery.getObjects3DIdentifiers);
-  getPropertyCellDataToReset$ = this.store.select(quantityTakeoffManagerQuery.getPropertyCellDataToReset);
-  isPropertyChangesetRemoved$ = this.store.select(quantityTakeoffManagerQuery.getPropertyChangesetRemovalResult);
   isDrawingSelected$ = this.store.select(quantityTakeoffManagerQuery.getDrawingSelection);
   show3DView$ = this.store.select(quantityTakeoffManagerQuery.select3DView);
   connectModelsDataProcessed$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataProcessed);
   getFieldsToProject$ = this.store.select(quantityTakeoffManagerQuery.getFieldsToProject);
-  isElementResetting$ = this.store.select(quantityTakeoffManagerQuery.getIsElementResetting);
   isQuantityTakeoffLoading = this.store.selectSignal(quantityTakeoffManagerQuery.getIsQuantityTakeoffLoading);
   selectedRows$ = this.store.select(quantityTakeoffManagerQuery.getSelectedRows);
   selectedRows = this.store.selectSignal(quantityTakeoffManagerQuery.getSelectedRows);
+
+  /** Emits when a resetProperty action is dispatched — used to trigger beginCustomLoading. */
+  resetProperty$ = this.actions$.pipe(ofType(quantityTakeoffManagerAction.resetProperty));
+
+  /** Emits { isSuccess } when reset completes (success or failure). */
+  resetPropertyResponse$ = merge(
+    this.actions$.pipe(
+      ofType(quantityTakeoffManagerAction.resetPropertySuccess),
+      map(() => ({ isSuccess: true }))
+    ),
+    this.actions$.pipe(
+      ofType(quantityTakeoffManagerAction.resetPropertyFailure),
+      map(() => ({ isSuccess: false }))
+    )
+  );
 
   addTakeoffEntryResponse$ = merge(
     this.actions$.pipe(
@@ -70,12 +81,8 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.setCurrentGridState({ gridState }));
   }
 
-  resetProperty(propertyResetRequest: any) {
+  resetProperty(propertyResetRequest: PropertyResetRequest) {
     this.store.dispatch(quantityTakeoffManagerAction.resetProperty({ propertyResetRequest }));
-  }
-
-  removePropertyChangeset(removePropertyChangesetRequest: ChangeSetUpdateRequest) {
-    this.store.dispatch(quantityTakeoffManagerAction.removePropertyChangeset({ removePropertyChangesetRequest }));
   }
 
   clearDrawingSelection() {
@@ -130,10 +137,6 @@ export class QuantityTakeoffManagerFacade {
         parentToUpdate,
       })
     );
-  }
-
-  elementResetCompleted() {
-    this.store.dispatch(quantityTakeoffManagerAction.elementResetCompleted());
   }
 
   loadTakeoffManager(parentId?: string) {

@@ -126,6 +126,7 @@ test.describe('Estimate Items Tab — Trade Service count-based takeoff (UI)', (
 
   test('take off a count-based Trade Service item and verify audit-trail row', async ({
     page,
+    envConfig,
     sharedTakeoffEstimate,
   }) => {
     // Assigned BEFORE any UI step so `afterEach` can still delete the
@@ -139,7 +140,7 @@ test.describe('Estimate Items Tab — Trade Service count-based takeoff (UI)', (
     // single row whose itemDescription is supplied by the catalog,
     // not by the test. We capture that description from the create
     // POST response (below) and use it to match the audit-trail row.
-    const searchTerm = 'TP7102';
+    const searchTerm = envConfig.testData.tradeServiceCountCatalogNumber;
     const countQuantity = '5';
 
     // Step 2 — Land on /all-estimates, wait for the seeded estimate

@@ -17,6 +17,7 @@ import {
   EXCLUDED_NON_GEOMETRIC_IFC_CLASSES,
   getIfcClassNamesMapByItemTypes,
   getItemTypesByIndustry,
+  isQuantitativeProperty,
   OriginType,
   PsetDefinition,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -455,7 +456,7 @@ export class ConnectFileProcessor {
       const propertyType = customPropDef ? customPropDef.propertyType : psetDefMap.get(fieldName)?.propertyType;
 
       // Determine if this field is quantitative based on property type
-      const isQuantitative = this.isQuantitativeProperty(fieldName, propertyType);
+      const isQuantitative = isQuantitativeProperty(propertyType, fieldName);
 
       // Only convert to number if it's a quantitative property AND the value is not empty
       let value: string | number = change.value;
@@ -582,7 +583,7 @@ export class ConnectFileProcessor {
       if (values.length === 0) continue;
 
       // Determine field type and aggregate accordingly
-      if (this.isQuantitativeProperty(key, values[0].propertyType)) {
+      if (isQuantitativeProperty(values[0].propertyType, key)) {
         // Quantitative properties: Sum all existing values
         aggregatedProperties[key] = returnEntirePropertyDetail
           ? this.aggregateQuantitativeProperty(values)
@@ -596,23 +597,6 @@ export class ConnectFileProcessor {
     }
 
     return aggregatedProperties;
-  }
-
-  /**
-   * Determines if a property is quantitative (should be summed)
-   * @param key Property key
-   * @param propertyType The property's type
-   * @returns True if the property should be treated as a numeric value to sum
-   * @private
-   */
-  private isQuantitativeProperty(key: string, propertyType: PropertyType | null): boolean {
-    return (
-      propertyType === PropertyType.LengthMeasure ||
-      propertyType === PropertyType.AreaMeasure ||
-      propertyType === PropertyType.VolumeMeasure ||
-      propertyType === PropertyType.Count ||
-      key === 'count' // Count is always treated as a summable numeric property
-    );
   }
 
   /**
