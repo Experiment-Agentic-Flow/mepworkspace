@@ -7,4 +7,3 @@ export * from './lib/models/wbs-node-extended';
 export * from './lib/models/wbs-field-update';
 export * from './lib/models/wbs-update';
 export * from './lib/models/wbs-update-action.model';
-export * from './lib/utils/wbs-order-key.util';

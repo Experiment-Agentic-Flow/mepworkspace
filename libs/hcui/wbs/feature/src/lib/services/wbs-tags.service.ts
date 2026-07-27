@@ -1,12 +1,8 @@
 import { Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import {
-  computeTopBoundaryOrderKey,
-  materializeSequentialBaseline,
-  sortNodesByOrderKey,
-  WbsNode,
-} from '@hcworkspace/hcui/wbs/model';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { computeTopBoundaryOrderKey, materializeSequentialBaseline, sortNodesByOrderKey } from '@hcworkspace/hcui/wbs/util';
 import { Guid } from 'guid-typescript';
 import { Observable, Observer, filter, map, raceWith, take } from 'rxjs';
 import { cloneDeep } from 'lodash';

@@ -1,6 +1,6 @@
-import jestConfigBuilder from '../../../../../jest.config-builder.mts';
+import jestConfigBuilder from '../../../../jest.config-builder.mts';
 
-export default jestConfigBuilder('hcui/wbs/model', {
+export default jestConfigBuilder('hcui/wbs/util', {
   coverageThreshold: {
     global: {
       statements: 100,

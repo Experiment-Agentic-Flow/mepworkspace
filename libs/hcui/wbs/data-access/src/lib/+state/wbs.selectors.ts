@@ -1,5 +1,5 @@
 import { Tier } from '@hcworkspace/hcui/wbs/model';
-import { sortNodesByOrderKey } from '@hcworkspace/hcui/wbs/model';
+import { sortNodesByOrderKey } from '@hcworkspace/hcui/wbs/util';
 import { SortingService } from '@hcworkspace/shared/utilities/sorting';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { WbsReferenceData } from './../models/wbsReferenceData';

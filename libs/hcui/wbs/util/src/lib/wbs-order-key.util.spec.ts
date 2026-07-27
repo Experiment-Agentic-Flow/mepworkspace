@@ -1,3 +1,4 @@
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import {
   REBALANCE_THRESHOLD,
   computeBottomBoundaryOrderKey,
@@ -7,7 +8,6 @@ import {
   requiresRebalance,
   sortNodesByOrderKey,
 } from './wbs-order-key.util';
-import { WbsNode } from '../models/wbs-node';
 
 function createNode(overrides: Partial<WbsNode>): WbsNode {
   return {
