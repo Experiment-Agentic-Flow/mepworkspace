@@ -62,6 +62,10 @@ test.describe('Audit trail - Trade Service Replace Item (Single instance)', asyn
     estimatesApi,
   }) => {
     const searchTerm = envConfig.testData.tradeServiceCountCatalogNumber;
+    const replaceSearchTerm = envConfig.testData.tradeServiceReplaceCatalogNumber;
+    const topazContinentCode = envConfig.testData.tradeServiceTopazContinentCode;
+    const topazTradeDiscipline = envConfig.testData.tradeServiceTopazTradeDiscipline;
+    const takeoffCalls = envConfig.testData.tradeServiceTakeoffCalls;
     const count = 5;
 
     const licenseId = readConnectLicenseId(AUTH_FILE);
@@ -91,7 +95,10 @@ test.describe('Audit trail - Trade Service Replace Item (Single instance)', asyn
       industry,
       region,
       searchTerm,
-      count
+      count,
+      topazContinentCode,
+      topazTradeDiscipline,
+      takeoffCalls
     );
 
     estimateIdForCleanup = created.estimate.id;
@@ -122,7 +129,6 @@ test.describe('Audit trail - Trade Service Replace Item (Single instance)', asyn
     // ElectricalNA catalog — using a distinct catalog number from TP7102
     // ensures verifyRowAfterReplace asserts a real component swap, not a
     // no-op replace against the same item.
-    const replaceSearchTerm = envConfig.testData.tradeServiceReplaceCatalogNumber;
     await replacePanel.ensureProvider('Trade Service');
     await replacePanel.search(replaceSearchTerm);
 

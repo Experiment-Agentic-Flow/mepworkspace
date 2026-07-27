@@ -53,8 +53,11 @@ test.describe('Audit trail - Trade Service Replace Item (Multiple identical inst
     sharedTakeoffEstimate,
     estimatesApi,
   }) => {
-    const searchTerm = 'TP7102';
-    const replaceSearchTerm = 'TP7152';
+    const searchTerm = envConfig.testData.tradeServiceCountCatalogNumber;
+    const replaceSearchTerm = envConfig.testData.tradeServiceReplaceCatalogNumber;
+    const topazContinentCode = envConfig.testData.tradeServiceTopazContinentCode;
+    const topazTradeDiscipline = envConfig.testData.tradeServiceTopazTradeDiscipline;
+    const takeoffCalls = envConfig.testData.tradeServiceTakeoffCalls;
     const count = 5;
 
     const licenseId = readConnectLicenseId(AUTH_FILE);
@@ -77,7 +80,10 @@ test.describe('Audit trail - Trade Service Replace Item (Multiple identical inst
       industry,
       region,
       searchTerm,
-      count
+      count,
+      topazContinentCode,
+      topazTradeDiscipline,
+      takeoffCalls
     );
 
     estimateIdForCleanup = created.estimate.id;

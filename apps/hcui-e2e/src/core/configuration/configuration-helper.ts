@@ -486,6 +486,12 @@ export class ConfigurationHelper {
         raw,
         'tradeServiceLengthCatalogNumber'
       ),
+      tradeServiceTopazContinentCode: ConfigurationHelper.requireTestDataString(raw, 'tradeServiceTopazContinentCode'),
+      tradeServiceTopazTradeDiscipline: ConfigurationHelper.requireTestDataString(
+        raw,
+        'tradeServiceTopazTradeDiscipline'
+      ),
+      tradeServiceTakeoffCalls: ConfigurationHelper.requireTestDataPositiveInteger(raw, 'tradeServiceTakeoffCalls'),
       trimbleAssemblyNameCount: ConfigurationHelper.requireTestDataString(raw, 'trimbleAssemblyNameCount'),
       trimbleAssemblyNameLengthAndCount: ConfigurationHelper.requireTestDataString(
         raw,
@@ -508,7 +514,7 @@ export class ConfigurationHelper {
    */
   private static requireTestDataString(
     raw: Record<string, unknown>,
-    key: keyof IEnvironmentConfiguration['testData']
+    key: Exclude<keyof IEnvironmentConfiguration['testData'], 'tradeServiceTakeoffCalls'>
   ): string {
     const value = raw[key];
     if (value === undefined) {
@@ -520,6 +526,26 @@ export class ConfigurationHelper {
     if (typeof value !== 'string' || value.trim() === '') {
       throw new Error(
         `[ConfigurationHelper] "testData.${key}" must be a non-empty string, ` +
+          `got ${typeof value} (${JSON.stringify(value)}).`
+      );
+    }
+    return value;
+  }
+
+  /**
+   * Reads a required positive integer from `testData.<key>`.
+   */
+  private static requireTestDataPositiveInteger(raw: Record<string, unknown>, key: 'tradeServiceTakeoffCalls'): number {
+    const value = raw[key];
+    if (value === undefined) {
+      throw new Error(
+        `[ConfigurationHelper] Missing required "testData.${key}" in the environment JSON. ` +
+          `Check for a typo in the key name, or add the missing entry.`
+      );
+    }
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
+      throw new Error(
+        `[ConfigurationHelper] "testData.${key}" must be a positive integer, ` +
           `got ${typeof value} (${JSON.stringify(value)}).`
       );
     }

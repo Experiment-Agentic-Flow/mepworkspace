@@ -38,15 +38,13 @@ export class EstimateWithTakeoffItem {
     region: string,
     catalogNumber: string,
     count: number,
-    continentCode: string = 'NA',
-    tradeDiscipline: string = 'Electrical',
-    takeoffCalls: number = 2
+    continentCode: string,
+    tradeDiscipline: string,
+    takeoffCalls: number
   ): Promise<IEstimateWithTakeoffItem> {
     if (!Number.isInteger(takeoffCalls) || takeoffCalls < 1) {
       throw new Error(
-        `[EstimateWithTakeoffItem] takeoffCalls must be a positive integer. Received: ${JSON.stringify(
-          takeoffCalls
-        )}`
+        `[EstimateWithTakeoffItem] takeoffCalls must be a positive integer. Received: ${JSON.stringify(takeoffCalls)}`
       );
     }
 
