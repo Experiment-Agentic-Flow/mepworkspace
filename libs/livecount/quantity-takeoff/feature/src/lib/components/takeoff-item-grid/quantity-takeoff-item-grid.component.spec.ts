@@ -1699,6 +1699,12 @@ describe(TakeoffItemGridComponent.name, () => {
 
             expect(nextSpy).toHaveBeenCalled();
           });
+
+          it('should clear row selection on destroy', () => {
+            fixture.destroy();
+
+            expect(quantityTakeoffManagerFacade.clearRowsSelection).toHaveBeenCalled();
+          });
         });
 
         describe('viewToggleButtonClicked', () => {
@@ -2536,6 +2542,16 @@ describe(TakeoffItemGridComponent.name, () => {
       component.gridOptions.onInitNewRow(event as any);
 
       expect(event.data.origin).toBe(OriginType.manual);
+    });
+
+    it('should set parentId to null when initializing new row', () => {
+      mockDxGridInstance();
+      const event = {
+        data: {} as any,
+      };
+      component.gridOptions.onInitNewRow(event as any);
+
+      expect(event.data.parentId).toBeNull();
     });
 
     it('should set new row grid instance when initializing new row', () => {

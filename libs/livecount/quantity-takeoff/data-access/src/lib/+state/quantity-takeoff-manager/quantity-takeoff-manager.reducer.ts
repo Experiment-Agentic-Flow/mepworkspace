@@ -77,7 +77,10 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     fieldsToProject: action.value,
   })),
   on(quantityTakeoffManagerAction.rowsSelected, (state, action) => {
-    const selectedRows = state.selectedRows.filter((row) => row.parentId !== action.parentId);
+    // Normalize parentId to null so rows without an explicit parentId (e.g. manually
+    // added items) are still recognized as belonging to the same bucket as action.parentId,
+    // preventing stale duplicates from accumulating across selection changes.
+    const selectedRows = state.selectedRows.filter((row) => (row.parentId ?? null) !== (action.parentId ?? null));
     selectedRows.push(...action.items);
 
     return {
