@@ -97,6 +97,11 @@
     }
 
     &.dx-list-item-selected {
+      
+      .dx-item-content,
+      .dx-list-item-content {
+        background-color: $col_blue_pale;
+      }
 
       .option-checkmark {
         visibility: visible;
