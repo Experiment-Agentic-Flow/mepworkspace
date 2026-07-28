@@ -115,7 +115,10 @@ describe('TakeoffItemDataSourceConfig', () => {
         { provide: Store, useValue: storeMock },
         { provide: ModelsApi, useValue: mockModelsApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
-        { provide: CustomPropertiesFacade, useValue: MockService(CustomPropertiesFacade, { customProperties: signal([]) }) },
+        {
+          provide: CustomPropertiesFacade,
+          useValue: MockService(CustomPropertiesFacade, { customProperties: signal([]) }),
+        },
       ],
     });
   });
@@ -449,10 +452,12 @@ describe('TakeoffItemDataSourceConfig', () => {
       it('should return true when property name matches a custom property id', () => {
         // Arrange
         const customPropertiesFacade = TestBed.inject(CustomPropertiesFacade);
-        jest.spyOn(customPropertiesFacade, 'customProperties').mockReturnValue([
-          { id: 'custom-color', propertyType: PropertyType.StringValue} as PsetDefinition,
-          { id: 'custom-size', propertyType: PropertyType.LengthMeasure} as PsetDefinition,
-        ]);
+        jest
+          .spyOn(customPropertiesFacade, 'customProperties')
+          .mockReturnValue([
+            { id: 'custom-color', propertyType: PropertyType.StringValue } as PsetDefinition,
+            { id: 'custom-size', propertyType: PropertyType.LengthMeasure } as PsetDefinition,
+          ]);
 
         // Act
         const result = config['isCustomProperty']('custom-color');
@@ -618,8 +623,6 @@ describe('TakeoffItemDataSourceConfig', () => {
         await expect((ds as any).store().update(itemId, { count: { value: 5 } })).rejects.toThrow('Facade error');
       });
     });
-
-
   });
 
   describe('handleGridInsert', () => {

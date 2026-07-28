@@ -308,7 +308,10 @@ test.describe('Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate', () => {
     });
     await canvas.waitForReady();
 
-    const seedOrchResp = await canvas.placeCountAnnotationsAndCommit(seedCount);
+    // This test performs two orchestrator round-trips (seed + re-takeoff).
+    // The dev environment occasionally takes longer than the 90 s default;
+    // bump to 120 s to stay well within the 600 s test budget.
+    const seedOrchResp = await canvas.placeCountAnnotationsAndCommit(seedCount, undefined, 120_000);
     if (seedOrchResp.status() !== 202 || !seedOrchResp.ok()) {
       const body = await seedOrchResp.text().catch(() => '<unreadable body>');
       throw new Error(
@@ -503,7 +506,7 @@ test.describe('Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate', () => {
     await canvas.waitForReady();
     await canvas.waitForCountTool();
 
-    const reTakeoffOrchResp = await canvas.placeCountAnnotationsAndCommit(reTakeoffCount);
+    const reTakeoffOrchResp = await canvas.placeCountAnnotationsAndCommit(reTakeoffCount, undefined, 120_000);
     if (reTakeoffOrchResp.status() !== 202 || !reTakeoffOrchResp.ok()) {
       const body = await reTakeoffOrchResp.text().catch(() => '<unreadable body>');
       throw new Error(

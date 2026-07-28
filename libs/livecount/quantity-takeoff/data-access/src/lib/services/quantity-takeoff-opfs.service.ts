@@ -29,7 +29,12 @@ import {
 } from '../models/data-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { ElementCustomPropertyValues, isQuantitativeProperty, PropertyDetail, PropertyResetRequest } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ElementCustomPropertyValues,
+  isQuantitativeProperty,
+  PropertyDetail,
+  PropertyResetRequest,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { CustomPropertiesFacade } from '../+state/custom-properties/custom-properties.facade';
 import { CustomPropertiesService } from './custom-properties.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -509,7 +514,9 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     return forkJoin({
       accessToken: from(firstValueFrom(this.authenticateApi.accessToken$)),
       customPropertiesData: hasCustomProperties
-        ? this.customPropertiesService.getAllCustomPropertyValuesByEstimate().pipe(catchError(() => of([] as ElementCustomPropertyValues[])))
+        ? this.customPropertiesService
+            .getAllCustomPropertyValuesByEstimate()
+            .pipe(catchError(() => of([] as ElementCustomPropertyValues[])))
         : of([] as ElementCustomPropertyValues[]),
     }).pipe(
       switchMap(({ accessToken, customPropertiesData }) => {
@@ -650,7 +657,10 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     let resetSuccess: boolean;
     if (isElement) {
       resetSuccess = await this.updateEstimateElement(
-        takeoffEntry.id, takeoffEntry.parentId, fieldName, takeoffEntry[fieldName]
+        takeoffEntry.id,
+        takeoffEntry.parentId,
+        fieldName,
+        takeoffEntry[fieldName]
       );
     } else {
       resetSuccess = await this.updateEstimateItem(takeoffEntry.id, fieldName, takeoffEntry[fieldName]);
@@ -686,8 +696,10 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   }
 
   private async updateItemAfterElementReset(
-    parentId: string, fieldName: string,
-    originalModelValue: number | string, manuallyEditedValue: number | string
+    parentId: string,
+    fieldName: string,
+    originalModelValue: number | string,
+    manuallyEditedValue: number | string
   ): Promise<void> {
     try {
       const parentItem = await this.getEstimateItemById(parentId);
@@ -703,8 +715,10 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   }
 
   private async updateParentItemOnElementUpdate(
-    parentItem: ConnectFileItem, prop: string,
-    newValue: number | string, prevValue: number | string
+    parentItem: ConnectFileItem,
+    prop: string,
+    newValue: number | string,
+    prevValue: number | string
   ): Promise<void> {
     if (!parentItem[prop]) {
       console.warn(`Cannot update parent item: property "${prop}" does not exist on parent`);
@@ -720,8 +734,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       return;
     }
     if (quantitative) {
-      parentItem[prop].originalValue =
-        Number(parentItem[prop].originalValue) + (Number(newValue) - Number(prevValue));
+      parentItem[prop].originalValue = Number(parentItem[prop].originalValue) + (Number(newValue) - Number(prevValue));
     }
   }
 
@@ -731,7 +744,8 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   }
 
   private async resolveDescriptiveParentPropertyValueFromChildren(
-    parentItem: ConnectFileItem, prop: string
+    parentItem: ConnectFileItem,
+    prop: string
   ): Promise<string | null | undefined> {
     const childElements = await firstValueFrom(this.loadEstimateElementsByParentId(parentItem.id));
     const childPropertyValues = childElements.map((child) => child[prop]?.value);

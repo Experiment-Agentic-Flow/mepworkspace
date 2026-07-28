@@ -25,7 +25,7 @@ export class HcuiEstimateDataService extends EstimateDataService {
   copyEstimateWithTakeoff(estimateToCreate: EstimateToCreate): Observable<void> {
     const estimate = estimateToCreate.estimateViewModel;
     const customerForestId = estimateToCreate.customerForest;
-
+    
     const request = {
       transactionId: estimateToCreate.transactionId,
       isNewProject: estimateToCreate.generateNewProject,
@@ -35,7 +35,6 @@ export class HcuiEstimateDataService extends EstimateDataService {
         name: estimate.name,
         region: estimate.region,
         industry: estimate.industry,
-        estimatorName: estimate.estimatorName,
       } as HcuiEstimate,
       workBreakdownTreeList: estimate.workBreakdownTreeList,
       physicalDrawings: estimate.physicalDrawings,

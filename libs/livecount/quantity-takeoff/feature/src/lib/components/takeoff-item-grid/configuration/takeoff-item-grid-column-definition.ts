@@ -166,8 +166,9 @@ export class TakeoffItemGridColumnDefinition {
     });
   }
 
-  getCustomPropertyColumnConfiguration(id: string, name: string, unitSuffix: string, propertyType?: PropertyType) {
-    const isQuantitativeProperty = !!unitSuffix || propertyType === PropertyType.Count || propertyType === PropertyType.Number;
+  getNon3DPropertiesColumnConfiguration(id: string, name: string, unitSuffix: string, propertyType?: PropertyType) {
+    const isQuantitativeProperty =
+      !!unitSuffix || propertyType === PropertyType.Count || propertyType === PropertyType.Number;
     return createColumnOptions({
       width: 85,
       alignment: isQuantitativeProperty ? 'right' : 'left',

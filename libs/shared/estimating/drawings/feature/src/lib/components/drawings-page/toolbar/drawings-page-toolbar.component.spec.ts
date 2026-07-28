@@ -16,6 +16,7 @@ import { DrawingsPageToolbarAiComponent } from './ai/drawings-page-toolbar.ai.co
 import { DrawingsPageToolbarConnectComponent } from './connect/drawings-page-toolbar.connect.component';
 import { DrawingsPageToolbarDeleteComponent } from './delete/drawings-page-toolbar.delete.component';
 import { DrawingsPageToolbarDownloadComponent } from './download/drawings-page-toolbar.download.component';
+import { DrawingsPageToolbarExportComponent } from './export/drawings-page-toolbar.export.component';
 import { DrawingsPageToolbarComponent } from './drawings-page-toolbar.component';
 import { DrawingsPageToolbarSelectionComponent } from './selection/drawings-page-toolbar.selection.component';
 import { DrawingsPageToolbarSetScaleComponent } from './set-scale/drawings-page-toolbar.set-scale.component';
@@ -71,6 +72,7 @@ describe('DrawingsPageToolbarComponent', () => {
             MockComponent(DrawingsPageToolbarAiComponent),
             MockComponent(DrawingsPageToolbarDeleteComponent),
             MockComponent(DrawingsPageToolbarDownloadComponent),
+            MockComponent(DrawingsPageToolbarExportComponent),
             MockComponent(DrawingsPageToolbarSelectionComponent),
             MockComponent(DrawingsPageToolbarSetScaleComponent),
             MockComponent(DrawingsPageToolbarVersionComponent),

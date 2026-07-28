@@ -1,1 +1,6 @@
-<mep-grid id="wbsTagsGrid" [gridOptions]="gridOptions" (gridApiReady)="onGridApiReady($event)"></mep-grid>
+<mep-grid
+  id="wbsTagsGrid"
+  [gridOptions]="gridOptions"
+  (gridApiReady)="onGridApiReady($event)"
+  (onRowMoved)="onRowMoved.emit($event)"
+></mep-grid>
