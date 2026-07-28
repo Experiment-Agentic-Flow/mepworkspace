@@ -9,6 +9,25 @@ export interface IEstimateWithTakeoffItem {
   readonly lineItems: readonly IEstimateLineItem[];
 }
 
+export interface ITradeServiceTakeoffItemOptions {
+  readonly catalogNumber: string;
+  readonly count: number;
+  readonly continentCode: string;
+  readonly tradeDiscipline: string;
+  readonly takeoffCalls: number;
+}
+
+export interface ICreateEstimateWithTradeServiceItemOptions {
+  readonly estimateName: string;
+  readonly projectId: string;
+  readonly projectName: string;
+  readonly licenseId: string;
+  readonly customerForestId: string;
+  readonly industry: string;
+  readonly region: string;
+  readonly tradeServiceItem: ITradeServiceTakeoffItemOptions;
+}
+
 /**
  * Test helper that creates a fresh estimate and seeds it with a Trade Service
  * line item in a single helper call.
@@ -28,20 +47,17 @@ export class EstimateWithTakeoffItem {
     this.topazDiscoveryBaseUrl = topazDiscoveryBaseUrl.replace(/\/$/, '');
   }
 
-  async createEstimateWithTradeServiceItem(
-    estimateName: string,
-    projectId: string,
-    projectName: string,
-    licenseId: string,
-    customerForestId: string,
-    industry: string,
-    region: string,
-    catalogNumber: string,
-    count: number,
-    continentCode: string,
-    tradeDiscipline: string,
-    takeoffCalls: number
-  ): Promise<IEstimateWithTakeoffItem> {
+  async createEstimateWithTradeServiceItem({
+    estimateName,
+    projectId,
+    projectName,
+    licenseId,
+    customerForestId,
+    industry,
+    region,
+    tradeServiceItem,
+  }: ICreateEstimateWithTradeServiceItemOptions): Promise<IEstimateWithTakeoffItem> {
+    const { catalogNumber, count, continentCode, tradeDiscipline, takeoffCalls } = tradeServiceItem;
     if (!Number.isInteger(takeoffCalls) || takeoffCalls < 1) {
       throw new Error(
         `[EstimateWithTakeoffItem] takeoffCalls must be a positive integer. Received: ${JSON.stringify(takeoffCalls)}`

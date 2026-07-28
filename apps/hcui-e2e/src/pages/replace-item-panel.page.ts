@@ -82,6 +82,12 @@ export class ReplaceItemPanelPage extends BasePage {
    */
   readonly selectedReplacementRows: Locator;
 
+  /**
+   * DevExpress checkbox for "Replace all identical instances".
+   * Identified by `#replaceCheckbox` within the panel.
+   */
+  readonly replaceIdenticalCheckbox: Locator;
+
   constructor(page: Page) {
     super(page);
     const host = page.locator('#replaceItemSlider');
@@ -94,6 +100,7 @@ export class ReplaceItemPanelPage extends BasePage {
     this.replaceItemButton = host.locator('#replaceItemButton');
     this.searchTabButton = host.locator('a.toolbar-button#estimateTakeoffSearch');
     this.selectedReplacementRows = host.locator('#selectedReplacedItemGrid .dx-data-row');
+    this.replaceIdenticalCheckbox = host.locator('#replaceCheckbox').first();
   }
 
   /** @internal Not navigable directly. */
@@ -214,5 +221,38 @@ export class ReplaceItemPanelPage extends BasePage {
         'A replacement item must be selected via selectFirstResult() first.',
     }).toBeEnabled({ timeout: 10_000 });
     await this.replaceItemButton.click();
+  }
+
+  /**
+   * Set the "Replace all identical instances" checkbox state.
+   *
+   * Handles DevExpress checkbox detection by checking for:
+   * - `role='checkbox'` with `aria-checked` attribute, or
+   * - `.dx-checkbox-checked` class
+   *
+   * @param enabled - True to ensure the checkbox is checked, false to ensure it's unchecked.
+   */
+  async setReplaceIdenticalItems(enabled: boolean): Promise<void> {
+    await expect(this.replaceIdenticalCheckbox, {
+      message: 'Replace identical items checkbox (#replaceCheckbox) was not visible.',
+    }).toBeVisible({ timeout: 15_000 });
+
+    // Detect current checked state using DevExpress checkbox patterns
+    const roleCheckbox = this.replaceIdenticalCheckbox.locator("[role='checkbox']").first();
+    let isCurrentlyChecked = false;
+
+    if ((await roleCheckbox.count()) > 0) {
+      // ARIA checkbox pattern
+      isCurrentlyChecked = (await roleCheckbox.getAttribute('aria-checked')) === 'true';
+    } else {
+      // DevExpress class-based checkbox pattern
+      const className = (await this.replaceIdenticalCheckbox.getAttribute('class')) ?? '';
+      isCurrentlyChecked = className.includes('dx-checkbox-checked');
+    }
+
+    // Only click if the state needs to change
+    if (isCurrentlyChecked !== enabled) {
+      await this.replaceIdenticalCheckbox.click();
+    }
   }
 }

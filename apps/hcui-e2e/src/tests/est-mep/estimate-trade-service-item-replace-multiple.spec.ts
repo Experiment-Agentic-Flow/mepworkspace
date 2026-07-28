@@ -42,6 +42,18 @@ test.describe('Audit trail - Trade Service Replace Item (Multiple identical inst
       }
     }
 
+    if (estimateIdForCleanup) {
+      try {
+        await estimatesApi.deleteEstimate(estimateIdForCleanup);
+      } catch (e) {
+        console.error(
+          `[ReplaceItemTradeServiceItemMultiple] Failed to delete estimate ${estimateIdForCleanup}: ${
+            e instanceof Error ? e.message : String(e)
+          }`
+        );
+      }
+    }
+
     createdLineItemIds = [];
     estimateIdForCleanup = undefined;
   });
@@ -71,20 +83,22 @@ test.describe('Audit trail - Trade Service Replace Item (Multiple identical inst
       envConfig.topazComponentDiscoveryBaseUrl ?? envConfig.baseUrl
     );
 
-    const created = await estimateWithItemHelper.createEstimateWithTradeServiceItem(
-      `Estimate-${randomUUID()}`,
-      sharedTakeoffEstimate.projectId,
-      sharedTakeoffEstimate.projectName,
+    const created = await estimateWithItemHelper.createEstimateWithTradeServiceItem({
+      estimateName: `Estimate-${randomUUID()}`,
+      projectId: sharedTakeoffEstimate.projectId,
+      projectName: sharedTakeoffEstimate.projectName,
       licenseId,
       customerForestId,
       industry,
       region,
-      searchTerm,
-      count,
-      topazContinentCode,
-      topazTradeDiscipline,
-      takeoffCalls
-    );
+      tradeServiceItem: {
+        catalogNumber: searchTerm,
+        count,
+        continentCode: topazContinentCode,
+        tradeDiscipline: topazTradeDiscipline,
+        takeoffCalls,
+      },
+    });
 
     estimateIdForCleanup = created.estimate.id;
     const originalItemDescription = created.lineItem.itemDescription ?? '';
@@ -129,21 +143,7 @@ test.describe('Audit trail - Trade Service Replace Item (Multiple identical inst
     await replacePanel.verifySelectedReplacement(replaceSearchTerm);
 
     // Replace all identical instances from the audit trail.
-    const replaceIdenticalCheckbox = page.locator('#replaceCheckbox').first();
-    await expect(replaceIdenticalCheckbox).toBeVisible({ timeout: 15_000 });
-
-    const roleCheckbox = replaceIdenticalCheckbox.locator("[role='checkbox']").first();
-    let isChecked = false;
-    if ((await roleCheckbox.count()) > 0) {
-      isChecked = (await roleCheckbox.getAttribute('aria-checked')) === 'true';
-    } else {
-      const className = (await replaceIdenticalCheckbox.getAttribute('class')) ?? '';
-      isChecked = className.includes('dx-checkbox-checked');
-    }
-
-    if (!isChecked) {
-      await replaceIdenticalCheckbox.click();
-    }
+    await replacePanel.setReplaceIdenticalItems(true);
 
     const replaceLineItemResponse = page.waitForResponse(
       (resp) =>

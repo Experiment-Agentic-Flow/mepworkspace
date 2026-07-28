@@ -12,7 +12,7 @@ import { EstimatePage } from '../../pages/estimate.page';
 import { AUTH_FILE } from '../../auth/constants';
 import { readConnectLicenseId, readUserApplicationSettings } from '../../auth/token-helper';
 import { EstimateWithTakeoffItem } from '../../apis/estimates/estimateWithTakeoffItem';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 
 /**
  * Replace a count-based Trade Service item from the audit trail via the
@@ -27,30 +27,44 @@ import { v4 as uuidv4 } from 'uuid';
 test.describe('Audit trail - Trade Service Replace Item (Single instance)', async () => {
   test.setTimeout(300_000);
 
-  /** Captured from the line-item create POST so afterEach can delete it. */
-  let createdLineItemId: string | undefined;
+  /** Captured from the line-item create POST so afterEach can delete them. */
+  let createdLineItemIds: string[] = [];
   /** Cached for cleanup so we don't have to re-resolve from the fixture. */
   let estimateIdForCleanup: string | undefined;
 
   test.beforeEach(() => {
     // Reset cleanup state for each test run so afterEach only deletes the
-    // line item created by the current scenario.
-    createdLineItemId = undefined;
+    // line item(s) created by the current scenario.
+    createdLineItemIds = [];
     estimateIdForCleanup = undefined;
   });
 
   await test.afterEach(async ({ estimatesApi }) => {
-    if (createdLineItemId && estimateIdForCleanup) {
+    if (createdLineItemIds.length > 0 && estimateIdForCleanup) {
+      const uniqueIds = Array.from(new Set(createdLineItemIds.filter(Boolean)));
       try {
-        await estimatesApi.deleteLineItem(estimateIdForCleanup, createdLineItemId);
+        await estimatesApi.deleteLineItems(estimateIdForCleanup, uniqueIds);
       } catch (e) {
         console.error(
-          `[ReplaceItemTradeServiceItem] Failed to delete line item ${createdLineItemId} ` +
+          `[ReplaceItemTradeServiceItem] Failed to delete line item(s) ${uniqueIds.join(', ')} ` +
             `from estimate ${estimateIdForCleanup}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
-    createdLineItemId = undefined;
+
+    if (estimateIdForCleanup) {
+      try {
+        await estimatesApi.deleteEstimate(estimateIdForCleanup);
+      } catch (e) {
+        console.error(
+          `[ReplaceItemTradeServiceItem] Failed to delete estimate ${estimateIdForCleanup}: ${
+            e instanceof Error ? e.message : String(e)
+          }`
+        );
+      }
+    }
+
+    createdLineItemIds = [];
     estimateIdForCleanup = undefined;
   });
 
@@ -86,23 +100,25 @@ test.describe('Audit trail - Trade Service Replace Item (Single instance)', asyn
     // pulled from the shared fixture (to takeoff into an existing project),
     // while the estimate itself is created (and torn down) per test run so
     // this scenario can't collide with other tests sharing that estimate
-    const created = await estimateWithItemHelper.createEstimateWithTradeServiceItem(
-      `Estimate-${uuidv4()}`,
-      sharedTakeoffEstimate.projectId,
-      sharedTakeoffEstimate.projectName,
+    const created = await estimateWithItemHelper.createEstimateWithTradeServiceItem({
+      estimateName: `Estimate-${randomUUID()}`,
+      projectId: sharedTakeoffEstimate.projectId,
+      projectName: sharedTakeoffEstimate.projectName,
       licenseId,
       customerForestId,
       industry,
       region,
-      searchTerm,
-      count,
-      topazContinentCode,
-      topazTradeDiscipline,
-      takeoffCalls
-    );
+      tradeServiceItem: {
+        catalogNumber: searchTerm,
+        count,
+        continentCode: topazContinentCode,
+        tradeDiscipline: topazTradeDiscipline,
+        takeoffCalls,
+      },
+    });
 
     estimateIdForCleanup = created.estimate.id;
-    createdLineItemId = created.lineItem.id;
+    createdLineItemIds = created.lineItems.map((li) => li.id);
 
     // Navigate to the newly created estimate (loads fresh with the item already in DB)
     const allEstimatesPage = new AllEstimatesPage(page);
@@ -217,12 +233,12 @@ test.describe('Audit trail - Trade Service Replace Item (Single instance)', asyn
       });
 
       if (replacementItem && typeof replacementItem['id'] === 'string' && replacementItem['id']) {
-        createdLineItemId = replacementItem['id'] as string;
+        createdLineItemIds = [replacementItem['id'] as string];
       } else {
         console.warn(
           `[ReplaceItemTradeServiceItem] Could not resolve replacement id from audit-trail for description="${targetDesc}". Cleanup will skip deleting the replacement.`
         );
-        createdLineItemId = undefined;
+        createdLineItemIds = [];
       }
     } catch (e) {
       console.warn(
@@ -230,7 +246,7 @@ test.describe('Audit trail - Trade Service Replace Item (Single instance)', asyn
           e instanceof Error ? e.message : String(e)
         }. Cleanup will skip deleting the replacement.`
       );
-      createdLineItemId = undefined;
+      createdLineItemIds = [];
     }
   });
 });
