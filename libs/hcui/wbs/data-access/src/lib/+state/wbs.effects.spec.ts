@@ -1513,7 +1513,7 @@ describe('WbsEffects', () => {
       expect(wbsService.updateWbsTags).toHaveBeenCalledTimes(1);
     });
 
-    it('should show a distinct reorder-failure toaster and dispatch bulkUpdateNodesFailure with isReorder set when a reorder save fails (AC6)', () => {
+    it('should show a distinct reorder-failure toaster and dispatch bulkUpdateNodesFailure with isReorder set when a reorder save fails', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       jest.spyOn(wbsFacade, 'defaultNodeCopies$', 'get').mockReturnValue(of([]));
 
@@ -1547,7 +1547,7 @@ describe('WbsEffects', () => {
         hot('a', { a: WbsActions.bulkUpdateNodesFailure({ nodes: wbsTags, isReorder: true }) })
       );
 
-      expect(translocoService.translate).toHaveBeenCalledWith('workBreakdownStructure.workBreakdownData.reorderTagFail');
+      expect(translocoService.translate).toHaveBeenCalledWith('workBreakdownStructure.workBreakdownData.saveTagFail');
       expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
     });
   });
