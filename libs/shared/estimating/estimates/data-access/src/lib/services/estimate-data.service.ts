@@ -53,9 +53,11 @@ export class EstimateDataService {
   }
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
+    const { createdDate, estimatorName, ...createEstimateRequest } = estimate;
+
     return this.httpClient.post<Estimate>(
       `${this.estimateDataURI}/${this.estimateDataV2}`,
-      estimate,
+      createEstimateRequest,
       this.requestOptions
     );
   }
@@ -80,12 +82,14 @@ export class EstimateDataService {
     customerForestId?: string,
     transactionId?: string
   ): Observable<any> {
+    const { createdDate, estimatorName, ...createEstimateRequest } = estimate;
+
     const request = {
       transactionId: transactionId,
       isNewProject: isNewProject,
       correlationId: Guid.create().toString(),
       templateEstimateId: templateEstimateId,
-      newEstimate: estimate,
+      newEstimate: createEstimateRequest,
       projectId: projectInfo.projectId,
       projectName: projectInfo.projectName,
       trimbleConnectLicenseId: projectInfo.trimbleConnectLicenseId,

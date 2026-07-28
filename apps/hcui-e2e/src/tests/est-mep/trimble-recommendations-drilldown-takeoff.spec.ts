@@ -8,11 +8,15 @@
 import { test, expect } from '../../fixtures/index';
 import type { IEstimateLineItem } from '../../core/configuration/types';
 import { AllEstimatesPage } from '../../pages/all-estimates.page';
-import { AuditTrailGridPage } from '../../pages/audit-trail-grid.page';
 import { EstimatePage } from '../../pages/estimate.page';
 import type { AssemblyTakeoffPanelPage } from '../../pages/assembly-takeoff-panel.page';
 import type { LibraryTakeoffPanelPage } from '../../pages/library-takeoff-panel.page';
 import type { FavoritesResultSource } from '../../pages/favorites-tab.page';
+import {
+  assertSingleAuditRowMatches,
+  verifyAuditTrailChildren,
+  type AuditTrailRowExpectation,
+} from '../../utils/audit-trail-assertions';
 
 /**
  * HON-38431 — Drill into the platform-seeded
@@ -88,120 +92,6 @@ import type { FavoritesResultSource } from '../../pages/favorites-tab.page';
  *   exercises the decimal-precision path; HON-38431 does not
  *   need to).
  */
-
-/**
- * Per-row cell expectations for the audit-trail subset check.
- * Mirrors HON-38421's split-by-type shape so the same numeric-zero
- * normalisation works against the grid's `precisionTwoCell` rendering.
- */
-interface AuditTrailRowExpectation {
-  readonly text: Readonly<Record<string, string>>;
-  readonly numeric: Readonly<Record<string, number>>;
-}
-
-/**
- * Assert that the **single** audit-trail parent row matching
- * `description` carries the expected cell values. Polls until the
- * snapshot matches within the timeout. Identical shape to HON-38421's
- * `assertSingleAuditRowMatches` — factored out here too rather than
- * shared because the two specs deliberately keep their inline
- * helpers independent (see HON-38420 / HON-38421 / HON-38428 for the
- * "don't promote until three callers agree on the contract" pattern).
- */
-async function assertSingleAuditRowMatches(
-  auditTrail: AuditTrailGridPage,
-  description: string,
-  expected: AuditTrailRowExpectation
-): Promise<void> {
-  const textFields = Object.keys(expected.text);
-  const numericFields = Object.keys(expected.numeric);
-  const allFields = [...textFields, ...numericFields];
-
-  await expect
-    .poll(
-      async () => {
-        const snapshot = await auditTrail.getCellValuesForRow(description, allFields);
-        if (snapshot === null) return null;
-        const normalised: Record<string, string | number> = {};
-        for (const field of textFields) {
-          normalised[field] = snapshot[field];
-        }
-        for (const field of numericFields) {
-          // Empty cell normalises to 0 — same contract HON-38253 /
-          // HON-38322 / HON-38340 / HON-38421 / HON-38428 use against
-          // DevExtreme's `precisionTwoCell` template.
-          normalised[field] = snapshot[field] === '' ? 0 : Number(snapshot[field]);
-        }
-        return normalised;
-      },
-      { timeout: 60_000 }
-    )
-    .toEqual({ ...expected.text, ...expected.numeric });
-}
-
-/**
- * Verify the audit-trail child rows of an assembly takeoff against
- * the create POST response's `children` array. Positional pairing
- * (description match per index), mirroring HON-38420 / HON-38428.
- *
- * The caller is responsible for asserting `apiChildren.length > 0`
- * BEFORE invoking this helper — for HON-38431 the Assembly source
- * always implies at least one child (every Trimble assembly in the
- * Recommendations catalog has components), so a zero-children
- * response is a regression. The pre-call guard fails fast with a
- * spec-specific message rather than letting the cardinality check
- * inside the helper conflate "regression" with "edge case".
- */
-async function verifyAuditTrailChildren(
-  auditTrail: AuditTrailGridPage,
-  apiResponse: IEstimateLineItem,
-  parentDescription: string
-): Promise<void> {
-  const apiChildrenRaw = Array.isArray(apiResponse.children) ? apiResponse.children : [];
-  const apiChildren = apiChildrenRaw as readonly Record<string, unknown>[];
-
-  await auditTrail.expandRowByDescription(parentDescription);
-
-  const detailSnapshot = await auditTrail.snapshotAllAssemblyDetailRows();
-
-  // Cardinality first — surfaces a structural mismatch with a clear
-  // diagnostic before any per-row comparison can mis-align by index.
-  expect(
-    detailSnapshot.length,
-    `[TrimbleRecommendationsDrilldownTakeoff] Positional cardinality mismatch ` +
-      `— the create POST returned ${apiChildren.length} children, but the ` +
-      `audit-trail detail grid rendered ${detailSnapshot.length} rows. If the ` +
-      `API is source of truth, either the grid filtered/grouped some rows (a ` +
-      `product bug) or our snapshot helper missed rows below the bottom of ` +
-      `the virtualised viewport (a harness bug — check ` +
-      `snapshotAllAssemblyDetailRows's scroll-sweep loop).`
-  ).toBe(apiChildren.length);
-
-  // Per-row description match — positional. Catches API/grid
-  // sort-order drift with a one-line diagnostic rather than the
-  // N-row blast radius the full-field verifier would produce.
-  for (let i = 0; i < apiChildren.length; i++) {
-    const child = apiChildren[i];
-    const dom = detailSnapshot[i];
-    const apiDescription = typeof child.itemDescription === 'string' ? child.itemDescription : '';
-    expect(
-      apiDescription,
-      `[TrimbleRecommendationsDrilldownTakeoff] Child at API index ${i} is ` +
-        `missing an itemDescription, which is required for the positional ` +
-        `match. Child body: ${JSON.stringify(child).slice(0, 800)}`
-    ).toBeTruthy();
-    const expectedNormalised = AuditTrailGridPage.normalizeCellText(apiDescription);
-    expect(
-      dom.itemDescription,
-      `[TrimbleRecommendationsDrilldownTakeoff:child[index=${i}]] Positional ` +
-        `description mismatch — detail grid row at index ${i} renders ` +
-        `"${dom.itemDescription}" but the create POST's child at the same ` +
-        `index has itemDescription "${expectedNormalised}". The detail grid's ` +
-        `render order has drifted from the API order — a sort-key change ` +
-        `would be the most likely cause.`
-    ).toBe(expectedNormalised);
-  }
-}
 
 test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
   // Same 300 s budget as the sibling assembly takeoff specs. The
@@ -553,7 +443,12 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
           `create POST response body for the empty/missing children array.`
       ).toBeGreaterThan(0);
 
-      await verifyAuditTrailChildren(auditTrail, created, assemblyDescription);
+      await verifyAuditTrailChildren(
+        auditTrail,
+        created,
+        assemblyDescription,
+        'TrimbleRecommendationsDrilldownTakeoff'
+      );
     }
   });
 });

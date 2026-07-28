@@ -15,8 +15,10 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import {
+  amberCellNotificationOption,
   createExtensionMethods,
   createSelectionOptions,
+  createMEPCellNotification,
   greenCellNotificationOption,
   MEPGridComponent,
   MEPGridOptions,
@@ -55,7 +57,7 @@ import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distr
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { NotificationService } from '../../services/notification.service';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, LaborOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
@@ -527,12 +529,42 @@ export class SummaryGridComponent implements OnInit {
     if (cell.column.dataField === this.summaryGridColumnDefinition.unitPrice.dataField) {
       return this.showPricingUpdateCellNotification(cell);
     }
+
+    if (cell.column.dataField === this.summaryGridColumnDefinition.labor.dataField) {
+      return this.showLaborCellNotification(cell);
+    }
+
+    return;
   };
 
   private showPricingUpdateCellNotification(cell) {
     const notification = greenCellNotificationOption();
     notification.visible = this.priceUpdateItems[cell.data.itemId];
     return notification;
+  }
+
+  private showLaborCellNotification(cell: { data?: any; column?: Column }) {
+    if (!cell?.column) {
+      return;
+    }
+
+    if (cell.data?.laborOrigin === LaborOrigin.UserDefined) {
+      return createMEPCellNotification({
+        iconMode: 'image',
+        iconImageUrl: './assets/images/user-icon.svg',
+        tooltip: this.translocoService.translate('takeoffSharedUi.notifications.laborUserIconTooltip'),
+        visible: true,
+      });
+    }
+
+    if (!(cell.data?.[cell.column.dataField] > 0)) {
+      const notification = amberCellNotificationOption();
+      notification.tooltip = this.translocoService.translate('takeoffSharedUi.notifications.missingLaborTooltip');
+      notification.visible = true;
+      return notification;
+    }
+
+    return;
   }
 
   private localizeNumber = (

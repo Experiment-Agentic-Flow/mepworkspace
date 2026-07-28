@@ -667,4 +667,28 @@ describe('Calculate', () => {
       expect(areInside).toBe(true);
     });
   });
+
+  describe('edge proximity', () => {
+    const createEdges = (): Array<[fabric.Point, fabric.Point]> => [[new fabric.Point(10, 0), new fabric.Point(20, 0)]];
+
+    it('should return true when a point is within the edge tolerance', () => {
+      expect(Calculate.isPointNearEdges(new fabric.Point(15, 4), createEdges(), 5)).toBe(true);
+    });
+
+    it('should return false when a point is outside the edge tolerance', () => {
+      expect(Calculate.isPointNearEdges(new fabric.Point(15, 6), createEdges(), 5)).toBe(false);
+    });
+
+    it('should return the nearest endpoint distance when the projection is outside the segment', () => {
+      expect(Calculate.distancePointToSegment(0, 0, 10, 0, 20, 0)).toBe(10);
+    });
+
+    it('should return the perpendicular distance when the projection is on the segment', () => {
+      expect(Calculate.distancePointToSegment(10, 5, 0, 0, 20, 0)).toBe(5);
+    });
+
+    it('should return the vertex distance when the segment has zero length', () => {
+      expect(Calculate.distancePointToSegment(3, 4, 0, 0, 0, 0)).toBe(5);
+    });
+  });
 });
