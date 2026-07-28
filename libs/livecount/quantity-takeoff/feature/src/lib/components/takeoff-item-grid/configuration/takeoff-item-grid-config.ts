@@ -20,6 +20,7 @@ import {
   getUnitForPropertyType,
   QuantityTakeoffManagerFacade,
   CustomPropertiesFacade,
+  MergePropertiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { distinctUntilChanged, filter, firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
@@ -54,6 +55,7 @@ export class TakeoffItemGridConfig {
   is3DViewerVisible: boolean = true;
 
   private readonly customPropertiesFacade = inject(CustomPropertiesFacade);
+  private readonly mergePropertiesFacade = inject(MergePropertiesFacade);
 
   constructor(
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
@@ -213,7 +215,11 @@ export class TakeoffItemGridConfig {
     if (cell.column.name === this.takeoffItemGridColumnDefinition.count.name) return PropertyType.Number;
 
     // getPropertyTypeFromPropertyKey checks custom properties first, then model active properties
-    return getPropertyTypeFromPropertyKey(cell.column.name, this.modelsList, this.customPropertiesFacade.customProperties());
+    return getPropertyTypeFromPropertyKey(
+      cell.column.name,
+      this.modelsList,
+      this.customPropertiesFacade.customProperties()
+    );
   };
 
   getPropertiesColumnConfiguration(columnName: string) {
@@ -227,7 +233,7 @@ export class TakeoffItemGridConfig {
       this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale
     );
     const unitSuffix = unitSymbol ? ` (${unitSymbol})` : '';
-    return this.takeoffItemGridColumnDefinition.getCustomPropertyColumnConfiguration(
+    return this.takeoffItemGridColumnDefinition.getNon3DPropertiesColumnConfiguration(
       column.id,
       column.name,
       unitSuffix,
@@ -236,7 +242,11 @@ export class TakeoffItemGridConfig {
   }
 
   getUnitFor3DPropertyColumn(columnName: string): string {
-    const propertyType = getPropertyTypeFromPropertyKey(columnName, this.modelsList, this.customPropertiesFacade.customProperties());
+    const propertyType = getPropertyTypeFromPropertyKey(
+      columnName,
+      this.modelsList,
+      this.customPropertiesFacade.customProperties()
+    );
     if (propertyType === undefined) {
       return '';
     }
@@ -292,7 +302,20 @@ export class TakeoffItemGridConfig {
       });
     });
 
-    // Sort all activated columns (3D + custom) together by activated date
+    // Collect merge property columns
+    const mergeProperties = this.mergePropertiesFacade.mergedProperties();
+    mergeProperties.forEach((mp) => {
+      activatedColumns.push({
+        columnOption: this.getCustomPropertyColumnConfig({
+          id: mp.id,
+          name: mp.name,
+          type: PropertyType[mp.dataType as keyof typeof PropertyType],
+        } as PropertyInfo),
+        activatedDate: new Date(mp.activatedDate),
+      });
+    });
+
+    // Sort all activated columns (3D + custom + merge) together by activated date
     activatedColumns.sort((a, b) => a.activatedDate.getTime() - b.activatedDate.getTime());
 
     return [

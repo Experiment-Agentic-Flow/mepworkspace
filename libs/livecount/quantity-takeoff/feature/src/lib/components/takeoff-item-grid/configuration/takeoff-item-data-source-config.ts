@@ -10,7 +10,11 @@ import {
   SOURCE_FILE_ID_KEY,
   CustomPropertiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { OriginType, getPropertyTypeFromPropertyKey, isQuantitativeProperty } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  OriginType,
+  getPropertyTypeFromPropertyKey,
+  isQuantitativeProperty,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import DataSource from 'devextreme/data/data_source';
 import CustomStore from 'devextreme/data/custom_store';
 import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
@@ -267,7 +271,11 @@ export class TakeoffItemDataSourceConfig {
         return;
       }
 
-      const propertyType = getPropertyTypeFromPropertyKey(key, this.modelsList, this.customPropertiesFacade.customProperties());
+      const propertyType = getPropertyTypeFromPropertyKey(
+        key,
+        this.modelsList,
+        this.customPropertiesFacade.customProperties()
+      );
 
       if (propertyType !== undefined) {
         const unit = prop.unit || getUnitForPropertyType(propertyType, isMetric);
@@ -418,7 +426,11 @@ export class TakeoffItemDataSourceConfig {
     newValue: string | number
   ): void {
     const isManualTakeoff = item.origin === OriginType.manual;
-    const propertyType = getPropertyTypeFromPropertyKey(propertyName, this.modelsList, this.customPropertiesFacade.customProperties());
+    const propertyType = getPropertyTypeFromPropertyKey(
+      propertyName,
+      this.modelsList,
+      this.customPropertiesFacade.customProperties()
+    );
     // Convert to a real number for quantitative properties — the incoming newValue may arrive as a
     // string (e.g. from a DevExtreme editor on a row that didn't previously have this property, or
     // from data loaded via JSON round-trip), even when the column's dataType is 'number'.
@@ -547,7 +559,11 @@ export class TakeoffItemDataSourceConfig {
 
       // Case 1: Property doesn't exist on parent - create it
       if (!parentProp) {
-        const propertyType = getPropertyTypeFromPropertyKey(key, this.modelsList, this.customPropertiesFacade.customProperties());
+        const propertyType = getPropertyTypeFromPropertyKey(
+          key,
+          this.modelsList,
+          this.customPropertiesFacade.customProperties()
+        );
         parentItem[key] = this.createNewPropertyDetail(recomputedValue, false, propertyType);
         continue;
       }
