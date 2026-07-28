@@ -413,6 +413,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
   }
 
   ngOnDestroy(): void {
+    this.autocountApi.clearReviewPanelTemplate();
     this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId, this.transactionId);
     this.splitWindowDrawingFacade.combineWindowDrawing();
   }

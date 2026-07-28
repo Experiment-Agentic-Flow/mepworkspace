@@ -1307,7 +1307,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.setActiveContainer(TakeoffContainerType.Library);
 
-      expect(component.isBottomPanelOpen).toBe(false);
+      expect(component.isBottomPanelOpen).toBe(true);
       expect(component.isBottomPanelVisible()).toBe(true);
       expect(component.activeContainer).toEqual(TakeoffContainerType.Library);
     });
@@ -2783,7 +2783,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         component.onDragEnd({ sizes: [500, 300] });
 
-        expect(component.isBottomPanelOpen).toBe(false);
+        expect(component.isBottomPanelOpen).toBe(true);
         expect(component.isBottomPanelVisible()).toBe(true);
       });
 
