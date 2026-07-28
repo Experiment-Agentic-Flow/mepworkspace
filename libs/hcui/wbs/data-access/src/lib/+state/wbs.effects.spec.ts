@@ -1496,7 +1496,12 @@ describe('WbsEffects', () => {
       expect(effects.bulkUpdateNodes$).toBeObservable(
         hot('a', {
           a: WbsActions.bulkUpdateNodesSuccess({
-            nodes: wbsTags,
+            nodes: [
+              {
+                ...wbsTags[0],
+                isDefaultNodeCopy: false,
+              },
+            ],
             defaultDeletedNodes: [],
             forestId: 'forestId',
             treeId: 'treeId',
