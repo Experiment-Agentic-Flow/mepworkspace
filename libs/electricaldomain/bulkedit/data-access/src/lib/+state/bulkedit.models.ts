@@ -752,6 +752,8 @@ export interface DisplayableViewDistributionBoard extends ViewDistributionBoard 
   diversityModeDisplayName?: string | null;
   diversityBreakdownByPhaseDisplayName?: string | null;
   demandThresholdDisplayName?: string | null;
+  displayableNoOfWays?: DisplayableNumericProperty | null;
+  displayableManualDiversity?: DisplayableManualDiversity | null;
 }
 
 export interface ApplyResponseForMultipleBoards {
@@ -784,7 +786,7 @@ export interface BatchUpdateDistributionBoardsRequest {
 }
 
 export interface BatchUpdateDistributionBoardResult {
-  distributionBoardId: string;
+  boardId: string;
   currentState: DisplayableViewDistributionBoard | null;
   refusedFields: string[];
   validations: string[];
@@ -802,4 +804,24 @@ export interface ViewDistributionBoardPatch {
   diversityBreakdownByPhase?: string | null;
   demandThreshold?: number | null;
   noOfWays?: number | null;
+}
+
+export interface DisplayableDistributionBoard extends ViewDistributionBoard {
+  id?: string;
+  name?: string;
+  discriminator?: string;
+  description?: string;
+  connectionTypeDisplayName?: string;
+  diversityModeDisplayName?: string;
+}
+
+export interface DisplayableNumericProperty {
+  available?: boolean | null;
+  validation?: NumberValidation | null;
+}
+
+export interface DisplayableManualDiversity {
+  l1?: DisplayableNumericProperty | null;
+  l2?: DisplayableNumericProperty | null;
+  l3?: DisplayableNumericProperty | null;
 }

@@ -757,11 +757,40 @@ const reducer = createReducer(
       modifiedDistributionBoardIds: [...state.modifiedDistributionBoardIds, ...batchIds],
     };
   }),
-  on(BulkEditActions.batchUpdateDistributionBoardsSuccess, (state) => ({
-    ...state,
-    batchUpdatingDistributionBoards: false,
-    batchUpdateError: null,
-  })),
+
+  on(BulkEditActions.batchUpdateDistributionBoardsSuccess, (state, { response }) => {
+    const updatedDistributionBoards = state.bulkDistributionBoards.map((db) => {
+      const result = response.results.find((r) => r.boardId === db.id);
+      if (result?.currentState) {
+        return result.currentState;
+      }
+      return db;
+    });
+
+    // Invalidate loadRowOptions for all loads that were updated,
+    // because the server may have coerced dependent fields
+    const updatedDistributionBoardOptions = { ...state.distributionBoardRowOptions };
+    for (const result of response.results) {
+      if (updatedDistributionBoardOptions[result.boardId]) {
+        updatedDistributionBoardOptions[result.boardId] = {
+          distributionBoardId: result.boardId,
+          stateHash: null,
+          options: null,
+          loading: false,
+          error: null,
+        };
+      }
+    }
+
+    return {
+      ...state,
+      batchUpdatingDistributionBoards: false,
+      batchUpdateError: null,
+      bulkDistributionBoards: updatedDistributionBoards,
+      distributionBoardRowOptions: updatedDistributionBoardOptions,
+    };
+  }),
+
   on(BulkEditActions.batchUpdateDistributionBoardsFailure, (state, { error }) => ({
     ...state,
     batchUpdatingDistributionBoards: false,
