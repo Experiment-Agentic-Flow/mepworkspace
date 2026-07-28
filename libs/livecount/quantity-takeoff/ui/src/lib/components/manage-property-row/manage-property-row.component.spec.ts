@@ -5,7 +5,7 @@ import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { ManagePropertyRowComponent } from './manage-property-row.component';
 import { MultiSelectDropdownComponent } from '../multi-select-dropdown/multi-select-dropdown.component';
 import { QueryList } from '@angular/core';
-import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, PropertyOrigin, PropertyType } from '@hcworkspace/livecount/models/model';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockModule } from 'ng-mocks';
 import { CommonModule } from '@angular/common';
@@ -175,6 +175,52 @@ describe('ManagePropertyRowComponent', () => {
         PropertyType.Number,
         PropertyType.Count,
       ]);
+    });
+  });
+
+  describe('isCustomProperty', () => {
+    it('should return true when propertyOrigin is Custom', () => {
+      // Arrange
+      const property = { id: 'p1', name: 'Prop 1', propertyOrigin: PropertyOrigin.Custom } as PropertyInfo;
+
+      // Act
+      const result = component.isCustomProperty(property);
+
+      // Assert
+      expect(result).toBe(true);
+    });
+
+    it('should return false when propertyOrigin is Model3D', () => {
+      // Arrange
+      const property = { id: 'p1', name: 'Prop 1', propertyOrigin: PropertyOrigin.Model3D } as PropertyInfo;
+
+      // Act
+      const result = component.isCustomProperty(property);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return false when propertyOrigin is Merged', () => {
+      // Arrange
+      const property = { id: 'p1', name: 'Prop 1', propertyOrigin: PropertyOrigin.Merged } as PropertyInfo;
+
+      // Act
+      const result = component.isCustomProperty(property);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return false when propertyOrigin is undefined', () => {
+      // Arrange
+      const property = { id: 'p1', name: 'Prop 1' } as PropertyInfo;
+
+      // Act
+      const result = component.isCustomProperty(property);
+
+      // Assert
+      expect(result).toBe(false);
     });
   });
 
