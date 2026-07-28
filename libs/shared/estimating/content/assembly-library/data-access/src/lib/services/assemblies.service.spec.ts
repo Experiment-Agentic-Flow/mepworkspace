@@ -337,7 +337,7 @@ describe('AssembliesService', () => {
       assembliesService.getDesignations('listId', ["decendent1", "decendent2"], 'orderKey').subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne(
-        'http://assemblies.service/designations/get-designations?listId=listId&descendantListIds=decendent1&descendantListIds=decendent2&orderBy=orderKey'
+        'http://assemblies.service/designations?listId=listId&descendantListIds=decendent1&descendantListIds=decendent2&orderBy=orderKey'
       );
 
       request.flush({

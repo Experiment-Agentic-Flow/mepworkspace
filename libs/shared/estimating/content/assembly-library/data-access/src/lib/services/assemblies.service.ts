@@ -211,7 +211,7 @@ export class AssembliesService {
     }
 
     return this.httpClient.get<DesignationsResponse>(
-    `${this.assemblyBaseURI}/designations/get-designations`,
+    `${this.assemblyBaseURI}/designations`,
     { params }
     );
   }

@@ -177,7 +177,7 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.selectAssembly, (state, action) => ({
     ...state,
     selectedAssembly: action.assembly,
-    selectedDesignationInUse: false,
+    selectedDesignationInUse: action.assembly?.inUse ?? false,
   })),
   on(AssembliesActions.deleteAssemblyItem, (state, action) => {
     const assemblyItemsWithoutDeleted: AssemblyItemUi[] = state.assemblyItems.filter((item) => item.id !== action.id);
@@ -404,10 +404,6 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.showOrderedContent, (state) => ({
     ...state,
     showOrderedContent: true,
-  })),
-  on(AssembliesActions.isDesignationInUseSuccess, (state, action) => ({
-    ...state,
-    selectedDesignationInUse: action.inUse,
   })),
   on(AssembliesActions.loadDesignationsSuccess, (state, action) => ({
     ...state,
