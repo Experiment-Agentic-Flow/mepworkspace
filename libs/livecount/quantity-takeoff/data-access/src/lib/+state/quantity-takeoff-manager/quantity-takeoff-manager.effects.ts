@@ -227,9 +227,7 @@ export class QuantityTakeoffManagerEffects {
 
   processConnectModelsData$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        QuantityTakeoffManagerAction.processModelUpdates
-      ),
+      ofType(QuantityTakeoffManagerAction.processModelUpdates),
       switchMap((action) => {
         return this.quantityTakeoffOPFSService.downloadAndProcessInWorker(action.jobModelsList).pipe(
           map((result) => {
