@@ -681,32 +681,32 @@ describe('TakeoffItemGridColumnDefinition', () => {
   describe('getCustomPropertyColumnConfiguration', () => {
     it('should set dataField as id + ".value"', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const column = definitions.getCustomPropertyColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
+      const column = definitions.getNon3DPropertiesColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
       expect(column.dataField).toBe('cp-001.value');
     });
 
     it('should set name as id', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const column = definitions.getCustomPropertyColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
+      const column = definitions.getNon3DPropertiesColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
       expect(column.name).toBe('cp-001');
     });
 
     it('should set caption as name + unitSuffix', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const column = definitions.getCustomPropertyColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
+      const column = definitions.getNon3DPropertiesColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
       expect(column.caption).toBe('Wall Thickness (ft)');
     });
 
     it('should set alignment: "right" and dataType: "number" when unitSuffix is non-empty', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const column = definitions.getCustomPropertyColumnConfiguration('cp-001', 'Length', ' (m)');
+      const column = definitions.getNon3DPropertiesColumnConfiguration('cp-001', 'Length', ' (m)');
       expect(column.alignment).toBe('right');
       expect(column.dataType).toBe('number');
     });
 
     it('should set alignment: "left" and dataType: "string" when unitSuffix is empty string', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const column = definitions.getCustomPropertyColumnConfiguration('cp-001', 'Category', '');
+      const column = definitions.getNon3DPropertiesColumnConfiguration('cp-001', 'Category', '');
       expect(column.alignment).toBe('left');
       expect(column.dataType).toBe('string');
     });
@@ -716,7 +716,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
         const translocoService = TestBed.inject(TranslocoService);
         jest.spyOn(translocoService, 'translate').mockReturnValue('Varies');
         const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-        const column = definitions.getCustomPropertyColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
+        const column = definitions.getNon3DPropertiesColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
 
         const result = (column.calculateDisplayValue as Function)({ 'cp-001': { value: 'Varies' } });
 
@@ -726,7 +726,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
 
       it('should return rowData[id]?.value for normal values', () => {
         const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-        const column = definitions.getCustomPropertyColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
+        const column = definitions.getNon3DPropertiesColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
 
         const result = (column.calculateDisplayValue as Function)({ 'cp-001': { value: 42.5 } });
 
@@ -735,7 +735,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
 
       it('should return undefined when property is absent from rowData', () => {
         const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-        const column = definitions.getCustomPropertyColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
+        const column = definitions.getNon3DPropertiesColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
 
         const result = (column.calculateDisplayValue as Function)({});
 
@@ -744,7 +744,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
 
       it('should return null when property value is null', () => {
         const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-        const column = definitions.getCustomPropertyColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
+        const column = definitions.getNon3DPropertiesColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
 
         const result = (column.calculateDisplayValue as Function)({ 'cp-001': { value: null } });
 
