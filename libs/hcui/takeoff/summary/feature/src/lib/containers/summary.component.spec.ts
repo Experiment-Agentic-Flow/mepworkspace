@@ -9,7 +9,6 @@ import {
   StateService,
   SummaryFacade,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -18,7 +17,7 @@ import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@jsv
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxFileUploaderModule, DxTemplateModule } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { UpdatePricesComponent } from '../components/update-prices/update-prices.component';
@@ -39,10 +38,6 @@ describe('SummaryComponent', () => {
 
     const projectFacadeStub = MockService(ProjectsFacade, {
       selectedProject$: EMPTY,
-    });
-
-    const featureFlagsApiStub = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => signal(false),
     });
 
     const summaryFacadeStub = MockService(SummaryFacade, {
@@ -82,7 +77,6 @@ describe('SummaryComponent', () => {
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ProcurementService, useFactory: () => procurementServiceStub },
@@ -365,12 +359,10 @@ describe('SummaryComponent', () => {
       expect(fixture.componentInstance.onUpdatePricesConfirmed).toHaveBeenCalled();
     });
 
-    it('should start apply manufacturer prices update if calculateStateMachine feature is enabled', () => {
+    it('should start apply manufacturer prices update', () => {
       const pricingUpdateFacade = TestBed.inject(PricingUpdateFacade);
       const applyManufacturerPriceUpdatesSpy = jest.spyOn(pricingUpdateFacade, 'applyPricingUpdates');
 
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       const stateService = TestBed.inject(StateService);
       const selectedEstimate = {
         id: 'id-1',
