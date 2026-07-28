@@ -2,7 +2,7 @@ import { Component, input, output, signal, computed, OnInit, ChangeDetectionStra
 import { NgClass } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
 import { DxScrollViewModule, DxTextBoxModule } from 'devextreme-angular';
-import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, PropertyOrigin, PropertyType } from '@hcworkspace/livecount/models/model';
 import { MergeablePropertyItem } from './merge-properties-modal.model';
 
 @Component({
@@ -16,6 +16,7 @@ export class MergePropertiesModalComponent implements OnInit {
   readonly activeColumnsList = input<PropertyInfo[]>([]);
 
   readonly close = output<void>();
+  readonly merge = output<{ mergedName: string; selectedProperties: MergeablePropertyItem[] }>();
 
   readonly mergeableProperties = signal<MergeablePropertyItem[]>([]);
 
@@ -34,7 +35,9 @@ export class MergePropertiesModalComponent implements OnInit {
   }
 
   private buildMergeablePropertiesList(): void {
-    const filteredProperties = this.activeColumnsList().filter((prop) => !this.excludedPropertyIds.includes(prop.id));
+    const filteredProperties = this.activeColumnsList().filter(
+      (prop) => !this.excludedPropertyIds.includes(prop.id) && prop.propertyOrigin !== PropertyOrigin.Merged
+    );
 
     this.mergeableProperties.set(
       filteredProperties.map((prop) => ({
@@ -102,7 +105,7 @@ export class MergePropertiesModalComponent implements OnInit {
   }
 
   onMerge(): void {
-    //merge button functionality to be implemented in the future ticket
-    this.close.emit();
+    const selectedProperties = this.mergeableProperties().filter((p) => p.selected);
+    this.merge.emit({ mergedName: this.mergedName().trim(), selectedProperties });
   }
 }

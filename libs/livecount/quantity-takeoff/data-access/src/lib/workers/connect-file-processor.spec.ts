@@ -951,11 +951,11 @@ describe('ConnectFileProcessor', () => {
         'Volume,Product': 3,
         'Product Name,Product': 'Test Product',
       };
-      const converted = (processor as any).convertItemPropertyValues(item, true, psetMap);
-      expect(converted['Length,Product']['value']).toEqual(1);
-      expect(converted['Area,Product']['value']).toEqual(2);
-      expect(converted['Volume,Product']['value']).toEqual(3);
-      expect(typeof converted['Length,Product'].value).toBe('number');
+      (processor as any).convertItemPropertyValues(item, true, psetMap);
+      expect(item['Length,Product']['value']).toEqual(1);
+      expect(item['Area,Product']['value']).toEqual(2);
+      expect(item['Volume,Product']['value']).toEqual(3);
+      expect(typeof item['Length,Product'].value).toBe('number');
     });
   });
 
@@ -1526,7 +1526,7 @@ describe('ConnectFileProcessor', () => {
       });
     });
 
-    it('should resolve property type from estimateCustomProperties for header-level custom property changesets', () => {
+    it('should resolve property type from customPropertyDefinitions for header-level custom property changesets', () => {
       const items: ConnectFileItem[] = [
         {
           id: '1',
@@ -1554,7 +1554,7 @@ describe('ConnectFileProcessor', () => {
         psetDefinitions: [
           { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
         ],
-        estimateCustomProperties: [
+        customPropertyDefinitions: [
           { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure },
         ],
         changeSetDetails,
@@ -2119,7 +2119,7 @@ describe('ConnectFileProcessor', () => {
         psetDefinitions: [{ propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue }],
         changeSetDetails: [],
         customPropertiesData: [{ elementId: 'elem-001', propertyValues: { 'cp-001': 42 } }],
-        estimateCustomProperties: [{ id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure }],
+        customPropertyDefinitions: [{ id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure }],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -2143,7 +2143,7 @@ describe('ConnectFileProcessor', () => {
         psetDefinitions: [{ propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue }],
         changeSetDetails: [],
         customPropertiesData: [],
-        estimateCustomProperties: [{ id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure }],
+        customPropertyDefinitions: [{ id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure }],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -2164,7 +2164,7 @@ describe('ConnectFileProcessor', () => {
         psetDefinitions: [{ propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue }],
         changeSetDetails: [],
         customPropertiesData: [{ elementId: 'elem-001', propertyValues: { 'cp-001': 42 } }],
-        estimateCustomProperties: [{ id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure }],
+        customPropertyDefinitions: [{ id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure }],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -2185,7 +2185,7 @@ describe('ConnectFileProcessor', () => {
         psetDefinitions: [{ propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue }],
         changeSetDetails: [],
         customPropertiesData: [{ elementId: 'elem-001', propertyValues: { 'unknown-cp': 'value' } }],
-        estimateCustomProperties: [], // No definitions
+        customPropertyDefinitions: [], // No definitions
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -2212,7 +2212,7 @@ describe('ConnectFileProcessor', () => {
           { elementId: 'elem-001', propertyValues: { 'cp-001': 10 } },
           { elementId: 'elem-002', propertyValues: { 'cp-001': 20 } },
         ],
-        estimateCustomProperties: [{ id: 'cp-001', propertyName: 'Length', pSetName: '', propertyType: PropertyType.LengthMeasure }],
+        customPropertyDefinitions: [{ id: 'cp-001', propertyName: 'Length', pSetName: '', propertyType: PropertyType.LengthMeasure }],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -2239,7 +2239,7 @@ describe('ConnectFileProcessor', () => {
           { elementId: 'elem-001', propertyValues: { 'cp-count': 5 } },
           { elementId: 'elem-002', propertyValues: { 'cp-count': 3 } },
         ],
-        estimateCustomProperties: [{ id: 'cp-count', propertyName: 'Bolt Count', pSetName: '', propertyType: PropertyType.Count }],
+        customPropertyDefinitions: [{ id: 'cp-count', propertyName: 'Bolt Count', pSetName: '', propertyType: PropertyType.Count }],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -2545,6 +2545,63 @@ describe('ConnectFileProcessor', () => {
       expect(result[0].itemType).toEqual('pipe');
     });
 
+    it('should exclude IfcAnnotation elements from results', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          connectFileId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcAnnotation',
+        },
+        {
+          id: '2',
+          connectFileId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcPipeSegment',
+        },
+      ] as ConnectFileItem[];
+
+      const result = processor.filterAndClassifyItemsByIfcClass(items, 'Mechanical', null);
+
+      expect(result.length).toEqual(1);
+      expect(result[0].id).toEqual('2');
+      expect(result[0].itemType).toEqual('pipe');
+    });
+
+    it('should exclude both IfcGrid and IfcAnnotation elements from results', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          connectFileId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcGrid',
+        },
+        {
+          id: '2',
+          connectFileId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcAnnotation',
+        },
+        {
+          id: '3',
+          connectFileId: 'ref3',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcWall',
+        },
+      ] as ConnectFileItem[];
+
+      const result = processor.filterAndClassifyItemsByIfcClass(items, 'Architectural', null);
+
+      expect(result.length).toEqual(1);
+      expect(result[0].id).toEqual('3');
+      expect(result[0].itemType).toEqual('wall');
+    });
+
     it('should exclude non-geometric elements case-insensitively', () => {
       const items: ConnectFileItem[] = [
         {
@@ -2560,6 +2617,38 @@ describe('ConnectFileProcessor', () => {
           origin: OriginType.model3D,
           count: { value: 1 },
           ifcClassName: 'ifcgrid',
+        },
+        {
+          id: '3',
+          connectFileId: 'ref3',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IfcWall',
+        },
+      ] as ConnectFileItem[];
+
+      const result = processor.filterAndClassifyItemsByIfcClass(items, undefined, null);
+
+      expect(result.length).toEqual(1);
+      expect(result[0].id).toEqual('3');
+      expect(result[0].itemType).toEqual('wall');
+    });
+
+    it('should exclude IfcAnnotation elements case-insensitively', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          connectFileId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'IFCANNOTATION',
+        },
+        {
+          id: '2',
+          connectFileId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: 'ifcannotation',
         },
         {
           id: '3',

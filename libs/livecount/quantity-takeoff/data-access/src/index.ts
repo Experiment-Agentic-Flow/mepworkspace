@@ -6,6 +6,7 @@ export * from './lib/+state/custom-properties/custom-properties.actions';
 export * from './lib/+state/custom-properties/custom-properties.selectors';
 export * from './lib/+state/custom-properties/custom-properties.reducer';
 export * from './lib/+state/custom-properties/custom-properties.facade';
+export * from './lib/+state/merge-properties/merge-properties.facade';
 export * from './lib/application-services/state.service';
 export * from './lib/services/quantity-takeoff.service';
 export * from './lib/services/pset-service.client';

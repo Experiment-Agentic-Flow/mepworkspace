@@ -121,7 +121,17 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
   // catalog name HON-38340 already validates against the Assemblies
   // tab flow, so the Topaz catalog id is known to be resolvable for
   // the test customer's region (US/CA Electrical NA).
-  const assemblyName = '1 1/2" PVC in Slab - 3 #1 THHN Copper';
+  //
+  // Populated in `test.beforeAll` (not eagerly at `describe` scope) so a
+  // missing/blank `testData` key in the active environment JSON only fails
+  // THIS spec's tests, rather than throwing while Playwright imports every
+  // matching spec file during test discovery — which can abort collection
+  // for unrelated spec files.
+  let assemblyName: string;
+
+  test.beforeAll(async ({ envConfig }) => {
+    assemblyName = envConfig.testData.trimbleAssemblyNameLengthAndCount;
+  });
 
   // Length + count match HON-38340's values. Aligning these is
   // intentional — if a future regression breaks the assembly takeoff
