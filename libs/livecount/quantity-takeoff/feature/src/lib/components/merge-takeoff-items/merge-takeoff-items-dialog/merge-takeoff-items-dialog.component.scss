@@ -93,24 +93,14 @@
 
     .dx-item-content,
     .dx-list-item-content {
-      padding: 6px 20px 6px 10px !important;
+      padding: 8px !important;
     }
 
     &.dx-list-item-selected {
-      background-color: $col_blue_pale !important;
-
-      .option-description {
-        font-weight: 700;
-      }
 
       .option-checkmark {
         visibility: visible;
       }
-    }
-
-    &:hover,
-    &.dx-state-hover {
-      background-color: $col_neutral_gray_light;
     }
 
     &.dx-list-item-selected:hover,
