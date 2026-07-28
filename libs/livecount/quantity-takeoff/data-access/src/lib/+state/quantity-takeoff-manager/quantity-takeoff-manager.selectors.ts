@@ -17,16 +17,6 @@ export const getObjects3DIdentifiers = createSelector(
   (state: QuantityTakeoffManagerState) => state.objects3DIdentifiers
 );
 
-export const getPropertyCellDataToReset = createSelector(
-  getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.propertyCellDataToReset
-);
-
-export const getPropertyChangesetRemovalResult = createSelector(
-  getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.isPropertyChangesetRemoved
-);
-
 export const getDrawingSelection = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.isDrawingSelected
@@ -45,10 +35,6 @@ export const getConnectModelsDataProcessed = createSelector(
 export const getFieldsToProject = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.fieldsToProject
-);
-export const getIsElementResetting = createSelector(
-  getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.isElementResetting
 );
 
 export const getIsQuantityTakeoffLoading = createSelector(

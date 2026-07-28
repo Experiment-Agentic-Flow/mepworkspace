@@ -30,4 +30,6 @@ export const AutoSelectCustomer = createAction('[Customer] Auto Select Customer'
 
 export const ShowCustomerSelection = createAction('[Customer] Show Customer Selection');
 
+export const SetCustomer = createAction('[Customer] Set Customer', props<{ customer: Customer }>());
+
 export const NoCustomerAvailable = createAction('[Customer] No Customer Available');

@@ -39,6 +39,7 @@ import { SendToProcurementComponent } from '../send-to-procurement/send-to-procu
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
+import { LaborOrigin } from '@hcworkspace/takeoff/estimate/model';
 
 // Helper function to initialize mepGridApi with mock grid instance
 function initializeMepGridApi(component: SummaryGridComponent, mockGridInstance: any) {
@@ -129,8 +130,8 @@ describe('SummaryGridComponent', () => {
     const columnDefinitionsStub = MockService(SummaryGridColumnDefinition, {
       priceTotal: {},
       laborTotal: {},
-      unitPrice: {},
-      labor: {},
+      unitPrice: { dataField: 'unitPrice' },
+      labor: { dataField: 'labor' },
       netPrice: {},
       workBreakdownExtendedColumns: [],
       itemDescription: {},
@@ -952,11 +953,6 @@ describe('SummaryGridComponent', () => {
 
     ['netPrice', 'labor'].forEach((dataField) =>
       it(`should not add read-only-cell class when ${dataField} column for editable(assemblyType Count) designation item`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === FeatureFlags.TruEst_Designations_EditPriceLabor ? signal(true) : signal(false);
-        });
-
         const fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
 
@@ -980,36 +976,7 @@ describe('SummaryGridComponent', () => {
     );
 
     ['netPrice', 'labor'].forEach((dataField) =>
-      it(`should add read-only-cell class when ${dataField} column for editable(assemblyType Count) designation item, but TruEst_Designations_EditPriceLabor FF is disabled`, () => {
-        const fixture = TestBed.createComponent(SummaryGridComponent);
-        fixture.detectChanges();
-
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
-          .componentInstance as MEPGridComponent;
-        const cellElement = document.createElement('div');
-        const cellPreparedEvent = <any>{
-          rowType: 'data',
-          column: {
-            allowEditing: true,
-            dataField: dataField,
-          },
-          data: { isDesignation: true, assemblyType: AssemblyType.Count },
-          cellElement: cellElement,
-        };
-
-        mepGrid.gridOptions.onCellPrepared(cellPreparedEvent);
-
-        expect(cellElement.classList.contains('read-only-cell')).toBe(true);
-      })
-    );
-
-    ['netPrice', 'labor'].forEach((dataField) =>
       it(`should add read-only-cell class when ${dataField} column for non editable(assemblyType other than Count) designation item`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === FeatureFlags.TruEst_Designations_EditPriceLabor ? signal(true) : signal(false);
-        });
-
         const fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
 
@@ -1122,7 +1089,7 @@ describe('SummaryGridComponent', () => {
     );
 
     ['netPrice', 'labor'].forEach((dataField) =>
-      it(`should cancel ${dataField} edit for designation items having assemblyType Count but but TruEst_Designations_EditPriceLabor FF is disabled`, () => {
+      it(`should cancel ${dataField} edit for designation items when assemblyType is missing`, () => {
         const fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
 
@@ -1131,7 +1098,7 @@ describe('SummaryGridComponent', () => {
         const cancelEditDataMock = jest.fn();
         const editingEvent = <any>{
           dataField: dataField,
-          row: { data: { isDesignation: true, assemblyType: AssemblyType.Count } },
+          row: { data: { isDesignation: true } },
           component: { cancelEditData: cancelEditDataMock },
         };
 
@@ -1160,11 +1127,6 @@ describe('SummaryGridComponent', () => {
 
     ['netPrice', 'labor'].forEach((dataField) =>
       it(`should not cancel ${dataField} edit for designation items having assemblyType Count`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === FeatureFlags.TruEst_Designations_EditPriceLabor ? signal(true) : signal(false);
-        });
-
         const fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
 
@@ -1275,6 +1237,71 @@ describe('SummaryGridComponent', () => {
       });
 
       expect(result.visible).toBeFalsy();
+    });
+  });
+
+  describe('Labor Notification', () => {
+    const mockLaborTranslations = () => {
+      const translateService = TestBed.inject(TranslocoService);
+      jest.spyOn(translateService, 'translate').mockImplementation((key: string) => {
+        switch (key) {
+          case 'takeoffSharedUi.notifications.missingLaborTooltip':
+            return 'Labour is missing';
+          case 'takeoffSharedUi.notifications.laborUserIconTooltip':
+            return 'Labour set by user';
+          default:
+            return key;
+        }
+      });
+    };
+
+    it('should show the missing labour notification when labour is zero', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+      mockLaborTranslations();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { labor: 0, laborOrigin: LaborOrigin.None },
+        column: { dataField: columnDefinition.labor.dataField },
+      });
+
+      expect(result.visible).toBeTruthy();
+      expect(result.iconImageUrl).toBe('assets/shared/images/priority-amber.svg');
+      expect(result.tooltip).toBe('Labour is missing');
+    });
+
+    it('should show the labour set by user notification when labour is user defined', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+      mockLaborTranslations();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { labor: 1.25, laborOrigin: LaborOrigin.UserDefined },
+        column: { dataField: columnDefinition.labor.dataField },
+      });
+
+      expect(result.visible).toBeTruthy();
+      expect(result.iconImageUrl).toBe('./assets/images/user-icon.svg');
+      expect(result.tooltip).toBe('Labour set by user');
+    });
+
+    it('should not show a labour notification when labour is populated and not user defined', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+      mockLaborTranslations();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { labor: 1.25, laborOrigin: LaborOrigin.Estimate },
+        column: { dataField: columnDefinition.labor.dataField },
+      });
+
+      expect(result).toBeUndefined();
     });
   });
 
