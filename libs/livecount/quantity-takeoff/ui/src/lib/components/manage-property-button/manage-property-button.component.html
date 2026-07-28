@@ -74,6 +74,7 @@
         <mep-merge-properties-modal
           [activeColumnsList]="activeColumnsList"
           (close)="hideMergePropertiesPopup()"
+          (merge)="onMergeRequested($event)"
         ></mep-merge-properties-modal>
       </dx-popup>
     }

@@ -204,6 +204,45 @@ describe('ManagePropertyButtonComponent', () => {
         const dropdownButton = fixture.debugElement.query(By.css('dx-drop-down-button'));
         expect(dropdownButton.componentInstance.disabled).toBe(true);
       });
+
+      it('should close merge popup and emit mergePropertiesRequested when merge modal emits merge event', () => {
+        // Arrange
+        jest.spyOn(component.mergePropertiesRequested, 'emit');
+        component.onPropertyDropdownItemClick({ itemData: { key: 'merge' } } as ItemClickEvent);
+        fixture.detectChanges();
+
+        const mergeModalEl = fixture.debugElement.query(By.directive(MergePropertiesModalComponent));
+        const mergePayload = {
+          mergedName: 'Combined Length',
+          selectedProperties: [
+            { id: 'prop1', name: 'Length 1', selected: true, disabled: false },
+            { id: 'prop2', name: 'Length 2', selected: true, disabled: false },
+          ],
+        };
+
+        // Act
+        mergeModalEl.componentInstance.merge.emit(mergePayload);
+        fixture.detectChanges();
+
+        // Assert
+        expect(component.mergePropertiesRequested.emit).toHaveBeenCalledWith(mergePayload);
+        expect(fixture.debugElement.query(By.css('#mergePropertiesModalId'))).toBeNull();
+      });
+
+      it('should close merge popup when merge modal emits close event', () => {
+        // Arrange
+        component.onPropertyDropdownItemClick({ itemData: { key: 'merge' } } as ItemClickEvent);
+        fixture.detectChanges();
+
+        const mergeModalEl = fixture.debugElement.query(By.directive(MergePropertiesModalComponent));
+
+        // Act
+        mergeModalEl.componentInstance.close.emit();
+        fixture.detectChanges();
+
+        // Assert
+        expect(fixture.debugElement.query(By.css('#mergePropertiesModalId'))).toBeNull();
+      });
     });
   });
 });
