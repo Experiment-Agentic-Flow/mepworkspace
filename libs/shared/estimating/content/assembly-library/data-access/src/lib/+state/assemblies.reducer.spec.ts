@@ -455,6 +455,26 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({ ...state, selectedAssembly: selectedAssembly });
     });
 
+    it('should clear selectedDesignationInUse when a new assembly is selected', () => {
+      const selectedAssembly = {
+        id: '1',
+        description: 'Designation 1',
+        created: new Date('01.02.2024'),
+        modified: new Date('01.02.2024'),
+      } as Assembly;
+
+      initialState.selectedDesignationInUse = true;
+      const state = Object.freeze({ ...initialState });
+      const selectAssemblyAction = AssembliesActions.selectAssembly({
+        assembly: selectedAssembly,
+      });
+
+      const newState = reducer(state, selectAssemblyAction);
+
+      expect(newState.selectedAssembly).toEqual(selectedAssembly);
+      expect(newState.selectedDesignationInUse).toBe(false);
+    });
+
     it('selectAssembly - should set the selected designation usage count to undefined when no assembly is selected', () => {
       const state = Object.freeze({ ...initialState });
       const selectAssemblyAction = AssembliesActions.selectAssembly({

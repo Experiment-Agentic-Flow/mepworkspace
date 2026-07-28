@@ -2208,6 +2208,38 @@ describe('AssembliesEffects', () => {
         });
       });
 
+      it('should dispatch loadDesignationsSuccess with an empty collection when the API returns no designations', () => {
+        const assembliesService = TestBed.inject(AssembliesService);
+        const contentListManagementService = TestBed.inject(ContentListManagementService);
+        const store = TestBed.inject(MockStore);
+        const subject = TestBed.inject(AssembliesEffects);
+
+        store.overrideSelector(assembliesQuery.getIsOrderedContentShown, false);
+
+        jest
+          .spyOn(contentListManagementService, 'getDescendantsListIds')
+          .mockReturnValue(of([]));
+
+        jest.spyOn(assembliesService, 'getDesignations').mockReturnValue(
+          of({
+            selectedListInUse: false,
+          } as any)
+        );
+
+        actions$ = hot('-a', {
+          a: AssembliesActions.loadDesignations({ listId: 'list-1' }),
+        }) as any;
+
+        expect(subject.loadDesignations$).toBeObservable(
+          hot('-a', {
+            a: AssembliesActions.loadDesignationsSuccess({
+              assemblies: [],
+              selectedListInUse: false,
+            }),
+          })
+        );
+      });
+
       it('should dispatch loadDesignationsFailure on error', () => {
         const assembliesService = TestBed.inject(AssembliesService);
         const contentListManagementService = TestBed.inject(ContentListManagementService);
