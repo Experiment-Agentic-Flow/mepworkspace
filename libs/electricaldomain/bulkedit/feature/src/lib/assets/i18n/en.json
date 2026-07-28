@@ -181,7 +181,7 @@
       "description": "Description",
       "connectionType": "Connection Type",
       "id": "ID",
-      "numberOfWays": "Number of Ways"
+      "noOfWays": "Number of Ways"
     },
     "validation": {
       "numberOfWaysRange": "Number of Ways must be between 1 and 100."
