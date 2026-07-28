@@ -2096,55 +2096,6 @@ describe('AssembliesEffects', () => {
       });
     });
 
-    describe('selectedAssembly', () => {
-      it(`should check if designation is selected and is in use and dispatch a isDesignationInUseSuccess action`, () => {
-        const assembliesService = TestBed.inject(AssembliesService);
-        jest.spyOn(assembliesService, 'isDesignationInUse').mockReturnValue(of(true));
-        const subject = TestBed.inject(AssembliesEffects);
-
-        // Act
-        const assembly = {
-          id: '123456',
-          category: AssemblyCategory.Designation,
-        } as Assembly;
-        actions$ = hot('-a', {
-          a: AssembliesActions.selectAssembly({ assembly: assembly }),
-        }) as any;
-
-        // Assert
-        expect(subject.selectedAssembly$).toSatisfyOnFlush(() => {
-          expect(subject.selectedAssembly$).toBeObservable(
-            hot('-a', {
-              a: AssembliesActions.isDesignationInUseSuccess({ inUse: true }),
-            })
-          );
-          expect(assembliesService.isDesignationInUse).toHaveBeenCalledWith('123456');
-        });
-      });
-
-      it(`should not call isDesignationInUse if assembly is selected`, () => {
-        const assembliesService = TestBed.inject(AssembliesService);
-        jest.spyOn(assembliesService, 'isDesignationInUse').mockReturnValue(of(true));
-        const subject = TestBed.inject(AssembliesEffects);
-
-        // Act
-        const assembly = {
-          id: '123456',
-          category: AssemblyCategory.Assembly,
-        } as Assembly;
-        actions$ = hot('-a', {
-          a: AssembliesActions.selectAssembly({ assembly: assembly }),
-        }) as any;
-
-        // Assert
-        expect(subject.selectedAssembly$).toSatisfyOnFlush(() => {
-          expect(subject.selectedAssembly$).toBeObservable(hot('-|'));
-          expect(assembliesService.isDesignationInUse).not.toHaveBeenCalledWith('123456');
-        });
-      });
-    });
-
-
     describe('loadDesignations$', () => {
       it('should dispatch loadDesignationsSuccess after loading descendants and designations', () => {
         const assembliesService = TestBed.inject(AssembliesService);
@@ -2166,6 +2117,7 @@ describe('AssembliesEffects', () => {
               modified: '2026-07-20T10:00:00.000Z',
               assemblyType: AssemblyType.Count,
               assemblyCategory: AssemblyCategory.Designation,
+              inUse: true,
             },
           ],
           selectedListInUse: true,
@@ -2196,6 +2148,7 @@ describe('AssembliesEffects', () => {
                     modified: new Date('2026-07-20T10:00:00.000Z'),
                     assemblyType: AssemblyType.Count,
                     category: AssemblyCategory.Designation,
+                    inUse: true,
                   } as Assembly,
                 ],
                 selectedListInUse: true,

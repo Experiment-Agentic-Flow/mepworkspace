@@ -13,7 +13,7 @@ import {
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { EMPTY, Observable, forkJoin, of } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
 import { catchError, concatMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
 import { HttpErrorResponse } from '@angular/common/http';
@@ -559,22 +559,6 @@ export class AssembliesEffects {
     )
   );
 
-  selectedAssembly$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AssembliesActions.selectAssembly),
-      switchMap((action) => {
-        if (action.assembly && action.assembly.category === AssemblyCategory.Designation) {
-          return this.assembliesService.isDesignationInUse(action.assembly.id).pipe(
-            map((inUse: boolean) => {
-              return AssembliesActions.isDesignationInUseSuccess({ inUse });
-            })
-          );
-        }
-        return EMPTY;
-      })
-    )
-  );
-
   loadDesignations$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.loadDesignations),
@@ -596,6 +580,7 @@ export class AssembliesEffects {
               modified: new Date(designation.modified),
               assemblyType: assemblyTypeStringToEnum(designation.assemblyType),
               category: designation.assemblyCategory,
+              inUse: designation.inUse,
             } as Assembly));
 
             return AssembliesActions.loadDesignationsSuccess({
