@@ -7,9 +7,9 @@ import {
   computeTopBoundaryOrderKey,
   materializeSequentialBaseline,
   requiresRebalance,
-  sortNodesByOrderKey,
 } from '@hcworkspace/hcui/wbs/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { SortingService } from '@hcworkspace/shared/utilities/sorting';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { cloneDeep } from 'lodash';
@@ -618,7 +618,7 @@ export class WbsEffects {
     action: ReturnType<typeof WbsActions.reorderTag>,
     wbsNodes: WbsNode[]
   ): ReturnType<typeof WbsActions.bulkUpdateNodes> | null {
-    const currentNodes = sortNodesByOrderKey(cloneDeep(wbsNodes ?? []));
+    const currentNodes = SortingService.sortByNumericProperty(cloneDeep(wbsNodes ?? []), 'orderKey', 'nodeName');
     let materializedSiblings: WbsNode[] = [];
 
     if (currentNodes.length > 0 && currentNodes.every((node) => node.orderKey == null)) {

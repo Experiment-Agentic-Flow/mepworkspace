@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
-import { computeTopBoundaryOrderKey, materializeSequentialBaseline, sortNodesByOrderKey } from '@hcworkspace/hcui/wbs/util';
+import { computeTopBoundaryOrderKey, materializeSequentialBaseline } from '@hcworkspace/hcui/wbs/util';
+import { SortingService } from '@hcworkspace/shared/utilities/sorting';
 import { Guid } from 'guid-typescript';
 import { Observable, Observer, filter, map, raceWith, take } from 'rxjs';
 import { cloneDeep } from 'lodash';
@@ -52,10 +53,7 @@ export class WbsTagsService {
       newTag.deleted = false;
     }
 
-    //A newly added tag always appears at the top of its category's order (AC3). If the category has never
-    //had an orderKey assigned, materialize a whole-number decimal baseline first (A9) so a real top-of-list
-    //neighbor exists to halve; the materialized siblings are persisted alongside the new tag in one call.
-    const existingNodes = sortNodesByOrderKey(cloneDeep(this.wbsNodes ?? []));
+    const existingNodes = SortingService.sortByNumericProperty(cloneDeep(this.wbsNodes ?? []), 'orderKey', 'nodeName');
     let materializedSiblings: WbsNode[] = [];
     if (existingNodes.length > 0 && existingNodes.every((node) => node.orderKey == null)) {
       materializeSequentialBaseline(existingNodes);

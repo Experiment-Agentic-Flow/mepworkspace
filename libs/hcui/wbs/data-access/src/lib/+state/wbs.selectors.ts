@@ -1,5 +1,4 @@
 import { Tier } from '@hcworkspace/hcui/wbs/model';
-import { sortNodesByOrderKey } from '@hcworkspace/hcui/wbs/util';
 import { SortingService } from '@hcworkspace/shared/utilities/sorting';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { WbsReferenceData } from './../models/wbsReferenceData';
@@ -59,10 +58,12 @@ const getDefaultNodeCopies = createSelector(getWbsState, (state) =>
 //a default node is not active if it is copied in defaultNodeCopies array and has the deleted property set to true
 //Sorted by orderKey
 const getFilteredActiveNodes = createSelector(getActiveNodes, getDefaultNodeCopies, (activeNodes, defaultNodeCopies) =>
-  sortNodesByOrderKey(
+  SortingService.sortByNumericProperty(
     activeNodes.filter(
       (node) => !defaultNodeCopies.some((defaultNode) => defaultNode.id === node.id && defaultNode.deleted === true)
-    )
+    ),
+    'orderKey',
+    'nodeName'
   )
 );
 

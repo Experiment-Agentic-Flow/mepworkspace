@@ -7,30 +7,6 @@ import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 export const REBALANCE_THRESHOLD = 0.000001;
 
 /**
- * Sorts nodes by `orderKey` ascending (nodes without an `orderKey` are placed last), falling back to
- * natural (alphanumeric) sort by `nodeName` for nodes that have no `orderKey` yet.
- * Matches AC5 (natural-sort fallback) and AC7 (flag-off display order).
- */
-export function sortNodesByOrderKey<T extends WbsNode>(nodes: T[]): T[] {
-  const nodesWithOrderKey = nodes.filter((node) => node.orderKey != null).sort((a, b) => a.orderKey - b.orderKey);
-  const nodesWithoutOrderKey = nodes
-    .filter((node) => node.orderKey == null)
-    .sort((a, b) =>
-      collapseWhitespace(a.nodeName).localeCompare(collapseWhitespace(b.nodeName), undefined, {
-        numeric: true,
-        sensitivity: 'base',
-      })
-    );
-
-  return [...nodesWithOrderKey, ...nodesWithoutOrderKey];
-}
-
-function collapseWhitespace(input: string): string {
-  return input.replace(/\s+/g, ' ').trim();
-}
-
-
-/**
  * Computes the midpoint `orderKey` for a standard insert or reorder between two neighboring tags.
  */
 export function computeMidpointOrderKey(lowerOrderKey: number, upperOrderKey: number): number {
