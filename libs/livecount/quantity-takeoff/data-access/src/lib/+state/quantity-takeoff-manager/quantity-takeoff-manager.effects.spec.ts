@@ -133,7 +133,10 @@ describe('QuantityTakeoffManagerEffects', () => {
         { provide: QUANTITY_TAKEOFF_BASE_URI, useValue: 'http://test-quantity-takeoff-api' },
         { provide: QuantityTakeoffManagerFacade, useValue: quantityTakeoffManagerFacade },
         { provide: CustomPropertiesService, useValue: MockService(CustomPropertiesService) },
-        { provide: CustomPropertiesFacade, useValue: MockService(CustomPropertiesFacade, { customProperties: signal([]) }) },
+        {
+          provide: CustomPropertiesFacade,
+          useValue: MockService(CustomPropertiesFacade, { customProperties: signal([]) }),
+        },
       ],
     });
   });
@@ -308,7 +311,12 @@ describe('QuantityTakeoffManagerEffects', () => {
   describe('resetProperty$', () => {
     const propertyResetRequest = {
       fieldName: 'count',
-      takeoffData: { id: '1', estimateId: 'est1', parentId: null, count: { value: '10', originalValue: '5', isManuallyEdited: true } },
+      takeoffData: {
+        id: '1',
+        estimateId: 'est1',
+        parentId: null,
+        count: { value: '10', originalValue: '5', isManuallyEdited: true },
+      },
     } as any;
 
     it('should emit resetPropertySuccess after API call and OPFS reset succeed', async () => {
@@ -336,9 +344,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       actions$.next(QuantityTakeoffAction.resetProperty({ propertyResetRequest }));
       await new Promise<void>((r) => setTimeout(r, 0));
 
-      expect(emits[0]).toEqual(
-        QuantityTakeoffAction.resetPropertyFailure({ error: expect.any(Error) })
-      );
+      expect(emits[0]).toEqual(QuantityTakeoffAction.resetPropertyFailure({ error: expect.any(Error) }));
     });
 
     it('should emit resetPropertyFailure when API call throws', async () => {
@@ -351,9 +357,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       actions$.next(QuantityTakeoffAction.resetProperty({ propertyResetRequest }));
       await new Promise<void>((r) => setTimeout(r, 0));
 
-      expect(emits[0]).toEqual(
-        QuantityTakeoffAction.resetPropertyFailure({ error: expect.any(Error) })
-      );
+      expect(emits[0]).toEqual(QuantityTakeoffAction.resetPropertyFailure({ error: expect.any(Error) }));
     });
   });
 

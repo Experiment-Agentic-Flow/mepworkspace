@@ -11,8 +11,10 @@ const getCurrentTreeId = createSelector(getLayersState, (state: LayersState) => 
 
 const getCurrentTree = createSelector(getLayersState, (state: LayersState) => state.currentTree);
 
-const getAllSortedLayers = createSelector(getLayersState, (state: LayersState) => {
-  const layers = [...state.layers];
+const getLayers = createSelector(getLayersState, (state: LayersState) => state.layers);
+
+const getAllSortedLayers = createSelector(getLayers, (rawLayers) => {
+  const layers = [...rawLayers];
   layers.sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'));
   return layers;
 });
