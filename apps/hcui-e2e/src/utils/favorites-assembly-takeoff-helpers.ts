@@ -3,11 +3,14 @@
  */
 
 import type { Page } from '@playwright/test';
-import { expect } from '../fixtures/index';
+import { expect, test } from '../fixtures/index';
 import type { ISharedTakeoffEstimate, LineItemCleanupFixture } from '../fixtures/index';
 import type { IEstimateLineItem } from '../core/configuration/types';
 import type { AuditTrailGridPage } from '../pages/audit-trail-grid.page';
 import { navigateToEstimate } from './navigate-to-estimate';
+import { generateRunId } from './run-id';
+import { FAVOURITE_LIST_DESCRIPTION_PREFIX } from '../apis/favorites/favorites';
+import type { Favorites } from '../apis/favorites/favorites';
 
 /**
  * Parameters for {@link runFavoritesAssemblyTakeoffFlow}.
@@ -92,6 +95,132 @@ export interface FavoritesAssemblyTakeoffFlowResult {
 }
 
 /**
+ * Parameters for {@link setUpFavoritesTestList}.
+ */
+export interface FavoritesListSetupParams {
+  /** The `favoritesApi` test fixture. */
+  readonly favoritesApi: Favorites;
+  /** Exact assembly description to resolve and add to the new list. */
+  readonly assemblyName: string;
+  /**
+   * Invoked immediately after `createList` succeeds, BEFORE
+   * `addAssemblyByDescription` runs. Lets the caller stash the list id into
+   * its own module-scoped `beforeEach` state right away — so that if the
+   * later `addAssemblyByDescription` step throws, the caller's `afterEach`
+   * can still clean up the list that WAS successfully created. This
+   * preserves the robustness of the original per-spec inline implementation,
+   * where the id was assigned to the cleanup variable before the
+   * assembly-add call that could fail.
+   */
+  readonly onListCreated?: (listId: string) => void;
+}
+
+/**
+ * Per-test favourites-list handle returned by {@link setUpFavoritesTestList}.
+ * The caller's `beforeEach` should assign both fields into its own
+ * module-scoped `let` bindings — Playwright hooks in different spec files
+ * cannot share state via a helper-local closure.
+ */
+export interface FavoritesListHandle {
+  /** Id of the list created for this test — pass to {@link tearDownFavoritesTestList}. */
+  readonly favoriteListIdForCleanup: string;
+  /**
+   * Exact description of the list created for this test. Required by
+   * `FavoritesTabPage.selectFavoriteList` — the Favourites tab is a
+   * LIST-PICKER matched on visible text, so this MUST be the same string
+   * used at creation time.
+   */
+  readonly favoriteListDescription: string;
+}
+
+/**
+ * Shared `beforeEach` lifecycle for all Favourites-tab assembly takeoff
+ * specs (HON-38428 length+count, HON-38426 count-only).
+ *
+ * Performs the same three steps every Favourites-tab takeoff spec needs
+ * before the UI flow starts:
+ *   1a. Prefix-scoped reset of the user's run-created favourites lists
+ *       (`deleteRunCreatedListsForCurrentUser`). Performed in `beforeEach`
+ *       (not `afterEach`) for two reasons: the first test in a worker has no
+ *       prior `afterEach` to lean on, and a previous test's failed cleanup
+ *       would otherwise leak residue into the next test. The sweep is
+ *       scoped to `FAVOURITE_LIST_DESCRIPTION_PREFIX` (see Favorites.ts) so
+ *       it cannot delete a concurrent sibling worker's freshly-created list
+ *       — the HON-38428 review fix for the "workers > 1 in the future"
+ *       forecast.
+ *   1b. Create a new, unique-per-run favourites list. The description MUST
+ *       start with `FAVOURITE_LIST_DESCRIPTION_PREFIX` — both ends import
+ *       the same constant so drift is a compile error, not a runtime
+ *       mystery.
+ *   1c. Resolve `assemblyName`'s Topaz id and add it to the new list.
+ *
+ * @returns `{ favoriteListIdForCleanup, favoriteListDescription }` for the
+ *   caller to stash into its own module-scoped `let` bindings.
+ */
+export async function setUpFavoritesTestList(params: FavoritesListSetupParams): Promise<FavoritesListHandle> {
+  const { favoritesApi, assemblyName, onListCreated } = params;
+
+  // Step 1a — prefix-scoped reset of the user's run-created favourites lists.
+  await favoritesApi.deleteRunCreatedListsForCurrentUser();
+
+  // Step 1b — create a unique-per-run favourites list.
+  const favoriteListDescription = `${FAVOURITE_LIST_DESCRIPTION_PREFIX}${generateRunId()}`;
+  const list = await favoritesApi.createList(favoriteListDescription);
+  onListCreated?.(list.id);
+
+  // Step 1c — resolve assembly id + POST the item to the list. The Favorites
+  // client owns the two-step (Topaz search + content-list-management add) —
+  // the caller only sees a single call.
+  await favoritesApi.addAssemblyByDescription(list.id, assemblyName);
+
+  return { favoriteListIdForCleanup: list.id, favoriteListDescription };
+}
+
+/**
+ * Parameters for {@link tearDownFavoritesTestList}.
+ */
+export interface FavoritesListTeardownParams {
+  /** The `favoritesApi` test fixture. */
+  readonly favoritesApi: Favorites;
+  /**
+   * Id of the list to delete, as returned by {@link setUpFavoritesTestList}.
+   * `undefined` is treated as a no-op — guards the case where `beforeEach`
+   * threw before the list was ever created.
+   */
+  readonly favoriteListIdForCleanup: string | undefined;
+  /**
+   * Spec-specific tag included in the cleanup-failure annotation (e.g.
+   * `"FavoritesAssemblyTakeoff"`, `"FavoritesCountTrimbleAssemblyTakeoff"`)
+   * so a failure is traceable to its originating spec in the HTML report.
+   */
+  readonly logPrefix: string;
+}
+
+/**
+ * Shared `afterEach` lifecycle for all Favourites-tab assembly takeoff specs.
+ *
+ * Targeted delete of ONLY the list this test created — the pre-test reset in
+ * {@link setUpFavoritesTestList} already unconditionally sweeps residues, so
+ * this is the well-behaved, specific cleanup. Best-effort: a delete failure
+ * is recorded via `test.info().annotations.push(...)` (visible in the
+ * Playwright HTML report) rather than thrown, so a transient backend hiccup
+ * on cleanup never fails the test result.
+ */
+export async function tearDownFavoritesTestList(params: FavoritesListTeardownParams): Promise<void> {
+  const { favoritesApi, favoriteListIdForCleanup, logPrefix } = params;
+  if (!favoriteListIdForCleanup) return;
+
+  try {
+    await favoritesApi.deleteList(favoriteListIdForCleanup);
+  } catch (e) {
+    test.info().annotations.push({
+      type: 'cleanup-warning',
+      description: `[${logPrefix}] Failed to delete favourites list ${favoriteListIdForCleanup}: ${e instanceof Error ? e.message : String(e)}`,
+    });
+  }
+}
+
+/**
  * Shared UI test-body flow for all Favourites-tab assembly takeoff specs.
  *
  * Encapsulates the steps shared by HON-38428 (length+count assembly) and
@@ -150,11 +279,28 @@ export async function runFavoritesAssemblyTakeoffFlow(
   const panel = await favouritesTab.clickTakeoff();
 
   // Fill length then count (order matters — see debounce note in JSDoc).
+  // When a dimension is omitted, assert the panel actually disabled the
+  // corresponding input rather than silently trusting the assembly's catalog
+  // classification — without this guard, a regression that wrongly
+  // re-enables a disabled input would go unnoticed by the flow itself (only
+  // an incidental follow-on assertion elsewhere might catch it).
   if (length !== undefined) {
     await panel.fillLength(length);
+  } else {
+    expect(
+      await panel.isLengthEnabled(),
+      '[FavoritesAssemblyTakeoffFlow] `length` was omitted (count-only assembly) but the panel ' +
+        'reports the length input as ENABLED. Expected it to be disabled for this assembly.'
+    ).toBe(false);
   }
   if (count !== undefined) {
     await panel.fillCount(count);
+  } else {
+    expect(
+      await panel.isCountEnabled(),
+      '[FavoritesAssemblyTakeoffFlow] `count` was omitted (length-only assembly) but the panel ' +
+        'reports the count input as ENABLED. Expected it to be disabled for this assembly.'
+    ).toBe(false);
   }
 
   // Register the commit POST listener immediately before clickCommit.
@@ -203,11 +349,16 @@ export async function runFavoritesAssemblyTakeoffFlow(
   // Open the Audit Trail tab to reflect post-commit server state.
   const auditTrail = await estimatePage.openAuditTrailTab();
 
-  // Row-existence gate — waits for the specific row locator to be visible before
-  // attempting the description resolution below. Using waitFor is more resilient
-  // than a count poll: it auto-retries on the locator level and avoids the
-  // non-deterministic count-greater-than-zero flakiness pattern.
-  await auditTrail.rowByDescription(assemblyName).waitFor({ state: 'visible', timeout: 60_000 });
+  // Row-existence gate — poll until at least one row matches `assemblyName`.
+  // `rowByDescription` performs SUBSTRING matching (see its JSDoc in
+  // audit-trail-grid.page.ts), so a strict-mode `.waitFor()` directly on the
+  // locator would throw if a shared test environment ever renders more than
+  // one matching row — a real, previously-tolerated scenario. `.poll(...count())`
+  // tolerates that and matches the pattern used everywhere else in the suite
+  // (see docs/playwright-testing/assertions.md).
+  await expect
+    .poll(async () => auditTrail.rowByDescription(assemblyName).count(), { timeout: 60_000 })
+    .toBeGreaterThan(0);
 
   // Resolve the parent row's EXACT description text. Exact-equality match
   // defends against typography drift (straight vs curly quote, en-dash, etc.)

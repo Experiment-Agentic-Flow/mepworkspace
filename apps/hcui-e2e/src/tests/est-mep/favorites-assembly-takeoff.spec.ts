@@ -6,9 +6,11 @@
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
 import { test, expect } from '../../fixtures/index';
-import { generateRunId } from '../../utils/run-id';
-import { FAVOURITE_LIST_DESCRIPTION_PREFIX } from '../../apis/favorites/favorites';
-import { runFavoritesAssemblyTakeoffFlow } from '../../utils/favorites-assembly-takeoff-helpers';
+import {
+  runFavoritesAssemblyTakeoffFlow,
+  setUpFavoritesTestList,
+  tearDownFavoritesTestList,
+} from '../../utils/favorites-assembly-takeoff-helpers';
 import { assertSingleAuditRowMatches, verifyAuditTrailChildren } from '../../utils/audit-trail-assertions';
 
 /**
@@ -161,70 +163,31 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
     favoriteListIdForCleanup = undefined;
     favoriteListDescription = undefined;
 
-    // Step 1a — prefix-scoped reset of the user's run-created
-    // favourites lists. Performed in beforeEach (not afterEach) for
-    // two reasons:
-    //   - First test in a worker has no prior afterEach to lean on,
-    //     so the only way to guarantee a clean start is to reset on
-    //     the way IN.
-    //   - If a previous test's afterEach failed (e.g. a transient
-    //     500 on DELETE), the next test would inherit the residue.
-    //     Resetting in beforeEach makes each test self-healing.
-    //
-    // The sweep is scoped to `FAVOURITE_LIST_DESCRIPTION_PREFIX`
-    // (see Favorites.ts) so it cannot delete a concurrent sibling
-    // worker's freshly-created list — the HON-38428 review fix for
-    // the "workers > 1 in the future" forecast.
-    await favoritesApi.deleteRunCreatedListsForCurrentUser();
-
-    // Step 1b — create the favourites list. The description MUST
-    // start with `FAVOURITE_LIST_DESCRIPTION_PREFIX` because
-    // `deleteRunCreatedListsForCurrentUser` only sweeps lists whose
-    // description carries that prefix; any drift would orphan this
-    // list in the dev tenant forever. Both ends import the same
-    // constant from Favorites.ts so the drift is a compile error,
-    // not a runtime mystery.
-    //
-    // Unique-per-run name so a pathological scenario where the
-    // reset above silently skipped a row still cannot collide on
-    // create (`POST /contentlist/lists` enforces uniqueness within
-    // a user/category scope).
-    //
-    // `generateRunId()` is sourced from the shared `Utils/run-id`
-    // helper rather than inlined — the helper's JSDoc explicitly
-    // calls out per-spec copies as a DRY trap (also confirmed by
-    // sibling specs CreateProject / EstimateItemTakeoff /
-    // EstimateItemTakeoffLength / EstimateCustomLibraryItemTakeoff
-    // which all import the same helper). Keeping the shape unified
-    // means a future worker-aware upgrade (e.g. mixing
-    // `workerInfo.workerIndex` into the run-id) is a one-file
-    // change across the suite.
-    favoriteListDescription = `${FAVOURITE_LIST_DESCRIPTION_PREFIX}${generateRunId()}`;
-    const list = await favoritesApi.createList(favoriteListDescription);
-    favoriteListIdForCleanup = list.id;
-
-    // Step 1c — resolve assembly id + POST the item to the list.
-    // The Favorites client owns the two-step (Topaz search + content-
-    // list-management add) — the test only sees a single call.
-    await favoritesApi.addAssemblyByDescription(list.id, assemblyName);
+    // Steps 1a-1c (prefix-scoped reset, create list, add assembly) are
+    // shared with HON-38426 — see `setUpFavoritesTestList`'s JSDoc in
+    // `favorites-assembly-takeoff-helpers.ts` for the full rationale.
+    // `onListCreated` stashes the id as soon as the list exists so `afterEach`
+    // can still clean it up if a later setup step (e.g. adding the assembly)
+    // throws.
+    const result = await setUpFavoritesTestList({
+      favoritesApi,
+      assemblyName,
+      onListCreated: (listId) => {
+        favoriteListIdForCleanup = listId;
+      },
+    });
+    favoriteListIdForCleanup = result.favoriteListIdForCleanup;
+    favoriteListDescription = result.favoriteListDescription;
   });
 
   test.afterEach(async ({ favoritesApi }) => {
-    // Step 8 — delete the SPECIFIC favourites list this test
-    // created, not all of them. The pre-test reset already
-    // unconditionally nukes residues; the post-test delete is the
-    // targeted, well-behaved cleanup. Best-effort so the run does
-    // not red-flag on a transient backend hiccup.
-    if (favoriteListIdForCleanup) {
-      try {
-        await favoritesApi.deleteList(favoriteListIdForCleanup);
-      } catch (e) {
-        console.error(
-          `[FavoritesAssemblyTakeoff] Failed to delete favourites ` +
-            `list ${favoriteListIdForCleanup}: ${e instanceof Error ? e.message : String(e)}`
-        );
-      }
-    }
+    // Step 8 — delete the SPECIFIC favourites list this test created.
+    // Shared with HON-38426 — see `tearDownFavoritesTestList`'s JSDoc.
+    await tearDownFavoritesTestList({
+      favoritesApi,
+      favoriteListIdForCleanup,
+      logPrefix: 'FavoritesAssemblyTakeoff',
+    });
     favoriteListIdForCleanup = undefined;
     favoriteListDescription = undefined;
   });
