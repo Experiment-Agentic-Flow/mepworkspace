@@ -1,4 +1,4 @@
-import { Component, computed, Signal, signal, ViewChild } from '@angular/core';
+import { Component, computed, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   BomTransferService,
@@ -11,7 +11,6 @@ import {
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { Discriminator } from '@hcworkspace/shared/application-settings/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepProgressDialogComponent } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
@@ -28,7 +27,6 @@ import { TranslocoService } from '@jsverse/transloco';
 import { DxFileUploaderComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Observable, Subject, takeUntil } from 'rxjs';
-import { FeatureFlags } from '../../../../summary-flags';
 import { SendToProcurementComponent } from '../components/send-to-procurement/send-to-procurement.component';
 import { UpdatePricesSelection } from '../components/update-prices/update-prices.component';
 
@@ -54,9 +52,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   showUpdatePricesDialog = signal(false);
 
   private unsubscribe$ = new Subject<void>();
-  readonly featureCalculationsStateMachine: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_Calculations_State_Machine
-  );
+
   private pricingUpdateId: string;
 
   @ViewChild(DxFileUploaderComponent, { static: true }) fileUploader: DxFileUploaderComponent;
@@ -71,7 +67,6 @@ export class SummaryComponent implements CanComponentDeactivate {
     private bomTransferService: BomTransferService,
     private toastService: MepToastService,
     private pricingUpdateFacade: PricingUpdateFacade,
-    private featureFlagsApi: FeatureFlagsApi,
     private projectsFacade: ProjectsFacade
   ) {
     this.stateService.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((selectedEstimate) => {
@@ -245,9 +240,7 @@ export class SummaryComponent implements CanComponentDeactivate {
       return;
     }
 
-    if (this.featureCalculationsStateMachine()) {
-      this.pricingUpdateFacade.applyPricingUpdates(this.pricingUpdateId, this.estimateId, selection.overwritePrices);
-    }
+    this.pricingUpdateFacade.applyPricingUpdates(this.pricingUpdateId, this.estimateId, selection.overwritePrices);
 
     this.progressDialogRef = this.dialog.open(MepProgressDialogComponent, {
       closeButton: false,

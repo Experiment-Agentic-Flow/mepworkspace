@@ -8,7 +8,6 @@ import { test, expect } from '../../fixtures/index';
 import type { IEstimate } from '../../core/configuration/types';
 import { AllEstimatesPage } from '../../pages/all-estimates.page';
 import { extractDisplayName } from '../../auth/token-helper';
-import { AUTH_FILE } from '../../auth/constants';
 
 /** Format a Date as MM/DD/YYYY — matches the dx-date-box placeholder. */
 function fmtDate(d: Date): string {
@@ -52,7 +51,7 @@ test.describe('Estimate creation (UI)', () => {
     }
   });
 
-  test('Create Estimate via UI', async ({ page, envConfig }, testInfo) => {
+  test('Create Estimate via UI', async ({ page, envConfig, authFilePath }, testInfo) => {
     const estimateName = `Playwright E2E test ${Date.now()}`;
     const estimateId = 'Playwright Estimate Id';
 
@@ -65,7 +64,7 @@ test.describe('Estimate creation (UI)', () => {
     // Display name is read dynamically from the mepauthenticate localStorage entry
     // (token.name) so it reflects whichever account ran the auth setup, regardless
     // of what is hardcoded in the environment JSON.
-    const loggedInUser = extractDisplayName(AUTH_FILE);
+    const loggedInUser = extractDisplayName(authFilePath);
 
     const allEstimatesPage = new AllEstimatesPage(page);
 
