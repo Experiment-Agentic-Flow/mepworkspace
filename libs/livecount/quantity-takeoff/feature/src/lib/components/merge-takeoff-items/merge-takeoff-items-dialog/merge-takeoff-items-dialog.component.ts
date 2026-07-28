@@ -8,7 +8,7 @@ import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-ta
 import { OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { IMergedTakeoffItem } from './merge-takeoff-items-dialog.model';
+import { IMergedTakeoffItem } from '../../../models/merge-takeoff-items-dialog.model';
 
 @Component({
   selector: 'mep-merge-takeoff-items-dialog',
