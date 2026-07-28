@@ -1814,6 +1814,7 @@ describe('SplitWindowDrawingComponent', () => {
 
         component.ngOnDestroy();
 
+        expect(autocountApi.clearReviewPanelTemplate).toHaveBeenCalled();
         expect(takeoffOrchestratorApi.disconnectTakeoffHub).toHaveBeenCalledWith(
           'estimate-id',
           'user-id',
