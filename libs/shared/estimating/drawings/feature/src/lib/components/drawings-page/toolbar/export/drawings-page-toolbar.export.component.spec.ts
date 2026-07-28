@@ -2,24 +2,28 @@ import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { IconButtonComponent } from '@hcworkspace/shared/estimating/user-interface/icon-button';
 import { TranslocoPipe, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
 import { DrawingsExportService } from '../../../../services/drawings-export.service';
 import { DrawingsPageToolbarExportComponent } from './drawings-page-toolbar.export.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('DrawingsPageToolbarExportComponent', () => {
   let component: DrawingsPageToolbarExportComponent;
   let fixture: ComponentFixture<DrawingsPageToolbarExportComponent>;
   let drawingsFacade: DrawingsFacade;
-  let projectsFacade: ProjectsFacade;
+  let estimatesApi: EstimatesApi;
   let drawingsExportService: DrawingsExportService;
   let allActiveDrawings: WritableSignal<Drawing[]>;
+  let selectedEstimate: WritableSignal<Estimate>;
 
   beforeEach(async () => {
     jest.resetAllMocks();
+
+    selectedEstimate = signal({ id: 'estimate-1', name: 'Test Estimate' } as Estimate);
+
     allActiveDrawings = signal([
       { id: 'drawing-1', name: 'Drawing 1' },
       { id: 'drawing-2', name: 'Drawing 2' },
@@ -30,8 +34,8 @@ describe('DrawingsPageToolbarExportComponent', () => {
       allActiveDrawings,
     });
 
-    projectsFacade = MockService(ProjectsFacade, {
-      selectedProject$: of({ id: 'project-1', name: 'Test Project' } as any),
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimate,
     });
 
     drawingsExportService = MockService(DrawingsExportService, {
@@ -48,7 +52,7 @@ describe('DrawingsPageToolbarExportComponent', () => {
       ],
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
-        { provide: ProjectsFacade, useValue: projectsFacade },
+        { provide: EstimatesApi, useValue: estimatesApi },
         { provide: DrawingsExportService, useValue: drawingsExportService },
       ],
     })
@@ -117,11 +121,11 @@ describe('DrawingsPageToolbarExportComponent', () => {
         expect.objectContaining({ id: 'drawing-1' }),
         expect.objectContaining({ id: 'drawing-2' }),
       ]),
-      'Test Project'
+      'Test Estimate'
     );
     expect(drawingsExportService.exportToExcel).toHaveBeenCalledWith(
       expect.not.arrayContaining([expect.objectContaining({ id: null })]),
-      'Test Project'
+      'Test Estimate'
     );
   });
 
