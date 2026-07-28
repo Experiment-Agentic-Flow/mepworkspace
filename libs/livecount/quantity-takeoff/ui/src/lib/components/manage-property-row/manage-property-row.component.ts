@@ -16,7 +16,7 @@ import { CommonModule } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
 import { DxListModule, DxScrollViewModule, DxTooltipModule, DxListComponent } from 'devextreme-angular';
 import { DxSortableTypes } from 'devextreme-angular/ui/sortable';
-import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, PropertyOrigin, PropertyType } from '@hcworkspace/livecount/models/model';
 import { FilterableItem, FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MultiSelectDropdownComponent } from '../multi-select-dropdown/multi-select-dropdown.component';
 import DataSource from 'devextreme/data/data_source';
@@ -63,6 +63,10 @@ export class ManagePropertyRowComponent implements OnChanges {
   @Output() columnsReordered = new EventEmitter<PropertyInfo[]>();
   @Output() columnVisibilityChanged = new EventEmitter<PropertyInfo>();
   @Output() filterSelectionApplied = new EventEmitter<FilterableItem[]>();
+
+  readonly isCustomProperty = (property: PropertyInfo): boolean => {
+    return property.propertyOrigin === PropertyOrigin.Custom;
+  };
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['dataSource'] || changes['isActiveList']) {
