@@ -917,7 +917,7 @@
       "deleteTagFail": "Erreur lors de la suppression d'une étiquette",
       "addTagSuccess": "Etiquette ajoutée avec succès",
       "deleteTagSuccess": "Étiquette supprimée avec succès",
-      "reorderTagFail": "Échec de la réorganisation de l'étiquette"
+      "saveTagFail": "Impossible d'enregistrer l'étiquette"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Le nom de l'étiquette est requis",

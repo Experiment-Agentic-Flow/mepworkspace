@@ -595,7 +595,7 @@ export class WbsEffects {
 
   private showToasterMessage(actionNodes, isReorder?: boolean) {
     if (isReorder === true) {
-      const errorMessage = this.translocoService.translate('workBreakdownStructure.workBreakdownData.reorderTagFail');
+      const errorMessage = this.translocoService.translate('workBreakdownStructure.workBreakdownData.saveTagFail');
       this.toastService.error(errorMessage);
       return;
     }
