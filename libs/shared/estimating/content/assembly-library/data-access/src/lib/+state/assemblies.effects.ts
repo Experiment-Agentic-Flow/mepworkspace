@@ -587,7 +587,8 @@ export class AssembliesEffects {
             this.assembliesService.getDesignations(action.listId, descendantIds, orderBy)
           ),
           map((response) => {
-            const assemblies = response.designations.map((designation) => ({
+            const designations = response?.designations ?? [];
+            const assemblies = designations.map((designation) => ({
               id: designation.id,
               key: designation.key,
               description: designation.description,
