@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MergePropertiesModalComponent } from './merge-properties-modal.component';
 import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
-import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, PropertyOrigin, PropertyType } from '@hcworkspace/livecount/models/model';
 import { MockModule } from 'ng-mocks';
 import { NgClass } from '@angular/common';
 import { DxScrollViewModule, DxTextBoxModule } from 'devextreme-angular';
@@ -107,6 +107,26 @@ describe('MergePropertiesModalComponent', () => {
       expect(propertyNames).toContain('Descriptive Prop');
     });
 
+    it('should exclude merged properties from the mergeable list', () => {
+      // Arrange
+      fixture.componentRef.setInput('activeColumnsList', [
+        { id: 'prop1', name: 'Regular Prop', type: PropertyType.LengthMeasure },
+        { id: 'prop2', name: 'Merged Prop', type: PropertyType.LengthMeasure, propertyOrigin: PropertyOrigin.Merged },
+        { id: 'prop3', name: 'Another Prop', type: PropertyType.AreaMeasure, propertyOrigin: PropertyOrigin.Model3D },
+      ]);
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      // Assert
+      const propertyNames = fixture.debugElement
+        .queryAll(By.css('.property-name'))
+        .map((el) => el.nativeElement.textContent.trim());
+
+      expect(propertyNames).toContain('Regular Prop');
+      expect(propertyNames).toContain('Another Prop');
+      expect(propertyNames).not.toContain('Merged Prop');
+    });
+
     it('should have the merged name input disabled and empty by default in the template', () => {
       const mergedNameInput = fixture.debugElement.query(By.css('dx-text-box.merged-name-input')).componentInstance;
       expect(mergedNameInput.disabled).toBe(true);
@@ -186,9 +206,9 @@ describe('MergePropertiesModalComponent', () => {
   });
 
   describe('onMerge', () => {
-    it('should emit close when merge button is clicked and button is enabled', () => {
+    it('should emit merge with the merged name and selected properties when merge button is clicked and button is enabled', () => {
       // Arrange
-      jest.spyOn(component.close, 'emit');
+      jest.spyOn(component.merge, 'emit');
       fixture.componentRef.setInput('activeColumnsList', [
         { id: 'propLength1', name: 'Length Prop 1', type: PropertyType.LengthMeasure },
         { id: 'propLength2', name: 'Length Prop 2', type: PropertyType.LengthMeasure },
@@ -204,7 +224,7 @@ describe('MergePropertiesModalComponent', () => {
       mergeButton.triggerEventHandler('click', null);
 
       // Assert
-      expect(component.close.emit).toHaveBeenCalledTimes(1);
+      expect(component.merge.emit).toHaveBeenCalledTimes(1);
     });
   });
 

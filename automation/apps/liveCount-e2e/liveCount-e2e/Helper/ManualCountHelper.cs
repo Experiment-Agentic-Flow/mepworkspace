@@ -122,24 +122,15 @@ namespace liveCount_e2e.Helper
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyCoords);
     }
 
-    public void SetPolarCountingModeAndDegree(int angleByIndex, string ignorePolarForCount)
+    public void SetPolarCountingModeAndDegree(string degreeText, string ignorePolarForCount)
     {
-      // index of 5 = 90 degrees
-      // index of 4 = 45 degrees
+      // degreeText: e.g. "45°" or "90°" — matches the angle-interval dropdown option text
       // ignorePolarForCount : "SelectCheckbox" = follow active polar mode
       // ignorePolarForCount : "DeselectCheckbox" = ignore enabled polar mode
-
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _waitHelper.WaitUntilUrlContains("settings");
 
-      if (angleByIndex == 4)
-      {
-        _userSettingsHelper.Click45PolarAngleIfNotAlreadySelected();
-      }
-      else if (angleByIndex == 5)
-      {
-        _userSettingsHelper.Click90DegreePolarIfNotAlreadySelected();
-      }
+      _userSettingsHelper.ClickAngleIntervalOptionIfNotAlreadySelected(degreeText);
 
       if (ignorePolarForCount == "DeselectCheckbox")
       {
@@ -151,9 +142,9 @@ namespace liveCount_e2e.Helper
       }
     }
 
-    public void SetPolarDegreeAndTurnOnPolarForCounting(int angleByIndex, string polarModeState)
+    public void SetPolarDegreeAndTurnOnPolarForCounting(string degreeText, string polarModeState)
     {
-      SetPolarCountingModeAndDegree(angleByIndex, polarModeState);
+      SetPolarCountingModeAndDegree(degreeText, polarModeState);
       _headerPage.ClickGoBackLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();

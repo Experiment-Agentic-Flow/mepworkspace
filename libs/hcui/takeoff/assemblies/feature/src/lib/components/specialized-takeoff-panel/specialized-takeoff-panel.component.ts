@@ -14,6 +14,7 @@ import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { NavigationApi } from '@hcworkspace/shared/application/navigation/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { AngularSplitModule } from 'angular-split';
 import { DxAccordionModule } from 'devextreme-angular';
@@ -38,6 +39,7 @@ import { StageItemsComponent } from '../specialized-takeoff-stages/stage-items/s
     ItemDescriptionComponent,
     ItemPreviewGridComponent,
     WbsSelectComponent,
+    SharedUserInterfaceMepSpinnerModule,
     TranslocoModule,
   ],
 })
@@ -70,6 +72,7 @@ export class SpecializedTakeoffPanelComponent {
     return symbol;
   });
   panelWidth = computed(() => `calc(100% - ${this.navigationApi.sidebarWidth()})`);
+  stageItemLoading = this.assemblyFacade.stageItemLoading;
   footerLaborValue = this.assemblyFacade.previewTotalLabor;
   footerMaterialValue = this.assemblyFacade.previewTotalPrice;
   selectedStageIndex = SpecializedTakeoffStages.BaseAssembly;
@@ -123,6 +126,7 @@ export class SpecializedTakeoffPanelComponent {
     const category = this.stageToCategory[stageIndex];
     if (category) {
       this.assemblyFacade.assemblyCategoryChanged(category);
+      setTimeout(() => this.assemblyFacade.specializedStageItemDeselected());
     }
   }
 

@@ -320,6 +320,20 @@ describe('Layers Reducer', () => {
       expect(result.activeLayerName).toEqual('layer-name');
     });
 
+    it('setActiveLayer should not change state when layer already set', () => {
+      const state = {
+        ...initialState,
+        activeLayerName: 'layer-name-1',
+        layers: [
+          { id: 'id-1', name: 'layer-name-1', estimateId: 'est-1', styleId: null } as Layer,
+          { id: 'id-2', name: 'layer-name-2', estimateId: 'est-1', styleId: null } as Layer,
+        ],
+      };
+      const result: LayersState = reducer(state, LayersActions.setActiveLayer({ layerId: 'id-1' }));
+
+      expect(result).toBe(state);
+    });
+
     it('setActiveLayerName should set the activeLayerName', () => {
       const result: LayersState = reducer(initialState, LayersActions.setActiveLayerName({ layerName: 'layer-name' }));
 

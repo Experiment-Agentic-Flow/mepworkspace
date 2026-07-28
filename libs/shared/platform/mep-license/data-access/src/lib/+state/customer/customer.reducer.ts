@@ -10,6 +10,7 @@ import {
   CustomerSelected,
   ClearCustomerState,
   ShowCustomerSelection,
+  SetCustomer,
 } from './customer.actions';
 
 export const CUSTOMER_FEATURE_KEY = 'customer';
@@ -71,6 +72,12 @@ const reducer = createReducer(
     loaded: true,
     selectedId: action.customer.accountId,
     customer: action.customer,
+  })),
+  on(SetCustomer, (state, { customer }) => ({
+    ...state,
+    loaded: true,
+    selectedId: customer.accountId,
+    customer: customer,
   })),
   on(ClearCustomerState, () => ({
     ...initialCustomerState,

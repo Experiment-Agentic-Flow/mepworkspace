@@ -11,7 +11,7 @@ import {
   ItemType,
   OriginType,
   OriginTypeTranslated,
-  PsetDefinition,
+  getPropertyTypeFromPropertyKey,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { TranslocoService } from '@jsverse/transloco';
@@ -20,6 +20,7 @@ import {
   getUnitForPropertyType,
   QuantityTakeoffManagerFacade,
   CustomPropertiesFacade,
+  MergePropertiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { distinctUntilChanged, filter, firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
@@ -54,6 +55,7 @@ export class TakeoffItemGridConfig {
   is3DViewerVisible: boolean = true;
 
   private readonly customPropertiesFacade = inject(CustomPropertiesFacade);
+  private readonly mergePropertiesFacade = inject(MergePropertiesFacade);
 
   constructor(
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
@@ -212,14 +214,12 @@ export class TakeoffItemGridConfig {
     // For the count column return Number so callers know it's a count-type quantity
     if (cell.column.name === this.takeoffItemGridColumnDefinition.count.name) return PropertyType.Number;
 
-    // Check custom properties first — column name matches custom property ID
-    const customProperty = this.customPropertiesFacade.customProperties().find((cp) => cp.id === cell.column.name);
-    if (customProperty) {
-      return customProperty.propertyType;
-    }
-
-    const propertyInfo = this.findPropertyInfoByColumnName(cell.column.name);
-    return propertyInfo?.propertyType;
+    // getPropertyTypeFromPropertyKey checks custom properties first, then model active properties
+    return getPropertyTypeFromPropertyKey(
+      cell.column.name,
+      this.modelsList,
+      this.customPropertiesFacade.customProperties()
+    );
   };
 
   getPropertiesColumnConfiguration(columnName: string) {
@@ -233,7 +233,7 @@ export class TakeoffItemGridConfig {
       this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale
     );
     const unitSuffix = unitSymbol ? ` (${unitSymbol})` : '';
-    return this.takeoffItemGridColumnDefinition.getCustomPropertyColumnConfiguration(
+    return this.takeoffItemGridColumnDefinition.getNon3DPropertiesColumnConfiguration(
       column.id,
       column.name,
       unitSuffix,
@@ -242,38 +242,19 @@ export class TakeoffItemGridConfig {
   }
 
   getUnitFor3DPropertyColumn(columnName: string): string {
-    const propertyInfo = this.findPropertyInfoByColumnName(columnName);
-    if (!propertyInfo || propertyInfo?.propertyType === undefined) {
+    const propertyType = getPropertyTypeFromPropertyKey(
+      columnName,
+      this.modelsList,
+      this.customPropertiesFacade.customProperties()
+    );
+    if (propertyType === undefined) {
       return '';
     }
-
     const unitSymbol = getUnitForPropertyType(
-      propertyInfo.propertyType,
+      propertyType,
       this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale
     );
     return unitSymbol ? ` (${unitSymbol})` : '';
-  }
-
-  private findPropertyInfoByColumnName(columnName: string): PsetDefinition {
-    if (!this.modelsList?.length) {
-      return undefined;
-    }
-
-    let basePropertyKey = columnName;
-    let targetModel: Model3D | undefined;
-
-    for (const model of this.modelsList) {
-      if (model?.id && columnName.endsWith(`_${model.id}`)) {
-        basePropertyKey = columnName.replace(`_${model.id}`, '');
-        targetModel = model;
-        break;
-      }
-    }
-
-    if (targetModel?.activeProperties?.length) {
-      return targetModel.activeProperties.find((prop) => `${prop.propertyName},${prop.pSetName}` === basePropertyKey);
-    }
-    return undefined;
   }
 
   validateGridEditEvent(event: any): boolean {
@@ -321,7 +302,20 @@ export class TakeoffItemGridConfig {
       });
     });
 
-    // Sort all activated columns (3D + custom) together by activated date
+    // Collect merge property columns
+    const mergeProperties = this.mergePropertiesFacade.mergedProperties();
+    mergeProperties.forEach((mp) => {
+      activatedColumns.push({
+        columnOption: this.getCustomPropertyColumnConfig({
+          id: mp.id,
+          name: mp.name,
+          type: PropertyType[mp.dataType as keyof typeof PropertyType],
+        } as PropertyInfo),
+        activatedDate: new Date(mp.activatedDate),
+      });
+    });
+
+    // Sort all activated columns (3D + custom + merge) together by activated date
     activatedColumns.sort((a, b) => a.activatedDate.getTime() - b.activatedDate.getTime());
 
     return [

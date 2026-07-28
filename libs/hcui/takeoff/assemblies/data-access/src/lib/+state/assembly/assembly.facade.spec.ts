@@ -1,16 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { Actions } from '@ngrx/effects';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
+import { Subject } from 'rxjs';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly.actions';
 import { AssemblyFacade } from './assembly.facade';
 
 describe('AssemblyFacade', () => {
   let sharedGraphicalTakeoffApiMock: SharedGraphicalTakeoffApi;
+  let actionsSubject: Subject<any>;
 
   beforeEach(() => {
+    actionsSubject = new Subject<any>();
     sharedGraphicalTakeoffApiMock = MockService(SharedGraphicalTakeoffApi, {
       completeAutoTakeoff: jest.fn(),
     });
@@ -21,12 +25,14 @@ describe('AssemblyFacade', () => {
       providers: [
         AssemblyFacade,
         provideMockStore({}),
+        { provide: Actions, useValue: new Actions(actionsSubject) },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApiMock },
       ],
     });
   });
 
   afterEach(() => {
+    actionsSubject.complete();
     TestBed.inject(MockStore).resetSelectors();
   });
 
@@ -328,6 +334,68 @@ describe('AssemblyFacade', () => {
     });
   });
 
+  describe('stageItemLoading signal', () => {
+    it('should be false by default', () => {
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.stageItemLoading()).toBe(false);
+    });
+
+    const setLoadingTrueAction = () => AssemblyAction.specializedStageItemSelected({ item: { id: '1' } as any });
+
+    [
+      {
+        name: 'specializedStageItemSelected',
+        action: () => AssemblyAction.specializedStageItemSelected({ item: { id: '1' } as any }),
+        expected: true,
+        startsFromTrue: false,
+      },
+      {
+        name: 'specializedStageItemsLoaded',
+        action: () => AssemblyAction.specializedStageItemsLoaded({ items: [], append: true, listId: '1' }),
+        expected: false,
+        startsFromTrue: true,
+      },
+      {
+        name: 'specializedStageItemsLoadFailure',
+        action: () => AssemblyAction.specializedStageItemsLoadFailure(),
+        expected: false,
+        startsFromTrue: true,
+      },
+      {
+        name: 'specializedStageItemDetailsLoaded',
+        action: () => AssemblyAction.specializedStageItemDetailsLoaded({ items: [] }),
+        expected: false,
+        startsFromTrue: true,
+      },
+      {
+        name: 'specializedStageItemDetailsLoadFailure',
+        action: () => AssemblyAction.specializedStageItemDetailsLoadFailure(),
+        expected: false,
+        startsFromTrue: true,
+      },
+      {
+        name: 'specializedStageItemDeselected',
+        action: () => AssemblyAction.specializedStageItemDeselected(),
+        expected: false,
+        startsFromTrue: true,
+      },
+    ].forEach(({ name, action, expected, startsFromTrue }) => {
+      it(`should set stageItemLoading=${expected} on ${name}`, () => {
+        const subject = TestBed.inject(AssemblyFacade);
+
+        if (startsFromTrue) {
+          actionsSubject.next(setLoadingTrueAction());
+          expect(subject.stageItemLoading()).toBe(true);
+        }
+
+        actionsSubject.next(action());
+
+        expect(subject.stageItemLoading()).toBe(expected);
+      });
+    });
+  });
+
   describe('previewTotalPrice', () => {
     it('should provide the preview total price signal from state', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -347,17 +415,6 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyFacade);
 
       expect(subject.previewTotalLabor()).toEqual(5.5);
-    });
-  });
-
-  describe('assemblyLength signal', () => {
-    it('should provide the assembly length signal from state', () => {
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyLength, 42);
-
-      const subject = TestBed.inject(AssemblyFacade);
-
-      expect(subject.assemblyLength()).toEqual(42);
     });
   });
 
