@@ -3,9 +3,8 @@ import { NetPriceCellTemplateComponent } from './net-price-template.component';
 import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection } from '@angular/core';
 
 class MockDxTemplateHost {
   setTemplate(): void {}
@@ -29,16 +28,7 @@ describe('NetPriceCellTemplateComponent', () => {
           },
         }),
       ],
-      providers: [
-        {
-          provide: FeatureFlagsApi,
-          useValue: {
-            getFlagStatus: jest.fn().mockReturnValue(() => false),
-          },
-        },
-        { provide: DxTemplateHost, useClass: MockDxTemplateHost },
-        provideZoneChangeDetection(),
-      ],
+      providers: [{ provide: DxTemplateHost, useClass: MockDxTemplateHost }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -235,7 +225,7 @@ describe('NetPriceCellTemplateComponent', () => {
       expect(result).toBe('100');
     });
 
-    it('should return cell text for netPrice column, isDesignation true, assemblyType Count, but TruEst_Designations_EditPriceLabor FF disabled', () => {
+    it('should return cell text for netPrice column, isDesignation true, assemblyType Count', () => {
       const cell = {
         column: { dataField: 'netPrice' },
         data: {
@@ -253,11 +243,6 @@ describe('NetPriceCellTemplateComponent', () => {
     });
 
     it('should return specific tooltip for netPrice column, isDesignation true and assemblyType other than Count', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        return flag === 'TruEst_Designations_EditPriceLabor' ? signal(true) : signal(false);
-      });
-
       translocoService.translate = jest
         .fn()
         .mockReturnValue('')
