@@ -2,7 +2,6 @@ import { test, expect } from '../../fixtures/index';
 import type { ICreateProjectRequest } from '../../core/configuration/types';
 import { readConnectLicenseId } from '../../auth/token-helper';
 import { ProjectsPage } from '../../pages/projects.page';
-import { AUTH_FILE } from '../../auth/constants';
 
 /**
  * Phase 3 — API-Driven State & Lifecycle: Project CRUD
@@ -32,10 +31,10 @@ let PROJECT_PAYLOAD: ICreateProjectRequest;
  *  name collisions between parallel CI workers seeding projects simultaneously. */
 const RUN_ID = Date.now().toString(36);
 
-test.beforeAll(() => {
+test.beforeAll(async ({ authFilePath }) => {
   // Resolve licenseId here, not at module scope, so the auth file is only read
   // after global-setup.ts has guaranteed it exists.
-  const licenseId = readConnectLicenseId(AUTH_FILE);
+  const licenseId = readConnectLicenseId(authFilePath);
   const today = new Date();
   const oneYearFromToday = new Date(today);
   oneYearFromToday.setFullYear(oneYearFromToday.getFullYear() + 1);

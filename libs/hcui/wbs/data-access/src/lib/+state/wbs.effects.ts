@@ -1,11 +1,20 @@
 import { Inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import {
+  computeBottomBoundaryOrderKey,
+  computeMidpointOrderKey,
+  computeTopBoundaryOrderKey,
+  materializeSequentialBaseline,
+  requiresRebalance,
+} from '@hcworkspace/hcui/wbs/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { SortingService } from '@hcworkspace/shared/utilities/sorting';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { cloneDeep } from 'lodash';
 import { Observable, of, zip } from 'rxjs';
-import { catchError, exhaustMap, map, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, exhaustMap, filter, map, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsService } from '../services/wbs.service';
 import { WbsReferenceData } from './../models/wbsReferenceData';
@@ -259,6 +268,7 @@ export class WbsEffects {
                       treeId: tag.treeId,
                       deleted: tag.deleted,
                       isDefaultNodeCopy: tag.isDefaultNodeCopy != null ? tag.isDefaultNodeCopy : false,
+                      orderKey: tag.orderKey,
                     }
                 )
               );
@@ -477,6 +487,7 @@ export class WbsEffects {
                 nodeName: node.nodeName,
                 isDefaultNodeCopy: node.isDefaultNodeCopy != null ? node.isDefaultNodeCopy : false,
                 deleted: node.deleted != null ? node.deleted : false,
+                orderKey: node.orderKey,
               };
 
               if (defaultNodesToCreate.some((defaultNode) => nodeResult.id === defaultNode.id)) {
@@ -493,12 +504,13 @@ export class WbsEffects {
               defaultDeletedNodes: defaultNodesToDelete,
               forestId: action.forestId,
               treeId: action.treeId,
+              isReorder: action.isReorder,
             });
           }),
           catchError((error) => {
-            this.showToasterMessage(action.nodes);
+            this.showToasterMessage(action.nodes, action.isReorder);
             console.error(error.message);
-            return of(WbsActions.bulkUpdateNodesFailure({ nodes: action.nodes }));
+            return of(WbsActions.bulkUpdateNodesFailure({ nodes: action.nodes, isReorder: action.isReorder }));
           })
         );
       })
@@ -515,6 +527,15 @@ export class WbsEffects {
           treeId: action.treeId,
         })
       )
+    )
+  );
+
+  reorderTag$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.reorderTag),
+      withLatestFrom(this.wbsFacade.wbsNodes$),
+      map(([action, wbsNodes]) => this.buildReorderBulkUpdate(action, wbsNodes)),
+      filter((action): action is ReturnType<typeof WbsActions.bulkUpdateNodes> => action != null)
     )
   );
 
@@ -572,7 +593,13 @@ export class WbsEffects {
     { dispatch: false }
   );
 
-  private showToasterMessage(actionNodes) {
+  private showToasterMessage(actionNodes, isReorder?: boolean) {
+    if (isReorder === true) {
+      const errorMessage = this.translocoService.translate('workBreakdownStructure.workBreakdownData.saveTagFail');
+      this.toastService.error(errorMessage);
+      return;
+    }
+
     let nodes = actionNodes.filter((node) => node.deleted === true);
     if (nodes.length != 0) {
       const errorMessage = this.translocoService.translate('workBreakdownStructure.workBreakdownData.deleteTagFail');
@@ -581,5 +608,64 @@ export class WbsEffects {
       const errorMessage = this.translocoService.translate('workBreakdownStructure.workBreakdownData.addTagFail');
       this.toastService.error(errorMessage);
     }
+  }
+
+   /**
+   * Computes the ONE moved tag's new `orderKey` as the midpoint (or top/bottom boundary value) between its
+   * new neighbors, returning a `bulkUpdateNodes` action that persists only that single node.
+   */
+  private buildReorderBulkUpdate(
+    action: ReturnType<typeof WbsActions.reorderTag>,
+    wbsNodes: WbsNode[]
+  ): ReturnType<typeof WbsActions.bulkUpdateNodes> | null {
+    const currentNodes = SortingService.sortByNumericProperty(cloneDeep(wbsNodes ?? []), 'orderKey', 'nodeName');
+    let materializedSiblings: WbsNode[] = [];
+
+    if (currentNodes.length > 0 && currentNodes.every((node) => node.orderKey == null)) {
+      materializeSequentialBaseline(currentNodes);
+      materializedSiblings = currentNodes;
+    }
+
+    const movedNode = currentNodes.find((node) => node.id === action.itemToMoveId);
+    if (movedNode == null) {
+      return null;
+    }
+
+    const lowerNode =
+      action.lowerBoundKey != null ? currentNodes.find((node) => node.id === action.lowerBoundKey) : null;
+    const upperNode =
+      action.upperBoundKey != null ? currentNodes.find((node) => node.id === action.upperBoundKey) : null;
+
+    if (
+      materializedSiblings.length === 0 &&
+      lowerNode != null &&
+      upperNode != null &&
+      requiresRebalance(lowerNode.orderKey, upperNode.orderKey)
+    ) {
+      materializeSequentialBaseline(currentNodes);
+      materializedSiblings = currentNodes;
+    }
+
+    if (lowerNode != null && upperNode != null) {
+      movedNode.orderKey = computeMidpointOrderKey(lowerNode.orderKey, upperNode.orderKey);
+    } else if (lowerNode == null && upperNode != null) {
+      movedNode.orderKey = computeTopBoundaryOrderKey(upperNode.orderKey);
+    } else if (lowerNode != null && upperNode == null) {
+      movedNode.orderKey = computeBottomBoundaryOrderKey(lowerNode.orderKey);
+    } else {
+      movedNode.orderKey = 1;
+    }
+
+    const nodesToPersist =
+      materializedSiblings.length > 0
+        ? materializedSiblings.filter((node) => node.id !== movedNode.id).concat(movedNode)
+        : [movedNode];
+
+    return WbsActions.bulkUpdateNodes({
+      nodes: nodesToPersist,
+      forestId: action.forestId,
+      treeId: action.treeId,
+      isReorder: true,
+    });
   }
 }

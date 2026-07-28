@@ -140,5 +140,9 @@
   "customProperties": {
     "saveSuccessful": "Custom properties saved successfully",
     "saveFailed": "Failed to save custom properties"
+  },
+  "mergeProperties": {
+    "saveSuccessful": "Merged property successfully added",
+    "saveFailed": "Failed to add merged property"
   }
 }
