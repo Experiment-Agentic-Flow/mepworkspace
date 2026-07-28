@@ -6,13 +6,33 @@ import { WbsTreeResponse } from './../models/wbsTreeResponse';
 
 export const bulkUpdateNodes = createAction(
   '[Wbs] Bulk Update Nodes',
-  props<{ nodes: WbsNode[]; forestId: string; treeId: string }>()
+  props<{ nodes: WbsNode[]; forestId: string; treeId: string; isReorder?: boolean }>()
 );
 export const bulkUpdateNodesSuccess = createAction(
   '[Wbs] Bulk Update Nodes Success',
-  props<{ nodes: WbsNode[]; defaultDeletedNodes: WbsNode[]; forestId: string; treeId: string }>()
+  props<{
+    nodes: WbsNode[];
+    defaultDeletedNodes: WbsNode[];
+    forestId: string;
+    treeId: string;
+    isReorder?: boolean;
+  }>()
 );
-export const bulkUpdateNodesFailure = createAction('[Wbs] Bulk Update Nodes Failure', props<{ nodes: WbsNode[] }>());
+export const bulkUpdateNodesFailure = createAction(
+  '[Wbs] Bulk Update Nodes Failure',
+  props<{ nodes: WbsNode[]; isReorder?: boolean }>()
+);
+
+export const reorderTag = createAction(
+  '[Wbs] Reorder Tag',
+  props<{
+    itemToMoveId: string;
+    lowerBoundKey: string | null;
+    upperBoundKey: string | null;
+    forestId: string;
+    treeId: string;
+  }>()
+);
 
 export const checkForCustomerWbsForest = createAction(
   '[Wbs] Check For Customer Wbs Forest',
@@ -142,6 +162,7 @@ const wbsActions = union({
   noDefaultNodeToUpdate,
   setSuggestedTags,
   categorySelected,
+  reorderTag,
 });
 
 export type WbsActionsUnion = typeof wbsActions;
