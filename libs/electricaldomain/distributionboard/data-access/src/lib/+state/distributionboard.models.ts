@@ -105,12 +105,3 @@ export interface DiversityBreakdownByPhaseOptions {
   singlePhaseB?: BoardDiversityOptions;
   singlePhaseC?: BoardDiversityOptions;
 }
-
-export interface DisplayableDistributionBoard extends ViewDistributionBoard {
-  id?: string;
-  name?: string;
-  discriminator?: string;
-  description?: string;
-  connectionTypeDisplayName?: string;
-  diversityModeDisplayName?: string;
-}
