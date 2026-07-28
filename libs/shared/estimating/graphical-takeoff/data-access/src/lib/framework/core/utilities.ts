@@ -193,7 +193,6 @@ export default class Utilities implements OnDestroy {
         object.lockScalingY = Boolean(object.locked);
         object.lockMovementX = Boolean(object.locked);
         object.lockMovementY = Boolean(object.locked);
-        object.perPixelTargetFind = false;
         break;
       }
       case AnnotationType.polygonWorkspace: {
@@ -204,7 +203,6 @@ export default class Utilities implements OnDestroy {
         object.lockScalingY = true;
         object.lockMovementX = Boolean(object.locked);
         object.lockMovementY = Boolean(object.locked);
-        object.perPixelTargetFind = false;
         break;
       }
       case AnnotationType.polygon:
