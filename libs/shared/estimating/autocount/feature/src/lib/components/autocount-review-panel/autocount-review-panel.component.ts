@@ -96,7 +96,7 @@ export class AutocountReviewPanelComponent {
 
   readonly currentSearchConfidence = computed(() => Math.trunc((this.searchResult()?.confidence || 0) * 100));
   currentConfidence = 1;
-  readonly aiSymbolLibrary = this.sharedGraphicalTakeoffFeatures.aiSymbolLibrary;
+  readonly aiSymbolLibrary = this.autocountFacade.symbolLibraryEnabled;
   readonly designationLinkAutocount = this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations;
   private readonly matchSelections = toSignal(this.autocountFacade.matchSelections$, {
     initialValue: [] as MatchSelection[],
@@ -376,4 +376,3 @@ export class AutocountReviewPanelComponent {
     }
   }
 }
-

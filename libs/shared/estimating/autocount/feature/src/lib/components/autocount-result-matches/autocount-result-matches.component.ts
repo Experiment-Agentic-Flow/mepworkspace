@@ -6,7 +6,6 @@ import {
   MatchSelection,
   PatternSearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 
@@ -28,13 +27,12 @@ export class AutocountResultMatchesComponent implements OnChanges {
   lastClicked: number = 0;
   imgDataUrls: string[] = [];
 
-  readonly autocountAI = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoCountAI');
+  readonly autocountAI = this.autocountFacade.autocountAiEnabled;
 
   constructor(
     private autocountFacade: AutocountFacade,
     private autocountImageService: AutocountImageService,
-    private mepDialogService: MepDialogService,
-    private readonly featureFlagsApi: FeatureFlagsApi
+    private mepDialogService: MepDialogService
   ) {}
 
   ngOnChanges(changes: SimpleChanges): void {

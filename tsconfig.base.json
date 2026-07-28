@@ -397,16 +397,6 @@
       "@hcworkspace/quick-adds-assistant/uploads/feature": ["libs/quick-adds-assistant/uploads/feature/src/index.ts"],
       "@hcworkspace/quick-adds-assistant/uploads/model": ["libs/quick-adds-assistant/uploads/model/src/index.ts"],
       "@hcworkspace/quick-adds-assistant/uploads/tokens": ["libs/quick-adds-assistant/uploads/tokens.ts"],
-      "@hcworkspace/materials-gpt/home-page/data-access": ["libs/materials-gpt/home-page/data-access/src/index.ts"],
-      "@hcworkspace/materials-gpt/home-page/feature": ["libs/materials-gpt/home-page/feature/src/index.ts"],
-      "@hcworkspace/materials-gpt/home-page/model": ["libs/materials-gpt/home-page/model/src/index.ts"],
-      "@hcworkspace/materials-gpt/shared/data-access": ["libs/materials-gpt/shared/data-access/src/index.ts"],
-      "@hcworkspace/materials-gpt/shared/feature": ["libs/materials-gpt/shared/feature/src/index.ts"],
-      "@hcworkspace/materials-gpt/shared/model": ["libs/materials-gpt/shared/model/src/index.ts"],
-      "@hcworkspace/materials-gpt/shared/tokens": ["libs/materials-gpt/shared/tokens.ts"],
-      "@hcworkspace/materials-gpt/feedme/data-access": ["libs/materials-gpt/feedme/data-access/src/index.ts"],
-      "@hcworkspace/materials-gpt/feedme/feature": ["libs/materials-gpt/feedme/feature/src/index.ts"],
-      "@hcworkspace/materials-gpt/feedme/model": ["libs/materials-gpt/feedme/model/src/index.ts"],
       "@hcworkspace/shared-platform-mep-chat-bot-api": ["libs/shared/platform/mep-chat-bot/api/src/index.ts"],
       "@hcworkspace/shared-platform-mep-chat-bot-data-access": [
         "libs/shared/platform/mep-chat-bot/data-access/src/index.ts"
@@ -1037,7 +1027,9 @@
         "libs/shared/estimating/text-search/data-access/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/text-search/feature": ["libs/shared/estimating/text-search/feature/src/index.ts"],
-      "@hcworkspace/shared/user-interface/segmented-toggle-button": ["libs/shared/user-interface/segmented-toggle-button/src/index.ts"]
+      "@hcworkspace/shared/user-interface/segmented-toggle-button": [
+        "libs/shared/user-interface/segmented-toggle-button/src/index.ts"
+      ]
     }
   },
   "exclude": ["node_modules", "tmp"]

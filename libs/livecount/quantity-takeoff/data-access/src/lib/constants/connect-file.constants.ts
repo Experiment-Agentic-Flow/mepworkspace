@@ -23,4 +23,12 @@ export const DEFAULT_CONNECT_FILE_ITEM_FIELDS: (keyof ConnectFileItem)[] = [
   'id',
 ];
 
+/**
+ * Set version of DEFAULT_CONNECT_FILE_ITEM_FIELDS for O(1) lookups in hot loops.
+ * Used by ConnectFileProcessor to avoid O(K) Array.includes() per property key per item.
+ */
+export const DEFAULT_CONNECT_FILE_ITEM_FIELDS_SET: Set<string> = new Set(
+  DEFAULT_CONNECT_FILE_ITEM_FIELDS.map((f) => f as string)
+);
+
 export const PRIMITIVE_FIELDS: string[] = ['itemDescription', 'itemType', 'origin', 'documentName'];

@@ -401,8 +401,8 @@ describe('MatchingComparisonStepComponent', () => {
   });
 
   describe('panelWidth', () => {
-    it('should initialize to 580', () => {
-      expect(component.panelWidth()).toBe(580);
+    it('should initialize to 576', () => {
+      expect(component.panelWidth()).toBe(576);
     });
 
     it('should update to the new value when set', () => {

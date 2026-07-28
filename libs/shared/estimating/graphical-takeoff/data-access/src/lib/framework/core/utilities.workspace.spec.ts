@@ -25,9 +25,7 @@ describe('WorkspaceUtil', () => {
     jest.spyOn(annotationObjectInfo, 'getAbsoluteCoords').mockReturnValue({ left: 34, top: 56 });
     jest.spyOn(annotationObjectInfo, 'getAbsoluteCoordsOffset').mockReturnValue({ left: 78, top: 91 });
     jest.spyOn(annotationObjectInfo, 'isWorkspace').mockImplementation((annotation) => {
-      return annotation.groupType === 'rectangleWorkspace' || annotation.groupType === 'polygonWorkspace'
-        ? true
-        : false;
+      return annotation.groupType === 'rectangleWorkspace' || annotation.groupType === 'polygonWorkspace';
     });
 
     calculate = MockService(Calculate);

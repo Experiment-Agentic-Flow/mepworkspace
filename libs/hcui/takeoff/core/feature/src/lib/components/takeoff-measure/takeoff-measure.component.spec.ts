@@ -466,6 +466,17 @@ describe('TakeoffMeasureComponent', () => {
     });
 
     describe('Disabled', () => {
+      it('should reset the field when isCountDisabled is true', () => {
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+
+        const countResetSpy = jest.spyOn(component.measureForm.controls.count, 'reset');
+
+        component.ngOnChanges({ isCountDisabled: { currentValue: true } } as any);
+
+        expect(countResetSpy).toHaveBeenCalled();
+      });
+
       it('should disable the field when isCountDisabled is true', () => {
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
@@ -811,6 +822,17 @@ describe('TakeoffMeasureComponent', () => {
     });
 
     describe('Disabled', () => {
+      it('should reset the field when isLengthDisabled is true', () => {
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+
+        const lengthResetSpy = jest.spyOn(component.measureForm.controls.length, 'reset');
+
+        component.ngOnChanges({ isLengthDisabled: { currentValue: true } } as any);
+
+        expect(lengthResetSpy).toHaveBeenCalled();
+      });
+
       it('should disable the field when isLengthDisabled is true', () => {
         const { fixture, component } = setupFixture();
         fixture.detectChanges();

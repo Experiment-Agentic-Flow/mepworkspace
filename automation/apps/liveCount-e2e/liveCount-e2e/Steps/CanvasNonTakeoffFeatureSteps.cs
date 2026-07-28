@@ -142,7 +142,6 @@ namespace liveCount_e2e.Steps.CanvasNonTakeoff
       _actionsHelper.PressDownArrowKey();
       _canvasLayerPage.ClickSpecificRecordDefaultStyleDropdown("Demolition");
       _canvasLayerPage.ClickCreateLayerButton();
-      _canvasLayerPage.WaitUntilEditedCustomLayerIsVisible();
       Assert.Equal("EDITED - LCN Auto Layer", _canvasLayerPage.ReturnTextFromLayerList(1));
       Assert.Equal("Demolition", _canvasLayerPage.ReturnTextFromAssociatedLayerStyle(1));
     }

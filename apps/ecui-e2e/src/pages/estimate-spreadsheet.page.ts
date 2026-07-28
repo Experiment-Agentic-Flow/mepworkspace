@@ -89,6 +89,36 @@ export class EstimateSpreadsheetPage extends BasePage {
   /** Optional confirmation button when delete requires modal confirmation. */
   readonly confirmDeleteButton: Locator;
 
+  /** Toolbar Add items button (Estimate Item view). */
+  readonly addItemsButton: Locator;
+
+  /** Add-items modal host shown after clicking Add items. */
+  readonly addItemsModal: Locator;
+
+  /** Rendered Add-items dialog content root (inside modal host). */
+  readonly addItemsDialog: Locator;
+
+  /** Cost Library combobox trigger button in the Add-items dialog. */
+  readonly addItemsCostLibraryButton: Locator;
+
+  /** Cost Library combobox dropdown list in the Add-items dialog. */
+  readonly addItemsCostLibraryList: Locator;
+
+  /** Selected Cost Library text area in the Add-items dialog. */
+  readonly addItemsCostLibrarySelectedText: Locator;
+
+  /** Search combobox text input in the Add-items dialog. */
+  readonly addItemsSearchInput: Locator;
+
+  /** Search Go action button in the Add-items dialog. */
+  readonly addItemsSearchGoButton: Locator;
+
+  /** Confirm/Add button in the Add-items dialog footer. */
+  readonly addItemsConfirmButton: Locator;
+
+  /** Spinner overlay shown while Add-items modal loads data. */
+  readonly addItemsSpinner: Locator;
+
   constructor(page: Page) {
     super(page);
     this.spinnerContainer = page.locator('.spinner-container');
@@ -101,6 +131,26 @@ export class EstimateSpreadsheetPage extends BasePage {
     this.inlineEditor = page.locator('#theGridTextInput, #unit-comboInput').first();
     this.deleteButton = page.locator('#deleteButton').first();
     this.confirmDeleteButton = page.locator('#ok-bs-confirm').first();
+    this.addItemsButton = page.locator('[data-product-id="add-estimate-item"] button, [data-product-id="add-estimate-item"]').first();
+    this.addItemsModal = page.locator('#add-item-estimate-modal');
+    this.addItemsDialog = this.addItemsModal.locator('#addEstimateDialog');
+    this.addItemsCostLibraryButton = this.addItemsDialog
+      .locator('#add-item-cost-library-comboboxButton')
+      .first();
+    this.addItemsCostLibraryList = this.addItemsDialog
+      .locator('#add-item-cost-library-comboboxList')
+      .first();
+    this.addItemsCostLibrarySelectedText = this.addItemsDialog
+      .locator('#add-item-cost-library-comboboxSel')
+      .first();
+    this.addItemsSearchInput = this.addItemsDialog
+      .locator('#add-item-search-comboboxTextInput')
+      .first();
+    this.addItemsSearchGoButton = this.addItemsDialog.locator('#searchGo').first();
+    this.addItemsConfirmButton = this.addItemsDialog
+      .locator('#confirm-dialog-buttonButton, #add-item-confirm-dialog-buttonButton')
+      .first();
+    this.addItemsSpinner = this.addItemsModal.locator('.spinner-container').first();
   }
 
   /** Header locator factory using spreadsheet id convention `header{fieldName}`. */
@@ -138,6 +188,18 @@ export class EstimateSpreadsheetPage extends BasePage {
     await this.spinnerContainer.waitFor({ state: 'hidden', timeout: 30_000 }).catch(() => {
       // spinner may not be present on all loading states — continue
     });
+  }
+
+  /**
+   * Wait until the estimate page is fully interactive:
+   * - loading spinner is gone,
+   * - grid root is visible,
+   * - Add items action is visible.
+   */
+  async waitForEstimatePageReady(): Promise<void> {
+    await this.waitForLoad();
+    await this.gridRoot.waitFor({ state: 'visible', timeout: 30_000 });
+    await this.addItemsButton.waitFor({ state: 'visible', timeout: 30_000 });
   }
 
   /** Open the Estimate Info side panel and wait for it to become visible. */
@@ -209,7 +271,7 @@ export class EstimateSpreadsheetPage extends BasePage {
         });
       }
 
-      await header.waitFor({ state: 'visible', timeout: 250 }).catch(() => {});
+      await header.waitFor({ state: 'visible', timeout: 250 }).catch(() => undefined);
     }
 
     throw new Error(`[EstimateSpreadsheetPage] Column "${fieldName}" never became fully visible.`);
@@ -225,7 +287,7 @@ export class EstimateSpreadsheetPage extends BasePage {
 
     await this.inlineEditor.fill(value);
     await this.page.keyboard.press(isUnitEditor ? 'Enter' : 'Tab');
-    await this.inlineEditor.waitFor({ state: 'hidden', timeout: 10_000 }).catch(() => {});
+    await this.inlineEditor.waitFor({ state: 'hidden', timeout: 10_000 }).catch(() => undefined);
   }
 
   /** Read rendered grid cell text for a given field at the target row y-position. */
@@ -264,6 +326,59 @@ export class EstimateSpreadsheetPage extends BasePage {
     if (requiresConfirm) {
       await this.confirmDeleteButton.click();
     }
+  }
+
+  /** Open the Add-items modal from the estimate toolbar. */
+  async openAddItemsModal(): Promise<void> {
+    await this.addItemsButton.waitFor({ state: 'visible', timeout: 15_000 });
+    await this.addItemsButton.click();
+    await this.addItemsModal.waitFor({ state: 'visible', timeout: 30_000 });
+    await this.addItemsDialog.waitFor({ state: 'visible', timeout: 30_000 });
+    await this.waitForAddItemsModalReady();
+  }
+
+  /** Wait until Add-items modal overlay spinner no longer blocks pointer input. */
+  async waitForAddItemsModalReady(): Promise<void> {
+    await this.addItemsSpinner
+      .waitFor({ state: 'hidden', timeout: 30_000 })
+      .catch(() => undefined);
+  }
+
+  /** Pick a Cost Library in the Add-items dialog by visible name. */
+  async selectAddItemsCostLibrary(name: string): Promise<void> {
+    await this.addItemsDialog.waitFor({ state: 'visible', timeout: 15_000 });
+    await this.waitForAddItemsModalReady();
+    await this.addItemsCostLibraryButton.waitFor({ state: 'visible', timeout: 15_000 });
+    await this.addItemsCostLibraryButton.click();
+    await this.addItemsCostLibraryList.waitFor({ state: 'visible', timeout: 15_000 });
+    await this.addItemsCostLibraryList.getByText(name, { exact: true }).first().click();
+    await this.addItemsCostLibrarySelectedText.waitFor({ state: 'visible', timeout: 15_000 });
+    await this.addItemsCostLibrarySelectedText.getByText(name, { exact: true }).waitFor({ state: 'visible', timeout: 15_000 });
+  }
+
+  /** Run an item search inside the Add-items dialog. */
+  async searchAddItems(term: string): Promise<void> {
+    await this.waitForAddItemsModalReady();
+    await this.addItemsSearchInput.waitFor({ state: 'visible', timeout: 15_000 });
+    await this.addItemsSearchInput.fill(term);
+    await this.addItemsSearchGoButton.click();
+    await this.waitForAddItemsModalReady();
+  }
+
+  /**
+   * Add one item to takeoff list by double-clicking the item row in browser list.
+   */
+  async addSearchResultToTakeoffByDescription(description: string): Promise<void> {
+    const result = this.addItemsModal.getByText(description, { exact: true }).first();
+    await result.waitFor({ state: 'visible', timeout: 30_000 });
+    await result.dblclick();
+  }
+
+  /** Confirm Add-items dialog and wait for it to close. */
+  async confirmAddItems(): Promise<void> {
+    await this.addItemsConfirmButton.waitFor({ state: 'visible', timeout: 15_000 });
+    await this.addItemsConfirmButton.click();
+    await this.addItemsModal.waitFor({ state: 'hidden', timeout: 30_000 });
   }
 
   /**
