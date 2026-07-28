@@ -6,9 +6,11 @@
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
 import { test, expect } from '../../fixtures/index';
-import { generateRunId } from '../../utils/run-id';
-import { FAVOURITE_LIST_DESCRIPTION_PREFIX } from '../../apis/favorites/favorites';
-import { runFavoritesAssemblyTakeoffFlow } from '../../utils/favorites-assembly-takeoff-helpers';
+import {
+  runFavoritesAssemblyTakeoffFlow,
+  setUpFavoritesTestList,
+  tearDownFavoritesTestList,
+} from '../../utils/favorites-assembly-takeoff-helpers';
 import { assertSingleAuditRowMatches, verifyAuditTrailChildren } from '../../utils/audit-trail-assertions';
 
 /**
@@ -80,30 +82,31 @@ test.describe('HON-38426 — Favourites tab count-only Trimble Assembly takeoff'
     favoriteListIdForCleanup = undefined;
     favoriteListDescription = undefined;
 
-    // Step 1a — prefix-scoped reset (same rationale as HON-38428).
-    await favoritesApi.deleteRunCreatedListsForCurrentUser();
-
-    // Step 1b — create a unique-per-run favourites list.
-    favoriteListDescription = `${FAVOURITE_LIST_DESCRIPTION_PREFIX}${generateRunId()}`;
-    const list = await favoritesApi.createList(favoriteListDescription);
-    favoriteListIdForCleanup = list.id;
-
-    // Step 1c — add the count-only assembly to the list.
-    await favoritesApi.addAssemblyByDescription(list.id, assemblyName);
+    // Steps 1a-1c (prefix-scoped reset, create list, add assembly) are
+    // shared with HON-38428 — see `setUpFavoritesTestList`'s JSDoc in
+    // `favorites-assembly-takeoff-helpers.ts` for the full rationale.
+    // `onListCreated` stashes the id as soon as the list exists so `afterEach`
+    // can still clean it up if a later setup step (e.g. adding the assembly)
+    // throws.
+    const result = await setUpFavoritesTestList({
+      favoritesApi,
+      assemblyName,
+      onListCreated: (listId) => {
+        favoriteListIdForCleanup = listId;
+      },
+    });
+    favoriteListIdForCleanup = result.favoriteListIdForCleanup;
+    favoriteListDescription = result.favoriteListDescription;
   });
 
   test.afterEach(async ({ favoritesApi }) => {
     // Step 8b — targeted delete of the favourites list created by this test.
-    if (favoriteListIdForCleanup) {
-      try {
-        await favoritesApi.deleteList(favoriteListIdForCleanup);
-      } catch (e) {
-        test.info().annotations.push({
-          type: 'cleanup-warning',
-          description: `[FavoritesCountTrimbleAssemblyTakeoff] Failed to delete favourites list ${favoriteListIdForCleanup}: ${e instanceof Error ? e.message : String(e)}`,
-        });
-      }
-    }
+    // Shared with HON-38428 — see `tearDownFavoritesTestList`'s JSDoc.
+    await tearDownFavoritesTestList({
+      favoritesApi,
+      favoriteListIdForCleanup,
+      logPrefix: 'FavoritesCountTrimbleAssemblyTakeoff',
+    });
     favoriteListIdForCleanup = undefined;
     favoriteListDescription = undefined;
   });
