@@ -1,21 +1,28 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { ContentListItemResolver, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
 import { Observable } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
+import { Assembly, Component, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
+import {
+  FAVORITE_LIST_ASSEMBLY_PROVIDERS,
+  FAVORITE_LIST_COMPONENT_PROVIDERS,
+} from '../tokens/token';
 
 @Injectable()
 export class FavoritesListItemResolver implements ContentListItemResolver {
   scope = FEATURE_SCOPE_IDENTIFIER;
 
-  constructor(private stateService: StateService) {}
+  constructor(  
+    @Inject(FAVORITE_LIST_ASSEMBLY_PROVIDERS) private assemblyProviders$: Observable<ContentProvider<Assembly>[]>,
+    @Inject(FAVORITE_LIST_COMPONENT_PROVIDERS) private componentProviders$: Observable<ContentProvider<Component>[]>
+  ) {}
 
   resolveSearchItem(itemProvider: string, itemId: string): Observable<ResolvedListItem> {
     if (itemProvider === TOPAZ_ASSEMBLIES_PROVIDER_KEY || itemProvider === WORKBENCH_ASSEMBLIES_PROVIDER_KEY) {
-      return this.stateService.assemblyProviders$.pipe(
+      return this.assemblyProviders$.pipe(
         map((providers) => providers.find((p) => p.providerKey === itemProvider)),
         switchMap((provider) => {
           return provider.getContentDetails(itemId).pipe(
@@ -36,7 +43,7 @@ export class FavoritesListItemResolver implements ContentListItemResolver {
         })
       );
     } else {
-      return this.stateService.componentProviders$.pipe(
+      return this.componentProviders$.pipe(
         map((providers) => providers.find((p) => p.providerKey === itemProvider)),
         switchMap((provider) => {
           if (!provider) {
