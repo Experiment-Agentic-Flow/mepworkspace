@@ -26,12 +26,10 @@ import {
   DisplayableViewCable,
   DisplayableViewLoad,
   ProtectiveDeviceCombinationBulkResponse,
+  DisplayableDistributionBoard,
 } from '../+state/bulkedit.models';
 import { BulkEditDataAccessConfig } from '../config/bulkedit.config';
-import {
-  DisplayableDistributionBoard,
-  DistributionBoardEntity,
-} from '@hcworkspace/electricaldomain/distributionboard/data-access';
+import { DistributionBoardEntity } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 const CABLE_ENDPOINT = 'cable';

@@ -373,10 +373,24 @@ export class EstimatePage extends BasePage {
       // class sets `pointer-events: none`, causing the parent
       // `dx-toolbar-item-content` wrapper to intercept the click. Wait for
       // the class to be removed before clicking.
-      await expect(this.auditTrailTabLink).not.toHaveClass('disabled', {
-        timeout: 30_000,
+      //
+      // Use a regex so the guard tests for 'disabled' as a word within the
+      // full class-attribute string — Playwright's toHaveClass with a plain
+      // string performs a full-attribute comparison rather than a
+      // classList.contains check in some versions, making the string form
+      // ineffective as a class-membership guard.
+      //
+      // 120 s ceiling: graphical orchestrators are async (202) and can take
+      // up to 120 s to materialise the first audit-trail row (which is what
+      // enables this tab). Matches the Stage-1 poll budget used in the
+      // graphical takeoff specs.
+      await expect(this.auditTrailTabLink).not.toHaveClass(/\bdisabled\b/, {
+        timeout: 120_000,
       });
-      await this.auditTrailTabLink.click();
+      // force:true dispatches the click event directly to the element,
+      // bypassing the DevExtreme toolbar-item wrapper that intercepts pointer
+      // events during the disabled → enabled transition.
+      await this.auditTrailTabLink.click({ force: true });
     }
     // Diagnostic-rich error matching `waitForReady`'s shape. A bare
     // `expectVisible()` failure here would surface as a generic

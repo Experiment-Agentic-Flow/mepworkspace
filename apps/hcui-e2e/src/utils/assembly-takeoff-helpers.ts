@@ -5,9 +5,8 @@
 import type { Page } from '@playwright/test';
 import { expect, type ISharedTakeoffEstimate, type LineItemCleanupFixture } from '../fixtures/index';
 import type { IEstimateLineItem } from '../core/configuration/types';
-import { AllEstimatesPage } from '../pages/all-estimates.page';
-import { EstimatePage } from '../pages/estimate.page';
 import type { AuditTrailGridPage } from '../pages/audit-trail-grid.page';
+import { navigateToEstimate } from './navigate-to-estimate';
 
 /**
  * Parameters for {@link runAssemblyTakeoffFlow}.
@@ -134,20 +133,9 @@ export interface AssemblyTakeoffFlowResult {
 export async function runAssemblyTakeoffFlow(params: AssemblyTakeoffFlowParams): Promise<AssemblyTakeoffFlowResult> {
   const { page, sharedTakeoffEstimate, lineItemCleanup, assemblyName, length, count } = params;
 
-  // Register the estimate id for cleanup BEFORE any side-effecting UI
-  // step so the fixture teardown can delete any line items even if the
-  // test throws during navigation.
-  lineItemCleanup.setEstimateId(sharedTakeoffEstimate.estimateId);
-
-  // Steps 1–2 — Navigate to /all-estimates and wait for the seeded estimate row,
-  // then double-click the estimate to land on /estimate-takeoff.
-  const allEstimatesPage = new AllEstimatesPage(page);
-  await allEstimatesPage.goto();
-  await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
-  await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
-
-  const estimatePage = new EstimatePage(page);
-  await estimatePage.waitForReady();
+  // Steps 1–2 — Navigate to the seeded estimate; registers estimate id for cleanup
+  // before any side-effecting UI step (delegated to navigateToEstimate).
+  const estimatePage = await navigateToEstimate(page, sharedTakeoffEstimate, lineItemCleanup);
 
   // Step 3 — Capture the audit-trail row count baseline BEFORE the commit
   // so the caller can assert a delta. Opened in a temporary tab switch;

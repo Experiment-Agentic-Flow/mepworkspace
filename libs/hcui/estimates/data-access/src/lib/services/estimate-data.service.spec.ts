@@ -149,7 +149,6 @@ describe('HcuiEstimateDataService', () => {
         name: 'copy estimate',
         industry: 'Electrical',
         region: 'US',
-        estimatorName: 'estimatorName',
       });
       expect(requestResult.request.body.options.withTakeoffs).toEqual(true);
       expect(requestResult.request.body.workBreakdownTreeList).toEqual([{ id: '1', name: 'Phase' }]);

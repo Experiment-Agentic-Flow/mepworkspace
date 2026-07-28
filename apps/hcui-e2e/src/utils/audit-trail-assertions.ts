@@ -3,6 +3,7 @@
  */
 
 import { expect } from '../fixtures/index';
+import type { IEstimateLineItem } from '../core/configuration/types';
 
 /**
  * Structural type that matches AuditTrailGridPage without importing it,
@@ -29,6 +30,7 @@ export type AuditTrailGridLike = {
       readonly cells: Readonly<Record<string, string>>;
     }>
   >;
+  expandRowByDescription: (description: string) => Promise<void>;
 };
 
 /**
@@ -573,5 +575,77 @@ export async function verifyAssemblyDetailChildren(opts: AssemblyDetailChildrenO
       derivedFields: ASSEMBLY_DETAIL_LENGTH_COUNT_DERIVATIONS,
       contextLabel: `${contextLabel}:child[index=${i},id=${typeof child.id === 'string' ? child.id : '?'}]`,
     });
+  }
+}
+
+/**
+ * Expand the parent assembly row and verify the audit-trail detail-grid
+ * children against the API response's `children` array.
+ *
+ * Description-only positional check (cardinality + per-child description
+ * match). For full field-by-field verification use
+ * {@link verifyAssemblyDetailChildren} instead — that function requires the
+ * parent row to be already expanded by the caller.
+ *
+ * Zero-children guard: when `apiResponse.children` is empty or absent, a
+ * `console.warn` is emitted and the function returns early without touching
+ * the DOM. Callers that know their assembly MUST have children should assert
+ * `created.children.length > 0` BEFORE calling this helper so the failure
+ * is attributed to the correct regression.
+ *
+ * @param auditTrail - Open audit-trail grid page.
+ * @param apiResponse - Normalised create POST response (parent + children).
+ * @param parentDescription - Exact rendered description of the parent row —
+ *   used to locate and expand the master-detail row.
+ * @param context - Optional log prefix; defaults to `"verifyAuditTrailChildren"`.
+ *   Pass the caller's spec name for clearer diagnostic output
+ *   (e.g. `"FavoritesAssemblyTakeoff"`).
+ */
+export async function verifyAuditTrailChildren(
+  auditTrail: AuditTrailGridLike,
+  apiResponse: IEstimateLineItem,
+  parentDescription: string,
+  context = 'verifyAuditTrailChildren'
+): Promise<void> {
+  const apiChildren = Array.isArray(apiResponse.children)
+    ? (apiResponse.children as readonly Record<string, unknown>[])
+    : [];
+
+  if (apiChildren.length === 0) {
+    console.warn(
+      `[${context}] Create POST returned 0 children — skipping detail-grid verification. ` +
+        `If the assembly is expected to decompose into components, investigate the server-side saga.`
+    );
+    return;
+  }
+
+  await auditTrail.expandRowByDescription(parentDescription);
+
+  const detailSnapshot = await auditTrail.snapshotAllAssemblyDetailRows();
+
+  expect(
+    detailSnapshot.length,
+    `[${context}] Positional cardinality mismatch — the create POST returned ` +
+      `${apiChildren.length} children, but the audit-trail detail grid rendered ` +
+      `${detailSnapshot.length} rows. If the API is source of truth, either the grid ` +
+      `filtered/grouped some rows (a product bug) or the snapshot helper missed rows ` +
+      `below the virtualised viewport (check snapshotAllAssemblyDetailRows's scroll-sweep loop).`
+  ).toBe(apiChildren.length);
+
+  for (let i = 0; i < apiChildren.length; i++) {
+    const child = apiChildren[i];
+    const apiDescription = typeof child['itemDescription'] === 'string' ? child['itemDescription'] : '';
+    expect(
+      apiDescription,
+      `[${context}] Child at API index ${i} is missing an itemDescription. ` +
+        `Child body: ${JSON.stringify(child).slice(0, 800)}`
+    ).toBeTruthy();
+    const expectedNormalized = normalizeCellText(apiDescription);
+    expect(
+      detailSnapshot[i].itemDescription,
+      `[${context}:child[index=${i}]] Positional description mismatch — ` +
+        `detail grid row at index ${i} renders "${detailSnapshot[i].itemDescription}" ` +
+        `but the create POST's child at the same index has itemDescription "${expectedNormalized}".`
+    ).toBe(expectedNormalized);
   }
 }
