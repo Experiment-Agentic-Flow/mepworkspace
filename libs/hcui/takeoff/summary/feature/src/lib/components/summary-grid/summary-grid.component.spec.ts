@@ -952,11 +952,6 @@ describe('SummaryGridComponent', () => {
 
     ['netPrice', 'labor'].forEach((dataField) =>
       it(`should not add read-only-cell class when ${dataField} column for editable(assemblyType Count) designation item`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === FeatureFlags.TruEst_Designations_EditPriceLabor ? signal(true) : signal(false);
-        });
-
         const fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
 
@@ -980,36 +975,7 @@ describe('SummaryGridComponent', () => {
     );
 
     ['netPrice', 'labor'].forEach((dataField) =>
-      it(`should add read-only-cell class when ${dataField} column for editable(assemblyType Count) designation item, but TruEst_Designations_EditPriceLabor FF is disabled`, () => {
-        const fixture = TestBed.createComponent(SummaryGridComponent);
-        fixture.detectChanges();
-
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
-          .componentInstance as MEPGridComponent;
-        const cellElement = document.createElement('div');
-        const cellPreparedEvent = <any>{
-          rowType: 'data',
-          column: {
-            allowEditing: true,
-            dataField: dataField,
-          },
-          data: { isDesignation: true, assemblyType: AssemblyType.Count },
-          cellElement: cellElement,
-        };
-
-        mepGrid.gridOptions.onCellPrepared(cellPreparedEvent);
-
-        expect(cellElement.classList.contains('read-only-cell')).toBe(true);
-      })
-    );
-
-    ['netPrice', 'labor'].forEach((dataField) =>
       it(`should add read-only-cell class when ${dataField} column for non editable(assemblyType other than Count) designation item`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === FeatureFlags.TruEst_Designations_EditPriceLabor ? signal(true) : signal(false);
-        });
-
         const fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
 
@@ -1122,7 +1088,7 @@ describe('SummaryGridComponent', () => {
     );
 
     ['netPrice', 'labor'].forEach((dataField) =>
-      it(`should cancel ${dataField} edit for designation items having assemblyType Count but but TruEst_Designations_EditPriceLabor FF is disabled`, () => {
+      it(`should cancel ${dataField} edit for designation items when assemblyType is missing`, () => {
         const fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
 
@@ -1131,7 +1097,7 @@ describe('SummaryGridComponent', () => {
         const cancelEditDataMock = jest.fn();
         const editingEvent = <any>{
           dataField: dataField,
-          row: { data: { isDesignation: true, assemblyType: AssemblyType.Count } },
+          row: { data: { isDesignation: true } },
           component: { cancelEditData: cancelEditDataMock },
         };
 
@@ -1160,11 +1126,6 @@ describe('SummaryGridComponent', () => {
 
     ['netPrice', 'labor'].forEach((dataField) =>
       it(`should not cancel ${dataField} edit for designation items having assemblyType Count`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === FeatureFlags.TruEst_Designations_EditPriceLabor ? signal(true) : signal(false);
-        });
-
         const fixture = TestBed.createComponent(SummaryGridComponent);
         fixture.detectChanges();
 

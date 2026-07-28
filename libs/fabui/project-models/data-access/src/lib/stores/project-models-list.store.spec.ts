@@ -128,7 +128,7 @@ describe('FabricationModelsStore', () => {
       expect(subject.projectId()).toBe('proj-1');
     });
 
-    it('should send ingested=true filter to service', () => {
+    it('should send status=ingestionCompleted filter to service', () => {
       jest.spyOn(serviceMock, 'searchModelsByProject').mockReturnValue(of(makeResponse()));
 
       subject.loadPage('proj-1', 0);
@@ -139,7 +139,7 @@ describe('FabricationModelsStore', () => {
           search: {
             filters: {
               group: 'AND',
-              conditions: [{ field: 'ingested', operator: 'beq', values: [true] }],
+              conditions: [{ field: 'status', operator: 'eq', values: ['ingestionCompleted'] }],
             },
           },
         }),
@@ -286,7 +286,7 @@ describe('OtherModelsStore', () => {
     subject = TestBed.inject(OtherModelsStore);
   });
 
-  it('should send ingested=false filter to service', () => {
+  it('should send status!=ingestionCompleted filter to service', () => {
     jest.spyOn(serviceMock, 'searchModelsByProject').mockReturnValue(of(makeResponse()));
 
     subject.loadPage('proj-1', 0);
@@ -297,7 +297,7 @@ describe('OtherModelsStore', () => {
         search: {
           filters: {
             group: 'AND',
-            conditions: [{ field: 'ingested', operator: 'beq', values: [false] }],
+            conditions: [{ field: 'status', operator: 'ne', values: ['ingestionCompleted'] }],
           },
         },
       }),

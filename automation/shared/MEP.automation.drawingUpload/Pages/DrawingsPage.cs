@@ -30,7 +30,8 @@ namespace MEP.automation.drawingUpload.Pages
     }
 
     public By _byScaleOptions = By.CssSelector("[class=\"ng-option-label\"]");
-    private By _byActivatedStatusCombobox = By.CssSelector("[class=\"dx-dropdowneditor-input-wrapper dx-selectbox-container\"]");
+    private By _byActivatedStatusCombobox = By.XPath("(//*[@class='ng-select-container ng-has-value'])[3]");
+    private By _byStatusComboboxOptions = By.CssSelector(".ng-option");
     private By _byAddDrawingsButton = By.Id("add-drawings-button");
     private By _byAddDrawingsConfirmButton = By.Id("add-drawings-confirm");
     private By _byAiScaleDetectionSpinner = By.CssSelector("[data-testid=\"pending-ai-takeoff-icon\"]");
@@ -50,14 +51,14 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byDrawingRestrictedPrompt = By.CssSelector("[class=\"dx-popup-content dx-dialog-content\"]");
     private By _byDrawingScale = By.CssSelector(".scale-label");
     private By _byDrawingsName = By.CssSelector("[data-test-id^='drawing-card-'] .drawing-name");
-    private By _byDrawingStatus = By.CssSelector(".drawing-status-badge--new-version");
+    private By _byDrawingStatus = By.CssSelector(".status-drop-down-wrapper span.drawing-status-badge");
     private By _byDrawingThumbnail = By.CssSelector("[data-test-id=\"drawing-thumbnail\"]");
     private By _byDrawingUploadedDate = By.CssSelector("[data-test-field=\"createdDate\"]");
     private By _byHidePreviousVersions = By.Id("hidePreviousVersions");
     private By _byJobNameTextHeader = By.ClassName("center-side-navigation");
     private By _byNoDrawingsMessage = By.CssSelector("[data-test-id=\"no-drawings\"]");
     private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
-    private By _byNonActivatedStatusComboBox = By.CssSelector("td:nth-child(9) .dx-selectbox-container .dx-texteditor-input");
+    private By _byNonActivatedStatusComboBox = By.CssSelector("[class=\"status-drop-down-wrapper\"]");
     private By _byPreviousDrawingVersion = By.CssSelector("[aria-colindex=\"5\"] .dx-texteditor-input");
     private By _byPreviousVersionedDrawingNameTextBox = By.CssSelector("[aria-colindex=\"4\"] .dx-texteditor-input");
     private By _byRunAutomatedTakeoffButton = By.CssSelector(".buttons-section [data-product-id='runAiProcessesButton']");
@@ -70,7 +71,6 @@ namespace MEP.automation.drawingUpload.Pages
     private By _bySetMultipleDrawingScaleButton = By.CssSelector("[data-test-id=\"setScaleOnDrawingsMenuButton\"]");
     private By _bySetScaleButtonDisabled = By.CssSelector("#setScaleOnDrawingsMenuButton.ticons-scale.btn-disabled");
     private By _byShowPreviousVersionsButton = By.Id("showPreviousVersions");
-    private By _byStatusComboboxOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byUploadDrawingInputField = By.CssSelector("input[type=file][data-test-id=\"upload-drawing-input\"]");
     private By _byUploadedDate = By.CssSelector("mep-drawings-page-card-footer span");
     private By _byValidationErrorMessage = By.CssSelector("span[_ngcontent-ng-c523445450]");
@@ -105,10 +105,12 @@ namespace MEP.automation.drawingUpload.Pages
     {
       try
       {
+        ActionsHelper.MoveToElement(_byNonActivatedStatusComboBox);
         ActionsHelper.Click(_byActivatedStatusCombobox);
       }
       catch (System.Exception)
       {
+        ActionsHelper.MoveToElement(_byNonActivatedStatusComboBox);
         ActionsHelper.Click(_byActivatedStatusCombobox);
       }
     }

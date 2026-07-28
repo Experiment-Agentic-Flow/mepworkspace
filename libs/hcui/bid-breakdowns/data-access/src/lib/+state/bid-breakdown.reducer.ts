@@ -16,6 +16,10 @@ export interface BidBreakdownState {
   bidBreakdowns: BidBreakdown[];
   calculationSagaState: CalculationStatusState | null;
   loadBidBreakdownState: LoadBidBreakdownState;
+  // The estimateId the currently active calculation hub was created for. Tracked in state
+  // (rather than a mutable field on the effects class) so it stays consistent even if the
+  // user switches estimates between hub creation and hub teardown.
+  activeHubEstimateId: string | null;
 }
 
 export interface BidBreakdownPartialState {
@@ -29,6 +33,7 @@ export const initialBidBreakdownState: BidBreakdownState = {
   bidBreakdowns: [],
   calculationSagaState: null,
   loadBidBreakdownState: 'Init',
+  activeHubEstimateId: null,
 };
 
 export const bidBreakdownReducer = createReducer(
@@ -87,5 +92,13 @@ export const bidBreakdownReducer = createReducer(
     ...state,
     calculationSagaState: 'FailedCalculation',
     loadBidBreakdownState: 'Error',
+  })),
+  on(BidBreakdownActions.createBidBreakdownCalculationHub, (state, { estimateId }) => ({
+    ...state,
+    activeHubEstimateId: estimateId,
+  })),
+  on(BidBreakdownActions.stopBidBreakdownCalculationHub, (state) => ({
+    ...state,
+    activeHubEstimateId: null,
   }))
 );

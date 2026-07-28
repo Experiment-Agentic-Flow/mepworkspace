@@ -260,6 +260,40 @@ describe('LicenseService', () => {
     });
   });
 
+  describe('getLicenseById', () => {
+    [
+      {
+        useLicenseV4: LicenseV4Using.Always,
+        isEmsV4FeatureFlag: true,
+        licenseVersion: 'v4',
+      },
+      {
+        useLicenseV4: LicenseV4Using.On,
+        isEmsV4FeatureFlag: false,
+        licenseVersion: 'v3',
+      },
+    ].forEach((testInput: { useLicenseV4: LicenseV4Using; isEmsV4FeatureFlag: boolean; licenseVersion: string }) => {
+      it(`should get and map license by id from License ${testInput.licenseVersion}`, () => {
+        const config = TestBed.inject(MepLicenseConfig);
+        config.useLicenseV4 = testInput.useLicenseV4;
+        const licenseBaseURI = TestBed.inject(LICENSE_BASE_URI);
+        const service: LicenseService = TestBed.inject(LicenseService);
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const mapLicenseToTrimbleLicenseSpy = jest.spyOn(service, 'mapLicenseToTrimbleLicense');
+
+        service.getLicenseById('license-id', testInput.isEmsV4FeatureFlag).subscribe();
+
+        const testRequest = httpTestingController.expectOne(
+          `${licenseBaseURI}/${testInput.licenseVersion}/license/license-id`
+        );
+        testRequest.flush({ id: 'license-id' });
+        expect(testRequest.request.method).toEqual('GET');
+        expect(testRequest.request.url).toEqual(`${licenseBaseURI}/${testInput.licenseVersion}/license/license-id`);
+        expect(mapLicenseToTrimbleLicenseSpy).toHaveBeenCalledTimes(1);
+      });
+    });
+  });
+
   describe('renewLicense', () => {
     [
       {
