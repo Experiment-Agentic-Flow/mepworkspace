@@ -6,6 +6,22 @@ import { type Page, type Response as PlaywrightResponse } from '@playwright/test
 import { BasePage } from './base.page';
 
 /**
+ * Named coordinates for `placeCountAnnotations()`'s click layout, extracted
+ * from the previously inline magic numbers so the annotation geometry has
+ * a single, documented source of truth.
+ */
+const CANVAS_ANNOTATION_CONFIG = {
+  /** px left of center to start the first annotation in a row. */
+  xOffsetFromCenter: 50,
+  /** px between annotations in the same row. */
+  xStep: 50,
+  /** px below center for the first call's row. */
+  yOffsetFromCenter: 0,
+  /** px between rows across successive calls (keeps re-takeoff clicks clear of prior seed annotations). */
+  yRowSpacing: 60,
+} as const;
+
+/**
  * Page Object for the Fabric.js graphical-takeoff canvas surface.
  *
  * Centralises the repeated canvas interaction pattern shared by:
@@ -124,7 +140,8 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    *
    * Uses `page.mouse` directly — Fabric.js renders a transparent upper-canvas
    * overlay that blocks `element.click()`. Each annotation is placed at a
-   * unique coordinate (+40 + i*50 px from the upper-canvas origin) so that a
+   * unique coordinate (`width/2 - xOffsetFromCenter + i*xStep` px from the
+   * upper-canvas center — see `CANVAS_ANNOTATION_CONFIG`) so that a
    * second click never lands on an existing annotation circle and is never
    * interpreted by Fabric.js as a selection/deselection rather than a new
    * annotation.
@@ -173,15 +190,20 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
     // Annotations are placed in the CENTER of the upper-canvas so they land
     // in the drawable drawing area regardless of which side panels (Favorites
     // tab on the left, Library Takeoff Panel on the right) are open.
-    // Starting at (width/2 - 50) and stepping 50 px rightward keeps COUNT_PLACED
-    // annotations close to the center and well clear of either side panel.
-    // Each call occupies its own horizontal row (60 px apart) so re-takeoff
-    // clicks never coincide with seed annotation circles from a prior call.
-    const xStart = bbox.x + Math.floor(bbox.width / 2) - 50;
-    const yBase = bbox.y + Math.floor(bbox.height / 2) + this._callCount * 60;
+    // Starting at width/2 - CANVAS_ANNOTATION_CONFIG.xOffsetFromCenter and
+    // stepping xStep px rightward keeps each annotation close to the center
+    // and well clear of either side panel. Each call occupies its own
+    // horizontal row (yRowSpacing px apart) so re-takeoff clicks never
+    // coincide with seed annotation circles from a prior call.
+    const xStart = bbox.x + Math.floor(bbox.width / 2) - CANVAS_ANNOTATION_CONFIG.xOffsetFromCenter;
+    const yStart =
+      bbox.y +
+      Math.floor(bbox.height / 2) +
+      CANVAS_ANNOTATION_CONFIG.yOffsetFromCenter +
+      this._callCount * CANVAS_ANNOTATION_CONFIG.yRowSpacing;
     const offsets = Array.from({ length: count }, (_, i) => ({
-      x: xStart + i * 50,
-      y: yBase,
+      x: xStart + i * CANVAS_ANNOTATION_CONFIG.xStep,
+      y: yStart,
     }));
 
     for (const { x, y } of offsets) {

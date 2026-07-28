@@ -1,6 +1,7 @@
 import { Route } from '@angular/router';
 import { provideWorkPackagesState } from '@hcworkspace/fabui/work-packages/data-access';
 import { provideProjectModelsState } from '@hcworkspace/fabui/project-models/data-access';
+import { provideAssembliesState } from '@hcworkspace/fabui/assemblies/data-access';
 import {
   LoginComponent,
   LogoutComponent,
@@ -222,6 +223,7 @@ export const appRoutes: Route[] = [
     loadComponent: () => import('@hcworkspace/fabui/projects/feature').then((m) => m.Viewer3DPageComponent),
     canActivate: protectedRouteGuards,
     resolve: { modusReady: modusPreloadResolver },
+    providers: [provideAssembliesState(), provideWorkPackagesState()],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
