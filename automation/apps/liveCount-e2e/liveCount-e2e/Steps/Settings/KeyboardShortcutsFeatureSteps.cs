@@ -48,22 +48,22 @@ namespace liveCount_e2e.Steps.Settings
     private static string[] customShortCuts = {
         "1", "2", "3", "4", "5", "6", "7", "8", "9",
         "a", "b", "c", "d", "e", "f", "g", "h",
-        "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x"};
+        "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y"};
 
     private static string[] customShortCutsActual = {
         "1", "2", "3", "4", "5", "6", "7", "8", "9",
         "A", "B", "C", "D", "E", "F", "G", "H",
-        "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X"};
+        "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y"};
 
     private static string[] customShortCutsCanvas = {
         "?", "2", "1", "e", "4", "3", "5", "f", "o",
         "b", "c", "d", "a", "7", "8", "9", "6",
-        "g", "h", "i", "j", "k", "l", "m", "n", "p", "q", "r", "s", "t", "u", "v", "w", "x"};
+        "g", "h", "i", "j", "k", "l", "m", "n", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y"};
 
     private static string[] defaultShortCutKeys = {
         "Alt + Shift + W", "Alt + Shift + P", "L", "C", "F", "A", "Alt + R", "Alt + C", "Alt + N", "Alt + A", "Alt + H", "Alt + F", "Control", "Shift", "G", "Space", "Control + Z",
         "Esc", "Pagedown", "Pageup", "Left", "Right", "F2", "Control + 0", "Shift + 1", "P",
-        "S", "Control + C", "Control + V", "Control + A", "Shift + L", "Shift + S", "H"
+        "S", "Control + C", "Control + V", "Control + A", "Shift + L", "Shift + S", "H", "Control + F"
     };
 
     #endregion Data

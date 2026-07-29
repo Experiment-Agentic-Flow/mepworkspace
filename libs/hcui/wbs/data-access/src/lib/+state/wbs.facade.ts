@@ -36,13 +36,13 @@ export class WbsFacade {
 
   tagCreatedSuccess$ = this.actions$.pipe(
     ofType(WbsActions.bulkUpdateNodesSuccess),
-    filter((action) => !!action.nodes[0] && action.nodes[0].deleted == false),
+    filter((action) => !!action.nodes[0] && action.nodes[0].deleted == false && action.isReorder !== true),
     map((action) => action.nodes[0])
   );
 
   tagCreatedFailure$ = this.actions$.pipe(
     ofType(WbsActions.bulkUpdateNodesFailure),
-    filter((action) => !!action.nodes[0] && action.nodes[0].deleted == false),
+    filter((action) => !!action.nodes[0] && action.nodes[0].deleted == false && action.isReorder !== true),
     map((action) => action.nodes[0])
   );
 
@@ -58,6 +58,18 @@ export class WbsFacade {
     map((action) => action.nodes[0])
   );
 
+  tagReorderedFailure$ = this.actions$.pipe(
+    ofType(WbsActions.bulkUpdateNodesFailure),
+    filter((action) => action.isReorder === true),
+    map((action) => action.nodes[0])
+  );
+
+  tagReorderedSuccess$ = this.actions$.pipe(
+    ofType(WbsActions.bulkUpdateNodesSuccess),
+    filter((action) => action.isReorder === true),
+    map((action) => action.nodes[0])
+  );
+
   constructor(
     private actions$: Actions,
     private store: Store<WbsPartialState>
@@ -65,8 +77,33 @@ export class WbsFacade {
     this.createNodeSuccess$ = this.actions$.pipe(ofType(WbsActions.createNodeSuccess));
   }
 
-  bulkUpdateNodes(wbsNodes: WbsNode[], forestId: string, treeId: string) {
-    this.store.dispatch(WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: forestId, treeId: treeId }));
+  bulkUpdateNodes(wbsNodes: WbsNode[], forestId: string, treeId: string, isReorder?: boolean) {
+    this.store.dispatch(
+      WbsActions.bulkUpdateNodes({
+        nodes: wbsNodes,
+        forestId: forestId,
+        treeId: treeId,
+        ...(isReorder !== undefined ? { isReorder } : {}),
+      })
+    );
+  }
+
+  reorderTag(
+    itemToMoveId: string,
+    lowerBoundKey: string | null,
+    upperBoundKey: string | null,
+    forestId: string,
+    treeId: string
+  ) {
+    this.store.dispatch(
+      WbsActions.reorderTag({
+        itemToMoveId,
+        lowerBoundKey,
+        upperBoundKey,
+        forestId,
+        treeId,
+      })
+    );
   }
 
   getRegionalWbsReferenceData(region: Region): Observable<WbsReferenceData[]> {
