@@ -19,7 +19,7 @@ const normalize = AuditTrailGridPage.normalizeCellText;
 
 /**
  * The length+count (LnC) Trimble Assembly to search, add to the favorites
- * list, and take off. Same assembly as HON-38428 (`favorites-assembly-takeoff.
+ * list, and take off. Same assembly as  (`favorites-assembly-takeoff.
  * spec.ts`) so the Topaz catalog id is known to be resolvable for the test
  * customer's region (US/CA Electrical NA).
  *
@@ -102,12 +102,12 @@ async function findParentRowIndex(
 }
 
 /**
- * HON-38505 — Take off a length+count (LnC) Trimble Assembly from the
+ *  — Take off a length+count (LnC) Trimble Assembly from the
  * Favorites tab on a drawing-bearing estimate via graphical canvas
  * annotation and verify the audit-trail row.
  *
- * This is the graphical-canvas variant of HON-38428
- * (`favorites-assembly-takeoff.spec.ts`). Where HON-38428 enters via a
+ * This is the graphical-canvas variant of 
+ * (`favorites-assembly-takeoff.spec.ts`). Where  enters via a
  * non-drawing estimate and fills length/count manually in the assembly
  * panel, this scenario opens a drawing-bearing estimate (which routes to
  * `/graphical-takeoff`), picks the same LnC Trimble Assembly from a
@@ -131,7 +131,7 @@ async function findParentRowIndex(
  *     Step 3.  Open the Favorites tab; wait for list-picker tree.
  *     Step 4.  Select `FavoriteList-<runId>` from the filter tree —
  *              the Favorites tab is a list-PICKER, not a free-text search
- *              (see FavoritesTabPage JSDoc and HON-38428 spec).
+ *              (see FavoritesTabPage JSDoc and  spec).
  *     Step 5.  Select first result row, click Takeoff →
  *              `AssemblyTakeoffPanelPage` opens (assembly route).
  *     Step 6.  Canvas: place COUNT_PLACED count-circle annotations via
@@ -147,20 +147,20 @@ async function findParentRowIndex(
  *         (targeted, not a full sweep).
  *
  * Why COUNT_PLACED = 3
- *   Matches the annotation count used by HON-38494
+ *   Matches the annotation count used by 
  *   (`graphical-assembly-takeoff.spec.ts`) for the same shared drawing
  *   estimate, so the fingerprint scanning strategy (scan newest-first for
  *   count === 2 + drawingId set) is directly comparable between the two
  *   specs.
  *
  * Why `origin` is not asserted on the parent row
- *   Same rationale as HON-38494: for graphical assembly commits the
+ *   Same rationale as : for graphical assembly commits the
  *   `origin` audit-trail cell value depends on the product's UI mapping
  *   between the backend `origin` field and the i18n pipe, which can drift
  *   between releases. The fingerprint uses `drawingId ≠ "No drawing"` as
  *   the canonical signal for a canvas commit instead of the origin label.
  */
-test.describe('HON-38505 — Graphical Favorites assembly takeoff (length+count LnC assembly)', () => {
+test.describe(' — Graphical Favorites assembly takeoff (length+count LnC assembly)', () => {
   // 10-minute budget: drawing background load can take up to 60 s on first
   // entry; canvas annotation + commit + Two-Stage audit-trail polling add
   // another ~90 s worst-case. The remaining headroom covers the API setup
@@ -192,7 +192,7 @@ test.describe('HON-38505 — Graphical Favorites assembly takeoff (length+count 
   let estimateIdForCleanup: string | undefined;
   /**
    * Favorites list id created in Step 1b — deleted in afterEach.
-   * Targeted delete (not a full sweep) matches HON-38428's post-test cleanup
+   * Targeted delete (not a full sweep) matches 's post-test cleanup
    * discipline.
    */
   let favoriteListIdForCleanup: string | undefined;
@@ -232,7 +232,7 @@ test.describe('HON-38505 — Graphical Favorites assembly takeoff (length+count 
     //
     // The sweep is scoped to the suite's own run-prefix so a concurrent
     // sibling worker's freshly-created list (same prefix, different runId
-    // suffix) is not deleted — HON-38428 review fix for the "workers > 1"
+    // suffix) is not deleted —  review fix for the "workers > 1"
     // forecast. Both ends import the same constant so any prefix drift is a
     // compile error.
     // -----------------------------------------------------------------------

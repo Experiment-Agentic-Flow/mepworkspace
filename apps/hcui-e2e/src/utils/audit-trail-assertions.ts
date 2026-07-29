@@ -87,8 +87,8 @@ export async function assertSingleAuditRowMatches(
           normalised[field] = snapshot[field];
         }
         for (const field of numericFields) {
-          // Empty cell normalises to 0 (mirrors the contract HON-38253 /
-          // HON-38322 / HON-38340 use).
+          // Empty cell normalises to 0 (mirrors the contract  /
+          //  use).
           normalised[field] = snapshot[field] === '' ? 0 : Number(snapshot[field]);
         }
         return normalised;
@@ -104,8 +104,8 @@ export async function assertSingleAuditRowMatches(
  * (order-independent). Used after a re-takeoff commit, when the
  * description matches two rows — the edited seed and the freshly
  * created re-takeoff — and the test needs to prove the right value
- * landed on each row. Pass `"count"` for HON-38421 or `"length"` for
- * HON-38422.
+ * landed on each row. Pass `"count"` for  or `"length"` for
+ * .
  *
  * Order-independent comparison
  *   The audit-trail's row ordering is the orchestrator's responsibility

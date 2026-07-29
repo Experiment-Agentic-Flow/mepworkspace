@@ -1,6 +1,5 @@
 # EstMep - Graphical Trimble Recommendations Drilldown Takeoff (UI) Test Plan
 
-Jira: HON-38341
 
 ## Application overview
 
@@ -11,11 +10,11 @@ The test starts from the platform-seeded Favorites root
 `Trimble Recommendations - Electrical`, drills to the first leaf,
 selects the first result item, and commits through canvas annotations.
 
-Compared with the non-graphical variant (`HON-38431`), the core difference is
+Compared with the non-graphical variant (``), the core difference is
 commit mode:
 
-- HON-38431: panel quantity commit (manual numeric entry)
-- HON-38341: canvas annotation commit + context-menu commit
+- : panel quantity commit (manual numeric entry)
+- : canvas annotation commit + context-menu commit
 
 No run-scoped Favorites list creation is needed in this spec.
 The Recommendations roots are seeded by platform content.
@@ -183,4 +182,4 @@ Then apply source-specific length assertion:
 
 - Validating financial/extended-cost columns (`netPrice`, labor/discount totals).
 - Asserting a fixed category path or fixed leaf text in Recommendations tree.
-- Re-validating non-graphical panel-commit behavior covered by HON-38431.
+- Re-validating non-graphical panel-commit behavior covered by .

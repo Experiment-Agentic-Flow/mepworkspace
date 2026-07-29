@@ -417,7 +417,7 @@ export class ConfigurationHelper {
       projectsApiBaseUrl: (raw['ProjectsApiBaseUrl'] as string | undefined) ?? undefined,
       estimatesApiBaseUrl: (raw['EstimatesApiBaseUrl'] as string | undefined) ?? undefined,
       layersApiBaseUrl: (raw['LayersApiBaseUrl'] as string | undefined) ?? undefined,
-      // HON-38503 graphical takeoff foundation: the per-env IDs of the
+      //  graphical takeoff foundation: the per-env IDs of the
       // single, persistent shared estimate that all graphical takeoff
       // tests reuse (mirroring how `sharedTakeoffEstimate` is reused
       // across non-graphical takeoff tests). Populated by running

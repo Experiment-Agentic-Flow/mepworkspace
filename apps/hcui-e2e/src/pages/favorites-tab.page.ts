@@ -13,7 +13,7 @@ import { LibraryTakeoffPanelPage } from './library-takeoff-panel.page';
  * `libs/shared/estimating/content-provider/favorite-lists/feature/src/`
  * `lib/search-config/columns/column.factory.ts:51-56` ? the column's
  * `calculateDisplayValue` translates the row's `Catalog` enum value
- * through Transloco. The two HON-38431 paths both materialise into
+ * through Transloco. The two  paths both materialise into
  * one of these strings; any other value indicates an unhandled catalog
  * (e.g. `Catalog.Luckins` for UK licenses) and the helper throws so
  * the test surfaces the unexpected state rather than silently
@@ -34,7 +34,7 @@ const FAVORITES_SOURCE_TRADE_SERVICE_RAW = 'TradeService';
 
 /**
  * Discriminator returned by {@link FavoritesTabPage.getFirstResultRowSource}.
- * Used by HON-38431 to branch the takeoff panel type after the
+ * Used by  to branch the takeoff panel type after the
  * drilldown's leaf click. The discriminator deliberately mirrors the
  * Catalog-enum shape rather than the translated cell string so callers
  * cannot accidentally do equality against a locale-variant text.
@@ -47,7 +47,7 @@ export type FavoritesResultSource = 'TrimbleAssemblies' | 'TradeService';
  * `#favoritesTakeoffContainer`).
  *
  * Surface shape (key insight ??? verified against the failure screenshot
- * for HON-38428 plus the product code):
+ * for  plus the product code):
  *
  *   Unlike the Assemblies / Items tabs, the favourites tab DOES NOT
  *   render a free-text search input. The favourites adapter is
@@ -69,7 +69,7 @@ export type FavoritesResultSource = 'TrimbleAssemblies' | 'TradeService';
  *       "Select a List" placeholder on the right, Takeoff button
  *       disabled until both a list and an item are picked.
  *
- * Flow (matches HON-38428's 8-step plan after Step 3):
+ * Flow (matches 's 8-step plan after Step 3):
  *   1. {@link selectFavoriteList} ??? click the row in the left tree
  *      whose visible text is the favourites list name. This fires
  *      the filter-search effect; the right-side `#resultsGrid`
@@ -300,7 +300,7 @@ export class FavoritesTabPage extends BasePage {
    *     selected, so its retraction means the list-pick effect
    *     reached the results-panel side.
    *   - At least one row in `#resultsGrid` must materialise. If the
-   *     list was empty (which shouldn't happen for HON-38428 since
+   *     list was empty (which shouldn't happen for  since
    *     beforeEach explicitly adds an item), this would surface as
    *     a deterministic timeout with the message below, not a
    *     mysterious "no results" downstream.
@@ -453,7 +453,7 @@ export class FavoritesTabPage extends BasePage {
 
   /**
    * Click the Takeoff button and return the **Library** takeoff panel
-   * POM whose readiness probe has already resolved. Used by HON-38431
+   * POM whose readiness probe has already resolved. Used by 
    * when the drilldown's first leaf surfaces a non-assembly catalog
    * row (Trade Service today; Item Library / BuildingData in future).
    *
@@ -473,7 +473,7 @@ export class FavoritesTabPage extends BasePage {
    *   Splitting the panel-type into two helper signatures keeps
    *   the return type concrete (`AssemblyTakeoffPanelPage` vs
    *   `LibraryTakeoffPanelPage`) rather than forcing every caller
-   *   to narrow a union. HON-38428 commits exclusively against
+   *   to narrow a union.  commits exclusively against
    *   the assembly panel and would carry an unnecessary narrowing
    *   step if the signature became polymorphic.
    */
@@ -743,7 +743,7 @@ export class FavoritesTabPage extends BasePage {
 
   /**
    * Read the `Source` cell of the first row in the results grid and
-   * return the takeoff-discriminator. Used by HON-38431 to branch the
+   * return the takeoff-discriminator. Used by  to branch the
    * panel type after Takeoff.
    *
    * Implementation
@@ -797,7 +797,7 @@ export class FavoritesTabPage extends BasePage {
     }
     throw new Error(
       `[FavoritesTabPage.getFirstResultRowSource] Unrecognised source cell ` +
-        `text "${rawText}". HON-38431 currently handles only ` +
+        `text "${rawText}".  currently handles only ` +
         `"${FAVORITES_SOURCE_TRIMBLE_ASSEMBLIES}" and ` +
         `"${FAVORITES_SOURCE_TRADE_SERVICE}". If the catalog adds a new ` +
         `source (e.g. \`Catalog.Luckins\` for UK licenses, \`BuildingData\`, ` +
