@@ -1,6 +1,6 @@
 # Graphical Custom Library Count-Based Takeoff — Drawing-Bearing Estimate
 
-**Identifier:** HON-38497 (Graphical Custom Library Takeoff)  
+**Identifier:**  (Graphical Custom Library Takeoff)  
 **Test File:** `src/tests/est-mep/graphical-custom-library-takeoff.spec.ts`  
 **Seed:** `src/tests/est-mep/drawing-seed.spec.ts`
 
@@ -145,7 +145,7 @@ The test validates the complete workflow:
 1. `itemsTab.selectFirstResult()` → click the first (and only) grid row
    - Enables the "Takeoff" button via the action panel's selection signal
 2. Register orchestrator listener: `page.waitForResponse(...component-line-items..., { timeout: 90_000 })`
-   - Installed BEFORE the Takeoff click (HON-38228 race-prevention pattern)
+   - Installed BEFORE the Takeoff click (race-prevention pattern)
    - Captures the orchestrator 202 response for ID extraction
 3. `itemsTab.clickTakeoff()` → click the Takeoff button
    - Opens the Library Takeoff side panel
@@ -318,13 +318,13 @@ The audit-trail row created by this test contains the following fields (populate
 
 ## Related Specs
 
-- **HON-38344** — Estimate Items Tab: Custom Library count-based takeoff (non-graphical)
+- Estimate Items Tab: Custom Library count-based takeoff (non-graphical)
   - UI-driven catalog item takeoff, sync `/estimatelineitem/v1/.../components/create` endpoint
   - Reusable Custom Library provisioning pattern and residual cleanup
-- **HON-38494** — Drawing-backed Assembly Takeoff (graphical)
+- Drawing-backed Assembly Takeoff (graphical)
   - Canvas annotation, async orchestrator 202, audit-trail Two-Stage Polling pattern
   - Assembly detail expansion (not applicable to catalog items)
-- **HON-38503** — Drawing Seed (shared provision)
+- Drawing Seed (shared provision)
   - Worker-scoped `sharedDrawingTakeoffEstimate` fixture
   - Drawing upload, conversion, and calibration lifecycle
 

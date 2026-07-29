@@ -14,14 +14,14 @@ import { normalizeCellText, verifyAssemblyDetailChildren } from '../../utils/aud
 import { CELL_DISPLAY_VALUE_TIMEOUT_MS } from '../../utils/timeouts';
 
 /**
- * HON-38514 — Graphical Assembly Takeoff via Drilldown Selection.
+ *  — Graphical Assembly Takeoff via Drilldown Selection.
  *
- * Combines the structural catalog drilldown navigation from HON-38420
+ * Combines the structural catalog drilldown navigation from 
  * (`trimble-assemblies-drilldown-takeoff.spec.ts`) with the canvas-based
- * annotation commit path from HON-38494 (`graphical-assembly-takeoff.spec.ts`).
+ * annotation commit path from  (`graphical-assembly-takeoff.spec.ts`).
  *
- * Differentiator from HON-38420
- *   HON-38420 types quantities into the assembly side-panel form (manual
+ * Differentiator from 
+ *    types quantities into the assembly side-panel form (manual
  *   takeoff) and commits via `panel.clickCommit()`, which fires the
  *   synchronous `POST /estimatelineitem/v1/{estimateId}/assemblies/create`
  *   and returns the full line-item payload inline. This spec places canvas
@@ -31,8 +31,8 @@ import { CELL_DISPLAY_VALUE_TIMEOUT_MS } from '../../utils/timeouts';
  *   (202 Accepted — empty body). Line item IDs are resolved via
  *   `estimatesApi.getAuditTrailItems()` after the audit-trail row appears.
  *
- * Differentiator from HON-38494
- *   HON-38494 uses a hardcoded `SEARCH_TERM` and the `search()` method.
+ * Differentiator from 
+ *    uses a hardcoded `SEARCH_TERM` and the `search()` method.
  *   This spec walks the `<dx-tree-list>` category drilldown via
  *   `drillToFirstLeaf()` — the assembly under test is therefore
  *   catalog-discovered at runtime. The assembly description is read from
@@ -52,7 +52,7 @@ import { CELL_DISPLAY_VALUE_TIMEOUT_MS } from '../../utils/timeouts';
  *   - Child rows: verified dynamically against
  *     `estimatesApi.getAssemblyContents(estimateId, parentLineItemId)` via
  *     `verifyRowAgainstApi` with positional pairing — matching
- *     HON-38420's detail-grid verification pattern exactly.
+ *     's detail-grid verification pattern exactly.
  *
  * UI steps:
  *   1.  Provision drawing-bearing estimate via `sharedDrawingTakeoffEstimate`.
@@ -69,11 +69,11 @@ import { CELL_DISPLAY_VALUE_TIMEOUT_MS } from '../../utils/timeouts';
  *   7.  Delete the parent line item + annotation group via
  *       `estimatesApi.deleteLineItems` on the happy path.
  */
-test.describe('HON-38514 — Graphical Assemblies Drilldown Takeoff (UI)', () => {
+test.describe(' — Graphical Assemblies Drilldown Takeoff (UI)', () => {
   // 7.5-minute budget: the graphical-takeoff surface can take up to 60 s for
   // the drawing background to load on first entry. This spec is heavier than
-  // HON-38420 (drilldown only) because it adds the full canvas annotation and
-  // async orchestrator saga on top of the drilldown walker. HON-38494 (canvas
+  //  (drilldown only) because it adds the full canvas annotation and
+  // async orchestrator saga on top of the drilldown walker.  (canvas
   // only, no drilldown) uses 600 000 ms; 450 000 ms sits between the two and
   // provides ~270 s of headroom over the ~180 s empirical worst-case.
   test.setTimeout(450_000);
@@ -121,7 +121,7 @@ test.describe('HON-38514 — Graphical Assemblies Drilldown Takeoff (UI)', () =>
       } catch (error) {
         // Log loudly but do not rethrow — a stale line item must not mask the
         // real test failure. `console.error` rather than `console.warn` so CI
-        // dashboards surface this. Same convention as HON-38494 / HON-38503.
+        // dashboards surface this. Same convention as .
         console.error(
           `[GraphicalAssembliesDrilldownTakeoff] afterEach cleanup failed — ` +
             `deleteLineItems(${createdLineItemId}) from estimate ${sharedEstimateId}: ${
@@ -239,7 +239,7 @@ test.describe('HON-38514 — Graphical Assemblies Drilldown Takeoff (UI)', () =>
     // spinner to hide (a multi-second content-details network round-trip).
     // By the time that settles, setCanvasTool(manualCountTakeoff) has long
     // propagated, so waitForCountTool() can be safely skipped — mirrors the
-    // rationale documented in graphical-assembly-takeoff.spec.ts (HON-38494).
+    // rationale documented in graphical-assembly-takeoff.spec.ts.
     await assembliesTab.clickTakeoff();
 
     // Confirm we are still on the graphical surface after the panel opens
@@ -259,7 +259,7 @@ test.describe('HON-38514 — Graphical Assemblies Drilldown Takeoff (UI)', () =>
     // ── Step 6b: Right-click commit via context menu ──────────────────────
     // The graphical assembly saga is fully async (orchestrator POST → 202
     // empty body). Intercepting the orchestrator response was the source of
-    // the TimeoutError in HON-38494 because the orchestrator returns {} with
+    // the TimeoutError in  because the orchestrator returns {} with
     // no inline ids. We rely entirely on the audit-trail API poll below to
     // confirm the saga landed and to extract the line item id for cleanup.
     await canvas.commitViaContextMenu();

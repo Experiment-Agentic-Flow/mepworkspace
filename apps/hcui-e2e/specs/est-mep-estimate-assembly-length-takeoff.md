@@ -1,25 +1,23 @@
 # EstMep - Assembly Length Takeoff (UI) Test Plan
 
-Jira: HON-38341
-
 ## Application overview
 
 This test plan extends the assembly takeoff scenario documented in
 [`est-mep-estimate-assembly-takeoff.md`](./est-mep-estimate-assembly-takeoff.md)
-(HON-38340 — length+count assembly) to cover the **length-only** assembly
-takeoff workflow. Where HON-38340 takes off `1 1/2" PVC in Slab - 3 #1 THHN
-Copper` (a length+count assembly with both inputs enabled), HON-38341 takes
+(length+count assembly) to cover the **length-only** assembly
+takeoff workflow. Where it takes off `1 1/2" PVC in Slab - 3 #1 THHN
+Copper` (a length+count assembly with both inputs enabled), it takes
 off `12 x 3" EB Duct Bank` whose count input is **disabled** on the takeoff
 panel — only length is supplied before committing.
 
 The UI surface, backend flow, and cleanup strategy are identical to
-HON-38340. This document records only the differences specific to
-HON-38341.
+it. This document records only the differences specific to
+it.
 
 UI surface used by this test:
 
 - **Assemblies tab content** (`#assembliesTakeoffContainer`) — same search
-  component as HON-38340.
+  component.
   - **Provider dropdown** (`ng-select#content-sources`) — Trimble Assemblies
     provider selected by `ensureTrimbleAssembliesProvider`.
   - **Search input** (`#contentSearchInput`) and **Search button**
@@ -40,13 +38,11 @@ UI surface used by this test:
     helper skips it when `count` is not supplied.
   - **Commit** button: `#submitButton` scoped inside `#assemblyTakeoffPanel`.
 
-- **Audit Trail grid** (`#auditTrailGrid`) — same surface as HON-38340.
+- **Audit Trail grid** (`#auditTrailGrid`) — same surface.
   The parent row's `count` cell is expected to be **empty** (normalised to
   `0`) because no count was entered for a length-only assembly.
 
 ### Backend flow
-
-Identical to HON-38340:
 
 ```
 takeoffCommitted (assemblies/data-access)
@@ -63,8 +59,8 @@ deterministic teardown.
 ### Shared helper
 
 The core flow is driven by `runAssemblyTakeoffFlow` from
-`src/utils/assembly-takeoff-helpers.ts`, which is also used by HON-38340
-(length+count) and will be reused by HON-38342 (count-only). The helper
+`src/utils/assembly-takeoff-helpers.ts`, which is also used by 
+(length+count) and will be reused by (count-only). The helper
 accepts an optional `count` parameter; omitting it causes the helper to
 skip `panel.fillCount`, which is the correct behaviour for this
 length-only assembly.
@@ -81,7 +77,7 @@ length-only assembly.
 
 **Pre-conditions**
 
-Same as HON-38340. Additionally:
+Additionally:
 
 - The `12 x 3" EB Duct Bank` assembly must be available in the Trimble
   Assemblies catalog for the seeded estimate's region/industry pairing
@@ -118,7 +114,7 @@ Same as HON-38340. Additionally:
 9. Fill **Length** (`[data-test-input="length"]`) with `10`. The count
    input is not filled — it is disabled for this assembly type.
 10. Register a `page.waitForResponse(...)` listener for
-    `POST /estimatelineitem/v1/<estimateId>/assemblies/create` — HON-38228
+    `POST /estimatelineitem/v1/<estimateId>/assemblies/create`
     race-prevention pattern. The listener is registered here, immediately
     before Commit, so that steps 6–9 (search, select, takeoff, fill) do not
     erode the 60 s timeout. The `/assemblies/create` POST is only dispatched
@@ -144,12 +140,12 @@ Same as HON-38340. Additionally:
   | ----------- | -------------- | ------------------------------------------------------ |
   | `length`    | `10`           | Length typed in step 10.                               |
   | `count`     | `0`            | Empty cell normalised to 0 — no count for length-only. |
-  | `origin`    | `Manual`       | No graphical takeoff. Mirrors HON-38253 / HON-38322.   |
+  | `origin`    | `Manual`       | No graphical takeoff.   |
   | `drawingId` | `No drawing`   | No drawing linked.                                     |
 
   The `catalog` column and derived columns (`netPrice`, `priceTotal`,
   `laborTotal`, `discountMultiplier`) are **not** asserted — same rationale
-  as HON-38340.
+  as it.
 
 **Cleanup (happy path)**
 
@@ -175,7 +171,7 @@ Trimble Connect project when the worker exits.
   cause the audit-trail `count` cell to carry a non-zero value and fail the
   `count: 0` assertion loudly.
 - **Child-row assertions in the Estimate Items grid** — out of scope,
-  same rationale as HON-38340.
+  same rationale as it.
 - **Derived audit-trail columns** — formula varies by region / locale.
 - **Graphical (drawing-based) assembly takeoff** — out of scope.
 - **Editing an existing assembly takeoff** — out of scope.

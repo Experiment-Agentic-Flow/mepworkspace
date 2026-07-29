@@ -196,7 +196,7 @@ The big ones (full code samples in [assertions.md](assertions.md)):
   function (DevExtreme cell innerText, JSON parsed from a network
   response), wrap the read in `expect.poll(async () => …).toBe(value)`.
   Each cell gets its own poll so partial hydration doesn't fail the
-  whole snapshot — pattern from the HON-38228 review.
+  whole snapshot — pattern from the review.
 - **`waitForResponse` BEFORE the click**: register the listener, _then_
   click — never the other way around (race-prevention pattern):
 

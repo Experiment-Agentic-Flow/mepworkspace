@@ -1,7 +1,5 @@
 # EstMep - Estimate Item Takeoff (UI) Test Plan
 
-Jira: HON-38253
-
 ## Application overview
 
 HCUI's Estimate detail page (`/estimate-takeoff`) opens when a user
@@ -82,8 +80,8 @@ by every Estimate-detail UI scenario)
    left sidebar.
 5. Register a `page.waitForResponse(...)` listener for
    `POST /estimatelineitem/v1/{estimateId}/components/create` **before**
-   any action that could trigger the POST — race-prevention pattern
-   from HON-38228. In this spec the POST is fired later by the
+   any action that could trigger the POST — race-prevention pattern. 
+   In this spec the POST is fired later by the
    **Commit** click (step 8), but registering the listener here, before
    the Create Item click in step 6, keeps the registration safely ahead
    of any panel auto-save / pre-commit network activity that might

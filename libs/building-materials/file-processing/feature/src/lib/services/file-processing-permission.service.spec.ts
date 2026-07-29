@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
 import { FileProcessingPermissionService } from './file-processing-permission.service';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
-import { FileJob } from '@hcworkspace/building-materials/file-processing/model';
+import { FileJob, FileJobStatus } from '@hcworkspace/building-materials/file-processing/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('FileProcessingPermissionService', () => {
@@ -10,10 +10,11 @@ describe('FileProcessingPermissionService', () => {
   let userName$: BehaviorSubject<string>;
   let fileProcessingJob$: BehaviorSubject<FileJob | null>;
 
-  const createMockFileJob = (assignedTo: string): FileJob =>
+  const createMockFileJob = (assignedTo: string, status = FileJobStatus.InProgress): FileJob =>
     ({
       id: 'test-file-id',
       assignedTo,
+      status,
     }) as FileJob;
 
   beforeEach(() => {
@@ -60,6 +61,22 @@ describe('FileProcessingPermissionService', () => {
       });
     });
 
+    describe('when job is completed', () => {
+      it('should return false even when user is the assigned user', () => {
+        userName$.next('assigned@example.com');
+        fileProcessingJob$.next(createMockFileJob('assigned@example.com', FileJobStatus.Completed));
+
+        expect(service.canEdit()).toBe(false);
+      });
+
+      it('should return false when user is not the assigned user', () => {
+        userName$.next('other@example.com');
+        fileProcessingJob$.next(createMockFileJob('assigned@example.com', FileJobStatus.Completed));
+
+        expect(service.canEdit()).toBe(false);
+      });
+    });
+
     describe('when user or job is missing', () => {
       it('should return false when userEmail is empty', () => {
         userName$.next('');
@@ -95,6 +112,13 @@ describe('FileProcessingPermissionService', () => {
     it('should return true when canEdit is false', () => {
       userName$.next('other@example.com');
       fileProcessingJob$.next(createMockFileJob('assigned@example.com'));
+
+      expect(service.isReadOnly()).toBe(true);
+    });
+
+    it('should return true when job is completed, even for the assigned user', () => {
+      userName$.next('assigned@example.com');
+      fileProcessingJob$.next(createMockFileJob('assigned@example.com', FileJobStatus.Completed));
 
       expect(service.isReadOnly()).toBe(true);
     });
