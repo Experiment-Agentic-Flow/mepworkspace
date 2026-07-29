@@ -182,7 +182,11 @@
       "discriminator": "Type",
       "id": "ID",
       "connectionType": "Verbindingstype",
-      "noOfWays": "Aantal wegen"
+      "noOfWays": "Aantal wegen",
+      "manualDiversity": "Handmatige diversiteit",
+      "manualDiversityL1": "L1",
+      "manualDiversityL2": "L2",
+      "manualDiversityL3": "L3"
     },
     "validation": {
       "numberOfWaysRange": "Aantal wegen moet tussen 1 en 100 liggen."

@@ -14,6 +14,7 @@ import { ActivatedRoute } from '@angular/router';
 import {
   BulkEditFilterProviderService,
   BulkEditApplyService,
+  DisplayableViewDistributionBoard,
   ViewDistributionBoardPatch,
 } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
@@ -48,6 +49,10 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
 
   private readonly columnStrings = {
     noOfWays: this.translocoService.translate('bulkedit.distributionBoard.columns.noOfWays'),
+    manualDiversity: this.translocoService.translate('bulkedit.distributionBoard.columns.manualDiversity'),
+    manualDiversityL1: this.translocoService.translate('bulkedit.distributionBoard.columns.manualDiversityL1'),
+    manualDiversityL2: this.translocoService.translate('bulkedit.distributionBoard.columns.manualDiversityL2'),
+    manualDiversityL3: this.translocoService.translate('bulkedit.distributionBoard.columns.manualDiversityL3'),
   } as const;
 
   // Track selected row keys for multi-edit propagation
@@ -68,6 +73,30 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
         description: board.description,
         noOfWays: board.noOfWays,
         noOfWaysValidation: board.displayableNoOfWays?.validation ?? null,
+        manualDiversityL1Available: board.displayableManualDiversity?.l1?.available ?? false,
+        manualDiversityL2Available: board.displayableManualDiversity?.l2?.available ?? false,
+        manualDiversityL3Available: board.displayableManualDiversity?.l3?.available ?? false,
+        manualDiversityL1Validation: board.displayableManualDiversity?.l1?.validation ?? null,
+        manualDiversityL2Validation: board.displayableManualDiversity?.l2?.validation ?? null,
+        manualDiversityL3Validation: board.displayableManualDiversity?.l3?.validation ?? null,
+        manualDiversityL1:
+          (board.displayableManualDiversity?.l1?.available ?? false)
+            ? ((board as any).manualDiversityL1 ??
+              board.diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.manualDiversity ??
+              null)
+            : null,
+        manualDiversityL2:
+          (board.displayableManualDiversity?.l2?.available ?? false)
+            ? ((board as any).manualDiversityL2 ??
+              board.diversity?.diversityBreakdownByPhase?.singlePhaseB?.manualDiversity ??
+              null)
+            : null,
+        manualDiversityL3:
+          (board.displayableManualDiversity?.l3?.available ?? false)
+            ? ((board as any).manualDiversityL3 ??
+              board.diversity?.diversityBreakdownByPhase?.singlePhaseC?.manualDiversity ??
+              null)
+            : null,
       };
     });
   });
@@ -75,7 +104,13 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
   private extraGridColumns = computed<BulkEditColumnOptions[]>(() =>
     mapExtraColumnsToGridOptions(this.extraColumnsSignal())
   );
-  private readonly multiEditColumns = ['connectionType', 'noOfWays'];
+  private readonly multiEditColumns = [
+    'connectionType',
+    'noOfWays',
+    'manualDiversityL1',
+    'manualDiversityL2',
+    'manualDiversityL3',
+  ];
   private readonly batchUpdatingDistributionBoards$ = toObservable(
     this.bulkEditFacade.batchUpdateDistributionBoardsSignal
   );
@@ -147,6 +182,82 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
                 this.translocoService
               );
             },
+          },
+        ],
+      },
+      {
+        caption: this.columnStrings.manualDiversity,
+        cssClass: 'column-header manual-diversity-group-header',
+        alignment: 'center',
+        columns: [
+          {
+            dataField: 'manualDiversityL1',
+            caption: this.columnStrings.manualDiversityL1,
+            cssClass: 'column-header manual-diversity-phase-header',
+            alignment: 'left',
+            dataType: 'number',
+            validationRules: [
+              {
+                type: 'custom',
+                validationCallback: (options: { data: any; value: any; rule: any }) => {
+                  if (!options.data?.manualDiversityL1Available) return true;
+                  const validation = options.data?.manualDiversityL1Validation as NumberValidation | null;
+                  return validateNumber(
+                    options.value,
+                    validation,
+                    this.columnStrings.manualDiversityL1,
+                    options.rule,
+                    this.translocoService
+                  );
+                },
+              },
+            ],
+          },
+          {
+            dataField: 'manualDiversityL2',
+            caption: this.columnStrings.manualDiversityL2,
+            cssClass: 'column-header manual-diversity-phase-header',
+            alignment: 'left',
+            dataType: 'number',
+            validationRules: [
+              {
+                type: 'custom',
+                validationCallback: (options: { data: any; value: any; rule: any }) => {
+                  if (!options.data?.manualDiversityL2Available) return true;
+                  const validation = options.data?.manualDiversityL2Validation as NumberValidation | null;
+                  return validateNumber(
+                    options.value,
+                    validation,
+                    this.columnStrings.manualDiversityL2,
+                    options.rule,
+                    this.translocoService
+                  );
+                },
+              },
+            ],
+          },
+          {
+            dataField: 'manualDiversityL3',
+            caption: this.columnStrings.manualDiversityL3,
+            cssClass: 'column-header manual-diversity-phase-header',
+            alignment: 'left',
+            dataType: 'number',
+            validationRules: [
+              {
+                type: 'custom',
+                validationCallback: (options: { data: any; value: any; rule: any }) => {
+                  if (!options.data?.manualDiversityL3Available) return true;
+                  const validation = options.data?.manualDiversityL3Validation as NumberValidation | null;
+                  return validateNumber(
+                    options.value,
+                    validation,
+                    this.columnStrings.manualDiversityL3,
+                    options.rule,
+                    this.translocoService
+                  );
+                },
+              },
+            ],
           },
         ],
       },
@@ -355,6 +466,29 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
       this.distributionBoardRowOptions$,
       (rowOpt) => rowOpt?.options?.connectionType?.availableOptions
     );
+
+    if (event.dataField === 'manualDiversityL1') {
+      const isAvailable = event.row?.data?.manualDiversityL1Available === true;
+      if (!isAvailable) {
+        event.cancel = true;
+      }
+      return;
+    }
+
+    if (event.dataField === 'manualDiversityL2') {
+      const isAvailable = event.row?.data?.manualDiversityL2Available === true;
+      if (!isAvailable) {
+        event.cancel = true;
+      }
+      return;
+    }
+
+    if (event.dataField === 'manualDiversityL3') {
+      const isAvailable = event.row?.data?.manualDiversityL3Available === true;
+      if (!isAvailable) {
+        event.cancel = true;
+      }
+    }
   }
 
   /**
@@ -375,20 +509,25 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
 
     const newData = event.newData ?? {};
 
-    // Only connectionType and noOfWays are currently editable for distribution boards.
-    if (!('connectionType' in newData) && !('noOfWays' in newData)) return;
+    const hasManualDiversityChange =
+      'manualDiversityL1' in newData || 'manualDiversityL2' in newData || 'manualDiversityL3' in newData;
 
-    const localChanges: Record<string, any> = {
-      // ...('connectionType' in newData ? { connectionType: newData.connectionType } : {}),
-      // ...('noOfWays' in newData ? { noOfWays: newData.noOfWays } : {}),
-    };
+    if (!('connectionType' in newData) && !('noOfWays' in newData) && !hasManualDiversityChange) return;
 
     // Step 2. Determine which multi-edit column was changed
     const changedMultiEditColumn = this.multiEditColumns.find((col) => col in newData);
     const selectedKeys = this.selectedRowKeys();
     const isMultiEdit = changedMultiEditColumn && selectedKeys.includes(distributionBoardId) && selectedKeys.length > 1;
+    const targetIdsCandidate = isMultiEdit ? selectedKeys : [distributionBoardId];
+    const targetIds = hasManualDiversityChange
+      ? this.resolveTargetIdsForChange(changedMultiEditColumn, targetIdsCandidate)
+      : targetIdsCandidate;
 
-    const targetIds = isMultiEdit ? selectedKeys : [distributionBoardId];
+    const localChanges: Record<string, any> = {
+      ...('manualDiversityL1' in newData ? { manualDiversityL1: newData['manualDiversityL1'] } : {}),
+      ...('manualDiversityL2' in newData ? { manualDiversityL2: newData['manualDiversityL2'] } : {}),
+      ...('manualDiversityL3' in newData ? { manualDiversityL3: newData['manualDiversityL3'] } : {}),
+    };
 
     // Capture pre-edit states before optimistic local updates.
     const allPreEditViewDistributionBoards = targetIds
@@ -407,9 +546,95 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
       ...('noOfWays' in newData ? { noOfWays: newData.noOfWays } : {}),
     };
 
+    if (hasManualDiversityChange) {
+      const sourceDistributionBoard = this.bulkDistributionBoardsSignal().find(
+        (distributionBoard) => distributionBoard.id === distributionBoardId
+      );
+      const diversityPatch = this.buildManualDiversityBreakdownPatch(
+        sourceDistributionBoard as DisplayableViewDistributionBoard | undefined,
+        newData
+      );
+      if (diversityPatch) {
+        patch.diversityBreakdownByPhase = diversityPatch;
+      }
+    }
+
     if (allPreEditViewDistributionBoards.length > 0) {
       this.bulkEditFacade.batchUpdateDistributionBoards(this.projectId, allPreEditViewDistributionBoards, patch);
     }
+  }
+
+  private resolveTargetIdsForChange(changedColumn: string | undefined, candidateIds: string[]): string[] {
+    if (!changedColumn || candidateIds.length === 0) {
+      return candidateIds;
+    }
+
+    if (changedColumn === 'manualDiversityL1') {
+      return candidateIds.filter((id) => this.isManualDiversityAvailable(id, 'manualDiversityL1'));
+    }
+
+    if (changedColumn === 'manualDiversityL2') {
+      return candidateIds.filter((id) => this.isManualDiversityAvailable(id, 'manualDiversityL2'));
+    }
+
+    if (changedColumn === 'manualDiversityL3') {
+      return candidateIds.filter((id) => this.isManualDiversityAvailable(id, 'manualDiversityL3'));
+    }
+
+    return candidateIds;
+  }
+
+  private isManualDiversityAvailable(
+    distributionBoardId: string,
+    phaseField: 'manualDiversityL1' | 'manualDiversityL2' | 'manualDiversityL3'
+  ): boolean {
+    const distributionBoard = this.bulkDistributionBoardsSignal().find((board) => board.id === distributionBoardId);
+    if (!distributionBoard) {
+      return false;
+    }
+
+    if (phaseField === 'manualDiversityL1') {
+      return distributionBoard.displayableManualDiversity?.l1?.available === true;
+    }
+    if (phaseField === 'manualDiversityL2') {
+      return distributionBoard.displayableManualDiversity?.l2?.available === true;
+    }
+    return distributionBoard.displayableManualDiversity?.l3?.available === true;
+  }
+
+  private buildManualDiversityBreakdownPatch(
+    distributionBoard: DisplayableViewDistributionBoard | undefined,
+    newData: Record<string, any>
+  ): Record<string, any> | null {
+    const hasAnyManualChange =
+      'manualDiversityL1' in newData || 'manualDiversityL2' in newData || 'manualDiversityL3' in newData;
+    if (!hasAnyManualChange || !distributionBoard?.diversity?.diversityBreakdownByPhase) {
+      return null;
+    }
+
+    return {
+      ...('manualDiversityL1' in newData
+        ? {
+            threePhaseOrSinglePhaseA: {
+              manualDiversity: newData['manualDiversityL1'],
+            },
+          }
+        : {}),
+      ...('manualDiversityL2' in newData
+        ? {
+            singlePhaseB: {
+              manualDiversity: newData['manualDiversityL2'],
+            },
+          }
+        : {}),
+      ...('manualDiversityL3' in newData
+        ? {
+            singlePhaseC: {
+              manualDiversity: newData['manualDiversityL3'],
+            },
+          }
+        : {}),
+    };
   }
 
   private stripDisplayProperties(distributionBoard: any): ViewDistributionBoard | null {
@@ -420,6 +645,9 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
       diversityModeDisplayName,
       diversityBreakdownByPhaseDisplayName,
       demandThresholdDisplayName,
+      manualDiversityL1,
+      manualDiversityL2,
+      manualDiversityL3,
       ...viewDistributionBoard
     } = distributionBoard;
 
