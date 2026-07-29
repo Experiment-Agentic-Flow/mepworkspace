@@ -29,7 +29,15 @@ describe('DrawingsExportService', () => {
     order: 1,
     isConverting: false,
     createdDate: '2026-07-22T10:30:00Z',
-    scale: { id: 'scale-1', name: '1/4" = 1\'', screenLength: 1, screenLengthUoM: 'Inches', drawingLength: 48, drawingUoM: { isMetric: false, UnitOfMeasure: 'Inches', id: '1', name: 'Inches', abbreviation: 'in' }, scaleType: 0 },
+    scale: {
+      id: 'scale-1',
+      name: '1/4" = 1\'',
+      screenLength: 1,
+      screenLengthUoM: 'Inches',
+      drawingLength: 48,
+      drawingUoM: { isMetric: false, UnitOfMeasure: 'Inches', id: '1', name: 'Inches', abbreviation: 'in' },
+      scaleType: 0,
+    },
     detectedScaleName: '',
     isScaleDetectionVerified: false,
     isDigitalDrawing: true,
@@ -61,10 +69,7 @@ describe('DrawingsExportService', () => {
     });
 
     TestBed.configureTestingModule({
-      providers: [
-        DrawingsExportService,
-        { provide: TranslocoService, useValue: transloco },
-      ],
+      providers: [DrawingsExportService, { provide: TranslocoService, useValue: transloco }],
     });
 
     service = TestBed.inject(DrawingsExportService);
@@ -100,8 +105,17 @@ describe('DrawingsExportService', () => {
       expect(saveAs).toHaveBeenCalled();
     });
 
-    it('should use versionText when available', async () => {
-      const drawing = { ...mockDrawing, versionText: 'v2.1' };
+    it('should prioritize versionNumber over versionText when both exist', async () => {
+      const drawing = { ...mockDrawing, versionNumber: 5, versionText: 'v2.1' };
+      await service.exportToExcel([drawing]);
+
+      expect(transloco.translate).toHaveBeenCalledWith('drawingsFeature.newDrawingList.versionTextFormat', {
+        versionNumber: 5,
+      });
+    });
+
+    it('should use versionText when versionNumber is not set', async () => {
+      const drawing = { ...mockDrawing, versionNumber: undefined, versionText: 'v2.1' };
       await service.exportToExcel([drawing]);
 
       expect(transloco.translate).not.toHaveBeenCalledWith(
@@ -110,13 +124,23 @@ describe('DrawingsExportService', () => {
       );
     });
 
-    it('should format versionNumber when versionText is undefined', async () => {
-      const drawing = { ...mockDrawing, versionText: undefined, versionNumber: 3 };
+    it('should format versionNumber when truthy', async () => {
+      const drawing = { ...mockDrawing, versionText: 'v1.0', versionNumber: 3 };
       await service.exportToExcel([drawing]);
 
       expect(transloco.translate).toHaveBeenCalledWith('drawingsFeature.newDrawingList.versionTextFormat', {
         versionNumber: 3,
       });
+    });
+
+    it('should use versionText when versionNumber is 0 (falsy)', async () => {
+      const drawing = { ...mockDrawing, versionNumber: 0, versionText: 'v1.0' };
+      await service.exportToExcel([drawing]);
+
+      expect(transloco.translate).not.toHaveBeenCalledWith(
+        'drawingsFeature.newDrawingList.versionTextFormat',
+        expect.anything()
+      );
     });
 
     it('should return empty string for version when both versionText and versionNumber are undefined', async () => {
@@ -179,10 +203,7 @@ describe('DrawingsExportService', () => {
     it('should generate filename with job name when provided', async () => {
       await service.exportToExcel([mockDrawing], 'My Project');
 
-      expect(saveAs).toHaveBeenCalledWith(
-        expect.any(Blob),
-        'My Project - Drawings List.xlsx'
-      );
+      expect(saveAs).toHaveBeenCalledWith(expect.any(Blob), 'My Project - Drawings List.xlsx');
     });
 
     it('should call saveAs with correct MIME type', async () => {
