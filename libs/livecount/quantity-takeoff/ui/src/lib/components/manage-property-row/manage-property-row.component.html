@@ -61,7 +61,7 @@
           </div>
         }
         <div class="item-wrapper">
-          <label class="label-style">
+          <div class="label-style">
             <span class="property-name-row">
               <span
                 #propertyNameTooltipRef
@@ -80,7 +80,7 @@
               >
                 {{ item.name }}
               </dx-tooltip>
-              @if (item.isCustomProperty) {
+              @if (isCustomProperty(item)) {
                 <span
                   #customPropertyIcon
                   class="custom-property-icon"
@@ -112,20 +112,22 @@
                 {{ item.modelName }}
               </dx-tooltip>
             }
-          </label>
+          </div>
 
           <div class="right-actions-container">
             @if (showHideColumnCheckbox) {
-              <div class="checkbox-container" [class.always-visible]="item.isHidden">
-                <div *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
-                  <input
-                    type="checkbox"
-                    id="hideColumn-{{ item.id }}"
-                    [checked]="item.isHidden"
-                    (click)="toggleColumnVisibility(item)"
-                  />
-                  <label for="hideColumn-{{ item.id }}" class="hide-column-checkbox-label">{{ t('hideColumn') }}</label>
-                </div>
+              <div
+                class="checkbox-container"
+                *transloco="let t; read: 'quantityTakeoffUi.manageProperty'"
+                [class.always-visible]="item.isHidden"
+              >
+                <input
+                  type="checkbox"
+                  id="hideColumn-{{ item.id }}"
+                  [checked]="item.isHidden"
+                  (click)="toggleColumnVisibility(item)"
+                />
+                <label for="hideColumn-{{ item.id }}" class="hide-column-checkbox-label">{{ t('hideColumn') }}</label>
               </div>
             }
             @if (quantityTypes.includes(item.type)) {
