@@ -26,7 +26,12 @@ import {
 } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
 import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
-import { WorkPackageStatus, AVAILABLE_TAGS, Workshop, ShopStructureService } from '@hcworkspace/fabui-design/work-packages/data-access';
+import {
+  WorkPackageStatus,
+  AVAILABLE_TAGS,
+  Workshop,
+  ShopStructureService,
+} from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
   EditableWorkPackage,
   WorkPackageFormData,
@@ -153,11 +158,10 @@ export class WorkPackageFormComponent implements OnInit {
 
   readonly statusOptions = [
     { label: 'Draft', value: 'Draft' },
-    { label: 'Ready', value: 'Ready' },
+    { label: 'Ready for Fab', value: 'Ready for Fab' },
+    { label: 'Released to Shop', value: 'Released to Shop' },
     { label: 'In Progress', value: 'In Progress' },
-    { label: 'At Risk', value: 'At Risk' },
-    { label: 'Complete', value: 'Complete' },
-    { label: 'Hold', value: 'Hold' },
+    { label: 'Completed', value: 'Completed' },
   ];
 
   // Workshop
@@ -230,9 +234,7 @@ export class WorkPackageFormComponent implements OnInit {
       if (a) rows.push(a);
     }
     if (!search) return rows;
-    return rows.filter(
-      (a) => a.name.toLowerCase().includes(search) || a.id.toLowerCase().includes(search)
-    );
+    return rows.filter((a) => a.name.toLowerCase().includes(search) || a.id.toLowerCase().includes(search));
   });
 
   /** Build a map of elementId → assemblyId for auto-detection. */
@@ -390,7 +392,6 @@ export class WorkPackageFormComponent implements OnInit {
         this.tagsSectionExpanded.set(false);
       }
     });
-
   }
 
   ngOnInit(): void {
@@ -435,7 +436,6 @@ export class WorkPackageFormComponent implements OnInit {
     const value = extractModusValue(event);
     this.description.set(value);
   }
-
 
   private normalizeHex(c: string): string {
     let x = c.trim().replace(/^#/, '').toUpperCase();

@@ -4,5 +4,37 @@
 
 mep-grid {
   height: 400px;
-  overflow-y: auto;
+  overflow: auto;
+}
+
+:host ::ng-deep {
+  #item-preview-grid {
+    .dx-datagrid-group-opened,
+    .dx-datagrid-group-closed {
+      display: none;
+    }
+
+    .dx-command-expand {
+      border: none !important;
+      min-width: 0 !important;
+      overflow: hidden !important;
+      padding: 0 !important;
+      width: 0 !important;
+    }
+
+    td[style*='--category-color'] {
+      padding-left: 10px !important;
+      position: relative;
+
+      &::before {
+        background-color: var(--category-color);
+        bottom: 0;
+        content: '';
+        left: 0;
+        position: absolute;
+        top: 0;
+        width: 4px;
+      }
+    }
+  }
 }

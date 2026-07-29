@@ -77,7 +77,7 @@ describe('BranchSearchGridConfig', () => {
       expect(options.stateStoring).toMatchObject({
         enabled: true,
         type: 'custom',
-        storageKey: expectedKey
+        storageKey: expectedKey,
       });
     });
 
@@ -85,7 +85,8 @@ describe('BranchSearchGridConfig', () => {
       const options = service.getGridOptions();
 
       expect(options.paging?.enabled).toBe(false);
-      expect(options.height).toBe('33vh');
+      expect(options.height).toBe('100%');
+      expect(options.width).toBe('100%');
       expect(options.scrolling?.showScrollbar).toBe('onHover');
       expect(options.editing?.mode).toBe('cell');
     });

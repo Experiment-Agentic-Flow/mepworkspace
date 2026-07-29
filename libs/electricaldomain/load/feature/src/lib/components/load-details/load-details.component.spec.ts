@@ -10,15 +10,30 @@ import { of } from 'rxjs';
 describe('LoadDetailComponent', () => {
   let component: LoadDetailsComponent;
   let fixture: ComponentFixture<LoadDetailsComponent>;
-   let connectionTypeOptions: SelectionOptions<ElectricalConnectionType> = {
-      availableOptions: [
-        { available: true, displayValue: "AcThreePhaseNeutral", value: ElectricalConnectionType.AcThreePhaseNeutral, notAvailableReason: "" },
-        { available: true, displayValue: "AcThreePhase", value: ElectricalConnectionType.AcThreePhase, notAvailableReason: "" },
-        { available: true, displayValue: "AcSinglePhaseNeutral", value: ElectricalConnectionType.AcSinglePhaseNeutral, notAvailableReason: "" }
-      ],
-      available: true,
-      notAvailableReason: ''
-    }
+  let connectionTypeOptions: SelectionOptions<ElectricalConnectionType> = {
+    availableOptions: [
+      {
+        available: true,
+        displayValue: 'AcThreePhaseNeutral',
+        value: ElectricalConnectionType.AcThreePhaseNeutral,
+        notAvailableReason: '',
+      },
+      {
+        available: true,
+        displayValue: 'AcThreePhase',
+        value: ElectricalConnectionType.AcThreePhase,
+        notAvailableReason: '',
+      },
+      {
+        available: true,
+        displayValue: 'AcSinglePhaseNeutral',
+        value: ElectricalConnectionType.AcSinglePhaseNeutral,
+        notAvailableReason: '',
+      },
+    ],
+    available: true,
+    notAvailableReason: '',
+  };
 
   let loadFacade: Partial<LoadFacade> = {
     connectionType$: of(ElectricalConnectionType.AcThreePhaseNeutral),
@@ -33,13 +48,13 @@ describe('LoadDetailComponent', () => {
     truePowerOptions$: of(undefined),
     diversityOptions$: of(undefined),
     earthFaultDisconnectionTimeOptions$: of(undefined),
-    updateDetailsValidationErrors: () => { },
-    updateDesignCurrent: () => { },
-    updateTruePower: () => { },
-    updatePowerFactor: () => { },
-    updateThirdHarmonic: () => { },
-    updateDiversityFactor: () => { },
-  }
+    updateDetailsValidationErrors: () => {},
+    updateDesignCurrent: () => {},
+    updateTruePower: () => {},
+    updatePowerFactor: () => {},
+    updateThirdHarmonic: () => {},
+    updateDiversityFactor: () => {},
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -51,20 +66,17 @@ describe('LoadDetailComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
-      providers: [{ provide: LoadFacade, useValue: loadFacade },
-        provideZoneChangeDetection()
-      ],
-    
+      providers: [{ provide: LoadFacade, useValue: loadFacade }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
-  function createComponent(){
-      fixture = TestBed.createComponent(LoadDetailsComponent);
-      component = fixture.componentInstance;
-     fixture = TestBed.createComponent(LoadDetailsComponent);
+  function createComponent() {
+    fixture = TestBed.createComponent(LoadDetailsComponent);
+    component = fixture.componentInstance;
+    fixture = TestBed.createComponent(LoadDetailsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }

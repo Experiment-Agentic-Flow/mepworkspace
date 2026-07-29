@@ -1,5 +1,6 @@
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
+import { fabricWorkspaceExtension } from './fabric.extensions.workspace';
 
 export class FabricExtensionsRectangleWorkspace {
   /**
@@ -45,6 +46,8 @@ export class FabricExtensionsRectangleWorkspace {
           ctx.fillText(this.label, -this.width / 2 + 5, -this.height / 2 + Number(this.fontSize) + 5);
         }
       },
+
+      ...fabricWorkspaceExtension,
     };
 
     fabric.RectangleWorkspace = fabric.util.createClass(fabric.Rect, extension);

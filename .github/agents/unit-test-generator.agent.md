@@ -20,11 +20,11 @@ disable-model-invocation: false
 handoffs:
   - label: Discover Style Baseline
     agent: agent
-    prompt: "Find nearest existing unit test style for changed files and report concrete example paths in priority order."
+    prompt: 'Find nearest existing unit test style for changed files and report concrete example paths in priority order.'
     send: false
   - label: Validate Generated Tests
     agent: Angular Reviewer
-    prompt: "Review generated/updated unit tests for adequacy, style consistency, security, and architecture constraints."
+    prompt: 'Review generated/updated unit tests for adequacy, style consistency, security, and architecture constraints.'
     send: true
 ---
 
@@ -47,11 +47,11 @@ Operates over local branch changes and workspace files only.
 
 ## Testing Conventions
 
-All testing philosophy, style conventions, mock strategy, artifact-specific expectations, and architecture/security rules are defined in `.github/instructions/testing.instructions.md`. Load that file as context before generating any spec content.
+All testing philosophy, style conventions, mock strategy, artifact-specific expectations, and architecture/security rules are defined in `.github/skills/unit-testing/SKILL.md`. Load that file as context before generating any spec content.
 
 ## Inputs/Outputs
 
-- Inputs: optional base branch name from user; default is `develop` when not provided.
+- Inputs: optional base branch name from user; default is `develop` when not provided. Optional explicit `changedFiles` list (e.g. from a calling orchestrator) — when provided, takes precedence over branch-diff discovery (see Core Workflow Step 1).
 - Outputs: created/updated `.spec.ts` files, verification summary, style source report, assumptions/fallback notes.
 
 ## Core Workflow
@@ -63,21 +63,25 @@ All testing philosophy, style conventions, mock strategy, artifact-specific expe
    4. When generating tests in Steps 7–9 below, use the spec's Testing Strategy to supplement code-structure-derived test cases — generated tests should cover the spec's acceptance criteria, not just structural code paths.
    5. If no Jira key is detected or the spec file does not exist, skip this step silently.
 
-1. Identify changed TypeScript sources from current branch commits only by resolving fork-point/merge-base to `HEAD` against user-specified base branch (default `develop`).
+1. Resolve the target source set:
+   - **If an explicit `changedFiles` list was provided by the caller**: use it directly as the target source set (this covers uncommitted working-tree changes, e.g. mid-implementation review, which branch-diff discovery below would miss). Skip branch-diff discovery entirely.
+   - **Otherwise**: identify changed TypeScript sources from current branch commits only by resolving fork-point/merge-base to `HEAD` against user-specified base branch (default `develop`).
 2. Filter to production code changes and map each target source to expected spec path.
 3. For each changed file, trace all workspace importers using `search/textSearch`: find every file that imports the changed module and add those consumer files' spec paths to the work list. This ensures facades, actions, effects, selectors, and other artifacts in dependent libs/apps that reference the changed source are included in scope.
 4. Resolve style baseline using strict order:
-   1) nearest sibling spec in same folder
-   2) same feature/lib spec files
-   3) same app/domain spec files
-   4) shared testing utilities and repository template patterns
+   1. nearest sibling spec in same folder
+   2. same feature/lib spec files
+   3. same app/domain spec files
+   4. shared testing utilities and repository template patterns
 5. Apply standard, broadly accepted unit testing best practices first (clear arrange-act-assert flow, deterministic tests, isolated behavior, meaningful assertions, and maintainable structure).
 6. If a conflict exists between those best practices and local UT conventions in this repository, pause and ask the user to confirm which approach to follow before generating or updating tests.
 7. Generate, update, or delete tests for all directly changed sources and the transitively affected consumer files identified in Step 3.
-8. Apply conventions from `.github/instructions/testing.instructions.md`: style, mock strategy, naming, artifact-specific expectations, and architecture/security rules.
+8. Apply conventions from `.github/skills/unit-testing/SKILL.md`: style, mock strategy, naming, artifact-specific expectations, and architecture/security rules.
 9. Apply general test expectations to both diffed files and the consumer files identified in Step 3:
-  - Cover happy path and edge cases, including optional parameters and `null`/`undefined` behavior where relevant.
-  - Prioritize assertions that validate business logic, domain constraints, and decision paths.
+
+- Cover happy path and edge cases, including optional parameters and `null`/`undefined` behavior where relevant.
+- Prioritize assertions that validate business logic, domain constraints, and decision paths.
+
 10. Run verification through Nx commands for affected projects.
 11. Confirm all coverage thresholds pass (100% branches/functions/lines/statements). If coverage fails, identify uncovered branches/paths and add targeted test cases, then re-run until thresholds are met.
 12. Produce summary: changed source files, generated spec files, style references used, coverage result per project, and unresolved assumptions.
@@ -124,4 +128,3 @@ If no local spec exists for a changed source:
 - Keep edits minimal and scoped to needed spec files.
 - Do not modify unrelated tests.
 - Preserve existing public APIs unless explicitly required by testability constraints.
-

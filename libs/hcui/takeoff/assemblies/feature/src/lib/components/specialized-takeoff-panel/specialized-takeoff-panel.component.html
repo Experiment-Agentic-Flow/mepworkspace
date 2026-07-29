@@ -14,7 +14,7 @@
       <as-split direction="horizontal" class="horizontal-splitter-container">
         <as-split-area [size]="40" [minSize]="30">
           <as-split direction="vertical">
-            <as-split-area>
+            <as-split-area [mepSpinner]="stageItemLoading()" mepSpinnerSize="large" mepSpinnerPosition="centre">
               <div class="left-panel">
                 <dx-accordion
                   class="mep-collapsible"
@@ -25,7 +25,12 @@
                   (onSelectionChanged)="onStageChanged($event?.addedItems?.[0]?.key)"
                 >
                   <div *dxTemplate="let item of 'title'">
-                    {{ item.title }}
+                    <div class="stage-title-row">
+                      <span class="step-badge" [style.--step-badge-color]="getStepBadgeColor(item.key)">{{
+                        item.key + 1
+                      }}</span>
+                      <span>{{ item.title }}</span>
+                    </div>
                   </div>
                   <div *dxTemplate="let item of 'item'">
                     <!-- Base Assembly Stage-->

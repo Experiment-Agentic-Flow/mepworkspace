@@ -10,7 +10,7 @@
   min-width: 0;
   overflow: hidden;
 
-   & > div {
+  & > div {
     width: 100%;
     min-width: 0;
     overflow: hidden;
@@ -27,5 +27,17 @@
     min-height: 0;
     width: 100%;
     min-width: 0;
+  }
+}
+
+:host ::ng-deep .bulkedit-grid .dx-datagrid {
+  .dx-header-row .dx-datagrid-action {
+    height: 48px;
+  }
+
+  .dx-header-row .dx-datagrid-text-content {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }

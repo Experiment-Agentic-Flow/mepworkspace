@@ -1,6 +1,7 @@
 import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LinkEstimateWithoutProjectComponent } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -15,6 +16,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
   let component: AddDrawingsWithoutConnectComponent;
   let fixture: ComponentFixture<AddDrawingsWithoutConnectComponent>;
   let drawingsFacade: DrawingsFacade;
+  let textSearchApiService: TextSearchApiService;
   let estimatesApi: EstimatesApi;
 
   beforeEach(async () => {
@@ -22,6 +24,9 @@ describe('AddDrawingsWithoutConnectComponent', () => {
       uploadDrawings: jest.fn().mockResolvedValue(undefined),
       isAutoRenameEnabled: signal(true),
       runTitleBlockExtraction: signal(false),
+    });
+
+    textSearchApiService = MockService(TextSearchApiService, {
       isTextSearchEnabled: signal(false),
     });
 
@@ -49,6 +54,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
       ],
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: TextSearchApiService, useValue: textSearchApiService },
         { provide: EstimatesApi, useValue: estimatesApi },
         provideZoneChangeDetection(),
       ],
@@ -94,7 +100,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
           autoRenameDrawings: true,
           autoRenamePrefix: '',
           autoRenameSuffix: '',
-          storeFileTextData: false
+          storeFileTextData: false,
         }
       );
     });
@@ -120,7 +126,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
             autoRenameDrawings: expected,
             autoRenamePrefix: undefined,
             autoRenameSuffix: undefined,
-            storeFileTextData: false
+            storeFileTextData: false,
           }
         );
       });
@@ -140,7 +146,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
         {
           estimateId: 'selected_estimate_Id',
           autoRenameDrawings: false,
-          storeFileTextData: false
+          storeFileTextData: false,
         }
       );
     });
@@ -178,7 +184,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
           autoRenameDrawings: true,
           autoRenamePrefix: 'PREFIX_',
           autoRenameSuffix: '_SUFFIX',
-          storeFileTextData: false
+          storeFileTextData: false,
         }
       );
 
@@ -199,13 +205,13 @@ describe('AddDrawingsWithoutConnectComponent', () => {
         {
           estimateId: 'selected_estimate_Id',
           autoRenameDrawings: false,
-          storeFileTextData: false
+          storeFileTextData: false,
         }
       );
     });
 
-    it('should pass storeFileTextData as true when drawingsFacade.isTextSearchEnabled emits true', async () => {
-      jest.spyOn(drawingsFacade, 'isTextSearchEnabled').mockImplementation(signal(true));
+    it('should pass storeFileTextData as true when textSearchApiService.isTextSearchEnabled emits true', async () => {
+      jest.spyOn(textSearchApiService, 'isTextSearchEnabled').mockImplementation(signal(true));
 
       createComponent();
 
@@ -217,7 +223,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
         {
           estimateId: 'selected_estimate_Id',
           autoRenameDrawings: false,
-          storeFileTextData: true
+          storeFileTextData: true,
         }
       );
     });

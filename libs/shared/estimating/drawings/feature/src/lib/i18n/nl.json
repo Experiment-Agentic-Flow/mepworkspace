@@ -5,6 +5,7 @@
   "drawings": {
     "noDrawingsAdded": "Er zijn geen tekeningen toegevoegd",
     "selected": "geselecteerd",
+    "hidden": "verborgen",
     "deleteDrawing": "Tekening verwijderen",
     "cannotDeleteMessage": "U kunt deze tekening niet uit deze calculatie verwijderen, omdat er al hoeveelheden of annotaties zijn die zijn geassocieerd met deze tekening.",
     "cannotDeleteHeader": "Niet in staat om tekening te verwijderen",
@@ -128,6 +129,10 @@
     "uploaded": "Geüpload",
     "uploadedOldestFirst": "Geüpload (oudste eerst)",
     "uploadedMostRecentFirst": "Geüpload (meest recente eerst)",
+    "exportToExcel": "Tekenlijst exporteren naar Excel",
+    "originalFileName": "Oorspronkelijke bestandsnaam",
+    "drawingsList": "Tekeningenlijst",
+    "drawings": "Tekeningen",
     "showPreviousVersions": "Vorige versies tonen",
     "hidePreviousVersions": "Vorige versies verbergen",
     "uploadDrawing": "Tekening uploaden",

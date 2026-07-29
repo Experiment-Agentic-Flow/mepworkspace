@@ -1,9 +1,21 @@
 import { inject, Injectable, Signal, signal } from '@angular/core';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
+import { ViewDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { select, Store } from '@ngrx/store';
 import * as BulkEditActions from './bulkedit.actions';
-import { BatchCalculateCurrentRequest, BulkEditExtraInfo, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad, ViewCablePatch, ViewLoadPatch } from './bulkedit.models';
+import {
+  BatchCalculateCurrentRequest,
+  BulkEditExtraInfo,
+  DeviceOwnershipFilter,
+  DisplayableDeviceCombination,
+  DisplayableViewCable,
+  DisplayableViewLoad,
+  ViewCablePatch,
+  ViewLoadPatch,
+  DisplayableViewDistributionBoard,
+  ViewDistributionBoardPatch,
+} from './bulkedit.models';
 import * as BulkEditSelectors from './bulkedit.selectors';
 
 @Injectable()
@@ -38,15 +50,25 @@ export class BulkEditFacade {
   modifiedCableIdsSignal = this.store.selectSignal(BulkEditSelectors.selectModifiedCableIds);
 
   // Bulk protective devices
-  bulkProtectiveDevicesSignal: Signal< readonly DisplayableDeviceCombination[]> = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevices);
+  bulkProtectiveDevicesSignal: Signal<readonly DisplayableDeviceCombination[]> = this.store.selectSignal(
+    BulkEditSelectors.selectBulkProtectiveDevices
+  );
   bulkProtectiveDevicesLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevicesLoaded);
   protectiveDeviceRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectProtectiveDeviceRowOptions);
 
   // Batch apply/update for protective devices
-  batchUpdatingProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchUpdatingProtectiveDevices);
-  batchApplyingProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyingProtectiveDevices);
-  batchApplyResponseProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyResponseProtectiveDevices);
-  batchApplyErrorProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyErrorProtectiveDevices);
+  batchUpdatingProtectiveDevicesSignal = this.store.selectSignal(
+    BulkEditSelectors.selectBatchUpdatingProtectiveDevices
+  );
+  batchApplyingProtectiveDevicesSignal = this.store.selectSignal(
+    BulkEditSelectors.selectBatchApplyingProtectiveDevices
+  );
+  batchApplyResponseProtectiveDevicesSignal = this.store.selectSignal(
+    BulkEditSelectors.selectBatchApplyResponseProtectiveDevices
+  );
+  batchApplyErrorProtectiveDevicesSignal = this.store.selectSignal(
+    BulkEditSelectors.selectBatchApplyErrorProtectiveDevices
+  );
   modifiedProtectiveDeviceKeysSignal = this.store.selectSignal(BulkEditSelectors.selectModifiedProtectiveDeviceKeys);
 
   // Regulation signal( used for protective device ONLY for now - ELCAP-664)
@@ -69,22 +91,30 @@ export class BulkEditFacade {
    * The stateHash ensures we only call the API when the row state actually changed.
    */
   getRowCableOptionsWithCurrentState(projectId: string, cableId: string, stateHash: string, currentState: ViewCable) {
-    this.store.dispatch(BulkEditActions.getRowCableOptionsWithCurrentState({ projectId, cableId, stateHash, currentState }));
+    this.store.dispatch(
+      BulkEditActions.getRowCableOptionsWithCurrentState({ projectId, cableId, stateHash, currentState })
+    );
   }
 
   getRowOptionsForCable(cableId: string) {
     return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForCable(cableId));
   }
 
-  waitForFilter() { this.store.dispatch(BulkEditActions.waitForFilter()); }
-
-  waitForFilterCompleted() { this.store.dispatch(BulkEditActions.waitForFilterCompleted()); }
-
-  waitForExtraInfo(discriminator: string) { 
-    this.store.dispatch(BulkEditActions.waitForExtraInfo({ discriminator })); 
+  waitForFilter() {
+    this.store.dispatch(BulkEditActions.waitForFilter());
   }
 
-  waitForExtraInfoCompleted() { this.store.dispatch(BulkEditActions.waitForExtraInfoCompleted()); }
+  waitForFilterCompleted() {
+    this.store.dispatch(BulkEditActions.waitForFilterCompleted());
+  }
+
+  waitForExtraInfo(discriminator: string) {
+    this.store.dispatch(BulkEditActions.waitForExtraInfo({ discriminator }));
+  }
+
+  waitForExtraInfoCompleted() {
+    this.store.dispatch(BulkEditActions.waitForExtraInfoCompleted());
+  }
 
   /**
    * Updates a single cable row in the NgRx state after a cell edit.
@@ -125,17 +155,21 @@ export class BulkEditFacade {
     return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForProtectiveDevice(ownerId));
   }
 
-  updateBulkProtectiveDeviceRow(targetRows: { ownerId: string; locationId: string }[], changes: Partial<DisplayableDeviceCombination>): void {
+  updateBulkProtectiveDeviceRow(
+    targetRows: { ownerId: string; locationId: string }[],
+    changes: Partial<DisplayableDeviceCombination>
+  ): void {
     this.store.dispatch(BulkEditActions.updateBulkProtectiveDeviceRow({ targetRows, changes }));
   }
 
   batchUpdateProtectiveDevices(
     projectId: string,
     devices: DisplayableDeviceCombination[],
-    toBeAppliedStates: DisplayableDeviceCombination[]): void {
-      this.store.dispatch(BulkEditActions.batchUpdateProtectiveDevices({ projectId, devices, toBeAppliedStates }));
+    toBeAppliedStates: DisplayableDeviceCombination[]
+  ): void {
+    this.store.dispatch(BulkEditActions.batchUpdateProtectiveDevices({ projectId, devices, toBeAppliedStates }));
   }
-  
+
   batchApplyProtectiveDevices(projectId: string, proposedStates: DisplayableDeviceCombination[]): void {
     this.store.dispatch(BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates }));
   }
@@ -162,7 +196,9 @@ export class BulkEditFacade {
   }
 
   getRowLoadOptionsWithCurrentState(projectId: string, loadId: string, stateHash: string, currentState: any) {
-    this.store.dispatch(BulkEditActions.getRowLoadOptionsWithCurrentState({ projectId, loadId, stateHash, currentState }));
+    this.store.dispatch(
+      BulkEditActions.getRowLoadOptionsWithCurrentState({ projectId, loadId, stateHash, currentState })
+    );
   }
 
   getRowOptionsForLoad(loadId: string) {
@@ -196,14 +232,61 @@ export class BulkEditFacade {
   }
 
   updateExtraInfo(extraInfo: BulkEditExtraInfo): void {
-      this.store.dispatch(BulkEditActions.updateExtraInfo({ ExtraInfo: extraInfo }));
+    this.store.dispatch(BulkEditActions.updateExtraInfo({ ExtraInfo: extraInfo }));
   }
 
   //Bulk edit Distribution Boards
+  batchUpdateDistributionBoardsSignal = this.store.selectSignal(
+    BulkEditSelectors.selectBatchUpdatingDistributionBoards
+  );
+  batchApplyDistributionBoardsSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyingDistributionBoards);
   bulkDistributionBoardsSignal = this.store.selectSignal(BulkEditSelectors.selectBulkDistributionBoards);
   bulkDistributionBoardsLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkDistributionBoardsLoaded);
+  distributionBoardRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectDistributionBoardRowOptions);
+  modifiedDistributionBoardIdsSignal = this.store.selectSignal(BulkEditSelectors.selectModifiedDistributionBoardIds);
+  batchApplyDistributionBoardsErrorSignal = this.store.selectSignal(
+    BulkEditSelectors.selectBatchApplyDistributionBoardsError
+  );
+  batchApplyDistributionBoardsResponseSignal = this.store.selectSignal(
+    BulkEditSelectors.selectBatchApplyDistributionBoardsResponse
+  );
 
   getBulkDistributionBoards(projectId: string, loadIds?: string[] | null): void {
     this.store.dispatch(BulkEditActions.getBulkDistributionBoards({ projectId, loadIds }));
+  }
+
+  batchUpdateDistributionBoards(
+    projectId: string,
+    distributionBoards: ViewDistributionBoard[],
+    patch: ViewDistributionBoardPatch
+  ): void {
+    this.store.dispatch(BulkEditActions.batchUpdateDistributionBoards({ projectId, distributionBoards, patch }));
+  }
+
+  batchApplyDistributionBoards(projectId: string, proposedStates: ViewDistributionBoard[]): void {
+    this.store.dispatch(BulkEditActions.batchApplyDistributionBoards({ projectId, proposedStates }));
+  }
+
+  updateBulkDistributionBoardRow(
+    distributionBoardId: string,
+    changes: Partial<DisplayableViewDistributionBoard>
+  ): void {
+    this.store.dispatch(BulkEditActions.updateBulkDistributionBoardRow({ distributionBoardId, changes }));
+  }
+
+  getRowBulkDistributionOptionsWithCurrentState(
+    projectId: string,
+    distributionBoardId: string,
+    stateHash: string,
+    currentState: any
+  ) {
+    this.store.dispatch(
+      BulkEditActions.getRowBulkDistributionOptionsWithCurrentState({
+        projectId,
+        distributionBoardId,
+        stateHash,
+        currentState,
+      })
+    );
   }
 }

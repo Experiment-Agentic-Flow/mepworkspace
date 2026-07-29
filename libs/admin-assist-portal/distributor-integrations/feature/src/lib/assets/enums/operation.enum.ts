@@ -1,4 +1,7 @@
 export enum OperationEnum {
   Add = 'Add',
-  Edit = 'Edit'
+  Edit = 'Edit',
+  Advance = 'Advance',
+  PlaceOnHold = 'PlaceOnHold',
+  Resume = 'Resume',
 }

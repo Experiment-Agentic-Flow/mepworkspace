@@ -11,9 +11,7 @@ export class HVACContentProviderFactory {
   hvacContentProviders$: Observable<ContentProvider[]>;
   readonly isHvacFeatureEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC);
 
-  constructor(
-    private featureFlagsApi: FeatureFlagsApi
-  ) {
+  constructor(private featureFlagsApi: FeatureFlagsApi) {
     this.hvacContentProviders$ = of([]);
   }
 }

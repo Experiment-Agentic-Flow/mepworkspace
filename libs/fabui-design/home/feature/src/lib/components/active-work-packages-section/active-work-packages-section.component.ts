@@ -4,7 +4,10 @@ import { Router } from '@angular/router';
 import { ModusWcIcon, ModusWcButton, ModusWcTooltip } from '@hcworkspace/fabui-design/ui-components';
 import { isPastDue } from '@hcworkspace/fabui-design/shared/util';
 import { STATUS_CONFIG, canOpenWorkPackageFocusView } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { findRuntimeModelKeyForWorkPackageId, findSeedForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
+import {
+  findRuntimeModelKeyForWorkPackageId,
+  findSeedForWorkPackageId,
+} from '@hcworkspace/fabui-design/shared/data-access';
 import { DashboardWorkPackage } from '@hcworkspace/fabui-design/home/data-access';
 
 @Component({
@@ -43,6 +46,6 @@ export class ActiveWorkPackagesSectionComponent {
   }
 
   isOverdue(wp: DashboardWorkPackage): boolean {
-    return isPastDue(wp.needByDate) && wp.status !== 'Complete';
+    return isPastDue(wp.needByDate) && wp.status !== 'Completed';
   }
 }

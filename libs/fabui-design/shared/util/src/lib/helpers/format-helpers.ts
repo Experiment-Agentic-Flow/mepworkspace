@@ -66,6 +66,16 @@ export function isPastDue(date: Date | string | null | undefined): boolean {
   return d < new Date();
 }
 
+/** Compact filter toolbar count (e.g. 15/15). When total is 0, shows filtered only. */
+export function formatFilterCountDisplay(filtered: number, total: number): string {
+  return total > 0 ? `${filtered}/${total}` : `${filtered}`;
+}
+
+/** Accessible label for compact filter counts (full phrase for screen readers). */
+export function formatFilterCountAriaLabel(filtered: number, total: number, entityLabel: string): string {
+  return total > 0 ? `Showing ${filtered} of ${total} ${entityLabel}` : `${filtered} ${entityLabel}`;
+}
+
 /** Generate initials from a name (e.g., "John Doe" -> "JD") */
 export function generateInitials(name: string): string {
   const parts = name.trim().split(' ');

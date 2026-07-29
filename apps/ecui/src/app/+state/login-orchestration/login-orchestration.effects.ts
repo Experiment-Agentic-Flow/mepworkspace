@@ -7,6 +7,8 @@ import {
   MepAuthenticateFacade,
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import * as ApplicationSettingsActions from '@hcworkspace/shared/application-settings/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
@@ -23,7 +25,8 @@ import { TermsOfServiceCommands, TermsOfServiceEvents } from '@hcworkspace/share
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { getBrowserCultureLang } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
+import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { of } from 'rxjs';
 import { ROUTE_PATHS } from '../../app.constants';
 import * as OrchestrationActions from '../orchestration.actions';
 
@@ -35,6 +38,7 @@ export class LoginOrchestrationEffects {
     private customerFacade: CustomerFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private licenseFacade: LicenseFacade,
+    private appSettingsFacade: ApplicationSettingsFacade,
     private estimatesFacade: EstimatesFacade,
     private aptrinsicService: AptrinsicService,
     private tokenParserService: TokenParserService
@@ -65,6 +69,15 @@ export class LoginOrchestrationEffects {
     { dispatch: false }
   );
 
+  userAccessError$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(LicenseActions.loadLicenseFailure, CustomerActions.LoadCustomersToSelectFailure),
+        tap(() => this.router.navigate([ROUTE_PATHS.API_ERROR]))
+      ),
+    { dispatch: false }
+  );
+
   getAcceptanceTermsStatus$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActions.loadLicenseSuccess),
@@ -72,6 +85,13 @@ export class LoginOrchestrationEffects {
       map(([_, customer]) => {
         return TermsOfServiceCommands.getAcceptanceTermsStatus(customer.sku, true);
       })
+    )
+  );
+
+  clearApplicationSettings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LicenseActions.loadLicenseSuccess),
+      map(() => ApplicationSettingsActions.clearApplicationSettings())
     )
   );
 
@@ -101,7 +121,6 @@ export class LoginOrchestrationEffects {
       mergeMap(() => [
         FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }),
         loadScales(),
-        LayersActions.initializeLayersForest(),
         LayersActions.initializeLayerTemplatesForest(),
       ])
     )
@@ -121,10 +140,36 @@ export class LoginOrchestrationEffects {
     )
   );
 
-  dispatchGainSight$ = createEffect(() =>
+  // Load the company application settings after login so we know whether a region has been set yet.
+  // When no region is stored (first login for the company) the shared settings effect responds with
+  // `selectRegionForApplicationSettings`, which routes the user to the region-selection dialog below.
+  loadApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActions.loadLicenseSuccess),
-      map(() => OrchestrationActions.sendGainsightInfo())
+      ofType(FeatureFlagsActions.loadInitialFeatureFlagsSuccess),
+      map(() => ApplicationSettingsActions.loadApplicationSettings())
+    )
+  );
+
+  selectRegion$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(ApplicationSettingsActions.selectRegionForApplicationSettings),
+        tap(() => this.router.navigate([ROUTE_PATHS.REGION]))
+      ),
+    { dispatch: false }
+  );
+
+  applicationSettingsError$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        FeatureFlagsActions.loadFeatureFlagsFailure,
+        ApplicationSettingsActions.loadApplicationSettingsFailure,
+        ApplicationSettingsActions.applicationSettingsFailure
+      ),
+      switchMap(() =>
+        of(ApplicationSettingsActions.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }))
+      ),
+      tap(() => this.router.navigate([ROUTE_PATHS.API_ERROR]))
     )
   );
 
@@ -135,9 +180,10 @@ export class LoginOrchestrationEffects {
         withLatestFrom(
           this.mepAuthenticateFacade.sessionToken$,
           this.licenseFacade.license$,
-          this.customerFacade.customer$
+          this.customerFacade.customer$,
+          this.appSettingsFacade.applicationSettings$
         ),
-        map(([_, sessionToken, license, customer]) => {
+        map(([_, sessionToken, license, customer, companySettings]) => {
           const userFields = new GainsightUser();
           let userDetails;
           try {
@@ -156,6 +202,7 @@ export class LoginOrchestrationEffects {
 
           userFields.subscriptionId = license.productSku;
           userFields['estimationconstructSku'] = userFields.subscriptionId;
+          userFields.RegionNameCustom = companySettings.region;
           userFields.BrowserLanguage = getBrowserCultureLang();
 
           const accountFields = new GainsightAccount();

@@ -1,7 +1,7 @@
 # Test drawing assets
 
 Files in this folder are consumed by the Graphical Takeoff seed spec
-(`apps/hcui-e2e/src/tests/est-mep/Drawing.seed.spec.ts`, HON-38503).
+(`apps/hcui-e2e/src/tests/est-mep/Drawing.seed.spec.ts`, ).
 
 ## `foundation-grid.pdf` — committed to the repository
 
@@ -13,7 +13,7 @@ manually. It is committed so that CI agents and new developers can run
 
 ### Requirements
 
-- Single page (multi-page PDFs work but are out of scope for HON-38503).
+- Single page (multi-page PDFs work but are out of scope for ).
 - File size under 5 MB (the Stage conversion service throttles large
   uploads on shared infrastructure).
 - Any geometry / content. The downstream tests pick annotation
@@ -48,5 +48,3 @@ to render against a different drawing. After replacing:
    `SharedDrawingTakeoffProjectId` fields from the active env JSON.
 3. Re-run `Drawing.seed.spec.ts`.
 4. Commit the updated `foundation-grid.pdf`.
-
-

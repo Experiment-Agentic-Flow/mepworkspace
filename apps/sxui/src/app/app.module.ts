@@ -25,27 +25,18 @@ import {
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
-import {
-  SharedApplicationSettingsDataAccessModule,
-} from '@hcworkspace/shared/application-settings/data-access';
-import {
-  SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
-} from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import {
-  SharedContentDistributorManagementFeatureModule,
-  StateService as SharedContentDistributorManagementStateServiceInterface,
-} from '@hcworkspace/shared/content/distributor/management/feature';
+import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
+import { DISTRIBUTOR_MANAGEMENT_CONFIG } from '@hcworkspace/shared/content/distributor/management/feature';
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedEstimatingContentTopazDataAccessModule } from '@hcworkspace/shared/estimating/content/topaz/data-access';
-import {
-  SharedFeatureFlagsDataAccessModule,
-} from '@hcworkspace/shared/feature-flags/data-access';
+import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -56,9 +47,7 @@ import {
   ManageProjectService,
   StateService as ProjectSharedFeatureStateServiceInterface,
 } from '@hcworkspace/shared/platform/projects/feature';
-import {
-  SharedTermsOfServiceDataAccessModule
-} from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { SharedTermsOfServiceDataAccessModule } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -91,16 +80,16 @@ import { mepEmailConfig } from './module-configs/mep-email.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { ManageContractorsStateService } from './module-services/manage-contractors-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { OrdersDataAccessStateService } from './module-services/orders-data-access-state.service';
 import { OrdersFeatureStateService } from './module-services/orders-feature-state.service';
 import { ProcurementProjectsStateService } from './module-services/procurement-projects-state.service';
 import { SearchFeatureStateService } from './module-services/search-feature-state.service';
-import { SharedContentDistributorManagementStateService } from './module-services/shared-content-distributor-management-state.service';
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
+import { of } from 'rxjs';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -108,6 +97,16 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
     {
       provide: ENVIRONMENT_TYPE,
       useFactory: () => env.environment.type,
+    },
+    {
+      provide: DISTRIBUTOR_MANAGEMENT_CONFIG,
+      useFactory: () => ({
+        showRelationsAdditionalColumns$: of(env.environment.features.showRelationsAdditionalColumns),
+        requestSupplierFromAddress: env.environment.requestSupplierFromAddress,
+        requestSupplierFromName: env.environment.requestSupplierFromName,
+        requestSupplierToAddress: env.environment.requestSupplierToAddress,
+        requestSupplierToName: env.environment.requestSupplierToName,
+      }),
     },
     {
       provide: ENVIRONMENT_REGION,
@@ -124,15 +123,10 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
     },
     provideTransloco({
       config: getTranslocoConfig(),
-      loader: TranslocoHttpLoader
+      loader: TranslocoHttpLoader,
     }),
     provideTranslocoLocale(),
     { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
-    {
-      provide: SharedContentDistributorManagementStateServiceInterface,
-      useExisting: SharedContentDistributorManagementStateService,
-    },
-
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
@@ -161,7 +155,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
       provide: JobContentsConfig,
       useValue: jobContentsConfig,
     },
-    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {
       provide: OrdersDataAccessStateServiceInterface,
       useExisting: OrdersDataAccessStateService,
@@ -182,6 +175,10 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
       provide: ManageContractorsFeatureStateServiceInterface,
       useExisting: ManageContractorsStateService,
     },
+    {
+      provide: LOGIN_ORCHESTRATION_SKU,
+      useValue: 'sxuiSku',
+    },
   ],
   imports: [
     AppEndpointModule,
@@ -201,7 +198,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
     }),
     EffectsModule.forRoot([LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
-    !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
+    !env.environment.production ? StoreDevtoolsModule.instrument({ connectInZone: true }) : [],
     SharedMepLicenseFeatureModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),

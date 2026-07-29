@@ -109,11 +109,7 @@ describe('projects-filter-state.adapter', () => {
       tags: ['all', ''],
     };
 
-    const result = buildProjectsFilterStateFromSelection(
-      selectionState,
-      { dateFrom: null, dateTo: null },
-      undefined
-    );
+    const result = buildProjectsFilterStateFromSelection(selectionState, { dateFrom: null, dateTo: null }, undefined);
 
     expect(result.selectedGeneralContractor).toBe('all');
     expect(result.selectedTags).toEqual([]);

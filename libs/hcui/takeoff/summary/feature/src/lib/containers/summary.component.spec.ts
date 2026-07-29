@@ -9,7 +9,6 @@ import {
   StateService,
   SummaryFacade,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -18,7 +17,7 @@ import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@jsv
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxFileUploaderModule, DxTemplateModule } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { UpdatePricesComponent } from '../components/update-prices/update-prices.component';
@@ -39,10 +38,6 @@ describe('SummaryComponent', () => {
 
     const projectFacadeStub = MockService(ProjectsFacade, {
       selectedProject$: EMPTY,
-    });
-
-    const featureFlagsApiStub = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => signal(false),
     });
 
     const summaryFacadeStub = MockService(SummaryFacade, {
@@ -74,10 +69,14 @@ describe('SummaryComponent', () => {
     const toastServiceStub = MockService(MepToastService);
 
     await TestBed.configureTestingModule({
-      declarations: [SummaryComponent, MockComponent(SummaryGridComponent), MockComponent(MepToolbarComponent), MockComponent(UpdatePricesComponent)],
+      declarations: [
+        SummaryComponent,
+        MockComponent(SummaryGridComponent),
+        MockComponent(MepToolbarComponent),
+        MockComponent(UpdatePricesComponent),
+      ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ProcurementService, useFactory: () => procurementServiceStub },
@@ -88,9 +87,15 @@ describe('SummaryComponent', () => {
         { provide: ESTIMATE_BOM_TRANSFER_BASE_URI, useFactory: () => bomTransferUri },
         { provide: BomTransferService, useFactory: () => bomTransferServiceStub },
         { provide: ProjectsFacade, useFactory: () => projectFacadeStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
-      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule, DxFileUploaderModule, DxTemplateModule],
+      imports: [
+        RouterTestingModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule,
+        DxFileUploaderModule,
+        DxTemplateModule,
+      ],
     }).compileComponents();
   });
 
@@ -354,15 +359,10 @@ describe('SummaryComponent', () => {
       expect(fixture.componentInstance.onUpdatePricesConfirmed).toHaveBeenCalled();
     });
 
-    it('should start apply manufacturer prices update if calculateStateMachine feature is enabled', () => {
+    it('should start apply manufacturer prices update', () => {
       const pricingUpdateFacade = TestBed.inject(PricingUpdateFacade);
-      const applyManufacturerPriceUpdatesSpy = jest.spyOn(
-        pricingUpdateFacade,
-        'applyPricingUpdates'
-      );
+      const applyManufacturerPriceUpdatesSpy = jest.spyOn(pricingUpdateFacade, 'applyPricingUpdates');
 
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       const stateService = TestBed.inject(StateService);
       const selectedEstimate = {
         id: 'id-1',
@@ -399,9 +399,7 @@ describe('SummaryComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.componentInstance.progressDialogRef.close).toHaveBeenCalledTimes(1);
-      expect(toastService.success).toHaveBeenCalledWith(
-        `summaryFeature.${PricingUpdateStatus.PricingUpdateCompleted}`
-      );
+      expect(toastService.success).toHaveBeenCalledWith(`summaryFeature.${PricingUpdateStatus.PricingUpdateCompleted}`);
     });
 
     it('should close progress dialog when pricing updated failed and display an error toast message', () => {
@@ -419,9 +417,7 @@ describe('SummaryComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.componentInstance.progressDialogRef.close).toHaveBeenCalledTimes(1);
-      expect(toastService.error).toHaveBeenCalledWith(
-        `summaryFeature.${PricingUpdateStatus.PricingUpdateFailed}`
-      );
+      expect(toastService.error).toHaveBeenCalledWith(`summaryFeature.${PricingUpdateStatus.PricingUpdateFailed}`);
     });
   });
 
@@ -544,9 +540,7 @@ describe('SummaryComponent', () => {
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
 
-      expect(pricingUpdateFacade.createPricingUpdateConnection).toHaveBeenCalledWith(
-        'pricingUpdateId'
-      );
+      expect(pricingUpdateFacade.createPricingUpdateConnection).toHaveBeenCalledWith('pricingUpdateId');
     });
   });
 
@@ -560,9 +554,7 @@ describe('SummaryComponent', () => {
       fixture.detectChanges();
       fixture.destroy();
 
-      expect(pricingUpdateFacade.disconnectPricingUpdate).toHaveBeenCalledWith(
-        'pricingUpdateId'
-      );
+      expect(pricingUpdateFacade.disconnectPricingUpdate).toHaveBeenCalledWith('pricingUpdateId');
     });
   });
 });

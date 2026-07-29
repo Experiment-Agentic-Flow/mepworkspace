@@ -37,9 +37,14 @@ import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 import { ROUTE_PATHS } from './app.constants';
 import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
 import { AccessGuard } from './services/guards/access.guard';
+import { canActivateWithValidSelectedCustomerAndRegion } from './services/guards/with-valid-selected-customer-and-region.guard';
 import { menuType } from './menu/menu-type';
 
-const authGuards: any[] = [canActivateWithValidAuthentication, AccessGuard];
+const authGuards: any[] = [
+  canActivateWithValidAuthentication,
+  AccessGuard,
+  canActivateWithValidSelectedCustomerAndRegion,
+];
 
 const appRoutes: Routes = [
   {
@@ -112,24 +117,94 @@ const appRoutes: Routes = [
       isSidebarShown: false,
     },
   },
-  { path: ROUTE_PATHS.LIBRARIES, children: [...librariesRoutes], canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
-  { path: ROUTE_PATHS.LIBRARIES + '/system-tables', children: [...librariesRoutes], canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
-  { path: 'libraries/cost-types/list', component: CostTypeTableComponent, canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
+  {
+    path: ROUTE_PATHS.LIBRARIES,
+    children: [...librariesRoutes],
+    canActivate: [...authGuards],
+    data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] },
+  },
+  {
+    path: ROUTE_PATHS.LIBRARIES + '/system-tables',
+    children: [...librariesRoutes],
+    canActivate: [...authGuards],
+    data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] },
+  },
+  {
+    path: 'libraries/cost-types/list',
+    component: CostTypeTableComponent,
+    canActivate: [...authGuards],
+    data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] },
+  },
   {
     path: 'libraries/key-quantity-type/list',
     component: KeyQuantityTypeTableComponent,
     canActivate: [...authGuards],
     data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] },
   },
-  { path: 'wbs/create', component: WbsCreateComponent, canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'], isSidebarShown: false, topBarElements: { isToggleAndTitleHidden: true, isApplicationIconInteractive: true, isGainsightHidden: false, isUserSettingsHidden: false } } },
-  { path: 'wbs/list', component: WbsHierarchyTableComponent, canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
-  { path: 'wbs/edit/:wbsId', component: WbsComponent, canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
-  { path: ROUTE_PATHS.ESTIMATES, children: [...estimatingRoutes], canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuEstimates'] } },
-  { path: 'units/list', component: UnitComponent, canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
-  { path: 'formulas/list', component: FormulasComponent, canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
-  { path: 'formulas/edit/:formulaId', component: EditFormulaComponent, canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
-  { path: ROUTE_PATHS.PROJECTS, children: [...projectsRoutes], canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuProjects'] } },
-  { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuEstimates'] } },
+  {
+    path: 'wbs/create',
+    component: WbsCreateComponent,
+    canActivate: [...authGuards],
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuCostLibrary'],
+      isSidebarShown: false,
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: false,
+        isUserSettingsHidden: false,
+      },
+    },
+  },
+  {
+    path: 'wbs/list',
+    component: WbsHierarchyTableComponent,
+    canActivate: [...authGuards],
+    data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] },
+  },
+  {
+    path: 'wbs/edit/:wbsId',
+    component: WbsComponent,
+    canActivate: [...authGuards],
+    data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] },
+  },
+  {
+    path: ROUTE_PATHS.ESTIMATES,
+    children: [...estimatingRoutes],
+    canActivate: [...authGuards],
+    data: { menuType: menuType.home, menuItemIds: ['menuEstimates'] },
+  },
+  {
+    path: 'units/list',
+    component: UnitComponent,
+    canActivate: [...authGuards],
+    data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] },
+  },
+  {
+    path: 'formulas/list',
+    component: FormulasComponent,
+    canActivate: [...authGuards],
+    data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] },
+  },
+  {
+    path: 'formulas/edit/:formulaId',
+    component: EditFormulaComponent,
+    canActivate: [...authGuards],
+    data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] },
+  },
+  {
+    path: ROUTE_PATHS.PROJECTS,
+    children: [...projectsRoutes],
+    canActivate: [...authGuards],
+    data: { menuType: menuType.home, menuItemIds: ['menuProjects'] },
+  },
+  {
+    path: 'projects/estimates',
+    children: [...estimatingRoutes],
+    canActivate: [...authGuards],
+    data: { menuType: menuType.home, menuItemIds: ['menuEstimates'] },
+  },
 
   {
     path: 'labor/databases/list',
@@ -235,12 +310,27 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'companysettings',
+    // Shown on first login so the user can choose their company region (US / CA)
+    path: ROUTE_PATHS.REGION,
     canActivate: [canActivateWithValidAuthentication],
     loadChildren: () =>
-      import('@hcworkspace/shared/application-settings/feature').then(
-        (m) => m.SharedApplicationSettingsFeatureModule
-      ),
+      import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: ROUTE_PATHS.COMPANY_SETTINGS,
+    canActivate: [canActivateWithValidAuthentication],
+    loadChildren: () =>
+      import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
       breadcrumb: { skip: true },
       topBarElements: {

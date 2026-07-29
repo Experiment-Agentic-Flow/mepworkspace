@@ -16,16 +16,16 @@ export class CostLibrariesFacadeStub {
     return of([]);
   }
   get error$() {
-    return of("error");
+    return of('error');
   }
   get loadError$() {
-    return of("error");
+    return of('error');
   }
   get deleteError$() {
-    return of("error");
+    return of('error');
   }
   get updateError$() {
-    return of("error");
+    return of('error');
   }
   get loaded$() {
     return of(true);

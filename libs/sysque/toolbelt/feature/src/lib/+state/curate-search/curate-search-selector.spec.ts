@@ -33,4 +33,4 @@ describe('CurateSearch Selectors', () => {
     const result = fromSelectors.selectCreateSearchOptions.projector(initialState);
     expect(result).toEqual([]);
   });
-})
+});

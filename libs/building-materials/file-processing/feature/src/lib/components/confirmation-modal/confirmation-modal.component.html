@@ -10,9 +10,9 @@
   [attr.modal-id]="'confirmation-modal'"
 >
   <div slot="header" class="p-0">
-    <h4 class="m-0 confirmation-modal-title">{{ title() }}</h4>
+    <h4 class="m-0 confirmation-modal-title">{{ heading() }}</h4>
   </div>
-  <span slot="content" class="p-0">
+  <span slot="content" class="p-0 confirmation-modal-message">
     {{ message() }}
   </span>
   <modus-wc-button slot="footer" color="tertiary" (buttonClick)="confirm(false)">

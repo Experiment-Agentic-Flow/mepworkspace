@@ -1,10 +1,6 @@
-import type { APIRequestContext, APIResponse } from "@playwright/test";
-import { randomUUID } from "crypto";
-import type {
-  ICreateEstimateRequest,
-  IEstimate,
-  IDeleteLineItemsRequest,
-} from "../../core/configuration/types";
+import type { APIRequestContext, APIResponse } from '@playwright/test';
+import { randomUUID } from 'crypto';
+import type { ICreateEstimateRequest, IEstimate, IDeleteLineItemsRequest } from '../../core/configuration/types';
 
 /**
  * API client for Estimate, Estimate Line Item, and Takeoff Orchestrator
@@ -36,19 +32,20 @@ export class Estimates {
   private readonly apiBaseUrl: string;
 
   /** Path prefix for the estimate-data microservice. */
-  private readonly estimateDataPath = "/estimatedata";
+  private readonly estimateDataPath = '/estimatedata';
   /** Path prefix for the takeoff orchestrator. */
-  private readonly takeoffOrchestratorPath = "/takeofforchestrators/takeofforchestrator";
+  private readonly takeoffOrchestratorPath = '/takeofforchestrators/takeofforchestrator';
 
-  constructor(
-    request: APIRequestContext,
-    bearerToken: string,
-    apiBaseUrl: string
-  ) {
+  constructor(request: APIRequestContext, bearerToken: string, apiBaseUrl: string) {
     this.request = request;
     this.bearerToken = bearerToken;
     // Strip trailing slash so path concatenation is consistent.
-    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, "");
+    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, '');
+  }
+
+  /** Expose the bearer token for helper classes that need to call other domains. */
+  public get token(): string {
+    return this.bearerToken;
   }
 
   /**
@@ -61,8 +58,8 @@ export class Estimates {
   private get authHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.bearerToken}`,
-      "Content-Type": "application/json",
-      "x-application": "mep",
+      'Content-Type': 'application/json',
+      'x-application': 'mep',
     };
   }
 
@@ -84,8 +81,8 @@ export class Estimates {
   private get deleteHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.bearerToken}`,
-      "x-application": "mep",
-      Accept: "application/json, text/plain, */*",
+      'x-application': 'mep',
+      Accept: 'application/json, text/plain, */*',
     };
   }
 
@@ -96,15 +93,13 @@ export class Estimates {
    */
   private async assertOk(response: APIResponse, context: string): Promise<APIResponse> {
     if (!response.ok()) {
-      const body = await response.text().catch(() => "<unreadable body>");
+      const body = await response.text().catch(() => '<unreadable body>');
       const hint =
         response.status() === 401
-          ? "\n[Hint] Bearer token has expired or the session was invalidated server-side. " +
-            "Delete .auth/ProjectOwner.json and re-run, or set PLAYWRIGHT_FORCE_REAUTH=1."
-          : "";
-      throw new Error(
-        `[Estimates API] ${context} failed with status ${response.status()}: ${body}${hint}`
-      );
+          ? '\n[Hint] Bearer token has expired or the session was invalidated server-side. ' +
+            'Delete .auth/ProjectOwner.json and re-run, or set PLAYWRIGHT_FORCE_REAUTH=1.'
+          : '';
+      throw new Error(`[Estimates API] ${context} failed with status ${response.status()}: ${body}${hint}`);
     }
     return response;
   }
@@ -146,10 +141,7 @@ export class Estimates {
       // 20-30 s.
       timeout: 60_000,
     });
-    await this.assertOk(
-      response,
-      `POST ${this.estimateDataPath}/estimateorchestrator/estimate`
-    );
+    await this.assertOk(response, `POST ${this.estimateDataPath}/estimateorchestrator/estimate`);
 
     // Try the synchronous shape first — if the saga ever starts returning
     // the new estimate inline we'll pick it up automatically.
@@ -157,12 +149,12 @@ export class Estimates {
     console.log(
       `[Estimates API] POST /estimateorchestrator/estimate → ${response.status()}, ` +
         `body.length=${body.length}` +
-        (body.length > 0 && body.length <= 500 ? `, body="${body}"` : "")
+        (body.length > 0 && body.length <= 500 ? `, body="${body}"` : '')
     );
     if (body.length > 0) {
       try {
         const parsed = JSON.parse(body) as Partial<IEstimate>;
-        if (parsed && typeof parsed.id === "string" && parsed.id.length > 0) {
+        if (parsed && typeof parsed.id === 'string' && parsed.id.length > 0) {
           return parsed as IEstimate;
         }
       } catch {
@@ -183,21 +175,14 @@ export class Estimates {
     // through the facade) is silently dropped because `getEstimate(id)`
     // 404s server-side. Wait until the DETAIL endpoint is hot before we
     // hand the estimate back, so the UI dispatch path is reliable.
-    const detail = await this.waitForEstimateDetail(
-      fromList.id,
-      data.isNewProject === true
-    );
+    const detail = await this.waitForEstimateDetail(fromList.id, data.isNewProject === true);
 
     // When `isNewProject: true`, the saga creates the Project asynchronously
     // and back-fills `projectId` on the estimate AFTER the LIST projection
     // has already exposed the row. The DETAIL endpoint is the source of
     // truth for the populated projectId, so prefer it when available so the
     // caller can drive the project lifecycle (e.g. cleanup) deterministically.
-    if (
-      detail &&
-      typeof detail.projectId === "string" &&
-      detail.projectId.length > 0
-    ) {
+    if (detail && typeof detail.projectId === 'string' && detail.projectId.length > 0) {
       return { ...fromList, ...detail } as IEstimate;
     }
     return fromList;
@@ -232,10 +217,7 @@ export class Estimates {
    *   parsed as JSON. The caller is responsible for merging anything it
    *   needs into the prior LIST snapshot.
    */
-  private async waitForEstimateDetail(
-    id: string,
-    requireProjectId: boolean = false
-  ): Promise<IEstimate | null> {
+  private async waitForEstimateDetail(id: string, requireProjectId: boolean = false): Promise<IEstimate | null> {
     const url = `${this.apiBaseUrl}${this.estimateDataPath}/estimate/${encodeURIComponent(id)}`;
     const start = Date.now();
     const deadline = start + 90_000;
@@ -269,17 +251,14 @@ export class Estimates {
             );
             parsed = null;
           }
-          const projectIdReady =
-            parsed != null &&
-            typeof parsed.projectId === "string" &&
-            parsed.projectId.length > 0;
+          const projectIdReady = parsed != null && typeof parsed.projectId === 'string' && parsed.projectId.length > 0;
           lastBodyHadProjectId = projectIdReady;
 
           if (!requireProjectId || projectIdReady) {
             console.log(
               `[Estimates API] DETAIL endpoint ready after ${pollCount} polls ` +
                 `(${Math.round((Date.now() - start) / 1000)}s) — ${url}` +
-                (requireProjectId ? `, projectId="${parsed?.projectId}"` : "") +
+                (requireProjectId ? `, projectId="${parsed?.projectId}"` : '') +
                 `.`
             );
             return parsed;
@@ -296,7 +275,7 @@ export class Estimates {
         `(${pollCount} polls, last status: ${lastStatus}, ` +
         `lastBodyHadProjectId=${lastBodyHadProjectId}, requireProjectId=${requireProjectId}). ` +
         `id="${id}". The saga finished updating the LIST projection but the per-id ` +
-        `projection ${requireProjectId ? "never back-filled projectId" : "is not catching up"}.`
+        `projection ${requireProjectId ? 'never back-filled projectId' : 'is not catching up'}.`
     );
   }
 
@@ -325,7 +304,7 @@ export class Estimates {
     const allEstimatesUrl = `${this.apiBaseUrl}${this.estimateDataPath}/estimateinfo/allEstimates`;
     const start = Date.now();
     const deadline = start + 90_000;
-    let lastErr = "";
+    let lastErr = '';
     let pollCount = 0;
 
     while (Date.now() < deadline) {
@@ -363,16 +342,13 @@ export class Estimates {
             console.log(
               `[Estimates API] Saga picked up new estimate after ${pollCount} polls ` +
                 `(${Math.round((Date.now() - start) / 1000)}s) via ${url}` +
-                (nameOnly
-                  ? ` (matched on name only — isNewProject=true)`
-                  : "") +
+                (nameOnly ? ` (matched on name only — isNewProject=true)` : '') +
                 `.`
             );
             return match;
           }
           lastErr =
-            `Estimate "${name}" not yet visible in ${url} ` +
-            `(got ${list.length} entries on poll ${pollCount}).`;
+            `Estimate "${name}" not yet visible in ${url} ` + `(got ${list.length} entries on poll ${pollCount}).`;
         } catch (e) {
           lastErr = e instanceof Error ? e.message : String(e);
         }
@@ -385,6 +361,53 @@ export class Estimates {
         `name="${name}", projectId="${projectId}", nameOnly=${nameOnly}. ` +
         `Last error: ${lastErr}`
     );
+  }
+
+  /**
+   * Fetches every estimate visible to the authenticated user from the
+   * lightweight `/estimateinfo/allEstimates` endpoint (same source the All
+   * Estimates page grid loads from).
+   *
+   * Returns an empty array instead of throwing on network / non-2xx errors —
+   * callers in best-effort cleanup paths (global-setup purge) should not abort
+   * the whole setup phase because of a transient 5xx.
+   */
+  async listAllEstimates(): Promise<IEstimate[]> {
+    const url = `${this.apiBaseUrl}${this.estimateDataPath}/estimateinfo/allEstimates`;
+    const response = await this.request.get(url, { headers: this.authHeaders });
+    // Throw on any non-2xx so callers (purge utilities, global-setup) see the
+    // real error rather than silently receiving an empty list. A 401 here
+    // almost always means the bearer token has expired — the error message
+    // surfaces that clearly so the operator knows to refresh auth state.
+    await this.assertOk(response, `GET ${this.estimateDataPath}/estimateinfo/allEstimates`);
+    const parsed = (await response.json()) as unknown;
+    // Handle both plain-array (current format) and paginated-envelope formats.
+    // The `create-estimate.spec.ts` response handler already accounts for
+    // `{ data: [...] }` — keep this in sync if the envelope key ever changes.
+    let result: IEstimate[];
+    if (Array.isArray(parsed)) {
+      result = parsed as IEstimate[];
+    } else if (parsed && typeof parsed === 'object') {
+      const env = parsed as Record<string, unknown>;
+      const inner = env['data'] ?? env['items'] ?? env['estimates'];
+      if (Array.isArray(inner)) {
+        result = inner as IEstimate[];
+      } else {
+        console.warn(
+          `[Estimates API] listAllEstimates: unexpected response shape ` +
+            `(typeof=${typeof parsed}, keys=${Object.keys(env).join(',')}).`
+        );
+        result = [];
+      }
+    } else {
+      console.warn(
+        `[Estimates API] listAllEstimates: unexpected response shape ` +
+          `(typeof=${typeof parsed}). Returning empty list.`
+      );
+      result = [];
+    }
+    console.log(`[Estimates API] listAllEstimates: returned ${result.length} estimate(s).`);
+    return result;
   }
 
   /**
@@ -462,7 +485,7 @@ export class Estimates {
    * @param lineItemIds - One or more line item ids to delete.
    * @param annotationGroupIds - Annotation group ids linked to the line
    *   items (empty array when the line items have no graphical takeoff,
-   *   which is the case for HON-38253's count-only items).
+   *   which is the case for 's count-only items).
    */
   async deleteLineItems(
     estimateId: string,
@@ -486,7 +509,7 @@ export class Estimates {
 
   /**
    * Convenience wrapper around {@link deleteLineItems} for the common
-   * "delete one line item, no annotations" case Step 7 of HON-38253 needs.
+   * "delete one line item, no annotations" case Step 7 of  needs.
    */
   async deleteLineItem(estimateId: string, lineItemId: string): Promise<void> {
     await this.deleteLineItems(estimateId, [lineItemId]);
@@ -511,14 +534,16 @@ export class Estimates {
     const response = await this.request.get(url, {
       headers: this.authHeaders,
     });
-    await this.assertOk(
-      response,
-      `GET /estimatelineitem/v1/{estimateId}/assemblies/{assemblyLineItemId}`
-    );
-    const body = await response.json() as { components?: unknown[] } | unknown[];
+    await this.assertOk(response, `GET /estimatelineitem/v1/{estimateId}/assemblies/{assemblyLineItemId}`);
+    const body = (await response.json()) as { components?: unknown[] } | unknown[];
     // The endpoint returns { header: {...}, components: [...] }
     if (Array.isArray(body)) return body;
-    if (body && typeof body === 'object' && 'components' in body && Array.isArray((body as { components?: unknown[] }).components)) {
+    if (
+      body &&
+      typeof body === 'object' &&
+      'components' in body &&
+      Array.isArray((body as { components?: unknown[] }).components)
+    ) {
       return (body as { components: unknown[] }).components;
     }
     return [];
@@ -552,7 +577,7 @@ export class Estimates {
         estimateId,
         skip: String(skip),
         take: String(PAGE_SIZE),
-        requireTotalCount: "false",
+        requireTotalCount: 'false',
       });
       const url =
         `${this.apiBaseUrl}/estimatelineitem/v1/` +
@@ -560,15 +585,12 @@ export class Estimates {
       const response = await this.request.get(url, {
         headers: this.authHeaders,
       });
-      await this.assertOk(
-        response,
-        `GET /estimatelineitem/v1/${estimateId}/view/audit-trail`
-      );
+      await this.assertOk(response, `GET /estimatelineitem/v1/${estimateId}/view/audit-trail`);
       const body = (await response.json()) as unknown;
       let page: unknown[];
       if (Array.isArray(body)) {
         page = body;
-      } else if (body && typeof body === "object" && "data" in body) {
+      } else if (body && typeof body === 'object' && 'data' in body) {
         const d = (body as { data: unknown }).data;
         page = Array.isArray(d) ? d : [];
       } else {

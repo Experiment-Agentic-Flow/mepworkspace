@@ -7,8 +7,13 @@ import {
   ModusWcTextInputComponent,
   ModusWcSelectComponent,
   ModusWcIconComponent,
+  ModusWcTooltipComponent,
 } from '@hcworkspace/fabui-design/ui-components';
-import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
+import {
+  extractModusValue,
+  formatFilterCountAriaLabel,
+  formatFilterCountDisplay,
+} from '@hcworkspace/fabui-design/shared/util';
 
 // Select options interface
 interface SelectOption {
@@ -45,12 +50,16 @@ export interface ProjectsFilterState {
     ModusWcTextInputComponent,
     ModusWcSelectComponent,
     ModusWcIconComponent,
+    ModusWcTooltipComponent,
   ],
   templateUrl: './projects-filter.component.html',
   styleUrl: './projects-filter.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectsFilterComponent {
+  readonly formatFilterCountDisplay = formatFilterCountDisplay;
+  readonly formatFilterCountAriaLabel = formatFilterCountAriaLabel;
+
   // Inputs from parent
   readonly projects = input.required<Project[]>();
   readonly totalProjects = input.required<number>();

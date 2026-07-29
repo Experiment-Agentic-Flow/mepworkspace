@@ -45,7 +45,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
       updateSystemList: jest.fn().mockReturnValue(of([])),
       selectSystems: jest.fn().mockReturnValue(of([])),
       getFittings: jest.fn().mockReturnValue(of([])),
-      getLocalStorageUpdateForCopiedItems: jest.fn().mockReturnValue([])
+      getLocalStorageUpdateForCopiedItems: jest.fn().mockReturnValue([]),
     };
 
     TestBed.configureTestingModule({
@@ -56,16 +56,15 @@ describe('ManageModeSrcPanelFrameComponent', () => {
         MockComponent(SysQueContextMenuComponent),
         MockComponent(SelectCategoryComponent),
         MockComponent(CategoryScopeComponent),
-        MockComponent(RootPathSelectorComponent)],
-      imports: [
-        CommonModule
+        MockComponent(RootPathSelectorComponent),
       ],
+      imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
         { provide: ChangeDetectorRef, useValue: cdr },
         { provide: SysQueCopyPasteService, useValue: copyPasteService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     });
   });
@@ -123,7 +122,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
   };
 
   it('should initialize state on ngOnInit', () => {
@@ -178,14 +177,14 @@ describe('ManageModeSrcPanelFrameComponent', () => {
     const mockFittings = [];
     component.categoryList$ = of(mockCategories);
     facade.getFittings = jest.fn().mockReturnValue(of(mockFittings));
-  
+
     component.setDefaultCategoryAndFittingList();
-  
+
     setTimeout(() => {
       expect(component.defaultCategory).toEqual(mockCategories[0].tabName);
       expect(component.state.selectedCategory).toEqual(mockCategories[0].tabName);
       expect(facade.getFittings).toHaveBeenCalledWith(component.state.selectedSystem, component.state.selectedCategory);
-      component.fittingList$.subscribe(fittingList => {
+      component.fittingList$.subscribe((fittingList) => {
         expect(fittingList).toEqual(mockFittings);
         done();
       });
@@ -194,7 +193,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
 
   it('should handle category change', () => {
     const testValue = 'testValue';
-    jest.spyOn(facade, 'notifyGetFittingsListAction').mockReturnValue(of({item1}));
+    jest.spyOn(facade, 'notifyGetFittingsListAction').mockReturnValue(of({ item1 }));
     component.onCategoryChanged({ value: testValue, event: { key: 'test' } });
     expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.state.selectedSystem, testValue);
   });
@@ -393,7 +392,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
       isHangerEnabled: false,
       isClearance: false,
     };
-    
+
     const system3: SystemInfo = {
       name: 'test3',
       unitType: '',
@@ -403,7 +402,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
       isHangerEnabled: false,
       isClearance: false,
     };
-    
+
     component.state.systemList = [system2];
     component.systemInfo$ = of([system1, system2]);
 
@@ -482,7 +481,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
   //       isClearance: false,
   //     },
   //   ];
-  
+
   //   let renamedSystems: SystemInfo[] = [
   //     {
   //       name: 'test',
@@ -503,18 +502,18 @@ describe('ManageModeSrcPanelFrameComponent', () => {
   //       isClearance: false,
   //     },
   //   ];
-    
+
   //   component.state.systemList = renamedSystems;
   //   component.systemInfo$ = of(systems);
   //   component.selectedSystemIndex = 1;
-  
+
   //   // Act
   //   component.storageEventListener(event);
-  
+
   //   // Assert
   //   expect(component.state.selectedSystem).toBe('test3');
   // });
-  
+
   it('should update fitting list', () => {
     const e: Item = {
       fittingType: 'testFittingType',
@@ -562,7 +561,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     component.selectedItems = [];
     const updateLocalStorageSpy = jest.spyOn(component.copyPasteService, 'setCopiedItemsList');
@@ -718,6 +717,6 @@ describe('ManageModeSrcPanelFrameComponent', () => {
 
     component.storageEventListener(testEvent);
 
-    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: "Category1" });
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: 'Category1' });
   });
 });

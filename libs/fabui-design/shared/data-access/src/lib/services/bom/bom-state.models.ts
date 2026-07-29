@@ -28,8 +28,17 @@ export type BOMCategory =
  * BOM Item Status types (matching bom.models.ts)
  */
 export type BOMItemStatus =
-  | 'pending' | 'validated' | 'approved' | 'fabricated' | 'shipped' | 'installed'
-  | 'Draft' | 'Ready' | 'In Progress' | 'At Risk' | 'Complete' | 'Hold';
+  | 'pending'
+  | 'validated'
+  | 'approved'
+  | 'fabricated'
+  | 'shipped'
+  | 'installed'
+  | 'Draft'
+  | 'Ready for Fab'
+  | 'Released to Shop'
+  | 'In Progress'
+  | 'Completed';
 
 /**
  * Grid filter and sort state (minimal - filters + sorting only)

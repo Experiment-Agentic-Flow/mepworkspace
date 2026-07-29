@@ -81,7 +81,7 @@
     margin-bottom: 0;
     @extend .text-truncate;
   }
-  
+
   & .wizard__subtitle {
     font-size: 0.875rem;
     color: var(--fab-color-text-tertiary);
@@ -95,22 +95,10 @@
 .wizard__progress-nav {
   display: flex;
   flex-direction: column;
-  /*
-  @media (max-width: 768px) {
-    flex-direction: row;
-    gap: 0.5rem;
-  }
-  */
 }
 
 .wizard__progress {
-  /*
-  flex-grow: 1;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  */
-  display: none;// keep progress bar hidden (fabui-design style)
+  display: none; // keep progress bar hidden (fabui-design style)
 }
 
 .wizard__progress-bar {
@@ -160,20 +148,9 @@
   align-items: flex-end;
   justify-content: center;
 
-  /* initial approach: hide all step items on mobile except the active one to save space
-  @media (max-width: 768px) {
-    display: none;
-  }
-  */
-
   &.wizard__step-item--active {
     display: flex;
   }
-  /*
-  &:has(+ .wizard__step-item--active) {
-    display: flex;
-  }
-  */
 }
 
 .wizard__step-item-connector {
@@ -232,7 +209,6 @@
 
 .wizard__step-button--active {
   border-color: var(--fab-color-interactive-primary);
-  /*background-color: #dcedf9;*/
 }
 
 .wizard__step-button--complete {
@@ -253,19 +229,15 @@
   min-width: 2.5rem;
   min-height: 2.5rem;
   border-radius: 999px;
-  background-color: var(--fab-color-interactive-primary);
-  color: var(--fab-color-surface-primary);
+  background-color: var(--fab-color-surface-secondary);
+  color: var(--fab-color-text-primary);
   font-weight: 600;
 }
 
 .wizard__step-button--active .wizard__step-index {
   width: 2.5rem;
-  /*
-  width: 3rem;
-	height: 3rem;
-  min-width: 3rem;
-  min-height: 3rem;
-  */
+  background-color: var(--fab-color-interactive-primary);
+  color: var(--fab-color-surface-primary);
 }
 
 .wizard__step-text {
@@ -304,6 +276,7 @@
 
 .wizard__step-button--complete .wizard__step-index {
   background-color: var(--fab-color-status-success);
+  color: var(--fab-color-surface-primary);
 }
 
 /*--- cancel confirmation modal content ---*/

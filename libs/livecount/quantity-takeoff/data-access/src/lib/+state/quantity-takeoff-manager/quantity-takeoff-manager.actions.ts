@@ -1,7 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { PropertyResetRequest, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
 import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 
@@ -14,19 +13,15 @@ export enum QuantityTakeoffManagerActionTypes {
   SetObjects3DIdentifiers = '[Quantity Takeoff Manager] Set 3D Objects To Be Highlighted',
   ClearObjects3DIdentifiers = '[Quantity Takeoff Manager] Clear 3D Objects To Be Highlighted',
   ResetProperty = '[Quantity Takeoff] Property Reset',
-  ElementResetCompleted = '[Quantity Takeoff] Element Reset Completed',
-  RemovePropertyChangeset = '[Quantity Takeoff] Remove Property Changeset',
-  SetPropertyChangesetRemovalSuccess = '[Quantity Takeoff] Set Property Changeset Removal Success',
-  SetPropertyChangesetRemovalFailure = '[Quantity Takeoff] Set Property Changeset Removal Failure',
+  ResetPropertySuccess = '[Quantity Takeoff] Reset Property Success',
+  ResetPropertyFailure = '[Quantity Takeoff] Reset Property Failure',
   SetDrawingSelected = '[Quantity Takeoff] Set Drawing Selection',
   ClearDrawingSelected = '[Quantity Takeoff] Clear Drawing Selection',
   Set3DView = '[Quantity Takeoff Manager] Set 3D View',
   LoadActiveProperties = '[Quantity Takeoff Manager] Load Active Properties',
   LoadActivePropertiesSuccess = '[Quantity Takeoff Manager] Load Active Properties Success',
   LoadActivePropertiesFailure = '[Quantity Takeoff Manager] Load Active Properties Failure',
-  DownloadConnectModels = '[Quantity Takeoff Manager] Download Connect Models',
-  DownloadConnectModelsSuccess = '[Quantity Takeoff Manager] Download Connect Models Success',
-  DownloadConnectModelsFailure = '[Quantity Takeoff Manager] Download Connect Models Failure',
+  LoadQuantityTakeoffData = '[Quantity Takeoff Manager] Load Quantity Takeoff Data',
   ProcessConnectModelsDataSuccess = '[Quantity Takeoff Manager] Process Connect Models Data For An Estimate Success',
   ProcessConnectModelsDataFailure = '[Quantity Takeoff Manager] Process Connect Models Data For An Estimate Failure',
   ProcessModelUpdates = '[Quantity Takeoff Manager] Process Model Updates',
@@ -39,12 +34,8 @@ export enum QuantityTakeoffManagerActionTypes {
   UpdateTakeoffEntryFailure = '[Quantity Takeoff Manager] Update Takeoff Entry Failure',
   AutoPublishTakeoffDataSuccess = '[Quantity Takeoff Manager] Auto Publish Takeoff Data Success',
   AutoPublishTakeoffDataFailure = '[Quantity Takeoff Manager] Auto Publish Takeoff Data Failure',
-  CreateSaveTakeoffWithAnnotationsSignalRConnection = '[Quantity Takeoff Manager] Create Save Takeoff With Annotations SignalR Connection',
-  DisconnectSaveTakeoffWithAnnotationsSignalR = '[Quantity Takeoff Manager] Disconnect Save Takeoff With Annotations SignalR',
   SaveTakeoffWithAnnotationsSignalRSuccess = '[Quantity Takeoff Manager] Save Takeoff With Annotations SignalR Success',
   SaveTakeoffWithAnnotationsSignalRFailure = '[Quantity Takeoff Manager] Save Takeoff With Annotations SignalR Failure',
-  CreateDeleteTakeoffEntriesSignalRConnection = '[Quantity Takeoff Manager] Create Delete Takeoff Entries SignalR Connection',
-  DisconnectDeleteTakeoffEntriesSignalR = '[Quantity Takeoff Manager] Disconnect Delete Takeoff Entries SignalR',
   DeleteTakeoffEntries = '[Quantity Takeoff Manager] Delete Takeoff Entries',
   DeleteTakeoffEntriesSuccess = '[Quantity Takeoff Manager] Delete Takeoff Entries Success',
   DeleteTakeoffEntriesFailure = '[Quantity Takeoff Manager] Delete Takeoff Entries Failure',
@@ -54,7 +45,7 @@ export enum QuantityTakeoffManagerActionTypes {
 
 export const rowsSelected = createAction(
   QuantityTakeoffManagerActionTypes.RowsSelected,
-  props<{ items: Array<QuantityTakeoffItem>; parentId: string; multiselectEnabled: boolean }>()
+  props<{ items: Array<QuantityTakeoffItem>; parentId: string }>()
 );
 
 export const clearRowsSelection = createAction(QuantityTakeoffManagerActionTypes.ClearRowsSelection);
@@ -83,16 +74,9 @@ export const resetProperty = createAction(
   QuantityTakeoffManagerActionTypes.ResetProperty,
   props<{ propertyResetRequest: PropertyResetRequest }>()
 );
-export const elementResetCompleted = createAction(QuantityTakeoffManagerActionTypes.ElementResetCompleted);
-export const removePropertyChangeset = createAction(
-  QuantityTakeoffManagerActionTypes.RemovePropertyChangeset,
-  props<{ removePropertyChangesetRequest: ChangeSetUpdateRequest }>()
-);
-export const setPropertyChangesetRemovalSuccess = createAction(
-  QuantityTakeoffManagerActionTypes.SetPropertyChangesetRemovalSuccess
-);
-export const setPropertyChangesetRemovalFailure = createAction(
-  QuantityTakeoffManagerActionTypes.SetPropertyChangesetRemovalFailure,
+export const resetPropertySuccess = createAction(QuantityTakeoffManagerActionTypes.ResetPropertySuccess);
+export const resetPropertyFailure = createAction(
+  QuantityTakeoffManagerActionTypes.ResetPropertyFailure,
   props<{ error: any }>()
 );
 export const setDrawingSelected = createAction(
@@ -129,19 +113,9 @@ export const processConnectModelsDataFailure = createAction(
   props<{ error: any }>()
 );
 
-export const downloadConnectModels = createAction(
-  QuantityTakeoffManagerActionTypes.DownloadConnectModels,
+export const loadQuantityTakeoffData = createAction(
+  QuantityTakeoffManagerActionTypes.LoadQuantityTakeoffData,
   props<{ jobModelsList: Model3D[] }>()
-);
-
-export const downloadConnectModelsSuccess = createAction(
-  QuantityTakeoffManagerActionTypes.DownloadConnectModelsSuccess,
-  props<{ result: boolean; jobModelsList: Model3D[] }>()
-);
-
-export const downloadConnectModelsFailure = createAction(
-  QuantityTakeoffManagerActionTypes.DownloadConnectModelsFailure,
-  props<{ error: any }>()
 );
 
 export const processModelUpdates = createAction(
@@ -198,14 +172,6 @@ export const autoPublishTakeoffDataFailure = createAction(
   props<{ error: any; estimateId: string }>()
 );
 
-export const createSaveTakeoffWithAnnotationsSignalRConnection = createAction(
-  QuantityTakeoffManagerActionTypes.CreateSaveTakeoffWithAnnotationsSignalRConnection
-);
-
-export const disconnectSaveTakeoffWithAnnotationsSignalR = createAction(
-  QuantityTakeoffManagerActionTypes.DisconnectSaveTakeoffWithAnnotationsSignalR
-);
-
 export const saveTakeoffWithAnnotationsSignalRSuccess = createAction(
   QuantityTakeoffManagerActionTypes.SaveTakeoffWithAnnotationsSignalRSuccess,
   props<{ takeoffEntryIds: string[] }>()
@@ -221,21 +187,11 @@ export const deleteTakeoffEntries = createAction(
   props<{ entriesToDelete: ConnectFileItem[]; updatedParents: ConnectFileItem[] }>()
 );
 
-export const deleteTakeoffEntriesSuccess = createAction(
-  QuantityTakeoffManagerActionTypes.DeleteTakeoffEntriesSuccess
-);
+export const deleteTakeoffEntriesSuccess = createAction(QuantityTakeoffManagerActionTypes.DeleteTakeoffEntriesSuccess);
 
 export const deleteTakeoffEntriesFailure = createAction(
   QuantityTakeoffManagerActionTypes.DeleteTakeoffEntriesFailure,
   props<{ error: any }>()
-);
-
-export const createDeleteTakeoffEntriesSignalRConnection = createAction(
-  QuantityTakeoffManagerActionTypes.CreateDeleteTakeoffEntriesSignalRConnection
-);
-
-export const disconnectDeleteTakeoffEntriesSignalR = createAction(
-  QuantityTakeoffManagerActionTypes.DisconnectDeleteTakeoffEntriesSignalR
 );
 
 export const deleteTakeoffEntriesSignalRSuccess = createAction(

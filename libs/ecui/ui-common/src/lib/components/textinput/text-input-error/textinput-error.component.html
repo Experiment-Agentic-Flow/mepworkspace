@@ -1,15 +1,19 @@
 @if ((textInput && textInput.hasError) || code) {
   @if (!isBubbleErrorToolTip) {
     <div [id]="id" class="field-error-message">
-      {{translationErrorMessage}}
+      {{ translationErrorMessage }}
     </div>
   } @else {
     @if (textInput?.focused || textInput?.hoverErrorIcon || focused || hoverErrorIcon) {
-      <span #bubbleErrorTooltipElement [id]="id"
-        style="z-index: 1000;"
-        [style.left]="leftPosition" [style.top]="topPosition"
-        class="speech-bubble speech-bubble-overlay">
-        {{translationErrorMessage}}
+      <span
+        #bubbleErrorTooltipElement
+        [id]="id"
+        style="z-index: 1000"
+        [style.left]="leftPosition"
+        [style.top]="topPosition"
+        class="speech-bubble speech-bubble-overlay"
+      >
+        {{ translationErrorMessage }}
       </span>
     }
   }

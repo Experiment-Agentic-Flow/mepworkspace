@@ -1,0 +1,135 @@
+import { TestBed } from '@angular/core/testing';
+import { BehaviorSubject } from 'rxjs';
+import { FileProcessingPermissionService } from './file-processing-permission.service';
+import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
+import { FileJob, FileJobStatus } from '@hcworkspace/building-materials/file-processing/model';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+
+describe('FileProcessingPermissionService', () => {
+  let service: FileProcessingPermissionService;
+  let userName$: BehaviorSubject<string>;
+  let fileProcessingJob$: BehaviorSubject<FileJob | null>;
+
+  const createMockFileJob = (assignedTo: string, status = FileJobStatus.InProgress): FileJob =>
+    ({
+      id: 'test-file-id',
+      assignedTo,
+      status,
+    }) as FileJob;
+
+  beforeEach(() => {
+    userName$ = new BehaviorSubject<string>('');
+    fileProcessingJob$ = new BehaviorSubject<FileJob | null>(null);
+
+    TestBed.configureTestingModule({
+      providers: [
+        FileProcessingPermissionService,
+        { provide: MepAuthenticateFacade, useValue: { userName$: userName$.asObservable() } },
+        { provide: FileProcessingFacade, useValue: { fileProcessingJob$: fileProcessingJob$.asObservable() } },
+      ],
+    });
+    service = TestBed.inject(FileProcessingPermissionService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  describe('canEdit', () => {
+    describe('when user is assigned', () => {
+      it('should return true when user matches assigned user', () => {
+        userName$.next('assigned@example.com');
+        fileProcessingJob$.next(createMockFileJob('assigned@example.com'));
+
+        expect(service.canEdit()).toBe(true);
+      });
+
+      it('should match case-insensitively', () => {
+        userName$.next('ASSIGNED@EXAMPLE.COM');
+        fileProcessingJob$.next(createMockFileJob('assigned@example.com'));
+
+        expect(service.canEdit()).toBe(true);
+      });
+    });
+
+    describe('when user is not assigned', () => {
+      it('should return false when user does not match assigned user', () => {
+        userName$.next('other@example.com');
+        fileProcessingJob$.next(createMockFileJob('assigned@example.com'));
+
+        expect(service.canEdit()).toBe(false);
+      });
+    });
+
+    describe('when job is completed', () => {
+      it('should return false even when user is the assigned user', () => {
+        userName$.next('assigned@example.com');
+        fileProcessingJob$.next(createMockFileJob('assigned@example.com', FileJobStatus.Completed));
+
+        expect(service.canEdit()).toBe(false);
+      });
+
+      it('should return false when user is not the assigned user', () => {
+        userName$.next('other@example.com');
+        fileProcessingJob$.next(createMockFileJob('assigned@example.com', FileJobStatus.Completed));
+
+        expect(service.canEdit()).toBe(false);
+      });
+    });
+
+    describe('when user or job is missing', () => {
+      it('should return false when userEmail is empty', () => {
+        userName$.next('');
+        fileProcessingJob$.next(createMockFileJob('assigned@example.com'));
+
+        expect(service.canEdit()).toBe(false);
+      });
+
+      it('should return false when job is null', () => {
+        userName$.next('user@example.com');
+        fileProcessingJob$.next(null);
+
+        expect(service.canEdit()).toBe(false);
+      });
+
+      it('should return false when both user and job are missing', () => {
+        userName$.next('');
+        fileProcessingJob$.next(null);
+
+        expect(service.canEdit()).toBe(false);
+      });
+    });
+  });
+
+  describe('isReadOnly', () => {
+    it('should return false when canEdit is true', () => {
+      userName$.next('assigned@example.com');
+      fileProcessingJob$.next(createMockFileJob('assigned@example.com'));
+
+      expect(service.isReadOnly()).toBe(false);
+    });
+
+    it('should return true when canEdit is false', () => {
+      userName$.next('other@example.com');
+      fileProcessingJob$.next(createMockFileJob('assigned@example.com'));
+
+      expect(service.isReadOnly()).toBe(true);
+    });
+
+    it('should return true when job is completed, even for the assigned user', () => {
+      userName$.next('assigned@example.com');
+      fileProcessingJob$.next(createMockFileJob('assigned@example.com', FileJobStatus.Completed));
+
+      expect(service.isReadOnly()).toBe(true);
+    });
+
+    it('should be the inverse of canEdit', () => {
+      userName$.next('assigned@example.com');
+      fileProcessingJob$.next(createMockFileJob('assigned@example.com'));
+      expect(service.canEdit()).toBe(!service.isReadOnly());
+
+      userName$.next('other@example.com');
+      expect(service.canEdit()).toBe(!service.isReadOnly());
+    });
+  });
+});

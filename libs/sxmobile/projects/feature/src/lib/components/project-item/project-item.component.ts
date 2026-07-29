@@ -5,7 +5,7 @@ import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
   selector: 'mep-project-item',
   templateUrl: './project-item.component.html',
   styleUrl: './project-item.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class ProjectItemComponent {
   @Input() project: ProcurementProject;

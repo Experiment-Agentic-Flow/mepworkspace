@@ -1,16 +1,16 @@
-import { HttpClientTestingModule } from "@angular/common/http/testing";
-import { TestBed, fakeAsync, tick } from "@angular/core/testing";
-import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
-import { MockService } from "ng-mocks";
-import { EMPTY, of } from "rxjs";
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
-import { BomModel, Paginated } from "@hcworkspace/sxui/procurement-projects/model";
+import { BomModel, Paginated } from '@hcworkspace/sxui/procurement-projects/model';
 
 describe('BomService', () => {
   const projectsFacadeStub = {
     boms$: EMPTY,
     loadBoms() {},
-    refreshBoms() {}
+    refreshBoms() {},
   };
 
   const mockBom1 = {
@@ -37,14 +37,11 @@ describe('BomService', () => {
 
   const mockBoms = {
     itemCount: 2,
-    items: [
-      mockBom1,
-      mockBom2
-  ] as BomModel[],
+    items: [mockBom1, mockBom2] as BomModel[],
     pageNumber: 1,
     pageSize: 1,
     totalItems: 2,
-    totalPages: 1
+    totalPages: 1,
   } as Paginated<BomModel>;
 
   beforeEach(() => {
@@ -71,7 +68,7 @@ describe('BomService', () => {
     spyOn(sxuiProjectsFacade, 'refreshBoms');
 
     let result = undefined;
-    service.loadAllBoms('projectId').then((boms) => result = boms);
+    service.loadAllBoms('projectId').then((boms) => (result = boms));
 
     tick(100);
 
@@ -90,7 +87,7 @@ describe('BomService', () => {
     sxuiProjectsFacade.boms$ = of(mockBoms);
 
     let result = undefined;
-    service.loadAllBoms('projectId').then((boms) => result = boms);
+    service.loadAllBoms('projectId').then((boms) => (result = boms));
 
     tick(100);
 

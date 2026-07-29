@@ -1,6 +1,10 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot } from '@angular/router';
-import { MepAuthenticateFacade, MepCredentialService, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import {
+  MepAuthenticateFacade,
+  MepCredentialService,
+  SessionToken,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -9,10 +13,10 @@ import { MepAuthenticateFacade, MepCredentialService, SessionToken } from '@hcwo
  * The purpose of this guard is to handle the login behavior: either direct login in the app using Tid or by passing an accessToken parameter
  * The direct login is supported for easier debugging and E2E automation. The desktop clients should always use the accessToken parameter
  */
-export class DesktopAccessTokenLoginGuard  {
+export class DesktopAccessTokenLoginGuard {
   public window = window;
 
-    constructor(
+  constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private mepCredentialService: MepCredentialService
   ) {}
@@ -27,14 +31,16 @@ export class DesktopAccessTokenLoginGuard  {
 
     const accessToken = accesstoken || token;
     if (accessToken) {
-      const sessionToken : SessionToken = {
+      const sessionToken: SessionToken = {
         accessToken: accessToken,
         uuid: '',
         expires: '',
         name: '',
         email: '',
         roles: [],
-        jwt: ''
+        jwt: '',
+        licenseId: '',
+        customerId: '',
       };
       // We only need the access token to make the API calls to ExtendedProjectService
       // Since we don't need licensing and other MEP services we don't need the authorization service

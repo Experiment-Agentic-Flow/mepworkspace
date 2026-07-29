@@ -35,9 +35,7 @@ describe('SubquoteComponent', () => {
       ],
 
       declarations: [SubquoteComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SubquoteComponent);

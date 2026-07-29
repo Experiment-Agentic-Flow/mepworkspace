@@ -28,16 +28,16 @@
  * @see config/app-execution-env.json                   environment selector
  */
 
-import * as fs from "fs";
-import * as path from "path";
-import { chromium } from "@playwright/test";
-import { ConfigurationHelper } from "./src/core/configuration/configuration-helper";
-import { RESOLVED_CONFIG_PATH } from "./src/core/configuration/fixtures";
-import { AUTH_FILE } from "./src/auth/constants";
-import { readTokenExpiry } from "./src/auth/token-helper";
-import { loginToSite } from "./src/auth/login-helper";
-import { CostLibrariesPage } from "./src/pages/cost-libraries.page";
-import { restrictAuthFilePermissions } from "./src/utils/secure-auth-file";
+import * as fs from 'fs';
+import * as path from 'path';
+import { chromium } from '@playwright/test';
+import { ConfigurationHelper } from './src/core/configuration/configuration-helper';
+import { RESOLVED_CONFIG_PATH } from './src/core/configuration/fixtures';
+import { AUTH_FILE } from './src/auth/constants';
+import { readTokenExpiry } from './src/auth/token-helper';
+import { loginToSite } from './src/auth/login-helper';
+import { EstimatesPage } from './src/pages/estimates.page';
+import { restrictAuthFilePermissions } from './src/utils/secure-auth-file';
 
 /**
  * Playwright global setup — runs once before the first test in the main process.
@@ -58,17 +58,15 @@ export default async function globalSetup(): Promise<void> {
   // reach the login form with empty credentials and fail with a cryptic browser
   // error rather than a clear automation setup error.
   const config = ConfigurationHelper.environmentConfiguration;
-  const unresolved = config.users.userList.filter(
-    (login) => !login.userName || !login.password
-  );
+  const unresolved = config.users.userList.filter((login) => !login.userName || !login.password);
   if (unresolved.length > 0) {
     const detail = unresolved
       .map(
         (l) =>
-          `  "${l.regionIndustryId}": userName=${JSON.stringify(l.userName || "(empty)")}, ` +
-          `password=${l.password ? "***" : "(empty)"}`
+          `  "${l.regionIndustryId}": userName=${JSON.stringify(l.userName || '(empty)')}, ` +
+          `password=${l.password ? '***' : '(empty)'}`
       )
-      .join("\n");
+      .join('\n');
     throw new Error(
       `[global-setup] Credential resolution incomplete for ${unresolved.length} user(s):\n${detail}\n` +
         `Check Azure App Config connectivity and that the credential keys exist with the correct label.`
@@ -81,7 +79,7 @@ export default async function globalSetup(): Promise<void> {
   // agents where the default umask (0o644) would expose plaintext credentials
   // to any process sharing the same filesystem.
   fs.writeFileSync(RESOLVED_CONFIG_PATH, JSON.stringify(config, null, 2), {
-    encoding: "utf-8",
+    encoding: 'utf-8',
     mode: 0o600,
   });
   console.log(`[global-setup] Wrote resolved config to "${RESOLVED_CONFIG_PATH}".`);
@@ -102,7 +100,7 @@ export default async function globalSetup(): Promise<void> {
 const TOKEN_EXPIRY_BUFFER_MS = 5 * 60 * 1_000;
 
 async function ensureAuthState(): Promise<void> {
-  const forceReauth = process.env["PLAYWRIGHT_FORCE_REAUTH"] === "1";
+  const forceReauth = process.env['PLAYWRIGHT_FORCE_REAUTH'] === '1';
 
   let needsLogin = forceReauth;
   if (!needsLogin) {
@@ -114,17 +112,15 @@ async function ensureAuthState(): Promise<void> {
         console.log(
           tokenExpiry
             ? `[global-setup] Cached token expires at ${tokenExpiry.toISOString()} (within buffer) — performing fresh login.`
-            : "[global-setup] Could not read token expiry — performing fresh login."
+            : '[global-setup] Could not read token expiry — performing fresh login.'
         );
         needsLogin = true;
       } else {
-        console.log(
-          `[global-setup] Reusing cached auth state (token valid until ${tokenExpiry.toISOString()}).`
-        );
+        console.log(`[global-setup] Reusing cached auth state (token valid until ${tokenExpiry.toISOString()}).`);
       }
     }
   } else {
-    console.log("[global-setup] PLAYWRIGHT_FORCE_REAUTH=1 — performing fresh login.");
+    console.log('[global-setup] PLAYWRIGHT_FORCE_REAUTH=1 — performing fresh login.');
   }
 
   if (!needsLogin) {
@@ -132,21 +128,21 @@ async function ensureAuthState(): Promise<void> {
   }
 
   const config = ConfigurationHelper.environmentConfiguration;
-  const login = config.users.userList.find((l) => l.regionIndustryId === "ProjectOwner");
+  const login = config.users.userList.find((l) => l.regionIndustryId === 'ProjectOwner');
   if (!login) {
     throw new Error('[global-setup] No login found for "ProjectOwner" in the active environment.');
   }
 
-  console.log("[global-setup] Performing fresh login (always headless)...");
+  console.log('[global-setup] Performing fresh login (always headless)...');
   const browser = await chromium.launch({ headless: true });
   try {
     const context = await browser.newContext({ baseURL: config.baseUrl });
     const page = await context.newPage();
     await loginToSite(page, login, config.baseUrl, config.automationLogin ?? true);
 
-    const librariesPage = new CostLibrariesPage(page);
-    await librariesPage.goto();
-    await librariesPage.expectListingPage();
+    const estimatesPage = new EstimatesPage(page);
+    await estimatesPage.goto();
+    await estimatesPage.expectListingPage();
 
     const authDir = path.dirname(AUTH_FILE);
     if (!fs.existsSync(authDir)) {

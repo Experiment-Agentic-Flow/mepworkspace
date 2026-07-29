@@ -72,9 +72,7 @@ describe('ProjectsFacade', () => {
   it('setCustomersConnectLicenseId should dispatch a setCustomersConnectLicenseId action', () => {
     projectsFacade.setCustomersConnectLicenseId('ACC_123');
 
-    expect(store.dispatch).toHaveBeenCalledWith(
-      ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123' })
-    );
+    expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123' }));
   });
 
   it('createProject should dispatch a createProject action', () => {

@@ -2,14 +2,9 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, input, output, computed, signal, effect } from '@angular/core';
 import { Router, RouterModule, UrlTree } from '@angular/router';
 import { Project } from '@hcworkspace/fabui/projects/models';
-import { ProjectModelsComponent } from '../project-models/project-models.component';
+import { ProjectModelsListComponent } from '@hcworkspace/fabui/project-models/feature';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import {
-  ModusWcButton,
-  ModusWcIcon,
-  ModusWcSkeleton,
-  ModusWcTabs
-} from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon, ModusWcSkeleton, ModusWcTabs } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
 import { buildReturnUrlLink } from '../../../return-url.helper';
 import { featureScopeFactory } from '../../../transloco.scope';
@@ -27,7 +22,7 @@ import { WorkPackagesTabComponent } from './work-packages-tab.component/work-pac
     ModusWcSkeleton,
     ModusWcTabs,
     FabuiLayoutComponent,
-    ProjectModelsComponent,
+    ProjectModelsListComponent,
     WorkPackagesTabComponent,
   ],
   providers: [

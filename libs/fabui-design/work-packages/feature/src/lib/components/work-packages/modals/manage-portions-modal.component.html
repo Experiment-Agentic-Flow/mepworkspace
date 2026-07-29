@@ -1,0 +1,69 @@
+<fabui-modal
+  [visible]="visible()"
+  title="Split work package"
+  [subtitle]="subtitle()"
+  width="560px"
+  maxHeight="80vh"
+  (closed)="onCancel()"
+>
+  <div class="modal-content">
+    <div class="portions-header">
+      <h4>Portions ({{ rows().length }})</h4>
+      <modus-wc-button variant="outlined" size="sm" (buttonClick)="onAddPortion()">
+        <modus-wc-icon name="add" size="xs" decorative></modus-wc-icon>
+        Add
+      </modus-wc-button>
+    </div>
+
+    <ul class="portions-list" role="list">
+      @for (row of rows(); track row.key; let i = $index) {
+        <li class="portion-row">
+          <div class="portion-label">
+            <span class="portion-index">{{ i + 1 }}.</span>
+            <span class="portion-id">{{ row.packageId }}</span>
+          </div>
+          <div class="portion-hours-field">
+            <span class="portion-hours-label">Est. hours</span>
+            <modus-wc-number-input
+              class="portion-hours-input"
+              [value]="row.estimatedHours.toString()"
+              [min]="0"
+              [step]="1"
+              size="sm"
+              aria-label="Estimated hours for portion {{ i + 1 }}"
+              (inputChange)="onEstimatedHoursChange(row.key, $event)"
+            ></modus-wc-number-input>
+          </div>
+          <modus-wc-select
+            class="portion-select"
+            aria-label="Work area for portion {{ i + 1 }}"
+            placeholder="Unassigned"
+            size="sm"
+            [options]="workAreaOptions()"
+            [value]="getSelectValue(row)"
+            (inputChange)="onWorkAreaChange(row.key, $event)"
+          ></modus-wc-select>
+        </li>
+      }
+    </ul>
+
+    @if (canMergeAll()) {
+      <div class="merge-section">
+        <modus-wc-button
+          variant="outlined"
+          color="secondary"
+          size="sm"
+          [disabled]="saving()"
+          (buttonClick)="onMergeAll()"
+        >
+          Merge All
+        </modus-wc-button>
+      </div>
+    }
+  </div>
+
+  <modus-wc-button footer variant="outlined" [disabled]="saving()" (buttonClick)="onCancel()">Cancel</modus-wc-button>
+  <modus-wc-button footer variant="fill" color="primary" [disabled]="saving()" (buttonClick)="onSave()"
+    >Save</modus-wc-button
+  >
+</fabui-modal>

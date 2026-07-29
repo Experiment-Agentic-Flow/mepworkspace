@@ -1,50 +1,54 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { HomeComponent } from './home.component';
-import { LoginOrchestrationStateService } from '../module-services/login-ochestration-state.service';
+import { AgentNameService } from '../module-services/agent-name.service';
+import { MockModule } from 'ng-mocks';
+import { SharedMepChatBotFeatureModule } from '@hcworkspace/shared-platform-mep-chat-bot-feature';
 
 describe('HomeComponent', () => {
   let component: HomeComponent;
   let fixture: ComponentFixture<HomeComponent>;
-  let mockStateService: { agentName: jest.Mock };
+  let agentNameService: AgentNameService;
 
   beforeEach(async () => {
-    mockStateService = { agentName: jest.fn() };
+    TestBed.overrideComponent(HomeComponent, {
+      remove: {
+        imports: [SharedMepChatBotFeatureModule],
+      },
+      add: {
+        imports: [MockModule(SharedMepChatBotFeatureModule)],
+      },
+    });
+
     await TestBed.configureTestingModule({
       imports: [HomeComponent],
-      providers: [
-        {
-          provide: LoginOrchestrationStateService,
-          useValue: mockStateService,
-        },
-        provideZoneChangeDetection()
-      ],
+      providers: [AgentNameService, provideZoneChangeDetection()],
     }).compileComponents();
+    agentNameService = TestBed.inject(AgentNameService);
     fixture = TestBed.createComponent(HomeComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {
-    mockStateService.agentName.mockReturnValue('test-agent');
+    agentNameService.agentName.set('test-agent');
     expect(component).toBeTruthy();
   });
 
   it('should set appAgentName and isReady to true if agentName exists', () => {
-    mockStateService.agentName.mockReturnValue('test-agent');
-    const fixture = TestBed.createComponent(HomeComponent);
-    const app = fixture.componentInstance;
-    app.ngOnInit();
-    expect(app.appAgentName()).toBe('test-agent');
-    expect(app.isReady()).toBe(true);
+    agentNameService.agentName.set('test-agent');
+
+    fixture.detectChanges();
+
+    expect(component.appAgentName()).toBe('test-agent');
+    expect(component.isReady()).toBe(true);
   });
 
   it('should not set appAgentName or isReady if agentName is falsy', () => {
-    mockStateService.agentName.mockReturnValue('');
-    const fixture = TestBed.createComponent(HomeComponent);
-    const app = fixture.componentInstance;
-    app.ngOnInit();
-    expect(app.appAgentName()).toBe('');
-    expect(app.isReady()).toBe(false);
+    agentNameService.agentName.set('');
+
+    fixture.detectChanges();
+
+    expect(component.appAgentName()).toBe('');
+    expect(component.isReady()).toBe(false);
   });
 });

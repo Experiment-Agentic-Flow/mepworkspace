@@ -1,29 +1,43 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { DistributorOnboardingService } from '../services/distributor-onboarding.service';
-import { 
+import {
   AddComment,
   AddCommentFailure,
   AddCommentSuccess,
-  DistributorOnboardingActionTypes, 
-  GenerateIntegrationsReport, 
-  GenerateIntegrationsReportFailure, 
-  GenerateIntegrationsReportSuccess, 
-  LoadActivities, 
-  LoadActivitiesFailure, 
-  LoadActivitiesSuccess, 
-  LoadIntegrationDetails, 
-  LoadIntegrationDetailsFailure, 
-  LoadIntegrationDetailsSuccess, 
-  LoadIntegrationsFailure, 
-  LoadIntegrationsSuccess, 
+  AddTransition,
+  AddTransitionFailure,
+  AddTransitionStep,
+  AddTransitionStepFailure,
+  AddTransitionStepSuccess,
+  AddTransitionSuccess,
+  DistributorOnboardingActionTypes,
+  GenerateIntegrationsReport,
+  GenerateIntegrationsReportFailure,
+  GenerateIntegrationsReportSuccess,
+  LoadActivities,
+  LoadActivitiesFailure,
+  LoadActivitiesSuccess,
+  LoadIntegrationDetails,
+  LoadIntegrationDetailsFailure,
+  LoadIntegrationDetailsSuccess,
+  LoadIntegrationsFailure,
+  LoadIntegrationsSuccess,
   ModifyComment,
   ModifyCommentFailure,
-  ModifyCommentSuccess
+  ModifyCommentSuccess,
+  ModifyTransition,
+  ModifyTransitionFailure,
+  ModifyTransitionStep,
+  ModifyTransitionStepFailure,
+  ModifyTransitionStepSuccess,
+  ModifyTransitionSuccess,
 } from './distributor-onboarding.actions';
 import { catchError, map, of, switchMap } from 'rxjs';
 import { CommentCreated } from '../models/responses/comment-created.model';
 import { HttpResponse } from '@angular/common/http';
+import { TransitionCreated } from '../models/responses/transition-created.model';
+import { TransitionStepCreated } from '../models/responses/transition-step-created.model';
 
 @Injectable()
 export class DistributorOnboardingEffects {
@@ -38,7 +52,7 @@ export class DistributorOnboardingEffects {
       switchMap((action: AddComment) => {
         return this.distributorOnboardingService.createComment(action.request).pipe(
           map((commentCreated: CommentCreated) => {
-            if(commentCreated) {
+            if (commentCreated) {
               return new AddCommentSuccess(commentCreated.commentId);
             } else {
               return new AddCommentFailure('Failed to add comment.');
@@ -50,7 +64,50 @@ export class DistributorOnboardingEffects {
           })
         );
       })
-  ));
+    )
+  );
+
+  addTransition$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorOnboardingActionTypes.AddTransition),
+      switchMap((action: AddTransition) => {
+        return this.distributorOnboardingService.createTransition(action.request).pipe(
+          map((transitionCreated: TransitionCreated) => {
+            if (transitionCreated) {
+              return new AddTransitionSuccess(transitionCreated.transitionId);
+            } else {
+              return new AddTransitionFailure('Failed to add transition.');
+            }
+          }),
+          catchError((error) => {
+            console.error('Add Transition Error:', error);
+            return of(new AddTransitionFailure(error));
+          })
+        );
+      })
+    )
+  );
+
+  addTransitionStep$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorOnboardingActionTypes.AddTransitionStep),
+      switchMap((action: AddTransitionStep) => {
+        return this.distributorOnboardingService.createTransitionStep(action.request).pipe(
+          map((transitionStepCreated: TransitionStepCreated) => {
+            if (transitionStepCreated) {
+              return new AddTransitionStepSuccess(transitionStepCreated.transitionStepId);
+            } else {
+              return new AddTransitionStepFailure('Failed to add transition step.');
+            }
+          }),
+          catchError((error) => {
+            console.error('Add Transition Step Error:', error);
+            return of(new AddTransitionStepFailure(error));
+          })
+        );
+      })
+    )
+  );
 
   modifyComment$ = createEffect(() =>
     this.actions$.pipe(
@@ -58,7 +115,7 @@ export class DistributorOnboardingEffects {
       switchMap((action: ModifyComment) => {
         return this.distributorOnboardingService.updateComment(action.commentId, action.request).pipe(
           map((response: HttpResponse<void>) => {
-            if(response.status === 204) {
+            if (response.status === 204) {
               return new ModifyCommentSuccess();
             } else {
               return new ModifyCommentFailure('Failed to modify comment.');
@@ -70,7 +127,50 @@ export class DistributorOnboardingEffects {
           })
         );
       })
-  ));
+    )
+  );
+
+  modifyTransition$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorOnboardingActionTypes.ModifyTransition),
+      switchMap((action: ModifyTransition) => {
+        return this.distributorOnboardingService.updateTransition(action.transitionId, action.request).pipe(
+          map((response: HttpResponse<void>) => {
+            if (response.status === 204) {
+              return new ModifyTransitionSuccess();
+            } else {
+              return new ModifyTransitionFailure('Failed to modify transition.');
+            }
+          }),
+          catchError((error) => {
+            console.error('Modify Transition Error:', error);
+            return of(new ModifyTransitionFailure(error));
+          })
+        );
+      })
+    )
+  );
+
+  modifyTransitionStep$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorOnboardingActionTypes.ModifyTransitionStep),
+      switchMap((action: ModifyTransitionStep) => {
+        return this.distributorOnboardingService.updateTransitionStep(action.transitionStepId, action.request).pipe(
+          map((response: HttpResponse<void>) => {
+            if (response.status === 204) {
+              return new ModifyTransitionStepSuccess();
+            } else {
+              return new ModifyTransitionStepFailure('Failed to modify transition step.');
+            }
+          }),
+          catchError((error) => {
+            console.error('Modify Transition Step Error:', error);
+            return of(new ModifyTransitionStepFailure(error));
+          })
+        );
+      })
+    )
+  );
 
   loadIntegrations$ = createEffect(() =>
     this.actions$.pipe(
@@ -78,7 +178,7 @@ export class DistributorOnboardingEffects {
       switchMap((_) => {
         return this.distributorOnboardingService.getIntegrations().pipe(
           map((integrations) => {
-            if(integrations) {
+            if (integrations) {
               return new LoadIntegrationsSuccess(integrations);
             } else {
               return new LoadIntegrationsFailure('No integrations found.');
@@ -99,7 +199,7 @@ export class DistributorOnboardingEffects {
       switchMap((action: LoadIntegrationDetails) => {
         return this.distributorOnboardingService.getIntegrationDetails(action.integrationId).pipe(
           map((integrationDetails) => {
-            if(integrationDetails) {
+            if (integrationDetails) {
               return new LoadIntegrationDetailsSuccess(integrationDetails);
             } else {
               return new LoadIntegrationDetailsFailure('No integration details found.');
@@ -120,7 +220,7 @@ export class DistributorOnboardingEffects {
       switchMap((action: LoadActivities) => {
         return this.distributorOnboardingService.getActivities(action.integrationId).pipe(
           map((activities) => {
-            if(activities) {
+            if (activities) {
               return new LoadActivitiesSuccess(activities);
             } else {
               return new LoadActivitiesFailure('No activities found.');
@@ -141,7 +241,7 @@ export class DistributorOnboardingEffects {
       switchMap((action: GenerateIntegrationsReport) => {
         return this.distributorOnboardingService.generateIntegrationsReport(action.request).pipe(
           map((report) => {
-            if(report) {
+            if (report) {
               return new GenerateIntegrationsReportSuccess(report);
             } else {
               return new GenerateIntegrationsReportFailure('No report found.');

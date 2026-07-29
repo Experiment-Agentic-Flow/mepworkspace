@@ -1,5 +1,6 @@
 jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
-  const { Component, EventEmitter, Input, Output } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  const { Component, EventEmitter, Input, Output } =
+    jest.requireActual<typeof import('@angular/core')>('@angular/core');
 
   @Component({
     // eslint-disable-next-line @angular-eslint/component-selector
@@ -118,9 +119,7 @@ describe('FabuiModusWcSwitch', () => {
     const onChange = jest.fn();
     component.registerOnChange(onChange);
 
-    component.onInputChange(
-      new CustomEvent('inputChange', { detail: { target: { checked: true } } })
-    );
+    component.onInputChange(new CustomEvent('inputChange', { detail: { target: { checked: true } } }));
 
     expect(onChange).toHaveBeenCalledWith(true);
   });
@@ -142,9 +141,7 @@ describe('FabuiModusWcSwitch', () => {
     const onChange = jest.fn();
     component.registerOnChange(onChange);
 
-    component.onInputChange(
-      new CustomEvent('inputChange', { detail: { target: { checked: true } } })
-    );
+    component.onInputChange(new CustomEvent('inputChange', { detail: { target: { checked: true } } }));
 
     expect(component.currentValue).toBe(true);
     expect(onChange).toHaveBeenCalledWith(true);
@@ -155,9 +152,7 @@ describe('FabuiModusWcSwitch', () => {
     component.registerOnChange(onChange);
 
     component.writeValue(true);
-    component.onInputChange(
-      new CustomEvent('inputChange', { detail: { target: { checked: false } } })
-    );
+    component.onInputChange(new CustomEvent('inputChange', { detail: { target: { checked: false } } }));
 
     expect(component.currentValue).toBe(false);
     expect(onChange).toHaveBeenCalledWith(false);
@@ -231,9 +226,7 @@ describe('FabuiModusWcSwitch', () => {
   it('should emit valueChange with true when switch is toggled on', () => {
     const emitSpy = jest.spyOn(component.valueChange, 'emit');
 
-    component.onInputChange(
-      new CustomEvent('inputChange', { detail: { target: { checked: true } } })
-    );
+    component.onInputChange(new CustomEvent('inputChange', { detail: { target: { checked: true } } }));
 
     expect(emitSpy).toHaveBeenCalledWith(true);
   });

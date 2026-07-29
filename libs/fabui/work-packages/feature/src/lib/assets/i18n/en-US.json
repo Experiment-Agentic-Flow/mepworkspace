@@ -29,7 +29,8 @@
     "primaryText": "Discard changes to {{packageId}}?",
     "secondaryText": "Your unsaved changes will be lost.",
     "confirmButton": "Discard",
-    "cancelButton": "Keep Editing"
+    "cancelButton": "Keep Editing",
+    "newPackage": "New WP"
   },
   "form": {
     "sections": {
@@ -80,6 +81,13 @@
     "tagMaxLength": "Each tag can be up to {{max}} characters",
     "tagMaxCount": "You can add up to {{max}} tags"
   },
+  "status": {
+    "draft": "Draft",
+    "ready": "Ready for Fab",
+    "released": "Released to Shop",
+    "in-progress": "In Progress",
+    "complete": "Complete"
+  },
   "toast": {
     "created": "Work package created",
     "updated": "Work package updated",
@@ -92,10 +100,10 @@
     "title": "No work packages yet",
     "subtitle": "Create a work package to get started"
   },
-    "errorState": {
-      "title": "Failed to load work packages",
-      "retry": "Retry"
-    },
+  "errorState": {
+    "title": "Failed to load work packages",
+    "retry": "Retry"
+  },
   "page": {
     "titleProject": "Work Packages by Project {{projectId}}",
     "titleMain": "Work Packages",
@@ -103,9 +111,14 @@
     "countSingular": "work package",
     "countPlural": "work packages",
     "newButton": "New Work Package",
-    "columnChooser": "Show/Hide Columns"
+    "columnChooser": "Show/Hide Columns",
+    "settingsPlaceholder": "Load settings component..."
   },
   "editor": {
+    "actions": {
+      "cancel": "Cancel",
+      "save": "Save"
+    },
     "project": {
       "label": "Project"
     },
@@ -120,6 +133,10 @@
       "dueDate": "Due Date",
       "fabricationStartDate": "Fabrication Start",
       "vdcDueDate": "VDC Due Date"
+    },
+    "controls": {
+      "save": "Save",
+      "cancel": "Cancel"
     },
     "tags": {
       "addTag": "Add Tag",

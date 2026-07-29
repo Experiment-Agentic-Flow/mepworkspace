@@ -23,12 +23,18 @@ export interface PropertyInfo {
   modelName?: string;
   modelId?: string;
   activatedDate?: Date | string;
-  isCustomProperty?: boolean;
+  propertyOrigin?: PropertyOrigin;
 }
 
 export interface ActivePropertiesInfo {
   jobModelId: string;
   activeProperties: PsetDefinition[];
+}
+
+export enum PropertyOrigin {
+  Model3D = 'model3D',
+  Custom = 'custom',
+  Merged = 'merged',
 }
 
 export enum ReferenceObjectPsetProperties {
@@ -73,5 +79,5 @@ export enum PropertyType {
   Logical = 9,
   Boolean = 10,
   Number = 11,
-  Count = 12
+  Count = 12,
 }

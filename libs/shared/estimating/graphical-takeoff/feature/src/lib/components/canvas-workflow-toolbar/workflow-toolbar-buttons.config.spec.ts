@@ -21,12 +21,15 @@ describe('WorkflowToolbarButtonsConfig', () => {
   let annotationLayersApi: AnnotationLayersApi;
   let annotationsApi: AnnotationsApi;
   let autocountApi: AutocountApi;
+  let autocountActiveContext = signal({ type: AutocountContextType.None } as AutocountContext);
   let drawingCompareApi: DrawingCompareApi;
   let drawingsApi: DrawingsApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let translocoService: TranslocoService;
 
   beforeEach(() => {
+    autocountActiveContext = signal({ type: AutocountContextType.None } as AutocountContext);
+
     annotationLayersApi = MockService(AnnotationLayersApi, {
       toggleManageLayers: jest.fn(),
     });
@@ -40,6 +43,7 @@ describe('WorkflowToolbarButtonsConfig', () => {
 
     autocountApi = MockService(AutocountApi, {
       toggleListingResults: jest.fn(),
+      activeContext: autocountActiveContext,
       get activeContext$() {
         return of({
           type: AutocountContextType.None,
@@ -52,7 +56,12 @@ describe('WorkflowToolbarButtonsConfig', () => {
       get drawingCompareMode() {
         return signal(false);
       },
+      get drawingComparePanelVisible() {
+        return signal(false);
+      },
       setDrawingCompareMode: jest.fn(),
+      showDrawingCompareSidePanel: jest.fn(),
+      hideDrawingCompareSidePanel: jest.fn(),
     });
 
     drawingsApi = MockService(DrawingsApi, {
@@ -63,6 +72,7 @@ describe('WorkflowToolbarButtonsConfig', () => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       isDigitalDrawingLoaded$: of(false),
       rightCanvasPanelData: signal(undefined),
+      toggleRightCanvasPanel: jest.fn(),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -77,7 +87,16 @@ describe('WorkflowToolbarButtonsConfig', () => {
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        { provide: ToolbarButtonsConfig, useValue: config },
+        {
+          provide: ToolbarButtonsConfig,
+          useValue: {
+            autoCount: {
+              get isActive$() {
+                return of(sharedGraphicalTakeoffFacade.rightCanvasPanelData()?.id === 'autoCount');
+              },
+            },
+          },
+        },
         { provide: TranslocoService, useValue: translocoService },
       ],
     });
@@ -194,25 +213,101 @@ describe('WorkflowToolbarButtonsConfig', () => {
     });
   });
 
-  describe('drawingCompare', () => {
-    [{ enabled: true }, { enabled: false }].forEach((drawingCompareMode) => {
-      it('should toggle drawingCompare mode when clicked', () => {
-        jest.spyOn(drawingCompareApi, 'drawingCompareMode').mockImplementation(signal(drawingCompareMode.enabled));
+  describe('autoCount', () => {
+    it('should toggle listing results when clicked', () => {
+      config().autoCount.onClick();
 
-        config().drawingCompare.onClick();
+      expect(autocountApi.toggleListingResults).toHaveBeenCalled();
+    });
 
-        expect(drawingCompareApi.setDrawingCompareMode).toHaveBeenCalledWith(!drawingCompareMode.enabled);
+    it('should toggle the right panel when clicked during a search', () => {
+      autocountActiveContext.set({ type: AutocountContextType.DrawingPrimarySearch } as AutocountContext);
+
+      config().autoCount.onClick();
+
+      expect(sharedGraphicalTakeoffFacade.toggleRightCanvasPanel).toHaveBeenCalled();
+      expect(autocountApi.toggleListingResults).not.toHaveBeenCalled();
+    });
+
+    [
+      AutocountContextType.NotifyingAutomatedFound,
+      AutocountContextType.ReviewingInGrid,
+      AutocountContextType.ReviewingOnDrawing,
+      AutocountContextType.AddingMissedSymbols,
+    ].forEach((type) => {
+      it(`should open listing results when clicked during ${type}`, () => {
+        autocountActiveContext.set({ type } as AutocountContext);
+
+        config().autoCount.onClick();
+
+        expect(autocountApi.toggleListingResults).toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.toggleRightCanvasPanel).not.toHaveBeenCalled();
       });
     });
 
     [
-      { enabled: true, description1: 'be active', description2: 'enabled' },
-      { enabled: false, description1: 'not be active', description2: 'disabled' },
-    ].forEach((drawingCompareMode) => {
-      it(`should ${drawingCompareMode.description1} when drawing compare mode is ${drawingCompareMode.description2}`, async () => {
-        drawingCompareApi.drawingCompareMode$ = of(drawingCompareMode.enabled);
+      {
+        rightCanvasPanelData: { id: 'autoCount' },
+        isActive: true,
+        description: 'be active when the auto-count panel is open',
+      },
+      {
+        rightCanvasPanelData: undefined,
+        isActive: false,
+        description: 'not be active when no right panel is open',
+      },
+    ].forEach((data) => {
+      it(`should ${data.description}`, async () => {
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'rightCanvasPanelData')
+          .mockImplementation(signal(data.rightCanvasPanelData as RightCanvasPanelData));
 
-        expect(await firstValueFrom(config().drawingCompare.isActive$)).toBe(drawingCompareMode.enabled);
+        expect(await firstValueFrom(config().autoCount.isActive$)).toBe(data.isActive);
+      });
+    });
+  });
+
+  describe('drawingCompare', () => {
+    it('should hide the panel when panel is visible on click', () => {
+      jest.spyOn(drawingCompareApi, 'drawingComparePanelVisible').mockImplementation(signal(true));
+      drawingCompareApi.hideDrawingCompareSidePanel = jest.fn();
+
+      config().drawingCompare.onClick();
+
+      expect(drawingCompareApi.hideDrawingCompareSidePanel).toHaveBeenCalled();
+      expect(drawingCompareApi.setDrawingCompareMode).not.toHaveBeenCalled();
+    });
+
+    it('should show the panel when panel is not visible on click', () => {
+      jest.spyOn(drawingCompareApi, 'drawingComparePanelVisible').mockImplementation(signal(false));
+      drawingCompareApi.showDrawingCompareSidePanel = jest.fn();
+
+      config().drawingCompare.onClick();
+
+      expect(drawingCompareApi.showDrawingCompareSidePanel).toHaveBeenCalled();
+      expect(drawingCompareApi.setDrawingCompareMode).not.toHaveBeenCalled();
+    });
+
+    it('should not change drawingCompareMode when panel is toggled', () => {
+      jest.spyOn(drawingCompareApi, 'drawingComparePanelVisible').mockImplementation(signal(true));
+      drawingCompareApi.hideDrawingCompareSidePanel = jest.fn();
+
+      config().drawingCompare.onClick();
+
+      expect(drawingCompareApi.setDrawingCompareMode).not.toHaveBeenCalled();
+    });
+
+    [
+      { id: 'drawingCompare', isActive: true, description: 'be active when drawing compare panel is open' },
+      { id: 'other', isActive: false, description: 'not be active when a different panel is open' },
+      { id: undefined, isActive: false, description: 'not be active when no panel is open' },
+    ].forEach(({ id, isActive, description }) => {
+      it(`should ${description}`, async () => {
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'rightCanvasPanelData')
+          .mockImplementation(signal(id ? ({ id } as RightCanvasPanelData) : undefined));
+
+        expect(await firstValueFrom(config().drawingCompare.isActive$)).toBe(isActive);
       });
     });
 

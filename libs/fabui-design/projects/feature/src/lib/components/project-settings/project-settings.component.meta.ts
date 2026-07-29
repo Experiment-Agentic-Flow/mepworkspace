@@ -13,14 +13,14 @@ export const meta: ComponentMeta = {
     'Section navigation must support keyboard',
     'Form fields need associated labels via modus components',
     'Save/Revert buttons must indicate dirty state',
-    'Validation errors must be linked to their fields via aria-describedby'
+    'Validation errors must be linked to their fields via aria-describedby',
   ],
   analytics: [
     'project_settings_viewed',
     'project_settings_saved',
     'project_settings_reverted',
     'project_integration_connected',
-    'project_integration_disconnected'
+    'project_integration_disconnected',
   ],
-  relatedScenarios: []
+  relatedScenarios: [],
 };

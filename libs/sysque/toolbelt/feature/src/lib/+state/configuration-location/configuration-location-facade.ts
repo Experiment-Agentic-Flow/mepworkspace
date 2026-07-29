@@ -55,14 +55,12 @@ export class ConfigurationLocationFacade implements IConfigurationLocationFacade
 
   public folderSelection(): Observable<ConfigurationLocationPathPicker> {
     this.store.dispatch(GetFolderPath());
-    return this.store
-      .select(ConfigurationLocationSelector.selectFolderPath)
-      .pipe(
-        map((response) => ({
-          path: response.folderPath,
-          returnCode: response.statusCode
-        }))
-      );
+    return this.store.select(ConfigurationLocationSelector.selectFolderPath).pipe(
+      map((response) => ({
+        path: response.folderPath,
+        returnCode: response.statusCode,
+      }))
+    );
   }
 
   public revertConfigurationLocation(): Observable<string> {

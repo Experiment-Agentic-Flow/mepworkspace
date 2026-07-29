@@ -12,7 +12,7 @@ import {
   ClearProject,
   SelectProject,
   GetProjectDetails,
-  UpdateProject
+  UpdateProject,
 } from './projects.actions';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 

@@ -1,15 +1,26 @@
 import { NgModel, ValidationErrors } from '@angular/forms';
-import { TranslocoService } from "@jsverse/transloco";
-import { isNumber } from "@jsverse/utils";
-import { Observable, throwError } from "rxjs";
-import { CircuitProtectionDeviceType, DefaultRegulation, ElectricalConnectionType, NumberOptions, ProtectiveDevice, ProviderUiConfig, Regulation, RegulatoryAuthority, SelectionOption, SystemEarthing } from './common.models';
+import { TranslocoService } from '@jsverse/transloco';
+import { isNumber } from '@jsverse/utils';
+import { Observable, throwError } from 'rxjs';
+import {
+  CircuitProtectionDeviceType,
+  DefaultRegulation,
+  ElectricalConnectionType,
+  NumberOptions,
+  ProtectiveDevice,
+  ProviderUiConfig,
+  Regulation,
+  RegulatoryAuthority,
+  SelectionOption,
+  SystemEarthing,
+} from './common.models';
 import { AFDD, OCPD, RCD, UICONFIG_TOKEN } from './common.constants';
 
 /**
-* Determines the Phase count of the ConnectionType
-* @param connectionType
-* @returns 1 for AcSinglePhaseNeutral and 3 for others.
-*/
+ * Determines the Phase count of the ConnectionType
+ * @param connectionType
+ * @returns 1 for AcSinglePhaseNeutral and 3 for others.
+ */
 export const phaseCountFromConnectionType = (connectionType: ElectricalConnectionType): number => {
   switch (connectionType) {
     case ElectricalConnectionType.AcThreePhase:
@@ -17,7 +28,6 @@ export const phaseCountFromConnectionType = (connectionType: ElectricalConnectio
       return 3;
     case ElectricalConnectionType.AcSinglePhaseNeutral:
       return 1;
-
   }
 };
 
@@ -30,14 +40,13 @@ export const isConnectionType3Phase = (connectionType: ElectricalConnectionType)
   return phaseCountFromConnectionType(connectionType) == 3;
 };
 
-
 /**
  * Determines if the system earthing is of type TN.
  * @param phase
  * @returns true if the system earthing is of type TN.
  */
 export const isTnSystemEarthing = (systemEarthing: SystemEarthing): boolean => {
-  return SystemEarthing[systemEarthing] === "Tn";
+  return SystemEarthing[systemEarthing] === 'Tn';
 };
 
 /**
@@ -47,7 +56,11 @@ export const isTnSystemEarthing = (systemEarthing: SystemEarthing): boolean => {
  * @param ignoreDecimalPlaces Flag to determine whether or not to check the decimal places
  * @returns true if the value of type number is valid based on the numberOptions.
  */
-export const isNumberValid = (value: number | null | undefined, numberOptions: NumberOptions, ignoreDecimalPlaces: boolean = true): boolean => {
+export const isNumberValid = (
+  value: number | null | undefined,
+  numberOptions: NumberOptions,
+  ignoreDecimalPlaces: boolean = true
+): boolean => {
   if (!isNumber(value)) {
     return false;
   }
@@ -78,11 +91,11 @@ export const isNumberValid = (value: number | null | undefined, numberOptions: N
   }
 
   if (ignoreDecimalPlaces) {
-    return true
+    return true;
   }
 
   if (numberOptions.decimalPlaces !== undefined && countDecimals(value) > numberOptions.decimalPlaces) {
-    console.log("countDecimals(value): " + countDecimals(value));
+    console.log('countDecimals(value): ' + countDecimals(value));
     return false;
   }
 
@@ -102,7 +115,7 @@ export const countDecimals = (value: number): number => {
     return 0;
   }
 
-  return value.toString().split(".")[1].length || 0;
+  return value.toString().split('.')[1].length || 0;
 };
 
 /**
@@ -112,7 +125,11 @@ export const countDecimals = (value: number): number => {
  * @param coerceToMax Flag to determine whether or not to coerce to the maximum value
  * @returns Returns the checked and coerced value of type number.
  */
-export const checkAndCoerceNumber = (value: number | null | undefined, numberOptions: NumberOptions, coerceToMax: boolean = false): number => {
+export const checkAndCoerceNumber = (
+  value: number | null | undefined,
+  numberOptions: NumberOptions,
+  coerceToMax: boolean = false
+): number => {
   if (isNumberValid(value, numberOptions)) {
     return value!;
   }
@@ -131,8 +148,10 @@ export const checkAndCoerceNumber = (value: number | null | undefined, numberOpt
  * @returns Returns the coerced value of type number.
  */
 const selectAlternative = (value: number, numberOptions: NumberOptions): number => {
-  if (numberOptions.preferredAlternativeValue &&
-    isNumberValid(numberOptions.preferredAlternativeValue, numberOptions)) {
+  if (
+    numberOptions.preferredAlternativeValue &&
+    isNumberValid(numberOptions.preferredAlternativeValue, numberOptions)
+  ) {
     return numberOptions.preferredAlternativeValue;
   }
 
@@ -168,54 +187,60 @@ const selectMaxAlternative = (numberOptions: NumberOptions): number => {
 };
 
 /**
-* Creates the proper localized validation error message for value of type number based on the numberOptions.
-* @param propertyName
-* @param value
-* @param includePropertyMeasurementUnit
-* @param propertyMeasurementUnit
-* @param numberOptions
-* @param translocoService
-* @returns the proper localized validation error message for value of type number based on the numberOptions.
-*/
-export const numberValidationError = (propertyName: string, value: number, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions,
-  translocoService: TranslocoService): string => {
+ * Creates the proper localized validation error message for value of type number based on the numberOptions.
+ * @param propertyName
+ * @param value
+ * @param includePropertyMeasurementUnit
+ * @param propertyMeasurementUnit
+ * @param numberOptions
+ * @param translocoService
+ * @returns the proper localized validation error message for value of type number based on the numberOptions.
+ */
+export const numberValidationError = (
+  propertyName: string,
+  value: number,
+  includePropertyMeasurementUnit: boolean,
+  propertyMeasurementUnit: string,
+  numberOptions: NumberOptions,
+  translocoService: TranslocoService
+): string => {
   // Checks if the number must be an integer
   if ((numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0) && !Number.isInteger(value)) {
     if (includePropertyMeasurementUnit) {
-      return translocoService.translate("common.error.errorIntegerWithMeasurementUnit", {
+      return translocoService.translate('common.error.errorIntegerWithMeasurementUnit', {
         propertyName,
         min: numberOptions.minValue,
         measurementUnit: propertyMeasurementUnit,
-        minComparison: numberOptions.minValueInclusive ? "≤" : "<",
-        maxComparison: numberOptions.maxValueInclusive ? "≤" : "<",
-        max: numberOptions.maxValue
+        minComparison: numberOptions.minValueInclusive ? '≤' : '<',
+        maxComparison: numberOptions.maxValueInclusive ? '≤' : '<',
+        max: numberOptions.maxValue,
       });
     }
-    return translocoService.translate("common.error.errorInteger", {
+    return translocoService.translate('common.error.errorInteger', {
       propertyName,
       min: numberOptions.minValue,
-      minComparison: numberOptions.minValueInclusive ? "≤" : "<",
-      maxComparison: numberOptions.maxValueInclusive ? "≤" : "<",
-      max: numberOptions.maxValue
+      minComparison: numberOptions.minValueInclusive ? '≤' : '<',
+      maxComparison: numberOptions.maxValueInclusive ? '≤' : '<',
+      max: numberOptions.maxValue,
     });
   }
 
   if (includePropertyMeasurementUnit) {
-    return translocoService.translate("common.error.errorWithMeasurementUnit", {
+    return translocoService.translate('common.error.errorWithMeasurementUnit', {
       propertyName,
       min: numberOptions.minValue,
       measurementUnit: propertyMeasurementUnit,
-      minComparison: numberOptions.minValueInclusive ? "≤" : "<",
-      maxComparison: numberOptions.maxValueInclusive ? "≤" : "<",
-      max: numberOptions.maxValue
+      minComparison: numberOptions.minValueInclusive ? '≤' : '<',
+      maxComparison: numberOptions.maxValueInclusive ? '≤' : '<',
+      max: numberOptions.maxValue,
     });
   }
-  return translocoService.translate("common.error.error", {
+  return translocoService.translate('common.error.error', {
     propertyName,
     min: numberOptions.minValue,
-    minComparison: numberOptions.minValueInclusive ? "≤" : "<",
-    maxComparison: numberOptions.maxValueInclusive ? "≤" : "<",
-    max: numberOptions.maxValue
+    minComparison: numberOptions.minValueInclusive ? '≤' : '<',
+    maxComparison: numberOptions.maxValueInclusive ? '≤' : '<',
+    max: numberOptions.maxValue,
   });
 };
 
@@ -227,18 +252,18 @@ export const numberValidationError = (propertyName: string, value: number, inclu
  */
 export const numberValidationErrorShort = (propertyName: string, numberOptions: NumberOptions): string => {
   var decimalPlaces = numberOptions.decimalPlaces;
-  var minComparison = numberOptions.minValueInclusive ? "≤" : "<";
-  var maxComparison = numberOptions.maxValueInclusive ? "≤" : "<";
+  var minComparison = numberOptions.minValueInclusive ? '≤' : '<';
+  var maxComparison = numberOptions.maxValueInclusive ? '≤' : '<';
 
   // Format the values directly in the error message using decimalPlaceFormatter for precision
   const minValueNumber = decimalPlaceFormatter(numberOptions.minValue, decimalPlaces);
   const maxValueNumber = decimalPlaceFormatter(numberOptions.maxValue, decimalPlaces);
-  
+
   // Convert to strings with proper locale formatting
   // This will use the browser's locale by default, or a specific locale if provided
   const minValueStr = minValueNumber.toLocaleString(undefined, { useGrouping: true });
   const maxValueStr = maxValueNumber.toLocaleString(undefined, { useGrouping: true });
-  
+
   return `${minValueStr} ${minComparison} ${propertyName} ${maxComparison} ${maxValueStr}`;
 };
 
@@ -250,65 +275,73 @@ export const numberValidationErrorShort = (propertyName: string, numberOptions: 
  * @param translocoService
  * @returns the short validation error message for value of type number based on the numberOptions (includes an Integer Check).
  */
-export const numberValidationErrorShortWithIntegerCheck = (propertyName: string, value: number, numberOptions: NumberOptions,
-  translocoService: TranslocoService): string => {
-
-  let errorMessage = "";
+export const numberValidationErrorShortWithIntegerCheck = (
+  propertyName: string,
+  value: number,
+  numberOptions: NumberOptions,
+  translocoService: TranslocoService
+): string => {
+  let errorMessage = '';
 
   // Checks if the number must be an integer
   if ((numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0) && !Number.isInteger(value)) {
-    errorMessage += translocoService.translate("common.error.errorNotInteger") + "\n";
+    errorMessage += translocoService.translate('common.error.errorNotInteger') + '\n';
   }
 
   errorMessage += numberValidationErrorShort(propertyName, numberOptions);
-  return errorMessage
+  return errorMessage;
 };
 
 /**
-  * Validates a numeric model based on specified criteria and updates the model's validation state.
-  * 
-  * This function checks if the provided value meets the validation criteria such as being a valid number,
-  * required status, and whether it must be an integer. If the value does not meet the criteria, it updates
-  * the model's error state by calling `setNumberErrors`.
-  * 
-  * Note: The function always returns `true`, enabling it to be used in an '@if' statement.
-  * 
-  * @param {NgModel} model - The Angular `NgModel` instance associated with the numeric input. This model is
-  *                          updated if the validation fails.
-  * @param {number | null} value - The numeric value to validate. Can be `null` if no value is provided.
-  * @param {boolean} isValueValid - A flag indicating if the provided value is considered valid based on
-  *                                 custom validation logic outside this function.
-  * @param {boolean} isRequired - Specifies whether the value is required. If `true`, a `null` value is
-  *                               considered invalid.
-  * @param {boolean} mustBeInteger - Indicates whether the value must be an integer. This flag can be used
-  *                                  for additional validation but is not directly checked within this function.
-  * 
-  * @returns {boolean} Always returns `true`. The actual validation effect is applied through `setNumberErrors`.
-  */
-export const validateNumberModel = (model: NgModel, value: number | null, isValueValid: boolean, isRequired: boolean, mustBeInteger: boolean): boolean => {
-
-  let isModelValid = (value !== null) ? isValueValid : !isRequired;
+ * Validates a numeric model based on specified criteria and updates the model's validation state.
+ *
+ * This function checks if the provided value meets the validation criteria such as being a valid number,
+ * required status, and whether it must be an integer. If the value does not meet the criteria, it updates
+ * the model's error state by calling `setNumberErrors`.
+ *
+ * Note: The function always returns `true`, enabling it to be used in an '@if' statement.
+ *
+ * @param {NgModel} model - The Angular `NgModel` instance associated with the numeric input. This model is
+ *                          updated if the validation fails.
+ * @param {number | null} value - The numeric value to validate. Can be `null` if no value is provided.
+ * @param {boolean} isValueValid - A flag indicating if the provided value is considered valid based on
+ *                                 custom validation logic outside this function.
+ * @param {boolean} isRequired - Specifies whether the value is required. If `true`, a `null` value is
+ *                               considered invalid.
+ * @param {boolean} mustBeInteger - Indicates whether the value must be an integer. This flag can be used
+ *                                  for additional validation but is not directly checked within this function.
+ *
+ * @returns {boolean} Always returns `true`. The actual validation effect is applied through `setNumberErrors`.
+ */
+export const validateNumberModel = (
+  model: NgModel,
+  value: number | null,
+  isValueValid: boolean,
+  isRequired: boolean,
+  mustBeInteger: boolean
+): boolean => {
+  let isModelValid = value !== null ? isValueValid : !isRequired;
 
   if (!isModelValid) {
     setNumberErrors(model, value, isRequired, mustBeInteger);
   }
 
   return true;
-}
-    
+};
+
 /**
  * Updates the validation errors of a numeric input model based on specific criteria.
- * 
+ *
  * This function assesses the provided value against criteria such as whether it is required and whether it
  * must be an integer. Based on these checks, it constructs an object of validation errors and applies these
  * errors to the model's control. This effectively updates the model's state to reflect the validation status
  * of the input.
- * 
+ *
  * The function handles three specific validation scenarios:
  * 1. Marks the control as not valid by default.
  * 2. If the value is `null` and the field is required, it adds a 'required' error.
  * 3. If the value is not `null` and must be an integer but is not, it adds a 'notInteger' error.
- * 
+ *
  * @param {NgModel} model - The Angular `NgModel` instance associated with the numeric input. This model's
  *                          control is updated with the appropriate validation errors.
  * @param {number | null} value - The numeric value to validate. Can be `null` if no value is provided.
@@ -316,31 +349,35 @@ export const validateNumberModel = (model: NgModel, value: number | null, isValu
  *                               a 'required' error is added to the model's control.
  * @param {boolean} mustBeInteger - Indicates whether the value must be an integer. If `true` and the value
  *                                  is not an integer, a 'notInteger' error is added to the model's control.
- * 
+ *
  * @returns {void} This function does not return a value. It updates the model's control with validation errors.
  */
-export const setNumberErrors = (model: NgModel, value: number | null, isRequired: boolean, mustBeInteger: boolean): void => {
-
+export const setNumberErrors = (
+  model: NgModel,
+  value: number | null,
+  isRequired: boolean,
+  mustBeInteger: boolean
+): void => {
   const updatedErrors: ValidationErrors = { ...(model.control.errors || {}) };
-  
+
   // Mark the input control as not valid:
   updatedErrors['notValid'] = true;
 
-    // Check that a number has been entered:
+  // Check that a number has been entered:
   if (value === null) {
     if (isRequired) {
       updatedErrors['errorRequired'] = true;
     }
-  }
-  else { // (value !== null)
+  } else {
+    // (value !== null)
     // Check that the number is an integer:
-    if (mustBeInteger && (!Number.isInteger(value))) {
+    if (mustBeInteger && !Number.isInteger(value)) {
       updatedErrors['errorNotInteger'] = true;
     }
   }
 
   model.control.setErrors(updatedErrors);
-}
+};
 
 /**
  * Calculate the value for voltage drop setting limit percent
@@ -349,10 +386,14 @@ export const setNumberErrors = (model: NgModel, value: number | null, isRequired
  * @param isMinVoltChanged Determine if user changed minimum voltage at load termimals
  * @returns Limit percent calculated value
  */
-export const calcVoltageDropLimitPercent = (actual1PhaseVoltage: number, inputValue: number, isMinVoltChanged: boolean): number => {
-  var value = isMinVoltChanged ? (actual1PhaseVoltage - inputValue) : inputValue;
-  return (value / actual1PhaseVoltage * 100);
-}
+export const calcVoltageDropLimitPercent = (
+  actual1PhaseVoltage: number,
+  inputValue: number,
+  isMinVoltChanged: boolean
+): number => {
+  var value = isMinVoltChanged ? actual1PhaseVoltage - inputValue : inputValue;
+  return (value / actual1PhaseVoltage) * 100;
+};
 
 /**
  * Calculated the value for minimum voltage at load termimals
@@ -362,7 +403,7 @@ export const calcVoltageDropLimitPercent = (actual1PhaseVoltage: number, inputVa
  */
 export const calcVoltageDropMinVoltageLimit = (actual1PhaseVoltage: number, limitPercent: number): number => {
   return actual1PhaseVoltage - (limitPercent * actual1PhaseVoltage) / 100;
-}
+};
 
 /**
  * Calculated the value for voltage drop limit voltage
@@ -372,7 +413,7 @@ export const calcVoltageDropMinVoltageLimit = (actual1PhaseVoltage: number, limi
  */
 export const calcVoltageDropVoltageLimit = (singlePhaseVoltage: number, limitPercent: number): number => {
   return (limitPercent * singlePhaseVoltage) / 100;
-}
+};
 
 /**
  * Formatting number input with specified decimal places
@@ -386,7 +427,7 @@ export const decimalPlaceFormatter = (value: number, allowedDecimalPlaces: numbe
   }
 
   return Number(value?.toFixed(allowedDecimalPlaces));
-}
+};
 
 /**
  * Throws error of type Observable and triggers an Alarm, with the appropriate error/alarm message.
@@ -397,7 +438,7 @@ export const throwErrorObservableWithAlertMessage = (errorMessage: string): Obse
   console.log(errorMessage);
   alert(errorMessage);
   return throwError(() => new Error(errorMessage));
-}
+};
 
 /**
  * Gets the selection option display value.
@@ -406,11 +447,14 @@ export const throwErrorObservableWithAlertMessage = (errorMessage: string): Obse
  * @returns Returns the display value from the input selection options that corresponds to the input value,
  * if the input value is not present in the input selection options then it returns undefined.
  */
-export const getSelectionOptionDisplayValue = <T>(selectionOptions: Array<SelectionOption<T>>, value: T): string | null | undefined => {
-  var displayValue = selectionOptions.find(p => p.value == value)?.displayValue;
+export const getSelectionOptionDisplayValue = <T>(
+  selectionOptions: Array<SelectionOption<T>>,
+  value: T
+): string | null | undefined => {
+  var displayValue = selectionOptions.find((p) => p.value == value)?.displayValue;
   //console.log("getSelectionOptionDisplayValue-> displayValue: " + displayValue);
   return displayValue;
-}
+};
 
 /**
  * Gets the selection option value.
@@ -419,11 +463,14 @@ export const getSelectionOptionDisplayValue = <T>(selectionOptions: Array<Select
  * @returns Returns the value from the input selection options that corresponds to the input display value,
  * if the input display value is not present in the input selection options then it returns undefined.
  */
-export const getSelectionOptionValue = <T>(selectionOptions: Array<SelectionOption<T>>, displayValue: string | null): T | null | undefined => {
-  var value = selectionOptions.find(p => p.displayValue == displayValue)?.value;
+export const getSelectionOptionValue = <T>(
+  selectionOptions: Array<SelectionOption<T>>,
+  displayValue: string | null
+): T | null | undefined => {
+  var value = selectionOptions.find((p) => p.displayValue == displayValue)?.value;
   //console.log("getSelectionOptionValue-> value: " + value);
   return value;
-}
+};
 
 /**
  * Gets the name of the device.
@@ -431,12 +478,16 @@ export const getSelectionOptionValue = <T>(selectionOptions: Array<SelectionOpti
  * @param auto The string that represents that the device has an auto rating.
  * @returns Returns the name of the device.
  */
-export const getDeviceName = (device: ProtectiveDevice | null, auto: string, calculatedNominalRating?: number | null): string => {
+export const getDeviceName = (
+  device: ProtectiveDevice | null,
+  auto: string,
+  calculatedNominalRating?: number | null
+): string => {
   if (device == null) {
-    return "";
+    return '';
   }
 
-  let pdName = "";
+  let pdName = '';
   let manufacturerIsFalsy = !device.manufacturer;
   let familyIsFalsy = !device.family;
   let typeIsFalsy = !device.type;
@@ -450,36 +501,40 @@ export const getDeviceName = (device: ProtectiveDevice | null, auto: string, cal
 
   if (!familyIsFalsy) {
     if (!manufacturerIsFalsy) {
-      pdName += " ";
+      pdName += ' ';
     }
     pdName += device.family;
   }
 
   if (!typeIsFalsy) {
     if (!familyIsFalsy) {
-      pdName += " ";
+      pdName += ' ';
     }
     pdName += device.type;
   }
 
   if (!protectionIsFalsy) {
     if (!typeIsFalsy) {
-      pdName += " ";
+      pdName += ' ';
     }
     pdName += device.protection;
   }
 
   if (!protectionIsFalsy) {
-    pdName += " ";
+    pdName += ' ';
   }
 
   if (!namesAreFalsy && !ratingIsFalsy) {
     pdName += formatDeviceRating(device, auto, calculatedNominalRating);
   }
   return pdName;
-}
+};
 
-export function formatDeviceRating(device: ProtectiveDevice, auto: string, calculatedNominalRating?: number | null): string {
+export function formatDeviceRating(
+  device: ProtectiveDevice,
+  auto: string,
+  calculatedNominalRating?: number | null
+): string {
   const AMPERE_UNIT = 'A';
   if (device.isAutoRating) {
     if (calculatedNominalRating !== undefined && calculatedNominalRating !== null) {
@@ -494,7 +549,6 @@ export function formatDeviceRating(device: ProtectiveDevice, auto: string, calcu
 
 //Temporary solution
 export function convertRegulationToRegAuth(regulation: Regulation | null | undefined): RegulatoryAuthority {
-
   const reg = regulation ?? DefaultRegulation;
   switch (reg) {
     case Regulation.Uk:
@@ -517,22 +571,23 @@ export function convertRegulationToRegAuth(regulation: Regulation | null | undef
       return RegulatoryAuthority.UKAMD3;
     case Regulation.Vde2023:
       return RegulatoryAuthority.VDE2023;
+    case Regulation.UkAmendment4:
+      return RegulatoryAuthority.UKAMD4;
   }
 
   return RegulatoryAuthority.UKAMD2;
-
 }
 
 /**
  * Provides the UiConfig using the UICONFIG_TOKEN.
  * @param provider The array of providers for the supported clients.
-  */
-export function provideUiConfig( ...provider: ProviderUiConfig[]) {
-  return provider.map(prov => ({
+ */
+export function provideUiConfig(...provider: ProviderUiConfig[]) {
+  return provider.map((prov) => ({
     provide: UICONFIG_TOKEN,
     useValue: prov,
     multi: true,
-  }));    
+  }));
 }
 
 /**
@@ -542,7 +597,7 @@ export function provideUiConfig( ...provider: ProviderUiConfig[]) {
  */
 export function getClientApplicationName(clientConfiguration: string): string {
   const configMap: Record<string, string> = {
-    nova: "Nova"
+    nova: 'Nova',
     // Add other mappings here
   };
 
@@ -550,24 +605,28 @@ export function getClientApplicationName(clientConfiguration: string): string {
 }
 
 export function getDeviceUITypeName(deviceType: number): string {
-    switch (deviceType) {
-      case 0:
-        return 'OCPD';
-      case 1:
-        return 'RCD';
-      case 2:
-        return 'AFDD';
-      default:
-        return 'Unknown';
-    }
+  switch (deviceType) {
+    case 0:
+      return 'OCPD';
+    case 1:
+      return 'RCD';
+    case 2:
+      return 'AFDD';
+    default:
+      return 'Unknown';
+  }
 }
 
-export function getCircuitProtectionDeviceType (deviceField: string): CircuitProtectionDeviceType {
-  switch(deviceField) {
-    case OCPD: return CircuitProtectionDeviceType.Ocpd;
-    case RCD: return CircuitProtectionDeviceType.AddOnRcd;
-    case AFDD: return CircuitProtectionDeviceType.AddOnAfdd;
-    default: return "unknown" as any;
+export function getCircuitProtectionDeviceType(deviceField: string): CircuitProtectionDeviceType {
+  switch (deviceField) {
+    case OCPD:
+      return CircuitProtectionDeviceType.Ocpd;
+    case RCD:
+      return CircuitProtectionDeviceType.AddOnRcd;
+    case AFDD:
+      return CircuitProtectionDeviceType.AddOnAfdd;
+    default:
+      return 'unknown' as any;
   }
 }
 
@@ -578,7 +637,11 @@ export function getCircuitProtectionDeviceType (deviceField: string): CircuitPro
  * @param notApplicableLabel The label to use when the number of supports is 0.
  * @returns The number of circuits per support as a string, or the "not applicable" label if supports is 0.
  */
-export const getNumberOfCircuitsPerSupport = (noOfSupports: number | null, noInGroup: number | null, notApplicableLabel: string): string => {
+export const getNumberOfCircuitsPerSupport = (
+  noOfSupports: number | null,
+  noInGroup: number | null,
+  notApplicableLabel: string
+): string => {
   return noInGroup == null || noOfSupports == null || noOfSupports <= 0
     ? notApplicableLabel
     : Math.ceil(noInGroup / noOfSupports).toString();

@@ -1,109 +1,129 @@
 @if (loading && loadingOptions && truePowerOptions) {
-    <div class="common-content-area" *transloco="let t">
-        <div class="common-content-area-section-header-text">
-            <label>{{t('load.loading.loadingSettings')}}</label>&nbsp;
-        </div>
-    
-        <div class="common-nav-list-item" style="padding: 16px 0px 0px 0px;">
-            <!--Design Current-->
-            <div id="designCurrentBlock" class="modus-text-input" style="width:170px;" [class.disabled]="!isInputEnabledSignal()">
-                <div>
-                    <label class="label-text-normal">{{t('load.loading.designCurrent')}} (A)</label>
-                    @if (showDesignCurrentAdditionalInfo()) {
-                        <mat-icon id="designCurrentAdditionalInfo" class="modus-icons help-icon"
-                            style="padding-left:8px;" matTooltip="{{loadingOptions!.current.additionalInfo}}"
-                            matTooltipClass="large-tooltip">help
-                        </mat-icon>
-                    }
-                </div>
-                <div class="input-container medium" [class.error]="!isValidDesignCurrent">
-                    <input id="designCurrentA" 
-                        name="{{designCurrentInputName}}" 
-                        type="number" 
-                        [placeholder]="t('load.loading.designCurrent')"
-                        #designCurrentModel="ngModel"
-                        [(ngModel)]="loading.current" 
-                        (input)="onDesignCurrentEditing(designCurrentModel)"
-                        (change)="onDesignCurrentEditComplete(designCurrentModel.value)"
-                        autocomplete="off"
-                        />
-                </div>
-                @if (!isValidDesignCurrent) {
-                    <label class="sub-text error">
-                        {{getStringError(t('load.loading.designCurrent') + ' (A)', loadingOptions.current)}}
-                    </label>
-                }
-            </div>
-    
-            <!--True Power-->
-            <div id="truePowerBlock" class="modus-text-input" style="width:170px;" 
-                [class.disabled]="!hasVoltage() || !isInputEnabledSignal()">
-                <label class="label-text-normal">{{t('load.loading.truePower')}} (W)</label>
-                <div class="input-container medium" [class.error]="!isValidTruePower && hasVoltage()">
-
-                    <input id="truePower" 
-                        name="{{truePowerInputName}}" 
-                        type="number" 
-                        [placeholder]="truePowerPlaceholder"
-                        #truePowerModel="ngModel"
-                        [(ngModel)]="truePower"
-                        (input)="onTruePowerEditing(truePowerModel)"
-                        (change)="onTruePowerEditComplete(truePowerModel.value)" 
-                        />
-                </div>
-                @if (!isValidTruePower && hasVoltage()) {
-                    <label class="sub-text error common-whiteSpacePreLine">
-                        {{getStringErrorWithIntegerCheck(t('load.loading.truePower') + ' (W)', truePowerModel.value, truePowerOptions)}}
-                    </label>
-                }
-            </div>
-    
-            <!--Power Factor-->
-            <div class="modus-text-input" style="width:170px;" [class.disabled]="!isInputEnabledSignal()">
-                <label class="label-text-normal">{{t('load.loading.powerFactor')}}</label>
-                <div class="input-container medium" [class.error]="!isValidPowerFactor">
-
-                    <input id="powerFactor" 
-                        name="{{powerFactorInputName}}"
-                        type="number" 
-                        step="0.1"
-                        [placeholder]="t('load.loading.powerFactor')" 
-                        #powerFactorModel="ngModel"
-                        [(ngModel)]="loading.powerFactor" 
-                        (input)="onPowerFactorEditing(powerFactorModel)"
-                        (change)="onPowerFactorEditComplete(powerFactorModel.value)" 
-                        />
-                </div>
-                @if (!isValidPowerFactor) {
-                    <label class="sub-text error">
-                        {{getStringError(t('load.loading.powerFactor'), loadingOptions.powerFactor)}}
-                    </label>
-                }
-            </div>
-    
-            <!--Third Harmonic-->
-            <div class="modus-text-input" style="width:170px;" [class.disabled]="!isInputEnabledSignal()">
-                <label class="label-text-normal">{{t('load.loading.thirdHarmonic')}} (%)</label>
-                <div class="input-container medium" [class.error]="!isValidThirdHarmonic">
-
-                    <input id="thirdHarmonicPercentage" 
-                        name="{{thirdHarmonicInputName}}" 
-                        type="number" 
-                        step="0.01"
-                        [placeholder]="t('load.loading.thirdHarmonic')"
-                        #thirdHarmonicModel="ngModel"
-                        [(ngModel)]="loading.thirdHarmonic" 
-                        (input)="onThirdHarmonicEditing(thirdHarmonicModel)"
-                        (change)="onThirdHarmonicEditComplete(thirdHarmonicModel.value)" 
-                        />
-                        
-                </div>
-                @if (!isValidThirdHarmonic) {
-                    <label class="sub-text error">
-                        {{getStringError(t('load.loading.thirdHarmonic') + ' (%)', loadingOptions.thirdHarmonic)}}
-                    </label>
-                }
-            </div>
-        </div>
+  <div class="common-content-area" *transloco="let t">
+    <div class="common-content-area-section-header-text">
+      <label>{{ t('load.loading.loadingSettings') }}</label
+      >&nbsp;
     </div>
+
+    <div class="common-nav-list-item" style="padding: 16px 0px 0px 0px">
+      <!--Design Current-->
+      <div
+        id="designCurrentBlock"
+        class="modus-text-input"
+        style="width: 170px"
+        [class.disabled]="!isInputEnabledSignal()"
+      >
+        <div>
+          <label class="label-text-normal">{{ t('load.loading.designCurrent') }} (A)</label>
+          @if (showDesignCurrentAdditionalInfo()) {
+            <mat-icon
+              id="designCurrentAdditionalInfo"
+              class="modus-icons help-icon"
+              style="padding-left: 8px"
+              matTooltip="{{ loadingOptions!.current.additionalInfo }}"
+              matTooltipClass="large-tooltip"
+              >help
+            </mat-icon>
+          }
+        </div>
+        <div class="input-container medium" [class.error]="!isValidDesignCurrent">
+          <input
+            id="designCurrentA"
+            name="{{ designCurrentInputName }}"
+            type="number"
+            [placeholder]="t('load.loading.designCurrent')"
+            #designCurrentModel="ngModel"
+            [(ngModel)]="loading.current"
+            (input)="onDesignCurrentEditing(designCurrentModel)"
+            (change)="onDesignCurrentEditComplete(designCurrentModel.value)"
+            autocomplete="off"
+          />
+        </div>
+        @if (!isValidDesignCurrent) {
+          <label class="sub-text error">
+            {{ getStringError(t('load.loading.designCurrent') + ' (A)', loadingOptions.current) }}
+          </label>
+        }
+      </div>
+
+      <!--True Power-->
+      <div
+        id="truePowerBlock"
+        class="modus-text-input"
+        style="width: 170px"
+        [class.disabled]="!hasVoltage() || !isInputEnabledSignal()"
+      >
+        <label class="label-text-normal">{{ t('load.loading.truePower') }} (W)</label>
+        <div class="input-container medium" [class.error]="!isValidTruePower && hasVoltage()">
+          <input
+            id="truePower"
+            name="{{ truePowerInputName }}"
+            type="number"
+            [placeholder]="truePowerPlaceholder"
+            #truePowerModel="ngModel"
+            [(ngModel)]="truePower"
+            (input)="onTruePowerEditing(truePowerModel)"
+            (change)="onTruePowerEditComplete(truePowerModel.value)"
+          />
+        </div>
+        @if (!isValidTruePower && hasVoltage()) {
+          <label class="sub-text error common-whiteSpacePreLine">
+            {{
+              getStringErrorWithIntegerCheck(
+                t('load.loading.truePower') + ' (W)',
+                truePowerModel.value,
+                truePowerOptions
+              )
+            }}
+          </label>
+        }
+      </div>
+
+      <!--Power Factor-->
+      <div class="modus-text-input" style="width: 170px" [class.disabled]="!isInputEnabledSignal()">
+        <label class="label-text-normal">{{ t('load.loading.powerFactor') }}</label>
+        <div class="input-container medium" [class.error]="!isValidPowerFactor">
+          <input
+            id="powerFactor"
+            name="{{ powerFactorInputName }}"
+            type="number"
+            step="0.1"
+            [placeholder]="t('load.loading.powerFactor')"
+            #powerFactorModel="ngModel"
+            [(ngModel)]="loading.powerFactor"
+            (input)="onPowerFactorEditing(powerFactorModel)"
+            (change)="onPowerFactorEditComplete(powerFactorModel.value)"
+          />
+        </div>
+        @if (!isValidPowerFactor) {
+          <label class="sub-text error">
+            {{ getStringError(t('load.loading.powerFactor'), loadingOptions.powerFactor) }}
+          </label>
+        }
+      </div>
+
+      <!--Third Harmonic-->
+      <div class="modus-text-input" style="width: 170px" [class.disabled]="!isInputEnabledSignal()">
+        <label class="label-text-normal">{{ t('load.loading.thirdHarmonic') }} (%)</label>
+        <div class="input-container medium" [class.error]="!isValidThirdHarmonic">
+          <input
+            id="thirdHarmonicPercentage"
+            name="{{ thirdHarmonicInputName }}"
+            type="number"
+            step="0.01"
+            [placeholder]="t('load.loading.thirdHarmonic')"
+            #thirdHarmonicModel="ngModel"
+            [(ngModel)]="loading.thirdHarmonic"
+            (input)="onThirdHarmonicEditing(thirdHarmonicModel)"
+            (change)="onThirdHarmonicEditComplete(thirdHarmonicModel.value)"
+          />
+        </div>
+        @if (!isValidThirdHarmonic) {
+          <label class="sub-text error">
+            {{ getStringError(t('load.loading.thirdHarmonic') + ' (%)', loadingOptions.thirdHarmonic) }}
+          </label>
+        }
+      </div>
+    </div>
+  </div>
 }

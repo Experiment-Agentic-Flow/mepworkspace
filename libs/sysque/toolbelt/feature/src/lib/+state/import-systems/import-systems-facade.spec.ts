@@ -62,7 +62,7 @@ describe('ImportSystemsFacade', () => {
 
   it('should get all import systems', (done) => {
     const filePath = 'file-path';
-    const systems = ["system1", "system2", "system3"];
+    const systems = ['system1', 'system2', 'system3'];
     const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(systems));
     const result = facade.getAllImportSystems(filePath);
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetAllImportSystems, [filePath]);
@@ -71,15 +71,15 @@ describe('ImportSystemsFacade', () => {
         expect(value).toEqual(systems);
         done();
       },
-      error: done
+      error: done,
     });
   });
 
   it('should get all systems from configuration', (done) => {
-    const systems = ["system1", "system2", "system3"];
+    const systems = ['system1', 'system2', 'system3'];
     const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(systems));
-  
-    facade.getSystemsFromConfiguration().subscribe(result => {
+
+    facade.getSystemsFromConfiguration().subscribe((result) => {
       expect(spy).toHaveBeenCalledWith(GlobalConstants.GetSystemsFromConfiguration);
       expect(result).toEqual(systems);
       done();
@@ -101,14 +101,14 @@ describe('ImportSystemsFacade', () => {
     const filePath = 'file-path';
     const spy = jest
       .spyOn(backendService.messageHandler, 'sendRequestAsync')
-      .mockReturnValue(Promise.resolve(SystemManagerExportReturnCodes.Success));  
+      .mockReturnValue(Promise.resolve(SystemManagerExportReturnCodes.Success));
     facade.importSystemsLogic(dictionary, filePath).subscribe({
       next: (result) => {
         expect(spy).toHaveBeenCalledWith(GlobalConstants.ImportSystemsLogic, [dictionary, filePath]);
         expect(result).toEqual(SystemManagerExportReturnCodes.Success);
         done();
       },
-      error: done
+      error: done,
     });
   });
 });

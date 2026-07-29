@@ -1,35 +1,36 @@
 # EstMep - Estimate Item Takeoff on Drawing-Bearing Estimate (UI) Test Plan
 
-Jira: HON-38489
-
 ## Application Overview
 
 This test verifies the **Estimate Item Takeoff** workflow specifically on **drawing-bearing estimates** — estimates that have an associated PDF/PNG drawing that has been:
+
 1. Uploaded to the Trimble Platform
 2. Converted by the Trimble Conversion service (SVG+PNG output)
 3. Calibrated with a scale (e.g., Imperial 1-inch=10-feet for graphical takeoff)
 
 The test navigates to an Estimate detail page (`/estimate-takeoff`) that displays:
+
 - **Left sidebar** with takeoff sources (Library, Favorites, Assemblies, Estimate Assemblies, **Estimate Item**, **Audit Trail**)
 - **Central canvas** rendering the calibrated drawing via the graphical takeoff component
 - **Audit Trail grid** showing one row per takeoff event
 
 The scenario creates a single line item via the **Create and Takeoff Estimate Item** panel and verifies the resulting audit-trail row, confirming that:
+
 1. The drawing column correctly displays the drawing name (not "No drawing")
 2. All user-entered data (description, count, pricing, labor) flows through to the audit trail
 3. Formula-derived columns (netPrice, priceTotal, laborTotal, discountMultiplier) are verified by reading their values directly from the backend POST response
 
 ## Key Differences from Standard Takeoff Test
 
-| Aspect | Standard Takeoff | Drawing-Bearing Takeoff |
-|--------|------------------|------------------------|
-| **Estimate Source** | API-seeded, no drawing | Worker-scoped shared fixture (persistent across test runs) |
-| **Drawing** | None | Calibrated PDF/PNG (foundation-grid.png) |
-| **Canvas** | Not visible | Visible, showing drawing + grid overlay |
-| **Auto-Provisioning** | N/A | Fixture auto-provisions estimate + drawing if IDs empty |
-| **IDs Persistence** | N/A | IDs auto-saved to dev-env.json for faster subsequent runs |
-| **drawingId Assertion** | N/A (not drawing-bearing) | Verified to contain actual drawing name, not "No drawing" |
-| **Formula Columns** | Included in grid verification | Verified via backend POST response (formula values read directly) |
+| Aspect                  | Standard Takeoff              | Drawing-Bearing Takeoff                                           |
+| ----------------------- | ----------------------------- | ----------------------------------------------------------------- |
+| **Estimate Source**     | API-seeded, no drawing        | Worker-scoped shared fixture (persistent across test runs)        |
+| **Drawing**             | None                          | Calibrated PDF/PNG (foundation-grid.png)                          |
+| **Canvas**              | Not visible                   | Visible, showing drawing + grid overlay                           |
+| **Auto-Provisioning**   | N/A                           | Fixture auto-provisions estimate + drawing if IDs empty           |
+| **IDs Persistence**     | N/A                           | IDs auto-saved to dev-env.json for faster subsequent runs         |
+| **drawingId Assertion** | N/A (not drawing-bearing)     | Verified to contain actual drawing name, not "No drawing"         |
+| **Formula Columns**     | Included in grid verification | Verified via backend POST response (formula values read directly) |
 
 ## Test Scenario
 
@@ -37,12 +38,14 @@ The scenario creates a single line item via the **Create and Takeoff Estimate It
 
 **Spec file:** `src/tests/est-mep/estimate-item-takeoff-with-drawing.spec.ts`
 
-**Seed:** `src/tests/est-mep/drawing.seed.spec.ts`  
+**Seed:** `src/tests/est-mep/drawing.seed.spec.ts`
+
 - Creates project → estimate → uploads drawing → calibrates scale
 - Auto-saves IDs to dev-env.json on first run
 - Subsequent runs reuse the saved estimate (idempotent)
 
-**Worker-scoped fixture:** `sharedDrawingTakeoffEstimate` (in `src/fixtures/index.ts`)  
+**Worker-scoped fixture:** `sharedDrawingTakeoffEstimate` (in `src/fixtures/index.ts`)
+
 - Auto-provision flow:
   1. Checks if IDs are set in dev-env.json
   2. If empty: calls `provisionDrawingEstimateIfMissing()` → subprocess runs seed
@@ -89,19 +92,19 @@ The scenario creates a single line item via the **Create and Takeoff Estimate It
 
 #### Assertions
 
-| Column | Expected Value | Notes |
-|--------|-----------------|-------|
-| `description` | "Test Outlet Item" | User text |
-| `count` | 5 | Numeric |
-| `price` | 12.50 | User input (optional) |
-| `priceQuantity` | "Each" | User input (optional) |
-| `labor` | 0.5 | User input (optional) |
-| `laborQuantity` | "Hour" | User input (optional) |
-| `drawingId` | Drawing name (e.g., "foundation-grid") | NOT "No drawing" |
-| `netPrice` | Backend-computed value | Formula-derived; verified from POST response |
-| `priceTotal` | Backend-computed value | Formula-derived; verified from POST response |
-| `laborTotal` | Backend-computed value | Formula-derived; verified from POST response |
-| `discountMultiplier` | Backend-computed value | Formula-derived; verified from POST response |
+| Column               | Expected Value                         | Notes                                        |
+| -------------------- | -------------------------------------- | -------------------------------------------- |
+| `description`        | "Test Outlet Item"                     | User text                                    |
+| `count`              | 5                                      | Numeric                                      |
+| `price`              | 12.50                                  | User input (optional)                        |
+| `priceQuantity`      | "Each"                                 | User input (optional)                        |
+| `labor`              | 0.5                                    | User input (optional)                        |
+| `laborQuantity`      | "Hour"                                 | User input (optional)                        |
+| `drawingId`          | Drawing name (e.g., "foundation-grid") | NOT "No drawing"                             |
+| `netPrice`           | Backend-computed value                 | Formula-derived; verified from POST response |
+| `priceTotal`         | Backend-computed value                 | Formula-derived; verified from POST response |
+| `laborTotal`         | Backend-computed value                 | Formula-derived; verified from POST response |
+| `discountMultiplier` | Backend-computed value                 | Formula-derived; verified from POST response |
 
 #### Timeout & Retries
 
@@ -153,6 +156,7 @@ sharedDrawingTakeoffEstimate: {
 ```
 
 **Setup:**
+
 1. Reuses `loggedInContext` fixture (established auth)
 2. Checks config for IDs
 3. If missing: auto-provisions via seed subprocess
@@ -160,6 +164,7 @@ sharedDrawingTakeoffEstimate: {
 5. Confirms scale is set
 
 **Cleanup:**
+
 - No estimate/project/drawing deletion (persistent)
 - Only APIRequestContext disposed
 
@@ -195,15 +200,18 @@ sharedDrawingTakeoffEstimate: {
 ## CI/CD Compatibility
 
 ✅ **Single-browser, single-login model**
+
 - Auth cached; one login per test run
 - Estimate persists across runs (no re-creation unless IDs cleared)
 
 ✅ **Auto-provisioning with no manual setup**
+
 - Test always works whether IDs are pre-set or empty
 - Seed runs as subprocess on first execution
 - IDs auto-saved for subsequent runs
 
 ✅ **Deterministic retry behavior**
+
 - Grid polling with cardinality check prevents flaky assertions
 - Drawing calibration validated upfront (fail early, not mid-test)
 

@@ -5,22 +5,22 @@
 // spec: specs/est-mep-estimate-custom-library-item-takeoff-length.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import type { IEstimateLineItem } from "../../core/configuration/types";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { EstimatePage } from "../../pages/estimate.page";
-import { generateRunId } from "../../utils/run-id";
+import { test, expect } from '../../fixtures/index';
+import type { IEstimateLineItem } from '../../core/configuration/types';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { EstimatePage } from '../../pages/estimate.page';
+import { generateRunId } from '../../utils/run-id';
 
 /**
  * Length-based Custom Library item takeoff via UI (with audit-trail
  * validation).
  *
- * Builds on HON-38417's count-based Custom Library infrastructure (the
+ * Builds on 's count-based Custom Library infrastructure (the
  * {@link LibraryTabPage} POM, the {@link LibraryTakeoffPanelPage} POM,
  * the {@link CustomLibraries} API client, and the backend-driven
  * `AuditTrailGridPage.verifyRowFromBackend` validator) and exercises
  * the **length-based** path of the Library Takeoff side panel —
- * distinct from HON-38417's count-based path. Both scenarios route
+ * distinct from 's count-based path. Both scenarios route
  * through the same Items-tab catalog search surface, the same Library
  * Takeoff side panel, and the same `/components/create` orchestrator
  * endpoint; the material difference is the `measureType` of the
@@ -28,7 +28,7 @@ import { generateRunId } from "../../utils/run-id";
  * time.
  *
  * Why an API-driven setup
- *   Same rationale as HON-38417: list-level creation is done via the
+ *   Same rationale as : list-level creation is done via the
  *   List Management API (`POST /contentlistmanager/contentlist/lists`)
  *   rather than driving the Item Library UI, keeping the UI test
  *   focused on the takeoff flow under test. See
@@ -64,8 +64,8 @@ import { generateRunId } from "../../utils/run-id";
  *      mid-test failure.
  */
 
-test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)", () => {
-  // Same 300 s budget as HON-38417. The length-based scenario adds the
+test.describe('Estimate Items Tab — Custom Library length-based takeoff (UI)', () => {
+  // Same 300 s budget as . The length-based scenario adds the
   // same two extra API round-trips on setup (residual cleanup + create
   // list/item) and one extra DELETE on teardown. The dblclick
   // orchestration's worst-case retry budget remains the dominant cost.
@@ -100,10 +100,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // easier to correlate with the test narrative.
     if (createdLineItemId && estimateIdForCleanup) {
       try {
-        await estimatesApi.deleteLineItem(
-          estimateIdForCleanup,
-          createdLineItemId
-        );
+        await estimatesApi.deleteLineItem(estimateIdForCleanup, createdLineItemId);
       } catch (e) {
         // `console.error` (not warn) — CI log dashboards surface
         // error-level lines prominently while collapsing warnings,
@@ -112,9 +109,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
         // worker runs.
         console.error(
           `[EstimateCustomLibraryLengthTakeoff] Failed to delete line item ${createdLineItemId} ` +
-            `from estimate ${estimateIdForCleanup}: ${
-              e instanceof Error ? e.message : String(e)
-            }`
+            `from estimate ${estimateIdForCleanup}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
@@ -132,9 +127,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
         // the next test's setup.
         console.error(
           `[EstimateCustomLibraryLengthTakeoff] Failed to delete Custom Library ` +
-            `list ${createdCustomLibraryListId}: ${
-              e instanceof Error ? e.message : String(e)
-            }`
+            `list ${createdCustomLibraryListId}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
@@ -144,8 +137,9 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     createdCustomLibraryListId = undefined;
   });
 
-  test("take off a length-based Custom Library item and verify audit-trail row", async ({
+  test('take off a length-based Custom Library item and verify audit-trail row', async ({
     page,
+    envConfig,
     sharedTakeoffEstimate,
     customLibrariesApi,
   }) => {
@@ -169,7 +163,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // AND the audit-trail row (visible AFTER takeoff), so a headed run
     // shows meaningful pricing / labor data at every step.
     //
-    // Why these specific values — mirrors HON-38417's rationale:
+    // Why these specific values — mirrors 's rationale:
     //   - `catalogNumber`: runId-suffixed to avoid residual collisions.
     //   - `size`: typical MEP catalog string — renders verbatim in the
     //     audit-trail `sizeString` cell with no locale-formatting.
@@ -188,7 +182,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     //     audit-trail `labor` column. Produces a non-trivial
     //     `laborTotal` once multiplied by the length quantity.
     const catalogNumber = `CL-LEN-${runId}`;
-    const sizeString = "1/2 in";
+    const sizeString = envConfig.testData.customLibrarySizeString;
     const unitPrice = 25.5;
     const discountMultiplier = 1;
     const priceQuantity = 1;
@@ -207,7 +201,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // The `deleteResidualLists` method's minimum-prefix guard rejects
     // accidental empty / single-char passes.
     // -------------------------------------------------------------------------
-    await customLibrariesApi.deleteResidualLists("E2E-CL-Length-");
+    await customLibrariesApi.deleteResidualLists('E2E-CL-Length-');
 
     // -------------------------------------------------------------------------
     // Step 1b — Provision the length-based Custom Library: one
@@ -221,16 +215,13 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // mount the Length input instead of the Count input when a user
     // selects this item.
     // -------------------------------------------------------------------------
-    const { list, item } = await customLibrariesApi.createLengthBasedCustomLibrary(
-      customLibraryName,
-      {
-        catalogNumber,
-        size: sizeString,
-        unitPrice,
-        netPrice,
-        laborHours,
-      }
-    );
+    const { list, item } = await customLibrariesApi.createLengthBasedCustomLibrary(customLibraryName, {
+      catalogNumber,
+      size: sizeString,
+      unitPrice,
+      netPrice,
+      laborHours,
+    });
 
     // Sanity check — the create helper already throws on missing ids
     // but the assertion message here gives a clearer narrative if the
@@ -240,27 +231,23 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // cleanup guard correctly skips DELETE when the POST returned no id.
     expect(
       list.id,
-      `Custom Library list creation must return a non-empty id. ` +
-        `Response: ${JSON.stringify(list)}`
+      `Custom Library list creation must return a non-empty id. ` + `Response: ${JSON.stringify(list)}`
     ).toBeTruthy();
     expect(
       item.id,
-      `Custom Library item creation must return a non-empty id. ` +
-        `Response: ${JSON.stringify(item)}`
+      `Custom Library item creation must return a non-empty id. ` + `Response: ${JSON.stringify(item)}`
     ).toBeTruthy();
     createdCustomLibraryListId = list.id;
 
     // -------------------------------------------------------------------------
     // Step 3 — Land on /all-estimates, wait for the seeded estimate
-    // row, and double-click into it. Same orchestration chain HON-38253
-    // / HON-38344 / HON-38417 document; see the HON-38253 spec for the
+    // row, and double-click into it. Same orchestration chain 
+    // document; see the  spec for the
     // full resolver-cancel rationale.
     // -------------------------------------------------------------------------
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
     await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);
@@ -273,7 +260,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // a prior worker test left a different provider selected.
     // -------------------------------------------------------------------------
     const itemsTab = await estimatePage.openLibraryTab();
-    await itemsTab.ensureProvider("Custom Library");
+    await itemsTab.ensureProvider('Custom Library');
 
     // -------------------------------------------------------------------------
     // Step 5 — Search for the Custom Library by description. With a
@@ -288,15 +275,14 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
 
     // Register the create-POST listener BEFORE clicking Takeoff so the
     // listener catches the request the Commit click fires
-    // (HON-38228 race-prevention pattern; see HON-38253 / HON-38344
+    // ( race-prevention pattern; see 
     // specs for the original rationale). The predicate matches on URL
     // + method only — asserting `.ok()` after the await surfaces the
     // real server status in the failure message rather than leaving
     // `waitForResponse` blocked indefinitely on a 4xx.
     const createLineItemResponse = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) &&
-        resp.request().method() === "POST",
+        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) && resp.request().method() === 'POST',
       { timeout: 60_000 }
     );
 
@@ -330,9 +316,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
       // Surface the server's real error rather than letting a
       // downstream JSON-parse exception consume the failure with a
       // less-useful trace.
-      const body = await createResponse
-        .text()
-        .catch(() => "<unreadable body>");
+      const body = await createResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[EstimateCustomLibraryLengthTakeoff] POST /estimatelineitem/v1/.../components/create ` +
           `returned ${createResponse.status()} ${createResponse.statusText()} — ${body}`
@@ -375,7 +359,7 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     // Step 8b — Verify the audit-trail grid was updated.
     //
     // Coverage is driven by the `created` POST response shape — same
-    // backend-driven strategy as HON-38417. One per-call invariant
+    // backend-driven strategy as . One per-call invariant
     // overrides a response-derived value:
     //
     //   - `catalog: "Custom Library"` — the Source column's
@@ -385,12 +369,12 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
     //     translation in `BACKEND_TO_GRID_FIELD` would force every
     //     provider scenario to share one canonical translation table.
     //     Per-spec `extraInvariants` is the cleaner fit — same
-    //     pattern HON-38417 and HON-38344 use.
+    //     pattern  and  use.
     // -------------------------------------------------------------------------
     const auditTrail = await estimatePage.openAuditTrailTab();
     await auditTrail.verifyRowFromBackend(created, {
       extraInvariants: {
-        catalog: "Custom Library",
+        catalog: 'Custom Library',
         // For length-based items the grid renders the entered quantity
         // in the "length" column (not "count"). The shared
         // BACKEND_TO_GRID_FIELD mapping routes `quantity → count` and
@@ -401,19 +385,19 @@ test.describe("Estimate Items Tab — Custom Library length-based takeoff (UI)",
         // verifyRowFromBackend and go directly into expectedNumericCells,
         // so `count: 0` is an active assertion (not skipped).
         // Same pattern used by estimate-trade-service-item-takeoff-length
-        // (HON-38343).
+        //.
         count: 0,
         length: lengthQuantity,
       },
     });
 
-    // WBS stop-gap check — same rationale as HON-38417. Until
+    // WBS stop-gap check — same rationale as . Until
     // WBS-aware audit-trail verification exists as a dedicated effort,
     // assert every WBS column that rendered in the grid displays an
     // empty cell for this row. The takeoff flow above never selects a
     // WBS tag, so per the user contract the cell must be empty whether
     // or not the column is present. Remove this call alongside the
-    // equivalent call in HON-38417's spec once full WBS coverage lands.
+    // equivalent call in 's spec once full WBS coverage lands.
     await auditTrail.expectWbsCellsEmpty(created, { timeout: 10_000 });
   });
 });

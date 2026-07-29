@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, input, output, ElementRef, inject, DestroyRef, OnDestroy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+  ElementRef,
+  inject,
+  OnDestroy,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcSwitchComponent,
@@ -8,6 +17,18 @@ import {
   ModusWcButton,
 } from '@hcworkspace/fabui-design/ui-components';
 import { ModeSettingsOverride, SelectionMode, ViewerStateConfig } from '@hcworkspace/fabui-design/shared/data-access';
+
+interface DimensionLegendItem {
+  color: string;
+  label: string;
+}
+
+const DIMENSION_LEGEND_ITEMS: DimensionLegendItem[] = [
+  { color: '#e91e8c', label: 'End-to-end (pink)' },
+  { color: '#2e7d32', label: 'Center-to-center (green)' },
+  { color: '#0063a3', label: 'Bounding box XYZ' },
+  { color: '#6a6e79', label: 'Parallel spacing' },
+];
 
 @Component({
   selector: 'fabui-mode-settings-dropdown',
@@ -31,8 +52,20 @@ export class ModeSettingsDropdownComponent implements OnDestroy {
   currentOverride = input.required<ModeSettingsOverride>();
   stateDefaults = input.required<ViewerStateConfig>();
 
+  /** When true, shows shop-worker measurement / bbox / ghost toggles below mode settings. */
+  showShopVisualSettings = input(false);
+  shopShowMeasurements = input(false);
+  shopShowBoundingBox = input(false);
+  shopShowGhosting = input(false);
+
   overrideChanged = output<ModeSettingsOverride>();
+  shopMeasurementsToggled = output<void>();
+  shopBoundingBoxToggled = output<void>();
+  shopGhostingToggled = output<void>();
   closed = output<void>();
+
+  readonly legendOpen = signal(false);
+  readonly legendItems = DIMENSION_LEGEND_ITEMS;
 
   private readonly onPointerDown = (ev: Event) => {
     if (!this.isOpen()) return;
@@ -70,6 +103,22 @@ export class ModeSettingsDropdownComponent implements OnDestroy {
   onSelectionModeChange(mode: SelectionMode): void {
     if (this.currentOverride().selectionMode === mode) return;
     this.emitUpdate({ selectionMode: mode });
+  }
+
+  onShopMeasurementsToggle(): void {
+    this.shopMeasurementsToggled.emit();
+  }
+
+  onShopBoundingBoxToggle(): void {
+    this.shopBoundingBoxToggled.emit();
+  }
+
+  onShopGhostingToggle(): void {
+    this.shopGhostingToggled.emit();
+  }
+
+  toggleLegend(): void {
+    this.legendOpen.update((open) => !open);
   }
 
   private emitUpdate(partial: Partial<ModeSettingsOverride>): void {

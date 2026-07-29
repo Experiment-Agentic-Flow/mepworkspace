@@ -1,9 +1,9 @@
 // Color Palette
-$primary: #2563eb;      // Premium tech blue
-$dark-text: #0f172a;    // Slate dark
-$bg-color: #f8fafc;     // Soft off-white
-$warning: #f59e0b;      // Amber accent for WIP status
-$danger: #ef4444;       // Modern red for destructive actions (New)
+$primary: #2563eb; // Premium tech blue
+$dark-text: #0f172a; // Slate dark
+$bg-color: #f8fafc; // Soft off-white
+$warning: #f59e0b; // Amber accent for WIP status
+$danger: #ef4444; // Modern red for destructive actions (New)
 
 .home-container {
   display: flex;
@@ -11,7 +11,13 @@ $danger: #ef4444;       // Modern red for destructive actions (New)
   align-items: center;
   min-height: 75vh;
   background-color: $bg-color;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   padding: 2rem;
 }
 
@@ -20,10 +26,12 @@ $danger: #ef4444;       // Modern red for destructive actions (New)
   background: #ffffff;
   padding: 3.5rem 3rem;
   border-radius: 24px;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+  box-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.05),
+    0 10px 10px -5px rgba(0, 0, 0, 0.02);
   max-width: 500px;
   width: 100%;
-  
+
   // Slide up and fade-in when page loads
   animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -31,7 +39,7 @@ $danger: #ef4444;       // Modern red for destructive actions (New)
 .icon-container {
   font-size: 3.5rem;
   margin-bottom: 1.5rem;
-  
+
   .gear-icon {
     display: inline-block;
     animation: infiniteSpin 6s linear infinite;
@@ -45,7 +53,7 @@ $danger: #ef4444;       // Modern red for destructive actions (New)
   letter-spacing: -0.025em;
   margin-bottom: 1.5rem;
   line-height: 1.2;
-  
+
   .highlight {
     color: $primary;
     background: linear-gradient(120deg, $primary, #3b82f6);
@@ -66,7 +74,7 @@ $danger: #ef4444;       // Modern red for destructive actions (New)
   font-size: 0.875rem;
   margin-bottom: 2.5rem;
   border: 1px solid rgba($warning, 0.2);
-  
+
   .pulse-dot {
     width: 8px;
     height: 8px;
@@ -83,7 +91,7 @@ $danger: #ef4444;       // Modern red for destructive actions (New)
   border-radius: 9999px;
   overflow: hidden;
   position: relative;
-  
+
   .progress-shimmer {
     width: 100%;
     height: 100%;
@@ -106,7 +114,9 @@ $danger: #ef4444;       // Modern red for destructive actions (New)
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 6px -1px rgba($danger, 0.15), 0 2px 4px -1px rgba($danger, 0.1);
+  box-shadow:
+    0 4px 6px -1px rgba($danger, 0.15),
+    0 2px 4px -1px rgba($danger, 0.1);
 
   &:hover {
     background-color: darken($danger, 6%);
@@ -138,12 +148,17 @@ $danger: #ef4444;       // Modern red for destructive actions (New)
 }
 
 @keyframes infiniteSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes livePulse {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(0.8);
     box-shadow: 0 0 0 0 rgba($warning, 0.4);
   }
@@ -154,6 +169,10 @@ $danger: #ef4444;       // Modern red for destructive actions (New)
 }
 
 @keyframes linearShimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }

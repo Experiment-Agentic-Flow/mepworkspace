@@ -27,19 +27,19 @@ Act as a **Senior Software Engineer** and use the spec file as the **absolute so
 
 ## 3. Verification & Definition of Done
 
-- **Test Generation:** Create a comprehensive test suite using the repository's existing testing framework, matching the style and structure of current tests. Follow `.github/instructions/testing.instructions.md`.
+- **Test Generation:** Create a comprehensive test suite using the repository's existing testing framework, matching the style and structure of current tests. Follow `.github/skills/unit-testing/SKILL.md`.
 - **Execution:** Run tests via the terminal.
 - **Success Criteria:** The task is complete ONLY when:
-    1. The code is fully functional per the spec.
-    2. It passes **100%** of the generated tests (branches, functions, lines, statements).
-    3. It matches all repository-defined style and configuration rules.
+  1. The code is fully functional per the spec.
+  2. It passes **100%** of the generated tests (branches, functions, lines, statements).
+  3. It matches all repository-defined style and configuration rules.
 
 ## Error Codes
 
 Use the standardized codes from `.github/skills/specs-error-handling/SKILL.md` when blocking conditions are encountered:
 
-| Condition | Code |
-|-----------|------|
-| Tests fail | `TEST_FAIL` — stay in IMPLEMENT |
+| Condition           | Code                               |
+| ------------------- | ---------------------------------- |
+| Tests fail          | `TEST_FAIL` — stay in IMPLEMENT    |
 | Coverage below 100% | `COVERAGE_GAP` — stay in IMPLEMENT |
-| Lint/build failure | `BUILD_FAIL` — stay in IMPLEMENT |
+| Lint/build failure  | `BUILD_FAIL` — stay in IMPLEMENT   |

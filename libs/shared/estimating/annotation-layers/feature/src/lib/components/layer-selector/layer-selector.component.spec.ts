@@ -2,7 +2,7 @@ import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer, LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -39,9 +39,7 @@ describe('LayerSelectorComponent', () => {
         DevextremeTestDoublesModule,
       ],
       declarations: [LayerSelectorComponent, MockDirective(DxTemplateDirective)],
-      providers: [{ provide: LayersFacade, useValue: layersFacade },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: LayersFacade, useValue: layersFacade }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -117,6 +115,13 @@ describe('LayerSelectorComponent', () => {
 
       expect(component._selectedLayerId).toEqual('default');
     });
+
+    it('should not update _selectedLayerId when a different property changes', () => {
+      component._selectedLayerId = 'existing-id';
+      component.ngOnChanges({ someOtherProp: new SimpleChange(null, 'value', true) });
+
+      expect(component._selectedLayerId).toEqual('existing-id');
+    });
   });
 
   describe('onLayerSelectionChanged', () => {
@@ -162,25 +167,25 @@ describe('LayerSelectorComponent', () => {
   describe('filterLayers()', () => {
     it('should filter layers based on filter text and return filtered list', () => {
       component.allLayers = [
-        { id: 'layerId1', nodeName: 'layer1' },
-        { id: 'layerId2', nodeName: 'layer2' },
-        { id: 'layerId3', nodeName: 'layer3' },
-      ] as LayerNode[];
+        { id: 'layerId1', name: 'layer1', estimateId: 'est-1' },
+        { id: 'layerId2', name: 'layer2', estimateId: 'est-1' },
+        { id: 'layerId3', name: 'layer3', estimateId: 'est-1' },
+      ] as Layer[];
 
       component.filterLayers('layer3');
 
-      expect(component.filteredLayers).toEqual([{ id: 'layerId3', nodeName: 'layer3' }]);
+      expect(component.filteredLayers).toEqual([{ id: 'layerId3', name: 'layer3', estimateId: 'est-1' }]);
       expect(component.searchValue).toEqual('layer3');
     });
 
     [null, undefined, ''].forEach((value) => {
       it(`should not filter layers if filter text is ${value === '' ? 'empty string' : value}`, () => {
         const layersArray = [
-          { id: 'layerId1', nodeName: 'layer1' },
-          { id: 'layerId2', nodeName: 'layer2' },
-          { id: 'layerId3', nodeName: 'layer3' },
-          { id: 'layerId4', nodeName: 'layer4' },
-        ] as LayerNode[];
+          { id: 'layerId1', name: 'layer1', estimateId: 'est-1' },
+          { id: 'layerId2', name: 'layer2', estimateId: 'est-1' },
+          { id: 'layerId3', name: 'layer3', estimateId: 'est-1' },
+          { id: 'layerId4', name: 'layer4', estimateId: 'est-1' },
+        ] as Layer[];
         component.allLayers = layersArray;
 
         component.filterLayers(value);

@@ -5,6 +5,7 @@
   "drawings": {
     "noDrawingsAdded": "No drawings have been added",
     "selected": "selected",
+    "hidden": "hidden",
     "deleteDrawing": "Delete drawing",
     "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
     "cannotDeleteHeader": "Unable to delete drawing",
@@ -128,6 +129,10 @@
     "status": "Status",
     "scale": "Scale",
     "uploaded": "Uploaded",
+    "exportToExcel": "Export drawings list to Excel",
+    "originalFileName": "Original File Name",
+    "drawingsList": "Drawings List",
+    "drawings": "Drawings",
     "showPreviousVersions": "Show Previous Versions",
     "hidePreviousVersions": "Hide Previous Versions",
     "uploadDrawing": "Upload Drawing",

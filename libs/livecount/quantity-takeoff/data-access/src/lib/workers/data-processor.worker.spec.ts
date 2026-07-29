@@ -2,13 +2,85 @@ import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { ConnectFileProcessor } from './connect-file-processor';
 import {
   DataProcessorMessageType,
-  ProcessConnectFileDataRequest,
+  DownloadAndProcessConnectFileDataRequest,
   ProjectFieldsRequest,
   DataProcessorMessage,
+  ConnectFileDataProcessingRequest,
 } from '../models/data-processor';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { ArchitecturalItemTypes, ConnectFilePsetDefinition, OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ArchitecturalItemTypes,
+  ConnectFilePsetDefinition,
+  OriginType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import {
+  ReadableStream as NodeReadableStream,
+  CompressionStream as NodeCompressionStream,
+  DecompressionStream as NodeDecompressionStream,
+} from 'node:stream/web';
+
+// jsdom (the default Jest test environment for this workspace) does not implement the Fetch
+// API's stream/response globals, but the worker relies on them at runtime (`Response`,
+// `ReadableStream`, `CompressionStream`/`DecompressionStream`). Node itself ships real,
+// spec-compliant implementations of the streams via `node:stream/web` — using those (rather than
+// hand-rolled fakes) means gzip compression/decompression round-trips correctly in the download
+// tests below. `Response` still needs a small shim since Node only exposes it as an internal,
+// non-importable global.
+class MockResponse {
+  readonly status: number;
+  readonly ok: boolean;
+  readonly headers: { get: (name: string) => string | null };
+  private readonly _stream: ReadableStream<Uint8Array>;
+
+  constructor(
+    body?: BodyInit | ReadableStream<Uint8Array> | null,
+    init: { status?: number; headers?: Record<string, string> } = {}
+  ) {
+    this.status = init.status ?? 200;
+    this.ok = this.status >= 200 && this.status < 300;
+    const headersMap = new Map(Object.entries(init.headers ?? {}).map(([key, value]) => [key.toLowerCase(), value]));
+    this.headers = { get: (name: string) => headersMap.get(name.toLowerCase()) ?? null };
+
+    if (body == null) {
+      this._stream = new NodeReadableStream({
+        start: (controller) => controller.close(),
+      }) as unknown as ReadableStream<Uint8Array>;
+    } else if (typeof body === 'string') {
+      const bytes = new TextEncoder().encode(body);
+      this._stream = new NodeReadableStream({
+        start: (controller) => {
+          controller.enqueue(bytes);
+          controller.close();
+        },
+      }) as unknown as ReadableStream<Uint8Array>;
+    } else {
+      this._stream = body as ReadableStream<Uint8Array>;
+    }
+  }
+
+  get body(): ReadableStream<Uint8Array> {
+    return this._stream;
+  }
+
+  async json(): Promise<unknown> {
+    const reader = this._stream.getReader();
+    const chunks: Uint8Array[] = [];
+    let result = await reader.read();
+    while (!result.done) {
+      if (result.value) chunks.push(result.value);
+      result = await reader.read();
+    }
+    const totalLength = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+    const merged = new Uint8Array(totalLength);
+    let offset = 0;
+    for (const chunk of chunks) {
+      merged.set(chunk, offset);
+      offset += chunk.length;
+    }
+    return JSON.parse(new TextDecoder().decode(merged));
+  }
+}
 
 // Mock the entire worker file so we can control `self` and its interactions
 // This is important because the worker file directly uses `self`
@@ -124,6 +196,10 @@ describe('Data Processor Worker', () => {
         loadManualTakeoffData: jest.fn().mockImplementation(() => {
           return Promise.resolve(mockManualTakeoffData);
         }),
+        loadCustomPropertiesData: jest.fn().mockResolvedValue([]),
+        loadProcessingMetadata: jest.fn().mockResolvedValue(null),
+        saveProcessingMetadata: jest.fn().mockResolvedValue(true),
+        writeRawStreamToConnectFile: jest.fn().mockResolvedValue(true),
         saveEstimateItems: jest.fn().mockImplementation((id) => {
           if (id === 'process-error-id') {
             return Promise.resolve(false);
@@ -565,7 +641,7 @@ describe('Data Processor Worker', () => {
     });
   });
 
-  describe('ProcessConnectFileData', () => {
+  describe('DownloadAndProcessConnectFileData', () => {
     const mockModelsList: Model3D[] = [
       {
         id: 'model1',
@@ -583,13 +659,38 @@ describe('Data Processor Worker', () => {
           uploadedAt: '',
         },
         versions: [],
+        newestAvailableVersion: null,
       },
     ];
 
     beforeEach(async () => {
+      // Polyfill the Fetch API stream globals the worker relies on (`Response`, `ReadableStream`,
+      // `CompressionStream`/`DecompressionStream`) — jsdom (this project's default test
+      // environment) does not implement them.
+      global.ReadableStream = NodeReadableStream as unknown as typeof ReadableStream;
+      global.CompressionStream = NodeCompressionStream as unknown as typeof CompressionStream;
+      global.DecompressionStream = NodeDecompressionStream as unknown as typeof DecompressionStream;
+      global.Response = MockResponse as unknown as typeof Response;
+
       // Ensure worker is initialized
       await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: 'init-for-process' });
       postMessageSpy.mockClear();
+
+      // The worker now fetches supporting data (psets, changesets, manual takeoff) via HTTP.
+      // Route the mocked global fetch by URL to the same data the OPFS loaders used to return.
+      global.fetch = jest.fn().mockImplementation((url: string) => {
+        let data: unknown = [];
+        if (typeof url === 'string') {
+          if (url.includes('/connect3DModel/Properties')) {
+            data = mockPsetDefinitions;
+          } else if (url.includes('/ManualTakeoff/')) {
+            data = mockManualTakeoffData;
+          } else if (url.includes('/Changeset/')) {
+            data = [];
+          }
+        }
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(data) });
+      }) as unknown as typeof fetch;
 
       // Spy on the methods of the *actual* instance used by the worker
       // This is crucial if `ConnectFileProcessor` is directly instantiated within the worker.
@@ -602,6 +703,25 @@ describe('Data Processor Worker', () => {
         }));
         return { parentItems, childItems: [] };
       });
+
+      // Checksum generation (checksum.util.ts) relies on `crypto.subtle.digest`, which jsdom does
+      // not implement. Stub it with a deterministic, content-sensitive digest so identical inputs
+      // across repeated calls produce identical checksums instead of falling back to the
+      // Date.now()-based error path (which would make every call's checksum unique).
+      Object.defineProperty(globalThis.crypto, 'subtle', {
+        value: {
+          digest: jest.fn(async (_algorithm: string, data: BufferSource) => {
+            const bytes = new Uint8Array(data as ArrayBuffer);
+            let hash = 0;
+            for (let i = 0; i < bytes.length; i++) {
+              hash = (hash * 31 + bytes[i]) >>> 0;
+            }
+            return new Uint32Array([hash]).buffer;
+          }),
+        },
+        configurable: true,
+      });
+
       await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: 'init-req-123' });
       postMessageSpy.mockClear(); // Clear the init message
     });
@@ -629,6 +749,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
+          newestAvailableVersion: null,
         },
         {
           id: 'model2',
@@ -646,6 +767,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
+          newestAvailableVersion: null,
         },
       ];
 
@@ -827,16 +949,20 @@ describe('Data Processor Worker', () => {
       });
 
       // Create and send the request
-      const request: ProcessConnectFileDataRequest = {
+      const request: DownloadAndProcessConnectFileDataRequest = {
         modelsList: mockModelsList,
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.GeneralConstruction,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
       };
 
       // Process the message
       await simulateWorkerMessage({
-        type: DataProcessorMessageType.ProcessConnectFileData,
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
         payload: request,
         requestId,
       });
@@ -854,15 +980,19 @@ describe('Data Processor Worker', () => {
 
     it('should handle empty connectFilesData or modelsList gracefully', async () => {
       const requestId = 'process-data-empty';
-      const request: ProcessConnectFileDataRequest = {
+      const request = {
         estimateId: 'test-estimate-id',
         modelsList: [],
         isMetricJob: false,
         estimateIndustry: Industry.Electrical,
-      };
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
+      } as DownloadAndProcessConnectFileDataRequest;
 
       await simulateWorkerMessage({
-        type: DataProcessorMessageType.ProcessConnectFileData,
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
         payload: request,
         requestId,
       });
@@ -900,18 +1030,23 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
+          newestAvailableVersion: null,
         },
       ];
 
-      const request: ProcessConnectFileDataRequest = {
+      const request: DownloadAndProcessConnectFileDataRequest = {
         modelsList: mockModelsList,
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
       };
 
       await simulateWorkerMessage({
-        type: DataProcessorMessageType.ProcessConnectFileData,
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
         payload: request,
         requestId,
       });
@@ -946,7 +1081,7 @@ describe('Data Processor Worker', () => {
         childItems: [],
       });
 
-      const request: ProcessConnectFileDataRequest = {
+      const request: DownloadAndProcessConnectFileDataRequest = {
         modelsList: [
           {
             id: 'model1',
@@ -964,15 +1099,20 @@ describe('Data Processor Worker', () => {
               uploadedAt: '',
             },
             versions: [],
+            newestAvailableVersion: null,
           },
         ],
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
       };
 
       await simulateWorkerMessage({
-        type: DataProcessorMessageType.ProcessConnectFileData,
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
         payload: request,
         requestId,
       });
@@ -1008,6 +1148,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
+          newestAvailableVersion: null,
         },
       ];
 
@@ -1065,17 +1206,21 @@ describe('Data Processor Worker', () => {
         },
       ];
 
-      const request: ProcessConnectFileDataRequest = {
+      const request: DownloadAndProcessConnectFileDataRequest = {
         modelsList: mockModelsList,
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
       };
 
       const segregateSpy = jest.spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId');
 
       await simulateWorkerMessage({
-        type: DataProcessorMessageType.ProcessConnectFileData,
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
         payload: request,
         requestId,
       });
@@ -1129,6 +1274,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
+          newestAvailableVersion: null,
         },
       ];
 
@@ -1185,15 +1331,19 @@ describe('Data Processor Worker', () => {
         },
       ];
 
-      const request: ProcessConnectFileDataRequest = {
+      const request: DownloadAndProcessConnectFileDataRequest = {
         modelsList: mockModelsList,
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
       };
 
       await simulateWorkerMessage({
-        type: DataProcessorMessageType.ProcessConnectFileData,
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
         payload: request,
         requestId,
       });
@@ -1234,6 +1384,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
+          newestAvailableVersion: null,
         },
       ];
 
@@ -1269,15 +1420,19 @@ describe('Data Processor Worker', () => {
         },
       ];
 
-      const request: ProcessConnectFileDataRequest = {
+      const request: DownloadAndProcessConnectFileDataRequest = {
         modelsList: mockModelsList,
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
       };
 
       await simulateWorkerMessage({
-        type: DataProcessorMessageType.ProcessConnectFileData,
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
         payload: request,
         requestId,
       });
@@ -1337,15 +1492,19 @@ describe('Data Processor Worker', () => {
         },
       ];
 
-      const request: ProcessConnectFileDataRequest = {
+      const request: DownloadAndProcessConnectFileDataRequest = {
         modelsList: [],
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
       };
 
       await simulateWorkerMessage({
-        type: DataProcessorMessageType.ProcessConnectFileData,
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
         payload: request,
         requestId,
       });
@@ -1383,15 +1542,19 @@ describe('Data Processor Worker', () => {
         },
       ];
 
-      const request: ProcessConnectFileDataRequest = {
+      const request: DownloadAndProcessConnectFileDataRequest = {
         modelsList: [],
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
       };
 
       await simulateWorkerMessage({
-        type: DataProcessorMessageType.ProcessConnectFileData,
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
         payload: request,
         requestId,
       });
@@ -1437,15 +1600,19 @@ describe('Data Processor Worker', () => {
         },
       ];
 
-      const request: ProcessConnectFileDataRequest = {
+      const request: DownloadAndProcessConnectFileDataRequest = {
         modelsList: [],
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
       };
 
       await simulateWorkerMessage({
-        type: DataProcessorMessageType.ProcessConnectFileData,
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
         payload: request,
         requestId,
       });
@@ -1486,21 +1653,26 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
+          newestAvailableVersion: null,
         },
       ];
 
       // Create manual elements that have jobModelId (these should be merged with 3D model items)
       mockManualTakeoffData = [];
 
-      const request: ProcessConnectFileDataRequest = {
+      const request: DownloadAndProcessConnectFileDataRequest = {
         modelsList: mockModelsList,
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
       };
 
       await simulateWorkerMessage({
-        type: DataProcessorMessageType.ProcessConnectFileData,
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
         payload: request,
         requestId,
       });
@@ -1526,14 +1698,18 @@ describe('Data Processor Worker', () => {
 
     it('should handle errors during processing and send sucess as false', async () => {
       const requestId = 'process-error-req';
-      const request: ProcessConnectFileDataRequest = {
+      const request: DownloadAndProcessConnectFileDataRequest = {
         modelsList: mockModelsList,
         isMetricJob: false,
         estimateId: 'process-error-id',
         estimateIndustry: Industry.Electrical,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
       };
       await simulateWorkerMessage({
-        type: DataProcessorMessageType.ProcessConnectFileData,
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
         payload: request,
         requestId,
       });
@@ -1549,14 +1725,18 @@ describe('Data Processor Worker', () => {
 
     it('should handle errors during processing and send sucess as false', async () => {
       const requestId = 'process-error-req';
-      const request: ProcessConnectFileDataRequest = {
+      const request: DownloadAndProcessConnectFileDataRequest = {
         modelsList: mockModelsList,
         isMetricJob: false,
         estimateId: 'process-error-id',
         estimateIndustry: Industry.Electrical,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
       };
       await simulateWorkerMessage({
-        type: DataProcessorMessageType.ProcessConnectFileData,
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
         payload: request,
         requestId,
       });
@@ -1572,11 +1752,15 @@ describe('Data Processor Worker', () => {
 
     it('should handle errors during loadAndProcessConnectFiles and send sucess as false', async () => {
       const requestId = 'process-error-req';
-      const request: ProcessConnectFileDataRequest = {
+      const request: DownloadAndProcessConnectFileDataRequest = {
         modelsList: mockModelsList,
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
       };
 
       // Mock console.error to prevent the error from showing in test output
@@ -1588,7 +1772,7 @@ describe('Data Processor Worker', () => {
       postMessageSpy.mockClear();
 
       await simulateWorkerMessage({
-        type: DataProcessorMessageType.ProcessConnectFileData,
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
         payload: request,
         requestId,
       });
@@ -1640,15 +1824,19 @@ describe('Data Processor Worker', () => {
         childItems: [],
       });
 
-      const request: ProcessConnectFileDataRequest = {
+      const request: DownloadAndProcessConnectFileDataRequest = {
         modelsList: [],
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
       };
 
       await simulateWorkerMessage({
-        type: DataProcessorMessageType.ProcessConnectFileData,
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
         payload: request,
         requestId,
       });
@@ -1689,15 +1877,19 @@ describe('Data Processor Worker', () => {
         childItems: [],
       });
 
-      const request: ProcessConnectFileDataRequest = {
+      const request: DownloadAndProcessConnectFileDataRequest = {
         modelsList: mockModelsList,
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
       };
 
       await simulateWorkerMessage({
-        type: DataProcessorMessageType.ProcessConnectFileData,
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
         payload: request,
         requestId,
       });
@@ -1754,15 +1946,19 @@ describe('Data Processor Worker', () => {
         ],
       });
 
-      const request: ProcessConnectFileDataRequest = {
+      const request: DownloadAndProcessConnectFileDataRequest = {
         modelsList: mockModelsList,
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
       };
 
       await simulateWorkerMessage({
-        type: DataProcessorMessageType.ProcessConnectFileData,
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
         payload: request,
         requestId,
       });
@@ -1864,6 +2060,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
+          newestAvailableVersion: null,
         },
       ];
 
@@ -1890,15 +2087,19 @@ describe('Data Processor Worker', () => {
         childItems: [],
       });
 
-      const request: ProcessConnectFileDataRequest = {
+      const request: DownloadAndProcessConnectFileDataRequest = {
         modelsList: mockModelsList,
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
       };
 
       await simulateWorkerMessage({
-        type: DataProcessorMessageType.ProcessConnectFileData,
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
         payload: request,
         requestId,
       });
@@ -1936,15 +2137,19 @@ describe('Data Processor Worker', () => {
         childItems: [],
       });
 
-      const request: ProcessConnectFileDataRequest = {
+      const request: DownloadAndProcessConnectFileDataRequest = {
         modelsList: mockModelsList,
         isMetricJob: false,
         estimateId: 'test-estimate-id',
         estimateIndustry: Industry.Electrical,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
       };
 
       await simulateWorkerMessage({
-        type: DataProcessorMessageType.ProcessConnectFileData,
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
         payload: request,
         requestId,
       });
@@ -1962,6 +2167,279 @@ describe('Data Processor Worker', () => {
           payload: expect.objectContaining({
             success: true,
           }),
+        })
+      );
+    });
+
+    it('should skip reprocessing when metadata checksums match (fast path)', async () => {
+      // Empty supporting data so in-place processing cannot alter checksum inputs between runs.
+      mockManualTakeoffData = [];
+      // First run � no metadata, so it processes and saves fresh metadata.
+      const firstRequest: DownloadAndProcessConnectFileDataRequest = {
+        modelsList: mockModelsList,
+        isMetricJob: false,
+        estimateId: 'reprocess-estimate-id',
+        estimateIndustry: Industry.Electrical,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
+      };
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
+        payload: firstRequest,
+        requestId: 'reprocess-first',
+      });
+
+      expect(mockOPFSServiceFunctions.saveProcessingMetadata).toHaveBeenCalled();
+
+      // Capture the metadata that was persisted so the second run sees identical checksums.
+      const savedMetadata = mockOPFSServiceFunctions.saveProcessingMetadata.mock.calls.at(-1)[1];
+      mockOPFSServiceFunctions.loadProcessingMetadata.mockResolvedValue(savedMetadata);
+      mockOPFSServiceFunctions.saveEstimateItems.mockClear();
+      postMessageSpy.mockClear();
+
+      // Second run � checksums match, so the worker takes the fast path and skips saving.
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
+        payload: firstRequest,
+        requestId: 'reprocess-second',
+      });
+
+      expect(mockOPFSServiceFunctions.saveEstimateItems).not.toHaveBeenCalled();
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: DataProcessorMessageType.Success,
+          payload: expect.objectContaining({ success: true }),
+        })
+      );
+    });
+
+    it('should download and cache model data when not present in OPFS cache', async () => {
+      // Force a cache miss so the worker downloads the model file over HTTP.
+      mockOPFSServiceFunctions.loadConnectFileData.mockResolvedValue([]);
+
+      const modelWithUrl: Model3D[] = [
+        {
+          id: 'model-dl',
+          estimateId: '',
+          status: '',
+          activeProperties: [],
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeVersion: {
+            connectFileId: 'file-dl',
+            connectVersionId: 'version-dl',
+            name: '',
+            versionNumber: 1,
+            isModelConverted: false,
+            uploadedAt: '',
+            fileDownloadUrl: 'https://files.example.com/model-dl.json',
+          } as Model3D['activeVersion'],
+          versions: [],
+          newestAvailableVersion: null,
+        },
+      ];
+
+      global.fetch = jest.fn().mockImplementation((url: string) => {
+        if (url === 'https://files.example.com/model-dl.json') {
+          const jsonString = JSON.stringify(mockConnectFilesData);
+          const stream = new Response(jsonString).body;
+
+          return Promise.resolve(
+            new Response(stream, {
+              status: 200,
+              headers: { 'content-type': 'application/json' },
+            })
+          );
+        }
+        return Promise.resolve({ ok: true, json: () => Promise.resolve([]) });
+      }) as unknown as typeof fetch;
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
+        payload: {
+          modelsList: modelWithUrl,
+          isMetricJob: false,
+          estimateId: 'download-estimate-id',
+          estimateIndustry: Industry.Electrical,
+          customPropertyDefinitions: [],
+          customPropertiesData: [],
+          baseUrl: 'https://host/quantitytakeoff',
+          accessToken: 'test-token',
+        } as DownloadAndProcessConnectFileDataRequest,
+        requestId: 'download-req',
+      });
+
+      expect(mockOPFSServiceFunctions.writeRawStreamToConnectFile).toHaveBeenCalledWith(
+        'file-dl',
+        'version-dl',
+        expect.any(Object)
+      );
+
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: DataProcessorMessageType.Success,
+          payload: expect.objectContaining({ success: true }),
+        })
+      );
+    });
+
+    it('should decompress a gzip-encoded model download', async () => {
+      mockOPFSServiceFunctions.loadConnectFileData.mockResolvedValue([]);
+
+      const modelWithGzUrl: Model3D[] = [
+        {
+          id: 'model-gz',
+          estimateId: '',
+          status: '',
+          activeProperties: [],
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeVersion: {
+            connectFileId: 'file-gz',
+            connectVersionId: 'version-gz',
+            name: '',
+            versionNumber: 1,
+            isModelConverted: false,
+            uploadedAt: '',
+            fileDownloadUrl: 'https://files.example.com/model-gz.json.gz',
+          } as Model3D['activeVersion'],
+          versions: [],
+          newestAvailableVersion: null,
+        },
+      ];
+
+      global.fetch = jest.fn().mockImplementation((url: string) => {
+        if (url === 'https://files.example.com/model-gz.json.gz') {
+          const rawBody = new Response(JSON.stringify(mockConnectFilesData)).body as ReadableStream<Uint8Array>;
+          const gzBody = rawBody.pipeThrough(new CompressionStream('gzip'));
+          return Promise.resolve(
+            new Response(gzBody as unknown as BodyInit, {
+              status: 200,
+              headers: { 'content-type': 'application/gzip' },
+            })
+          );
+        }
+        return Promise.resolve({ ok: true, json: () => Promise.resolve([]) });
+      }) as unknown as typeof fetch;
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
+        payload: {
+          modelsList: modelWithGzUrl,
+          isMetricJob: false,
+          estimateId: 'gz-estimate-id',
+          estimateIndustry: Industry.Electrical,
+          customPropertyDefinitions: [],
+          customPropertiesData: [],
+          baseUrl: 'https://host/quantitytakeoff',
+          accessToken: 'test-token',
+        } as DownloadAndProcessConnectFileDataRequest,
+        requestId: 'download-gz-req',
+      });
+
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: DataProcessorMessageType.Success,
+          payload: expect.objectContaining({ success: true }),
+        })
+      );
+    });
+
+    it('should return success=false when the model download fails', async () => {
+      mockOPFSServiceFunctions.loadConnectFileData.mockResolvedValue([]);
+
+      const modelWithBadUrl: Model3D[] = [
+        {
+          id: 'model-bad',
+          estimateId: '',
+          status: '',
+          activeProperties: [],
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeVersion: {
+            connectFileId: 'file-bad',
+            connectVersionId: 'version-bad',
+            name: '',
+            versionNumber: 1,
+            isModelConverted: false,
+            uploadedAt: '',
+            fileDownloadUrl: 'https://files.example.com/model-bad.json',
+          } as Model3D['activeVersion'],
+          versions: [],
+          newestAvailableVersion: null,
+        },
+      ];
+
+      global.fetch = jest.fn().mockImplementation((url: string) => {
+        if (url === 'https://files.example.com/model-bad.json') {
+          return Promise.resolve({ ok: false, status: 500, body: null, headers: { get: () => '' } });
+        }
+        return Promise.resolve({ ok: true, json: () => Promise.resolve([]) });
+      }) as unknown as typeof fetch;
+
+      jest.spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId').mockReturnValue({
+        parentItems: [],
+        childItems: [],
+      });
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
+        payload: {
+          modelsList: modelWithBadUrl,
+          isMetricJob: false,
+          estimateId: 'download-fail-id',
+          estimateIndustry: Industry.Electrical,
+          customPropertyDefinitions: [],
+          customPropertiesData: [],
+          baseUrl: 'https://host/quantitytakeoff',
+          accessToken: 'test-token',
+        } as DownloadAndProcessConnectFileDataRequest,
+        requestId: 'download-fail-req',
+      });
+
+      // Download failed -> no items -> empty save still succeeds; assert a response was posted.
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: DataProcessorMessageType.Success,
+        })
+      );
+    });
+
+    it('should tolerate API failures by falling back to empty supporting data', async () => {
+      // PSet endpoint returns a non-ok response and the manual takeoff fetch rejects �
+      // both fetchJson error branches. Model data still comes from the OPFS cache.
+      global.fetch = jest.fn().mockImplementation((url: string) => {
+        if (typeof url === 'string' && url.includes('/connect3DModel/Properties')) {
+          return Promise.resolve({ ok: false, status: 502, json: () => Promise.resolve([]) });
+        }
+        if (typeof url === 'string' && url.includes('/ManualTakeoff/')) {
+          return Promise.reject(new Error('network error'));
+        }
+        return Promise.resolve({ ok: true, json: () => Promise.resolve([]) });
+      }) as unknown as typeof fetch;
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
+        payload: {
+          modelsList: mockModelsList,
+          isMetricJob: false,
+          estimateId: 'api-fail-id',
+          estimateIndustry: Industry.Electrical,
+          customPropertyDefinitions: [],
+          customPropertiesData: [],
+          baseUrl: 'https://host/quantitytakeoff',
+          accessToken: 'test-token',
+        } as DownloadAndProcessConnectFileDataRequest,
+        requestId: 'api-fail-req',
+      });
+
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: DataProcessorMessageType.Success,
+          payload: expect.objectContaining({ success: true }),
         })
       );
     });

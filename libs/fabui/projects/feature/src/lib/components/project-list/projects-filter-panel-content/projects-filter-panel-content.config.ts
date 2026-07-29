@@ -16,6 +16,7 @@ export const PICKLIST_SECTION_CONFIG: Array<{
   labelPrefix: string;
   selectedKey: keyof ProjectsFilterState;
   mode: SelectionMode;
+  showZeroCountOptions?: boolean;
 }> = [
   {
     id: 'status',
@@ -26,6 +27,7 @@ export const PICKLIST_SECTION_CONFIG: Array<{
     labelPrefix: 'projects.picklists.status',
     selectedKey: 'selectedStatus',
     mode: 'multi',
+    showZeroCountOptions: false,
   },
   {
     id: 'projectType',
@@ -36,6 +38,7 @@ export const PICKLIST_SECTION_CONFIG: Array<{
     labelPrefix: 'projects.picklists.projectType',
     selectedKey: 'selectedProjectType',
     mode: 'multi',
+    showZeroCountOptions: false,
   },
 ];
 
@@ -47,6 +50,7 @@ export const UNIQUE_SECTION_CONFIG: Array<{
   apiField: string;
   selectedKey: keyof ProjectsFilterState;
   mode: SelectionMode;
+  showZeroCountOptions?: boolean;
 }> = [
   // Assigned Shop filter temporarily removed; this will be re-added in a future update.
   // {
@@ -56,6 +60,7 @@ export const UNIQUE_SECTION_CONFIG: Array<{
   //   apiField: 'assignedShop',
   //   selectedKey: 'selectedAssignedShop',
   //   mode: 'multi',
+  //   showZeroCountOptions: false,
   // },
   {
     id: 'generalContractor',
@@ -64,6 +69,7 @@ export const UNIQUE_SECTION_CONFIG: Array<{
     apiField: 'generalcontractor.name',
     selectedKey: 'selectedGeneralContractor',
     mode: 'multi',
+    showZeroCountOptions: false,
   },
   {
     id: 'tags',
@@ -72,5 +78,6 @@ export const UNIQUE_SECTION_CONFIG: Array<{
     apiField: 'tags',
     selectedKey: 'selectedTags',
     mode: 'multi',
+    showZeroCountOptions: false,
   },
 ];

@@ -85,7 +85,7 @@ describe('TreeViewComponent', () => {
           provide: ActivatedRoute,
           useValue: mockActivatedRoute,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

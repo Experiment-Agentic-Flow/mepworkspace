@@ -7,7 +7,11 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { By } from '@angular/platform-browser';
-import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
+import {
+  CloseoutQuote,
+  CloseoutQuotesFacade,
+  CustomStoreProviderService,
+} from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { signal, provideZoneChangeDetection, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import CustomStore from 'devextreme/data/custom_store';
@@ -23,7 +27,7 @@ import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-contacts-panel',
-  template: ''
+  template: '',
 })
 class MockContactsPanelComponent {
   @Input() width: number;
@@ -39,10 +43,8 @@ class MockContactsPanelComponent {
 var pushMock;
 
 describe('EstimateCloseoutQuotesComponent', () => {
-
   beforeEach(() => {
-    const translocoServiceStub =
-    {
+    const translocoServiceStub = {
       translate() {
         return <any>'caption';
       },
@@ -50,7 +52,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
       langChanges$: of('en'),
       events$: of({}),
       load: jest.fn().mockReturnValue(of({})),
-      _loadDependencies: jest.fn().mockReturnValue(of({}))
+      _loadDependencies: jest.fn().mockReturnValue(of({})),
     };
 
     const featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -72,10 +74,9 @@ describe('EstimateCloseoutQuotesComponent', () => {
         width: '100%',
         toolbarOptions: {
           visible: true,
-        }
+        },
       },
     } as any);
-
 
     const storeMock = new CustomStore();
     pushMock = jest.fn();
@@ -91,14 +92,30 @@ describe('EstimateCloseoutQuotesComponent', () => {
     const facadeStub = MockService(CloseoutQuotesFacade, {
       quoteCreated: jest.fn(),
       quoteCreatedSuccess$: of(null),
-      quoteCostUpdatedSuccess$: new Subject<{quoteId: string; cost: number; netCost: number; quoteTotal: number; }>(),
-      quoteMarkupUpdatedSuccess$: new Subject<{quoteId: string; markup:number; netCost: number; quoteTotal: number; }>(),
-      quoteOverheadUpdatedSuccess$: new Subject<{quoteId: string; overhead:number; netCost: number; quoteTotal: number; }>(),
-      quoteCostAdjustmentUpdatedSuccess$: new Subject<{quoteId: string; costAdjPercent:number; costAdjAmount:number; netCost: number; quoteTotal: number; }>(),
-      quoteTaxUpdatedSuccess$: new Subject<{quoteId: string; tax:number; netCost: number; quoteTotal: number; }>(),
-      quoteDeletedSuccess$: new Subject<{quoteId: string;}>(),
-      quoteDeletedFailure$: new Subject<{quoteId: string;}>(),
-      quoteUpdatedFailure$: new Subject<{quoteId: string;}>(),
+      quoteCostUpdatedSuccess$: new Subject<{ quoteId: string; cost: number; netCost: number; quoteTotal: number }>(),
+      quoteMarkupUpdatedSuccess$: new Subject<{
+        quoteId: string;
+        markup: number;
+        netCost: number;
+        quoteTotal: number;
+      }>(),
+      quoteOverheadUpdatedSuccess$: new Subject<{
+        quoteId: string;
+        overhead: number;
+        netCost: number;
+        quoteTotal: number;
+      }>(),
+      quoteCostAdjustmentUpdatedSuccess$: new Subject<{
+        quoteId: string;
+        costAdjPercent: number;
+        costAdjAmount: number;
+        netCost: number;
+        quoteTotal: number;
+      }>(),
+      quoteTaxUpdatedSuccess$: new Subject<{ quoteId: string; tax: number; netCost: number; quoteTotal: number }>(),
+      quoteDeletedSuccess$: new Subject<{ quoteId: string }>(),
+      quoteDeletedFailure$: new Subject<{ quoteId: string }>(),
+      quoteUpdatedFailure$: new Subject<{ quoteId: string }>(),
     });
 
     const contactsApi = MockService(ContactsApi, {
@@ -114,18 +131,14 @@ describe('EstimateCloseoutQuotesComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      declarations: [
-        EstimateCloseoutQuotesComponent,
-        MockComponent(MEPGridComponent),
-        MockContactsPanelComponent
-      ],
+      declarations: [EstimateCloseoutQuotesComponent, MockComponent(MEPGridComponent), MockContactsPanelComponent],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -136,28 +149,32 @@ describe('EstimateCloseoutQuotesComponent', () => {
         { provide: EstimatesApi, useFactory: () => estimateApi },
         { provide: CloseoutQuotesFacade, useValue: facadeStub },
         { provide: OperationToastService, useValue: operationToastServiceStub },
-        { provide: ContactsApi, useValue: contactsApi },{
+        { provide: ContactsApi, useValue: contactsApi },
+        {
           provide: TranslocoLocaleService,
           useValue: {
-            getLocale() { return 'en-US' },
+            getLocale() {
+              return 'en-US';
+            },
             setLocale() {},
-          }
+          },
         },
         provideZoneChangeDetection(),
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: Router, useFactory: () => router }
+        { provide: Router, useFactory: () => router },
       ],
     })
-    .overrideComponent(EstimateCloseoutQuotesComponent, {
-      set: {
-        providers: [
-          {
-            provide: CustomStoreProviderService,
-            useFactory: () => customStoreProviderService,
-          },
-        ],
-      },
-    }).compileComponents();
+      .overrideComponent(EstimateCloseoutQuotesComponent, {
+        set: {
+          providers: [
+            {
+              provide: CustomStoreProviderService,
+              useFactory: () => customStoreProviderService,
+            },
+          ],
+        },
+      })
+      .compileComponents();
   });
 
   function getMockDxDataGrid() {
@@ -180,22 +197,31 @@ describe('EstimateCloseoutQuotesComponent', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const facade = TestBed.inject(CloseoutQuotesFacade);
 
-      (facade.quoteCostUpdatedSuccess$ as Subject<{quoteId: string; cost: number; netCost: number; quoteTotal: number; }>).next({
+      (
+        facade.quoteCostUpdatedSuccess$ as Subject<{
+          quoteId: string;
+          cost: number;
+          netCost: number;
+          quoteTotal: number;
+        }>
+      ).next({
         quoteId: 'quoteId',
         cost: 100,
         netCost: 110,
         quoteTotal: 110,
       });
 
-      expect(pushMock).toHaveBeenCalledWith(<any>[{
-        type: 'update',
-        key: 'quoteId',
-        data: {
-          cost: 100,
-          netCost: 110,
-          total: 110
-        }
-      }]);
+      expect(pushMock).toHaveBeenCalledWith(<any>[
+        {
+          type: 'update',
+          key: 'quoteId',
+          data: {
+            cost: 100,
+            netCost: 110,
+            total: 110,
+          },
+        },
+      ]);
     });
 
     describe('quoteCreatedSuccess$ subscription', () => {
@@ -208,7 +234,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
       beforeEach(() => {
         closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
         dataSourceMock = new DataSource({
-          store: new CustomStore()
+          store: new CustomStore(),
         });
         reloadSpy = jest.spyOn(dataSourceMock, 'reload').mockImplementation(() => Promise.resolve());
         subject = new Subject<any>();
@@ -263,90 +289,122 @@ describe('EstimateCloseoutQuotesComponent', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const facade = TestBed.inject(CloseoutQuotesFacade);
 
-      (facade.quoteCostAdjustmentUpdatedSuccess$ as Subject<{quoteId: string; costAdjPercent:number; costAdjAmount:number; netCost: number; quoteTotal: number; }>).next({
+      (
+        facade.quoteCostAdjustmentUpdatedSuccess$ as Subject<{
+          quoteId: string;
+          costAdjPercent: number;
+          costAdjAmount: number;
+          netCost: number;
+          quoteTotal: number;
+        }>
+      ).next({
         quoteId: 'quoteId',
         costAdjPercent: 10,
         costAdjAmount: 20,
         netCost: 120,
-        quoteTotal: 120
+        quoteTotal: 120,
       });
 
-      expect(pushMock).toHaveBeenCalledWith(<any>[{
-        type: 'update',
-        key: 'quoteId',
-        data: {
-          costAdjPercent: 10,
-          costAdjAmount: 20,
-          netCost: 120,
-          total: 120
-        }
-      }]);
+      expect(pushMock).toHaveBeenCalledWith(<any>[
+        {
+          type: 'update',
+          key: 'quoteId',
+          data: {
+            costAdjPercent: 10,
+            costAdjAmount: 20,
+            netCost: 120,
+            total: 120,
+          },
+        },
+      ]);
     });
 
-     it('should subscribe to closeoutQuotesFacade.quoteTaxUpdatedSuccess$ and push updates to the grid', () => {
+    it('should subscribe to closeoutQuotesFacade.quoteTaxUpdatedSuccess$ and push updates to the grid', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const facade = TestBed.inject(CloseoutQuotesFacade);
 
-      (facade.quoteTaxUpdatedSuccess$ as Subject<{quoteId: string; tax:number; netCost: number; quoteTotal: number; }>).next({
+      (
+        facade.quoteTaxUpdatedSuccess$ as Subject<{ quoteId: string; tax: number; netCost: number; quoteTotal: number }>
+      ).next({
         quoteId: 'quoteId',
         tax: 10,
         netCost: 100,
-        quoteTotal: 110
+        quoteTotal: 110,
       });
 
-      expect(pushMock).toHaveBeenCalledWith(<any>[{
-        type: 'update',
-        key: 'quoteId',
-        data: {
-          tax: 10,
-          netCost: 100,
-          total: 110
-        }
-      }]);
+      expect(pushMock).toHaveBeenCalledWith(<any>[
+        {
+          type: 'update',
+          key: 'quoteId',
+          data: {
+            tax: 10,
+            netCost: 100,
+            total: 110,
+          },
+        },
+      ]);
     });
 
     it('should subscribe to closeoutQuotesFacade.quoteMarkupUpdatedSuccess$ and push updates to the grid', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const facade = TestBed.inject(CloseoutQuotesFacade);
 
-      (facade.quoteMarkupUpdatedSuccess$ as Subject<{quoteId: string; markup:number; netCost: number; quoteTotal: number; }>).next({
+      (
+        facade.quoteMarkupUpdatedSuccess$ as Subject<{
+          quoteId: string;
+          markup: number;
+          netCost: number;
+          quoteTotal: number;
+        }>
+      ).next({
         quoteId: 'quoteId',
         markup: 20,
         netCost: 100,
-        quoteTotal: 120
+        quoteTotal: 120,
       });
 
-      expect(pushMock).toHaveBeenCalledWith(<any>[{
-        type: 'update',
-        key: 'quoteId',
-        data: {
-          markup: 20,
-          netCost: 100,
-          total: 120
-        }
-      }]);
+      expect(pushMock).toHaveBeenCalledWith(<any>[
+        {
+          type: 'update',
+          key: 'quoteId',
+          data: {
+            markup: 20,
+            netCost: 100,
+            total: 120,
+          },
+        },
+      ]);
     });
 
     it('should subscribe to closeoutQuotesFacade.quoteOverheadUpdatedSuccess$ and push updates to the grid', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const facade = TestBed.inject(CloseoutQuotesFacade);
 
-      (facade.quoteOverheadUpdatedSuccess$ as Subject<{quoteId: string; overhead:number; netCost: number; quoteTotal: number; }>).next({
+      (
+        facade.quoteOverheadUpdatedSuccess$ as Subject<{
+          quoteId: string;
+          overhead: number;
+          netCost: number;
+          quoteTotal: number;
+        }>
+      ).next({
         quoteId: 'quoteId',
         overhead: 20,
         netCost: 100,
-        quoteTotal: 120
+        quoteTotal: 120,
       });
 
-      expect(pushMock).toHaveBeenCalledWith(<any>[{
-        type: 'update',
-        key: 'quoteId',
-        data: {
-          overhead: 20,
-          netCost: 100,
-          total: 120
-        }
-      }]);
+      expect(pushMock).toHaveBeenCalledWith(<any>[
+        {
+          type: 'update',
+          key: 'quoteId',
+          data: {
+            overhead: 20,
+            netCost: 100,
+            total: 120,
+          },
+        },
+      ]);
     });
   });
 
@@ -430,7 +488,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
         tax: null,
         overhead: null,
         markup: null,
-        total: null
+        total: null,
       } as CloseoutQuote;
 
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
@@ -459,11 +517,11 @@ describe('EstimateCloseoutQuotesComponent', () => {
         parentType: 'dataRow',
         row: {
           isNewRow: true,
-          data: { id: 'id' }
+          data: { id: 'id' },
         },
         editorOptions: {
-          onValueChanged: jest.fn()
-        }
+          onValueChanged: jest.fn(),
+        },
       };
 
       component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
@@ -492,15 +550,17 @@ describe('EstimateCloseoutQuotesComponent', () => {
         dataField: 'cost',
         parentType: 'dataRow',
         row: { isNewRow: true, data: { id: 'row1' } },
-        editorOptions: {},  // no onValueChanged
+        editorOptions: {}, // no onValueChanged
       };
 
       component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
       component.mepGrid.dxGrid.instance.saveEditData = jest.fn().mockResolvedValue(undefined);
       component.mepGrid.dxGrid.instance.repaint = jest.fn();
-      component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
-        { isNewRow: true, data: { cost: 100, tax: 0, overhead: 0, markup: 0, costAdjPercent: 0, costAdjAmount: 0 } },
-      ]);
+      component.mepGrid.dxGrid.instance.getVisibleRows = jest
+        .fn()
+        .mockReturnValue([
+          { isNewRow: true, data: { cost: 100, tax: 0, overhead: 0, markup: 0, costAdjPercent: 0, costAdjAmount: 0 } },
+        ]);
 
       component.gridOptions.onEditorPreparing(editorPreparingEvent);
 
@@ -587,9 +647,9 @@ describe('EstimateCloseoutQuotesComponent', () => {
           const event = buildEventForField(component, 'markup', 2);
           component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
           component.mepGrid.dxGrid.instance.editCell = jest.fn();
-          component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
-            { isNewRow: false }, { isNewRow: false }, { isNewRow: true, data: { id: 'row1' } },
-          ]);
+          component.mepGrid.dxGrid.instance.getVisibleRows = jest
+            .fn()
+            .mockReturnValue([{ isNewRow: false }, { isNewRow: false }, { isNewRow: true, data: { id: 'row1' } }]);
           component.gridOptions.onEditorPreparing(event);
 
           const tabEvent = { event: { key: 'Tab', shiftKey: false, preventDefault: jest.fn() } };
@@ -613,9 +673,14 @@ describe('EstimateCloseoutQuotesComponent', () => {
           const event = buildEventForField(component, 'description', 3);
           component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
           component.mepGrid.dxGrid.instance.editCell = jest.fn();
-          component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
-            { isNewRow: false }, { isNewRow: false }, { isNewRow: false }, { isNewRow: true, data: { id: 'row1' } },
-          ]);
+          component.mepGrid.dxGrid.instance.getVisibleRows = jest
+            .fn()
+            .mockReturnValue([
+              { isNewRow: false },
+              { isNewRow: false },
+              { isNewRow: false },
+              { isNewRow: true, data: { id: 'row1' } },
+            ]);
           component.gridOptions.onEditorPreparing(event);
 
           const shiftTabEvent = { event: { key: 'Tab', shiftKey: true, preventDefault: jest.fn() } };
@@ -639,9 +704,9 @@ describe('EstimateCloseoutQuotesComponent', () => {
           const event = buildEventForField(component, 'cost', 1);
           component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
           component.mepGrid.dxGrid.instance.editCell = jest.fn();
-          component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
-            { isNewRow: true, data: { id: 'row1' } },
-          ]);
+          component.mepGrid.dxGrid.instance.getVisibleRows = jest
+            .fn()
+            .mockReturnValue([{ isNewRow: true, data: { id: 'row1' } }]);
           component.gridOptions.onEditorPreparing(event);
 
           const tabEvent = { event: { key: 'Tab', shiftKey: false, preventDefault: jest.fn() } };
@@ -665,9 +730,9 @@ describe('EstimateCloseoutQuotesComponent', () => {
           const event = buildEventForField(component, 'cost', 1);
           component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
           component.mepGrid.dxGrid.instance.editCell = jest.fn();
-          component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
-            { isNewRow: true, data: { id: 'row1' } },
-          ]);
+          component.mepGrid.dxGrid.instance.getVisibleRows = jest
+            .fn()
+            .mockReturnValue([{ isNewRow: true, data: { id: 'row1' } }]);
           component.gridOptions.onEditorPreparing(event);
 
           const shiftTabEvent = { event: { key: 'Tab', shiftKey: true, preventDefault: jest.fn() } };
@@ -700,9 +765,9 @@ describe('EstimateCloseoutQuotesComponent', () => {
 
         component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
         component.mepGrid.dxGrid.instance.saveEditData = jest.fn().mockResolvedValue(undefined);
-        component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
-          { isNewRow: true, data: { cost: -1 } },
-        ]);
+        component.mepGrid.dxGrid.instance.getVisibleRows = jest
+          .fn()
+          .mockReturnValue([{ isNewRow: true, data: { cost: -1 } }]);
 
         component.gridOptions.onEditorPreparing(editorPreparingEvent);
 
@@ -732,7 +797,10 @@ describe('EstimateCloseoutQuotesComponent', () => {
         component.mepGrid.dxGrid.instance.saveEditData = jest.fn().mockResolvedValue(undefined);
         component.mepGrid.dxGrid.instance.repaint = jest.fn();
         component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
-          { isNewRow: true, data: { cost: 100, tax: 5, overhead: 10, markup: 2, costAdjPercent: 0, costAdjAmount: 0 } },
+          {
+            isNewRow: true,
+            data: { cost: 100, tax: 5, overhead: 10, markup: 2, costAdjPercent: 0, costAdjAmount: 0 },
+          },
         ]);
 
         component.gridOptions.onEditorPreparing(editorPreparingEvent);
@@ -762,9 +830,11 @@ describe('EstimateCloseoutQuotesComponent', () => {
         component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
         component.mepGrid.dxGrid.instance.saveEditData = jest.fn().mockResolvedValue(undefined);
         component.mepGrid.dxGrid.instance.repaint = jest.fn();
-        component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
-          { isNewRow: true, data: { cost: 0, tax: 0, overhead: 0, markup: 0, costAdjPercent: 0, costAdjAmount: 0 } },
-        ]);
+        component.mepGrid.dxGrid.instance.getVisibleRows = jest
+          .fn()
+          .mockReturnValue([
+            { isNewRow: true, data: { cost: 0, tax: 0, overhead: 0, markup: 0, costAdjPercent: 0, costAdjAmount: 0 } },
+          ]);
 
         component.gridOptions.onEditorPreparing(editorPreparingEvent);
 
@@ -794,9 +864,9 @@ describe('EstimateCloseoutQuotesComponent', () => {
         component.mepGrid.dxGrid.instance.saveEditData = jest.fn().mockResolvedValue(undefined);
         component.mepGrid.dxGrid.instance.repaint = jest.fn();
         // All validated numeric fields are positive/null; description (not validated) is irrelevant
-        component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
-          { isNewRow: true, data: { cost: 100, description: 'test' } },
-        ]);
+        component.mepGrid.dxGrid.instance.getVisibleRows = jest
+          .fn()
+          .mockReturnValue([{ isNewRow: true, data: { cost: 100, description: 'test' } }]);
 
         component.gridOptions.onEditorPreparing(editorPreparingEvent);
 
@@ -829,12 +899,17 @@ describe('EstimateCloseoutQuotesComponent', () => {
         const event = buildEvent(component);
         component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
         component.mepGrid.dxGrid.instance.saveEditData = jest.fn().mockResolvedValue(undefined);
-        component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
-          { isNewRow: true, data: { cost: -10 } },
-        ]);
+        component.mepGrid.dxGrid.instance.getVisibleRows = jest
+          .fn()
+          .mockReturnValue([{ isNewRow: true, data: { cost: -10 } }]);
         component.gridOptions.onEditorPreparing(event);
 
-        const enterEvent = { key: 'Enter', stopPropagation: jest.fn(), preventDefault: jest.fn(), target: { value: '-10' } };
+        const enterEvent = {
+          key: 'Enter',
+          stopPropagation: jest.fn(),
+          preventDefault: jest.fn(),
+          target: { value: '-10' },
+        };
 
         // Act
         (event.editorOptions as any).onKeyDown({ event: enterEvent, component: { option: jest.fn() } });
@@ -858,7 +933,12 @@ describe('EstimateCloseoutQuotesComponent', () => {
         component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([]);
         component.gridOptions.onEditorPreparing(event);
 
-        const enterEvent = { key: 'Enter', stopPropagation: jest.fn(), preventDefault: jest.fn(), target: { value: '5' } };
+        const enterEvent = {
+          key: 'Enter',
+          stopPropagation: jest.fn(),
+          preventDefault: jest.fn(),
+          target: { value: '5' },
+        };
 
         // Act
         (event.editorOptions as any).onKeyDown({ event: enterEvent, component: { option: jest.fn() } });
@@ -872,10 +952,10 @@ describe('EstimateCloseoutQuotesComponent', () => {
 
       it.each([
         ['costAdjPercent', { costAdjPercent: -1 }],
-        ['costAdjAmount',  { costAdjAmount: -0.01 }],
-        ['tax',            { tax: -5 }],
-        ['overhead',       { overhead: -100 }],
-        ['markup',         { markup: -2 }],
+        ['costAdjAmount', { costAdjAmount: -0.01 }],
+        ['tax', { tax: -5 }],
+        ['overhead', { overhead: -100 }],
+        ['markup', { markup: -2 }],
       ])('should block Enter when %s is negative', (dataField, rowData) => {
         // Arrange
         const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
@@ -885,12 +965,17 @@ describe('EstimateCloseoutQuotesComponent', () => {
         const event = buildEvent(component, dataField);
         component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
         component.mepGrid.dxGrid.instance.saveEditData = jest.fn().mockResolvedValue(undefined);
-        component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
-          { isNewRow: true, data: rowData },
-        ]);
+        component.mepGrid.dxGrid.instance.getVisibleRows = jest
+          .fn()
+          .mockReturnValue([{ isNewRow: true, data: rowData }]);
         component.gridOptions.onEditorPreparing(event);
 
-        const enterEvent = { key: 'Enter', stopPropagation: jest.fn(), preventDefault: jest.fn(), target: { value: String(rowData[dataField]) } };
+        const enterEvent = {
+          key: 'Enter',
+          stopPropagation: jest.fn(),
+          preventDefault: jest.fn(),
+          target: { value: String(rowData[dataField]) },
+        };
 
         // Act
         (event.editorOptions as any).onKeyDown({ event: enterEvent, component: { option: jest.fn() } });
@@ -911,11 +996,19 @@ describe('EstimateCloseoutQuotesComponent', () => {
         const event = buildEvent(component);
         component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
         component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
-          { isNewRow: true, data: { cost: null, costAdjPercent: null, costAdjAmount: null, tax: null, overhead: null, markup: null } },
+          {
+            isNewRow: true,
+            data: { cost: null, costAdjPercent: null, costAdjAmount: null, tax: null, overhead: null, markup: null },
+          },
         ]);
         component.gridOptions.onEditorPreparing(event);
 
-        const enterEvent = { key: 'Enter', stopPropagation: jest.fn(), preventDefault: jest.fn(), target: { value: '' } };
+        const enterEvent = {
+          key: 'Enter',
+          stopPropagation: jest.fn(),
+          preventDefault: jest.fn(),
+          target: { value: '' },
+        };
 
         // Act
         (event.editorOptions as any).onKeyDown({ event: enterEvent, component: { option: jest.fn() } });
@@ -984,8 +1077,12 @@ describe('EstimateCloseoutQuotesComponent', () => {
       setTimeout(() => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
         expect(mepGrid.gridOptions.noDataInfoGraphic.imageSrc).toEqual(``);
-        expect(mepGrid.gridOptions.noDataInfoGraphic.title).toEqual(`closeoutFeature.quotesGrid.noQuotesPlaceholderTitle`);
-        expect(mepGrid.gridOptions.noDataInfoGraphic.message).toEqual(`closeoutFeature.quotesGrid.noQuotesPlaceholderMessage`);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.title).toEqual(
+          `closeoutFeature.quotesGrid.noQuotesPlaceholderTitle`
+        );
+        expect(mepGrid.gridOptions.noDataInfoGraphic.message).toEqual(
+          `closeoutFeature.quotesGrid.noQuotesPlaceholderMessage`
+        );
         expect(mepGrid.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
       }, 0);
     });
@@ -1062,7 +1159,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
       fixture.detectChanges();
       const contactsPanelDebugEl = fixture.debugElement.query(By.directive(MockContactsPanelComponent));
       const contactsPanelInstance = contactsPanelDebugEl ? contactsPanelDebugEl.componentInstance : null;
-      component.contactsPanel = contactsPanelInstance || { reset: jest.fn() } as any;
+      component.contactsPanel = contactsPanelInstance || ({ reset: jest.fn() } as any);
 
       const mockContact: Contact = {
         id: 'testId',
@@ -1076,7 +1173,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
         city: 'Test City',
         stateProvince: 'Test State',
         postalCode: '12345',
-        country: 'Test Country'
+        country: 'Test Country',
       };
 
       component.onSaveContact(mockContact);
@@ -1136,7 +1233,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
         selectedRowKeys: ['quote123'],
         selectedRowsData: [{}],
         currentSelectedRowKeys: ['quote123'],
-        currentDeselectedRowKeys: []
+        currentDeselectedRowKeys: [],
       };
       onSelectionChanged(mockEvent as any);
 
@@ -1160,7 +1257,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
         selectedRowKeys: ['quote123'],
         selectedRowsData: [{}],
         currentSelectedRowKeys: ['quote123'],
-        currentDeselectedRowKeys: []
+        currentDeselectedRowKeys: [],
       };
       onSelectionChanged(mockSelectEvent as any);
 
@@ -1172,7 +1269,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
         selectedRowKeys: [],
         selectedRowsData: [],
         currentSelectedRowKeys: [],
-        currentDeselectedRowKeys: ['quote123']
+        currentDeselectedRowKeys: ['quote123'],
       };
       onSelectionChanged(mockDeselectEvent as any);
 
@@ -1206,9 +1303,9 @@ describe('EstimateCloseoutQuotesComponent', () => {
           instance: {
             cancelEditData: jest.fn(),
             deleteRow: jest.fn(),
-            getRowIndexByKey: jest.fn()
-          }
-        }
+            getRowIndexByKey: jest.fn(),
+          },
+        },
       } as any;
 
       component.ngOnInit();
@@ -1232,9 +1329,9 @@ describe('EstimateCloseoutQuotesComponent', () => {
           instance: {
             cancelEditData: jest.fn(),
             deleteRow: jest.fn(),
-            getRowIndexByKey: jest.fn().mockReturnValue(3)
-          }
-        }
+            getRowIndexByKey: jest.fn().mockReturnValue(3),
+          },
+        },
       } as any;
 
       component.ngOnInit();
@@ -1260,14 +1357,16 @@ describe('EstimateCloseoutQuotesComponent', () => {
       jest.spyOn(dataSource, 'items').mockReturnValue([{ id: 'quoteId' }, { id: 'otherId' }] as any);
       jest.spyOn(dataSource, 'reload').mockReturnValue(Promise.resolve());
 
-      (facade.quoteDeletedSuccess$ as Subject<{quoteId: string}>).next({
-        quoteId: 'quoteId'
+      (facade.quoteDeletedSuccess$ as Subject<{ quoteId: string }>).next({
+        quoteId: 'quoteId',
       });
 
-      expect(pushMock).toHaveBeenCalledWith([{
-        type: 'remove',
-        key: 'quoteId'
-      }]);
+      expect(pushMock).toHaveBeenCalledWith([
+        {
+          type: 'remove',
+          key: 'quoteId',
+        },
+      ]);
     });
 
     it('should reload the data source when the last quote is deleted', () => {
@@ -1279,8 +1378,8 @@ describe('EstimateCloseoutQuotesComponent', () => {
       jest.spyOn(dataSource, 'items').mockReturnValue([{ id: 'quoteId' }] as any);
       const reloadSpy = jest.spyOn(dataSource, 'reload').mockReturnValue(Promise.resolve());
 
-      (facade.quoteDeletedSuccess$ as Subject<{quoteId: string}>).next({
-        quoteId: 'quoteId'
+      (facade.quoteDeletedSuccess$ as Subject<{ quoteId: string }>).next({
+        quoteId: 'quoteId',
       });
 
       expect(reloadSpy).toHaveBeenCalled();
@@ -1295,8 +1394,8 @@ describe('EstimateCloseoutQuotesComponent', () => {
       jest.spyOn(dataSource, 'items').mockReturnValue([{ id: 'quoteId1' }, { id: 'quoteId2' }] as any);
       const reloadSpy = jest.spyOn(dataSource, 'reload').mockReturnValue(Promise.resolve());
 
-      (facade.quoteDeletedSuccess$ as Subject<{quoteId: string}>).next({
-        quoteId: 'quoteId1'
+      (facade.quoteDeletedSuccess$ as Subject<{ quoteId: string }>).next({
+        quoteId: 'quoteId1',
       });
 
       expect(reloadSpy).not.toHaveBeenCalled();
@@ -1321,9 +1420,9 @@ describe('EstimateCloseoutQuotesComponent', () => {
       component.mepGrid = {
         dxGrid: {
           instance: {
-            clearSelection: jest.fn()
-          }
-        }
+            clearSelection: jest.fn(),
+          },
+        },
       } as any;
 
       (component as any).selectedQuoteId.set('quoteId');
@@ -1355,7 +1454,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
 
         component.ngOnInit();
 
-        const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
+        const deleteButton = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'deleteQuote');
 
         expect(deleteButton.isDisabled()).toBeTruthy();
       });
@@ -1371,7 +1470,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
 
         (component as any).selectedQuoteId.set('quote123');
 
-        const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
+        const deleteButton = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'deleteQuote');
 
         expect(deleteButton.isDisabled()).toBeFalsy();
       });
@@ -1385,7 +1484,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
 
         component.ngOnInit();
 
-        const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
+        const deleteButton = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'deleteQuote');
 
         expect(deleteButton.isDisabled()).toBeFalsy();
       });
@@ -1411,7 +1510,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
 
         component.ngOnInit();
 
-        const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
+        const deleteButton = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'deleteQuote');
 
         expect(deleteButton.tooltip()).toBe('Delete quote disabled');
       });
@@ -1437,7 +1536,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
 
         (component as any).selectedQuoteId.set('quote123');
 
-        const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
+        const deleteButton = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'deleteQuote');
 
         expect(deleteButton.tooltip()).toBe('Delete quote');
       });
@@ -1461,7 +1560,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
 
         component.ngOnInit();
 
-        const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
+        const deleteButton = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'deleteQuote');
 
         expect(deleteButton.tooltip()).toBe('Delete quote');
       });
@@ -1480,16 +1579,16 @@ describe('EstimateCloseoutQuotesComponent', () => {
             instance: {
               cancelEditData: jest.fn(),
               deleteRow: jest.fn(),
-              getRowIndexByKey: jest.fn().mockReturnValue(0)
-            }
-          }
+              getRowIndexByKey: jest.fn().mockReturnValue(0),
+            },
+          },
         } as any;
 
         component.ngOnInit();
 
         const onDeleteQuoteClickedSpy = jest.spyOn(component as any, 'onDeleteQuoteClicked');
 
-        const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
+        const deleteButton = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'deleteQuote');
 
         deleteButton.itemClicked({});
 
@@ -1555,12 +1654,8 @@ describe('EstimateCloseoutQuotesComponent', () => {
 
         expect(allocateCostButton).toBeDefined();
         expect(allocateCostButton.id).toBe('allocateCost');
-        expect(allocateCostButton.text).toBe(
-          translocoService.translate('closeoutFeature.allocateCost')
-        );
-        expect(allocateCostButton.tooltipText).toBe(
-          translocoService.translate('closeoutFeature.allocateCostTooltip')
-        );
+        expect(allocateCostButton.text).toBe(translocoService.translate('closeoutFeature.allocateCost'));
+        expect(allocateCostButton.tooltipText).toBe(translocoService.translate('closeoutFeature.allocateCostTooltip'));
         expect(allocateCostButton.templateCssClass).toBe('theme-button-primary-outline');
       });
     });
@@ -1594,7 +1689,9 @@ describe('EstimateCloseoutQuotesComponent', () => {
         const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
         const component = fixture.componentInstance;
 
-        component.mepGrid = { dxGrid: { instance: { getSelectedRowKeys: jest.fn().mockReturnValue(['quote-1', 'quote-2']) } } } as any;
+        component.mepGrid = {
+          dxGrid: { instance: { getSelectedRowKeys: jest.fn().mockReturnValue(['quote-1', 'quote-2']) } },
+        } as any;
         component.ngOnInit();
 
         const allocateCostButton = component.gridOptions.toolbarOptions.items.find(

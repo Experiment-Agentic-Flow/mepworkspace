@@ -48,7 +48,7 @@ describe('AdminAssistSelectors', () => {
     textFilterReferences: [],
   } as SearchDistributorBranches;
 
-   let mockDetailCompany = {
+  let mockDetailCompany = {
     companyId: '1',
     companyBranchCode: '111',
     companyName: 'test1',
@@ -57,7 +57,7 @@ describe('AdminAssistSelectors', () => {
     cmsAccountCode: 'CMS123',
     companyLogoUrl: 'http://logo.url',
     companyWebsiteUrl: 'http://website.url',
-    users: []
+    users: [],
   } as CompanyDetail;
 
   let mockReportResults = {
@@ -81,36 +81,38 @@ describe('AdminAssistSelectors', () => {
           { name: 'SXProEnabled', type: ExtractFieldEnum.Boolean },
           { name: 'TransactionalBillingEnabled', type: ExtractFieldEnum.Boolean },
           { name: 'DirectConnectUrl', type: ExtractFieldEnum.String },
-          { name: 'ItemConfigurationLastProcessedDateTimeUtc', type: ExtractFieldEnum.DateTime }
+          { name: 'ItemConfigurationLastProcessedDateTimeUtc', type: ExtractFieldEnum.DateTime },
         ] as ReportExtractField[],
-        rows: [[
-          "Test Company",
-          "Test Parent Company",
-          1234,
-          12345,
-          true,
-          true,
-          false,
-          true,
-          false,
-          "Direct Connect Method",
-          true,
-          10,
-          10,
-          false,
-          true,
-          false,
-          "https://test-url.com",
-          "2024-03-20T10:30:00Z"
-        ]]
-      } as ReportResultsSet
-    ]
+        rows: [
+          [
+            'Test Company',
+            'Test Parent Company',
+            1234,
+            12345,
+            true,
+            true,
+            false,
+            true,
+            false,
+            'Direct Connect Method',
+            true,
+            10,
+            10,
+            false,
+            true,
+            false,
+            'https://test-url.com',
+            '2024-03-20T10:30:00Z',
+          ],
+        ],
+      } as ReportResultsSet,
+    ],
   } as ReportResults;
 
   let mockIntegratedDistributorsResult = [
     {
-      companyName: "Test Company",
-      parentCompanyName: "Test Parent Company",
+      companyName: 'Test Company',
+      parentCompanyName: 'Test Parent Company',
       companyId: 1234,
       parentCompanyId: 12345,
       isIntegratedForPricing: true,
@@ -118,20 +120,20 @@ describe('AdminAssistSelectors', () => {
       directConnectCheckDistributorItems: false,
       directConnectEnabled: true,
       directConnectUseBoomi: false,
-      directConnectMethod: "Direct Connect Method",
+      directConnectMethod: 'Direct Connect Method',
       directConnectUseParentProfile: true,
       directConnectRelationshipsCount: 10,
       priceFileRelationshipsCount: 10,
       checkParentDuringSXItemMatch: false,
       sxProEnabled: true,
       transactionalBillingEnabled: false,
-      directConnectUrl: "https://test-url.com",
-      itemConfigurationLastProcessedDateTimeUtc: "2024-03-20T10:30:00Z",
+      directConnectUrl: 'https://test-url.com',
+      itemConfigurationLastProcessedDateTimeUtc: '2024-03-20T10:30:00Z',
     } as IntegratedDistributor,
   ];
 
   let mockIntegratedDistributorsFilters = {
-    generalCompanyFilter: 'Test Company'
+    generalCompanyFilter: 'Test Company',
   };
 
   beforeEach(() => {
@@ -140,7 +142,7 @@ describe('AdminAssistSelectors', () => {
         companyDetail: undefined,
         distributorSummary: undefined,
         companySearchResults: undefined,
-        companySearchRequest: undefined
+        companySearchRequest: undefined,
       },
     };
   });

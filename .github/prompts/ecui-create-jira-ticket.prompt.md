@@ -41,14 +41,14 @@ If `<description>` is missing, ask the user for it.
 
 Analyze the title and description to infer the most appropriate Jira issue type. Use these heuristics:
 
-| Indicator | Suggested Type |
-|---|---|
-| Refactoring, cleanup, deprecation, migration, upgrade, tech debt, code quality | `Tech Debt` |
-| New feature, user-facing behavior, user story, "as a user" | `Story` |
-| Crash, regression, broken, error, incorrect behavior, not working | `Bug` |
-| Research, investigation, spike, POC, proof of concept, evaluate | `Spike` |
-| Broad initiative, multiple stories, phased rollout | `Epic` |
-| General work, chore, configuration, CI/CD, pipeline | `Task` |
+| Indicator                                                                      | Suggested Type |
+| ------------------------------------------------------------------------------ | -------------- |
+| Refactoring, cleanup, deprecation, migration, upgrade, tech debt, code quality | `Tech Debt`    |
+| New feature, user-facing behavior, user story, "as a user"                     | `Story`        |
+| Crash, regression, broken, error, incorrect behavior, not working              | `Bug`          |
+| Research, investigation, spike, POC, proof of concept, evaluate                | `Spike`        |
+| Broad initiative, multiple stories, phased rollout                             | `Epic`         |
+| General work, chore, configuration, CI/CD, pipeline                            | `Task`         |
 
 Present the suggestion to the user:
 
@@ -60,7 +60,7 @@ Wait for the user to confirm or override before continuing.
 
 1. Get the sprints for project MEPTW / team MEP - Atom:
    - Use `jira_get-board-sprints` with project key `MEPTW` (or search for the MEP - Atom board) and board id 3588 (adjust if needed).
-3. Present the sprint list to the user and ask them to pick one.
+2. Present the sprint list to the user and ask them to pick one.
 
 If sprint tools are unavailable, ask the user to type the sprint name or ID manually.
 
@@ -82,6 +82,7 @@ Ask: **"Create this ticket? (yes/no)"**
 ### Step 5 — Create the issue
 
 Use `jira_create-issue` with:
+
 - `project`: `MEPTW`
 - `issuetype`: the confirmed issue type
 - `summary`: the title from the user
@@ -92,6 +93,7 @@ Use `jira_create-issue` with:
 ### Step 6 — Report result
 
 On success, display:
+
 - Issue key (e.g., `MEPTW-1234`)
 - Direct link to the issue
 - Sprint assignment confirmation

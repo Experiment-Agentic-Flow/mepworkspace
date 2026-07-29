@@ -29,7 +29,7 @@ describe('SystemManagerEffects', () => {
   backendService.onExportButtonClicked = jest.fn();
   backendService.browseClick = jest.fn();
   backendService.onSystemManagerItemClick = jest.fn();
-  
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],

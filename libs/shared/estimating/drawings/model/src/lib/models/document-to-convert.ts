@@ -14,4 +14,5 @@ export interface DocumentToConvert {
   autoRenamePrefix?: string;
   autoRenameSuffix?: string;
   storeFileTextData?: boolean;
+  runClassifyDrawing: boolean;
 }

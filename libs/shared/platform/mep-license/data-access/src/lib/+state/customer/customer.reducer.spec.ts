@@ -9,7 +9,7 @@ describe('Customer Reducer', () => {
       accountId: id,
       accountName: name || `name-${id}`,
       licenseType: licenseType,
-    } as Customer);
+    }) as Customer;
 
   describe('LoadCustomers', () => {
     it('should set the loaded false', () => {
@@ -164,6 +164,18 @@ describe('Customer Reducer', () => {
       const result: CustomerState = customerReducer(currentState, action);
 
       expect(result.showCustomerSelection).toEqual(true);
+    });
+  });
+
+  describe('SetCustomer', () => {
+    it('should set selected customer and mark state loaded', () => {
+      const customer = createCustomer('123', LicenseType.EmsNamed, 'Company A');
+      const action = CustomerActions.SetCustomer({ customer });
+      const result: CustomerState = customerReducer(initialCustomerState, action);
+
+      expect(result.loaded).toBe(true);
+      expect(result.customer).toEqual(customer);
+      expect(result.selectedId).toBe('123');
     });
   });
 });

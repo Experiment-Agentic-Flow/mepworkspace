@@ -186,14 +186,20 @@ describe('ProjectWizardBasicsComponent', () => {
       }
     ).buildOptions('status', fallback);
 
-    expect(options).toEqual([{ label: '', value: '' }, { label: 'Fallback', value: 'Fallback' }]);
+    expect(options).toEqual([
+      { label: '', value: '' },
+      { label: 'Fallback', value: 'Fallback' },
+    ]);
   });
 
   it('should use picklist items when provided', () => {
     const items: PickListItem[] = [{ value: 'Custom' } as PickListItem];
     component.picklists.set({ status: items });
 
-    expect(component.statusOptions()).toEqual([{ label: '', value: '' }, { label: 'Custom', value: 'Custom' }]);
+    expect(component.statusOptions()).toEqual([
+      { label: '', value: '' },
+      { label: 'Custom', value: 'Custom' },
+    ]);
   });
 
   it('should map picklist stream values for all option groups', () => {
@@ -215,14 +221,20 @@ describe('ProjectWizardBasicsComponent', () => {
     const items: PickListItem[] = [{ value: '' } as PickListItem, { value: 'Valid' } as PickListItem];
     component.picklists.set({ status: items });
 
-    expect(component.statusOptions()).toEqual([{ label: '', value: '' }, { label: 'Valid', value: 'Valid' }]);
+    expect(component.statusOptions()).toEqual([
+      { label: '', value: '' },
+      { label: 'Valid', value: 'Valid' },
+    ]);
   });
 
   it('should use item label in buildOptions when provided', () => {
     const items: PickListItem[] = [{ value: 'st1', label: 'Status One' } as PickListItem];
     component.picklists.set({ status: items });
 
-    expect(component.statusOptions()).toEqual([{ label: '', value: '' }, { label: 'Status One', value: 'st1' }]);
+    expect(component.statusOptions()).toEqual([
+      { label: '', value: '' },
+      { label: 'Status One', value: 'st1' },
+    ]);
   });
 
   it('should return undefined from getFeedback when control is not dirty or touched', () => {
@@ -416,14 +428,14 @@ describe('ProjectWizardBasicsComponent', () => {
       projectType: 'Type',
       prefix: 'ab',
       sequence: '12',
-      startDate: new Date(2024, 1, 10),
-      estimatedCompletion: new Date(2024, 2, 1),
+      startDate: '2024-02-10T00:00:00.000Z',
+      estimatedCompletion: '2024-03-01T00:00:00.000Z',
     });
 
     const lastCall = emitSpy.mock.calls[emitSpy.mock.calls.length - 1]?.[0];
     expect(lastCall?.number).toBe('AB-12');
-    expect(lastCall?.startDate).toMatch(/^\d{4}-\d{2}-\d{2}T/);
-    expect(lastCall?.estimatedCompletion).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(lastCall?.startDate).toBe('2024-02-10T00:00:00.000Z');
+    expect(lastCall?.estimatedCompletion).toBe('2024-03-01T00:00:00.000Z');
   });
 
   it('should emit null mapped dates when date fields are not set', () => {

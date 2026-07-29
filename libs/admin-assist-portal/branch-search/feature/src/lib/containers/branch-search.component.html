@@ -19,8 +19,11 @@
             type="text"
             [value]="distributorControl?.value"
             (inputChange)="distributorControl?.setValue($event.target.value)"
-            [feedback]="distributorControl?.hasError('maxlength') ? { level: 'error', message: t('inputErrorMessage') } : null">
-              <modus-wc-icon slot="custom-icon" name="search" size="sm"></modus-wc-icon>
+            [feedback]="
+              distributorControl?.hasError('maxlength') ? { level: 'error', message: t('inputErrorMessage') } : null
+            "
+          >
+            <modus-wc-icon slot="custom-icon" name="search" size="sm"></modus-wc-icon>
           </modus-wc-text-input>
 
           <modus-wc-text-input
@@ -34,8 +37,11 @@
             type="text"
             [value]="addressControl?.value"
             (inputChange)="addressControl?.setValue($event.target.value)"
-            [feedback]="addressControl?.hasError('maxlength') ? { level: 'error', message: t('inputErrorMessage') } : null">
-              <modus-wc-icon slot="custom-icon" name="location_arrow" size="sm" variant="solid"></modus-wc-icon>
+            [feedback]="
+              addressControl?.hasError('maxlength') ? { level: 'error', message: t('inputErrorMessage') } : null
+            "
+          >
+            <modus-wc-icon slot="custom-icon" name="location_arrow" size="sm" variant="solid"></modus-wc-icon>
           </modus-wc-text-input>
 
           <modus-wc-text-input
@@ -48,8 +54,11 @@
             type="text"
             [value]="phoneControl?.value"
             (inputChange)="phoneControl?.setValue($event.target.value)"
-            [feedback]="phoneControl?.hasError('maxlength') ? { level: 'error', message: t('inputErrorMessage') } : null">
-              <modus-wc-icon slot="custom-icon" name="search" size="sm"></modus-wc-icon>
+            [feedback]="
+              phoneControl?.hasError('maxlength') ? { level: 'error', message: t('inputErrorMessage') } : null
+            "
+          >
+            <modus-wc-icon slot="custom-icon" name="search" size="sm"></modus-wc-icon>
           </modus-wc-text-input>
         </div>
 
@@ -63,7 +72,8 @@
                 [dataSource]="branchTypes"
                 formControlName="branchType"
                 [placeholder]="t('branchPlaceholder')"
-                [searchEnabled]="false">
+                [searchEnabled]="false"
+              >
               </dx-select-box>
             </div>
 
@@ -75,7 +85,8 @@
                 [dataSource]="statuses"
                 formControlName="status"
                 [placeholder]="t('statusPlaceholder')"
-                [searchEnabled]="false">
+                [searchEnabled]="false"
+              >
               </dx-select-box>
             </div>
           </div>
@@ -92,8 +103,11 @@
                 type="text"
                 [value]="userNameControl?.value"
                 (inputChange)="userNameControl?.setValue($event.target.value)"
-                [feedback]="userNameControl?.hasError('maxlength') ? { level: 'error', message: t('inputErrorMessage') } : null">
-                  <modus-wc-icon slot="custom-icon" name="search" size="sm"></modus-wc-icon>
+                [feedback]="
+                  userNameControl?.hasError('maxlength') ? { level: 'error', message: t('inputErrorMessage') } : null
+                "
+              >
+                <modus-wc-icon slot="custom-icon" name="search" size="sm"></modus-wc-icon>
               </modus-wc-text-input>
 
               <span class="info-text">{{ t('infoText') }}</span>
@@ -110,8 +124,11 @@
                 type="text"
                 [value]="emailControl?.value"
                 (inputChange)="emailControl?.setValue($event.target.value)"
-                [feedback]="emailControl?.hasError('maxlength') ? { level: 'error', message: t('inputErrorMessage') } : null">
-                  <modus-wc-icon slot="custom-icon" name="search" size="sm"></modus-wc-icon>
+                [feedback]="
+                  emailControl?.hasError('maxlength') ? { level: 'error', message: t('inputErrorMessage') } : null
+                "
+              >
+                <modus-wc-icon slot="custom-icon" name="search" size="sm"></modus-wc-icon>
               </modus-wc-text-input>
 
               <span class="info-text">{{ t('infoText') }}</span>
@@ -122,11 +139,27 @@
 
       <div slot="actions">
         <div class="buttons-container">
-          <modus-wc-button id="resetBtn" color="tertiary" shape="rectangle" size="md" type="button" variant="outlined" (click)="onResetClick()">
+          <modus-wc-button
+            id="resetBtn"
+            color="tertiary"
+            shape="rectangle"
+            size="md"
+            type="button"
+            variant="outlined"
+            (click)="onResetClick()"
+          >
             {{ t('resetButton') }}
           </modus-wc-button>
 
-          <modus-wc-button id="searchBtn" color="primary" shape="rectangle" size="md" type="button" variant="filled" (click)="onSearchClick()">
+          <modus-wc-button
+            id="searchBtn"
+            color="primary"
+            shape="rectangle"
+            size="md"
+            type="button"
+            variant="filled"
+            (click)="onSearchClick()"
+          >
             {{ t('searchButton') }}
           </modus-wc-button>
         </div>
@@ -134,5 +167,5 @@
     </modus-wc-card>
   </div>
 
-  <mep-branch-search-grid #branchSearchGrid></mep-branch-search-grid>
+  <mep-branch-search-grid class="d-flex flex-column flex-1" #branchSearchGrid></mep-branch-search-grid>
 </div>

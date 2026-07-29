@@ -67,13 +67,11 @@ describe('QuotationBreadcrumbResolver', () => {
 
     jest.spyOn(mainPageBreadcrumbResolver, 'resolve').mockReturnValue(of([projectsBreadCrumb, projectNameBreadCrumb]));
     jest.spyOn(estimateNameBreadcrumbResolver, 'resolve').mockReturnValue(of([estimateBreadcrumb]));
-    jest
-      .spyOn(translocoService, 'translate')
-      .mockImplementation((key) => {
-        if (key === `${featureScopeName}.quotation.finalPricing`) return 'finalPricing';
-        if (key === `${featureScopeName}.quotation.quotationByArea`) return 'quotationByArea';
-        return key;
-      });
+    jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+      if (key === `${featureScopeName}.quotation.finalPricing`) return 'finalPricing';
+      if (key === `${featureScopeName}.quotation.quotationByArea`) return 'quotationByArea';
+      return key;
+    });
 
     let expectedBreadcrumbs;
     resolver.resolve(mockRoute).subscribe((breadcrumbsData) => {
@@ -131,13 +129,12 @@ describe('QuotationBreadcrumbResolver', () => {
         .spyOn(mainPageBreadcrumbResolver, 'resolve')
         .mockReturnValue(of([projectsBreadCrumb, projectNameBreadCrumb]));
       jest.spyOn(estimateNameBreadcrumbResolver, 'resolve').mockReturnValue(of([estimateBreadcrumb]));
-      jest
-        .spyOn(translocoService, 'translate')
-        .mockImplementation((key) => {
-          if (key === `${featureScopeName}.quotation.finalPricing`) return 'finalPricing';
-          if (key === `${featureScopeName}.quotation.${breakdownType.expectedNameId}`) return breakdownType.expectedNameId;
-          return key;
-        });
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+        if (key === `${featureScopeName}.quotation.finalPricing`) return 'finalPricing';
+        if (key === `${featureScopeName}.quotation.${breakdownType.expectedNameId}`)
+          return breakdownType.expectedNameId;
+        return key;
+      });
 
       let expectedBreadcrumbs;
       resolver.resolve(mockRoute).subscribe((breadcrumbsData) => {
@@ -147,7 +144,9 @@ describe('QuotationBreadcrumbResolver', () => {
 
       expect(mockRoute.queryParamMap.get).toHaveBeenCalledWith('type');
       expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.quotation.finalPricing`);
-      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.quotation.${breakdownType.expectedNameId}`);
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        `${featureScopeName}.quotation.${breakdownType.expectedNameId}`
+      );
       expect(expectedBreadcrumbs).toEqual([
         projectsBreadCrumb,
         projectNameBreadCrumb,

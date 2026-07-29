@@ -1,18 +1,23 @@
 import { Component, provideZoneChangeDetection } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from "@angular/core/testing";
-import { DxTemplateHost, DxTemplateModule } from "devextreme-angular";
-import { DxDataGridModule } from "devextreme-angular/ui/data-grid";
-import { ComponentNameCellTemplateComponent } from "./component-name-cell-template.component";
-import { MockComponent } from "ng-mocks";
-import { ComparisonItemComponent } from "../../comparison-item-component/comparison-item-component";
+import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
+import { DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
+import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import { ComponentNameCellTemplateComponent } from './component-name-cell-template.component';
+import { MockComponent } from 'ng-mocks';
+import { ComparisonItemComponent } from '../../comparison-item-component/comparison-item-component';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column dataField="componentName" caption="Component Name" cellTemplate="componentNameCellTemplate"></dxi-data-grid-column>
+    <dxi-data-grid-column
+      dataField="componentName"
+      caption="Component Name"
+      cellTemplate="componentNameCellTemplate"
+    ></dxi-data-grid-column>
     <mep-component-name-cell-template></mep-component-name-cell-template>
   </dx-data-grid>`,
-  standalone: false
-}) class WrapperComponent {
+  standalone: false,
+})
+class WrapperComponent {
   dataSource = [
     {
       catalogNumber: 'catalogNumber',
@@ -24,28 +29,20 @@ import { ComparisonItemComponent } from "../../comparison-item-component/compari
         catalogNumber: 'original-catalogNumber',
         size: 'original-size',
         itemDescription: 'original-itemDescription',
-        manufacturer: 'original-manufacturer'
-      }
-    }
+        manufacturer: 'original-manufacturer',
+      },
+    },
   ];
 }
 
 describe('ComponentNameCellTemplateComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule],
-        declarations: [
-          WrapperComponent,
-          ComponentNameCellTemplateComponent,
-          MockComponent(ComparisonItemComponent)
-        ],
-        providers: [
-          provideZoneChangeDetection()
-        ]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, DxTemplateModule],
+      declarations: [WrapperComponent, ComponentNameCellTemplateComponent, MockComponent(ComparisonItemComponent)],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

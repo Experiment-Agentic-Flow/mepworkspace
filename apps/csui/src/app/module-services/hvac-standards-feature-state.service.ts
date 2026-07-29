@@ -14,7 +14,6 @@ export class HvacStandardsFeatureStateService extends StateService {
   applicationName: string;
   featureShowSiteUnderConstruction$: Observable<boolean>;
 
-  
   constructor(
     private customerFacade: CustomerFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade

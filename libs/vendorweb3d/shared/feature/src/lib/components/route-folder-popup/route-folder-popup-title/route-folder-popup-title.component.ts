@@ -16,13 +16,12 @@ export class RouteFolderPopupTitleComponent implements OnInit {
   isStructureImageLoaded = false;
   skeletonImageLoaderTypesEnum = SkeletonImageLoaderTypesEnum;
   imageSource: string;
-  width: string; 
+  width: string;
   height: string;
 
   protected readonly folderPopupDescription = folderPopupDescription;
 
-  constructor(private readonly downloadFilesService: DownloadFilesService
-  ) {}
+  constructor(private readonly downloadFilesService: DownloadFilesService) {}
 
   ngOnInit(): void {
     this.setImageSource();
@@ -30,11 +29,10 @@ export class RouteFolderPopupTitleComponent implements OnInit {
 
   setImageSource() {
     const mode = this.isBasicTreeStructure ? 'basic' : 'advanced';
-    if (mode === 'basic'){
+    if (mode === 'basic') {
       this.width = '404px';
       this.height = '114px';
-    }
-    else{
+    } else {
       this.width = '404px';
       this.height = '210px';
     }

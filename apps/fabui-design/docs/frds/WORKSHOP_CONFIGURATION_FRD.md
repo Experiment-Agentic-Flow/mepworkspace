@@ -1,5 +1,11 @@
 **Note:** Focus is strictly on the Workshop Configuration feature for the Corsa fabrication platform (fabui-design).
 
+**Related docs:**
+
+- **Architecture (how shop structure, workflows, and checkpoints relate in code):** [`../architecture/SHOP_STRUCTURE_WORKFLOWS_CHECKPOINTS.md`](../architecture/SHOP_STRUCTURE_WORKFLOWS_CHECKPOINTS.md)
+- **Prioritization board and WP lifecycle:** [`WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md`](WORK_PACKAGE_PLANNING_AND_PRIORITIZATION_FRD.md)
+- **Multi-track status display after routing:** [`FABRICATION_TRACKING_FRD.md`](FABRICATION_TRACKING_FRD.md)
+
 # **1. Initiative Definition**
 
 ### **1a. Overview**
@@ -37,12 +43,12 @@ Today, fabrication shops have no in-platform mechanism to define their workshop 
 
 ### **2a. Personas**
 
-| Name/Role | Description | Goals | Needs | Pain points | Behaviors | Environment/constraints |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Workshop Superintendent (WS)** | Primary owner of a single workshop's configuration and daily operations. | Configure shop structure accurately; ensure items route to the right work area. | Intuitive UI for defining work areas, workflows, and routing rules; clear validation feedback; ability to override auto-assignment. | Manual spreadsheet-based shop setup; no visibility into mis-routed items; repetitive re-configuration when materials change. | Configures shop once, then refines rules over time; checks for unassigned items daily. | Desktop browser in office adjacent to shop floor. |
-| **Production Manager (ProdM)** | Oversees configuration and operations across multiple workshops. | Ensure consistency across shops; review configuration completeness. | Cross-workshop visibility; ability to audit configurations; bulk validation. | Inconsistent configurations across shops; no single view of all workshop setups. | Reviews configurations periodically; sets organizational standards for checkpoint naming and department mapping. | Desktop browser, office environment. |
-| **Site Superintendent (SS)** | Manages field operations; may configure work area rules for field-related checkpoints. | Ensure field department checkpoints are correctly mapped; validate that items arriving on-site have completed all required fabrication steps. | Visibility into which checkpoints are assigned to the Field department; ability to suggest rule changes. | Items arriving on-site incomplete because checkpoint sequences were misconfigured. | Occasional configuration review; primarily consumes the output of workshop configuration. | Desktop/tablet, field office. |
-| **VDC Coordinator (VDC)** | Prepares digital models and assembly definitions upstream of fabrication. | Understand routing rules so assemblies are tagged correctly in the model. | Visibility into which material properties drive auto-assignment; clear documentation of active rules per work area. | Assemblies mis-routed because model tags don't match configured rules; no feedback loop between VDC tagging and shop routing. | References routing rules when defining assemblies; flags items that fail auto-assignment. | Desktop, office environment. |
+| Name/Role                        | Description                                                                            | Goals                                                                                                                                         | Needs                                                                                                                               | Pain points                                                                                                                   | Behaviors                                                                                                        | Environment/constraints                           |
+| -------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| **Workshop Superintendent (WS)** | Primary owner of a single workshop's configuration and daily operations.               | Configure shop structure accurately; ensure items route to the right work area.                                                               | Intuitive UI for defining work areas, workflows, and routing rules; clear validation feedback; ability to override auto-assignment. | Manual spreadsheet-based shop setup; no visibility into mis-routed items; repetitive re-configuration when materials change.  | Configures shop once, then refines rules over time; checks for unassigned items daily.                           | Desktop browser in office adjacent to shop floor. |
+| **Production Manager (ProdM)**   | Oversees configuration and operations across multiple workshops.                       | Ensure consistency across shops; review configuration completeness.                                                                           | Cross-workshop visibility; ability to audit configurations; bulk validation.                                                        | Inconsistent configurations across shops; no single view of all workshop setups.                                              | Reviews configurations periodically; sets organizational standards for checkpoint naming and department mapping. | Desktop browser, office environment.              |
+| **Site Superintendent (SS)**     | Manages field operations; may configure work area rules for field-related checkpoints. | Ensure field department checkpoints are correctly mapped; validate that items arriving on-site have completed all required fabrication steps. | Visibility into which checkpoints are assigned to the Field department; ability to suggest rule changes.                            | Items arriving on-site incomplete because checkpoint sequences were misconfigured.                                            | Occasional configuration review; primarily consumes the output of workshop configuration.                        | Desktop/tablet, field office.                     |
+| **VDC Coordinator (VDC)**        | Prepares digital models and assembly definitions upstream of fabrication.              | Understand routing rules so assemblies are tagged correctly in the model.                                                                     | Visibility into which material properties drive auto-assignment; clear documentation of active rules per work area.                 | Assemblies mis-routed because model tags don't match configured rules; no feedback loop between VDC tagging and shop routing. | References routing rules when defining assemblies; flags items that fail auto-assignment.                        | Desktop, office environment.                      |
 
 ### **2b. User Journeys / Workflows**
 
@@ -75,22 +81,23 @@ Today, fabrication shops have no in-platform mechanism to define their workshop 
 
 ### **2c. High-Level Use Cases (Table Required)**
 
-| Use Case | Description | Priority (P0/P1/P2) |
-| --- | --- | --- |
-| **Workshop CRUD** | Create, read, update, and delete workshops (top-level organizational units). | P0 |
-| **Work Area CRUD** | Create, read, update, and delete work areas within a workshop. | P0 |
-| **Workflow (Flow) Configuration** | Build ordered workflows by selecting a subset of checkpoints from the universal pool and associating them with a work area. | P0 |
-| **Checkpoint Management** | View, add, rename, and enable/disable checkpoints in the universal checkpoint pool. | P0 |
-| **Department Assignment** | Assign each checkpoint to exactly one of the three fixed departments (Fabrication, Shipping, Field). | P0 |
-| **Work Area Assignment Rules** | Configure material, material group, tag, and category-based rules within each work area to drive auto-assignment. | P0 |
-| **Auto-Assignment Engine** | Automatically assign assemblies/loose parts to work areas when WP status changes to "Ready for Fabrication." | P0 |
-| **Manual Override** | Allow manual reassignment of assemblies/loose parts when auto-assignment is incorrect or ambiguous. | P0 |
-| **Default Configuration** | Ship pre-configured checkpoints and department mappings out of the box for a first-run experience. | P1 |
-| **Unassigned Item Indicator** | Display an exclamation mark on items that fail auto-assignment (no match or multiple matches). | P1 |
-| **Manual Override Tracking** | Persist manual assignment decisions for future rule learning and analytics. | P1 |
-| **Configuration Validation** | Validate that every work area has a workflow and every checkpoint has a department before allowing save. | P1 |
-| **Cross-Workshop Configuration View** | Allow Production Managers to view and audit configurations across multiple workshops. | P2 |
-| **Hanger-Specific Rules** | Support special-case routing rules for hangers that may require superseding or property-specific definitions. | P2 |
+| Use Case                              | Description                                                                                                                 | Priority (P0/P1/P2) |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| **Workshop CRUD**                     | Create, read, update, and delete workshops (top-level organizational units).                                                | P0                  |
+| **Work Area CRUD**                    | Create, read, update, and delete work areas within a workshop.                                                              | P0                  |
+| **Workflow (Flow) Configuration**     | Build ordered workflows by selecting a subset of checkpoints from the universal pool and associating them with a work area. | P0                  |
+| **Checkpoint Management**             | View, add, rename, and enable/disable checkpoints in the universal checkpoint pool.                                         | P0                  |
+| **Department Assignment**             | Assign each checkpoint to exactly one of the three fixed departments (Fabrication, Shipping, Field).                        | P0                  |
+| **Work Area Assignment Rules**        | Configure material, material group, tag, and category-based rules within each work area to drive auto-assignment.           | P0                  |
+| **Auto-Assignment Engine**            | Automatically assign assemblies/loose parts to work areas when WP status changes to "Ready for Fabrication."                | P0                  |
+| **Manual Override**                   | Allow manual reassignment of assemblies/loose parts when auto-assignment is incorrect or ambiguous.                         | P0                  |
+| **Default Configuration**             | Ship pre-configured checkpoints and department mappings out of the box for a first-run experience.                          | P1                  |
+| **Unassigned Item Indicator**         | Display an exclamation mark on items that fail auto-assignment (no match or multiple matches).                              | P1                  |
+| **Manual Override Tracking**          | Persist manual assignment decisions for future rule learning and analytics.                                                 | P1                  |
+| **Configuration Validation**          | Validate that every work area has a workflow and every checkpoint has a department before allowing save.                    | P1                  |
+| **Cross-Workshop Configuration View** | Allow Production Managers to view and audit configurations across multiple workshops.                                       | P2                  |
+| **Hanger-Specific Rules**             | Support special-case routing rules for hangers that may require superseding or property-specific definitions.               | P2                  |
+| **Guided Manual Assignment**          | Step-by-step flow to resolve validation errors (exclamation-mark items) at assembly or loose-part level.                    | P1                  |
 
 # **3. Requirements w/ supporting material**
 
@@ -167,6 +174,13 @@ Today, fabrication shops have no in-platform mechanism to define their workshop 
 
 - **REQ-39:** Assemblies and loose parts that fail auto-assignment (no match or multiple matches) shall display an exclamation mark indicator in the UI. There is no separate "unassigned" column — unassigned items remain in their current context with a visual flag.
 
+**Guided Manual Assignment (P1)**
+
+- **REQ-41:** When one or more assemblies or loose parts display a validation error (exclamation mark) due to failed auto-assignment, the system shall provide a guided flow to resolve them at the assembly or loose-part level.
+- **REQ-42:** The guided flow shall present each unresolved item sequentially (or in a filterable list), showing which rule(s) matched or failed and prompting the user to select a target work area.
+- **REQ-43:** Upon manual assignment through the guided flow, the exclamation mark indicator shall be cleared for that item and the assignment shall be recorded as a manual override (REQ-33).
+- **REQ-44:** The guided flow shall be accessible from the prioritization board (e.g., via a validation summary banner or action on WPs containing unresolved items) and from the work package detail view.
+
 **Hanger-Specific Rules (P2)**
 
 - **REQ-40:** The system shall support hanger-specific routing rules that may require property definitions unique to hangers or superseding rules that override general material-based assignment logic.
@@ -209,12 +223,13 @@ Today, fabrication shops have no in-platform mechanism to define their workshop 
 
 ### **3d. Epics (Non-Exhaustive)**
 
-| Epic | Description | Goals Supported | Related Use Cases |
-| --- | --- | --- | --- |
-| **1. Workshop & Work Area Management** | CRUD operations for workshops and work areas, including naming, listing, and deletion with validation. | Establish Workshop Hierarchy, Enable Self-Service Configuration | Workshop CRUD, Work Area CRUD |
-| **2. Workflow & Checkpoint Configuration** | Universal checkpoint pool management, workflow builder for selecting/ordering checkpoint subsets, department assignment per checkpoint. | Establish Workshop Hierarchy, Ship Production-Ready Defaults | Workflow Configuration, Checkpoint Management, Department Assignment |
-| **3. Work Area Assignment Rules** | Rule configuration UI within each work area, auto-assignment engine triggered by WP status change, manual override with tracking. | Automate Work Area Routing | Work Area Assignment Rules, Auto-Assignment Engine, Manual Override, Override Tracking, Unassigned Item Indicator |
-| **4. Default Configuration & Onboarding** | Pre-populated checkpoint definitions, default department mappings, first-run guided experience for new companies. | Ship Production-Ready Defaults, Enable Self-Service Configuration | Default Configuration, Configuration Validation |
+| Epic                                       | Description                                                                                                                                                         | Goals Supported                                                   | Related Use Cases                                                                                                 |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **1. Workshop & Work Area Management**     | CRUD operations for workshops and work areas, including naming, listing, and deletion with validation.                                                              | Establish Workshop Hierarchy, Enable Self-Service Configuration   | Workshop CRUD, Work Area CRUD                                                                                     |
+| **2. Workflow & Checkpoint Configuration** | Universal checkpoint pool management, workflow builder for selecting/ordering checkpoint subsets, department assignment per checkpoint.                             | Establish Workshop Hierarchy, Ship Production-Ready Defaults      | Workflow Configuration, Checkpoint Management, Department Assignment                                              |
+| **3. Work Area Assignment Rules**          | Rule configuration UI within each work area, auto-assignment engine triggered by WP status change, manual override with tracking.                                   | Automate Work Area Routing                                        | Work Area Assignment Rules, Auto-Assignment Engine, Manual Override, Override Tracking, Unassigned Item Indicator |
+| **4. Default Configuration & Onboarding**  | Pre-populated checkpoint definitions, default department mappings, first-run guided experience for new companies.                                                   | Ship Production-Ready Defaults, Enable Self-Service Configuration | Default Configuration, Configuration Validation                                                                   |
+| **5. Guided Manual Assignment**            | Validation error summary, step-by-step resolution flow for exclamation-mark items, manual override recording, entry points from prioritization board and WP detail. | Automate Work Area Routing                                        | Guided Manual Assignment                                                                                          |
 
 ### **3e. High-level acceptance criteria**
 
@@ -226,6 +241,8 @@ Today, fabrication shops have no in-platform mechanism to define their workshop 
 - An assembly matching both "Copper" and "Carbon Steel" work area rules is NOT auto-assigned; instead, it displays an exclamation mark indicator.
 - A Workshop Superintendent can manually override an incorrect auto-assignment, and the system records the original assignment, the override, the user, and the timestamp.
 - A Production Manager can view configurations across multiple workshops to audit completeness.
+- A Workshop Superintendent opening a WP with three unresolved assemblies sees a validation summary and can step through each item to assign a work area; exclamation marks clear upon resolution.
+- Routing rules are configured within each work area's settings context (not a separate generic routing-rules page).
 
 ### **3f. Links to prototypes**
 
@@ -236,7 +253,7 @@ Today, fabrication shops have no in-platform mechanism to define their workshop 
 ### **4a. Release Plan / Phasing**
 
 - **Phase 1 — Foundation (Next Sprint):** Workshop & Work Area CRUD, universal checkpoint pool with default data, workflow builder UI, department assignment. NgRx state setup, service layer scaffolding, model definitions.
-- **Phase 2 — Routing & Assignment (Q4 2026 MVP):** Work area assignment rule configuration, auto-assignment engine (triggered on WP status change), manual override UI, unassigned item indicator (exclamation mark), inline validation.
+- **Phase 2 — Routing & Assignment (Q4 2026 MVP):** Work area assignment rule configuration (within work area context), auto-assignment engine (triggered on WP status change), manual override UI, unassigned item indicator (exclamation mark), guided manual assignment flow, inline validation.
 - **Phase 3 — Refinement & Analytics (2027):** Manual override tracking analytics, rule effectiveness reporting, hanger-specific rule enhancements, cross-workshop configuration auditing for Production Managers, future AI-driven rule suggestions based on override history.
 
 # **5. Supporting Information**
@@ -256,13 +273,13 @@ Today, fabrication shops have no in-platform mechanism to define their workshop 
 
 ### **5c. Risks & Mitigations**
 
-| Risk | Probability | Impact | Mitigation | Human Review |
-| --- | --- | --- | --- | --- |
-| Assembly/loose part property data (material, tag, category) is inconsistent or missing upstream, causing low auto-assignment accuracy. | High | High | Provide clear feedback on unassigned items; expose which properties are missing; document required tagging conventions for VDC teams. | Yes |
-| Users create overlapping rules across work areas, leading to frequent multiple-match scenarios and high manual override rates. | Medium | Medium | Display a warning when saving a rule that overlaps with another work area's rules; provide a "rule conflict" preview. | No |
-| Default checkpoint/department mappings don't match a shop's real-world process, causing confusion during onboarding. | Medium | Low | Make all defaults fully editable; provide clear guidance that defaults are starting points, not prescriptions. | No |
-| The auto-assignment engine introduces latency when processing large batches of assemblies (500+). | Low | Medium | Implement batch processing with progress indication; run assignment asynchronously with status polling. | No |
-| Workshop Superintendents accidentally delete checkpoints or work areas with active assignments. | Medium | High | Require explicit confirmation with impact summary (e.g., "This work area has 47 active assignments. Deleting it will unassign them."). | Yes |
+| Risk                                                                                                                                   | Probability | Impact | Mitigation                                                                                                                             | Human Review |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Assembly/loose part property data (material, tag, category) is inconsistent or missing upstream, causing low auto-assignment accuracy. | High        | High   | Provide clear feedback on unassigned items; expose which properties are missing; document required tagging conventions for VDC teams.  | Yes          |
+| Users create overlapping rules across work areas, leading to frequent multiple-match scenarios and high manual override rates.         | Medium      | Medium | Display a warning when saving a rule that overlaps with another work area's rules; provide a "rule conflict" preview.                  | No           |
+| Default checkpoint/department mappings don't match a shop's real-world process, causing confusion during onboarding.                   | Medium      | Low    | Make all defaults fully editable; provide clear guidance that defaults are starting points, not prescriptions.                         | No           |
+| The auto-assignment engine introduces latency when processing large batches of assemblies (500+).                                      | Low         | Medium | Implement batch processing with progress indication; run assignment asynchronously with status polling.                                | No           |
+| Workshop Superintendents accidentally delete checkpoints or work areas with active assignments.                                        | Medium      | High   | Require explicit confirmation with impact summary (e.g., "This work area has 47 active assignments. Deleting it will unassign them."). | Yes          |
 
 ### **5d. Links to Analytics & Telemetry**
 
@@ -276,7 +293,9 @@ Today, fabrication shops have no in-platform mechanism to define their workshop 
 - **Retroactive Assignment:** When a work area's rules are updated, should existing assignments be re-evaluated, or do changes only apply to future "Ready for Fabrication" transitions?
 - **Cross-Workshop Routing:** Can an assembly be routed to a work area in a different workshop (e.g., specialized welding shop), or is routing strictly within a single workshop?
 - **Checkpoint State Transitions:** Are checkpoint state transitions (Queued → In Progress → Complete) strictly sequential, or can checkpoints be skipped or completed out of order?
+- **Guided assignment UX:** Should the resolution flow be a modal wizard, an inline panel on the prioritization board, or a dedicated "validation queue" view?
+- **Multi-match suggestion:** When multiple work areas match, should the system rank candidates by rule specificity before asking the user to choose?
 
 ---
 
-*Source: Product/UX Workshop June 9–10, 2026 (Ian Struthers, Christian Abendschein, Pablo Borgstein, Ryan Vander Plaats).*
+_Source: Product/UX Workshop June 9–10, 2026 (Ian Struthers, Christian Abendschein, Pablo Borgstein, Ryan Vander Plaats)._

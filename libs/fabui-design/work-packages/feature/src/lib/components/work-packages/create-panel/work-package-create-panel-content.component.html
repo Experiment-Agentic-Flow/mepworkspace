@@ -111,7 +111,7 @@
             </div>
             <div class="form-field">
               <modus-wc-select
-                label="Workshop"
+                label="Shop"
                 [options]="workshopOptions()"
                 [value]="workshopSlug()"
                 size="md"
@@ -191,7 +191,9 @@
           <modus-wc-icon name="tag" decorative size="sm" class="section-header-icon"></modus-wc-icon>
           <modus-wc-input-label label-text="Tags" size="md"></modus-wc-input-label>
           @if (tags().length > 0) {
-            <modus-wc-badge [color]="tagLimitReached() ? 'warning' : 'primary'" size="sm">{{ tags().length }}/{{ MAX_TAGS }}</modus-wc-badge>
+            <modus-wc-badge [color]="tagLimitReached() ? 'warning' : 'primary'" size="sm"
+              >{{ tags().length }}/{{ MAX_TAGS }}</modus-wc-badge
+            >
           }
         </div>
         <div slot="content">

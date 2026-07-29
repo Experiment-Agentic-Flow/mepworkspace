@@ -3,11 +3,12 @@
  */
 
 import {
-  BooleanOptions, NumberOptions,
+  BooleanOptions,
+  NumberOptions,
   SelectionOptions,
   ElectricalConnectionType,
-  SpecificPhase
-} from "../../../../../common/data-access/src/lib/common.models";
+  SpecificPhase,
+} from '../../../../../common/data-access/src/lib/common.models';
 
 export interface DistributionBoardEntity {
   currentState?: ViewDistributionBoard | null;
@@ -64,7 +65,7 @@ export interface DiversityOptions {
 
 export enum DiversityMode {
   Manual,
-  DefineLoad
+  DefineLoad,
 }
 
 export interface BoardDiversity {
@@ -103,13 +104,4 @@ export interface DiversityBreakdownByPhaseOptions {
   threePhaseOrSinglePhaseA?: BoardDiversityOptions;
   singlePhaseB?: BoardDiversityOptions;
   singlePhaseC?: BoardDiversityOptions;
-}
-
-export interface DisplayableDistributionBoard extends ViewDistributionBoard {
-  id?: string;
-  name?: string;
-  discriminator?: string;
-  description?: string;
-  connectionTypeDisplayName?: string;
-  diversityModeDisplayName?: string;
 }

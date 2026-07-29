@@ -1,7 +1,11 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Input } from '@angular/core';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
-import { QuantityTakeoffManagerFacade, ConnectFileItem } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  QuantityTakeoffManagerFacade,
+  ConnectFileItem,
+  CustomPropertiesFacade,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { PropertyResetRequest, QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import dxDataGrid from 'devextreme/ui/data_grid';
@@ -21,10 +25,12 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
 
   private annotationSupportedPropertyTypes = [
     PropertyType.Number,
+    PropertyType.Count,
     PropertyType.LengthMeasure,
     PropertyType.AreaMeasure,
   ];
   private readonly selectedDrawing = this.drawingsApi.selectedDrawing;
+  private readonly customPropertiesFacade = inject(CustomPropertiesFacade);
 
   constructor(
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
@@ -50,9 +56,7 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
     const propertyType = this.extensionMethods?.getQuantityCellPropertyType?.(cell);
     const scale = this.selectedDrawing()?.scale;
     return (
-      propertyType !== undefined &&
-      this.annotationSupportedPropertyTypes.includes(propertyType) &&
-      !!scale // Checking scale implicitly validates drawing exists (scale is a property of drawing)
+      propertyType !== undefined && this.annotationSupportedPropertyTypes.includes(propertyType) && !!scale // Checking scale implicitly validates drawing exists (scale is a property of drawing)
     );
   }
 
@@ -63,6 +67,7 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
     let annotationType: QuantityAnnotationType;
     switch (propertyType) {
       case PropertyType.Number:
+      case PropertyType.Count:
         annotationType = QuantityAnnotationType.count;
         break;
       case PropertyType.LengthMeasure:
@@ -85,6 +90,10 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
     const annotationId = cell.data[fieldName].annotationId;
 
     this.quantityTakeoffGridsNewRowManagementService.removeLinkedAnnotationFromField(fieldName, annotationId);
+  }
+
+  isCustomProperty(columnName: string): boolean {
+    return this.customPropertiesFacade.customProperties().some((cp) => cp.id === columnName);
   }
 
   private closeEditCell(grid: dxDataGrid): void {

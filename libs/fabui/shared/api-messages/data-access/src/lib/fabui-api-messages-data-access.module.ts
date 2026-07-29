@@ -7,19 +7,17 @@ import { ApiMessagesInterceptor } from './services/api-messages-interceptor.serv
 import { ApiMessagesService } from './services/api-messages.service';
 
 @NgModule({
-	imports: [CommonModule],
-	providers: [ApiMessagesFacade, ApiMessagesService],
+  imports: [CommonModule],
+  providers: [ApiMessagesFacade, ApiMessagesService],
 })
 export class FabuiApiMessagesDataAccessModule {
-	static forRoot(
-		config: ApiMessagesDataAccessConfig
-	): ModuleWithProviders<FabuiApiMessagesDataAccessModule> {
-		return {
-			ngModule: FabuiApiMessagesDataAccessModule,
-			providers: [
-				{ provide: ApiMessagesDataAccessConfig, useValue: config },
-				{ provide: HTTP_INTERCEPTORS, useClass: ApiMessagesInterceptor, multi: true },
-			],
-		};
-	}
+  static forRoot(config: ApiMessagesDataAccessConfig): ModuleWithProviders<FabuiApiMessagesDataAccessModule> {
+    return {
+      ngModule: FabuiApiMessagesDataAccessModule,
+      providers: [
+        { provide: ApiMessagesDataAccessConfig, useValue: config },
+        { provide: HTTP_INTERCEPTORS, useClass: ApiMessagesInterceptor, multi: true },
+      ],
+    };
+  }
 }

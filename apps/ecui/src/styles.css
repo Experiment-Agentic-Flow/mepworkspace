@@ -1,33 +1,34 @@
 /* You can add global styles to this file, and also import other style files */
 
 /* Icons */
-@import "icons/twine-icon-font.css";
+@import 'icons/twine-icon-font.css';
 
 body {
-    /* Required for main panels to clip children */
-    min-height: 500px;
-    /* Hide scroll bars and let components show them */
-    overflow: hidden;
-    background-color: #F3F3F7;
+  /* Required for main panels to clip children */
+  min-height: 500px;
+  /* Hide scroll bars and let components show them */
+  overflow: hidden;
+  background-color: #f3f3f7;
 }
 
-html, body {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    font-family: 'Open Sans';
-    font-size: 12px;
-    /*display: inline-grid;*/
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Open Sans';
+  font-size: 12px;
+  /*display: inline-grid;*/
 }
 
 [hidden] {
-    display: none !important;
+  display: none !important;
 }
 
 img {
-    /* Stops images from having a bit of whitespace beneath them. */
-    display: block
+  /* Stops images from having a bit of whitespace beneath them. */
+  display: block;
 }
 
 /* START - Development testing classes */
@@ -35,8 +36,8 @@ img {
   border: lime 1px solid;
 }
 
-.dev-show-border-boxes .col, 
-.dev-show-border-boxes [class*="col-"] {
+.dev-show-border-boxes .col,
+.dev-show-border-boxes [class*='col-'] {
   border: magenta 1px solid;
 }
 /* END - Development testing classes */
@@ -46,11 +47,11 @@ img {
   font-size: 2em;
   height: 2em;
   width: 2em;
-  color: #7B7A86;
+  color: #7b7a86;
   cursor: pointer;
 }
 
-.twine-icon-button:hover::before {  
+.twine-icon-button:hover::before {
   background-color: rgb(23, 125, 134, 0.15);
   border-radius: 50%;
 }
@@ -58,15 +59,15 @@ img {
 
 /* START - common drop shadows */
 .drop-shadow-left {
-  box-shadow: -5px 0px 5px -3px rgba(54,53,69,0.25);
-  -webkit-box-shadow: -5px 0px 5px -3px rgba(54,53,69,0.25);
-  -moz-box-shadow: -5px 0px 5px -3px rgba(54,53,69,0.25);
+  box-shadow: -5px 0px 5px -3px rgba(54, 53, 69, 0.25);
+  -webkit-box-shadow: -5px 0px 5px -3px rgba(54, 53, 69, 0.25);
+  -moz-box-shadow: -5px 0px 5px -3px rgba(54, 53, 69, 0.25);
 }
 
 .drop-shadow-right {
-  box-shadow: 5px 0px 5px -3px rgba(54,53,69,0.25);
-  -webkit-box-shadow: 5px 0px 5px -3px rgba(54,53,69,0.25);
-  -moz-box-shadow: 5px 0px 5px -3px rgba(54,53,69,0.25);
+  box-shadow: 5px 0px 5px -3px rgba(54, 53, 69, 0.25);
+  -webkit-box-shadow: 5px 0px 5px -3px rgba(54, 53, 69, 0.25);
+  -moz-box-shadow: 5px 0px 5px -3px rgba(54, 53, 69, 0.25);
 }
 /* END - common drop shadows */
 
@@ -109,21 +110,21 @@ img {
 
 /* Default to no margin/padding for all bootstrap column classes */
 .col,
-[class*="col-"] {
+[class*='col-'] {
   padding: 0;
   margin: 0;
 }
 
-input[type="text"] {
+input[type='text'] {
   border: 1px solid #eaeaef;
 }
 
-input[type="text"]:focus {
+input[type='text']:focus {
   outline: none;
   border-bottom: 3px solid #009ad9;
 }
 
-input[type="text"][data-error-message] {
+input[type='text'][data-error-message] {
   outline: none;
   border-bottom: 3px solid #e72b2d;
 }
@@ -133,15 +134,15 @@ input[type="text"][data-error-message] {
   margin-bottom: 1rem !important;
 }
 
-mep-point-style-viewer[class*="col-1"] {
+mep-point-style-viewer[class*='col-1'] {
   margin-left: 15px;
 }
 
-div.dx-texteditor-input-container > input[type="text"] {
+div.dx-texteditor-input-container > input[type='text'] {
   border: 0;
 }
 
-div.dx-texteditor-input-container > input[type="text"]:focus {
+div.dx-texteditor-input-container > input[type='text']:focus {
   border-bottom: 0;
 }
 
@@ -157,19 +158,19 @@ div.dx-texteditor-input-container > input[type="text"]:focus {
 }
 
 .form-control.float {
-  box-shadow: 0 2px 4px 0 rgba(0,0,0,0.2);
+  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.2);
 }
 
 .dropdown-menu.float {
-  box-shadow: 0 0 6px 0 rgba(0,0,0,0.3);
+  box-shadow: 0 0 6px 0 rgba(0, 0, 0, 0.3);
 }
 
 .dropdown-item:hover {
-  background-color: #EAEAEF;
+  background-color: #eaeaef;
 }
 
 .dropdown-item.active {
-  background-color: #EAEAEF;
+  background-color: #eaeaef;
   color: unset;
   border-bottom: unset;
 }
@@ -178,11 +179,18 @@ div.dx-texteditor-input-container > input[type="text"]:focus {
 .cdk-drag-preview {
   box-sizing: border-box;
   border-radius: 4px;
-  box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12);
+  box-shadow:
+    0 5px 5px -3px rgba(0, 0, 0, 0.2),
+    0 8px 10px 1px rgba(0, 0, 0, 0.14),
+    0 3px 14px 2px rgba(0, 0, 0, 0.12);
 }
 
 .cdk-drag-placeholder {
   opacity: 0;
+}
+
+.items-container-height .cdk-virtual-scroll-content-wrapper {
+  min-height: 100%;
 }
 
 .cdk-drag-animating {

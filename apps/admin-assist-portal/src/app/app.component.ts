@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { combineLatest, delay, filter, map, startWith } from 'rxjs';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { AdminAssistPortalRoutes } from '../settings/admin-assist-portal-routes';
 import jwt_decode from 'jwt-decode';
 import { UserCard } from './models/shared/user-card.model';
@@ -9,8 +8,12 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 import { SpinnerFacade } from './+state/spinner/spinner.facade';
 import { ToastMessageConfig } from './models/shared/toast-message-config.model';
 import { ToastMessageFacade } from './+state/toast-message/toast-message.facade';
-import { InfoModal, SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import * as env from '../environments/environment';
+import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
 import { TranslocoService } from '@jsverse/transloco';
+import { InfoModal } from '@hcworkspace/admin-assist-portal/shared/model';
 
 validateDevExtremeLicense();
 
@@ -42,15 +45,16 @@ export class AppComponent implements OnInit {
     private translocoService: TranslocoService,
     private sharedApiService: SharedApiService,
     private toastMessageFacade: ToastMessageFacade,
-    private stateService: LoginOrchestrationStateService
+    private authenticateApi: AuthenticateApi
   ) {
     const navigationEnd$ = this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd),
+      filter((event) => event instanceof NavigationEnd),
       startWith(this.router.url)
     );
 
-    combineLatest([navigationEnd$, this.stateService.isAuthenticated$])
-      .pipe(map(([_, isAuthenticated]) => {
+    combineLatest([navigationEnd$, this.authenticateApi.isAuthenticated$])
+      .pipe(
+        map(([_, isAuthenticated]) => {
           this.selectedPath = this.router.url.split('/')[1];
 
           const isLayoutElementsHidden = this.isLayoutElementsHidden(this.route);
@@ -81,8 +85,8 @@ export class AppComponent implements OnInit {
       this.infoModal = infoModal;
       this.cd.detectChanges();
     });
-    
-    this.stateService.sessionToken$.subscribe((sessionToken) => {
+
+    this.authenticateApi.sessionToken$.subscribe((sessionToken: SessionToken | null) => {
       if (sessionToken) {
         const claims = jwt_decode<{ sub: string; exp: number }>(sessionToken.jwt) as any;
         if (claims) {
@@ -100,9 +104,9 @@ export class AppComponent implements OnInit {
       subtitle: this.translocoService.translate('infoModal.subtitle'),
       primaryBtnText: this.translocoService.translate('infoModal.confirmBtn'),
       secondaryBtnText: undefined,
-      useEvents: false
+      useEvents: false,
     } as InfoModal;
-  
+
     this.sharedApiService.showModal(infoModal);
   }
 
@@ -124,11 +128,11 @@ export class AppComponent implements OnInit {
   }
 
   onMyTrimbleClick() {
-    window.open(this.stateService.myProfileUrl, '_blank');
+    window.open(env.environment.myProfileUrl, '_blank');
   }
 
   onSignOutClick() {
-    this.stateService.logout(AdminAssistPortalRoutes.Transition);
+    this.authenticateApi.logout(AdminAssistPortalRoutes.Transition);
     localStorage.removeItem('isInternalUser');
   }
 

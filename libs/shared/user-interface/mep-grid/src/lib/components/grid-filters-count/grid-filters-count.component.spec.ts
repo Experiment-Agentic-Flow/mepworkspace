@@ -27,9 +27,7 @@ describe('GridFiltersCountComponent', () => {
           },
         }),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(GridFiltersCountComponent);

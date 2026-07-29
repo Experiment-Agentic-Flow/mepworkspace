@@ -8,13 +8,13 @@ import { Observable, Subject, takeUntil } from 'rxjs';
 import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 import { DxTreeListComponent } from 'devextreme-angular';
 import { TranslocoService } from '@jsverse/transloco';
-import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-price-request-details-list-grid',
   templateUrl: './price-request-details-list-grid.component.html',
   styleUrls: ['./price-request-details-list-grid.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class PriceRequestDetailsListGridComponent implements OnInit, AfterContentChecked, OnDestroy {
   priceRequestDetailsDataSource: DataSource;
@@ -35,7 +35,7 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
     private toastService: MepToastService
   ) {
     this.breadcrumbList = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
-    if(!this.breadcrumbList) {
+    if (!this.breadcrumbList) {
       this.breadcrumbList = JSON.parse(localStorage.getItem('breadCrumbs'));
     }
     const translation = this.translocoService.translate(`jobAnalysis.jobAnalysisListGrid.item`);
@@ -52,12 +52,14 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
   }
 
   loadJobs(): void {
-    this.jobAnalysisFacade.getJobsByPriceRequestIdErrorMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((errorMessage: string) => {
-      if (errorMessage) {
-        this.isBusy = false;
-        this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.loadJobsError`));
-      }
-    });
+    this.jobAnalysisFacade.getJobsByPriceRequestIdErrorMessage$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((errorMessage: string) => {
+        if (errorMessage) {
+          this.isBusy = false;
+          this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.loadJobsError`));
+        }
+      });
     this.jobAnalysisFacade.jobs$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
       if (response && response.data) {
         this.priceRequestDetailsDataSource = new DataSource({
@@ -73,7 +75,7 @@ export class PriceRequestDetailsListGridComponent implements OnInit, AfterConten
   }
 
   mapJobsResponseData(jobsResponseData: JobsResponseDataItemModel[]) {
-    return jobsResponseData.map(data => ({
+    return jobsResponseData.map((data) => ({
       jobId: data.id,
       id: data.id,
       qty: data.request.quantity,

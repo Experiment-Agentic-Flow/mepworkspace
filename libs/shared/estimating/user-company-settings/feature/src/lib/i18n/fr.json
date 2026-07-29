@@ -20,11 +20,12 @@
   "canvasSettings": {
     "userSettings": "Paramètres de l'utilisateur",
     "companySettings": "Paramètres de la société",
+    "verticalLengthType": "Type de longueur verticale (axe z)",
     "verticalLength": "Longueur verticale",
-    "elevation": "Élévation",
+    "elevation": "Valider",
     "adder": "Additionneur",
     "adderValue": "Valeur de l'additionneur",
-    "showOnCanvas": "Afficher sur le dessin",
+    "showOnCanvas": "Afficher les étiquettes",
     "verticalLengthRequired": "[Vertical Length is required]",
     "adderValueRequired": "Valeur de l'additionneur est requise",
     "showOnCanvasRequired": "[Show On Drawing is required]",
@@ -38,9 +39,9 @@
     "symbolPointsSettings": "Symboles",
     "segmentLength": "Longueur de segment",
     "pointText": "Texte de puce",
-    "showWhenSelected": "Afficher lorsque sélectionné",
-    "showNever": "Ne jamais afficher",
-    "showAlways": "Toujours afficher",
+    "showWhenSelected": "Lorsqu'il est sélectionné",
+    "showNever": "Jamais",
+    "showAlways": "Toujours",
     "annotationDisplay": "Affichage des annotations",
     "unlinkedTakeoffOpacity": "Opacité au décollage non liée"
   },
@@ -49,9 +50,9 @@
     "maximumZoomLevelWarning": "Augmenter les niveaux de zoom peuvent rallonger les temps de chargement et réduire les performances."
   },
   "polarSettings": {
-    "polarSettings": "Paramètres polaires",
+    "polarSettings": "Incréments d'angle en mode polaire",
     "polarAngles": "Angles polaires",
-    "polarCountEnabled": "Désactiver le mode polaire pendant le comptage",
+    "polarCountEnabled": "Utilisez le mode polaire pour compter",
     "only": "{{value}} uniquement"
   },
   "symbolPoints": {
@@ -128,9 +129,9 @@
     "actualSize": "Taille actuelle"
   },
   "selectionOutlineSettings": {
-    "selectionOutline": "Sélection de la bordure",
-    "showOutline": "Afficher la bordure",
-    "outlineColor": "Couleur de la bordure",
+    "selectionOutline": "Le contour de la sélection",
+    "showOutline": "Afficher le contour de la sélection",
+    "outlineColor": "Couleur",
     "strokeWidth": "Largeur de trait",
     "strokeWidthPlaceholderText": "Entrer la largeur de trait",
     "strokeWidthRequired": "Une largeur de trait est requise",

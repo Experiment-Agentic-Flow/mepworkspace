@@ -1,10 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import {
-  HcuiTakeoffCoreFeatureModule,
-  TakeoffPricingAndLaborComponent
-} from '@hcworkspace/hcui/takeoff/core/feature';
+import { HcuiTakeoffCoreFeatureModule, TakeoffPricingAndLaborComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockModule, MockRender, MockService, ngMocks } from 'ng-mocks';
@@ -18,7 +15,6 @@ import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 describe('AssemblyEditorShellComponent', () => {
   let component: AssemblyEditorShellComponent;
   let fixture: ComponentFixture<AssemblyEditorShellComponent>;
-
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -37,7 +33,13 @@ describe('AssemblyEditorShellComponent', () => {
     })
       .overrideComponent(AssemblyEditorShellComponent, {
         remove: {
-          imports: [HcuiTakeoffCoreFeatureModule, AssemblyItemSearchComponent, AssemblyItemsGridComponent, AssemblyTotalPricingAndLaborComponent, StageTotalPricingAndLaborComponent],
+          imports: [
+            HcuiTakeoffCoreFeatureModule,
+            AssemblyItemSearchComponent,
+            AssemblyItemsGridComponent,
+            AssemblyTotalPricingAndLaborComponent,
+            StageTotalPricingAndLaborComponent,
+          ],
         },
         add: {
           imports: [
@@ -72,7 +74,7 @@ describe('AssemblyEditorShellComponent', () => {
             <div assembly-header data-testid="projected-header">Custom Header Content</div>
           </mep-assembly-editor-shell>
         `,
-        {},
+        {}
       );
 
       const projectedHeader = ngMocks.find('[data-testid="projected-header"]');

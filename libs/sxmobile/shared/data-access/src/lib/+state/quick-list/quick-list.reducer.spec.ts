@@ -466,21 +466,21 @@ describe('Quick List Reducer', () => {
           ...initialState,
           quickLists: {
             [mockProjectId]: {
-              items: [{ ...mockProductItem, comment: 'comment' }]
-            }
-          }
+              items: [{ ...mockProductItem, comment: 'comment' }],
+            },
+          },
         };
 
         const action = QuickListActions.removeQuickListItemComment({
           projectId: mockProjectId,
-          productItem: mockProductItem
+          productItem: mockProductItem,
         });
 
         const result = quickListReducer(initialStateWithProduct, action);
         const expectedQuickList = {
           [mockProjectId]: {
-            items: [{ ...mockProductItem}]
-          }
+            items: [{ ...mockProductItem }],
+          },
         };
 
         expect(result.quickLists[mockProjectId].comment).toBeUndefined();
@@ -498,7 +498,7 @@ describe('Quick List Reducer', () => {
 
         const action = QuickListActions.removeQuickListItemComment({
           projectId: mockProjectId,
-          productItem: mockProductItem
+          productItem: mockProductItem,
         });
 
         const result = quickListReducer(initialStateWithProduct, action);
@@ -515,7 +515,7 @@ describe('Quick List Reducer', () => {
       it('should initialize empty items when project does not exist', () => {
         const action = QuickListActions.removeQuickListItemComment({
           projectId: mockProjectId,
-          productItem: mockProductItem
+          productItem: mockProductItem,
         });
 
         const result = quickListReducer(initialState, action);

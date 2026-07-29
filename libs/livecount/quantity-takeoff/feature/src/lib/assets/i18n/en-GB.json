@@ -1,4 +1,4 @@
-﻿{
+{
   "columnHeaders": {
     "itemDescription": "Item Description",
     "itemType": "Item Type",
@@ -90,7 +90,16 @@
     "warningMessage": "At least one property must be selected"
   },
   "mergeTakeoff": {
-    "toolbarIconDisabledTooltip": "Select two or more takeoff items to merge"
+    "toolbarIconEnabledTooltip": "Merge takeoff items",
+    "toolbarIconDisabledTooltip": "Select two or more takeoff items to merge",
+    "mergeTakeoffHeader": "Merge Takeoff Items",
+    "mergeInto": "Merge into",
+    "description": "Merge the selected takeoff items into an existing, or create a new item.",
+    "existingItem": "Existing item",
+    "selectAnItem": "Select an item",
+    "customItem": "Custom item",
+    "cancel": "Cancel",
+    "merge": "Merge"
   },
   "deleteTakeoff": {
     "deleteEnabled": "Delete item(s) or element(s)",
@@ -133,5 +142,9 @@
   "customProperties": {
     "saveSuccessful": "Custom properties saved successfully",
     "saveFailed": "Failed to save custom properties"
+  },
+  "mergeProperties": {
+    "saveSuccessful": "Merged property successfully added",
+    "saveFailed": "Failed to add merged property"
   }
 }

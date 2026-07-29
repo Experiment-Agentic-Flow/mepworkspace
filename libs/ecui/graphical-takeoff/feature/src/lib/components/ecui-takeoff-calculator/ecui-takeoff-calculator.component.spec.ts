@@ -19,7 +19,14 @@ import {
   TakeoffVariable,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
-import { BsComponentModalComponent, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, SpinnerComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import {
+  BsComponentModalComponent,
+  SnackbarService,
+  SnackbarEntryMessageType,
+  SnackbarEntryActionType,
+  SpinnerComponent,
+  TextInputLogic,
+} from '@hcworkspace/ecui/ui-common';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -39,7 +46,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let stateService: StateService;
   let sharedTakeoffCalulatorFeatureStateService: SharedTakeoffCalulatorFeatureStateService;
-  let messageSubject : Subject<MultiWindowMessage>;
+  let messageSubject: Subject<MultiWindowMessage>;
   let snackbarService: { show: jest.Mock };
   let featureFlagsApiStub: Partial<FeatureFlagsApi>;
 
@@ -81,6 +88,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   beforeEach(async () => {
     stateService = MockService(StateService);
     stateService.selectedAnnotationGroup$ = EMPTY;
+    stateService.selectedEstimate$ = EMPTY;
     stateService.clearSelectedAnnotationGroup = jest.fn();
     stateService.linkAnnotationGroup = jest.fn();
     stateService.unlinkTakeoffs = jest.fn();
@@ -158,7 +166,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         { provide: SnackbarService, useValue: snackbarService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -167,7 +175,8 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -177,7 +186,14 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       featureFlagsApiStub.getFlagStatus = jest.fn().mockReturnValue(signal(false));
       fixture = TestBed.createComponent(EcuiTakeoffCalculatorComponent);
       component = fixture.componentInstance;
-      component.set_selectedEstimateItem = { id: '1', estimateId: 'e1', description: 'Test Item', takeoffId: 't1', childItems: [], passesByNumber: {} };
+      component.set_selectedEstimateItem = {
+        id: '1',
+        estimateId: 'e1',
+        description: 'Test Item',
+        takeoffId: 't1',
+        childItems: [],
+        passesByNumber: {},
+      };
 
       fixture.detectChanges();
 
@@ -191,7 +207,14 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       featureFlagsApiStub.getFlagStatus = jest.fn().mockReturnValue(signal(true));
       fixture = TestBed.createComponent(EcuiTakeoffCalculatorComponent);
       component = fixture.componentInstance;
-      component.set_selectedEstimateItem = { id: '1', estimateId: 'e1', description: 'Test Item', takeoffId: 't1', childItems: [], passesByNumber: {} };
+      component.set_selectedEstimateItem = {
+        id: '1',
+        estimateId: 'e1',
+        description: 'Test Item',
+        takeoffId: 't1',
+        childItems: [],
+        passesByNumber: {},
+      };
 
       fixture.detectChanges();
 
@@ -207,6 +230,20 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       id: 'ag-123',
       annotations: [{ groupType: undefined }],
     } as AnnotationGroup;
+
+    describe('should set estimateId from selectedEstimate$', () => {
+      it(`should set estimateId when estimate is defined`, () => {
+        stateService.selectedEstimate$ = of({ id: 'estimateId1', name: 'Estimate Name' });
+        component.ngOnInit();
+        expect(component.estimateId).toBe('estimateId1');
+      });
+
+      it(`should clear estimateId when estimate is undefined`, () => {
+        stateService.selectedEstimate$ = of(undefined);
+        component.ngOnInit();
+        expect(component.estimateId).toBeFalsy();
+      });
+    });
 
     describe('selectedAnnotationGroup$', () => {
       [
@@ -254,7 +291,10 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
         component.ngOnInit();
 
-        messageSubject.next({ event: 'selectedItem', data: { estimateId: '1', type: 'takeoffEstimateItem', item: {} } } as MultiWindowMessage);
+        messageSubject.next({
+          event: 'selectedItem',
+          data: { estimateId: '1', type: 'takeoffEstimateItem', item: {} },
+        } as MultiWindowMessage);
 
         expect(component.keepAnnotationSelected).toBe(false);
       });
@@ -354,7 +394,8 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   });
 
   describe('selectAnnotationAndValue', () => {
-    it('should select annotation and set value to text inputs', () => { // COVERAGE_ONLY
+    it('should select annotation and set value to text inputs', () => {
+      // COVERAGE_ONLY
       const translocoService = TestBed.inject(TranslocoService);
       const formulaRepository = TestBed.inject(FormulaRepository);
 
@@ -464,7 +505,10 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   describe('onShowPassReview', () => {
     it('should respond to changes to passes', () => {
       const estimateItemId = 'ei1';
-      const changeValue = { estimateItemId: estimateItemId, passesByNumber: { passNumber_1: { type: 'add', passNumber: 1 } } };
+      const changeValue = {
+        estimateItemId: estimateItemId,
+        passesByNumber: { passNumber_1: { type: 'add', passNumber: 1 } },
+      };
       fixture.detectChanges();
 
       const estimateItem = { estimateId: '1', id: estimateItemId } as EstimateItemModel;
@@ -497,7 +541,9 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
       component.showLinkedItems();
 
-      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith('showLinkedItems', { annotationId: 'test-annotation-id' });
+      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith('showLinkedItems', {
+        annotationId: 'test-annotation-id',
+      });
     });
 
     it('should show warning snackbar with noAnnotationSelected label when no annotation group is selected', () => {
@@ -563,5 +609,4 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith('AddNewEstimateItem', expectedPayload);
     });
   });
-
 });

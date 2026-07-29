@@ -187,7 +187,9 @@
                   <div class="setting-row">
                     <div class="setting-info">
                       <modus-wc-input-label label-text="Project Data Source" size="md"></modus-wc-input-label>
-                      <p class="setting-description">Toggle between mock data and database data for projects demo page</p>
+                      <p class="setting-description">
+                        Toggle between mock data and database data for projects demo page
+                      </p>
                     </div>
                     <modus-wc-switch [value]="useMockData()" (inputChange)="onMockDataToggle()"> </modus-wc-switch>
                   </div>
@@ -206,7 +208,9 @@
                   <div class="setting-row">
                     <div class="setting-info">
                       <modus-wc-input-label label-text="Extra Mock Projects" size="md"></modus-wc-input-label>
-                      <p class="setting-description">Show 40 additional projects with details but no work packages or assemblies</p>
+                      <p class="setting-description">
+                        Show 40 additional projects with details but no work packages or assemblies
+                      </p>
                     </div>
                     <modus-wc-switch [value]="useExtraMockProjects()" (inputChange)="onExtraMockProjectsToggle()">
                     </modus-wc-switch>
@@ -215,28 +219,12 @@
                     <p class="setting-helper-text">
                       <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
                       @if (useExtraMockProjects()) {
-                        <span>Showing <strong>40 extra projects</strong> (none are Active and none include WPs or assemblies)</span>
+                        <span
+                          >Showing <strong>40 extra projects</strong> (none are Active and none include WPs or
+                          assemblies)</span
+                        >
                       } @else {
                         <span>Extra mock projects are <strong>hidden</strong></span>
-                      }
-                    </p>
-                  </div>
-                }
-                @if (showViewer3d() && showSettingsViewerMode()) {
-                  <div class="setting-row">
-                    <div class="setting-info">
-                      <modus-wc-input-label label-text="3D Viewer Mode" size="md"></modus-wc-input-label>
-                      <p class="setting-description">Switch between the bundled viewer and the federated (iframe) viewer</p>
-                    </div>
-                    <modus-wc-switch [value]="useIframeViewer()" (inputChange)="onViewerModeToggle()"> </modus-wc-switch>
-                  </div>
-                  <div class="setting-details">
-                    <p class="setting-helper-text">
-                      <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
-                      @if (useIframeViewer()) {
-                        <span>Currently using <strong>Federated viewer</strong> (iframe, requires fab-viewer-host running)</span>
-                      } @else {
-                        <span>Currently using <strong>Tarball viewer</strong> (bundled, no external dependencies)</span>
                       }
                     </p>
                   </div>
@@ -287,19 +275,26 @@
             </div>
             <div class="feature-visibility-section-actions">
               @if (canUseFeatureVisibilityLocalOverrides) {
-                <modus-wc-button variant="outlined" color="secondary" size="sm" (buttonClick)="onCopyCurrentFeatureVisibilityStateUrl()">
+                <modus-wc-button
+                  variant="outlined"
+                  color="secondary"
+                  size="sm"
+                  (buttonClick)="onCopyCurrentFeatureVisibilityStateUrl()"
+                >
                   <modus-wc-icon name="link" decorative size="sm"></modus-wc-icon>
                   Copy Current State URL
                 </modus-wc-button>
               }
-              <modus-wc-badge [color]="featureVisibilityModeLabel() === 'External' ? 'warning' : 'success'" variant="filled">
+              <modus-wc-badge
+                [color]="featureVisibilityModeLabel() === 'External' ? 'warning' : 'success'"
+                variant="filled"
+              >
                 {{ featureVisibilityModeLabel() }} Mode
               </modus-wc-badge>
             </div>
           </div>
           <div class="settings-section">
             <div class="section-content preferences-form">
-
               <div class="feature-visibility-local-controls-label">
                 <modus-wc-icon name="science" decorative size="sm"></modus-wc-icon>
                 <span>Local Control</span>
@@ -311,7 +306,12 @@
                   </div>
                   <p class="setting-description">Controls what you see locally. Does not affect deployment.</p>
                 </div>
-                <modus-wc-select [options]="featureVisibilityPresetOptions()" [value]="selectedFeatureVisibilityPreset()" (inputChange)="onActivatePresetFromSelect($event)" size="md">
+                <modus-wc-select
+                  [options]="featureVisibilityPresetOptions()"
+                  [value]="selectedFeatureVisibilityPreset()"
+                  (inputChange)="onActivatePresetFromSelect($event)"
+                  size="md"
+                >
                 </modus-wc-select>
               </div>
 
@@ -345,13 +345,17 @@
                             }
                           </div>
                         </div>
-                        <p class="feature-visibility-preset-description">{{ preset.description || 'No description' }}</p>
+                        <p class="feature-visibility-preset-description">
+                          {{ preset.description || 'No description' }}
+                        </p>
                         <p class="feature-visibility-deployment-summary">
-                          {{ getPresetSummaryFromOverrides(preset.overrides).visible }} visible / {{ getPresetSummaryFromOverrides(preset.overrides).hidden }} hidden
+                          {{ getPresetSummaryFromOverrides(preset.overrides).visible }} visible /
+                          {{ getPresetSummaryFromOverrides(preset.overrides).hidden }} hidden
                         </p>
                         @if (preset.preferences) {
                           <p class="feature-visibility-deployment-summary">
-                            {{ preset.preferences.projectDataSource ?? 'mock' }} data · {{ preset.preferences.extraMockProjects ? '+extras' : 'no extras' }} · {{ preset.preferences.viewerMode ?? 'tarball' }} viewer
+                            {{ preset.preferences.projectDataSource ?? 'mock' }} data ·
+                            {{ preset.preferences.extraMockProjects ? '+extras' : 'no extras' }}
                           </p>
                         }
                       </div>
@@ -372,18 +376,48 @@
                               <modus-wc-icon name="link" size="sm" decorative></modus-wc-icon>
                             </div>
                             <div slot="menu" class="feature-visibility-share-menu">
-                              <modus-wc-menu-item [label]="getPresetShareMenuLabel('local')" value="local" (itemSelect)="onSharePresetUrl(preset, 'local')"></modus-wc-menu-item>
-                              <modus-wc-menu-item [label]="getPresetShareMenuLabel('dev')" value="dev" (itemSelect)="onSharePresetUrl(preset, 'dev')"></modus-wc-menu-item>
-                              <modus-wc-menu-item [label]="getPresetShareMenuLabel('stg')" value="stg" (itemSelect)="onSharePresetUrl(preset, 'stg')"></modus-wc-menu-item>
-                              <modus-wc-menu-item [label]="getPresetShareMenuLabel('prod')" value="prod" (itemSelect)="onSharePresetUrl(preset, 'prod')"></modus-wc-menu-item>
+                              <modus-wc-menu-item
+                                [label]="getPresetShareMenuLabel('local')"
+                                value="local"
+                                (itemSelect)="onSharePresetUrl(preset, 'local')"
+                              ></modus-wc-menu-item>
+                              <modus-wc-menu-item
+                                [label]="getPresetShareMenuLabel('dev')"
+                                value="dev"
+                                (itemSelect)="onSharePresetUrl(preset, 'dev')"
+                              ></modus-wc-menu-item>
+                              <modus-wc-menu-item
+                                [label]="getPresetShareMenuLabel('stg')"
+                                value="stg"
+                                (itemSelect)="onSharePresetUrl(preset, 'stg')"
+                              ></modus-wc-menu-item>
+                              <modus-wc-menu-item
+                                [label]="getPresetShareMenuLabel('prod')"
+                                value="prod"
+                                (itemSelect)="onSharePresetUrl(preset, 'prod')"
+                              ></modus-wc-menu-item>
                             </div>
                           </modus-wc-dropdown-menu>
                         }
-                        <modus-wc-button shape="circle" variant="borderless" color="primary" size="xs" aria-label="Duplicate preset" (buttonClick)="onDuplicatePreset(preset)">
+                        <modus-wc-button
+                          shape="circle"
+                          variant="borderless"
+                          color="primary"
+                          size="xs"
+                          aria-label="Duplicate preset"
+                          (buttonClick)="onDuplicatePreset(preset)"
+                        >
                           <i class="modus-icons">copy_content</i>
                         </modus-wc-button>
                         @if (!isCorePreset(preset.id)) {
-                          <modus-wc-button shape="circle" variant="borderless" color="danger" size="xs" aria-label="Delete preset" (buttonClick)="onDeletePreset(preset)">
+                          <modus-wc-button
+                            shape="circle"
+                            variant="borderless"
+                            color="danger"
+                            size="xs"
+                            aria-label="Delete preset"
+                            (buttonClick)="onDeletePreset(preset)"
+                          >
                             <i class="modus-icons">delete</i>
                           </modus-wc-button>
                         }
@@ -396,16 +430,44 @@
               <modus-wc-modal #createPresetModal modal-id="create-preset-modal">
                 <span slot="header">New Preset</span>
                 <div slot="content" class="feature-visibility-create-modal-content">
-                  <p class="setting-description">Fill in the details below. The new preset will capture the current local visibility state.</p>
+                  <p class="setting-description">
+                    Fill in the details below. The new preset will capture the current local visibility state.
+                  </p>
                   <div class="feature-visibility-create-grid">
-                    <modus-wc-text-input [value]="newPresetId()" (valueChange)="onNewPresetIdChange($event)" placeholder="Preset ID (e.g. july-demo)" size="md" label="ID"></modus-wc-text-input>
-                    <modus-wc-text-input [value]="newPresetLabel()" (valueChange)="onNewPresetLabelChange($event)" placeholder="Display label" size="md" label="Label"></modus-wc-text-input>
-                    <modus-wc-text-input [value]="newPresetDescription()" (valueChange)="onNewPresetDescriptionChange($event)" placeholder="Optional description" size="md" label="Description"></modus-wc-text-input>
+                    <modus-wc-text-input
+                      [value]="newPresetId()"
+                      (valueChange)="onNewPresetIdChange($event)"
+                      placeholder="Preset ID (e.g. july-demo)"
+                      size="md"
+                      label="ID"
+                    ></modus-wc-text-input>
+                    <modus-wc-text-input
+                      [value]="newPresetLabel()"
+                      (valueChange)="onNewPresetLabelChange($event)"
+                      placeholder="Display label"
+                      size="md"
+                      label="Label"
+                    ></modus-wc-text-input>
+                    <modus-wc-text-input
+                      [value]="newPresetDescription()"
+                      (valueChange)="onNewPresetDescriptionChange($event)"
+                      placeholder="Optional description"
+                      size="md"
+                      label="Description"
+                    ></modus-wc-text-input>
                   </div>
                 </div>
                 <div slot="footer" class="feature-visibility-modal-footer">
-                  <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="closeCreatePresetModal()">Cancel</modus-wc-button>
-                  <modus-wc-button variant="filled" color="primary" size="md" (buttonClick)="onCreatePresetFromActive()">Create Preset</modus-wc-button>
+                  <modus-wc-button
+                    variant="outlined"
+                    color="secondary"
+                    size="md"
+                    (buttonClick)="closeCreatePresetModal()"
+                    >Cancel</modus-wc-button
+                  >
+                  <modus-wc-button variant="filled" color="primary" size="md" (buttonClick)="onCreatePresetFromActive()"
+                    >Create Preset</modus-wc-button
+                  >
                 </div>
               </modus-wc-modal>
 
@@ -436,18 +498,29 @@
                   ></modus-wc-text-input>
                 </div>
                 @for (group of featureVisibilityGroups(); track group.id) {
-                  @if (group.flags.length > 0 || group.variantGroups.length > 0) {
+                  @if (group.totalCount > 0) {
                     <div
                       class="visibility-group-header"
                       [class.visibility-group-header--scenario]="group.isScenarios"
                       (click)="toggleVisibilityGroup(group.id)"
                       [attr.aria-expanded]="!isVisibilityGroupCollapsed(group.id)"
                     >
-                      <modus-wc-icon [name]="isVisibilityGroupCollapsed(group.id) ? 'chevron_right' : 'expand_more'" decorative size="sm"></modus-wc-icon>
+                      <modus-wc-icon
+                        [name]="isVisibilityGroupCollapsed(group.id) ? 'chevron_right' : 'expand_more'"
+                        decorative
+                        size="sm"
+                      ></modus-wc-icon>
                       @if (group.isScenarios) {
-                        <modus-wc-icon name="science" decorative size="sm" class="visibility-group-scenario-icon"></modus-wc-icon>
+                        <modus-wc-icon
+                          name="science"
+                          decorative
+                          size="sm"
+                          class="visibility-group-scenario-icon"
+                        ></modus-wc-icon>
                       }
-                      <span><strong>{{ group.label }}</strong> ({{ group.flags.length + group.variantGroups.length }})</span>
+                      <span
+                        ><strong>{{ group.label }}</strong> ({{ group.totalCount }})</span
+                      >
                     </div>
                     @if (group.description && !isVisibilityGroupCollapsed(group.id)) {
                       <p class="visibility-group-description">{{ group.description }}</p>
@@ -477,19 +550,59 @@
                           </div>
                           <modus-wc-switch
                             [value]="editingPresetOverrides()?.[flag.key] ?? false"
-                            [disabled]="!(editingPresetOverrides()?.[getFeatureVisibilityParentKey(flag.key) ?? ''] ?? true)"
+                            [disabled]="
+                              !(editingPresetOverrides()?.[getFeatureVisibilityParentKey(flag.key) ?? ''] ?? true)
+                            "
                             (inputChange)="onToggleEditingPresetFlag(flag.key)"
                           ></modus-wc-switch>
                         </div>
+                      }
+                      @for (section of group.sections; track section.label) {
+                        <div class="visibility-section-label">{{ section.label }}</div>
+                        @for (flag of section.flags; track flag.key) {
+                          <div
+                            class="setting-row feature-visibility-row"
+                            [class.feature-visibility-row--child]="getFeatureVisibilityToggleDepth(flag.key) > 0"
+                            [style.--toggle-depth]="getFeatureVisibilityToggleDepth(flag.key)"
+                          >
+                            <div class="setting-info">
+                              <div class="feature-visibility-row-label">
+                                <modus-wc-input-label [attr.label-text]="flag.label" size="md"></modus-wc-input-label>
+                                @if (hasFeatureVisibilitySubToggles(flag.key)) {
+                                  <span class="feature-visibility-chip feature-visibility-chip--child">
+                                    {{ getFeatureVisibilitySubToggleCount(flag.key) }} sub-flags
+                                  </span>
+                                }
+                                @if (editingPresetDeploymentDiffs().has(flag.key)) {
+                                  <span class="feature-visibility-chip feature-visibility-chip--diff">changed</span>
+                                }
+                              </div>
+                              @if (flag.description) {
+                                <p class="feature-visibility-flag-description">{{ flag.description }}</p>
+                              }
+                            </div>
+                            <modus-wc-switch
+                              [value]="editingPresetOverrides()?.[flag.key] ?? false"
+                              [disabled]="
+                                !(editingPresetOverrides()?.[getFeatureVisibilityParentKey(flag.key) ?? ''] ?? true)
+                              "
+                              (inputChange)="onToggleEditingPresetFlag(flag.key)"
+                            ></modus-wc-switch>
+                          </div>
+                        }
                       }
                       @for (variantGroup of group.variantGroups; track variantGroup.label) {
                         <div class="feature-visibility-variant-group">
                           <div class="feature-visibility-variant-group-header">
                             <span class="feature-visibility-variant-group-label">{{ variantGroup.label }}</span>
-                            <span class="feature-visibility-chip feature-visibility-chip--variant">choose at most one</span>
+                            <span class="feature-visibility-chip feature-visibility-chip--variant"
+                              >choose at most one</span
+                            >
                           </div>
                           @if (variantGroup.description) {
-                            <p class="feature-visibility-flag-description feature-visibility-variant-group-description">{{ variantGroup.description }}</p>
+                            <p class="feature-visibility-flag-description feature-visibility-variant-group-description">
+                              {{ variantGroup.description }}
+                            </p>
                           }
                           @for (flag of variantGroup.flags; track flag.key) {
                             <div
@@ -509,7 +622,9 @@
                               </div>
                               <modus-wc-switch
                                 [value]="editingPresetOverrides()?.[flag.key] ?? false"
-                                [disabled]="!(editingPresetOverrides()?.[getFeatureVisibilityParentKey(flag.key) ?? ''] ?? true)"
+                                [disabled]="
+                                  !(editingPresetOverrides()?.[getFeatureVisibilityParentKey(flag.key) ?? ''] ?? true)
+                                "
                                 (inputChange)="onToggleEditingPresetFlag(flag.key)"
                               ></modus-wc-switch>
                             </div>
@@ -530,7 +645,10 @@
                     <p class="feature-visibility-flag-description">Mock data or live database connection</p>
                   </div>
                   <modus-wc-select
-                    [options]="[{ label: 'Mock', value: 'mock' }, { label: 'Live', value: 'live' }]"
+                    [options]="[
+                      { label: 'Mock', value: 'mock' },
+                      { label: 'Live', value: 'live' },
+                    ]"
                     [value]="editingPresetPreferences().projectDataSource ?? 'mock'"
                     (inputChange)="onEditingPresetDataSourceChange($event)"
                     size="sm"
@@ -546,22 +664,13 @@
                     (inputChange)="onEditingPresetExtraMockToggle()"
                   ></modus-wc-switch>
                 </div>
-                <div class="setting-row feature-visibility-row">
-                  <div class="setting-info">
-                    <modus-wc-input-label label-text="3D Viewer Mode" size="md"></modus-wc-input-label>
-                    <p class="feature-visibility-flag-description">Bundled tarball viewer or federated iframe viewer</p>
-                  </div>
-                  <modus-wc-select
-                    [options]="[{ label: 'Tarball (bundled)', value: 'tarball' }, { label: 'Iframe (federated)', value: 'iframe' }]"
-                    [value]="editingPresetPreferences().viewerMode ?? 'tarball'"
-                    (inputChange)="onEditingPresetViewerModeChange($event)"
-                    size="sm"
-                  ></modus-wc-select>
-                </div>
-
                 <div class="settings-inline-actions settings-inline-actions--feature-visibility">
-                  <modus-wc-button variant="outlined" color="secondary" size="sm" (buttonClick)="onCancelEditPreset()">Cancel</modus-wc-button>
-                  <modus-wc-button variant="filled" color="primary" size="sm" (buttonClick)="onSaveEditedPreset()">Save Preset</modus-wc-button>
+                  <modus-wc-button variant="outlined" color="secondary" size="sm" (buttonClick)="onCancelEditPreset()"
+                    >Cancel</modus-wc-button
+                  >
+                  <modus-wc-button variant="filled" color="primary" size="sm" (buttonClick)="onSaveEditedPreset()"
+                    >Save Preset</modus-wc-button
+                  >
                 </div>
               }
 
@@ -579,9 +688,18 @@
                     <modus-wc-badge color="primary" variant="filled">dev</modus-wc-badge>
                   </div>
                   <div class="feature-visibility-deployment-body">
-                    <p class="feature-visibility-deployment-preset"><strong>{{ devDeploymentPreset()?.label ?? 'Unknown preset' }}</strong></p>
-                    <p class="feature-visibility-deployment-summary">{{ devDeploymentSummary().visible }} visible / {{ devDeploymentSummary().hidden }} hidden</p>
-                    <modus-wc-select [options]="featureVisibilityPresetOptions()" [value]="deploymentTargets().dev" (inputChange)="onAssignPresetToTarget('dev', $event)" size="sm">
+                    <p class="feature-visibility-deployment-preset">
+                      <strong>{{ devDeploymentPreset()?.label ?? 'Unknown preset' }}</strong>
+                    </p>
+                    <p class="feature-visibility-deployment-summary">
+                      {{ devDeploymentSummary().visible }} visible / {{ devDeploymentSummary().hidden }} hidden
+                    </p>
+                    <modus-wc-select
+                      [options]="featureVisibilityPresetOptions()"
+                      [value]="deploymentTargets().dev"
+                      (inputChange)="onAssignPresetToTarget('dev', $event)"
+                      size="sm"
+                    >
                     </modus-wc-select>
                   </div>
                 </div>
@@ -594,18 +712,32 @@
                     <modus-wc-badge color="warning" variant="filled">stg / prod</modus-wc-badge>
                   </div>
                   <div class="feature-visibility-deployment-body">
-                    <p class="feature-visibility-deployment-preset"><strong>{{ prodDeploymentPreset()?.label ?? 'Unknown preset' }}</strong></p>
-                    <p class="feature-visibility-deployment-summary">{{ prodDeploymentSummary().visible }} visible / {{ prodDeploymentSummary().hidden }} hidden</p>
-                    <modus-wc-select [options]="featureVisibilityPresetOptions()" [value]="deploymentTargets().prod" (inputChange)="onAssignPresetToTarget('prod', $event)" size="sm">
+                    <p class="feature-visibility-deployment-preset">
+                      <strong>{{ prodDeploymentPreset()?.label ?? 'Unknown preset' }}</strong>
+                    </p>
+                    <p class="feature-visibility-deployment-summary">
+                      {{ prodDeploymentSummary().visible }} visible / {{ prodDeploymentSummary().hidden }} hidden
+                    </p>
+                    <modus-wc-select
+                      [options]="featureVisibilityPresetOptions()"
+                      [value]="deploymentTargets().prod"
+                      (inputChange)="onAssignPresetToTarget('prod', $event)"
+                      size="sm"
+                    >
                     </modus-wc-select>
                   </div>
                 </div>
               </div>
-
             </div>
           </div>
           <div class="settings-actions">
-            <modus-wc-button variant="outlined" color="secondary" size="md" [full-width]="isMobileViewport()" (buttonClick)="onResetFeatureVisibilityToEnvironment()">
+            <modus-wc-button
+              variant="outlined"
+              color="secondary"
+              size="md"
+              [full-width]="isMobileViewport()"
+              (buttonClick)="onResetFeatureVisibilityToEnvironment()"
+            >
               Reset to Environment Defaults
             </modus-wc-button>
           </div>
@@ -723,57 +855,14 @@
         <fabui-settings-routing-rules />
       }
 
+      <!-- Workflows Section -->
+      @if (activeSection() === 'workflows') {
+        <fabui-settings-workflows />
+      }
+
       <!-- Team Members Section -->
       @if (activeSection() === 'team-members') {
         <fabui-settings-team-members [workshops]="workshopsForFilter()" />
-      }
-
-      <!-- Workflows Section -->
-      @if (activeSection() === 'workflows') {
-        <div class="content-section">
-          <div class="section-title">
-            <div>
-              <h2>Workflows</h2>
-              <p class="section-description">Configure project workflows, approval processes, and task automation</p>
-            </div>
-          </div>
-          <div class="settings-section">
-            <div class="section-content">
-              <div class="notification-item">
-                <div class="notification-info">
-                  <modus-wc-input-label label-text="Enable Workflows" size="md"></modus-wc-input-label>
-                  <p class="notification-description">Activate workflow management for projects</p>
-                </div>
-                <modus-wc-switch [value]="workflowsEnabled" (inputChange)="onWorkflowsEnabledChange()">
-                </modus-wc-switch>
-              </div>
-
-              <div class="notification-item">
-                <div class="notification-info">
-                  <modus-wc-input-label label-text="Auto-Assign Tasks" size="md"></modus-wc-input-label>
-                  <p class="notification-description">Automatically assign tasks based on role and availability</p>
-                </div>
-                <modus-wc-switch [value]="autoAssignTasks" (inputChange)="onAutoAssignTasksChange()"> </modus-wc-switch>
-              </div>
-
-              <div class="notification-item">
-                <div class="notification-info">
-                  <modus-wc-input-label label-text="Require Approvals" size="md"></modus-wc-input-label>
-                  <p class="notification-description">Require manager approval for stage transitions</p>
-                </div>
-                <modus-wc-switch [value]="requireApprovals" (inputChange)="onRequireApprovalsChange()">
-                </modus-wc-switch>
-              </div>
-
-              <div class="form-group settings-mt-lg">
-                <p class="section-description settings-mb-md">
-                  Configure workflow stages, approval hierarchies, and automation rules. Coming soon: Visual workflow
-                  designer.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
       }
 
       <!-- Users Section -->

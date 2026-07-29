@@ -2,9 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { type Locator, type Page } from "@playwright/test";
-import { BasePage } from "./base.page";
-import { DX_NUMBER_BOX_INPUT_SELECTOR } from "./devextreme-selectors";
+import { type Locator, type Page } from '@playwright/test';
+import { BasePage } from './base.page';
+import { DX_NUMBER_BOX_INPUT_SELECTOR } from './devextreme-selectors';
 
 /**
  * Page Object Model for the **Assembly Takeoff** side panel
@@ -49,7 +49,7 @@ import { DX_NUMBER_BOX_INPUT_SELECTOR } from "./devextreme-selectors";
  *   Not exposed in this POM. For the Assembly category (i.e. non-
  *   Designation) the description is rendered as an editable
  *   `<mep-item-description>` but is pre-populated from the selected
- *   library assembly. HON-38340 does not edit it; the audit-trail
+ *   library assembly.  does not edit it; the audit-trail
  *   assertion uses the library-supplied description verbatim.
  */
 export class AssemblyTakeoffPanelPage extends BasePage {
@@ -96,7 +96,7 @@ export class AssemblyTakeoffPanelPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.panel = page.locator("#assemblyTakeoffPanel");
+    this.panel = page.locator('#assemblyTakeoffPanel');
 
     // Outer `[data-test-input]` lives on the `<dx-number-box>` wrapper,
     // not the inner `<input>`; chain the shared
@@ -104,12 +104,8 @@ export class AssemblyTakeoffPanelPage extends BasePage {
     // real input. See the constant's JSDoc for the upgrade path
     // (TODO(HON-XXXXX) — add `[inputAttr]` binding to the template)
     // and the centralised DevExtreme-version stamp.
-    this.lengthInput = this.panel
-      .locator('[data-test-input="length"]')
-      .locator(DX_NUMBER_BOX_INPUT_SELECTOR);
-    this.countInput = this.panel
-      .locator('[data-test-input="count"]')
-      .locator(DX_NUMBER_BOX_INPUT_SELECTOR);
+    this.lengthInput = this.panel.locator('[data-test-input="length"]').locator(DX_NUMBER_BOX_INPUT_SELECTOR);
+    this.countInput = this.panel.locator('[data-test-input="count"]').locator(DX_NUMBER_BOX_INPUT_SELECTOR);
 
     // The multi-line textarea variant of `mep-item-description`. We
     // anchor on the wrapping panel + `data-test-input` because the
@@ -117,14 +113,12 @@ export class AssemblyTakeoffPanelPage extends BasePage {
     // is a leaky abstraction (could change with the description
     // component's internal refactor). The `data-test-input` attribute
     // is the documented test-hook contract.
-    this.descriptionInput = this.panel.locator(
-      '[data-test-input="itemDescription"]'
-    );
+    this.descriptionInput = this.panel.locator('[data-test-input="itemDescription"]');
 
     // The Commit button is `#submitButton` inside the panel. The same id
     // appears on every takeoff side panel in the app — scoping to
     // `this.panel` is what keeps the locator unambiguous.
-    this.commitButton = this.panel.locator("#submitButton");
+    this.commitButton = this.panel.locator('#submitButton');
   }
 
   /**
@@ -135,8 +129,8 @@ export class AssemblyTakeoffPanelPage extends BasePage {
    */
   async goto(): Promise<void> {
     throw new Error(
-      "AssemblyTakeoffPanelPage is not reachable via direct navigation. " +
-        "Open via AssembliesTabPage.clickTakeoff() (after selectFirstResult)."
+      'AssemblyTakeoffPanelPage is not reachable via direct navigation. ' +
+        'Open via AssembliesTabPage.clickTakeoff() (after selectFirstResult).'
     );
   }
 
@@ -170,9 +164,9 @@ export class AssemblyTakeoffPanelPage extends BasePage {
    *   the panel overlays a `mepSpinner` (`[data-test="mep-spinner-`
    *   `background"]`) that BLOCKS pointer events on the inputs even
    *   though they are technically visible. Without waiting for this
-   *   overlay to retract, a fast caller (e.g. HON-38420's drilldown
+   *   overlay to retract, a fast caller (e.g. 's drilldown
    *   path that hits the panel earlier in the assembly's load
-   *   lifecycle than HON-38340's free-text-search path) will see
+   *   lifecycle than 's free-text-search path) will see
    *   `fillLength` time out with "intercepts pointer events" against
    *   the overlay.
    *
@@ -184,7 +178,7 @@ export class AssemblyTakeoffPanelPage extends BasePage {
    *   filter search).
    */
   async expectVisible(): Promise<void> {
-    await this.lengthInput.waitFor({ state: "visible" });
+    await this.lengthInput.waitFor({ state: 'visible' });
 
     // Guard against the timing race where the content-details request fires
     // AFTER the length input becomes visible (Estimate Assemblies re-takeoff
@@ -197,13 +191,11 @@ export class AssemblyTakeoffPanelPage extends BasePage {
     // Fix: give the spinner a short window (2 s) to appear. If it does
     // appear, wait for it to retract (30 s). If it never appears, the panel
     // is already ready and we proceed.
-    const spinner = this.panel
-      .locator('[data-test="mep-spinner-background"]')
-      .first();
+    const spinner = this.panel.locator('[data-test="mep-spinner-background"]').first();
     try {
-      await spinner.waitFor({ state: "visible", timeout: 2_000 });
+      await spinner.waitFor({ state: 'visible', timeout: 2_000 });
       // Spinner appeared — wait for it to hide before returning.
-      await spinner.waitFor({ state: "hidden", timeout: 30_000 });
+      await spinner.waitFor({ state: 'hidden', timeout: 30_000 });
     } catch {
       // Spinner never appeared within 2 s → no async content load,
       // or it had already hidden. Panel is ready.
@@ -229,14 +221,11 @@ export class AssemblyTakeoffPanelPage extends BasePage {
    *   `TakeoffPanelPage.fillCount` where the field IS pre-populated)
    *   and costs effectively nothing.
    */
-  private async fillDxNumberBox(
-    editor: Locator,
-    value: string
-  ): Promise<void> {
+  private async fillDxNumberBox(editor: Locator, value: string): Promise<void> {
     await editor.click();
-    await editor.press("Control+a");
+    await editor.press('Control+a');
     await editor.pressSequentially(value);
-    await editor.press("Tab");
+    await editor.press('Tab');
   }
 
   /** Type a numeric length value into the length input. */
@@ -320,11 +309,11 @@ export class AssemblyTakeoffPanelPage extends BasePage {
    */
   async fillDescription(value: string): Promise<void> {
     await this.descriptionInput.click();
-    await this.descriptionInput.press("Control+a");
+    await this.descriptionInput.press('Control+a');
     await this.descriptionInput.fill(value);
     // Blur so the form control commits the value before commit-button
     // click triggers form validation.
-    await this.descriptionInput.press("Tab");
+    await this.descriptionInput.press('Tab');
   }
 
   /**
@@ -344,7 +333,7 @@ export class AssemblyTakeoffPanelPage extends BasePage {
    *   `POST /estimatelineitem/v2/assemblylineitem`
    *
    * Callers should register a `page.waitForResponse(...)` listener
-   * BEFORE invoking this method (HON-38228 race-prevention pattern); see
+   * BEFORE invoking this method ( race-prevention pattern); see
    * the spec test for the canonical predicate shape.
    */
   async clickCommit(): Promise<void> {

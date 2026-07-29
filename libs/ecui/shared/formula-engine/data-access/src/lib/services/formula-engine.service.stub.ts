@@ -1,20 +1,20 @@
-import { of } from "rxjs"
-import { FormulaEngineService } from "./formula-engine.service"
+import { of } from 'rxjs';
+import { FormulaEngineService } from './formula-engine.service';
 
 export class FormulaEngineServiceStub {
   static provide() {
-    return { provide: FormulaEngineService, useFactory: () => new FormulaEngineServiceStub() }
+    return { provide: FormulaEngineService, useFactory: () => new FormulaEngineServiceStub() };
   }
   evaluateFormula() {
-    return of(undefined)
+    return of(undefined);
   }
   evaluateFormulas() {
-    return of([])
+    return of([]);
   }
   validateFormula() {
-    return of(undefined)
+    return of(undefined);
   }
   validateFormulas() {
-    return of(undefined)
+    return of(undefined);
   }
 }

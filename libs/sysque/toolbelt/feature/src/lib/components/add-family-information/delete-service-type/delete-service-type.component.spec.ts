@@ -24,11 +24,13 @@ describe('DeleteServiceTypeComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [DeleteServiceTypeComponent, MockDirective(AngularDraggableDirective), MockComponent(SysqueAlertComponent)],
+      declarations: [
+        DeleteServiceTypeComponent,
+        MockDirective(AngularDraggableDirective),
+        MockComponent(SysqueAlertComponent),
+      ],
       imports: [CommonModule, FormsModule],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -43,7 +45,6 @@ describe('DeleteServiceTypeComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  
   it('should call apply on config when applyChanges is called', () => {
     //Act
     component.applyChanges();

@@ -2,8 +2,24 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { type Page, type Response as PlaywrightResponse } from "@playwright/test";
-import { BasePage } from "./base.page";
+import { type Page, type Response as PlaywrightResponse } from '@playwright/test';
+import { BasePage } from './base.page';
+
+/**
+ * Named coordinates for `placeCountAnnotations()`'s click layout, extracted
+ * from the previously inline magic numbers so the annotation geometry has
+ * a single, documented source of truth.
+ */
+const CANVAS_ANNOTATION_CONFIG = {
+  /** px left of center to start the first annotation in a row. */
+  xOffsetFromCenter: 50,
+  /** px between annotations in the same row. */
+  xStep: 50,
+  /** px below center for the first call's row. */
+  yOffsetFromCenter: 0,
+  /** px between rows across successive calls (keeps re-takeoff clicks clear of prior seed annotations). */
+  yRowSpacing: 60,
+} as const;
 
 /**
  * Page Object for the Fabric.js graphical-takeoff canvas surface.
@@ -19,7 +35,7 @@ import { BasePage } from "./base.page";
  *   // Trade Service / library path only — see waitForCountTool() JSDoc:
  *   await canvas.waitForCountTool();
  *   await canvas.placeCountAnnotations(2);
- *   // Register waitForResponse BEFORE commitViaContextMenu (HON-38228):
+ *   // Register waitForResponse BEFORE commitViaContextMenu:
  *   const resp = page.waitForResponse(...);
  *   await canvas.commitViaContextMenu();
  */
@@ -31,14 +47,14 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
 
   // Counts how many times placeCountAnnotations() has been called on this
   // instance. Each call gets its own y-row so re-takeoff annotations never
-  // land on seed annotation circles from a previous call (HON-38499).
+  // land on seed annotation circles from a previous call.
   private _callCount = 0;
 
   // BasePage requires goto() — the canvas has no standalone URL.
   async goto(): Promise<void> {
     throw new Error(
-      "GraphicalTakeoffCanvasPage does not support direct navigation. " +
-      "Navigate to the estimate via AllEstimatesPage and the drawings resolver will route to the canvas."
+      'GraphicalTakeoffCanvasPage does not support direct navigation. ' +
+        'Navigate to the estimate via AllEstimatesPage and the drawings resolver will route to the canvas.'
     );
   }
 
@@ -50,12 +66,10 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    * any annotation or tool-state checks.
    */
   async waitForReady(): Promise<void> {
+    await this.page.locator('#canvasContainer').waitFor({ state: 'visible', timeout: 30_000 });
     await this.page
-      .locator("#canvasContainer")
-      .waitFor({ state: "visible", timeout: 30_000 });
-    await this.page
-      .locator(".canvas-toolbar-controls:not(.toolbar-disabled)")
-      .waitFor({ state: "visible", timeout: 60_000 });
+      .locator('.canvas-toolbar-controls:not(.toolbar-disabled)')
+      .waitFor({ state: 'visible', timeout: 60_000 });
   }
 
   /**
@@ -102,11 +116,9 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
   async waitForCountTool(): Promise<void> {
     // Re-takeoff path: click "Draw new" to leave "select existing" mode
     // and start a fresh annotation run (which activates the count tool).
-    const drawNewBtn = this.page
-      .locator("#toggle-draw-new-annotation button")
-      .first();
+    const drawNewBtn = this.page.locator('#toggle-draw-new-annotation button').first();
     try {
-      await drawNewBtn.waitFor({ state: "visible", timeout: 5_000 });
+      await drawNewBtn.waitFor({ state: 'visible', timeout: 5_000 });
       // Guard: only click when enabled — disabled means draw-new is already
       // the active mode (first-time annotation flows auto-enter draw mode,
       // leaving "Draw new" disabled and "Select existing" enabled).
@@ -119,10 +131,8 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
     }
 
     await this.page
-      .locator(
-        'button[data-product-id="manualCountTakeoffToolbarButton"].selected'
-      )
-      .waitFor({ state: "attached", timeout: 30_000 });
+      .locator('button[data-product-id="manualCountTakeoffToolbarButton"].selected')
+      .waitFor({ state: 'attached', timeout: 30_000 });
   }
 
   /**
@@ -130,7 +140,8 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    *
    * Uses `page.mouse` directly — Fabric.js renders a transparent upper-canvas
    * overlay that blocks `element.click()`. Each annotation is placed at a
-   * unique coordinate (+40 + i*50 px from the upper-canvas origin) so that a
+   * unique coordinate (`width/2 - xOffsetFromCenter + i*xStep` px from the
+   * upper-canvas center — see `CANVAS_ANNOTATION_CONFIG`) so that a
    * second click never lands on an existing annotation circle and is never
    * interpreted by Fabric.js as a selection/deselection rather than a new
    * annotation.
@@ -168,30 +179,31 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
     //
     // `#foreground-canvas-container` hosts the currently interactive drawing
     // surface. Anchoring to it yields a single upper-canvas target.
-    const upperCanvas = this.page
-      .locator("#foreground-canvas-container canvas.upper-canvas")
-      .first();
-    await upperCanvas.waitFor({ state: "attached", timeout: 15_000 });
+    const upperCanvas = this.page.locator('#foreground-canvas-container canvas.upper-canvas').first();
+    await upperCanvas.waitFor({ state: 'attached', timeout: 15_000 });
 
     const bbox = await upperCanvas.boundingBox();
     if (!bbox) {
-      throw new Error(
-        "[GraphicalTakeoffCanvasPage] canvas.upper-canvas bounding box not found"
-      );
+      throw new Error('[GraphicalTakeoffCanvasPage] canvas.upper-canvas bounding box not found');
     }
 
     // Annotations are placed in the CENTER of the upper-canvas so they land
     // in the drawable drawing area regardless of which side panels (Favorites
     // tab on the left, Library Takeoff Panel on the right) are open.
-    // Starting at (width/2 - 50) and stepping 50 px rightward keeps COUNT_PLACED
-    // annotations close to the center and well clear of either side panel.
-    // Each call occupies its own horizontal row (60 px apart) so re-takeoff
-    // clicks never coincide with seed annotation circles from a prior call.
-    const xStart = bbox.x + Math.floor(bbox.width / 2) - 50;
-    const yBase = bbox.y + Math.floor(bbox.height / 2) + this._callCount * 60;
+    // Starting at width/2 - CANVAS_ANNOTATION_CONFIG.xOffsetFromCenter and
+    // stepping xStep px rightward keeps each annotation close to the center
+    // and well clear of either side panel. Each call occupies its own
+    // horizontal row (yRowSpacing px apart) so re-takeoff clicks never
+    // coincide with seed annotation circles from a prior call.
+    const xStart = bbox.x + Math.floor(bbox.width / 2) - CANVAS_ANNOTATION_CONFIG.xOffsetFromCenter;
+    const yStart =
+      bbox.y +
+      Math.floor(bbox.height / 2) +
+      CANVAS_ANNOTATION_CONFIG.yOffsetFromCenter +
+      this._callCount * CANVAS_ANNOTATION_CONFIG.yRowSpacing;
     const offsets = Array.from({ length: count }, (_, i) => ({
-      x: xStart + i * 50,
-      y: yBase,
+      x: xStart + i * CANVAS_ANNOTATION_CONFIG.xStep,
+      y: yStart,
     }));
 
     for (const { x, y } of offsets) {
@@ -206,7 +218,7 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    *
    * IMPORTANT: call `page.waitForResponse(...)` BEFORE calling this method so
    * the response listener is registered before the POST is triggered
-   * (HON-38228 race-prevention pattern).
+   * ( race-prevention pattern).
    *
    * Uses native mouse events throughout — DevExtreme context menus require the
    * full pointerdown / mousedown / mouseup sequence that `element.click()` does
@@ -214,33 +226,22 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    */
   async commitViaContextMenu(): Promise<void> {
     if (!this._lastAnnotationPos) {
-      throw new Error(
-        "[GraphicalTakeoffCanvasPage] commitViaContextMenu() called before placeCountAnnotations()"
-      );
+      throw new Error('[GraphicalTakeoffCanvasPage] commitViaContextMenu() called before placeCountAnnotations()');
     }
 
     // Right-click at the exact position of the last annotation so the
     // context menu is triggered in the correct canvas state.
-    await this.page.mouse.click(
-      this._lastAnnotationPos.x,
-      this._lastAnnotationPos.y,
-      { button: "right" }
-    );
+    await this.page.mouse.click(this._lastAnnotationPos.x, this._lastAnnotationPos.y, { button: 'right' });
 
-    const commitMenuItem = this.page.locator("#commitRunMenuItem");
-    await commitMenuItem.waitFor({ state: "visible", timeout: 10_000 });
+    const commitMenuItem = this.page.locator('#commitRunMenuItem');
+    await commitMenuItem.waitFor({ state: 'visible', timeout: 10_000 });
 
     const commitBbox = await commitMenuItem.boundingBox();
     if (!commitBbox) {
-      throw new Error(
-        "[GraphicalTakeoffCanvasPage] #commitRunMenuItem has no bounding box"
-      );
+      throw new Error('[GraphicalTakeoffCanvasPage] #commitRunMenuItem has no bounding box');
     }
 
-    await this.page.mouse.click(
-      commitBbox.x + commitBbox.width / 2,
-      commitBbox.y + commitBbox.height / 2
-    );
+    await this.page.mouse.click(commitBbox.x + commitBbox.width / 2, commitBbox.y + commitBbox.height / 2);
   }
 
   /**
@@ -249,7 +250,7 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    *
    * Encapsulates the common pattern of:
    *   1. `placeCountAnnotations(count)`
-   *   2. `page.waitForResponse(...)` (HON-38228 race-prevention registered BEFORE commit)
+   *   2. `page.waitForResponse(...)` ( race-prevention registered BEFORE commit)
    *   3. `commitViaContextMenu()`
    *   4. Await and return the response
    *
@@ -269,7 +270,7 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    *   );
    *
    * @invariant The response listener MUST be registered before
-   * `commitViaContextMenu()` is called (HON-38228 race-prevention).
+   * `commitViaContextMenu()` is called ( race-prevention).
    *
    * @param count Number of count-circle annotations to place
    * @param orchestratorUrlPattern Endpoint matcher used by waitForResponse
@@ -278,19 +279,16 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    */
   async placeCountAnnotationsAndCommit(
     count: number,
-    orchestratorUrlPattern: RegExp =
-      /\/takeofforchestrators\/takeofforchestrator\/assembly-line-item/,
+    orchestratorUrlPattern: RegExp = /\/takeofforchestrators\/takeofforchestrator\/assembly-line-item/,
     timeoutMs = 90_000
   ): Promise<PlaywrightResponse> {
     await this.placeCountAnnotations(count);
 
     // Register response listener BEFORE commitViaContextMenu so the race
-    // condition (HON-38228) cannot occur. The orchestrator endpoint is:
+    // condition cannot occur. The orchestrator endpoint is:
     //   POST …/takeofforchestrators/takeofforchestrator/assembly-line-item
     const respPromise = this.page.waitForResponse(
-      (resp) =>
-        orchestratorUrlPattern.test(resp.url()) &&
-        resp.request().method() === "POST",
+      (resp) => orchestratorUrlPattern.test(resp.url()) && resp.request().method() === 'POST',
       { timeout: timeoutMs }
     );
 

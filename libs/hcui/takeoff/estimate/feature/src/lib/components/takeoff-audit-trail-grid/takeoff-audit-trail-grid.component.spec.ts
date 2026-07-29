@@ -30,7 +30,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, LaborOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -953,6 +953,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const component = fixture.componentInstance;
       component.isAlive = true;
       fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
       const rowElement = document.createElement('div');
       rowElement.classList.add('dx-command-expand');
@@ -964,10 +965,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
         rowType: 'data',
         data: { isAssembly: false },
         rowElement: rowElement,
-      };
+        component: mepGrid,
+        element: rowElement,
+      } as any;
 
       jest.spyOn(event.rowElement, 'querySelector').mockReturnValue(rowElement);
-      component.onRowPrepared(event);
+      mepGrid.gridOptions.onRowPrepared(event);
 
       expect(event.rowElement.querySelector).toHaveBeenCalledWith('.dx-command-expand');
     });
@@ -1029,11 +1032,74 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
-      component.onRowUpdated({ key: '123456' });
+      mepGrid.gridOptions.onRowUpdated({ key: '123456' } as any);
 
       expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('123456');
+    });
+  });
+
+  describe('Labor Notification', () => {
+    const mockLaborTranslations = () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => {
+        switch (key) {
+          case 'takeoffSharedUi.notifications.missingLaborTooltip':
+            return 'Labor is missing';
+          case 'takeoffSharedUi.notifications.laborUserIconTooltip':
+            return 'Labor set by user';
+          default:
+            return key;
+        }
+      });
+    };
+
+    it('should show the missing labour notification for missing labor rows', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+      mockLaborTranslations();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { labor: 0, laborOrigin: LaborOrigin.None },
+        column: { dataField: 'labor' },
+      });
+
+      expect(result.visible).toBeTruthy();
+      expect(result.iconImageUrl).toBe('assets/shared/images/priority-amber.svg');
+      expect(result.tooltip).toBe('Labor is missing');
+    });
+
+    it('should show the labour set by user notification for user defined labor rows', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+      mockLaborTranslations();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { labor: 2.5, laborOrigin: LaborOrigin.UserDefined },
+        column: { dataField: 'labor' },
+      });
+
+      expect(result.visible).toBeTruthy();
+      expect(result.iconImageUrl).toBe('./assets/images/user-icon.svg');
+      expect(result.tooltip).toBe('Labor set by user');
+    });
+
+    it('should not show a labour notification when labor is populated and not user defined', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+      mockLaborTranslations();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { labor: 1.5, laborOrigin: LaborOrigin.Estimate },
+        column: { dataField: 'labor' },
+      });
+
+      expect(result).toBeUndefined();
     });
   });
 

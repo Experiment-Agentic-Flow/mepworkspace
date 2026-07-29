@@ -1,7 +1,5 @@
 # EstMep - Estimate Trade Service Item Drilldown Takeoff (UI) Test Plan
 
-Jira: HON-38419
-
 ## Application overview
 
 HCUI's Estimate detail page (`/estimate-takeoff`) is reached by
@@ -17,7 +15,6 @@ UI surfaces exercised by this test:
   (`src/pages/library-tab.page.ts`); interactions are scoped to the inner
   `#libraryTakeoffSearch` component to avoid id collisions with sibling
   content-search instances on the same page.
-
   - **Provider dropdown** (`ng-select#content-sources`) — selects the
     content provider. **Trade Service** is the default provider for the
     Library / Item Search tab and is the only provider exercised by
@@ -51,7 +48,6 @@ UI surfaces exercised by this test:
   re-takeoff) and `#assemblyTakeoffPanel` (assembly takeoff). Implemented
   by `LibraryTakeoffPanelPage` (`src/pages/library-takeoff-panel.page.ts`).
   The panel exposes:
-
   - **Measure Type dropdown** (`ng-select#measureType`) — switches
     between **Count Based** (the default, used by this scenario) and
     **Length Based**. This scenario leaves it at the default; no
@@ -69,14 +65,13 @@ UI surfaces exercised by this test:
 - **Audit Trail grid** (`#auditTrailGrid`) — one row per takeoff event.
   Each cell is addressable by `[data-test-field="<column>"]` scoped
   inside `#auditTrailGrid` to avoid collision with identically-named
-  cells in the Estimate Items grid. Same surface and locator strategy
-  as HON-38253 / HON-38322 / HON-38340.
+  cells in the Estimate Items grid. Same surface and locator strategy.
 
 ### Backend flow
 
 The Commit click fires `POST /estimatelineitem/v1/{estimateId}/components/create`
 — confirmed during implementation; same endpoint as the text-search path
-(HON-38344) and the custom-item create flow (HON-38253 / HON-38322). The
+and the custom-item create flow. The
 response body carries the persisted `EstimateLineItem` whose `id` is
 captured for cleanup. The audit-trail grid records the resulting takeoff
 event as a new row.
@@ -112,8 +107,8 @@ test starts from a deterministic blank Estimate.
 
 **Steps**
 
-1. *(API — handled by the `sharedTakeoffEstimate` worker-scoped
-   fixture)* Provision the Trimble Connect project, Estimate, and
+1. _(API — handled by the `sharedTakeoffEstimate` worker-scoped
+   fixture)_ Provision the Trimble Connect project, Estimate, and
    LayersTree via the platform APIs before any UI step runs. The
    Estimate's unique name (`<estimate name>`) is surfaced through the
    fixture for use in subsequent UI steps. This satisfies the
@@ -121,13 +116,12 @@ test starts from a deterministic blank Estimate.
 
 2. Navigate to `/all-estimates` and wait for the
    `GET /estimatedata/estimateinfo/allEstimates` response
-   (deterministic "grid has fresh data" signal — same pattern as
-   HON-38253 / HON-38322 / HON-38340). Locate the seeded Estimate's
+   (deterministic "grid has fresh data" signal. Locate the seeded Estimate's
    row by its unique `<estimate name>` in the Name column. Double-click
    the Name cell using `BasePage.resilientDblClickRow`. The
    orchestration effect routes to `/estimate-takeoff` (or to
    `/takeoff-options` if the Estimate has no drawings, in which case
-   the test clicks the *Continue without drawings* button
+   the test clicks the _Continue without drawings_ button
    (`#btnNavigateAuditTrail`) to reach `/estimate-takeoff`).
 
 3. Click the **Library / Item Search** tab (`#estimateTakeoffSearch`).
@@ -146,19 +140,19 @@ test starts from a deterministic blank Estimate.
    avoid coupling to the runtime-generated GUID `id` attribute.
 
 5. Click the first node at the current `aria-level` in the Trade Service
-  category tree (`role="treegrid"`), wait for the `mepSpinner` overlay
-  (`#searchSpinner [data-test="mep-spinner-background"]`) to retract,
-  then check whether the results panel (`#results-panel-view`) has
-  populated with catalog items. If results appear, stop; otherwise click
-  the first node at the next `aria-level` and repeat. Implemented by
-  `LibraryTabPage.selectFirstDrilldownItem()`.
+   category tree (`role="treegrid"`), wait for the `mepSpinner` overlay
+   (`#searchSpinner [data-test="mep-spinner-background"]`) to retract,
+   then check whether the results panel (`#results-panel-view`) has
+   populated with catalog items. If results appear, stop; otherwise click
+   the first node at the next `aria-level` and repeat. Implemented by
+   `LibraryTabPage.selectFirstDrilldownItem()`.
 
 6. Click the **first result row** in the results grid
    (`#results-panel-view`) to select it. Wait for the **Takeoff**
    button (`#buttonAddItem`) to become enabled before proceeding.
 
 7. Register a `page.waitForResponse(...)` listener for the takeoff
-   create endpoint **before** clicking Takeoff — HON-38228
+   create endpoint **before** clicking Takeoff -
    race-prevention pattern. The Takeoff click itself only fires a GET
    against the catalog adapter (`getContentDetails`); the create POST
    fires when the user clicks Commit. Registering the listener here,
@@ -199,7 +193,7 @@ test starts from a deterministic blank Estimate.
 
 - A new audit-trail row is verified by
   `AuditTrailGridPage.verifyRowFromBackend(created, { extraInvariants:
-  { catalog: "Trade Service" } })`. This method matches the row by the
+{ catalog: "Trade Service" } })`. This method matches the row by the
   `itemDescription` returned in the create-POST response body and
   asserts every backend-supplied field that maps to a visible grid
   column (see `audit-trail-fields.ts` for the field mapping). Transient
@@ -208,14 +202,14 @@ test starts from a deterministic blank Estimate.
 - That row's cells reflect the count entered in step 10 and the
   expected metadata for a manual, drawing-free count-based takeoff:
 
-  | Column      | Expected value | Why                                              |
-  |-------------|----------------|--------------------------------------------------|
-  | `count`     | `3`            | Count entered in step 10.                        |
-  | `length`    | `0`            | Read-only / empty for count-based items.         |
-  | `origin`    | `Manual`       | No graphical takeoff; quantity entered manually. |
-  | `drawingId` | `No drawing`   | No drawing linked to the seeded Estimate.        |
-  | `catalog`   | `Trade Service` | Set from the Trade Service provider selection in  |
-  |             |                 | the Items-tab dropdown; passed as an             |
+  | Column      | Expected value  | Why                                                   |
+  | ----------- | --------------- | ----------------------------------------------------- |
+  | `count`     | `3`             | Count entered in step 10.                             |
+  | `length`    | `0`             | Read-only / empty for count-based items.              |
+  | `origin`    | `Manual`        | No graphical takeoff; quantity entered manually.      |
+  | `drawingId` | `No drawing`    | No drawing linked to the seeded Estimate.             |
+  | `catalog`   | `Trade Service` | Set from the Trade Service provider selection in      |
+  |             |                 | the Items-tab dropdown; passed as an                  |
   |             |                 | `extraInvariants` override to `verifyRowFromBackend`. |
 
   Numeric column comparisons use `Number(...)` so empty grid cells
@@ -224,8 +218,7 @@ test starts from a deterministic blank Estimate.
   Derived columns (`netPrice`, `priceTotal`, `laborTotal`,
   `discountMultiplier`) are **not** asserted — their formulas shift
   between regions and locale formatting; verifying the count input is
-  sufficient to cover the takeoff flow (same rationale as HON-38253 /
-  HON-38322 / HON-38340).
+  sufficient to cover the takeoff flow.
 
 **Cleanup (afterEach)**
 
@@ -253,8 +246,7 @@ test starts from a deterministic blank Estimate.
   tab is out of scope.
 - **Derived audit-trail columns** (`netPrice`, `priceTotal`,
   `laborTotal`, `discountMultiplier`) — formula varies by region and
-  locale formatting; same rationale as HON-38253 / HON-38322 /
-  HON-38340.
+  locale formatting.
 - **Full WBS mapping verification** — exhaustive WBS value assertions are
   out of scope because values depend on the test customer's WBS forest and
   are not deterministic across environments. A stop-gap check that rendered

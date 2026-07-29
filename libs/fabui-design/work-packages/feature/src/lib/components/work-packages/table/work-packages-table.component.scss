@@ -58,15 +58,17 @@
       }
 
       .dx-datagrid-table .dx-row > td {
-        padding: 0.5rem 0.75rem;
+        padding: 6px 8px;
         font-weight: 600;
-        font-size: 0.875rem;
+        font-size: 0.75rem;
         color: var(--fab-color-text-secondary);
         background-color: var(--fab-color-surface-secondary) !important;
         border-bottom: none !important;
-        border-color: transparent !important;
+        border-top: none !important;
+        border-left: none !important;
         white-space: nowrap;
-        overflow: visible;
+        overflow: hidden;
+        line-height: 1.3;
         height: auto;
         line-height: 1.5;
 
@@ -74,9 +76,11 @@
           background-color: transparent !important;
           color: var(--fab-color-text-secondary);
           white-space: nowrap;
-          overflow: visible;
+          overflow: hidden;
+          text-overflow: ellipsis;
           display: inline-flex;
           align-items: center;
+          max-width: 100%;
         }
 
         .dx-column-indicators {
@@ -90,7 +94,7 @@
           .dx-sort {
             color: var(--modus-wc-color-primary, #0063a3);
             opacity: 1;
-            font-size: 0.875rem;
+            font-size: 0.75rem;
           }
         }
       }
@@ -130,6 +134,7 @@
           vertical-align: middle;
           background-color: var(--fab-color-surface-primary) !important;
           border: none !important;
+          overflow: visible;
 
           // DevExtreme Material CSS paints white on the cell template wrappers
           // (.dx-template-wrapper and the div it wraps around each template output).
@@ -320,7 +325,6 @@
       padding: 0.5rem 1rem;
       border-top: 1px solid var(--fab-color-border-default, #e0e1e9);
     }
-
 
     // Clean up header area borders
     .dx-datagrid-headers .dx-datagrid-table {
@@ -639,7 +643,7 @@
   display: flex;
   align-items: center;
   gap: 0;
-  height: 40px;
+  height: 28px;
   background-color: var(--modus-wc-color-base-200, #e8eaed);
   border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9);
   padding: 0 0.5rem;
@@ -670,16 +674,47 @@
 }
 
 // Column widths matching the grid
-.skel-checkbox { width: 44px; flex-shrink: 0; }
-.skel-stripe   { width: 4px; flex-shrink: 0; padding: 0 !important; }
-.skel-id       { flex: 1; min-width: 100px; }
-.skel-project  { flex: 1.2; min-width: 140px; }
-.skel-status   { width: 120px; flex-shrink: 0; }
-.skel-area     { width: 130px; flex-shrink: 0; }
-.skel-date     { width: 120px; flex-shrink: 0; }
-.skel-progress { width: 150px; flex-shrink: 0; }
-.skel-material { width: 140px; flex-shrink: 0; }
-.skel-tags     { flex: 1; min-width: 120px; }
+.skel-checkbox {
+  width: 44px;
+  flex-shrink: 0;
+}
+.skel-stripe {
+  width: 4px;
+  flex-shrink: 0;
+  padding: 0 !important;
+}
+.skel-id {
+  flex: 1;
+  min-width: 100px;
+}
+.skel-project {
+  flex: 1.2;
+  min-width: 140px;
+}
+.skel-status {
+  width: 120px;
+  flex-shrink: 0;
+}
+.skel-area {
+  width: 130px;
+  flex-shrink: 0;
+}
+.skel-date {
+  width: 120px;
+  flex-shrink: 0;
+}
+.skel-workflow {
+  width: 110px;
+  flex-shrink: 0;
+}
+.skel-material {
+  width: 140px;
+  flex-shrink: 0;
+}
+.skel-tags {
+  flex: 1;
+  min-width: 120px;
+}
 
 // Skeleton shapes
 .skel-box {
@@ -729,7 +764,7 @@
 .skel-badge {
   width: 76px;
   height: 24px;
-  border-radius: 12px;
+  border-radius: var(--fab-radius-sm, 0.25rem);
 }
 
 .skel-chip {
@@ -744,6 +779,23 @@
   border-radius: 4px;
 }
 
+.skel-pipeline-segment {
+  flex: 1;
+  height: 8px;
+  border-radius: 3px;
+  min-width: 0;
+}
+
+.skeleton-pipeline {
+  display: flex;
+  gap: 3px;
+  width: 4.5rem;
+}
+
+.workflow-empty {
+  color: var(--modus-wc-color-neutral-60, #6a6e79);
+}
+
 .skel-progress-bar {
   flex: 1;
   height: 6px;
@@ -755,8 +807,12 @@
 // ============================================
 
 @keyframes fade-in-actions {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes row-highlight {
@@ -788,7 +844,7 @@
     align-items: center;
     justify-content: center;
     padding: 0.1875rem 0.625rem;
-    border-radius: 1rem;
+    border-radius: var(--fab-radius-sm, 0.25rem);
     font-size: 0.6875rem;
     font-weight: 600;
     white-space: nowrap;

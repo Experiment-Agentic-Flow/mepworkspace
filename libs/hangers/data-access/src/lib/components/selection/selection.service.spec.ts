@@ -14,10 +14,10 @@ describe('SelectionService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-      ]
+      ],
     })
   );
 
@@ -27,20 +27,20 @@ describe('SelectionService', () => {
       const expectedOptions: SelectionOptions[] = [
         {
           ID: 'SELECTELEMENTSSYSTEM',
-          Name: 'selection.systemsOfSelectedElements'
+          Name: 'selection.systemsOfSelectedElements',
         },
         {
           ID: 'SELECTELEMENTS',
-          Name: 'selection.selectedElements'
+          Name: 'selection.selectedElements',
         },
         {
           ID: 'SELECTVIEW',
-          Name: 'selection.currentView'
+          Name: 'selection.currentView',
         },
         {
           ID: 'SELECTMODEL',
-          Name: 'selection.entireModel'
-        }
+          Name: 'selection.entireModel',
+        },
       ];
       const res = subject.getSelectionOptions();
       expect(res).toEqual(expectedOptions);

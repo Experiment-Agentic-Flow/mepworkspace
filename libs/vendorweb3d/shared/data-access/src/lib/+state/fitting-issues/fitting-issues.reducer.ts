@@ -1,6 +1,10 @@
 import { createReducer, on } from '@ngrx/store';
 import * as fittingIssuesActions from './fitting-issues.actions';
-import { ReportFittingIssue, ReportFittingIssueProductInfo, ReportFittingIssuesState } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  ReportFittingIssue,
+  ReportFittingIssueProductInfo,
+  ReportFittingIssuesState,
+} from '@hcworkspace/vendorweb3d/shared/model';
 
 export const FITTING_ISSUES_FEATURE_KEY = 'fittingIssues';
 
@@ -75,15 +79,18 @@ export const fittingIssuesReducer = createReducer(
       },
     };
   }),
-  on(fittingIssuesActions.reportFittingIssueProductInfo, (state, { productId, fileType, fileName, applicationVersion }) => ({
-    ...state,
-    reportFittingIssueProductInfo: {
-      productId: productId,
-      fileType: fileType,
-      fileName: fileName,
-      applicationVersion: applicationVersion,
-    },
-  })),
+  on(
+    fittingIssuesActions.reportFittingIssueProductInfo,
+    (state, { productId, fileType, fileName, applicationVersion }) => ({
+      ...state,
+      reportFittingIssueProductInfo: {
+        productId: productId,
+        fileType: fileType,
+        fileName: fileName,
+        applicationVersion: applicationVersion,
+      },
+    })
+  ),
   on(fittingIssuesActions.reportFittingIssueSuccess, (state) => ({
     ...state,
     reportFittingIssue: {

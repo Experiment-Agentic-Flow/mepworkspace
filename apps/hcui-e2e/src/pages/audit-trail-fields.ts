@@ -12,7 +12,7 @@
  * the only edit needed to change verification coverage — there is no
  * per-spec inline field list.
  *
- * ## Coverage policy (HON-38344 — count-based Trade Service items)
+ * ## Coverage policy ( — count-based Trade Service items)
  *
  * The validator is **strictly backend-driven**: every Expected value comes
  * from the `IEstimateLineItem` returned by
@@ -86,33 +86,34 @@
  * coincidence. The numeric side kept the original skip-on-null rule
  * pending empirical evidence of how the grid renders null numerics.
  *
- * ## Source data (HON-38344 probe run — May 2026)
+ * ## Source data ( probe run — May 2026)
  *
  * The mapping below was authored against an actual create-POST response
- * captured during the HON-38344 implementation probe run for catalog
+ * captured during the  implementation probe run for catalog
  * item `TP7102` (Trade Service). Reproduce by re-adding the temporary
  * `console.log(JSON.stringify(created, null, 2))` immediately after the
  * `createResponse.json()` call in
  * `estimate-trade-service-item-takeoff.spec.ts` and running the spec once.
  *
  * @see audit-trail-grid.page.ts — `verifyRowFromBackend` consumes this map.
- * @see estimate-trade-service-item-takeoff.spec.ts — sole caller as of this PR.
+ * @see estimate-trade-service-item-takeoff.spec.ts
+ * @see replace-item-trade-service-item.spec.ts
  */
 export const BACKEND_TO_GRID_FIELD: Readonly<Record<string, string>> = {
   // Identity mappings — same name on both sides.
-  itemDescription: "itemDescription",
-  catalogNumber: "catalogNumber",
-  manufacturer: "manufacturer",
-  sizeString: "sizeString",
-  unitPrice: "unitPrice",
-  labor: "labor",
-  priceQuantity: "priceQuantity",
-  laborQuantity: "laborQuantity",
-  netPrice: "netPrice",
-  priceTotal: "priceTotal",
-  laborTotal: "laborTotal",
-  discountMultiplier: "discountMultiplier",
-  origin: "origin",
+  itemDescription: 'itemDescription',
+  catalogNumber: 'catalogNumber',
+  manufacturer: 'manufacturer',
+  sizeString: 'sizeString',
+  unitPrice: 'unitPrice',
+  labor: 'labor',
+  priceQuantity: 'priceQuantity',
+  laborQuantity: 'laborQuantity',
+  netPrice: 'netPrice',
+  priceTotal: 'priceTotal',
+  laborTotal: 'laborTotal',
+  discountMultiplier: 'discountMultiplier',
+  origin: 'origin',
 
   // Nested backend fields — flat dotted attribute names in the DOM
   // (e.g. `<td data-test-field="componentProperties.material">`).
@@ -126,11 +127,10 @@ export const BACKEND_TO_GRID_FIELD: Readonly<Record<string, string>> = {
   // asserts the "null → empty cell" rendering contract. If the UI
   // ever starts rendering null as "N/A" / "(blank)" / "null" literally,
   // this map starts catching the regression on the next run.
-  "componentProperties.installationType":
-    "componentProperties.installationType",
-  "componentProperties.material": "componentProperties.material",
-  "componentProperties.color": "componentProperties.color",
-  "componentProperties.finish": "componentProperties.finish",
+  'componentProperties.installationType': 'componentProperties.installationType',
+  'componentProperties.material': 'componentProperties.material',
+  'componentProperties.color': 'componentProperties.color',
+  'componentProperties.finish': 'componentProperties.finish',
 
   // Renames — backend uses one name, the grid uses another.
   // `quantity` → `count`: for non-assembly count-based items the backend
@@ -140,8 +140,8 @@ export const BACKEND_TO_GRID_FIELD: Readonly<Record<string, string>> = {
   // `assemblyLength` → `length`: for count-based items the backend returns
   //   0 for length. The grid renders this as an empty cell; the
   //   validator's `parseGridNumber("")` normalises empty to 0.
-  quantity: "count",
-  assemblyLength: "length",
+  quantity: 'count',
+  assemblyLength: 'length',
 };
 
 /**
@@ -158,16 +158,16 @@ export const BACKEND_TO_GRID_FIELD: Readonly<Record<string, string>> = {
  * read-only / unpopulated cells on count-based rows.
  */
 export const NUMERIC_GRID_FIELDS: ReadonlySet<string> = new Set<string>([
-  "count",
-  "length",
-  "unitPrice",
-  "labor",
-  "priceQuantity",
-  "laborQuantity",
-  "netPrice",
-  "priceTotal",
-  "laborTotal",
-  "discountMultiplier",
+  'count',
+  'length',
+  'unitPrice',
+  'labor',
+  'priceQuantity',
+  'laborQuantity',
+  'netPrice',
+  'priceTotal',
+  'laborTotal',
+  'discountMultiplier',
 ]);
 
 /**
@@ -195,7 +195,7 @@ export const NUMERIC_GRID_FIELDS: ReadonlySet<string> = new Set<string>([
  *      `libs/hcui/wbs/feature/src/lib/services/wbs-column-factory.service.ts`
  *      builds the column list from the estimate's
  *      `workBreakdownTreeList`. The static investigation predicted
- *      "empty tree list → zero columns", but an empirical HON-38344
+ *      "empty tree list → zero columns", but an empirical 
  *      run showed `workBreakdown2` rendering in the DOM despite the
  *      seed estimate provisioned via `sharedTakeoffEstimate` being
  *      believed to have no tree subscriptions. We therefore cannot
@@ -223,7 +223,7 @@ export const NUMERIC_GRID_FIELDS: ReadonlySet<string> = new Set<string>([
  *      WBS verification is wired up, the mapping is a clean identity:
  *      backend field `workBreakdown1` → grid `data-test-field`
  *      `workBreakdown1`, and so on through `workBreakdown6`. The
- *      empirical HON-38344 run confirmed this naming directly
+ *      empirical  run confirmed this naming directly
  *      (`workBreakdown2` rendered as a `data-test-field`, not `phase`
  *      or `workBreakdownStructure.treeNames.WorkBreakdown2`).
  *
@@ -259,7 +259,7 @@ export const NUMERIC_GRID_FIELDS: ReadonlySet<string> = new Set<string>([
  *     supplied description — directly reflecting the contract
  *     "this spec never selects a WBS tag, so the cell must be empty".
  *
- * The HON-38344 spec calls it after `verifyRowFromBackend`. This
+ * The  spec calls it after `verifyRowFromBackend`. This
  * catches the bug class the row-content validator cannot:
  * `workBreakdownN` is intentionally absent from this mapping, so a
  * present WBS cell containing stale chip text, a fallback string, or
@@ -287,12 +287,12 @@ export const NUMERIC_GRID_FIELDS: ReadonlySet<string> = new Set<string>([
  *   4. Delete the `expectWbsCellsEmpty` call from the spec — the
  *      positive-space coverage subsumes the stop-gap, AND the row
  *      validator gains real WBS value coverage.
- *   5. Migrate HON-38253 / HON-38322 to `verifyRowFromBackend` so they
+ *   5. Migrate  to `verifyRowFromBackend` so they
  *      pick up the new mapping; their inline expected blocks would
  *      otherwise fail when WBS columns start rendering.
  *
  * Owner: a follow-up ticket dedicated to WBS-aware audit-trail
- * verification, NOT a drive-by extension of HON-38344.
+ * verification, NOT a drive-by extension of .
  *
  * ## Why `catalog` (the user-facing "Source" column) is not in this map
  *
@@ -312,7 +312,7 @@ export const NUMERIC_GRID_FIELDS: ReadonlySet<string> = new Set<string>([
  * Recommended verification path: the calling spec passes the rendered
  * value through `opts.extraInvariants` on
  * `AuditTrailGridPage.verifyRowFromBackend`, keyed by the grid
- * `data-test-field`. HON-38344 does this with
+ * `data-test-field`.  does this with
  * `{ catalog: "Trade Service" }` because that spec explicitly selects
  * "Trade Service" as the provider.
  *
@@ -321,5 +321,59 @@ export const NUMERIC_GRID_FIELDS: ReadonlySet<string> = new Set<string>([
  * test selected, so any global default would mislead other specs.
  */
 export const SETUP_INVARIANT_EXPECTATIONS: Readonly<Record<string, string>> = {
-  drawingId: "No drawing",
+  drawingId: 'No drawing',
+};
+
+/**
+ * Backend → grid field mapping for **replace-POST payload** verification.
+ *
+ * @remarks
+ * The replace endpoint (`POST /estimatelineitem/v1/{estimateId}/components/replace`)
+ * returns an **empty body**, so verification must be driven from the
+ * **request payload** (`replacementComponent`) rather than the response.
+ *
+ * The payload shape differs from the create-POST response (`IEstimateLineItem`)
+ * in one key way: `installationType`, `material`, `color`, and `finish` are
+ * sent as **flat top-level fields** instead of being nested under
+ * `componentProperties`. All other mapped fields are identical.
+ *
+ * Differences from {@link BACKEND_TO_GRID_FIELD}:
+ *
+ *   - `installationType`  → `componentProperties.installationType` (flat in payload)
+ *   - `material`          → `componentProperties.material`          (flat in payload)
+ *   - `color`             → `componentProperties.color`             (absent in payload → `""`)
+ *   - `finish`            → `componentProperties.finish`            (absent in payload → `""`)
+ *   - `quantity` / `assemblyLength` are absent from the payload — they are
+ *     numeric fields and will be silently skipped per the numeric-null rule.
+ *
+ * Used by {@link AuditTrailGridPage.verifyRowAfterReplace}.
+ */
+export const BACKEND_TO_GRID_FIELD_AFTER_REPLACE: Readonly<Record<string, string>> = {
+  // Identity mappings — same fields present in the replace payload.
+  itemDescription: 'itemDescription',
+  catalogNumber: 'catalogNumber',
+  manufacturer: 'manufacturer',
+  sizeString: 'sizeString',
+  unitPrice: 'unitPrice',
+  labor: 'labor',
+  priceQuantity: 'priceQuantity',
+  laborQuantity: 'laborQuantity',
+  netPrice: 'netPrice',
+  priceTotal: 'priceTotal',
+  laborTotal: 'laborTotal',
+  discountMultiplier: 'discountMultiplier',
+  origin: 'origin',
+
+  // Flat → nested remaps.
+  // The replace payload sends these at the top level while the grid
+  // renders them under the `componentProperties.*` data-test-field.
+  installationType: 'componentProperties.installationType',
+  material: 'componentProperties.material',
+
+  // These are absent from the replace payload entirely.
+  // `getDottedField` returns `undefined` → text-null rule → Expected `""`.
+  // This actively asserts the "absent → empty cell" rendering contract,
+  // mirroring what BACKEND_TO_GRID_FIELD does for null text fields.
+  color: 'componentProperties.color',
+  finish: 'componentProperties.finish',
 };

@@ -8,12 +8,15 @@ import { of } from 'rxjs';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column [dataField]="dataField" [caption]="caption" cellTemplate="correspondenceTypeTemplate"></dxi-data-grid-column>
+    <dxi-data-grid-column
+      [dataField]="dataField"
+      [caption]="caption"
+      cellTemplate="correspondenceTypeTemplate"
+    ></dxi-data-grid-column>
     <mep-correspondence-type-template></mep-correspondence-type-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
-
 class WrapperComponent {
   dataSource = [
     {
@@ -23,15 +26,15 @@ class WrapperComponent {
       selectedFrequency: '40hz',
       selectedContacts: [
         {
-          "id": 1,
-          "email": "abc@xyz.com"
-        }
-      ]
+          id: 1,
+          email: 'abc@xyz.com',
+        },
+      ],
     },
   ];
   dataField = '';
   caption = '';
-};
+}
 
 describe('TypeTemplateComponent', () => {
   let component: WrapperComponent;
@@ -69,20 +72,14 @@ describe('TypeTemplateComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      declarations: [
-        CorrespondenceTypeTemplateComponent, WrapperComponent
-      ],
-      providers: [
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();
+      declarations: [CorrespondenceTypeTemplateComponent, WrapperComponent],
+      providers: [{ provide: TranslocoService, useFactory: () => translocoServiceStub }, provideZoneChangeDetection()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(WrapperComponent);
     component = fixture.componentInstance;
@@ -112,13 +109,13 @@ describe('TypeTemplateComponent', () => {
 
 describe('CorrespondenceTypeTemplateComponent', () => {
   const translocoLocaleServiceStub = <any>{
-    localizeNumber() { },
+    localizeNumber() {},
   };
 
   @Directive({
-  selector: '[dxTemplate]',
-  standalone: false
-})
+    selector: '[dxTemplate]',
+    standalone: false,
+  })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
@@ -143,8 +140,8 @@ describe('CorrespondenceTypeTemplateComponent', () => {
       const event = { value: true };
       const cell = {
         data: {
-          typeValue: false
-        }
+          typeValue: false,
+        },
       };
       const resultSpy = spyOn(component, 'onSwitchValueClick').and.callThrough();
       component.onSwitchValueClick(event, cell);

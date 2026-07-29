@@ -8,7 +8,6 @@ import {
   ExportDrawingOptions,
   SharedGraphicalTakeoffApi,
   TakeoffInProgress,
-  TextSearchHighlight,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
@@ -125,12 +124,6 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   readonly isCreatingEndpointOnDrawing = this.sharedGraphicalTakeoffFacade.isCreatingEndpointOnDrawing;
 
-  readonly isSearchTextVisible = this.sharedGraphicalTakeoffFacade.isSearchTextVisible;
-
-  readonly textSearchHighlights = this.sharedGraphicalTakeoffFacade.textSearchHighlights;
-
-  readonly activeTextHighlightIndex = this.sharedGraphicalTakeoffFacade.activeTextHighlightIndex;
-
   constructor(
     private annotationsApi: AnnotationsApi,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
@@ -245,6 +238,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.selectionRectangleService.cancelAllSelectionRectangles();
   }
 
+  selectionRectangleComplete(listName: string, itemId?: string): void {
+    this.sharedGraphicalTakeoffFacade.selectionRectangleComplete(listName, itemId);
+  }
+
   updateSelectionRectangleStatus(
     status: SelectionRectangleStatus,
     rectangleId: string,
@@ -266,22 +263,6 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.cancelCreateEndpointOnDrawing();
   }
 
-  toggleSearchText(): void {
-    this.sharedGraphicalTakeoffFacade.toggleSearchText();
-  }
-
-  closeSearchText(): void {
-    this.sharedGraphicalTakeoffFacade.closeSearchText();
-  }
-
-  highlightTextSearchResults(highlights: TextSearchHighlight[], activeIndex: number): void {
-    this.sharedGraphicalTakeoffFacade.highlightTextSearchResults(highlights, activeIndex);
-  }
-
-  clearTextSearchHighlights(): void {
-    this.sharedGraphicalTakeoffFacade.clearTextSearchHighlights();
-  }
-
   getWorkspaceLabelByPatternCoords(patternX: number, patternY: number): string | undefined {
     return this.workspaceUtil.getWorkspaceByPatternPoint(patternX, patternY)?.label;
   }
@@ -297,5 +278,4 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   completeAutoTakeoff(): void {
     this.sharedGraphicalTakeoffFacade.completeAutoTakeoff();
   }
-
 }

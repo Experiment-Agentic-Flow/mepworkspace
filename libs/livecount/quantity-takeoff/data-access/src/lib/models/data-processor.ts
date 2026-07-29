@@ -2,7 +2,7 @@ import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import {
   ConnectFilePsetDefinition,
-  ConnectFileVersion,
+  ElementCustomPropertyValues,
   PropertyDetail,
   PsetDefinition,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -11,7 +11,7 @@ import { ChangeSetDetails } from './change-set-details';
 export enum DataProcessorMessageType {
   // Core Operations
   Init = 'Init',
-  ProcessConnectFileData = 'ProcessConnectFileData',
+  DownloadAndProcessConnectFileData = 'DownloadAndProcessConnectFileData',
   GroupItems = 'GroupItems',
   ProjectFields = 'ProjectFields', // For field projection
   RecomputeItemProperties = 'RecomputeItemProperties', // For recomputing item properties from elements
@@ -50,12 +50,21 @@ export interface ModelProcessingConfig {
  */
 export type ModelProcessingConfigMap = Record<string, ModelProcessingConfig>;
 
-// Request Payloads
-export interface ProcessConnectFileDataRequest {
-  modelsList: Model3D[]; // Model metadata with grouping configuration and version info
+/**
+ * Request payload sent to the data-processor worker to download and process Connect file data.
+ * The worker fetches everything it needs using the supplied credentials — 3D model files (from
+ * TFS, cached in OPFS when available), supporting API data (PSet/custom property definitions,
+ * change sets), and custom property values — then processes and segregates the results in-memory.
+ */
+export interface DownloadAndProcessConnectFileDataRequest {
+  modelsList: Model3D[]; // Model metadata with download URLs, grouping config, and version info
   estimateId: string; // Current estimate ID for OPFS access
   estimateIndustry: string | undefined; // Industry of the estimate
   isMetricJob: boolean; // Whether the job uses metric units
+  customPropertyDefinitions: PsetDefinition[]; // Custom property definitions loaded from NgRx state
+  customPropertiesData: ElementCustomPropertyValues[]; // Custom property values loaded on the main thread
+  baseUrl: string; // QTO service base URL for API calls (e.g. https://host/quantitytakeoff)
+  accessToken: string; // Bearer token for authenticated API calls
 }
 
 // Project Fields Request
@@ -127,6 +136,8 @@ export interface ConnectFileProcessingRequest {
   isMetricJob: boolean;
   psetDefinitions: PsetDefinition[];
   changeSetDetails: ChangeSetDetails[];
+  customPropertiesData: ElementCustomPropertyValues[];
+  customPropertyDefinitions: PsetDefinition[];
 }
 
 /**
@@ -143,4 +154,6 @@ export interface ConnectFileDataProcessingRequest {
   psetDefinitions: ConnectFilePsetDefinition[]; // PSet definitions keyed by versionId
   changeSetDetails: ChangeSetDetails[]; // Change set details for the estimate
   manualTakeoffData: ConnectFileItem[]; // Manual takeoff data for the estimate
+  customPropertiesData: ElementCustomPropertyValues[]; // Custom properties values for elements
+  customPropertyDefinitions: PsetDefinition[]; // Custom property definitions for type info
 }

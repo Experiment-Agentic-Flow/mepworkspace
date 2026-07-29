@@ -52,7 +52,7 @@ describe('ProjectDataEffects', () => {
 
     effects = TestBed.inject(ProjectDataEffects);
   });
-  
+
   it('should be created', () => {
     expect(effects).toBeTruthy();
   });

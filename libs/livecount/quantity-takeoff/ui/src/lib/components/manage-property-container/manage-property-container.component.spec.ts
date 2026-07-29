@@ -7,7 +7,7 @@ import { MockComponent, MockModule } from 'ng-mocks';
 import { DxButtonModule, DxScrollViewComponent, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { ManagePropertyRowComponent } from '../manage-property-row/manage-property-row.component';
 import { AddCustomPropertyComponent } from '../add-custom-property/add-custom-property.component';
-import { Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { Model3D, PropertyInfo, PropertyOrigin } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { of } from 'rxjs';
@@ -675,7 +675,7 @@ describe('ManagePropertyContainerComponent', () => {
       expect(addedProperty.name).toEqual('Custom Field');
       expect(addedProperty.type).toEqual(5);
       expect(addedProperty.isHidden).toEqual(false);
-      expect(addedProperty.isCustomProperty).toEqual(true);
+      expect(addedProperty.propertyOrigin).toEqual(PropertyOrigin.Custom);
       expect(addedProperty.activatedDate).toBeInstanceOf(Date);
     });
 
@@ -793,6 +793,60 @@ describe('ManagePropertyContainerComponent', () => {
 
       // Act & Assert
       expect(() => component.onInlineEditConfirmed(event)).not.toThrow();
+    });
+  });
+
+  describe('getExistingCustomPropertyNames', () => {
+    it('should return only names of custom properties, not model properties', () => {
+      component.activeColumnsList = [
+        { id: 'itemType', name: 'Item Type', propertyOrigin: PropertyOrigin.Model3D } as PropertyInfo,
+        { id: 'itemDescription', name: 'Item Description', propertyOrigin: PropertyOrigin.Model3D } as PropertyInfo,
+        { id: 'custom-1', name: 'Haaris', propertyOrigin: PropertyOrigin.Custom } as PropertyInfo,
+      ];
+
+      expect(component.getExistingCustomPropertyNames()).toEqual(['Haaris']);
+    });
+
+    it('should not include model property names even if they are active', () => {
+      component.activeColumnsList = [
+        { id: 'material', name: 'Material', propertyOrigin: PropertyOrigin.Model3D } as PropertyInfo,
+        { id: 'origin', name: 'Origin', propertyOrigin: PropertyOrigin.Model3D } as PropertyInfo,
+      ];
+
+      expect(component.getExistingCustomPropertyNames()).toEqual([]);
+    });
+
+    it('should return an empty array when activeColumnsList is empty', () => {
+      component.activeColumnsList = [];
+
+      expect(component.getExistingCustomPropertyNames()).toEqual([]);
+    });
+
+    it('should reflect in-session additions after onInlineEditConfirmed is called', () => {
+      component.activeColumnsList = [
+        { id: 'itemType', name: 'Item Type', propertyOrigin: PropertyOrigin.Model3D } as PropertyInfo,
+        { id: 'itemDescription', name: 'Item Description', propertyOrigin: PropertyOrigin.Model3D } as PropertyInfo,
+      ];
+      component.fixedActiveColumnsList = [
+        { id: 'itemType', name: 'Item Type', propertyOrigin: PropertyOrigin.Model3D } as PropertyInfo,
+        { id: 'itemDescription', name: 'Item Description', propertyOrigin: PropertyOrigin.Model3D } as PropertyInfo,
+      ];
+      component.draggableActiveColumnsList = [];
+
+      component.onInlineEditConfirmed({ name: 'Custom Prop', type: 5 });
+
+      expect(component.getExistingCustomPropertyNames()).toContain('Custom Prop');
+    });
+
+    it('should return a new array reference on each call', () => {
+      component.activeColumnsList = [
+        { id: 'custom-1', name: 'Haaris', propertyOrigin: PropertyOrigin.Custom } as PropertyInfo,
+      ];
+
+      const ref1 = component.getExistingCustomPropertyNames();
+      const ref2 = component.getExistingCustomPropertyNames();
+
+      expect(ref1).not.toBe(ref2);
     });
   });
 

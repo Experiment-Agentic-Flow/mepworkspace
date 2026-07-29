@@ -6,7 +6,7 @@
  * @file drawing-seed.spec.ts
  *
  * **One-time-per-environment** API seed for the Graphical Takeoff
- * foundation (HON-38503). Creates the single, persistent
+ * foundation. Creates the single, persistent
  * **shared drawing-bearing estimate** that every graphical takeoff
  * scenario reuses via the `sharedDrawingTakeoffEstimate` fixture in
  * `fixtures/index.ts` — same model as the non-graphical
@@ -79,24 +79,20 @@
  * cost is only paid when the operator deliberately invokes it.
  */
 
-import * as fs from "fs";
-import * as path from "path";
-import { randomUUID } from "crypto";
+import * as fs from 'fs';
+import * as path from 'path';
+import { randomUUID } from 'crypto';
 
-import { test } from "../../fixtures/index";
-import { Drawings } from "../../apis/drawings/drawings";
-import {
-  NOT_SET_SCALE_ID,
-  SCALE_TYPE_IMPERIAL,
-} from "../../core/configuration/types";
-import { AUTH_FILE } from "../../auth/constants";
+import { test } from '../../fixtures/index';
+import { Drawings } from '../../apis/drawings/drawings';
+import { NOT_SET_SCALE_ID, SCALE_TYPE_IMPERIAL } from '../../core/configuration/types';
 import {
   extractBearerToken,
   extractUserId,
   readConnectLicenseId,
   readUserApplicationSettings,
-} from "../../auth/token-helper";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
+} from '../../auth/token-helper';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
 
 /**
  * Directory the seed scans for the drawing asset.
@@ -107,15 +103,10 @@ import { AllEstimatesPage } from "../../pages/all-estimates.page";
  * exists first wins; both filenames are gitignored so dropping either
  * one is sufficient.
  */
-const DRAWING_ASSETS_DIR = path.resolve(
-  process.cwd(),
-  "src",
-  "assets",
-  "drawings"
-);
+const DRAWING_ASSETS_DIR = path.resolve(process.cwd(), 'src', 'assets', 'drawings');
 
 /** Candidate filenames, in priority order. */
-const CANDIDATE_FILENAMES = ["foundation-grid.pdf", "foundation-grid.png"];
+const CANDIDATE_FILENAMES = ['foundation-grid.pdf', 'foundation-grid.png'];
 
 /**
  * Resolves the drawing asset on disk. Returns the absolute path,
@@ -130,15 +121,14 @@ const CANDIDATE_FILENAMES = ["foundation-grid.pdf", "foundation-grid.png"];
 function resolveDrawingAsset(): {
   absolutePath: string;
   filename: string;
-  extension: "pdf" | "png";
-  mimeType: "application/pdf" | "image/png";
+  extension: 'pdf' | 'png';
+  mimeType: 'application/pdf' | 'image/png';
 } {
   for (const filename of CANDIDATE_FILENAMES) {
     const absolutePath = path.resolve(DRAWING_ASSETS_DIR, filename);
     if (fs.existsSync(absolutePath)) {
-      const extension = filename.endsWith(".pdf") ? "pdf" : "png";
-      const mimeType =
-        extension === "pdf" ? "application/pdf" : "image/png";
+      const extension = filename.endsWith('.pdf') ? 'pdf' : 'png';
+      const mimeType = extension === 'pdf' ? 'application/pdf' : 'image/png';
       return { absolutePath, filename, extension, mimeType };
     }
   }
@@ -146,7 +136,7 @@ function resolveDrawingAsset(): {
     `[drawing-seed] No drawing asset found in "${DRAWING_ASSETS_DIR}".\n` +
       `Drop ONE of these files (single-page, any visual content; ` +
       `downstream tests don't inspect the visuals):\n` +
-      CANDIDATE_FILENAMES.map((f) => `  - ${f}`).join("\n") +
+      CANDIDATE_FILENAMES.map((f) => `  - ${f}`).join('\n') +
       `\n` +
       `See apps/hcui-e2e/src/assets/drawings/README.md for requirements.`
   );
@@ -161,35 +151,35 @@ function resolveDrawingAsset(): {
  * `DrawingsViewPage` POM has something to anchor against.
  */
 const SEED_SCALE = {
-  name: "FoundationTestScale-1in-eq-10ft",
+  name: 'FoundationTestScale-1in-eq-10ft',
   scaleType: SCALE_TYPE_IMPERIAL,
   screenLength: 1,
-  screenUnitType: "Imperial_Inches",
+  screenUnitType: 'Imperial_Inches',
   screenUoM: {
-    id: "uom-inches",
-    name: "Imperial_Inches",
-    abbreviation: "In",
+    id: 'uom-inches',
+    name: 'Imperial_Inches',
+    abbreviation: 'In',
     isMetric: false,
   },
   drawingLength: 10,
-  drawingUnitType: "Imperial_Feet",
+  drawingUnitType: 'Imperial_Feet',
   drawingUoM: {
-    id: "uom-feet",
-    name: "Imperial_Feet",
-    abbreviation: "ft",
+    id: 'uom-feet',
+    name: 'Imperial_Feet',
+    abbreviation: 'ft',
     isMetric: false,
   },
-  category: "Imperial",
+  category: 'Imperial',
 } as const;
 
-test.describe("@seed Shared drawing-bearing estimate seed", () => {
+test.describe('@seed Shared drawing-bearing estimate seed', () => {
   // Skip unless explicitly targeted with --grep @seed.
   // This spec is a one-time operator seed — it must not run as part of
   // the normal est-mep suite (it uploads a drawing, occupies a 15-min
   // polling budget, and is idempotent only when run intentionally).
   test.skip(
-    !process.env["PLAYWRIGHT_GREP"]?.includes("@seed"),
-    "Seed spec — run explicitly with: npx playwright test drawing-seed.spec.ts --grep @seed"
+    !process.env['PLAYWRIGHT_GREP']?.includes('@seed'),
+    'Seed spec — run explicitly with: npx playwright test drawing-seed.spec.ts --grep @seed'
   );
 
   // The seed walks ten API calls in sequence with a 15-minute polling
@@ -199,25 +189,21 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
   // deadline for the surrounding setup/teardown steps.
   test.setTimeout(1_080_000);
 
-  test("creates the shared drawing-bearing estimate", async ({
+  test('creates the shared drawing-bearing estimate', async ({
     projectsApi,
     estimatesApi,
     envConfig,
     page,
+    authFilePath,
   }) => {
     // -------------------------------------------------------------------------
     // Idempotency guard: if the env config already points at a usable
     // shared estimate, log the existing ids and exit. The operator can
     // rotate the shared estimate by clearing those fields first.
     // -------------------------------------------------------------------------
-    if (
-      envConfig.sharedDrawingTakeoffEstimateId &&
-      envConfig.sharedDrawingTakeoffProjectId
-    ) {
+    if (envConfig.sharedDrawingTakeoffEstimateId && envConfig.sharedDrawingTakeoffProjectId) {
       try {
-        const existing = await estimatesApi.getEstimate(
-          envConfig.sharedDrawingTakeoffEstimateId
-        );
+        const existing = await estimatesApi.getEstimate(envConfig.sharedDrawingTakeoffEstimateId);
         console.log(
           `\n[drawing-seed] Shared estimate already configured and reachable.\n` +
             `  sharedDrawingTakeoffEstimateId = "${envConfig.sharedDrawingTakeoffEstimateId}"\n` +
@@ -256,17 +242,14 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
         `mime=${asset.mimeType}).`
     );
 
-    const token = extractBearerToken(AUTH_FILE);
-    const userId = extractUserId(AUTH_FILE);
-    const licenseId = readConnectLicenseId(AUTH_FILE);
-    const userSettings = readUserApplicationSettings(AUTH_FILE);
+    const token = extractBearerToken(authFilePath);
+    const userId = extractUserId(authFilePath);
+    const licenseId = readConnectLicenseId(authFilePath);
+    const userSettings = readUserApplicationSettings(authFilePath);
 
     // Reuse the same platform-services host the estimatesApi fixture
     // resolved against. The Drawings client lives on the same host.
-    const apiBaseUrl =
-      envConfig.estimatesApiBaseUrl ??
-      envConfig.projectsApiBaseUrl ??
-      envConfig.baseUrl;
+    const apiBaseUrl = envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
     if (!apiBaseUrl) {
       throw new Error(
         `[drawing-seed] No API base URL resolvable from envConfig. Set ` +
@@ -287,13 +270,11 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
     // from internal fields of the Estimates client, we build a fresh
     // APIRequestContext here. Playwright disposes test-level fixtures
     // before workers exit, so a per-test context is correct lifetime.
-    const { request: apiRequest } = await import("@playwright/test");
+    const { request: apiRequest } = await import('@playwright/test');
     const ctx = await apiRequest.newContext();
     const drawingsApi = new Drawings(ctx, token, apiBaseUrl, userId);
 
-    const runId = `${Date.now().toString(36)}-${Math.random()
-      .toString(36)
-      .slice(2, 6)}`;
+    const runId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
     const projectName = `E2E-SharedGraphicalTakeoff-${runId}`;
     const estimateName = projectName;
     const today = new Date();
@@ -316,15 +297,13 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
         id: null,
         name: projectName,
         description:
-          "Shared graphical-takeoff project — owns the drawing-bearing estimate that every HON-38503+ canvas test reuses. Created by drawing-seed.spec.ts. Safe to delete once env JSON is updated.",
+          'Shared graphical-takeoff project — owns the drawing-bearing estimate that every + canvas test reuses. Created by drawing-seed.spec.ts. Safe to delete once env JSON is updated.',
         startDate: today.toISOString(),
         endDate: dueDate.toISOString(),
         licenseId,
       });
       if (!createdProject.id) {
-        throw new Error(
-          `[drawing-seed] projectsApi.createProject succeeded but returned no id.`
-        );
+        throw new Error(`[drawing-seed] projectsApi.createProject succeeded but returned no id.`);
       }
       projectId = createdProject.id;
       console.log(`[drawing-seed] step 1/7 — created project ${projectId}`);
@@ -340,21 +319,21 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
         projectId,
         newEstimate: {
           name: estimateName,
-          estimateid: "",
-          estimatorName: "Playwright",
+          estimateid: '',
+          estimatorName: 'Playwright',
           industry: userSettings.industry,
           region: userSettings.region,
-          laborUnits: "Trimble Labor",
-          availableLaborUnits: ["Trimble Labor"],
+          laborUnits: 'Trimble Labor',
+          availableLaborUnits: ['Trimble Labor'],
           mcaaLaborChosen: false,
-          currency: "USD",
-          status: "Draft",
-          measurementSystem: "US customary units (feet, inches)",
+          currency: 'USD',
+          status: 'Draft',
+          measurementSystem: 'US customary units (feet, inches)',
           dueDate: null,
           version: 2,
           isDeleted: false,
           isModelBased: false,
-          contentLanguage: "en",
+          contentLanguage: 'en',
           physicalDrawings: [],
           projectName,
         },
@@ -376,28 +355,17 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       //
       // Pipeline: uploadDrawing (4-step) → waitForDrawing (polls pngPath)
       // -----------------------------------------------------------------------
-      console.log(
-        `[drawing-seed] step 3/7 — uploading "${asset.filename}" via API pipeline...`
-      );
+      console.log(`[drawing-seed] step 3/7 — uploading "${asset.filename}" via API pipeline...`);
       const uploadedDrawingId = await drawingsApi.uploadDrawing(estimateId, asset.absolutePath);
       console.log(
         `[drawing-seed] step 4/7 — upload complete, drawingId="${uploadedDrawingId}". ` +
           `Waiting for conversion (polls pngPath, up to 5 min)...`
       );
 
-      const nameFragment = asset.filename.substring(
-        0,
-        asset.filename.lastIndexOf(".")
-      );
-      const convertedDrawing = await drawingsApi.waitForDrawing(
-        estimateId,
-        nameFragment,
-        300_000
-      );
+      const nameFragment = asset.filename.substring(0, asset.filename.lastIndexOf('.'));
+      const convertedDrawing = await drawingsApi.waitForDrawing(estimateId, nameFragment, 300_000);
       drawingId = convertedDrawing.id;
-      console.log(
-        `[drawing-seed] step 5/7 — drawing converted: drawingId="${drawingId}", pngPath=<set>.`
-      );
+      console.log(`[drawing-seed] step 5/7 — drawing converted: drawingId="${drawingId}", pngPath=<set>.`);
 
       // -----------------------------------------------------------------------
       // Step 6: Create the calibrated scale + apply it to the drawing.
@@ -411,9 +379,7 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
         // from previous runs that weren't fully cleaned up.
         name: `${SEED_SCALE.name}-${runId}`,
       };
-      console.log(
-        `[drawing-seed] step 6/7 — createScale payload: ${JSON.stringify(scalePayload)}`
-      );
+      console.log(`[drawing-seed] step 6/7 — createScale payload: ${JSON.stringify(scalePayload)}`);
       const scale = await drawingsApi.createScale(scalePayload);
       scaleId = scale.id;
       await drawingsApi.patchDrawingScale(drawingId, scale);
@@ -468,58 +434,42 @@ test.describe("@seed Shared drawing-bearing estimate seed", () => {
       // Step 8: Navigate to the drawings page in the UI so the operator
       // can visually confirm the drawing appears in headed mode.
       // -----------------------------------------------------------------------
-      console.log(
-        `[drawing-seed] step 8 — navigating to drawings page in the UI...`
-      );
+      console.log(`[drawing-seed] step 8 — navigating to drawings page in the UI...`);
       const allEstimates = new AllEstimatesPage(page);
       await allEstimates.goto();
       await allEstimates.goToEstimate(estimateName);
 
       // Route into /drawings.
-      const drawingsUrl = `${envConfig.baseUrl.replace(/\/$/, "")}/drawings`;
-      await page.goto(drawingsUrl, { waitUntil: "domcontentloaded" });
-      await page
-        .locator("#drawings-container")
-        .waitFor({ state: "visible", timeout: 60_000 });
+      const drawingsUrl = `${envConfig.baseUrl.replace(/\/$/, '')}/drawings`;
+      await page.goto(drawingsUrl, { waitUntil: 'domcontentloaded' });
+      await page.locator('#drawings-container').waitFor({ state: 'visible', timeout: 60_000 });
 
-      console.log(
-        `[drawing-seed] Drawings page loaded. Drawing visible in the grid.`
-      );
-
+      console.log(`[drawing-seed] Drawings page loaded. Drawing visible in the grid.`);
     } catch (e) {
       // Best-effort cleanup so a partial run doesn't litter the tenant.
       // Defensive ordering: drawing → scale → estimate → project.
       console.error(
-        `[drawing-seed] FAILED — attempting cleanup. Cause: ` +
-          (e instanceof Error ? e.message : String(e))
+        `[drawing-seed] FAILED — attempting cleanup. Cause: ` + (e instanceof Error ? e.message : String(e))
       );
       if (drawingId) {
-        await drawingsApi.deleteDrawing(drawingId).catch((err) =>
-          console.warn(
-            `[drawing-seed] cleanup: deleteDrawing(${drawingId}) failed: ${err}`
-          )
-        );
+        await drawingsApi
+          .deleteDrawing(drawingId)
+          .catch((err) => console.warn(`[drawing-seed] cleanup: deleteDrawing(${drawingId}) failed: ${err}`));
       }
       if (scaleId) {
-        await drawingsApi.deleteScale(scaleId).catch((err) =>
-          console.warn(
-            `[drawing-seed] cleanup: deleteScale(${scaleId}) failed: ${err}`
-          )
-        );
+        await drawingsApi
+          .deleteScale(scaleId)
+          .catch((err) => console.warn(`[drawing-seed] cleanup: deleteScale(${scaleId}) failed: ${err}`));
       }
       if (estimateId) {
-        await estimatesApi.deleteEstimate(estimateId).catch((err) =>
-          console.warn(
-            `[drawing-seed] cleanup: deleteEstimate(${estimateId}) failed: ${err}`
-          )
-        );
+        await estimatesApi
+          .deleteEstimate(estimateId)
+          .catch((err) => console.warn(`[drawing-seed] cleanup: deleteEstimate(${estimateId}) failed: ${err}`));
       }
       if (projectId) {
-        await projectsApi.deleteProject(projectId).catch((err) =>
-          console.warn(
-            `[drawing-seed] cleanup: deleteProject(${projectId}) failed: ${err}`
-          )
-        );
+        await projectsApi
+          .deleteProject(projectId)
+          .catch((err) => console.warn(`[drawing-seed] cleanup: deleteProject(${projectId}) failed: ${err}`));
       }
       throw e;
     } finally {

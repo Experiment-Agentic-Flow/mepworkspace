@@ -27,9 +27,7 @@ export class AutocountApiService implements AutocountApi {
 
   readonly activeContext = this.autocountFacade.activeContext;
 
-  readonly doneAIDetections$ = this.autocountFacade.doneAIDetections$;
-
-  readonly pendingAIDetections$ = this.autocountFacade.pendingAIDetections$;
+  readonly aiDetections$ = this.autocountFacade.aiDetections$;
 
   readonly activeContextRequiresCanvas$ = this.autocountFacade.activeContextRequiresCanvas$;
 
@@ -40,6 +38,8 @@ export class AutocountApiService implements AutocountApi {
   readonly selectedSearch = this.autocountFacade.selectedSearch;
 
   readonly reviewPanelData = this.autocountFacade.reviewPanelData;
+
+  readonly symbolLibraryEnabled = this.autocountFacade.symbolLibraryEnabled;
 
   constructor(private autocountFacade: AutocountFacade) {}
 
@@ -53,10 +53,6 @@ export class AutocountApiService implements AutocountApi {
 
   pendingMissedSymbolsChanged(missedSymbolsPatternCoords: { x: number; y: number }[]) {
     this.autocountFacade.pendingMissedSymbolsChanged(missedSymbolsPatternCoords);
-  }
-
-  loadDoneAIDetectionsForEstimate(estimateId: string): void {
-    this.autocountFacade.loadDoneAIDetectionsForEstimate(estimateId);
   }
 
   runAIForSelectedDrawingsV2(

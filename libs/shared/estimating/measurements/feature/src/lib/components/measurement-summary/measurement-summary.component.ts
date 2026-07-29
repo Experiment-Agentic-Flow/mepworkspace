@@ -142,7 +142,7 @@ export class MeasurementSummaryComponent {
     ]);
   });
 
-  private readonly dataSource = computed(() => {
+  readonly dataSource = computed(() => {
     const drawingNamesByIds = this.drawingNamesByIds();
 
     const translationByGroupType = this.getTranslationByGroupType();
@@ -208,7 +208,6 @@ export class MeasurementSummaryComponent {
     });
 
   private readonly columns = computed(() => {
-    const anyLinked = this.anyLinked();
     const layers = this.layers();
     const yes = this.translate('yes');
     const no = this.translate('no');
@@ -221,11 +220,11 @@ export class MeasurementSummaryComponent {
         lookup: {
           dataSource: this.layers,
           valueExpr: 'id',
-          displayExpr: 'nodeName',
+          displayExpr: 'name',
         },
         allowSorting: true,
         calculateSortValue: (rowData: MeasurementRowData) => {
-          return layers.find((layer) => layer.id === rowData.layerId)?.nodeName;
+          return layers.find((layer) => layer.id === rowData.layerId)?.name;
         },
         sortOrder: 'asc',
         sortIndex: 1,
@@ -238,7 +237,6 @@ export class MeasurementSummaryComponent {
         allowSorting: true,
         sortOrder: 'asc',
         sortIndex: 2,
-        visible: anyLinked,
         width: '20%',
         allowFiltering: true,
       }),
@@ -307,7 +305,6 @@ export class MeasurementSummaryComponent {
         dataField: 'isLinked',
         caption: this.translate('linked'),
         allowSorting: true,
-        visible: anyLinked,
         allowFiltering: true,
         lookup: {
           dataSource: [yes, no],

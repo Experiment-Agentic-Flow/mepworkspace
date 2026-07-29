@@ -153,8 +153,7 @@ const MOCK_PROJECTS_SEED = [
     projectPhoto: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&q=80',
     color: PROJECT_COLOR_PALETTE[0],
     // Trimble Connect project UUID from environment (staging for localhost / dev; prod in prod build)
-    trimbleConnectProjectId:
-      environment.protoTcProjectMap?.['PROJ-001']?.projectId ?? 'yo3lngPShY4',
+    trimbleConnectProjectId: environment.protoTcProjectMap?.['PROJ-001']?.projectId ?? 'yo3lngPShY4',
     trimbleConnectProjectName: 'Downtown Office Complex',
     trimbleConnectMode: 'link' as const,
     tags: ['Commercial', 'High Priority', 'Electrical', 'HVAC'],
@@ -331,9 +330,8 @@ const MOCK_PROJECTS_SEED = [
     superintendent: 'Richard Martinez',
     generalContractor: 'University Construction Services',
     projectPhoto: 'https://images.unsplash.com/photo-1503594384566-461fe158e797?w=800&q=80',
-    color: PROJECT_COLOR_PALETTE[5],
-    trimbleConnectProjectId:
-      environment.protoTcProjectMap?.['PROJ-006']?.projectId ?? 'fw1diuMv6YY',
+    color: PROJECT_COLOR_PALETTE[10],
+    trimbleConnectProjectId: environment.protoTcProjectMap?.['PROJ-006']?.projectId ?? 'fw1diuMv6YY',
     trimbleConnectProjectName: 'University Science Building',
     trimbleConnectMode: 'link' as const,
     tags: ['Education', 'Laboratory', 'Specialized Systems', 'Phase 1'],
@@ -650,7 +648,8 @@ const generateTestProjects = (): ProjectSeed[] => {
     const cityIndex = i % cities.length;
     const photoIndex = i % projectPhotos.length;
     // Decouple prefix/type indexing so name pairs don't repeat in short ranges.
-    const namePrefix = projectNamePrefixes[Math.floor(generatedIndex / projectNameTypes.length) % projectNamePrefixes.length];
+    const namePrefix =
+      projectNamePrefixes[Math.floor(generatedIndex / projectNameTypes.length) % projectNamePrefixes.length];
     const nameType = projectNameTypes[generatedIndex % projectNameTypes.length];
     const qualifier = projectNameQualifiers[Math.floor(generatedIndex / 3) % projectNameQualifiers.length];
     const projectName = `${namePrefix} ${nameType} - ${qualifier}`;
@@ -726,8 +725,7 @@ const DOWNTOWN_COMPANY_PROJECTS: ProjectSeed[] = DOWNTOWN_COMPANY_VARIANTS.map((
     number: `NYC-2024-001-${suffix}`,
     suffix: `001-${suffix}`,
     color: PROJECT_COLOR_PALETTE[colorIndex],
-    trimbleConnectProjectId:
-      environment.protoTcProjectMap?.[key]?.projectId ?? downtownBase.trimbleConnectProjectId,
+    trimbleConnectProjectId: environment.protoTcProjectMap?.[key]?.projectId ?? downtownBase.trimbleConnectProjectId,
     trimbleConnectProjectName: `Downtown Office Complex (${company})`,
   } satisfies ProjectSeed;
 });
@@ -810,15 +808,16 @@ function mapExtraMockStatus(seed: ProjectSeed): ProjectSeed {
 export const EXTRA_MOCK_PROJECTS: Project[] = [
   ...(MOCK_PROJECTS_SEED as ProjectSeed[])
     .filter((project) => EXTRA_MOCK_PROJECT_IDS.includes(project.id))
-    .map((project) =>
-      normalizeMockProject(
-        mapExtraMockStatus({
-          ...project,
-          trimbleConnectProjectId: undefined,
-          trimbleConnectProjectName: undefined,
-          trimbleConnectMode: undefined,
-        })
-      ) as Project
+    .map(
+      (project) =>
+        normalizeMockProject(
+          mapExtraMockStatus({
+            ...project,
+            trimbleConnectProjectId: undefined,
+            trimbleConnectProjectName: undefined,
+            trimbleConnectMode: undefined,
+          })
+        ) as Project
     ),
   ...generateTestProjects()
     .slice(0, 30)
@@ -868,11 +867,8 @@ export function collapseCompanyVariantMocksWhenProtoMapContainsOnlyBasics(
   mocks: Project[],
   protoTcKeysOverride?: readonly string[]
 ): Project[] {
-  const keys =
-    protoTcKeysOverride ??
-    Object.keys((environment.protoTcProjectMap ?? {}) as Record<string, unknown>);
-  const onlyBasicsMapped =
-    keys.length > 0 && keys.every((k) => k === 'PROJ-001' || k === 'PROJ-006');
+  const keys = protoTcKeysOverride ?? Object.keys((environment.protoTcProjectMap ?? {}) as Record<string, unknown>);
+  const onlyBasicsMapped = keys.length > 0 && keys.every((k) => k === 'PROJ-001' || k === 'PROJ-006');
   if (!onlyBasicsMapped) {
     return mocks;
   }

@@ -1,5 +1,4 @@
 using MEP.automation.core;
-using Newtonsoft.Json.Bson;
 using OpenQA.Selenium;
 
 namespace MEP.automation.graphicalTakeoff.Pages
@@ -17,12 +16,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private By _byAddNewLayerButton = By.Id("addButton");
     private By _byAnnotationDetailsLayerDropdown = By.CssSelector("#layer-section #layer-selector .ng-select-container .ng-arrow-wrapper");
-    private By _byAssociatedLayerStyle = By.CssSelector("div[data-test-field='metadata.styleReferenceId']");
+    private By _byAssociatedLayerStyle = By.CssSelector("div[data-test-field*='style']");
     private By _byCloseLayerSliderButton = By.Id("closeRightCanvasPanelBtn");
     private By _byConfirmImportButton = By.CssSelector("[class=\"btn btn-primary\"]");
     private By _byConfirmLayerDelete = By.Id("modalSubmit");
     private By _byCreateLayerButton = By.CssSelector(".btn-primary");
-    private By _byCustomLayer = By.XPath("//div[@data-test-field='nodeName' and contains(text(), 'LCN Auto Layer')]");
+    private By _byCustomLayer = By.CssSelector("[title='LCN Auto Layer']");
     private By _byCustomLayerNoStyle = By.XPath("//div[@data-test-field='nodeName' and contains(text(), 'LCN Auto Layer No Style')]");
     private By _byDefaultStyleComboBox = By.CssSelector("[class=\"dx-item dx-list-item\"]");
     private By _byDefaultStyleDropdown = By.Id("default-style-selector");
@@ -36,7 +35,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byLayerTemplateComboBox = By.CssSelector("[class=\"dx-item dx-list-item\"]");
     private By _byLayerTemplateDropdonw = By.CssSelector("[class=\"dx-dropdowneditor-icon\"]");
     private By _byManageLayers = By.CssSelector("#manage-layers");
-    private By _byManageLayersList = By.CssSelector("[data-test-field=\"nodeName\"]");
+    private By _byManageLayersList = By.CssSelector("[data-test-field=\"name\"]");
     private By _byManageLayersRightSidePanelButton = By.CssSelector("[data-test-id=\"manageLayers\"]");
     private By _byNewLayerNameField = By.CssSelector("[formcontrolname='name']");
     private By _byToolbarLayerDropdown = By.CssSelector("#canvas-toolbar #layer-selector");

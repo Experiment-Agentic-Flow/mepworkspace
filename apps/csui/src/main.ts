@@ -11,10 +11,7 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-import {
-  SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
-} from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   NAVIGATION_STATE_SERVICE,
@@ -73,13 +70,13 @@ import { projectsConfig } from './app/module-configs/projects.config';
 import { userSettingsConfig } from './app/module-configs/user-settings.config';
 import { HvacSettingsStateService } from './app/module-services/hvac-settings-state.service';
 import { HvacStandardsFeatureStateService } from './app/module-services/hvac-standards-feature-state.service';
-import { LoginOrchestrationStateService } from './app/module-services/login-ochestration-state.service';
 import { NavigationStateService } from './app/module-services/navigation-state.service';
 import { ProjectsStateService } from './app/module-services/project-state.service';
 import { UtilsCommonStateService } from './app/module-services/utils-common-state.service';
 import { routes } from './app/routes';
 import { TranslocoHttpLoader, getTranslocoConfig } from './app/transloco-root.module';
 import { environment } from './environments/environment';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 if (environment.production) {
   enableProdMode();
@@ -163,10 +160,13 @@ bootstrapApplication(AppComponent, {
       provide: ProjectsConfig,
       useValue: projectsConfig,
     },
-    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
+    },
+    {
+      provide: LOGIN_ORCHESTRATION_SKU,
+      useValue: 'csuiSku',
     },
     { provide: SharedHvacStandardsFeatureStateServiceInterface, useExisting: HvacStandardsFeatureStateService },
     { provide: SharedHvacSettingsFeatureStateServiceInterface, useExisting: HvacSettingsStateService },

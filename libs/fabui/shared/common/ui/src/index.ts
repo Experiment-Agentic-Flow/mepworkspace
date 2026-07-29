@@ -14,19 +14,17 @@ export type { FabuiPanelPosition, FabuiPanelDock } from './lib/components/panel/
 export { FabuiToolbarComponent } from './lib/components/toolbar/toolbar.component';
 export type { ToolbarToolId } from './lib/components/toolbar/toolbar.component';
 
-export {
-	FabuiModusWCAutocomplete,
-} from './lib/modus-components/forms/autocomplete/fabui-modus-wc-autocomplete.component';
+export { FabuiModusWCAutocomplete } from './lib/modus-components/forms/autocomplete/fabui-modus-wc-autocomplete.component';
 export type {
-	AutocompleteAssociation,
-	SearchAutocompleteItemsFn,
-	CreateAutocompleteItemFn,
+  AutocompleteAssociation,
+  SearchAutocompleteItemsFn,
+  CreateAutocompleteItemFn,
 } from './lib/modus-components/forms/autocomplete/fabui-modus-wc-autocomplete.component';
 export { FabuiModusWcDate } from './lib/modus-components/forms/date/fabui-modus-wc-date.component';
 export {
-	FabuiModusWcModal,
-	type ModalResult,
-	type ModalResultAction,
+  FabuiModusWcModal,
+  type ModalResult,
+  type ModalResultAction,
 } from './lib/modus-components/modal/fabui-modus-wc-modal.component';
 export { FabuiModusWcCheckbox } from './lib/modus-components/forms/checkbox/fabui-modus-wc-checkbox.component';
 export { FabuiModusWcNumber } from './lib/modus-components/forms/number/fabui-modus-wc-number.component';

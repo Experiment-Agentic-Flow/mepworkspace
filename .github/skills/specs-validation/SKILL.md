@@ -55,13 +55,13 @@ Failure action: log metrics only.
 
 ### Approved Files (one of each, per ticket)
 
-| File | Producer | Purpose |
-|------|----------|---------|
-| `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md` | Jira Analyst | Requirement Brief |
-| `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md` | Tech Researcher | Technical Context |
-| `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}.md` | Specs Writer | Final Spec (Story/Task/Bug/Regression Bug) |
-| `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Epic.md` | Specs Writer | Final Spec (Epic variant) |
-| `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Spike.md` | Specs Writer | Final Spec (Spike variant) |
+| File                                             | Producer        | Purpose                                    |
+| ------------------------------------------------ | --------------- | ------------------------------------------ |
+| `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md`      | Jira Analyst    | Requirement Brief                          |
+| `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md`    | Tech Researcher | Technical Context                          |
+| `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}.md`       | Specs Writer    | Final Spec (Story/Task/Bug/Regression Bug) |
+| `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Epic.md`  | Specs Writer    | Final Spec (Epic variant)                  |
+| `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-Spike.md` | Specs Writer    | Final Spec (Spike variant)                 |
 
 > **Note**: Only ONE Spec document is produced per ticket. The variant depends on issue type (see `.github/skills/specs-workflow-routing/SKILL.md`).
 
@@ -81,6 +81,7 @@ Before the orchestrator advances from RESEARCH → GENERATE or GENERATE → REVI
 3. Verify no files were written outside `docs/specs/{JIRA_KEY}/`.
 
 If any violation is detected:
+
 - **Block** progression immediately.
 - **Surface** the list of unexpected files to the user with their full paths.
 - **Log** the violation in the validation summary under a new `Artifact Boundary Violations` field.
@@ -117,12 +118,15 @@ Return the validation summary to the **orchestrator only** — do NOT embed it i
 **Optional Gates**: {x}/6 passed
 
 **Failed Critical Gates**:
+
 - {gate}
 
 **Failed Important Gates**:
+
 - {gate}
 
 **Artifact Boundary Violations**:
+
 - {unexpected_file_path} (created by {agent})
 ```
 

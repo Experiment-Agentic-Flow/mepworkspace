@@ -38,10 +38,7 @@ const getAdditionalTreesToCreate = createSelector(getWbsState, (state) => state.
 //WBS nodes
 const getNodesLoaded = createSelector(getWbsState, (state) => state.nodesLoaded);
 const getSuggestedTags = createSelector(getWbsState, (state) => state.suggestedTags);
-const getSelectedTags = createSelector(
-  getWbsState,
-  (state) => state.selectedTags
-);
+const getSelectedTags = createSelector(getWbsState, (state) => state.selectedTags);
 
 const getAllWbsNodes = createSelector(getWbsState, (state) =>
   SortingService.sortDataByProperty(state.activeNodes.concat(state.deletedNodes), 'nodeName')
@@ -59,11 +56,13 @@ const getDefaultNodeCopies = createSelector(getWbsState, (state) =>
 
 //getFilteredActiveNodes - returns filtered active nodes (default nodes and customer nodes) which are still active
 //a default node is not active if it is copied in defaultNodeCopies array and has the deleted property set to true
+//Sorted by orderKey
 const getFilteredActiveNodes = createSelector(getActiveNodes, getDefaultNodeCopies, (activeNodes, defaultNodeCopies) =>
-  SortingService.sortDataByProperty(
+  SortingService.sortByNumericProperty(
     activeNodes.filter(
       (node) => !defaultNodeCopies.some((defaultNode) => defaultNode.id === node.id && defaultNode.deleted === true)
     ),
+    'orderKey',
     'nodeName'
   )
 );

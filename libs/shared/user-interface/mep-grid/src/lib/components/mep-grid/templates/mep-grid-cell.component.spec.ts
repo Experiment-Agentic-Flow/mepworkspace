@@ -194,7 +194,7 @@ describe('MepGridCellComponent', () => {
 
       const cellElement = getCellContent('testField');
       expect(hasCssClass(cellElement, 'cell-value-manually-changed')).toBe(false);
-     });
+    });
   });
 
   describe('Cell Notifications', () => {

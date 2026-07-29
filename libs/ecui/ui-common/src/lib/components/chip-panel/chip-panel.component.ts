@@ -1,13 +1,13 @@
 // TODO: Move to common if shared w/ others
-import { Component, Input, Output, EventEmitter, SimpleChanges, ViewChild, OnChanges } from "@angular/core";
+import { Component, Input, Output, EventEmitter, SimpleChanges, ViewChild, OnChanges } from '@angular/core';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { ChipItem, BaseChipConfig } from "../chip/chip-config";
-import { ChipSelectionLogic, ChipSelection } from "../chip/chip-selection";
-import { ChipComponent } from "../chip/chip.component";
-import { ChipPanelService } from "./chip-panel-service";
-import { ExpandoRowComponent } from "../expando-row/expando-row.component";
+import { ChipItem, BaseChipConfig } from '../chip/chip-config';
+import { ChipSelectionLogic, ChipSelection } from '../chip/chip-selection';
+import { ChipComponent } from '../chip/chip.component';
+import { ChipPanelService } from './chip-panel-service';
+import { ExpandoRowComponent } from '../expando-row/expando-row.component';
 
-import { SecondaryButtonComponent } from "../buttons/secondary-button/secondary-button.component";
+import { SecondaryButtonComponent } from '../buttons/secondary-button/secondary-button.component';
 
 // NOTE: ChipPanelComponent wasnt made generic (TName) for searchProvider because TestBed.createComponent can't create generic component!
 // Seems like we should find some way to do this or an alternate solution.
@@ -21,13 +21,10 @@ import { SecondaryButtonComponent } from "../buttons/secondary-button/secondary-
 @Component({
   selector: 'chip-panel',
   templateUrl: './chip-panel.component.html',
-  styleUrls: [
-    "./chip-panel.component.css"
-  ],
-  imports: [ExpandoRowComponent, SecondaryButtonComponent, ChipComponent]
+  styleUrls: ['./chip-panel.component.css'],
+  imports: [ExpandoRowComponent, SecondaryButtonComponent, ChipComponent],
 })
 export class ChipPanelComponent implements OnChanges {
-
   @ViewChild(ExpandoRowComponent, { static: true }) expando: ExpandoRowComponent;
 
   // TODO: Clean up unneedded stuff in future
@@ -40,9 +37,9 @@ export class ChipPanelComponent implements OnChanges {
   }
 
   // Items to display
-  @Input() itemsSource: {id: string, name: string}[];
+  @Input() itemsSource: { id: string; name: string }[];
 
-  @Input() addButtonTitle = "";
+  @Input() addButtonTitle = '';
   @Input() isVisible = true;
   @Input() hasError = false;
 
@@ -57,45 +54,37 @@ export class ChipPanelComponent implements OnChanges {
   }
 
   constructor(private panelService: ChipPanelService) {
-    this.panelService.chipAdded.subscribe(
-      (data: {panelId: string, vm: any}) => {
-        if (data.panelId === this.id && !this.items.some(i => i.text === data.vm.name)) {
-          this.addChipNoNameCheck(data.vm);
-        }
+    this.panelService.chipAdded.subscribe((data: { panelId: string; vm: any }) => {
+      if (data.panelId === this.id && !this.items.some((i) => i.text === data.vm.name)) {
+        this.addChipNoNameCheck(data.vm);
       }
-    );
+    });
 
-    this.panelService.doneAdding.subscribe(
-      (panelId: string) => {
-        if (panelId === this.id) {
-          this.doneAdding();
-        }
+    this.panelService.doneAdding.subscribe((panelId: string) => {
+      if (panelId === this.id) {
+        this.doneAdding();
       }
-    );
+    });
 
-    this.panelService.chipRemoved.subscribe(
-      (data: {panelId: string, dataId: string}) => {
-        if (data.panelId === this.id) {
-          const itemId = `${this.id}-${data.dataId}`;
-          const item = this.items.find(i => i.id === itemId);
-          if (item) {
-            this.items.remove(item);
-          }
+    this.panelService.chipRemoved.subscribe((data: { panelId: string; dataId: string }) => {
+      if (data.panelId === this.id) {
+        const itemId = `${this.id}-${data.dataId}`;
+        const item = this.items.find((i) => i.id === itemId);
+        if (item) {
+          this.items.remove(item);
         }
       }
-    );
+    });
 
-    this.panelService.chipRenamed.subscribe(
-      (data: {panelId: string, dataId: string, newName: string}) => {
-        if (data.panelId === this.id) {
-          const itemId = `${this.id}-${data.dataId}`;
-          const item = this.items.find(i => i.id === itemId);
-          if (item) {
-            item.text = data.newName;
-          }
+    this.panelService.chipRenamed.subscribe((data: { panelId: string; dataId: string; newName: string }) => {
+      if (data.panelId === this.id) {
+        const itemId = `${this.id}-${data.dataId}`;
+        const item = this.items.find((i) => i.id === itemId);
+        if (item) {
+          item.text = data.newName;
         }
       }
-    );
+    });
   }
 
   // TODO:  I think this would be better if it was handled as components.
@@ -107,22 +96,22 @@ export class ChipPanelComponent implements OnChanges {
   // Its first call is before ngOnInit's
   ngOnChanges(changes: SimpleChanges) {
     if (changes.itemsSource && changes.itemsSource.currentValue) {
-      const alreadySelected = this.items.filter(chip => chip.isSelected);
-      const initialPanelDisplay = changes.itemsSource.currentValue && ! changes.itemsSource.previousValue;
+      const alreadySelected = this.items.filter((chip) => chip.isSelected);
+      const initialPanelDisplay = changes.itemsSource.currentValue && !changes.itemsSource.previousValue;
 
       this.items.clear();
-      changes.itemsSource.currentValue.forEach(i => this.addChip(i, false));
+      changes.itemsSource.currentValue.forEach((i) => this.addChip(i, false));
 
       if (initialPanelDisplay) {
         // if we ever try to remember the state of the wbs chips for the user between invocations
         // of the a cost Libary items page, this is where we would restore that state.
         // For now, we set all to the selected state.
-        this.items.forEach(item => item.select());
+        this.items.forEach((item) => item.select());
       } else {
         // reselect any chips that were already selected
-        this.items.forEach(item => {
-          if (alreadySelected.find(already => already.id === item.id)) {
-            item.select()
+        this.items.forEach((item) => {
+          if (alreadySelected.find((already) => already.id === item.id)) {
+            item.select();
           }
         });
 
@@ -131,11 +120,11 @@ export class ChipPanelComponent implements OnChanges {
         const before: ChipItem[] = changes.itemsSource.previousValue || [];
         const after: ChipItem[] = changes.itemsSource.currentValue || [];
 
-        after.forEach(a => {
-          if ( ! before.find(b => b.id === a.id)) {
+        after.forEach((a) => {
+          if (!before.find((b) => b.id === a.id)) {
             // ok, this is an added chip
             const itemId = this.makeItemId(a.id);
-            const item = this.items.find(i => i.id === itemId);
+            const item = this.items.find((i) => i.id === itemId);
             if (item) {
               item.select();
             }
@@ -166,14 +155,14 @@ export class ChipPanelComponent implements OnChanges {
   }
 
   saveChip(chipId: string) {
-    const item = this.items.find(i => i.id === chipId);
+    const item = this.items.find((i) => i.id === chipId);
     if (item) {
       console.log(`TODO: Save chip: ${chipId}, ${item.text}`);
     }
   }
 
   removeChip(chipId: string) {
-    const item = this.items.find(i => i.id === chipId);
+    const item = this.items.find((i) => i.id === chipId);
     if (item) {
       console.log(`TODO: Handle removed chip ${chipId}, incl. removing it from search provider`);
       this.items.remove(item);
@@ -186,9 +175,9 @@ export class ChipPanelComponent implements OnChanges {
   }
 
   selectChips(selections: any[]) {
-    selections.forEach(sel => {
+    selections.forEach((sel) => {
       const selId = this.makeItemId(sel.id);
-      const item = this.items.find(i => i.id === selId);
+      const item = this.items.find((i) => i.id === selId);
       if (item) {
         item.select();
       }
@@ -211,13 +200,16 @@ export class ChipPanelComponent implements OnChanges {
     }
 
     // No duplicate
-    if (!this.items.some(i => i.text === name)) {
+    if (!this.items.some((i) => i.text === name)) {
       this.addChipNoNameCheck(value, update);
     }
   }
 
   addChipNoNameCheck(value: any, update: boolean = true) {
-    const item = this.config.createChipItem(this.makeItemId(Object.throwIfUndefined(value.id)), Object.throwIfUndefined(value.name));
+    const item = this.config.createChipItem(
+      this.makeItemId(Object.throwIfUndefined(value.id)),
+      Object.throwIfUndefined(value.name)
+    );
     this.items.push(item);
     this._isAdding = false;
   }
@@ -226,5 +218,4 @@ export class ChipPanelComponent implements OnChanges {
     // TODO: Other policy
     return `${this.id}-${id}`;
   }
-
 }

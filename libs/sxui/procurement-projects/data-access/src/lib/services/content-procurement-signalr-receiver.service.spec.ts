@@ -18,7 +18,6 @@ describe('ContentProcurementSignalRReceiverService', () => {
           off: (methodName: string) => {},
           on: (methodName: string, newMethod: (...args: any[]) => void) => {},
         },
-
     });
 
     TestBed.configureTestingModule({
@@ -67,8 +66,8 @@ describe('ContentProcurementSignalRReceiverService', () => {
     });
 
     describe('Create Bom', () => {
-
-        ['BomDefinitionCompleted', 'BomDefinitionFailed', 'BomDefinitionProgressUpdated', 'DeleteOrderCompleted'].forEach((event) => {
+      ['BomDefinitionCompleted', 'BomDefinitionFailed', 'BomDefinitionProgressUpdated', 'DeleteOrderCompleted'].forEach(
+        (event) => {
           it(`should emit event data for ${event}`, fakeAsync(() => {
             const subject = TestBed.inject(ContentProcurementSignalrReceiverService);
             let emit: string;
@@ -82,22 +81,23 @@ describe('ContentProcurementSignalRReceiverService', () => {
               .allArgs()
               .find((args) => args[0] === event)[1]();
           }));
+        }
+      );
+
+      it(`should emit undefined as BOM status when there is a problem on hub connection`, fakeAsync(() => {
+        const subject = TestBed.inject(ContentProcurementSignalrReceiverService);
+        let emitSuccess: string;
+        let emitFailed: string;
+        subject.createBomFailed$.subscribe((failed) => {
+          emitFailed = failed;
         });
 
-        it(`should emit undefined as BOM status when there is a problem on hub connection`, fakeAsync(() => {
-          const subject = TestBed.inject(ContentProcurementSignalrReceiverService);
-          let emitSuccess: string;
-          let emitFailed: string;
-          subject.createBomFailed$.subscribe((failed) => {
-            emitFailed = failed;
-          });
+        subject.createBomRequest.next('2');
+        tick();
 
-          subject.createBomRequest.next('2');
-          tick();
-
-          expect(emitSuccess).toBeUndefined();
-          expect(emitFailed).toBeUndefined();
-        }));
+        expect(emitSuccess).toBeUndefined();
+        expect(emitFailed).toBeUndefined();
+      }));
     });
   });
 

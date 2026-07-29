@@ -84,10 +84,13 @@ export class Step2BasicsComponent implements OnInit {
   readonly colorChange = output<string>();
   readonly photoChange = output<string | undefined>();
   readonly generalContractorChange = output<string>();
+  readonly generalContractorCommitted = output<string>();
 
   // Local state
   readonly showGCDropdown = signal(false);
   readonly generalContractor = signal<string>('');
+  private readonly committedGeneralContractor = signal<string>('');
+  private readonly gcDropdownSuppressed = signal(false);
 
   // Date picker config based on browser locale (navigator.language)
   // US locale uses mm/dd/yyyy and others use dd/mm/yyyy
@@ -123,8 +126,10 @@ export class Step2BasicsComponent implements OnInit {
     return parts.length > 0 ? parts.join('-') : '';
   });
 
+  readonly trimmedSearchTerm = computed(() => this.generalContractor().trim());
+
   readonly filteredContacts = computed(() => {
-    const searchTerm = this.generalContractor().toLowerCase();
+    const searchTerm = this.trimmedSearchTerm().toLowerCase();
     if (!searchTerm) {
       return this.savedContacts().slice(0, 5); // Show top 5 when no search
     }
@@ -135,6 +140,28 @@ export class Step2BasicsComponent implements OnInit {
           (contact.email && contact.email.toLowerCase().includes(searchTerm))
       )
       .slice(0, 5);
+  });
+
+  readonly hasExactContactMatch = computed(() => {
+    const term = this.trimmedSearchTerm().toLowerCase();
+    if (!term) {
+      return false;
+    }
+    return this.savedContacts().some((contact) => contact.name.toLowerCase() === term);
+  });
+
+  readonly showCreateNewOption = computed(() => this.trimmedSearchTerm().length > 0 && !this.hasExactContactMatch());
+
+  readonly hasFilteredMatches = computed(() => this.filteredContacts().length > 0);
+
+  readonly showGCDropdownPanel = computed(() => {
+    if (!this.showGCDropdown()) {
+      return false;
+    }
+    if (!this.trimmedSearchTerm()) {
+      return this.hasFilteredMatches();
+    }
+    return this.hasFilteredMatches() || this.showCreateNewOption();
   });
 
   ngOnInit(): void {
@@ -265,12 +292,26 @@ export class Step2BasicsComponent implements OnInit {
   onGeneralContractorInput(event: CustomEvent<string> | Event): void {
     const value = this.extractValue(event);
     this.generalContractor.set(value);
-    this.showGCDropdown.set(true);
     this.generalContractorChange.emit(value);
+
+    if (!value.trim()) {
+      this.committedGeneralContractor.set('');
+      this.showGCDropdown.set(false);
+      this.gcDropdownSuppressed.set(true);
+      return;
+    }
+
+    this.gcDropdownSuppressed.set(false);
+    this.showGCDropdown.set(true);
   }
 
   onGeneralContractorFocus(): void {
-    this.showGCDropdown.set(true);
+    if (this.committedGeneralContractor()) {
+      this.gcDropdownSuppressed.set(false);
+    }
+    if (!this.gcDropdownSuppressed()) {
+      this.showGCDropdown.set(true);
+    }
   }
 
   onGeneralContractorBlur(): void {
@@ -280,10 +321,52 @@ export class Step2BasicsComponent implements OnInit {
     }, 200);
   }
 
+  onGeneralContractorEscape(event: KeyboardEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.dismissGCDropdown(event.target);
+  }
+
+  private dismissGCDropdown(blurTarget?: EventTarget | null): void {
+    this.showGCDropdown.set(false);
+    this.gcDropdownSuppressed.set(true);
+
+    const committed = this.committedGeneralContractor();
+    if (this.generalContractor() !== committed) {
+      this.generalContractor.set(committed);
+      this.generalContractorChange.emit(committed);
+    }
+
+    (blurTarget as HTMLElement | null)?.blur?.();
+  }
+
   selectContact(name: string): void {
+    this.commitGeneralContractor(name);
+  }
+
+  createGeneralContractor(): void {
+    const name = this.trimmedSearchTerm();
+    if (!name) {
+      return;
+    }
+    this.commitGeneralContractor(name);
+  }
+
+  onGeneralContractorEnter(event: KeyboardEvent): void {
+    if (!this.showCreateNewOption()) {
+      return;
+    }
+    event.preventDefault();
+    this.createGeneralContractor();
+  }
+
+  private commitGeneralContractor(name: string): void {
+    this.committedGeneralContractor.set(name);
+    this.gcDropdownSuppressed.set(false);
     this.generalContractor.set(name);
     this.showGCDropdown.set(false);
     this.generalContractorChange.emit(name);
+    this.generalContractorCommitted.emit(name);
   }
 
   getColorName = getColorName;

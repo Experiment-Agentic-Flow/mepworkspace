@@ -15,7 +15,7 @@ describe('TakeoffSearchComponent', () => {
     authenticateApi = MockService(AuthenticateApi, {
       get userId() {
         return signal('test-user-id');
-      }
+      },
     });
 
     await TestBed.configureTestingModule({
@@ -29,10 +29,7 @@ describe('TakeoffSearchComponent', () => {
         }),
       ],
       declarations: [TakeoffSearchComponent, MockComponent(ContentSearchComponent)],
-      providers: [
-        { provide: AuthenticateApi, useValue: authenticateApi },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: AuthenticateApi, useValue: authenticateApi }, provideZoneChangeDetection()],
     }).compileComponents();
   });
 
@@ -52,7 +49,9 @@ describe('TakeoffSearchComponent', () => {
     expect(component.contentSearchOptions.providers[0].providerKey).toEqual('provider1');
     expect(component.contentSearchOptions.searchResults.pageSize).toEqual(100);
     expect(component.contentSearchOptions.search.rememberLastUsedProvider).toBeTruthy();
-    expect(component.contentSearchOptions.search.lastUsedProviderLocalStorageKey).toEqual('last-used-provider-takeoff-provider1-test-user-id');
+    expect(component.contentSearchOptions.search.lastUsedProviderLocalStorageKey).toEqual(
+      'last-used-provider-takeoff-provider1-test-user-id'
+    );
   });
 
   it('should reset page size of search results options', () => {
@@ -66,7 +65,9 @@ describe('TakeoffSearchComponent', () => {
     expect(component.contentSearchOptions.providers[0].providerKey).toEqual('provider1');
     expect(component.contentSearchOptions.searchResults.pageSize).toEqual(50);
     expect(component.contentSearchOptions.search.rememberLastUsedProvider).toBeTruthy();
-    expect(component.contentSearchOptions.search.lastUsedProviderLocalStorageKey).toEqual('last-used-provider-takeoff-provider1-test-user-id');
+    expect(component.contentSearchOptions.search.lastUsedProviderLocalStorageKey).toEqual(
+      'last-used-provider-takeoff-provider1-test-user-id'
+    );
   });
 
   describe('Search configuration', () => {

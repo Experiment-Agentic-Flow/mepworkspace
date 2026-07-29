@@ -1,20 +1,23 @@
 import { Component, provideZoneChangeDetection } from '@angular/core';
-import { fakeAsync, TestBed, tick, waitForAsync } from "@angular/core/testing";
-import { FormsModule } from "@angular/forms";
-import { NgSelectModule } from "@ng-select/ng-select";
-import { TranslocoTestingModule } from "@jsverse/transloco";
-import { provideTranslocoLocale, TranslocoLocaleModule } from "@jsverse/transloco-locale";
+import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
-import { ContractorStatusDateCellTemplateComponent } from "./contractor-status-date-cell-template.component";
+import { ContractorStatusDateCellTemplateComponent } from './contractor-status-date-cell-template.component';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-  <dxi-data-grid-column dataField="statusDate" caption="Status Date" cellTemplate="statusDateTemplate"></dxi-data-grid-column>
-  <mep-contractor-status-date-cell-template></mep-contractor-status-date-cell-template>
-</dx-data-grid>`,
-  standalone: false
+    <dxi-data-grid-column
+      dataField="statusDate"
+      caption="Status Date"
+      cellTemplate="statusDateTemplate"
+    ></dxi-data-grid-column>
+    <mep-contractor-status-date-cell-template></mep-contractor-status-date-cell-template>
+  </dx-data-grid>`,
+  standalone: false,
 })
-
 class WrapperComponent {
   dataSource = [
     {
@@ -33,17 +36,15 @@ describe('ContractorStatusDateCellTemplateComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
         NgSelectModule,
-        FormsModule],
+        FormsModule,
+      ],
       declarations: [ContractorStatusDateCellTemplateComponent, WrapperComponent],
-      providers: [
-        provideTranslocoLocale(),
-        provideZoneChangeDetection()
-      ]
+      providers: [provideTranslocoLocale(), provideZoneChangeDetection()],
     }).compileComponents();
   }));
 
@@ -74,4 +75,3 @@ describe('ContractorStatusDateCellTemplateComponent', () => {
     expect(cellTemplate.innerText).toEqual('4/30/2012');
   }));
 });
-

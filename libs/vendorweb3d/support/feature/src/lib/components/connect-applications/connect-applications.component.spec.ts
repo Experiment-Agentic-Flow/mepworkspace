@@ -26,8 +26,9 @@ describe('ConnectApplicationsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ConnectApplicationsComponent, MepSpinnerStubDirective],
-      providers: [{ provide: ConnectApplicationService, useValue: connectApplicationServiceStub },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: ConnectApplicationService, useValue: connectApplicationServiceStub },
+        provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

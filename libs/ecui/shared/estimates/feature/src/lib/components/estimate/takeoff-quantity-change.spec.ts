@@ -3,27 +3,15 @@ import { TranslocoService } from '@jsverse/transloco';
 import { EMPTY, Observable, of, Subject } from 'rxjs';
 import { MockService } from 'ng-mocks';
 // Long path
-import {
-  FormulaResult,
-  VariableValue
-} from '@hcworkspace/ecui/shared/formulas/model';
+import { FormulaResult, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import {
-  MEPEstimateDto,
-} from '@hcworkspace/ecui/shared/estimates/data-access';
+import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { StateService } from '../../application-services/state.service';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { DataType, ValueAndUnit, ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateChangeNotifier, EstimateDataAccess } from '@hcworkspace/ecui/shared/estimates/feature';
-import {
-  Estimate,
-  EstimateItem,
-} from '../../..';
-import {
-  ViewState,
-  ViewColumnInfo,
-  SnackbarService
-} from '@hcworkspace/ecui/ui-common';
+import { Estimate, EstimateItem } from '../../..';
+import { ViewState, ViewColumnInfo, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import {
   TakeoffCalculatorResult,
   TakeoffCalculatorService,
@@ -35,17 +23,16 @@ import { LinkedMeasurementsService } from './services/update-from-linked-measure
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { EstimateCommandSpinnerController } from './estimate-command-spinner-controller';
 
-
 describe('TakeoffQuantityChange', () => {
-  const esSvc = <any> {
-    update: (value: MEPEstimateDto) => of(value)
+  const esSvc = <any>{
+    update: (value: MEPEstimateDto) => of(value),
   };
   const eiSvc = <any>{
     // batchdelete(request: any) { return of(request) },
     delete: (id: any) => of(true),
     // batchaddOldTakeoffService(request: any) { return of(request) },
     add: (dto: any) => of(dto),
-    addEstimateItems: (value: string[]) => of([])
+    addEstimateItems: (value: string[]) => of([]),
   };
   const totalSvc = <any>{
     updateEstimateTotalsById(item: any) {
@@ -65,7 +52,7 @@ describe('TakeoffQuantityChange', () => {
     },
     batchDeleteTotalsPageItemsByIds(ids: string[]) {
       return of(ids?.length ?? 0);
-    }
+    },
   };
   const wbsLoadSave = <any>{
     updateWbsEstimateIntersects(item: any) {
@@ -78,39 +65,40 @@ describe('TakeoffQuantityChange', () => {
       return of(true);
     },
     get wbsItemIntersectsUpdated$() {
-      return of(undefined)
+      return of(undefined);
     },
     get wbsItemIntersectsUpdateFailed$() {
-      return of(undefined)
+      return of(undefined);
     },
     get wbsItemIntersectsDeleted$() {
-      return of(undefined)
+      return of(undefined);
     },
     get wbsItemIntersectsDeleteFailed$() {
-      return of(undefined)
-    }
+      return of(undefined);
+    },
   };
 
-  const linkedMeasurementsService = <LinkedMeasurementsService> {
-    getUpdatedValuesFromOneChangedMeasurement(items: Map<string,EstimateItem>, measurement: Measurement) {
-      return of({ itemsWithOutOfSyncMeasurements: []});
-    }
-  }
+  const linkedMeasurementsService = <LinkedMeasurementsService>{
+    getUpdatedValuesFromOneChangedMeasurement(items: Map<string, EstimateItem>, measurement: Measurement) {
+      return of({ itemsWithOutOfSyncMeasurements: [] });
+    },
+  };
 
   const ecNotifier = new EstimateChangeNotifier();
 
   function createEstimateItemWithPass(id: string, annotationId = ''): EstimateItem {
     const estimateItem = new EstimateItem(estimate, id);
 
-    Object.assign(estimateItem, { id, passesByNumber: {
-      'passNumber_1': {
-        passNumber: 1,
-        remark: 'r',
-        values: [
-          { name: 'L', value: 10, unit: 'ft', annotationId: annotationId },
-        ]
-      }
-    }});
+    Object.assign(estimateItem, {
+      id,
+      passesByNumber: {
+        passNumber_1: {
+          passNumber: 1,
+          remark: 'r',
+          values: [{ name: 'L', value: 10, unit: 'ft', annotationId: annotationId }],
+        },
+      },
+    });
 
     return estimateItem;
   }
@@ -122,7 +110,7 @@ describe('TakeoffQuantityChange', () => {
   let subject: TakeoffQuantityChange;
   let viewState: ViewState;
   let undoRedoStack: UndoRedoStack;
-  let stateServiceStub : StateService;
+  let stateServiceStub: StateService;
   let unitRepository: UnitRepository;
   let estimateDataAccess: EstimateDataAccess;
   let translation: TranslocoService;
@@ -131,12 +119,18 @@ describe('TakeoffQuantityChange', () => {
   let uiContext: { components: { component: any; data: any }[] };
   let estimate: Estimate;
   let estimateItem: EstimateItem;
-  let createResult = (value: number = 30, unit: string = "ft", passNumber = 2) => {
-    const result = new FormulaResult(subject.takeoffCalculatorEstimateItem.id, "varname", value, unit);
-    const values = [new VariableValue("name", value, unit, "", "", "")];
-    const takeoffCalculatorResult: TakeoffCalculatorResult = { passNumber: passNumber, passRemark: "", formulaId: "", values: values, formulaResults: [result] };
+  let createResult = (value: number = 30, unit: string = 'ft', passNumber = 2) => {
+    const result = new FormulaResult(subject.takeoffCalculatorEstimateItem.id, 'varname', value, unit);
+    const values = [new VariableValue('name', value, unit, '', '', '')];
+    const takeoffCalculatorResult: TakeoffCalculatorResult = {
+      passNumber: passNumber,
+      passRemark: '',
+      formulaId: '',
+      values: values,
+      formulaResults: [result],
+    };
     return takeoffCalculatorResult;
-  }
+  };
   beforeEach(() => {
     takeoffCalculatorService = MockService(TakeoffCalculatorService);
     takeoffCalculatorService.changes$ = EMPTY;
@@ -149,22 +143,24 @@ describe('TakeoffQuantityChange', () => {
 
     stateServiceStub = <any>{
       linkAnnotationGroup: (groupId: string, takeoffId: string) => {},
-      unlinkTakeoffs: (unlinkTakeoffIds) => {}
+      unlinkTakeoffs: (unlinkTakeoffIds) => {},
     };
 
     uiContext = { components: [] };
 
-    translation = { translate: (key) => {
-      return key;
-    } } as TranslocoService;
+    translation = {
+      translate: (key) => {
+        return key;
+      },
+    } as TranslocoService;
     let pass = new Pass(PassType.Add, 1);
-    estimate = new Estimate("1", "estimateName");
+    estimate = new Estimate('1', 'estimateName');
     estimateItem = new EstimateItem(estimate, 'id1');
     estimateItem.takeoffQuantity = 70;
-    estimateItem.takeoffUnit = "ft";
+    estimateItem.takeoffUnit = 'ft';
 
-    pass.result = new PassValue("name", "ft", estimateItem.takeoffQuantity, "valname", "drawingid", "annotationid");
-    pass.values = [ new PassValue("name", "ft", estimateItem.takeoffQuantity, "valname", "drawingid", "annotationid")];
+    pass.result = new PassValue('name', 'ft', estimateItem.takeoffQuantity, 'valname', 'drawingid', 'annotationid');
+    pass.values = [new PassValue('name', 'ft', estimateItem.takeoffQuantity, 'valname', 'drawingid', 'annotationid')];
     estimateItem.passesByNumber[Pass.composePassNumberFieldName(pass.passNumber)] = pass;
 
     estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
@@ -178,12 +174,24 @@ describe('TakeoffQuantityChange', () => {
     undoRedoStack = new UndoRedoStack();
     snackbarService = TestBed.inject(SnackbarService);
 
-    subject = new TakeoffQuantityChange(viewState, translation, stateServiceStub, linkedMeasurementsService, takeoffCalculatorService, unitRepository, snackbarService, estimateDataAccess, undoRedoStack, uiContext);
+    subject = new TakeoffQuantityChange(
+      viewState,
+      translation,
+      stateServiceStub,
+      linkedMeasurementsService,
+      takeoffCalculatorService,
+      unitRepository,
+      snackbarService,
+      estimateDataAccess,
+      undoRedoStack,
+      uiContext
+    );
     subject.takeoffCalculatorEstimateItem = estimateItem;
   });
 
   describe('component creation', () => {
-    it("should create", () => { // COVERAGE_ONLY
+    it('should create', () => {
+      // COVERAGE_ONLY
       expect(subject).toBeDefined();
     });
   });
@@ -212,11 +220,11 @@ describe('TakeoffQuantityChange', () => {
 
       expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(70 + 30);
 
-      subject.takeoffCalculatorEstimateItem.childItems = [new EstimateItem(estimate, "2")];
+      subject.takeoffCalculatorEstimateItem.childItems = [new EstimateItem(estimate, '2')];
       subject.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
       takeoffCalculatorResult.formulaResults.push(takeoffCalculatorResult.formulaResults[0]);
 
-      let updateSpy = jest.spyOn(subject, "updateItemTakeoffQty");
+      let updateSpy = jest.spyOn(subject, 'updateItemTakeoffQty');
       subject.onAddToQuantity(takeoffCalculatorResult);
       expect(updateSpy).toHaveBeenCalledTimes(2);
     });
@@ -295,16 +303,15 @@ describe('TakeoffQuantityChange', () => {
 
       expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(0);
 
-      subject.takeoffCalculatorEstimateItem.childItems = [new EstimateItem(estimate, "2")];
+      subject.takeoffCalculatorEstimateItem.childItems = [new EstimateItem(estimate, '2')];
       subject.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
       takeoffCalculatorResult.formulaResults.push(takeoffCalculatorResult.formulaResults[0]);
 
       takeoffCalculatorResult.passNumber = 1;
 
-      let updateSpy = jest.spyOn(subject, "updateItemTakeoffQty");
+      let updateSpy = jest.spyOn(subject, 'updateItemTakeoffQty');
       subject.onRemovePass(takeoffCalculatorResult);
       expect(updateSpy).toHaveBeenCalledTimes(2);
-
     });
   });
 
@@ -317,16 +324,18 @@ describe('TakeoffQuantityChange', () => {
 
       expect(spy).toHaveBeenCalled();
 
-      subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Add, JSON.stringify(takeoffCalculatorResult));
+      subject.processTakeoffCalculatorServiceChanges(
+        TakeoffCalculatorMessageKey.Add,
+        JSON.stringify(takeoffCalculatorResult)
+      );
       expect(spy).toHaveBeenCalledTimes(2);
-
     });
 
     it('should call onSubtractFromQuantity when processTakeoffCalculatorServiceChanges ', () => {
       let spy = jest.spyOn(subject, 'onSubtractFromQuantity');
       const takeoffCalculatorResult = createResult();
 
-      subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Subtract , takeoffCalculatorResult);
+      subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Subtract, takeoffCalculatorResult);
 
       expect(spy).toHaveBeenCalled();
     });
@@ -335,11 +344,10 @@ describe('TakeoffQuantityChange', () => {
       let spy = jest.spyOn(subject, 'onUpdateQuantity');
       const takeoffCalculatorResult = createResult();
 
-      subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Update , takeoffCalculatorResult);
+      subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Update, takeoffCalculatorResult);
 
       expect(spy).toHaveBeenCalled();
     });
-
 
     it('should call onReplacePass when processTakeoffCalculatorServiceChanges ', () => {
       let spy = jest.spyOn(subject, 'onReplacePass');
@@ -366,7 +374,7 @@ describe('TakeoffQuantityChange', () => {
       const takeoffCalculatorResult = createResult();
 
       let pass = new Pass(PassType.Add, 2);
-      pass.values = [ new PassValue("name", "sqyd", 3)];
+      pass.values = [new PassValue('name', 'sqyd', 3)];
       estimateItem.passesByNumber[Pass.composePassNumberFieldName(pass.passNumber)] = pass;
 
       subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Add, takeoffCalculatorResult);
@@ -382,27 +390,39 @@ describe('TakeoffQuantityChange', () => {
 
   describe('updateEstimateItemsFromAnnotationChange', () => {
     it('should update passes and notify takeoff service when measurements are out of sync', () => {
-      const annotationId = "123";
+      const annotationId = '123';
       const selectedItem = createEstimateItemWithPass('i1', annotationId);
       const secondItem = createEstimateItemWithPass('i2');
 
       const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
-      const spy = jest.spyOn(linkedMeasurementsService, "getUpdatedValuesFromOneChangedMeasurement").mockReturnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
-      const spyStartBlock = jest.spyOn(undoRedoStack, "startBlock");
-      const spyEndBlock = jest.spyOn(undoRedoStack, "endBlock");
-      const spySnackbar = jest.spyOn(snackbarService, "show");
-      const spyTakeoffCalculatorService = jest.spyOn(takeoffCalculatorService, "store");
-      const spyRefreshGrid = jest.spyOn(viewState, "refreshGrid");
-      const spyBatchBegin = jest.spyOn(estimateDataAccess, "batchUpdateBegin");
-      const spyBatchEnd = jest.spyOn(estimateDataAccess, "batchUpdateEnd").mockImplementation((cb: Function) => cb(1));
-      const spyPassModifier = jest.spyOn(subject.estimateItemPassModifier, 'replaceItemTakeoffQty').mockReturnValue({ failureReason: undefined });
+      const spy = jest
+        .spyOn(linkedMeasurementsService, 'getUpdatedValuesFromOneChangedMeasurement')
+        .mockReturnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
+      const spyStartBlock = jest.spyOn(undoRedoStack, 'startBlock');
+      const spyEndBlock = jest.spyOn(undoRedoStack, 'endBlock');
+      const spySnackbar = jest.spyOn(snackbarService, 'show');
+      const spyTakeoffCalculatorService = jest.spyOn(takeoffCalculatorService, 'store');
+      const spyRefreshGrid = jest.spyOn(viewState, 'refreshGrid');
+      const spyBatchBegin = jest.spyOn(estimateDataAccess, 'batchUpdateBegin');
+      const spyBatchEnd = jest.spyOn(estimateDataAccess, 'batchUpdateEnd').mockImplementation((cb: Function) => cb(1));
+      const spyPassModifier = jest
+        .spyOn(subject.estimateItemPassModifier, 'replaceItemTakeoffQty')
+        .mockReturnValue({ failureReason: undefined });
       const spinnerController = new EstimateCommandSpinnerController();
 
       viewState.getActiveViewRec = () => {
         return selectedItem;
-      }
+      };
 
-      subject.updateEstimateItemsFromAnnotationChange([selectedItem], annotationId, vuCount, vuLength, vuArea, true, spinnerController);
+      subject.updateEstimateItemsFromAnnotationChange(
+        [selectedItem],
+        annotationId,
+        vuCount,
+        vuLength,
+        vuArea,
+        true,
+        spinnerController
+      );
 
       expect(linkedMeasurementsService.getUpdatedValuesFromOneChangedMeasurement).toHaveBeenCalledTimes(1);
       const arg = spy.mock.calls[spy.mock.calls.length - 1][0];
@@ -414,38 +434,50 @@ describe('TakeoffQuantityChange', () => {
           {
             estimateItem: selectedItem,
             passes: new Map<string, any>([
-              ['1', {
-                failureReason: null,
-                updatedPassResult: { value: 42, unit: 'ft' },
-                updatedPassValues: [{ name: 'L1', value: 42 }],
-                originalPass: { remark: 'r1', passNumber: 1 }
-              }],
-              ['2', {
-                failureReason: 'Could not retrieve fomrula',
-                updatedPassResult: null,
-                updatedPassValues: null,
-                originalPass: { remark: 'r2', passNumber: 2 }
-              }],
-              ['3', {
-                failureReason: null,
-                updatedPassResult: { value: 82, unit: 'ft' },
-                updatedPassValues: [{ name: 'L1', value: 82 }],
-                originalPass: { remark: 'r3', passNumber: 3 }
-              }]
-            ])
+              [
+                '1',
+                {
+                  failureReason: null,
+                  updatedPassResult: { value: 42, unit: 'ft' },
+                  updatedPassValues: [{ name: 'L1', value: 42 }],
+                  originalPass: { remark: 'r1', passNumber: 1 },
+                },
+              ],
+              [
+                '2',
+                {
+                  failureReason: 'Could not retrieve fomrula',
+                  updatedPassResult: null,
+                  updatedPassValues: null,
+                  originalPass: { remark: 'r2', passNumber: 2 },
+                },
+              ],
+              [
+                '3',
+                {
+                  failureReason: null,
+                  updatedPassResult: { value: 82, unit: 'ft' },
+                  updatedPassValues: [{ name: 'L1', value: 82 }],
+                  originalPass: { remark: 'r3', passNumber: 3 },
+                },
+              ],
+            ]),
           },
           {
             estimateItem: secondItem,
             passes: new Map<string, any>([
-              ['1', {
-                failureReason: null,
-                updatedPassResult: { value: 7, unit: 'ft' },
-                updatedPassValues: [{ name: 'L', value: 7 }],
-                originalPass: { remark: 'r', passNumber: 1 }
-              }]
-            ])
-          }
-        ]
+              [
+                '1',
+                {
+                  failureReason: null,
+                  updatedPassResult: { value: 7, unit: 'ft' },
+                  updatedPassValues: [{ name: 'L', value: 7 }],
+                  originalPass: { remark: 'r', passNumber: 1 },
+                },
+              ],
+            ]),
+          },
+        ],
       };
 
       itemsWithOutOfSyncMeasurementsSubject.next(resultPayload);
@@ -462,16 +494,26 @@ describe('TakeoffQuantityChange', () => {
     });
 
     it('should show snackbar on updateEstimateItemsFromAnnotationChange fail', () => {
-      const annotationId = "123";
+      const annotationId = '123';
       const selectedItem = createEstimateItemWithPass('i1', annotationId);
 
       const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
-      let spy = jest.spyOn(linkedMeasurementsService, "getUpdatedValuesFromOneChangedMeasurement").mockReturnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable())
-      let spySnackbar = jest.spyOn(snackbarService, "show");
+      let spy = jest
+        .spyOn(linkedMeasurementsService, 'getUpdatedValuesFromOneChangedMeasurement')
+        .mockReturnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
+      let spySnackbar = jest.spyOn(snackbarService, 'show');
       const spinnerController = new EstimateCommandSpinnerController();
 
-      subject.updateEstimateItemsFromAnnotationChange([selectedItem], annotationId, vuCount, vuLength, vuArea, false, spinnerController);
-      itemsWithOutOfSyncMeasurementsSubject.error(new Error("oops"));
+      subject.updateEstimateItemsFromAnnotationChange(
+        [selectedItem],
+        annotationId,
+        vuCount,
+        vuLength,
+        vuArea,
+        false,
+        spinnerController
+      );
+      itemsWithOutOfSyncMeasurementsSubject.error(new Error('oops'));
 
       expect(spySnackbar).toHaveBeenCalled();
     });
@@ -492,12 +534,13 @@ describe('TakeoffQuantityChange', () => {
         passRemark: '',
         formulaId: 'someFormulaId',
         values: values,
-        formulaResults: [headerResult]
+        formulaResults: [headerResult],
       };
 
       // Spy on updateItemTakeoffQty to simulate pass creation with formulaId
-      jest.spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty').mockImplementation(
-        (item, value, unit, passValues, remark, formulaId, changeMethod) => {
+      jest
+        .spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty')
+        .mockImplementation((item, value, unit, passValues, remark, formulaId, changeMethod) => {
           const passKey = Pass.composePassNumberFieldName(result.passNumber);
           const pass = new Pass(PassType.Add, result.passNumber);
           pass.result = new PassValue('name', unit, value);
@@ -506,8 +549,7 @@ describe('TakeoffQuantityChange', () => {
           pass.formulaId = formulaId; // This should be empty for assembly headers
           item.passesByNumber[passKey] = pass;
           return { failureReason: null, annotationsBefore: [], annotationsAfter: [] };
-        }
-      );
+        });
 
       const storeSpy = jest.spyOn(subject.takeoffCalculatorService, 'store');
 
@@ -542,12 +584,13 @@ describe('TakeoffQuantityChange', () => {
         passRemark: '',
         formulaId: 'someFormulaId',
         values: values,
-        formulaResults: [memberResult]
+        formulaResults: [memberResult],
       };
 
       // Spy on updateItemTakeoffQty to simulate pass creation with formulaId
-      jest.spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty').mockImplementation(
-        (item, value, unit, passValues, remark, formulaId, changeMethod) => {
+      jest
+        .spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty')
+        .mockImplementation((item, value, unit, passValues, remark, formulaId, changeMethod) => {
           const passKey = Pass.composePassNumberFieldName(result.passNumber);
           const pass = new Pass(PassType.Add, result.passNumber);
           pass.result = new PassValue('name', unit, value);
@@ -556,8 +599,7 @@ describe('TakeoffQuantityChange', () => {
           pass.formulaId = formulaId; // This should be empty for assembly members
           item.passesByNumber[passKey] = pass;
           return { failureReason: null, annotationsBefore: [], annotationsAfter: [] };
-        }
-      );
+        });
 
       const storeSpy = jest.spyOn(subject.takeoffCalculatorService, 'store');
 
@@ -591,12 +633,13 @@ describe('TakeoffQuantityChange', () => {
         passRemark: '',
         formulaId: 'formulaId123',
         values: values,
-        formulaResults: [itemResult]
+        formulaResults: [itemResult],
       };
 
       // Spy on updateItemTakeoffQty to simulate pass creation with formulaId
-      jest.spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty').mockImplementation(
-        (item, value, unit, passValues, remark, formulaId, changeMethod) => {
+      jest
+        .spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty')
+        .mockImplementation((item, value, unit, passValues, remark, formulaId, changeMethod) => {
           const passKey = Pass.composePassNumberFieldName(result.passNumber);
           const pass = new Pass(PassType.Add, result.passNumber);
           pass.result = new PassValue('name', unit, value);
@@ -605,8 +648,7 @@ describe('TakeoffQuantityChange', () => {
           pass.formulaId = formulaId; // This should contain the actual formulaId for regular items
           item.passesByNumber[passKey] = pass;
           return { failureReason: null, annotationsBefore: [], annotationsAfter: [] };
-        }
-      );
+        });
 
       const storeSpy = jest.spyOn(subject.takeoffCalculatorService, 'store');
 
@@ -654,12 +696,13 @@ describe('TakeoffQuantityChange', () => {
         passRemark: 'test remark',
         formulaId: 'assemblyFormulaId',
         values: [],
-        formulaResults: [headerResult, childResult1, childResult2]
+        formulaResults: [headerResult, childResult1, childResult2],
       };
 
       // Spy on updateItemTakeoffQty to simulate pass creation with formulaId
-      jest.spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty').mockImplementation(
-        (item, value, unit, passValues, remark, formulaId, changeMethod) => {
+      jest
+        .spyOn(subject.estimateItemPassModifier, 'updateItemTakeoffQty')
+        .mockImplementation((item, value, unit, passValues, remark, formulaId, changeMethod) => {
           const passKey = Pass.composePassNumberFieldName(result.passNumber);
           const pass = new Pass(PassType.Add, result.passNumber);
           pass.result = new PassValue('name', unit, value);
@@ -668,12 +711,13 @@ describe('TakeoffQuantityChange', () => {
           pass.formulaId = formulaId; // This should be empty for both header and members
           item.passesByNumber[passKey] = pass;
           return { failureReason: null, annotationsBefore: [], annotationsAfter: [] };
-        }
-      );
+        });
 
       const storeSpy = jest.spyOn(subject.takeoffCalculatorService, 'store');
       const batchBeginSpy = jest.spyOn(subject.estimateDataAccess, 'batchUpdateBegin');
-      const batchEndSpy = jest.spyOn(subject.estimateDataAccess, 'batchUpdateEnd').mockImplementation((cb: Function) => cb(1));
+      const batchEndSpy = jest
+        .spyOn(subject.estimateDataAccess, 'batchUpdateEnd')
+        .mockImplementation((cb: Function) => cb(1));
 
       subject.applyTakeoffCalculatorResult(result, ChangeMethod.AddQuantity);
 

@@ -2,8 +2,8 @@
 // so we can do things like conversion and auto-formulas and formula validation.
 // It does not have a code, the code is in a higher lever record so we don't have to deal
 // with aliases at this level.
-import { UnitDto } from "./dto/unit-dto";
-import { UnitBase } from "./unit-base";
+import { UnitDto } from './dto/unit-dto';
+import { UnitBase } from './unit-base';
 
 export class UnitWithCode {
   static constraints = {
@@ -15,21 +15,23 @@ export class UnitWithCode {
       minLength: UnitDto.constraints.name.minLength,
       maxLength: UnitDto.constraints.name.maxLength,
     },
-  }
+  };
 
-  constructor(public code: string, public unitBase: UnitBase) {
-  }
+  constructor(
+    public code: string,
+    public unitBase: UnitBase
+  ) {}
 
   get name(): string {
-    return this.unitBase ? this.unitBase.name : "";
+    return this.unitBase ? this.unitBase.name : '';
   }
 
   get unitTypeDisplayName(): string {
-    return this.unitBase ? this.unitBase.unitTypeDisplayName : "";
+    return this.unitBase ? this.unitBase.unitTypeDisplayName : '';
   }
 
   get unitTypeDefinition(): string {
-    return this.unitBase ? this.unitBase.unitTypeDefinition : "";
+    return this.unitBase ? this.unitBase.unitTypeDefinition : '';
   }
 
   get convertMultiply(): number {
@@ -60,8 +62,8 @@ export class UnitWithCode {
     let result = valueFrom;
 
     if (unitWithCodeFrom && unitWithCodeTo) {
-      const base = valueFrom * unitWithCodeFrom.convertMultiply / unitWithCodeFrom.convertDivide;
-      const converted = base * unitWithCodeTo.convertDivide / unitWithCodeTo.convertMultiply;
+      const base = (valueFrom * unitWithCodeFrom.convertMultiply) / unitWithCodeFrom.convertDivide;
+      const converted = (base * unitWithCodeTo.convertDivide) / unitWithCodeTo.convertMultiply;
       result = converted;
     }
 
@@ -69,7 +71,6 @@ export class UnitWithCode {
   }
 
   static areConvertible(unitWithCodeFrom: UnitWithCode, unitWithCodeTo: UnitWithCode): boolean {
-
     if (!unitWithCodeTo) {
       return false;
     }
@@ -82,24 +83,28 @@ export class UnitWithCode {
   }
 
   static areSame(unitWithCodeFrom: UnitWithCode, unitWithCodeTo: UnitWithCode): boolean {
-
-    if (! UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo)) {
+    if (!UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo)) {
       return false;
     }
 
     const one = 1.0;
     const convertTo = UnitWithCode.convertTo(one, unitWithCodeFrom, unitWithCodeTo);
     const diff = Math.abs(convertTo - one);
-    const nearlySame = (diff < 0.00000001);
+    const nearlySame = diff < 0.00000001;
 
-    if ( ! nearlySame) {
+    if (!nearlySame) {
       return false;
     }
 
     return true;
   }
 
-  static createBasic(code: string, name: string, unitTypeDisplayName: string, unitTypeDefinition: string): UnitWithCode {
+  static createBasic(
+    code: string,
+    name: string,
+    unitTypeDisplayName: string,
+    unitTypeDefinition: string
+  ): UnitWithCode {
     return new UnitWithCode(code, new UnitBase(name, unitTypeDisplayName, unitTypeDefinition, 1, 1));
   }
 }

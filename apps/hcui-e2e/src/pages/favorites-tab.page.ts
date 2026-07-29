@@ -2,10 +2,10 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { expect, type Locator, type Page } from "@playwright/test";
-import { BasePage } from "./base.page";
-import { AssemblyTakeoffPanelPage } from "./assembly-takeoff-panel.page";
-import { LibraryTakeoffPanelPage } from "./library-takeoff-panel.page";
+import { expect, type Locator, type Page } from '@playwright/test';
+import { BasePage } from './base.page';
+import { AssemblyTakeoffPanelPage } from './assembly-takeoff-panel.page';
+import { LibraryTakeoffPanelPage } from './library-takeoff-panel.page';
 
 /**
  * Canonical source-cell strings rendered by the favourites results
@@ -13,23 +13,33 @@ import { LibraryTakeoffPanelPage } from "./library-takeoff-panel.page";
  * `libs/shared/estimating/content-provider/favorite-lists/feature/src/`
  * `lib/search-config/columns/column.factory.ts:51-56` ? the column's
  * `calculateDisplayValue` translates the row's `Catalog` enum value
- * through Transloco. The two HON-38431 paths both materialise into
+ * through Transloco. The two  paths both materialise into
  * one of these strings; any other value indicates an unhandled catalog
  * (e.g. `Catalog.Luckins` for UK licenses) and the helper throws so
  * the test surfaces the unexpected state rather than silently
  * mis-routing the takeoff click.
  */
-export const FAVORITES_SOURCE_TRIMBLE_ASSEMBLIES = "Trimble Assemblies";
-export const FAVORITES_SOURCE_TRADE_SERVICE = "Trade Service";
+export const FAVORITES_SOURCE_TRIMBLE_ASSEMBLIES = 'Trimble Assemblies';
+export const FAVORITES_SOURCE_TRADE_SERVICE = 'Trade Service';
+/**
+ * Raw Catalog enum value that COULD appear if a Favourites item was pinned
+ * via a third-party tool or an older API call using `source: "TradeService"`.
+ * Items pinned by the current `addTradeServiceItemById` implementation use
+ * `source: "TopazComponent"` (which the Transloco column factory translates
+ * to `FAVORITES_SOURCE_TRADE_SERVICE`). This fallback is retained so that
+ * `getFirstResultRowSource` remains resilient to legacy data or future
+ * catalog-key changes, but it is not exercised by any current test.
+ */
+const FAVORITES_SOURCE_TRADE_SERVICE_RAW = 'TradeService';
 
 /**
  * Discriminator returned by {@link FavoritesTabPage.getFirstResultRowSource}.
- * Used by HON-38431 to branch the takeoff panel type after the
+ * Used by  to branch the takeoff panel type after the
  * drilldown's leaf click. The discriminator deliberately mirrors the
  * Catalog-enum shape rather than the translated cell string so callers
  * cannot accidentally do equality against a locale-variant text.
  */
-export type FavoritesResultSource = "TrimbleAssemblies" | "TradeService";
+export type FavoritesResultSource = 'TrimbleAssemblies' | 'TradeService';
 
 /**
  * Page Object Model for the **Favourites** tab content within the
@@ -37,7 +47,7 @@ export type FavoritesResultSource = "TrimbleAssemblies" | "TradeService";
  * `#favoritesTakeoffContainer`).
  *
  * Surface shape (key insight ??? verified against the failure screenshot
- * for HON-38428 plus the product code):
+ * for  plus the product code):
  *
  *   Unlike the Assemblies / Items tabs, the favourites tab DOES NOT
  *   render a free-text search input. The favourites adapter is
@@ -59,7 +69,7 @@ export type FavoritesResultSource = "TrimbleAssemblies" | "TradeService";
  *       "Select a List" placeholder on the right, Takeoff button
  *       disabled until both a list and an item are picked.
  *
- * Flow (matches HON-38428's 8-step plan after Step 3):
+ * Flow (matches 's 8-step plan after Step 3):
  *   1. {@link selectFavoriteList} ??? click the row in the left tree
  *      whose visible text is the favourites list name. This fires
  *      the filter-search effect; the right-side `#resultsGrid`
@@ -171,20 +181,18 @@ export class FavoritesTabPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.container = page.locator("#favoritesTakeoffContainer");
+    this.container = page.locator('#favoritesTakeoffContainer');
 
-    this.filterPanel = this.container.locator("#categoryFilters");
-    this.favoritesTree = this.filterPanel.locator("#categoryTreeList");
-    this.favoritesTreeRows = this.favoritesTree.locator(
-      ".dx-treelist-rowsview .dx-data-row"
-    );
+    this.filterPanel = this.container.locator('#categoryFilters');
+    this.favoritesTree = this.filterPanel.locator('#categoryTreeList');
+    this.favoritesTreeRows = this.favoritesTree.locator('.dx-treelist-rowsview .dx-data-row');
 
-    this.resultsPanel = this.container.locator("#results-panel-view");
-    this.resultsGrid = this.container.locator("#resultsGrid");
-    this.resultRows = this.resultsGrid.locator(".dx-data-row");
-    this.selectListPlaceholder = this.container.locator("#begin-your-search");
+    this.resultsPanel = this.container.locator('#results-panel-view');
+    this.resultsGrid = this.container.locator('#resultsGrid');
+    this.resultRows = this.resultsGrid.locator('.dx-data-row');
+    this.selectListPlaceholder = this.container.locator('#begin-your-search');
 
-    this.takeoffButton = this.container.locator("#buttonAddItem");
+    this.takeoffButton = this.container.locator('#buttonAddItem');
   }
 
   /**
@@ -195,8 +203,7 @@ export class FavoritesTabPage extends BasePage {
    */
   async goto(): Promise<void> {
     throw new Error(
-      "FavoritesTabPage is not reachable via direct navigation. " +
-        "Open via EstimatePage.openFavouritesTab()."
+      'FavoritesTabPage is not reachable via direct navigation. ' + 'Open via EstimatePage.openFavouritesTab().'
     );
   }
 
@@ -222,15 +229,15 @@ export class FavoritesTabPage extends BasePage {
    * past the global 10 s `actionTimeout`).
    */
   async expectVisible(): Promise<void> {
-    await this.container.waitFor({ state: "visible", timeout: 30_000 });
+    await this.container.waitFor({ state: 'visible', timeout: 30_000 });
     await expect(this.favoritesTreeRows.first(), {
       message:
-        "Favourites filter tree rendered zero rows. The favourites " +
+        'Favourites filter tree rendered zero rows. The favourites ' +
         "provider's `loadFilterCategories` adapter call may have failed " +
-        "or timed out ??? every user has at least two seeded rows " +
-        "(`Trimble Recommendations - Electrical`, `Trimble " +
-        "Recommendations - Mechanical`) so an empty tree always " +
-        "indicates a load failure, not a clean account.",
+        'or timed out ??? every user has at least two seeded rows ' +
+        '(`Trimble Recommendations - Electrical`, `Trimble ' +
+        'Recommendations - Mechanical`) so an empty tree always ' +
+        'indicates a load failure, not a clean account.',
     }).toBeVisible({ timeout: 30_000 });
   }
 
@@ -293,7 +300,7 @@ export class FavoritesTabPage extends BasePage {
    *     selected, so its retraction means the list-pick effect
    *     reached the results-panel side.
    *   - At least one row in `#resultsGrid` must materialise. If the
-   *     list was empty (which shouldn't happen for HON-38428 since
+   *     list was empty (which shouldn't happen for  since
    *     beforeEach explicitly adds an item), this would surface as
    *     a deterministic timeout with the message below, not a
    *     mysterious "no results" downstream.
@@ -305,11 +312,9 @@ export class FavoritesTabPage extends BasePage {
     // no regex specials, but a future caller passing a description
     // with `.`, `(`, `?`, etc. would otherwise silently match
     // something other than what they intended.
-    const escaped = listDescription.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const escaped = listDescription.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const exactRowText = new RegExp(`^\\s*${escaped}\\s*$`);
-    const row = this.favoritesTreeRows
-      .filter({ hasText: exactRowText })
-      .first();
+    const row = this.favoritesTreeRows.filter({ hasText: exactRowText }).first();
     await expect(row, {
       message:
         `[FavoritesTabPage.selectFavoriteList] Could not find a tree row ` +
@@ -362,19 +367,17 @@ export class FavoritesTabPage extends BasePage {
     const firstRow = this.resultRows.first();
     await expect(firstRow, {
       message:
-        "[FavoritesTabPage.selectFirstResult] No favourites results rendered. " +
-        "Did the caller forget to invoke `selectFavoriteList(listDescription)` " +
-        "first? The results grid stays empty (with the `Select a List` " +
-        "placeholder visible) until a list is picked.",
+        '[FavoritesTabPage.selectFirstResult] No favourites results rendered. ' +
+        'Did the caller forget to invoke `selectFavoriteList(listDescription)` ' +
+        'first? The results grid stays empty (with the `Select a List` ' +
+        'placeholder visible) until a list is picked.',
     }).toBeVisible({ timeout: 15_000 });
 
     // DevExtreme grid resiliency: wait for the LoadPanel overlay to
     // detach before clicking, so the click is not swallowed by the
     // in-flight render. Scoped to `this.resultsPanel` so the wait
     // does not see another grid's overlay on the same page.
-    await expect(
-      this.resultsPanel.locator(".dx-loadpanel").first()
-    ).not.toBeVisible({ timeout: 15_000 });
+    await expect(this.resultsPanel.locator('.dx-loadpanel').first()).not.toBeVisible({ timeout: 15_000 });
 
     await firstRow.scrollIntoViewIfNeeded();
     await firstRow.click();
@@ -405,15 +408,52 @@ export class FavoritesTabPage extends BasePage {
    * the panel-type is hard-coded to the assembly panel.
    */
   async clickTakeoff(): Promise<AssemblyTakeoffPanelPage> {
-    await this.takeoffButton.click();
     const panel = new AssemblyTakeoffPanelPage(this.page);
+
+    // On the graphical-takeoff route, selecting a result row can trigger
+    // <mep-assembly-takeoff-panel> (the HOST element) to mount and display a
+    // full-screen spinner BEFORE #assemblyTakeoffPanel (the inner container)
+    // is in the DOM. Clicking the Takeoff button while the spinner intercepts
+    // pointer events causes a "Click Intercepted" crash.
+    //
+    // Two timing races existed in the previous implementation:
+    //   Race 1: A hardcoded 2 s waitFor window for the spinner was too
+    //     narrow for slow CI workers — if the spinner appeared at 2.1 s the
+    //     code would fall through and click the Takeoff button at the exact
+    //     moment the spinner intercepted it.
+    //   Race 2: panelHost.isVisible() was a single DOM snapshot with no
+    //     retry — a panel mid-transition returned false incorrectly.
+    //
+    // Fix: Playwright's .or() combinator watches BOTH the panel host AND the
+    // spinner simultaneously with active retrying, so mid-transition renders
+    // are handled correctly and slow CI workers get a full 5 s window.
+    const panelSpinner = this.page.locator('mep-assembly-takeoff-panel [data-test="mep-spinner-background"]');
+    const panelHost = this.page.locator('mep-assembly-takeoff-panel');
+
+    const autoOpened = await panelHost
+      .or(panelSpinner)
+      .waitFor({ state: 'visible', timeout: 5_000 })
+      .then(() => true)
+      .catch(() => false);
+
+    if (autoOpened) {
+      // Always wait for any in-flight spinner to retract. If the panel
+      // opened with cached content and emitted no spinner, toBeHidden()
+      // resolves on the first poll without delay.
+      await expect(panelSpinner).toBeHidden({ timeout: 30_000 });
+      await panel.expectVisible();
+      return panel;
+    }
+
+    // Normal path: panel was not auto-opened — click the Takeoff button.
+    await this.takeoffButton.click();
     await panel.expectVisible();
     return panel;
   }
 
   /**
    * Click the Takeoff button and return the **Library** takeoff panel
-   * POM whose readiness probe has already resolved. Used by HON-38431
+   * POM whose readiness probe has already resolved. Used by 
    * when the drilldown's first leaf surfaces a non-assembly catalog
    * row (Trade Service today; Item Library / BuildingData in future).
    *
@@ -433,7 +473,7 @@ export class FavoritesTabPage extends BasePage {
    *   Splitting the panel-type into two helper signatures keeps
    *   the return type concrete (`AssemblyTakeoffPanelPage` vs
    *   `LibraryTakeoffPanelPage`) rather than forcing every caller
-   *   to narrow a union. HON-38428 commits exclusively against
+   *   to narrow a union.  commits exclusively against
    *   the assembly panel and would carry an unnecessary narrowing
    *   step if the signature became polymorphic.
    */
@@ -461,7 +501,7 @@ export class FavoritesTabPage extends BasePage {
    *   at depth 1 (no children, `aria-expanded` absent) while the
    *   seeded recommendations roots are CONTAINERS at depth 1
    *   (`aria-expanded` present, children load lazily on expand).
-   *   A na�ve `cursor=0` walker on an account with user-owned lists
+   *   A na�ve `cursor=0` walker on an account with user-owned lists
    *   above the seeded roots would click the wrong row entirely.
    *   Anchoring on the exact root name removes that ambiguity.
    *
@@ -520,11 +560,9 @@ export class FavoritesTabPage extends BasePage {
     // current contract is alphanumeric + space + hyphen, but
     // future names with `.`, `(`, `?` etc. must not silently
     // mis-match.
-    const escaped = rootName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const escaped = rootName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const exactRowText = new RegExp(`^\\s*${escaped}\\s*$`);
-    const rootRow = this.favoritesTreeRows
-      .filter({ hasText: exactRowText })
-      .first();
+    const rootRow = this.favoritesTreeRows.filter({ hasText: exactRowText }).first();
     await expect(rootRow, {
       message:
         `[FavoritesTabPage.drillToFirstLeafFromRoot] Could not find a tree ` +
@@ -545,10 +583,7 @@ export class FavoritesTabPage extends BasePage {
     // on "DOM-cursor vs aria-rowindex" for why this works for the
     // small favourites tree.
     let cursor = await this.favoritesTreeRows.evaluateAll(
-      (rows, target) =>
-        rows.findIndex(
-          (r) => (r.textContent ?? "").trim() === (target as string)
-        ),
+      (rows, target) => rows.findIndex((r) => (r.textContent ?? '').trim() === (target as string)),
       rootName
     );
     if (cursor < 0) {
@@ -562,7 +597,7 @@ export class FavoritesTabPage extends BasePage {
       );
     }
 
-    const rootAriaExpanded = await rootRow.getAttribute("aria-expanded");
+    const rootAriaExpanded = await rootRow.getAttribute('aria-expanded');
     if (rootAriaExpanded === null) {
       throw new Error(
         `[FavoritesTabPage.drillToFirstLeafFromRoot] Row "${rootName}" is a ` +
@@ -594,12 +629,12 @@ export class FavoritesTabPage extends BasePage {
       // `AssembliesTabPage.drillToFirstLeaf` for the WAI-ARIA-vs-CSS-class
       // rationale (CSS classes proved unreliable; aria-expanded is
       // authoritative).
-      const ariaExpanded = await currentRow.getAttribute("aria-expanded");
+      const ariaExpanded = await currentRow.getAttribute('aria-expanded');
 
       if (ariaExpanded === null) {
         // LEAF. Click to fire the `filterSearch` action ? same effect
         // that `selectFavoriteList`'s click fires for user-owned lists.
-        const leafText = ((await currentRow.textContent()) ?? "").trim();
+        const leafText = ((await currentRow.textContent()) ?? '').trim();
         await currentRow.scrollIntoViewIfNeeded();
         await currentRow.click();
 
@@ -631,49 +666,42 @@ export class FavoritesTabPage extends BasePage {
         return leafText;
       }
 
-      if (ariaExpanded === "false") {
-        const parentLevel = await currentRow.getAttribute("aria-level");
+      if (ariaExpanded === 'false') {
+        const parentLevel = await currentRow.getAttribute('aria-level');
         await currentRow.scrollIntoViewIfNeeded();
         await currentRow.click();
         await expect
-          .poll(async () => currentRow.getAttribute("aria-expanded"), {
+          .poll(async () => currentRow.getAttribute('aria-expanded'), {
             timeout: 15_000,
             message:
-              "[FavoritesTabPage.drillToFirstLeafFromRoot] Container click " +
-              "did not flip `aria-expanded` from false ? true. The lazy-load " +
-              "effect (SearchFilterEffects.beginLoadChildrenForCategory$) " +
-              "may have failed silently, or the category genuinely has no " +
-              "children. The walker treats either as fatal because there " +
-              "is no first-child to advance into.",
+              '[FavoritesTabPage.drillToFirstLeafFromRoot] Container click ' +
+              'did not flip `aria-expanded` from false ? true. The lazy-load ' +
+              'effect (SearchFilterEffects.beginLoadChildrenForCategory$) ' +
+              'may have failed silently, or the category genuinely has no ' +
+              'children. The walker treats either as fatal because there ' +
+              'is no first-child to advance into.',
           })
-          .toBe("true");
+          .toBe('true');
 
         // Wait for the first child to materialise at aria-level + 1.
         // See `AssembliesTabPage.drillToFirstLeaf` for why this is a
         // separate poll from the aria-expanded flip (aria-expanded
         // flips synchronously; children lazy-load via NgRx effect).
-        const expectedChildLevel =
-          parentLevel !== null ? String(Number(parentLevel) + 1) : null;
+        const expectedChildLevel = parentLevel !== null ? String(Number(parentLevel) + 1) : null;
         if (expectedChildLevel !== null) {
           await expect
-            .poll(
-              async () =>
-                this.favoritesTreeRows
-                  .nth(cursor + 1)
-                  .getAttribute("aria-level"),
-              {
-                timeout: 10_000,
-                message:
-                  `[FavoritesTabPage.drillToFirstLeafFromRoot] Container at ` +
-                  `cursor=${cursor} (aria-level=${parentLevel}) expanded but ` +
-                  `its first child never appeared at ` +
-                  `aria-level=${expectedChildLevel}. The lazy-load effect ` +
-                  `(SearchFilterEffects.beginLoadChildrenForCategory$) may ` +
-                  `have failed or the category genuinely has no children. ` +
-                  `Inspect the network tab for the filter adapter's ` +
-                  `child-categories request.`,
-              }
-            )
+            .poll(async () => this.favoritesTreeRows.nth(cursor + 1).getAttribute('aria-level'), {
+              timeout: 10_000,
+              message:
+                `[FavoritesTabPage.drillToFirstLeafFromRoot] Container at ` +
+                `cursor=${cursor} (aria-level=${parentLevel}) expanded but ` +
+                `its first child never appeared at ` +
+                `aria-level=${expectedChildLevel}. The lazy-load effect ` +
+                `(SearchFilterEffects.beginLoadChildrenForCategory$) may ` +
+                `have failed or the category genuinely has no children. ` +
+                `Inspect the network tab for the filter adapter's ` +
+                `child-categories request.`,
+            })
             .toBe(expectedChildLevel);
         }
       } else {
@@ -681,27 +709,20 @@ export class FavoritesTabPage extends BasePage {
         // (would collapse). Still wait for the first child to be in
         // DOM ? see `AssembliesTabPage.drillToFirstLeaf` for the
         // cached-restore race rationale.
-        const parentLevel = await currentRow.getAttribute("aria-level");
-        const expectedChildLevel =
-          parentLevel !== null ? String(Number(parentLevel) + 1) : null;
+        const parentLevel = await currentRow.getAttribute('aria-level');
+        const expectedChildLevel = parentLevel !== null ? String(Number(parentLevel) + 1) : null;
         if (expectedChildLevel !== null) {
           await expect
-            .poll(
-              async () =>
-                this.favoritesTreeRows
-                  .nth(cursor + 1)
-                  .getAttribute("aria-level"),
-              {
-                timeout: 10_000,
-                message:
-                  `[FavoritesTabPage.drillToFirstLeafFromRoot] Already-` +
-                  `expanded container at cursor=${cursor} (aria-level=` +
-                  `${parentLevel}) advanced without its first child appearing ` +
-                  `at aria-level=${expectedChildLevel}. The lazy-load effect ` +
-                  `may still be in flight; check the network tab for the ` +
-                  `filter adapter's child-categories request.`,
-              }
-            )
+            .poll(async () => this.favoritesTreeRows.nth(cursor + 1).getAttribute('aria-level'), {
+              timeout: 10_000,
+              message:
+                `[FavoritesTabPage.drillToFirstLeafFromRoot] Already-` +
+                `expanded container at cursor=${cursor} (aria-level=` +
+                `${parentLevel}) advanced without its first child appearing ` +
+                `at aria-level=${expectedChildLevel}. The lazy-load effect ` +
+                `may still be in flight; check the network tab for the ` +
+                `filter adapter's child-categories request.`,
+            })
             .toBe(expectedChildLevel);
         }
       }
@@ -722,7 +743,7 @@ export class FavoritesTabPage extends BasePage {
 
   /**
    * Read the `Source` cell of the first row in the results grid and
-   * return the takeoff-discriminator. Used by HON-38431 to branch the
+   * return the takeoff-discriminator. Used by  to branch the
    * panel type after Takeoff.
    *
    * Implementation
@@ -751,32 +772,32 @@ export class FavoritesTabPage extends BasePage {
     const firstRow = this.resultRows.first();
     await expect(firstRow, {
       message:
-        "[FavoritesTabPage.getFirstResultRowSource] No result row to read " +
-        "the Source cell from. Did the caller forget to invoke " +
-        "`drillToFirstLeafFromRoot` (or `selectFavoriteList`) before this " +
-        "method?",
+        '[FavoritesTabPage.getFirstResultRowSource] No result row to read ' +
+        'the Source cell from. Did the caller forget to invoke ' +
+        '`drillToFirstLeafFromRoot` (or `selectFavoriteList`) before this ' +
+        'method?',
     }).toBeVisible({ timeout: 15_000 });
 
     const sourceCell = firstRow.locator('[data-test-field="source"]');
     await expect(sourceCell, {
       message:
-        "[FavoritesTabPage.getFirstResultRowSource] First result row does " +
-        "not render a `[data-test-field=\"source\"]` cell. The favourites " +
-        "results grid column factory may have changed ? verify against " +
-        "`libs/shared/estimating/content-provider/favorite-lists/feature/` " +
-        "`src/lib/search-config/columns/column.factory.ts:51`.",
+        '[FavoritesTabPage.getFirstResultRowSource] First result row does ' +
+        'not render a `[data-test-field="source"]` cell. The favourites ' +
+        'results grid column factory may have changed ? verify against ' +
+        '`libs/shared/estimating/content-provider/favorite-lists/feature/` ' +
+        '`src/lib/search-config/columns/column.factory.ts:51`.',
     }).toBeVisible({ timeout: 10_000 });
 
-    const rawText = ((await sourceCell.textContent()) ?? "").trim();
+    const rawText = ((await sourceCell.textContent()) ?? '').trim();
     if (rawText === FAVORITES_SOURCE_TRIMBLE_ASSEMBLIES) {
-      return "TrimbleAssemblies";
+      return 'TrimbleAssemblies';
     }
-    if (rawText === FAVORITES_SOURCE_TRADE_SERVICE) {
-      return "TradeService";
+    if (rawText === FAVORITES_SOURCE_TRADE_SERVICE || rawText === FAVORITES_SOURCE_TRADE_SERVICE_RAW) {
+      return 'TradeService';
     }
     throw new Error(
       `[FavoritesTabPage.getFirstResultRowSource] Unrecognised source cell ` +
-        `text "${rawText}". HON-38431 currently handles only ` +
+        `text "${rawText}".  currently handles only ` +
         `"${FAVORITES_SOURCE_TRIMBLE_ASSEMBLIES}" and ` +
         `"${FAVORITES_SOURCE_TRADE_SERVICE}". If the catalog adds a new ` +
         `source (e.g. \`Catalog.Luckins\` for UK licenses, \`BuildingData\`, ` +
@@ -785,5 +806,59 @@ export class FavoritesTabPage extends BasePage {
         `helper before driving the takeoff. Routing to the wrong panel ` +
         `would silently break the audit-trail verification.`
     );
+  }
+
+  /**
+   * Read the concrete item description from the first row of `#resultsGrid`.
+   *
+   * The favourites results grid stamps `data-test-field` from each column's
+   * `dataField` (via `mep-grid-cell.component.ts`). The description column
+   * uses `dataField: 'description'` in the column factory at
+   * `libs/shared/estimating/content-provider/favorite-lists/feature/src/lib/
+   * search-config/columns/column.factory.ts`.
+   *
+   * Distinct from the `leafDescription` returned by
+   * `drillToFirstLeafFromRoot` — that value is a category label (e.g.
+   * "Distribution") from the filter tree, while this value is the concrete
+   * item name (e.g. "30A 480V Disconnect") that the audit trail records as
+   * `itemDescription` after commit. Using this value as a 4th fingerprint
+   * field in Stage-2 audit-trail scans makes the fingerprint run-scoped,
+   * preventing cross-worker collisions if the suite is ever scaled beyond
+   * `workers=1`.
+   *
+   * Returns an empty string if the `[data-test-field="description"]` cell
+   * is absent (e.g. the column factory has changed). Callers that use this
+   * value as a fingerprint filter should treat an empty return as a signal
+   * to fall back to the 3-field fingerprint rather than failing immediately.
+   *
+   * Must be called BEFORE `selectFirstResult` while the row is still
+   * in its unselected state (the same constraint as `getFirstResultRowSource`).
+   */
+  async getFirstResultRowDescription(): Promise<string> {
+    const firstRow = this.resultRows.first();
+    await expect(firstRow, {
+      message:
+        '[FavoritesTabPage.getFirstResultRowDescription] No result row to ' +
+        'read the description from. Did the caller forget to invoke ' +
+        '`drillToFirstLeafFromRoot` (or `selectFavoriteList`) before this ' +
+        'method?',
+    }).toBeVisible({ timeout: 15_000 });
+
+    const descriptionCell = firstRow.locator('[data-test-field="description"]');
+    const isVisible = await descriptionCell.isVisible();
+    if (!isVisible) {
+      // The column may be absent on some grid configurations; return empty
+      // so callers can fall back to the 3-field fingerprint gracefully.
+      console.warn(
+        '[FavoritesTabPage.getFirstResultRowDescription] ' +
+          '[data-test-field="description"] cell is not visible on the first ' +
+          'result row. The column factory may have changed (see ' +
+          '`favorite-lists/feature/src/lib/search-config/columns/' +
+          'column.factory.ts`). Returning empty string — Stage-2 fingerprint ' +
+          'will fall back to 3-field mode (catalog + count + drawingId).'
+      );
+      return '';
+    }
+    return ((await descriptionCell.textContent()) ?? '').trim();
   }
 }

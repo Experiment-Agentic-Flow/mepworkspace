@@ -3,6 +3,7 @@ import { FileProcessingState } from './file-processing.reducer';
 import {
   FileProcessingEntity,
   FileJob,
+  User,
   Manufacturer,
   FileMetadata,
   TargetField,
@@ -150,15 +151,38 @@ export const togglePrimaryKeyTargetField = createAction(
   props<{ targetField: string }>()
 );
 
-export const saveAndConfirmCalculations = createAction(
-  '[FileProcessing Calculations Step] Save And Confirm Calculations',
+export const addCalculationRow = createAction(
+  '[FileProcessing Calculations Step] Add Calculation Row',
+  props<{ calculation: FileCalculation }>()
+);
+
+export const removeCalculationRow = createAction(
+  '[FileProcessing Calculations Step] Remove Calculation Row',
+  props<{ targetField: string }>()
+);
+
+export const confirmCalculations = createAction(
+  '[FileProcessing Calculations Step] Confirm Calculations',
+  props<{ fileId: string }>()
+);
+export const confirmCalculationsSuccess = createAction(
+  '[FileProcessing Calculations Step Page] Confirm Calculations Success'
+);
+export const confirmCalculationsFailure = createAction(
+  '[FileProcessing Calculations Step Page] Confirm Calculations Failure',
+  props<{ error: string }>()
+);
+
+export const saveCalculations = createAction(
+  '[FileProcessing Calculations Step] Save Calculations',
   props<{ fileId: string; calculations: FileCalculation[]; primaryKeyTargetFields: string[] }>()
 );
-export const saveAndConfirmCalculationsSuccess = createAction(
-  '[FileProcessing Calculations Step Page] Save And Confirm Calculations Success'
+export const saveCalculationsSuccess = createAction(
+  '[FileProcessing Calculations Step Page] Save Calculations Success',
+  props<{ calculations: FileCalculation[] }>()
 );
-export const saveAndConfirmCalculationsFailure = createAction(
-  '[FileProcessing Calculations Step Page] Save And Confirm Calculations Failure',
+export const saveCalculationsFailure = createAction(
+  '[FileProcessing Calculations Step Page] Save Calculations Failure',
   props<{ error: string }>()
 );
 
@@ -232,5 +256,15 @@ export const downloadRawFile = createAction(
 export const downloadRawFileSuccess = createAction('[FileProcessing Dashboard] Download Raw File Success');
 export const downloadRawFileFailure = createAction(
   '[FileProcessing Dashboard] Download Raw File Failure',
+  props<{ error: string }>()
+);
+
+export const loadUsers = createAction('[FileProcessing Dashboard] Load Users');
+export const loadUsersSuccess = createAction(
+  '[FileProcessing Dashboard] Load Users Success',
+  props<{ users: User[] }>()
+);
+export const loadUsersFailure = createAction(
+  '[FileProcessing Dashboard] Load Users Failure',
   props<{ error: string }>()
 );

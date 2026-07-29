@@ -17,20 +17,19 @@ validateDevExtremeLicense();
 
 @Component({
   template: `
-    <dx-data-grid id='gridContainer' [dataSource]='dataSource'>
-      <dxi-data-grid-column dataField='status' caption='status' cellTemplate='statusTemplate'></dxi-data-grid-column>
+    <dx-data-grid id="gridContainer" [dataSource]="dataSource">
+      <dxi-data-grid-column dataField="status" caption="status" cellTemplate="statusTemplate"></dxi-data-grid-column>
       <mep-contractor-status-cell-template></mep-contractor-status-cell-template>
     </dx-data-grid>
   `,
-  standalone: false
+  standalone: false,
 })
-
 class WrapperComponent {
   statusList = RelationshipStatusEnum;
   dataSource = [
     {
-      status: RelationshipStatusEnum.Pending
-    }
+      status: RelationshipStatusEnum.Pending,
+    },
   ];
 }
 
@@ -38,25 +37,30 @@ describe('ContractorStatusCellTemplateComponent', () => {
   const manageContractorsFacadeStub = {
     isUpdatedRelationshipDetailsSuccess$: of(),
     isUpdatedRelationshipDetailsFailure$: of(),
-    updateRelationshipDetails: () => {
-    }
+    updateRelationshipDetails: () => {},
   };
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule, FormsModule, NgSelectModule, TranslocoTestingModule.forRoot({
-        langs: { en: {} },
-        translocoConfig: {
-          availableLangs: ['en'],
-          defaultLang: 'en'
-        }
-      }),
-        TranslocoLocaleModule],
+      imports: [
+        DxDataGridModule,
+        DxTemplateModule,
+        FormsModule,
+        NgSelectModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
+      ],
       declarations: [ContractorStatusCellTemplateComponent, WrapperComponent],
       providers: [
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   }));
 
@@ -116,15 +120,15 @@ describe('ContractorStatusCellTemplateComponent', () => {
         notificationFlag: true,
         attachmentFlag: true,
         id: 1,
-        imageSrc: '/assets/images/profile.svg'
-      }
-    ]
+        imageSrc: '/assets/images/profile.svg',
+      },
+    ],
   };
 
   @Directive({
-  selector: '[dxTemplate]',
-  standalone: false
-})
+    selector: '[dxTemplate]',
+    standalone: false,
+  })
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
@@ -133,14 +137,11 @@ describe('ContractorStatusCellTemplateComponent', () => {
     const manageContractorsFacadeStub = {
       isUpdatedRelationshipDetailsSuccess$: of(),
       isUpdatedRelationshipDetailsFailure$: of(),
-      updateRelationshipDetails: () => {
-      }
+      updateRelationshipDetails: () => {},
     };
     const toastServiceStub = MockService(MepToastService, {
-      success: () => {
-      },
-      error: () => {
-      }
+      success: () => {},
+      error: () => {},
     });
 
     await TestBed.configureTestingModule({
@@ -150,17 +151,17 @@ describe('ContractorStatusCellTemplateComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-            defaultLang: 'en'
-          }
-        })
+            defaultLang: 'en',
+          },
+        }),
       ],
       declarations: [ContractorStatusCellTemplateComponent, DxTemplateStubDirective],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        DxTemplateHost
-      ]
+        DxTemplateHost,
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ContractorStatusCellTemplateComponent);
@@ -169,14 +170,14 @@ describe('ContractorStatusCellTemplateComponent', () => {
     fixture.detectChanges();
   });
 
-
   describe('isUpdatedRelationshipDetailsSuccess$', () => {
     it('should show success toast', fakeAsync(() => {
-      let isUpdatedRelationshipDetailsSuccess$: Subject<any> = new Subject<any>;
+      let isUpdatedRelationshipDetailsSuccess$: Subject<any> = new Subject<any>();
 
       const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
 
-      manageContractorsFacade.isUpdatedRelationshipDetailsSuccess$ = isUpdatedRelationshipDetailsSuccess$.asObservable();
+      manageContractorsFacade.isUpdatedRelationshipDetailsSuccess$ =
+        isUpdatedRelationshipDetailsSuccess$.asObservable();
 
       const toastService = TestBed.inject(MepToastService);
       toastService.success = jasmine.createSpy('success');
@@ -192,11 +193,12 @@ describe('ContractorStatusCellTemplateComponent', () => {
 
   describe('isUpdatedRelationshipDetailsFailure$', () => {
     it('should error toast and set initial status', fakeAsync(() => {
-      let isUpdatedRelationshipDetailsFailure$: Subject<any> = new Subject<any>;
+      let isUpdatedRelationshipDetailsFailure$: Subject<any> = new Subject<any>();
 
       const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
 
-      manageContractorsFacade.isUpdatedRelationshipDetailsFailure$ = isUpdatedRelationshipDetailsFailure$.asObservable();
+      manageContractorsFacade.isUpdatedRelationshipDetailsFailure$ =
+        isUpdatedRelationshipDetailsFailure$.asObservable();
 
       const toastService = TestBed.inject(MepToastService);
       toastService.error = jasmine.createSpy('error');
@@ -221,4 +223,3 @@ describe('ContractorStatusCellTemplateComponent', () => {
     });
   });
 });
-

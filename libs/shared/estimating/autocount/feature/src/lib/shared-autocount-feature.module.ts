@@ -9,6 +9,7 @@ import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-in
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SegmentedToggleButtonComponent } from '@hcworkspace/shared/user-interface/segmented-toggle-button';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -19,21 +20,22 @@ import {
   DxRangeSliderModule,
   DxScrollViewModule,
   DxSliderModule,
+  DxSwitchModule,
   DxTooltipModule,
 } from 'devextreme-angular';
 import { AutoCountEditableCategoryComponent } from './components/autocount-editable-category/autocount-editable-category.component';
 import { AutoCountEditableNameComponent } from './components/autocount-editable-name/autocount-editable-name.component';
+import { AutoCountEnableAiComponent } from './components/autocount-enable-ai/autocount-enable-ai.component';
 import { AutocountRepeatSearchComponent } from './components/autocount-repeat-search/autocount-repeat-search.component';
 import { AutocountResultMatchesComponent } from './components/autocount-result-matches/autocount-result-matches.component';
 import { AutoCountReviewInGridComponent } from './components/autocount-review-in-grid/autocount-review-in-grid.component';
-import { AutocountReviewPanelComponent } from './components/autocount-review-panel/autocount-review-panel.component';
-import { AutocountWorkspaceSelectionComponent } from './components/autocount-workspace-selection/autocount-workspace-selection.component';
 import { AutocountReviewOnDrawingComponent } from './components/autocount-review-on-drawing/autocount-review-on-drawing.component';
+import { AutocountReviewPanelComponent } from './components/autocount-review-panel/autocount-review-panel.component';
 import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
+import { AutocountWorkspaceSelectionComponent } from './components/autocount-workspace-selection/autocount-workspace-selection.component';
 import { AutoCountContainerComponent } from './containers/autocount-container.component';
 import { featureScopeFactory } from './transloco.scope';
-import { DxSwitchModule } from 'devextreme-angular';
 
 @NgModule({
   imports: [
@@ -61,7 +63,9 @@ import { DxSwitchModule } from 'devextreme-angular';
     TranslocoModule,
     AutoCountEditableCategoryComponent,
     AutoCountEditableNameComponent,
+    AutoCountEnableAiComponent,
     DrawingFullNamePipe,
+    SegmentedToggleButtonComponent,
   ],
   declarations: [
     AutoCountContainerComponent,

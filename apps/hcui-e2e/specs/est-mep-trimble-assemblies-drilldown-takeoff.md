@@ -1,24 +1,24 @@
 # EstMep - Takeoff a Trimble Assemblies using Drilldowns (UI) Test Plan
 
-Jira: HON-38420 — Takeoff a Trimble Assemblies using Drilldowns
+Jira:  — Takeoff a Trimble Assemblies using Drilldowns
 
 ## Application overview
 
 This test plan covers a Trimble Assemblies takeoff that is **discovered via the
 drilldown (category-tree) navigation** rather than via free-text search. It is
-a direct sibling of HON-38340 ([`est-mep-estimate-assembly-takeoff.md`](./est-mep-estimate-assembly-takeoff.md)):
+a direct sibling of  ([`est-mep-estimate-assembly-takeoff.md`](./est-mep-estimate-assembly-takeoff.md)):
 the seed estimate, the provider, the takeoff side panel, the create POST, and
 the audit-trail verification are all the same — the only differentiator is
 **how the right-side results grid is populated** (drilldown filter selection
 vs. typing a search term).
 
-UI surface used by this test (changes from HON-38340 are highlighted):
+UI surface used by this test (changes from  are highlighted):
 
 - **Assemblies tab content** (`#assembliesTakeoffContainer`) — same shared
   content-search component (`#assemblyTakeoffSearch`,
   `[data-test="assembly-search"]`).
   - **Provider dropdown** (`ng-select#content-sources`) — selects the
-    Trimble Assemblies provider. Identical strategy to HON-38340; see
+    Trimble Assemblies provider. Identical strategy to ; see
     [`assemblies-tab.page.ts`](../src/pages/assemblies-tab.page.ts) for the
     visible-text matching rationale.
   - **Filter panel** (`#filter-panel-view`) — NEW for this scenario.
@@ -49,22 +49,22 @@ UI surface used by this test (changes from HON-38340 are highlighted):
         `filterSearch` action → `SearchEffects.pagedSearch$`. The same
         paged-search effect that a free-text `searchTermUpdated` would
         hit, so the **right-side results grid is the SAME**
-        `#results-panel-view` host as in HON-38340.
-  - **Results panel** (`#results-panel-view`) — UNCHANGED from HON-38340.
+        `#results-panel-view` host as in .
+  - **Results panel** (`#results-panel-view`) — UNCHANGED from .
     Selecting a row and clicking the Takeoff button (`#buttonAddItem`)
     works identically.
 
 - **Assembly takeoff side panel** (`<mep-assembly-takeoff-panel>`,
-  `#assemblyTakeoffPanel`) — UNCHANGED from HON-38340. Both length and
+  `#assemblyTakeoffPanel`) — UNCHANGED from . Both length and
   count `dx-number-box`es mount simultaneously
   (`isMeasureTypeVisible="false"`) and are disambiguated by
   `data-test-input="length"` / `data-test-input="count"`.
 
-- **Audit Trail grid** (`#auditTrailGrid`) — UNCHANGED from HON-38340.
+- **Audit Trail grid** (`#auditTrailGrid`) — UNCHANGED from .
 
 ### Backend flow
 
-The Commit POST is identical to HON-38340 — `POST /estimatelineitem/v2/`
+The Commit POST is identical to  — `POST /estimatelineitem/v2/`
 `assemblylineitem`, returning an `EstimateLineItem` whose `id` is the
 parent assembly line-item id and whose `children` array carries the
 saga-generated component line items. The audit-trail records takeoff
@@ -93,24 +93,24 @@ Verified against
 `takeoff-audit-trail-assembly-detail-grid/configuration/`
 `takeoff-audit-trail-assembly-detail-grid-column-definition.ts:12-128`.
 
-HON-38420 verifies BOTH the parent row AND the child expansion. The
-HON-38340 spec doc claimed children "surface in the Estimate Items grid,
+ verifies BOTH the parent row AND the child expansion. The
+ spec doc claimed children "surface in the Estimate Items grid,
 not in the audit trail" — that was incomplete; children DO appear in
 the audit trail via this master-detail expansion. A follow-up
-housekeeping PR can amend HON-38340's doc to match this observation.
+housekeeping PR can amend 's doc to match this observation.
 
 The drilldown navigation does NOT change the `assemblylineitem` POST —
 it only changes the **upstream** action that populates the results grid:
 
-| Path                | Action that fires the search   | Effect that runs   |
-|---------------------|--------------------------------|--------------------|
-| HON-38340 (search)  | `searchTermUpdated`            | `pagedSearch$`     |
-| HON-38420 (drilldown) | `filterSearch`               | `pagedSearch$`     |
+| Path                  | Action that fires the search | Effect that runs |
+| --------------------- | ---------------------------- | ---------------- |
+|  (search)    | `searchTermUpdated`          | `pagedSearch$`   |
+|  (drilldown) | `filterSearch`               | `pagedSearch$`   |
 
 Both go through `pagedSearch$` (`libs/shared/content/unified-search/`
 `data-access/src/lib/+state/search/search.effects.ts:52-58`) and land
 in the same `#resultsGrid`, so the rest of the test flow (row click →
-Takeoff → Commit → audit-trail) is HON-38340 mechanics verbatim.
+Takeoff → Commit → audit-trail) is  mechanics verbatim.
 
 ### Drilldown navigation strategy — walk first child to first leaf
 
@@ -140,7 +140,7 @@ The POM therefore implements a **generic walker**:
    and for `#resultsGrid .dx-data-row` to appear — the filter-search
    round-trip is the gate.
 4. Hand off to `selectFirstResult()` / `clickTakeoff()` (UNCHANGED
-   from HON-38340).
+   from ).
 
 **Why `aria-expanded` and `aria-level`, NOT the DevExtreme icon
 classes** (`.dx-treelist-collapsed` / `.dx-treelist-expanded`): the
@@ -149,7 +149,7 @@ icon classes proved unreliable in empirical testing on this catalog
 (suspected DevExtreme rendering both icon elements and toggling
 visibility, not class). The ARIA attributes are the authoritative
 state signal and align with the W3C TreeGrid pattern. Verified
-empirically on HON-38420 — the walker now drives "Distribution →
+empirically on  — the walker now drives "Distribution →
 Services" (level 1 collapsed → expand → level 2 leaf) deterministically.
 
 **Why we cannot use total row-count growth as the expansion signal**:
@@ -179,11 +179,11 @@ values (verified against
 `lib/search-config/columns/column.factory.ts:20-42` and the en-US
 strings at the same library's `assets/i18n/en-US.json:2-9`):
 
-| Visible cell value | `AssemblyType` enum | Panel state                |
-|--------------------|---------------------|----------------------------|
-| `Count`            | `Count` (`'C'`)     | length DISABLED, count enabled |
-| `Length`           | `Length` (`'L'`)    | length enabled, count DISABLED |
-| `Count & Length`   | `LengthAndCount` (`'LnC'`) | both enabled            |
+| Visible cell value | `AssemblyType` enum        | Panel state                    |
+| ------------------ | -------------------------- | ------------------------------ |
+| `Count`            | `Count` (`'C'`)            | length DISABLED, count enabled |
+| `Length`           | `Length` (`'L'`)           | length enabled, count DISABLED |
+| `Count & Length`   | `LengthAndCount` (`'LnC'`) | both enabled                   |
 
 Verified against the disable bindings in
 `libs/hcui/takeoff/assemblies/feature/src/lib/components/`
@@ -235,7 +235,7 @@ shared by every Estimate-detail UI scenario)
 `src/fixtures/index.ts`) provisions the Trimble Connect project +
 Estimate + LayersTree via the platform APIs once per worker.
 
-**Pre-conditions** — identical to HON-38340. The
+**Pre-conditions** — identical to . The
 `AssembliesTakeoffSearchConfigFactoryService` makes the Topaz / Trimble
 Assemblies provider available only for US/CA Electrical, UK Mechanical,
 or UK Electrical pairings; `sharedTakeoffEstimate` currently seeds a US
@@ -245,27 +245,27 @@ present.
 **Steps**
 
 1. Navigate to `/all-estimates` and wait for the seeded Estimate's row
-   (same `waitForEstimateRow` polling as HON-38253 / HON-38322 /
-   HON-38340).
+   (same `waitForEstimateRow` polling as  /
+   ).
 2. Double-click the seeded Estimate's row via
    `BasePage.resilientDblClickRow`. Same orchestration chain (resolver
-   to `/estimate-takeoff`; click *Continue without drawings* if the
+   to `/estimate-takeoff`; click _Continue without drawings_ if the
    `/takeoff-options` interstitial appears).
 3. Click the **Assemblies** tab (`#assembliesTakeoff`).
 4. Verify (and if necessary explicitly select) **Trimble Assemblies**
    in the provider dropdown. Same verify-and-correct rationale as
-   HON-38340.
+   .
 5. Register a `page.waitForResponse(...)` listener for
    `POST /estimatelineitem/v2/assemblylineitem` **before** the
-   subsequent Commit click (HON-38228 race-prevention pattern). Match
+   subsequent Commit click ( race-prevention pattern). Match
    URL + method only; assert `response.ok()` AFTER `await` resolves so
    a 4xx surfaces the real server payload. The URL anchor matches
    end-of-path (`/v2/assemblylineitem(?:\?|$)/`) to skip the sibling
    `calculate-pricelabor` POST that the panel fires on length/count
-   change. Identical hardening to HON-38340.
+   change. Identical hardening to .
 6. **Walk the drilldown tree to the first leaf** via
    `assembliesTab.drillToFirstLeaf()` (POM method described in
-   *Drilldown navigation strategy* above). The walker also waits for
+   _Drilldown navigation strategy_ above). The walker also waits for
    `#resultsGrid` to populate so the next steps are read-safe.
 7. Read the first result row's **Takeoff Type** column via
    `assembliesTab.getFirstResultTakeoffType()` (selector:
@@ -279,8 +279,8 @@ present.
 10. Read the panel's input enabled state:
     - `lengthEnabled = await panel.isLengthEnabled()`
     - `countEnabled  = await panel.isCountEnabled()`
-    Fail fast if both come back false (measure-linked takeoff outside
-    this scenario's scope).
+      Fail fast if both come back false (measure-linked takeoff outside
+      this scenario's scope).
 11. Adaptive fill:
     - If `lengthEnabled === true` → fill **Length**
       (`[data-test-input="length"]`) with `12.5`. A decimal value is
@@ -304,7 +304,7 @@ present.
     "expected 1, found N" diagnostic instead of being silently
     absorbed by `verifyRowAgainstApi`'s first-match cell reader.
     Then verify the PARENT row DYNAMICALLY via `verifyRowAgainstApi`
-    (see *Dynamic verification engine* below). The verifier
+    (see _Dynamic verification engine_ below). The verifier
     discovers every visible column in `#auditTrailGrid` from its
     `[data-test-field]` attributes and asserts each cell against
     the create POST's response — covering `itemDescription`,
@@ -312,18 +312,18 @@ present.
     `manufacturer`, `length`, `count`, `unitPrice`,
     `discountMultiplier`, `netPrice`, `labor`, `priceQuantity`,
     `laborQuantity`, `priceTotal`, `laborTotal`, and `origin` in
-    one call. Three columns are documented skips (see *Skip set*
+    one call. Three columns are documented skips (see _Skip set_
     below). **WBS columns are NOT asserted by `verifyRowAgainstApi`**
     — the API record has no `workBreakdown*` values, so the
     verifier's `undefined → silently skip` branch fires for every
     WBS column. WBS is asserted as a separate negative-space check
     via `auditTrail.expectWbsCellsEmpty(created, ...)` immediately
-    after the dynamic verifier — see *Silently NOT asserted* and
+    after the dynamic verifier — see _Silently NOT asserted_ and
     the call site in `trimble-assemblies-drilldown-takeoff.spec.ts`.
 15. **Child-row verification (master-detail expansion).** Register a
     `page.waitForResponse(...)` listener for the
     `GET .../v2/assemblylineitem/records/get-assembly-contents`
-    endpoint BEFORE the expand click (HON-38228 race-prevention),
+    endpoint BEFORE the expand click ( race-prevention),
     then call `auditTrail.expandRowByDescription(parentDescription)`
     which clicks the `.dx-command-expand` chevron and waits for the
     `#takeoff-audit-trail-assembly-detail-grid-container` to mount.
@@ -409,19 +409,20 @@ The verifier:
 
    These match the `calculateDisplayValue` in the detail grid's
    column definition exactly.
+
 4. **Per-field type-aware comparison** inside an `expect.poll`:
    - `undefined` → silently skipped (column exists in DOM but has
      no API value; typical of UI-only columns like WBS).
-   - `null`      → expect the cell to be empty OR render as numeric
+   - `null` → expect the cell to be empty OR render as numeric
      zero (handles `precisionTwoCell` columns that always show at
      least `"0.00"`).
-   - `string`    → whitespace-normalised string equality (NBSP /
+   - `string` → whitespace-normalised string equality (NBSP /
      double-space tolerant on both sides).
-   - `number`    → numeric equality with `±0.005` tolerance —
+   - `number` → numeric equality with `±0.005` tolerance —
      absorbs DevExtreme `precisionTwoCell` rounding on 2-decimal
      columns without false-failing 3-decimal cells like `labor` or
      `discountMultiplier`.
-   - `boolean`   → silently skipped (rendered via checkbox glyph,
+   - `boolean` → silently skipped (rendered via checkbox glyph,
      no readable text).
 5. **Diff reporting**: each iteration returns an array of
    `{ field, apiValue, cellText, reason }` mismatches. The final
@@ -436,17 +437,17 @@ value, not the value itself — a direct string compare always
 mismatches even when the data is correct:
 
 | Column        | Why skipped                                                                                                                                              |
-|---------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `catalog`     | Rendered via `SourceCellTemplateComponent` — displays a brand icon + localised label (e.g. `"Trimble Assemblies"`) vs the API enum (`"Assemblies"`).     |
 | `priceOrigin` | Detail-grid column rendered as a checkbox via `calculateCellValue: (li) => li.priceOrigin === "Quoted"`. Cell `.innerText` is empty / a glyph character. |
 | `drawingId`   | Parent-grid column has `lookup` + `calculateDisplayValue` that rewrites the UUID to the drawing's display name or the translated `"No drawing"` literal. |
 
 ### Expected outcomes (typical headed/headless run on dev)
 
-| Scope    | Discovered | Verified | Skipped (documented) | Silently skipped (no API value) |
-|----------|------------|----------|----------------------|---------------------------------|
-| Parent   | 26         | 24       | 3                    | 5 (WBS columns)                 |
-| Child × N | 11        | 10       | 3                    | 0                               |
+| Scope     | Discovered | Verified | Skipped (documented) | Silently skipped (no API value) |
+| --------- | ---------- | -------- | -------------------- | ------------------------------- |
+| Parent    | 26         | 24       | 3                    | 5 (WBS columns)                 |
+| Child × N | 11         | 10       | 3                    | 0                               |
 
 (Counts are typical; the verifier adapts to whatever the grid renders
 for the current customer / industry configuration.)
@@ -479,7 +480,7 @@ In addition to the per-row dynamic verifications:
 
 - Bulk-DELETE every line item the commit created (parent + children)
   via `estimatesApi.deleteLineItems(estimateId, ids)`. Same
-  cascade-tolerant strategy as HON-38340. Always runs, even if the
+  cascade-tolerant strategy as . Always runs, even if the
   test failed mid-way. Cleanup failures are logged at `console.error`
   (CI dashboards collapse `warn`-level lines by default; cleanup
   failures need to be highly visible without becoming a test failure).
@@ -491,10 +492,10 @@ In addition to the per-row dynamic verifications:
 
 ## Non-goals for this test
 
-- **Free-text search navigation** — covered by HON-38340.
+- **Free-text search navigation** — covered by .
 - **Child-row assertions in the Estimate Items grid** — the
   Estimate-Items-tab rendering of the parent + components is a
-  separate surface. HON-38420 verifies child rendering only in the
+  separate surface.  verifies child rendering only in the
   audit-trail's master-detail expansion.
 - **Graphical (drawing-based) assembly takeoff** — different POST URL,
   out of scope.
@@ -505,18 +506,18 @@ In addition to the per-row dynamic verifications:
   `skipped_no_api_value` bucket walks past the WBS columns silently.
   The negative-space WBS contract IS enforced via the sibling
   `expectWbsCellsEmpty(...)` call after the parent verification
-  (matches HON-38344 / HON-38417). Both calls are removed together
+  (matches ). Both calls are removed together
   once full WBS coverage exists — see the "What full WBS coverage
   would take" block in `audit-trail-fields.ts`.
 - **Asserting the leaf's name / hierarchy path** — deliberately
   catalog-driven; see "Drilldown navigation strategy".
 - **Custom-template / lookup columns** (`catalog`, `priceOrigin`,
-  `drawingId`) — see the *Skip set* table for per-column rationale.
+  `drawingId`) — see the _Skip set_ table for per-column rationale.
 
 ## Notes for reviewers
 
 1. **Audit-trail verification is fully dynamic.** Rather than curate
-   a per-spec list of expected fields, HON-38420 introduces a single
+   a per-spec list of expected fields,  introduces a single
    module-scoped helper `verifyRowAgainstApi(...)` that discovers
    the rendered column set from the DOM, flattens the API record
    into dot-paths, and asserts every cell against the API value
@@ -524,10 +525,9 @@ In addition to the per-row dynamic verifications:
    small documented skip set. The helper is **module-scoped in the
    spec, not a POM method** — a deliberate choice the verifier's
    JSDoc explains in detail. The short version:
-
    - The develop-branch canonical pattern `AuditTrailGridPage.`
-     `verifyRowFromBackend` (HON-38344, consumed by HON-38344 and
-     HON-38417) drives Expected via the `BACKEND_TO_GRID_FIELD`
+     `verifyRowFromBackend` (, consumed by  and
+     ) drives Expected via the `BACKEND_TO_GRID_FIELD`
      renames `quantity → count` and `assemblyLength → length`. The
      ASSEMBLY create-POST returns `count` and `length` at the top
      level of the response object, so applying those renames would
@@ -535,7 +535,7 @@ In addition to the per-row dynamic verifications:
      silent-pass class this verifier was written to close.
    - `verifyRowFromBackend` is parent-grid-scoped and has no
      analogue for the `#takeoff-audit-trail-assembly-detail-grid-`
-     `container` detail grid that HON-38420 must verify against.
+     `container` detail grid that  must verify against.
      The dynamic verifier serves both via its `scope` parameter.
    - The negative-space WBS contract (`expectWbsCellsEmpty`) IS
      reused verbatim — see the parent-verification block. The
@@ -545,7 +545,7 @@ In addition to the per-row dynamic verifications:
    Future direction: file a housekeeping ticket
    (`TODO(HON-XXXXX)` in the spec) to either (a) extend
    `BACKEND_TO_GRID_FIELD` with an assembly-specific mapping and
-   migrate this spec + HON-38340 onto `verifyRowFromBackend`, or
+   migrate this spec +  onto `verifyRowFromBackend`, or
    (b) promote `verifyRowAgainstApi` to a sibling POM method that
    both assemblies and non-assemblies can share. Whichever option
    the team picks, the migration replaces the body of the
@@ -571,7 +571,7 @@ In addition to the per-row dynamic verifications:
    net-new code is a POM extension on `AssembliesTabPage` for the
    drilldown walker (`drillToFirstLeaf()` + supporting helpers). The
    provider dropdown, results-grid selection, Takeoff button, and
-   side-panel interactions are reused verbatim from HON-38340.
+   side-panel interactions are reused verbatim from .
 
 3. **The assembly under test is catalog-discovered, not hardcoded.**
    The walker's contract is "always pick the first child at each
@@ -583,7 +583,7 @@ In addition to the per-row dynamic verifications:
    runtime (from the first-result row) and uses that string as the
    audit-trail row-lookup key.
 
-4. **`length = 12.5` is intentionally decimal.** HON-38340 used
+4. **`length = 12.5` is intentionally decimal.**  used
    `length = 10` (whole number); using a decimal here covers the
    dx-number-box format/parse path that a whole-number value never
    exercises (locale decimal separator, internal `value` ↔ displayed

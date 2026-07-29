@@ -10,13 +10,17 @@ validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-data-grid-column dataField="frequency" caption="Frequency" cellTemplate="itemFrequencyCellTemplate"></dxi-data-grid-column>
+    <dxi-data-grid-column
+      dataField="frequency"
+      caption="Frequency"
+      cellTemplate="itemFrequencyCellTemplate"
+    ></dxi-data-grid-column>
     <mep-assembly-item-frequency-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
     ></mep-assembly-item-frequency-cell-template>
   </dx-data-grid>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   dataSource = [
@@ -43,9 +47,7 @@ describe('AssemblyItemFrequencyCellTemplateComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [WrapperComponent, AssemblyItemFrequencyCellTemplateComponent],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

@@ -12,18 +12,24 @@ describe('PdfUtils', () => {
 
   beforeEach(() => {
     pdfDocumentProxy = {
-      getPage: jest.fn().mockName('getPage').mockImplementation(function () {
-        return Promise.resolve(pdfPageProxy);
-      }) as any,
+      getPage: jest
+        .fn()
+        .mockName('getPage')
+        .mockImplementation(function () {
+          return Promise.resolve(pdfPageProxy);
+        }) as any,
     } as PDFDocumentProxy;
 
     pdfPageProxy = {
-      getViewport: jest.fn().mockName('getViewport').mockImplementation(function ({ scale, offsetX, offsetY }) {
-        if (offsetX || offsetY) {
-          return { height: 100 * scale + offsetX, width: 200 * scale + offsetY };
-        }
-        return { height: 100 * scale, width: 200 * scale };
-      }) as any,
+      getViewport: jest
+        .fn()
+        .mockName('getViewport')
+        .mockImplementation(function ({ scale, offsetX, offsetY }) {
+          if (offsetX || offsetY) {
+            return { height: 100 * scale + offsetX, width: 200 * scale + offsetY };
+          }
+          return { height: 100 * scale, width: 200 * scale };
+        }) as any,
     } as PDFPageProxy;
 
     pdfLoader = MockService(PdfLoader);

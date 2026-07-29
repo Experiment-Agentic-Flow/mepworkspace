@@ -25,7 +25,6 @@ export class AssemblyEffects {
   private runBuilderService = inject(RunBuilderService);
   private viewerIntegration = inject(ViewerIntegrationService);
 
-
   // ============================================
   // LOAD ASSEMBLY DATA
   // ============================================
@@ -86,19 +85,9 @@ export class AssemblyEffects {
   );
 
   /**
-   * Load assemblies from the model.
-   *
-   * Primary approach: Check if pre-existing spools were detected from element-level
-   * "Spool Tag" properties. In iframe mode, the viewer-3d component requests the
-   * connectivity index from the iframe and feeds the raw entity data to
-   * ConnectedElementSelectionService.buildSpoolIndexFromRawData() BEFORE dispatching
-   * this action. So by the time we get here, the spool caches are already populated.
-   *
-   * In non-iframe mode (direct viewer access), we try building the full connectivity
-   * index on-demand via buildIndexForCurrentModel().
-   *
-   * Fallback: Try model-level property sets (FAB_Assembly, FAB_Spool, etc.)
-   * via the original ViewerIntegrationService approach.
+   * Load assemblies from the model. Auto-detection from model spool tags /
+   * property sets is disabled — assemblies come exclusively from the seed
+   * registry (mergeRegistrySeedForModel) or are created manually by the user.
    */
   private async loadAssembliesFromModel(_modelId: string): Promise<IFabItem[]> {
     // Auto-detection of assemblies from model spool tags is disabled.
@@ -410,10 +399,14 @@ export class AssemblyEffects {
       switchMap((action) => {
         try {
           const vdcDue = action.request.vdcDueDate
-            ? (action.request.vdcDueDate instanceof Date ? action.request.vdcDueDate : new Date(action.request.vdcDueDate))
+            ? action.request.vdcDueDate instanceof Date
+              ? action.request.vdcDueDate
+              : new Date(action.request.vdcDueDate)
             : undefined;
           const fabStart = action.request.fabricationStartDate
-            ? (action.request.fabricationStartDate instanceof Date ? action.request.fabricationStartDate : new Date(action.request.fabricationStartDate))
+            ? action.request.fabricationStartDate instanceof Date
+              ? action.request.fabricationStartDate
+              : new Date(action.request.fabricationStartDate)
             : undefined;
 
           const wp: IFabItem = {
@@ -462,14 +455,16 @@ export class AssemblyEffects {
           if (action.request.tags !== undefined) updates.tags = action.request.tags;
           if (action.request.materials !== undefined) updates.materials = action.request.materials;
           if (action.request.vdcDueDate !== undefined) {
-            updates.vdcDueDate = action.request.vdcDueDate instanceof Date
-              ? action.request.vdcDueDate
-              : new Date(action.request.vdcDueDate);
+            updates.vdcDueDate =
+              action.request.vdcDueDate instanceof Date
+                ? action.request.vdcDueDate
+                : new Date(action.request.vdcDueDate);
           }
           if (action.request.fabricationStartDate !== undefined) {
-            updates.fabricationStartDate = action.request.fabricationStartDate instanceof Date
-              ? action.request.fabricationStartDate
-              : new Date(action.request.fabricationStartDate);
+            updates.fabricationStartDate =
+              action.request.fabricationStartDate instanceof Date
+                ? action.request.fabricationStartDate
+                : new Date(action.request.fabricationStartDate);
           }
           if (action.request.status !== undefined) {
             updates.fabDataWorkPackage = { status: action.request.status };

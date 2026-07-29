@@ -1,3 +1,10 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
 .flex-1 {
   flex: 1;
 }
@@ -27,6 +34,14 @@
   @extend .gap-25;
   padding-left: 10px;
   padding-right: 10px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+
+  mep-branch-search-grid {
+    min-height: 0;
+  }
 }
 
 .search-container {
@@ -84,7 +99,7 @@
 
 .dropdown-label {
   @extend .normal-text;
-  color: #6A6E79;
+  color: #6a6e79;
   font-size: 12px;
   font-weight: 700;
   margin: 0px 0px 8px 5px;
@@ -94,7 +109,7 @@
 .dropdown-container {
   height: 40px;
   border-radius: 8px;
-  border: 1px solid #6A6E79;
+  border: 1px solid #6a6e79;
   margin: 0px 0px 8px;
   padding: 0px 15px;
 }
@@ -104,13 +119,13 @@
   outline-style: solid;
   outline-width: 2px;
   outline-color: #217cbb;
-  border-color: #6A6E79;
+  border-color: #6a6e79;
 }
 
 .dx-texteditor.dx-editor-outlined {
   height: 40px;
   border-radius: 8px;
-  border: 1px solid #6A6E79;
+  border: 1px solid #6a6e79;
   padding-left: 5px;
   padding-right: 5px;
 }
@@ -125,7 +140,7 @@
     padding: 25px;
   }
 
-  .modus-wc-card-title, 
+  .modus-wc-card-title,
   .modus-wc-card-subtitle {
     display: none;
   }
@@ -137,13 +152,13 @@
   .modus-wc-input-label {
     margin-left: 5px;
     padding: 0;
-    color: #6A6E79;
+    color: #6a6e79;
   }
 
   .modus-wc-text-input {
     padding-left: 15px !important;
     padding-right: 15px !important;
-    border-color: #6A6E79;
+    border-color: #6a6e79;
     flex-direction: row-reverse;
 
     &:focus-within {

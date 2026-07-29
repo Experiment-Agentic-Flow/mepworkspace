@@ -1,7 +1,5 @@
 # EstMep - Trade Service Item Takeoff — Length-Based (UI) Test Plan
 
-Jira: HON-38343
-
 ## Application overview
 
 HCUI's Estimate detail page (`/estimate-takeoff`) opens when a user
@@ -18,11 +16,11 @@ a left sidebar of takeoff sources:
   enters here.
 - **Favourites** — `#favoritesTakeoff`.
 - **Assemblies** — `#assembliesTakeoff` (covered separately by
-  `estimate-assembly-takeoff.spec.ts`, landed on develop via HON-38340).
+  `estimate-assembly-takeoff.spec.ts`, landed on develop.
 - **Estimate Assemblies** — `#estimateAssembliesTakeoff`.
 - **Estimate Items** (local items grid) — `#estimateTakeoffCustomItem`,
   labeled `estimateItemText` → "Estimate Items". This is the
-  Create-from-scratch surface; HON-38253 / HON-38322 exercise it. NOT
+  Create-from-scratch surface; exercise it. NOT
   the same as the **Items** tab above.
 - **Audit Trail** — `#estimateTakeoffAuditTrail`.
 
@@ -52,16 +50,16 @@ The **Library Takeoff** side panel (`#libraryTakeoffPanel`,
 once a result row is selected and Takeoff clicked. Key controls used
 by this scenario:
 
-| Field             | Selector                                                          | Notes                                                                          |
-|-------------------|-------------------------------------------------------------------|--------------------------------------------------------------------------------|
-| Measure type      | `ng-select#measureType` (also `[data-test-select="measureType"]`) | Visible on this surface (`isMeasureTypeVisible="true"`); defaults to "Length Based" for length-based catalog items like THHN-2-RED-STR-AL-1000R. |
-| Length            | `[data-test-input="length"]` → inner `<input>`                    | Mounted when `measureType === 'length'`; this scenario enters here.             |
-| Count             | `[data-test-input="count"]` → inner `<input>`                     | Mounted when `measureType === 'count'`; out of scope for HON-38343.            |
-| Commit            | `#submitButton` (also `[data-test-button="commit"]`)              | Inherited from `<mep-takeoff-panel>`; same id as every other takeoff side panel. |
+| Field        | Selector                                                          | Notes                                                                                                                                            |
+| ------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Measure type | `ng-select#measureType` (also `[data-test-select="measureType"]`) | Visible on this surface (`isMeasureTypeVisible="true"`); defaults to "Length Based" for length-based catalog items like THHN-2-RED-STR-AL-1000R. |
+| Length       | `[data-test-input="length"]` → inner `<input>`                    | Mounted when `measureType === 'length'`; this scenario enters here.                                                                              |
+| Count        | `[data-test-input="count"]` → inner `<input>`                     | Mounted when `measureType === 'count'`; out of scope.                                                                              |
+| Commit       | `#submitButton` (also `[data-test-button="commit"]`)              | Inherited from `<mep-takeoff-panel>`; same id as every other takeoff side panel.                                                                 |
 
 The **Audit Trail** grid (`#auditTrailGrid`) renders 21 columns by
 default for the NA Electrical region. This scenario asserts a
-deliberately small subset — see *Expected outcomes* below.
+deliberately small subset — see _Expected outcomes_ below.
 
 ## Backend flow
 
@@ -79,7 +77,7 @@ since it has no drawings):
    properties, `priceOrigin`, `unitPrice`, `laborOrigin`,
    `laborType`).
 3. The orchestrator's `GenerateLineItemOrchestratorEffects
-   .generateEstimateLineItem$` enriches the partial with takeoff +
+.generateEstimateLineItem$` enriches the partial with takeoff +
    drawing + estimate + WBS data and (no-annotation branch) dispatches
    `EstimateTakeoffAction.createLineItem({ item })`.
 4. `createLineItem` calls
@@ -91,7 +89,7 @@ since it has no drawings):
    length quantity we typed.
 
 This is the SAME endpoint as the count-based Trade Service takeoff flow
-(HON-38344) — the orchestrator de-duplicates the no-annotation path.
+the orchestrator de-duplicates the no-annotation path.
 The practical difference for the test is that the payload carries the
 quantity in the length dimension rather than count, and the measure-type
 dropdown defaults to "Length Based" for length-based catalog items.
@@ -128,7 +126,7 @@ UI test starts from a deterministic blank Estimate.
 
 1. Navigate to `/all-estimates` and wait for the seeded Estimate row
    to surface (same deterministic "grid has fresh data" signal that
-   HON-38253 documents).
+   documents).
 2. Double-click the seeded Estimate's row to reach `/estimate-takeoff`
    (the resilient `BasePage.resilientDblClickRow` handles the
    `loadAndSelectEstimate` → router-navigate orchestration; see
@@ -151,7 +149,7 @@ UI test starts from a deterministic blank Estimate.
    NOT fire the create POST yet.
 7. Register a `page.waitForResponse(...)` listener for
    `POST /estimatelineitem/v1/{estimateId}/components/create`
-   **before** the Takeoff / Commit clicks below — HON-38228
+   **before** the Takeoff / Commit clicks below — 
    race-prevention.
 8. Click **Takeoff** (`#buttonAddItem`). The Library Takeoff side
    panel (`#libraryTakeoffPanel`) opens.
@@ -199,7 +197,7 @@ UI test starts from a deterministic blank Estimate.
   ```ts
   await auditTrail.verifyRowFromBackend(created, {
     extraInvariants: {
-      catalog: "Trade Service",
+      catalog: 'Trade Service',
       count: 0,
       length: lengthQuantity,
     },
@@ -207,7 +205,6 @@ UI test starts from a deterministic blank Estimate.
   ```
 
   Null-value handling (also documented in `audit-trail-fields.ts`):
-
   - **Text-typed null/undefined** backend values are asserted as
     `""` (empty cell).
   - **Numeric-typed null/undefined** backend values are silently
@@ -234,6 +231,6 @@ UI test starts from a deterministic blank Estimate.
   for emptiness via `expectWbsCellsEmpty`, but full WBS coverage
   is out of scope.
 - **Count-based Trade Service items.** Covered separately by
-  `estimate-trade-service-item-takeoff.spec.ts` (HON-38344).
+  `estimate-trade-service-item-takeoff.spec.ts` .
 - **Graphical/annotation takeoff.** The seed estimate has no
   drawings; annotation-based length takeoff is not exercised here.

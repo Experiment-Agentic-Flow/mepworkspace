@@ -27,7 +27,7 @@ export class BidBreakdownService {
 
   getBidBreakdownsWithSagaState(bidBreakdownDefinitionId: string): Observable<BidBreakdownResponse> {
     return this.httpClient.get<BidBreakdownResponse>(
-      `${this.closeoutBaseUri}/bidbreakdown/with-saga-state?estimateId=${this.estimatesApi.selectedEstimateId()}&bidBreakdownDefinitionId=${bidBreakdownDefinitionId}`
+      `${this.closeoutBaseUri}/bidbreakdown/with-status?estimateId=${this.estimatesApi.selectedEstimateId()}&bidBreakdownDefinitionId=${bidBreakdownDefinitionId}`
     );
   }
 

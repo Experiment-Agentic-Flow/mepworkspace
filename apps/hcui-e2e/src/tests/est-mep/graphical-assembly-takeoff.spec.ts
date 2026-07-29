@@ -2,245 +2,41 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-// spec: HON-38494 — Drawing-backed assembly takeoff using the shared
+// spec:  — Drawing-backed assembly takeoff using the shared
 //       drawing-bearing estimate provisioned by drawing-seed.spec.ts
-//       (HON-38503).
+//      .
 // seed: src/tests/est-mep/drawing-seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
-import { EstimatePage } from "../../pages/estimate.page";
-import { GraphicalTakeoffCanvasPage } from "../../pages/graphical-takeoff-canvas.page";
+import { test, expect } from '../../fixtures/index';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { AuditTrailGridPage } from '../../pages/audit-trail-grid.page';
+import { EstimatePage } from '../../pages/estimate.page';
+import { GraphicalTakeoffCanvasPage } from '../../pages/graphical-takeoff-canvas.page';
+import { normalizeCellText, verifyAssemblyDetailChildren } from '../../utils/audit-trail-assertions';
 
 /**
  * The count-based Trimble Assembly to search and take off.
  * Must exist in the Topaz catalog for the user's region/industry
  * (NA Electrical on the stg tenant the seed runs against).
- */
-const SEARCH_TERM = '30A 250/600V Non-Fusible Safety Switch NEMA 1';
-
-/* ─── Dynamic audit-trail row verifier ──────────────────────────────────────
  *
- * Verbatim copy of the module-scoped helper from
- * TrimbleAssembliesDrilldownTakeoff.spec.ts (HON-38420). Both parent and
- * child rows go through this verifier: it discovers every rendered
- * `data-test-field`, looks up each value on the API record (top-level or
- * dot-path), and applies a type-aware comparison.
+ * Populated in `test.beforeAll` (not at module scope) so a missing/blank
+ * `testData` key in the active environment JSON only fails THIS spec's
+ * tests, rather than throwing while Playwright imports every matching spec
+ * file during test discovery — which can abort collection for unrelated
+ * spec files.
  */
+let SEARCH_TERM: string;
 
-interface FieldDiff {
-  readonly field: string;
-  readonly apiValue: unknown;
-  readonly cellText: string;
-  readonly reason: string;
-}
-
-function getByPath(obj: Record<string, unknown>, path: string): unknown {
-  return path.split(".").reduce<unknown>((acc, key) => {
-    if (acc == null || typeof acc !== "object") return undefined;
-    return (acc as Record<string, unknown>)[key];
-  }, obj);
-}
-
-function flattenApiObject(
-  obj: Record<string, unknown>
-): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  const visit = (value: unknown, prefix: string): void => {
-    if (
-      value == null ||
-      typeof value !== "object" ||
-      Array.isArray(value)
-    ) {
-      if (prefix !== "") out[prefix] = value;
-      return;
-    }
-    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      visit(v, prefix === "" ? k : `${prefix}.${k}`);
-    }
-  };
-  visit(obj, "");
-  return out;
-}
-
-function looksLikeNullOrZero(text: string): boolean {
-  if (text === "") return true;
-  const stripped = text.replace(/,/g, "");
-  const num = Number(stripped);
-  return Number.isFinite(num) && Math.abs(num) < 0.005;
-}
-
-interface DynamicVerifyOpts {
-  readonly auditTrail: AuditTrailGridPage;
-  readonly apiRecord: Record<string, unknown>;
-  readonly scope: "parent" | "detail";
-  readonly rowIdentifierValue: string;
-  readonly skipFields?: ReadonlySet<string>;
-  readonly derivedFields?: Record<
-    string,
-    (api: Record<string, unknown>) => unknown
-  >;
-  readonly preSnapshotCells?: Readonly<Record<string, string>>;
-  readonly timeout?: number;
-  readonly contextLabel: string;
-}
-
-async function verifyRowAgainstApi(opts: DynamicVerifyOpts): Promise<void> {
-  const {
-    auditTrail,
-    apiRecord,
-    scope,
-    rowIdentifierValue,
-    skipFields = new Set<string>(),
-    derivedFields = {},
-    timeout = 60_000,
-    contextLabel,
-    preSnapshotCells,
-  } = opts;
-
-  await expect
-    .poll(
-      async () =>
-        (await auditTrail.getAllVisibleFieldsForGrid(scope)).length,
-      {
-        timeout: 30_000,
-        message:
-          `[${contextLabel}] The ${scope} audit-trail grid never rendered ` +
-          `any columns within 30s.`,
-      }
-    )
-    .toBeGreaterThan(0);
-
-  const flatApi = flattenApiObject(apiRecord);
-  for (const [field, deriveFn] of Object.entries(derivedFields)) {
-    flatApi[field] = deriveFn(apiRecord);
-  }
-
-  const TOLERANCE = 0.005;
-  let lastDiscoveredFields: readonly string[] = [];
-  let lastEligibleFields: readonly string[] = [];
-  let lastComparedFields: readonly string[] = [];
-  let lastSkippedFields: readonly string[] = [];
-
-  await expect
-    .poll(
-      async () => {
-        const allFields = await auditTrail.getAllVisibleFieldsForGrid(scope);
-        const fieldsToVerify = allFields.filter((f) => !skipFields.has(f));
-        lastDiscoveredFields = allFields;
-        lastEligibleFields = fieldsToVerify;
-        const comparedThisIteration: string[] = [];
-        const skippedThisIteration: string[] = [];
-
-        const snapshot =
-          preSnapshotCells !== undefined
-            ? (preSnapshotCells as Record<string, string>)
-            : scope === "parent"
-            ? await auditTrail.getCellValuesForRow(
-                rowIdentifierValue,
-                fieldsToVerify
-              )
-            : await auditTrail.getDetailRowCellValuesForRow(
-                rowIdentifierValue,
-                fieldsToVerify
-              );
-        if (snapshot === null) return null;
-
-        const diffs: FieldDiff[] = [];
-        for (const field of fieldsToVerify) {
-          const apiValue = Object.prototype.hasOwnProperty.call(flatApi, field)
-            ? flatApi[field]
-            : getByPath(apiRecord, field);
-          const cellNorm = AuditTrailGridPage.normalizeCellText(
-            snapshot[field] ?? ""
-          );
-
-          if (apiValue === undefined) {
-            skippedThisIteration.push(field);
-            continue;
-          }
-          if (Array.isArray(apiValue)) {
-            skippedThisIteration.push(field);
-            continue;
-          }
-          if (apiValue === null) {
-            if (!looksLikeNullOrZero(cellNorm)) {
-              diffs.push({
-                field,
-                apiValue,
-                cellText: cellNorm,
-                reason: "api-null-but-cell-nonzero",
-              });
-            }
-            comparedThisIteration.push(field);
-            continue;
-          }
-          if (typeof apiValue === "string") {
-            const apiNorm = AuditTrailGridPage.normalizeCellText(apiValue);
-            if (apiNorm !== cellNorm) {
-              diffs.push({
-                field,
-                apiValue: apiNorm,
-                cellText: cellNorm,
-                reason: "string-mismatch",
-              });
-            }
-            comparedThisIteration.push(field);
-            continue;
-          }
-          if (typeof apiValue === "number") {
-            const stripped = cellNorm.replace(/,/g, "");
-            const cellNum = stripped === "" ? 0 : Number(stripped);
-            if (
-              !Number.isFinite(cellNum) ||
-              Math.abs(apiValue - cellNum) > TOLERANCE
-            ) {
-              diffs.push({
-                field,
-                apiValue,
-                cellText: cellNorm,
-                reason: `number-mismatch (tolerance=${TOLERANCE})`,
-              });
-            }
-            comparedThisIteration.push(field);
-            continue;
-          }
-          skippedThisIteration.push(field);
-        }
-        lastComparedFields = comparedThisIteration;
-        lastSkippedFields = skippedThisIteration;
-        return diffs;
-      },
-      {
-        timeout,
-        message:
-          `[${contextLabel}] Dynamic audit-trail row verification did not converge. ` +
-          `The poll either returned null (row not resolvable) or a non-empty diff array.`,
-      }
-    )
-    .toEqual([]);
-
-  console.log(
-    `[${contextLabel}] coverage: ` +
-      `discovered=${lastDiscoveredFields.length}, ` +
-      `eligible_after_skip_list=${lastEligibleFields.length}, ` +
-      `compared_against_api=${lastComparedFields.length}, ` +
-      `skipped_no_comparable_value=${lastSkippedFields.length} ` +
-      `[${lastSkippedFields.join(", ") || "—"}], ` +
-      `caller_skip_list=${[...skipFields].length} ` +
-      `[${[...skipFields].join(", ")}]. ` +
-      `Compared fields: ${lastComparedFields.join(", ")}.`
-  );
-}
-/* ─── end dynamic verifier ──────────────────────────────────────────────── */
-
-test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
+test.describe(' — Drawing-backed Assembly Takeoff', () => {
   // 10-minute budget: the graphical-takeoff route can take up to 60 s for
   // the drawing background to load on first entry (conversion artefacts
   // are large). Canvas annotation + commit + audit-trail poll add another
   // ~90 s worst-case. The remaining headroom covers retried navigations.
   test.setTimeout(600_000);
+
+  test.beforeAll(async ({ envConfig }) => {
+    SEARCH_TERM = envConfig.testData.trimbleAssemblyNameCanvas;
+  });
 
   let createdLineItemId: string | undefined;
   let createdAnnotationGroupId: string | undefined;
@@ -273,13 +69,13 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     sharedEstimateId = undefined;
   });
 
-  test("take off a count-based assembly on the seeded drawing estimate and verify audit trail", async ({
+  test('take off a count-based assembly on the seeded drawing estimate and verify audit trail', async ({
     page,
     estimatesApi,
     sharedDrawingTakeoffEstimate,
   }) => {
     // The sharedDrawingTakeoffEstimate fixture automatically provisions
-    // the drawing seed if environment IDs are missing (HON-38489 pattern).
+    // the drawing seed if environment IDs are missing ( pattern).
     // By the time we reach here, the fixture has ensured the IDs are set.
     sharedEstimateId = sharedDrawingTakeoffEstimate.estimateId;
     const projectId = sharedDrawingTakeoffEstimate.projectId;
@@ -366,9 +162,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     // the orchestrator response adds no value and was the source of the
     // TimeoutError. Verification is done directly against the audit trail.
     await canvas.commitViaContextMenu();
-    console.log(
-      `[graphical-assembly-takeoff] Commit clicked; waiting for audit-trail row.`
-    );
+    console.log(`[graphical-assembly-takeoff] Commit clicked; waiting for audit-trail row.`);
 
     // -------------------------------------------------------------------------
     // Step 6b: Audit trail — parent row + child row verification.
@@ -377,7 +171,7 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     // sync assembly POST in that no full IEstimateLineItem is returned inline.
     // Parent fields are asserted from known interaction values (origin, count,
     // catalog, drawingId). Children are verified dynamically against the
-    // expansion GET response — same pattern as HON-38420
+    // expansion GET response — same pattern as 
     // (TrimbleAssembliesDrilldownTakeoff.spec.ts).
     // -------------------------------------------------------------------------
     const auditTrail = await estimatePage.openAuditTrailTab();
@@ -386,15 +180,12 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     // The orchestrator processes asynchronously; allow up to 120 s for the row
     // to materialise (previously gated by the orchestrator waitForResponse).
     await expect
-      .poll(
-        async () => auditTrail.rowByDescription(SEARCH_TERM).count(),
-        {
-          timeout: 120_000,
-          message:
-            `[graphical-assembly-takeoff] Audit trail parent row for ` +
-            `"${SEARCH_TERM}" never appeared within 120 s after graphical commit.`,
-        }
-      )
+      .poll(async () => auditTrail.rowByDescription(SEARCH_TERM).count(), {
+        timeout: 120_000,
+        message:
+          `[graphical-assembly-takeoff] Audit trail parent row for ` +
+          `"${SEARCH_TERM}" never appeared within 120 s after graphical commit.`,
+      })
       .toBeGreaterThan(0);
 
     // Resolve the parent row by full row-signal match (NOT first description
@@ -402,61 +193,22 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     // description from prior runs, and getCellValuesForRow()/expandRowByDescription()
     // are first-match by description. We therefore lock onto the row that has
     // all expected parent characteristics for THIS graphical commit.
-    const findParentRowIndex = async (): Promise<number> => {
-      const normalize = AuditTrailGridPage.normalizeCellText;
-      const descriptions = await auditTrail.itemDescriptionCells.allInnerTexts();
-      const origins = await auditTrail.grid
-        .locator('[data-test-field="origin"]')
-        .allInnerTexts();
-      const catalogs = await auditTrail.grid
-        .locator('[data-test-field="catalog"]')
-        .allInnerTexts();
-      const counts = await auditTrail.grid
-        .locator('[data-test-field="count"]')
-        .allInnerTexts();
-      const drawingIds = await auditTrail.grid
-        .locator('[data-test-field="drawingId"]')
-        .allInnerTexts();
-
-      const rowCount = Math.min(
-        descriptions.length,
-        origins.length,
-        catalogs.length,
-        counts.length,
-        drawingIds.length
-      );
-      // Scan from the LAST row backwards so we always prefer the most recently
-      // committed row. On a shared estimate with orphaned rows from previous
-      // failed runs, the newest row is at the highest index (audit trail is
-      // oldest-first). Picking the oldest matching row would target a row whose
-      // DevExtreme detail DataSource is already cached in-memory, causing the
-      // expansion GET to be skipped.
-      for (let i = rowCount - 1; i >= 0; i--) {
-        const description = normalize(descriptions[i]);
-        const catalog = normalize(catalogs[i]);
-        const drawingId = normalize(drawingIds[i]);
-        const count = counts[i] === "" ? 0 : Number(counts[i].replace(/,/g, ""));
-
-        if (
-          description === normalize(SEARCH_TERM) &&
-          catalog === "Trimble Assemblies" &&
-          Number.isFinite(count) &&
-          count === 2 &&
-          drawingId !== "No drawing"
-        ) {
-          return i;
-        }
-      }
-      return -1;
-    };
+    // Delegates to the atomic evaluateAll-based POM method — replaces the
+    // TOCTOU-susceptible multi-read closure (separate allInnerTexts() calls
+    // per field) with a single browser-side evaluateAll pass, and aligns with
+    // graphical-assemblies-drilldown-takeoff.spec.ts.
+    const findParentRowIndex = () =>
+      auditTrail.findParentRowIndex({
+        description: SEARCH_TERM,
+        catalog: 'Trimble Assemblies',
+        count: 2,
+        requiresDrawing: true,
+      });
 
     // Row-count delta — proves this run added a new event row even when
     // older rows with the same description exist in the shared estimate.
     await expect
-      .poll(
-        async () => auditTrail.itemDescriptionCells.count(),
-        { timeout: 60_000 }
-      )
+      .poll(async () => auditTrail.itemDescriptionCells.count(), { timeout: 60_000 })
       .toBeGreaterThanOrEqual(rowCountBefore + 1);
 
     // Parent row assertions and selection: wait until at least one row
@@ -493,10 +245,8 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
     // `estimate-line-item.service.ts`).
     // -------------------------------------------------------------------------
     const targetCell = auditTrail.itemDescriptionCells.nth(parentRowIndex);
-    const parentRow = targetCell.locator(
-      "xpath=ancestor::tr[contains(@class, 'dx-data-row')][1]"
-    );
-    const expandCell = parentRow.locator(".dx-command-expand");
+    const parentRow = targetCell.locator("xpath=ancestor::tr[contains(@class, 'dx-data-row')][1]");
+    const expandCell = parentRow.locator('.dx-command-expand');
     await expect(expandCell).toBeVisible({ timeout: 5_000 });
 
     // Read the DevExtreme row key (= line item id) at parentRowIndex via JS.
@@ -506,15 +256,14 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
       // Fall back to fetching the audit trail via API and finding the newest
       // matching row by description + drawing id combination.
       console.log(
-        `[graphical-assembly-takeoff] Orchestrator returned no id — ` +
-          `resolving line item id from audit trail API...`
+        `[graphical-assembly-takeoff] Orchestrator returned no id — ` + `resolving line item id from audit trail API...`
       );
       const auditItems = await estimatesApi.getAuditTrailItems(estimateId);
       console.log(
         `[graphical-assembly-takeoff] Audit trail API returned ${auditItems.length} rows. ` +
           `Last 3 rows: ${JSON.stringify(auditItems.slice(-3), null, 0)}`
       );
-      const normalize = AuditTrailGridPage.normalizeCellText;
+      const normalize = normalizeCellText;
       // The API returns rows newest-first. Scan from index 0 to pick the most
       // recently committed row matching SEARCH_TERM with a non-empty drawingId.
       // NOTE: `catalog` in the API is "Assemblies" (the UI maps it to
@@ -522,24 +271,24 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
       // holds the count (not a `count` field).
       for (let i = 0; i < auditItems.length; i++) {
         const item = auditItems[i] as Record<string, unknown>;
-        const desc = typeof item.itemDescription === "string" ? normalize(item.itemDescription) : "";
-        const drawingId = typeof item.drawingId === "string" ? item.drawingId : "";
-        const assemblyCount = typeof item.assemblyCount === "number" ? item.assemblyCount : -1;
+        const desc = typeof item.itemDescription === 'string' ? normalize(item.itemDescription) : '';
+        const drawingId = typeof item.drawingId === 'string' ? item.drawingId : '';
+        const assemblyCount = typeof item.assemblyCount === 'number' ? item.assemblyCount : -1;
         if (
           desc === normalize(SEARCH_TERM) &&
           assemblyCount === 2 &&
-          drawingId !== "" &&
-          typeof item.id === "string" &&
+          drawingId !== '' &&
+          typeof item.id === 'string' &&
           item.id
         ) {
           createdLineItemId = item.id;
           // Also capture annotationGroupId if not already set.
-          if (!createdAnnotationGroupId && typeof item.annotationGroupId === "string" && item.annotationGroupId) {
+          if (!createdAnnotationGroupId && typeof item.annotationGroupId === 'string' && item.annotationGroupId) {
             createdAnnotationGroupId = item.annotationGroupId;
           }
           console.log(
             `[graphical-assembly-takeoff] Resolved line item id from audit trail API: "${createdLineItemId}" ` +
-              `(annotationGroupId="${createdAnnotationGroupId ?? "n/a"}")`
+              `(annotationGroupId="${createdAnnotationGroupId ?? 'n/a'}")`
           );
           break;
         }
@@ -563,15 +312,10 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
       `[graphical-assembly-takeoff] Fetching assembly contents via API ` +
         `for assemblyLineItemId="${createdLineItemId}"...`
     );
-    const expansionChildren = (await estimatesApi.getAssemblyContents(estimateId, createdLineItemId)) as readonly {
-      readonly id?: unknown;
-      readonly itemDescription?: unknown;
-      readonly catalogNumber?: unknown;
-      readonly sizeString?: unknown;
-      readonly manufacturer?: unknown;
-      readonly measureType?: unknown;
-      readonly quantity?: unknown;
-    }[];
+    const expansionChildren = (await estimatesApi.getAssemblyContents(
+      estimateId,
+      createdLineItemId
+    )) as readonly Record<string, unknown>[];
 
     expect(
       Array.isArray(expansionChildren),
@@ -585,80 +329,15 @@ test.describe("HON-38494 — Drawing-backed Assembly Takeoff", () => {
         `every Trimble assembly in the catalog has at least one component.`
     ).toBeGreaterThan(0);
 
-    // `length` / `count` in the detail grid are derived from measureType +
-    // quantity by the column definition — not direct top-level API fields.
-    // Mirrors TrimbleAssembliesDrilldownTakeoff.spec.ts.
-    const lengthCountDerivations: Record<
-      string,
-      (api: Record<string, unknown>) => unknown
-    > = {
-      length: (api) => {
-        const m =
-          typeof api.measureType === "string"
-            ? api.measureType.toLowerCase()
-            : "";
-        return m === "length" && typeof api.quantity === "number"
-          ? api.quantity
-          : null;
-      },
-      count: (api) => {
-        const m =
-          typeof api.measureType === "string"
-            ? api.measureType.toLowerCase()
-            : "";
-        return m === "count" && typeof api.quantity === "number"
-          ? api.quantity
-          : null;
-      },
-    };
-
-    const detailSkipFields = new Set(["catalog", "priceOrigin", "drawingId"]);
-    const detailSnapshot = await auditTrail.snapshotAllAssemblyDetailRows();
-
-    // Positional cardinality — DOM rows must match API expansion count.
-    expect(
-      detailSnapshot.length,
-      `[graphical-assembly-takeoff] Cardinality mismatch — expansion GET returned ` +
-        `${expansionChildren.length} children but the detail grid rendered ` +
-        `${detailSnapshot.length} rows.`
-    ).toBe(expansionChildren.length);
-
-    // Per-child dynamic verification — positional (not by description) to
-    // handle assemblies with duplicate-description components correctly.
-    for (let i = 0; i < expansionChildren.length; i++) {
-      const child = expansionChildren[i];
-      const domRow = detailSnapshot[i];
-      const childDescription =
-        typeof child.itemDescription === "string" ? child.itemDescription : "";
-      expect(
-        childDescription,
-        `[graphical-assembly-takeoff] Expansion GET item at index ${i} is missing ` +
-          `an itemDescription. id=${JSON.stringify(child.id)}`
-      ).toBeTruthy();
-
-      // Positional sanity: description at API index i must match grid row i.
-      const expectedDescription =
-        AuditTrailGridPage.normalizeCellText(childDescription);
-      expect(
-        domRow.itemDescription,
-        `[graphical-assembly-takeoff:child[${i}]] Positional description mismatch — ` +
-          `grid row ${i} renders "${domRow.itemDescription}" but API child ${i} has ` +
-          `"${expectedDescription}". Sort-order drift between API and grid.`
-      ).toBe(expectedDescription);
-
-      await verifyRowAgainstApi({
-        auditTrail,
-        apiRecord: child as unknown as Record<string, unknown>,
-        scope: "detail",
-        rowIdentifierValue: childDescription,
-        preSnapshotCells: domRow.cells,
-        skipFields: detailSkipFields,
-        derivedFields: lengthCountDerivations,
-        contextLabel: `graphical-assembly-takeoff:child[index=${i},id=${
-          typeof child.id === "string" ? child.id : "?"
-        }]`,
-      });
-    }
+    // Detail-children verification (Comment 8: extracted to shared helper).
+    // lengthCountDerivations, detailSkipFields, and the per-child positional
+    // loop are shared with graphical-assemblies-drilldown-takeoff.spec.ts and
+    // trimble-assemblies-drilldown-takeoff.spec.ts via verifyAssemblyDetailChildren.
+    await verifyAssemblyDetailChildren({
+      auditTrail,
+      children: expansionChildren,
+      contextLabel: 'graphical-assembly-takeoff',
+    });
 
     // -------------------------------------------------------------------------
     // Step 7: Delete the line item via API (cleanup).

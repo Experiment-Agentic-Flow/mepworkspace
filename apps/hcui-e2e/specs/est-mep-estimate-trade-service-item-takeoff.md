@@ -1,7 +1,5 @@
 # EstMep - Trade Service Item Takeoff (UI) Test Plan
 
-Jira: HON-38344
-
 ## Application overview
 
 HCUI's Estimate detail page (`/estimate-takeoff`) opens when a user
@@ -18,11 +16,11 @@ a left sidebar of takeoff sources:
   enters here.
 - **Favourites** — `#favoritesTakeoff`.
 - **Assemblies** — `#assembliesTakeoff` (covered separately by
-  `estimate-assembly-takeoff.spec.ts`, landed on develop via HON-38340).
+  `estimate-assembly-takeoff.spec.ts`, landed on develop).
 - **Estimate Assemblies** — `#estimateAssembliesTakeoff`.
 - **Estimate Items** (local items grid) — `#estimateTakeoffCustomItem`,
   labeled `estimateItemText` → "Estimate Items". This is the
-  Create-from-scratch surface; HON-38253 / HON-38322 exercise it. NOT
+  Create-from-scratch surface; exercise it. NOT
   the same as the **Items** tab above.
 - **Audit Trail** — `#estimateTakeoffAuditTrail`.
 
@@ -56,16 +54,16 @@ The **Library Takeoff** side panel (`#libraryTakeoffPanel`,
 once a result row is selected and Takeoff clicked. Key controls used
 by this scenario:
 
-| Field             | Selector                                                          | Notes                                                                          |
-|-------------------|-------------------------------------------------------------------|--------------------------------------------------------------------------------|
-| Measure type      | `ng-select#measureType` (also `[data-test-select="measureType"]`) | Visible on this surface (`isMeasureTypeVisible="true"`); defaults to "Count Based" for count-based catalog items like TP7102. |
-| Count             | `[data-test-input="count"]` → inner `<input>`                     | Mounted when `measureType === 'count'`; the length input is NOT mounted in this mode. |
-| Length            | `[data-test-input="length"]` → inner `<input>`                    | Mounted when `measureType === 'length'`; out of scope for HON-38344.            |
-| Commit            | `#submitButton` (also `[data-test-button="commit"]`)              | Inherited from `<mep-takeoff-panel>`; same id as every other takeoff side panel. |
+| Field        | Selector                                                          | Notes                                                                                                                         |
+| ------------ | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Measure type | `ng-select#measureType` (also `[data-test-select="measureType"]`) | Visible on this surface (`isMeasureTypeVisible="true"`); defaults to "Count Based" for count-based catalog items like TP7102. |
+| Count        | `[data-test-input="count"]` → inner `<input>`                     | Mounted when `measureType === 'count'`; the length input is NOT mounted in this mode.                                         |
+| Length       | `[data-test-input="length"]` → inner `<input>`                    | Mounted when `measureType === 'length'`; out of scope.                                                          |
+| Commit       | `#submitButton` (also `[data-test-button="commit"]`)              | Inherited from `<mep-takeoff-panel>`; same id as every other takeoff side panel.                                              |
 
 The **Audit Trail** grid (`#auditTrailGrid`) renders 21 columns by
 default for the NA Electrical region. This scenario asserts a
-deliberately small subset — see *Expected outcomes* below.
+deliberately small subset — see _Expected outcomes_ below.
 
 ## Backend flow
 
@@ -83,7 +81,7 @@ since it has no drawings):
    properties, `priceOrigin`, `unitPrice`, `laborOrigin`,
    `laborType`).
 3. The orchestrator's `GenerateLineItemOrchestratorEffects
-   .generateEstimateLineItem$` enriches the partial with takeoff +
+.generateEstimateLineItem$` enriches the partial with takeoff +
    drawing + estimate + WBS data and (no-annotation branch) dispatches
    `EstimateTakeoffAction.createLineItem({ item })`.
 4. `createLineItem` calls
@@ -95,7 +93,7 @@ since it has no drawings):
    count we typed.
 
 This is the SAME endpoint as the custom-item Create + Takeoff flow
-(HON-38253 / HON-38322) — the orchestrator de-duplicates the
+— the orchestrator de-duplicates the
 no-annotation path. The only practical difference for the test is
 that the payload's `itemDescription`, `catalogNumber`,
 `componentProperties.*`, and pricing fields come from the catalog
@@ -133,7 +131,7 @@ UI test starts from a deterministic blank Estimate.
 
 1. Navigate to `/all-estimates` and wait for the seeded Estimate row
    to surface (same deterministic "grid has fresh data" signal that
-   HON-38253 documents).
+   documents).
 2. Double-click the seeded Estimate's row to reach `/estimate-takeoff`
    (the resilient `BasePage.resilientDblClickRow` handles the
    `loadAndSelectEstimate` → router-navigate orchestration; see
@@ -156,7 +154,7 @@ UI test starts from a deterministic blank Estimate.
    NOT fire the create POST yet.
 7. Register a `page.waitForResponse(...)` listener for
    `POST /estimatelineitem/v1/{estimateId}/components/create`
-   **before** the Takeoff / Commit clicks below — HON-38228
+   **before** the Takeoff / Commit clicks below — 
    race-prevention. The listener is registered here (rather than
    immediately before the Commit click in step 8) so a future
    refactor that consolidates the two clicks does not need to
@@ -206,7 +204,6 @@ UI test starts from a deterministic blank Estimate.
   the full validator contract.
 
   The single call expands to:
-
   - A **cardinality guard** asserting exactly one row matches
     `itemDescription` (after the value-match poll has settled, so a
     stale duplicate cannot satisfy the count check before the new
@@ -232,12 +229,11 @@ UI test starts from a deterministic blank Estimate.
 
     ```ts
     await auditTrail.verifyRowFromBackend(created, {
-      extraInvariants: { catalog: "Trade Service" },
+      extraInvariants: { catalog: 'Trade Service' },
     });
     ```
 
   Null-value handling (also documented in `audit-trail-fields.ts`):
-
   - **Text-typed null/undefined** backend values are asserted as
     `""` (empty cell). The "null → empty cell" rendering rule is
     itself verified; if the UI ever switches to `"N/A"`, `"(blank)"`,
@@ -296,7 +292,7 @@ UI test starts from a deterministic blank Estimate.
   for emptiness via `expectWbsCellsEmpty`, but full WBS coverage
   (subscribing the seed estimate to real trees and asserting
   populated values) is out of scope; tracked separately. See
-  *Expected outcomes* above and the WBS block in
+  _Expected outcomes_ above and the WBS block in
   `audit-trail-fields.ts`.
 - **Length-based Trade Service items.** The flow exists (the
   measure-type dropdown's "Length Based" option is functional on this
@@ -308,7 +304,7 @@ UI test starts from a deterministic blank Estimate.
 - **Multi-result selection.** The Takeoff button is single-row only
   for catalog items; multi-select would land an Assembly /
   Estimate-Assemblies flow instead.
-- **Drawing-based takeoff.** HON-38344 exercises the no-annotation
+- **Drawing-based takeoff.** exercises the no-annotation
   path so the orchestrator dispatches through
   `EstimateTakeoffAction.createLineItem` rather than
   `createComponentLineItemsAnnotations`. Graphical / 3D takeoff is
@@ -321,21 +317,19 @@ UI test starts from a deterministic blank Estimate.
 
 - The new POMs (`LibraryTabPage`, `LibraryTakeoffPanelPage`) are
   structurally near-identical to `AssembliesTabPage` /
-  `AssemblyTakeoffPanelPage` which landed on develop via HON-38340
-  (PR #19653, May 2026). The duplication is acknowledged in both new
+  `AssemblyTakeoffPanelPage` which landed on develop. The duplication is acknowledged in both new
   POMs' class JSDoc with an explicit note that a follow-up ticket
   should extract a shared `ContentSearchPanelPage` base now that both
   concrete subclasses exist on develop. This PR intentionally does
-  NOT do that refactor — it would have stacked HON-38340's POMs and
-  HON-38344's POMs into the same review surface and made the
+  NOT do that refactor — it would have stacked POMs into the same review surface and made the
   test-coverage change harder to evaluate independently. The
   duplication is deliberate and load-bearing for review separability;
   the extraction is a clean follow-up.
 - The Bitbucket-AI review findings 1 and 2 surfaced during the
-  HON-38340 review (`console.warn` → `console.error` for cleanup
+  review (`console.warn` → `console.error` for cleanup
   failures, and the
   `TODO(HON-XXXXX)` on the DevExtreme input-container selector) have
-  been pre-applied in the new code on this branch. When HON-38340
+  been pre-applied in the new code on this branch. When it
   merges into develop the same fixes can be cherry-picked into the
   existing `estimate-item-takeoff.spec.ts` /
   `estimate-item-takeoff-length.spec.ts` and the existing

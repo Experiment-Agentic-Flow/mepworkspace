@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
- export function  getMaxContentWidth(items: string[]): string {
+export function getMaxContentWidth(items: string[]): string {
   let maxWidth = 0;
 
   // Create a temporary element to measure text width
@@ -13,7 +13,7 @@
   document.body.appendChild(tempElement);
 
   // Iterate through all items and calculate the widest one
-  items.forEach(item => {
+  items.forEach((item) => {
     tempElement.innerText = item;
     const itemWidth = tempElement.offsetWidth;
     if (itemWidth > maxWidth) {

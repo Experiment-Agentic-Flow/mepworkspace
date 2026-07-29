@@ -829,6 +829,28 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
       expect(inputElement.value).toBe('');
     });
+
+    it('should not clear input value when it does not match the current shortcut', () => {
+      const inputElement = document.createElement('input');
+      inputElement.value = 'X';
+      const event = {
+        target: inputElement as EventTarget,
+      } as FocusEvent;
+
+      const serverKeyboardShortcuts = {
+        [KEY_BINDING_ACTION.length]: { key: 'l', triggerOption: 'pressKeys' },
+      } as KeyboardShortcuts;
+      sharedUserCompanySettingsFacade.userCompanySettings$ = of({
+        keyboardShortcuts: serverKeyboardShortcuts,
+      });
+
+      const category = 'newAnnotations';
+      const keybindingLabel = 'length';
+
+      createComponent().showPlaceholder(event, category, keybindingLabel);
+
+      expect(inputElement.value).toBe('X');
+    });
   });
 
   describe('hidePlaceholder', () => {
@@ -852,6 +874,28 @@ describe('KeyboardShortcutsManagementComponent', () => {
       createComponent().hidePlaceholder(event, category, keybindingLabel);
 
       expect(inputElement.value).toBe('L');
+    });
+
+    it('should not change input value when it is not empty', () => {
+      const inputElement = document.createElement('input');
+      inputElement.value = 'X';
+      const event = {
+        target: inputElement as EventTarget,
+      } as FocusEvent;
+
+      const serverKeyboardShortcuts = {
+        [KEY_BINDING_ACTION.length]: { key: 'l', triggerOption: 'pressKeys' },
+      } as KeyboardShortcuts;
+      sharedUserCompanySettingsFacade.userCompanySettings$ = of({
+        keyboardShortcuts: serverKeyboardShortcuts,
+      });
+
+      const category = 'newAnnotations';
+      const keybindingLabel = 'length';
+
+      createComponent().hidePlaceholder(event, category, keybindingLabel);
+
+      expect(inputElement.value).toBe('X');
     });
   });
 

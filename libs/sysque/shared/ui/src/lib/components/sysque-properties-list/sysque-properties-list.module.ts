@@ -11,6 +11,6 @@ import { DxTextBoxModule } from 'devextreme-angular';
   declarations: [SysquePropertiesListComponent],
   imports: [CommonModule, DxTextBoxModule],
   exports: [SysquePropertiesListComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysquePropertiesListModule {}

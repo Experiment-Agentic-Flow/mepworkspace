@@ -1,5 +1,9 @@
-import { MemberUserRate, UserRateColumn, LabEqUserRateColumnType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { TextInputLogic, TextInputValidator } from '@hcworkspace/ecui/ui-common';
+import {
+  MemberUserRate,
+  UserRateColumn,
+  LabEqUserRateColumnType,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { TextInputLogic, TextInputLogicMode, TextInputValidator } from '@hcworkspace/ecui/ui-common';
 
 export class UserRateColumnRow {
   public userRateColumn: UserRateColumn;
@@ -11,6 +15,7 @@ export class UserRateColumnRow {
   public id: string; // this is just used for unique element ids, the record has no id of its own
 
   public nameLogic: TextInputLogic;
+  public columnPercentLogic: TextInputLogic;
 
   constructor(userRateColumn: UserRateColumn, memberUserRate?: MemberUserRate) {
     this.id = userRateColumn.id; // this is just used for unique element ids, the record has no id of its own
@@ -18,6 +23,12 @@ export class UserRateColumnRow {
     this.memberUserRate = memberUserRate;
     this.nameLogic = new TextInputLogic();
     this.nameLogic.setInitialValue(userRateColumn.name);
+    this.columnPercentLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
+    // Floating point has a default of right aligned, but we want left aligned for this column in order to align with other fields
+    this.columnPercentLogic.textAlign = 'left';
+    this.columnPercentLogic.setInitialValue(
+      userRateColumn.value != null && userRateColumn.value !== 0 ? String(userRateColumn.value) : ''
+    );
     this.nameLogic.validatorKey = () => this.validateNameKey();
     this.nameLogic.validatorBlur = () => this.validateNameBlur();
   }

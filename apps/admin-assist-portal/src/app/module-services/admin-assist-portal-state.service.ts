@@ -23,111 +23,117 @@ import { IntegratedDistributorsFilters } from '../models/admin-assist-service/re
 
 @Injectable({ providedIn: 'root' })
 export class AdminAssistPortalStateService {
-    //Spinner
-    showSpinner$: Observable<boolean>;
-    sourcingReportsUrl: string;
-    userName$: Observable<string>;
-    userProfile$: Observable<UserProfile>;
-    isCreateIntegrationFailure$: Observable<void>;
-    isCreateIntegrationSuccess$: Observable<void>;
-    isLoadCompanyDetailFailure$: Observable<void>;
-    isLoadDistributorSummaryFailure$: Observable<void>;
-    isSearchDistributorBranchesFailure$: Observable<void>;
-    isLoadDistributorErpRegistrationFailure$: Observable<void>;
-    openCreateIntegrationModal$: Observable<{ company: CompanySummary }>;
-    companyDetail$ : Observable<CompanyDetail>;
-    distributorSummary$: Observable<DistributorSummary>;
-    distributorErpRegistration$: Observable<DistributorErpRegistration>;
-    companySearchRequest$: Observable<SearchDistributorBranches>;
-    companySearchResults$: Observable<CompanySearchResults<CompanySummary>>;
-    integratedDistributorsResults$: Observable<IntegratedDistributor[]>;
-    integratedDistributorsFilters$: Observable<IntegratedDistributorsFilters>;
-    isExtractReportFailure$: Observable<void>;
+  tradeServiceUrl: string;
+  showSpinner$: Observable<boolean>;
+  sourcingReportsUrl: string;
+  userName$: Observable<string>;
+  userProfile$: Observable<UserProfile>;
+  isAuthenticated$: Observable<boolean>;
+  validAuthentication$: Observable<boolean>;
+  isCreateIntegrationFailure$: Observable<void>;
+  isCreateIntegrationSuccess$: Observable<void>;
+  isLoadCompanyDetailFailure$: Observable<void>;
+  isLoadDistributorSummaryFailure$: Observable<void>;
+  isSearchDistributorBranchesFailure$: Observable<void>;
+  isLoadDistributorErpRegistrationFailure$: Observable<void>;
+  openCreateIntegrationModal$: Observable<{ company: CompanySummary }>;
+  companyDetail$: Observable<CompanyDetail>;
+  distributorSummary$: Observable<DistributorSummary>;
+  distributorErpRegistration$: Observable<DistributorErpRegistration>;
+  companySearchRequest$: Observable<SearchDistributorBranches>;
+  companySearchResults$: Observable<CompanySearchResults<CompanySummary>>;
+  integratedDistributorsResults$: Observable<IntegratedDistributor[]>;
+  integratedDistributorsFilters$: Observable<IntegratedDistributorsFilters>;
+  isExtractReportFailure$: Observable<void>;
 
-    constructor(
-      private spinnerFacade: SpinnerFacade,
-      private toastMessageFacade: ToastMessageFacade,
-      private adminAssistFacade: AdminAssistFacade,
-      private erpRegistrationFacade: ErpRegistrationFacade,
-      private mepAuthenticationFacade: MepAuthenticateFacade,
-      private loginOrchestrationFacade: LoginOrchestrationFacade,
-      private distributorOnboardingFacade: DistributorOnboardingFacade) {
-        this.showSpinner$ = this.spinnerFacade.showSpinner$;
-        this.userName$ = this.mepAuthenticationFacade.userName$;
-        this.userProfile$ = this.loginOrchestrationFacade.userProfile$;
-        this.companyDetail$ = this.adminAssistFacade.companyDetail$;
-        this.distributorSummary$ = this.adminAssistFacade.distributorSummary$;
-        this.companySearchRequest$ = this.adminAssistFacade.companySearchRequest$;
-        this.companySearchResults$ = this.adminAssistFacade.companySearchResults$;
-        this.integratedDistributorsResults$ = this.adminAssistFacade.filteredIntegratedDistributors$;
-        this.integratedDistributorsFilters$ = this.adminAssistFacade.integratedDistributorsFilters$;
-        this.distributorErpRegistration$ = this.erpRegistrationFacade.distributorErpRegistration$;
-        this.isLoadCompanyDetailFailure$ = this.adminAssistFacade.isLoadCompanyDetailFailure$;
-        this.isLoadDistributorSummaryFailure$ = this.adminAssistFacade.isLoadDistributorSummaryFailure$;
-        this.isSearchDistributorBranchesFailure$ = this.adminAssistFacade.isSearchDistributorBranchesFailure$;
-        this.isExtractReportFailure$ = this.adminAssistFacade.isExtractReportFailure$;
-        this.isLoadDistributorErpRegistrationFailure$ = this.erpRegistrationFacade.isLoadDistributorErpRegistrationFailure$;
-        this.isCreateIntegrationFailure$ = this.distributorOnboardingFacade.isCreateIntegrationFailure$;
-        this.isCreateIntegrationSuccess$ = this.distributorOnboardingFacade.isCreateIntegrationSuccess$;
-        this.openCreateIntegrationModal$ = this.distributorOnboardingFacade.openCreateIntegrationModal$;
-        this.sourcingReportsUrl = env.environment.sourcingReportsUrl;
-    }
+  constructor(
+    private spinnerFacade: SpinnerFacade,
+    private toastMessageFacade: ToastMessageFacade,
+    private adminAssistFacade: AdminAssistFacade,
+    private erpRegistrationFacade: ErpRegistrationFacade,
+    private mepAuthenticationFacade: MepAuthenticateFacade,
+    private loginOrchestrationFacade: LoginOrchestrationFacade,
+    private distributorOnboardingFacade: DistributorOnboardingFacade
+  ) {
+    this.showSpinner$ = this.spinnerFacade.showSpinner$;
+    this.userName$ = this.mepAuthenticationFacade.userName$;
+    this.userProfile$ = this.loginOrchestrationFacade.userProfile$;
+    this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
+    this.validAuthentication$ = this.mepAuthenticationFacade.validAuthentication$;
+    this.companyDetail$ = this.adminAssistFacade.companyDetail$;
+    this.distributorSummary$ = this.adminAssistFacade.distributorSummary$;
+    this.companySearchRequest$ = this.adminAssistFacade.companySearchRequest$;
+    this.companySearchResults$ = this.adminAssistFacade.companySearchResults$;
+    this.integratedDistributorsResults$ = this.adminAssistFacade.filteredIntegratedDistributors$;
+    this.integratedDistributorsFilters$ = this.adminAssistFacade.integratedDistributorsFilters$;
+    this.distributorErpRegistration$ = this.erpRegistrationFacade.distributorErpRegistration$;
+    this.isLoadCompanyDetailFailure$ = this.adminAssistFacade.isLoadCompanyDetailFailure$;
+    this.isLoadDistributorSummaryFailure$ = this.adminAssistFacade.isLoadDistributorSummaryFailure$;
+    this.isSearchDistributorBranchesFailure$ = this.adminAssistFacade.isSearchDistributorBranchesFailure$;
+    this.isExtractReportFailure$ = this.adminAssistFacade.isExtractReportFailure$;
+    this.isLoadDistributorErpRegistrationFailure$ = this.erpRegistrationFacade.isLoadDistributorErpRegistrationFailure$;
+    this.isCreateIntegrationFailure$ = this.distributorOnboardingFacade.isCreateIntegrationFailure$;
+    this.isCreateIntegrationSuccess$ = this.distributorOnboardingFacade.isCreateIntegrationSuccess$;
+    this.openCreateIntegrationModal$ = this.distributorOnboardingFacade.openCreateIntegrationModal$;
+    this.sourcingReportsUrl = env.environment.sourcingReportsUrl;
+    this.tradeServiceUrl = env.environment.tradeServiceUrl;
+  }
 
-    //Spinner
-    showSpinner() {
-      this.spinnerFacade.showSpinner();
-    }
+  //Spinner
+  showSpinner() {
+    this.spinnerFacade.showSpinner();
+  }
 
-    hideSpinner() {
-      this.spinnerFacade.hideSpinner();
-    }
+  hideSpinner() {
+    this.spinnerFacade.hideSpinner();
+  }
 
-    //Toast Message
-    showToastMessage(toastMessageConfig: ToastMessageConfig) {
-      this.toastMessageFacade.showToastMessage(toastMessageConfig);
-    }
+  //Toast Message
+  showToastMessage(toastMessageConfig: ToastMessageConfig) {
+    this.toastMessageFacade.showToastMessage(toastMessageConfig);
+  }
 
-    resetSearchResultsCache() {
-      this.adminAssistFacade.resetSearchResultsCache();
-    }
+  resetSearchResultsCache() {
+    this.adminAssistFacade.resetSearchResultsCache();
+  }
 
-    resetSearchRequestCache() {
-      this.adminAssistFacade.resetSearchRequestCache();
-    }
+  resetSearchRequestCache() {
+    this.adminAssistFacade.resetSearchRequestCache();
+  }
 
-    getUserProfile() {
-      this.loginOrchestrationFacade.getUserProfile();
-    }
+  getUserProfile() {
+    this.loginOrchestrationFacade.getUserProfile();
+  }
 
-    getCompanyDetail(companyId: string) {
-      this.adminAssistFacade.getCompanyDetail(companyId);
-    }
+  getCompanyDetail(companyId: string) {
+    this.adminAssistFacade.getCompanyDetail(companyId);
+  }
 
-    getDistributorSummary() {
-      this.adminAssistFacade.getDistributorSummary();
-    }
+  getDistributorSummary() {
+    this.adminAssistFacade.getDistributorSummary();
+  }
 
-    searchDistributorBranches(request: SearchDistributorBranches) {
-      this.adminAssistFacade.searchDistributorBranches(request);
-    }
+  searchDistributorBranches(request: SearchDistributorBranches) {
+    this.adminAssistFacade.searchDistributorBranches(request);
+  }
 
-    extractReport(request: ExtractReport) {
-      this.adminAssistFacade.extractReport(request);
-    }
+  extractReport(request: ExtractReport) {
+    this.adminAssistFacade.extractReport(request);
+  }
 
-    filterIntegratedDistributors(filters: IntegratedDistributorsFilters | null) {
-      this.adminAssistFacade.filterIntegratedDistributors(filters);
-    }
+  filterIntegratedDistributors(filters: IntegratedDistributorsFilters | null) {
+    this.adminAssistFacade.filterIntegratedDistributors(filters);
+  }
 
-    getDistributorErpRegistration(distributorId: string) {
-      this.erpRegistrationFacade.getDistributorErpRegistration(distributorId);
-    }
+  getDistributorErpRegistration(distributorId: string) {
+    this.erpRegistrationFacade.getDistributorErpRegistration(distributorId);
+  }
 
-    openCreateIntegrationModal(company: CompanySummary) {
-      this.distributorOnboardingFacade.openCreateIntegrationModal(company);
-    }
+  openCreateIntegrationModal(company: CompanySummary) {
+    this.distributorOnboardingFacade.openCreateIntegrationModal(company);
+  }
 
-    createIntegration(request: CreateIntegration) {
-      this.distributorOnboardingFacade.createIntegration(request);
-    }
+  createIntegration(request: CreateIntegration) {
+    this.distributorOnboardingFacade.createIntegration(request);
+  }
 }

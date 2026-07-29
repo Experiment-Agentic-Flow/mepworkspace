@@ -1,9 +1,5 @@
 import { Component, InputSignal, computed, input, output } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { featureScopeFactory } from '../../../transloco.scope';
-import { ModusWcButton, ModusWcIcon, ModusWcButtonGroup } from '@trimble-oss/moduswebcomponents-angular';
-import { FabuiModusWcText, FabuiModusWcSelect } from '@hcworkspace/fabui/shared/common/ui';
 import {
   KeywordSearchField,
   PROJECT_KEYWORD_SEARCH_FIELDS,
@@ -13,11 +9,23 @@ import {
   isKeywordSearchField,
   isSortFieldKey,
 } from '@hcworkspace/fabui/projects/models';
+import { FabuiModusWcSelect, FabuiModusWcText } from '@hcworkspace/fabui/shared/common/ui';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { ModusWcButton, ModusWcButtonGroup, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
+import { featureScopeFactory } from '../../../transloco.scope';
 
 @Component({
   selector: 'fabui-project-list-controls',
   standalone: true,
-  imports: [RouterModule, TranslocoModule, FabuiModusWcText, FabuiModusWcSelect, ModusWcButton, ModusWcIcon, ModusWcButtonGroup],
+  imports: [
+    RouterModule,
+    TranslocoModule,
+    FabuiModusWcText,
+    FabuiModusWcSelect,
+    ModusWcButton,
+    ModusWcIcon,
+    ModusWcButtonGroup,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -32,9 +40,7 @@ export class ProjectListControlsComponent {
   private readonly defaultSearchFields: KeywordSearchField[] = ['name', 'number'];
   readonly viewMode: InputSignal<'grid' | 'list' | 'table'> = input<'grid' | 'list' | 'table'>('grid');
   readonly searchTerm: InputSignal<string> = input('');
-  readonly searchFields: InputSignal<KeywordSearchField[]> = input<KeywordSearchField[]>([
-    ...this.defaultSearchFields,
-  ]);
+  readonly searchFields: InputSignal<KeywordSearchField[]> = input<KeywordSearchField[]>([...this.defaultSearchFields]);
   readonly searchTags: InputSignal<string[]> = input<string[]>([]);
   readonly sortField: InputSignal<SortFieldKey> = input<SortFieldKey>('name');
   readonly sortOrder: InputSignal<SortOrder> = input<SortOrder>('asc');
@@ -44,11 +50,10 @@ export class ProjectListControlsComponent {
 
   readonly sortFieldLabels: Record<SortFieldKey, string> = {
     actualcompletion: 'Actual Completion',
-    assignedshop: 'Assigned Shop',
     company: 'Company',
     createdat: 'Create Date',
     description: 'Description',
-    estimatedcompletion: 'Estimated Completion',
+    estimatedcompletion: 'End Date',
     'generalcontractor.name': 'General Contractor',
     jobsitecity: 'Jobsite City',
     jobsitecountry: 'Jobsite Country',
@@ -156,8 +161,7 @@ export class ProjectListControlsComponent {
   private normalizeSearchFields(value: unknown): KeywordSearchField[] {
     if (Array.isArray(value)) {
       return value.filter(
-        (entry): entry is KeywordSearchField =>
-          typeof entry === 'string' && isKeywordSearchField(entry)
+        (entry): entry is KeywordSearchField => typeof entry === 'string' && isKeywordSearchField(entry)
       );
     }
 

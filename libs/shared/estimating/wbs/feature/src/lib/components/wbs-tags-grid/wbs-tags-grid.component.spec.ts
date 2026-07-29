@@ -15,11 +15,11 @@ describe('WbsTagsGridComponent', () => {
   let fixture: ComponentFixture<WbsTagsGridComponent>;
   let component: WbsTagsGridComponent;
   let dialogServiceStub: MepDialogService;
-  
+
   @Component({
-  selector: 'mep-grid',
+    selector: 'mep-grid',
     standalone: true,
-})
+  })
   class MepGridComponentStub {}
 
   beforeEach(async () => {
@@ -52,7 +52,7 @@ describe('WbsTagsGridComponent', () => {
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       declarations: [MockComponent(MEPGridComponent), MockComponent(MepToolbarComponent)],
     }).compileComponents();
@@ -154,6 +154,24 @@ describe('WbsTagsGridComponent', () => {
 
     expect(component.mepGrid.dxGrid.instance.addRow).toHaveBeenCalled();
     expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
+  });
+
+  describe('refreshDataSource', () => {
+    it('should refresh the underlying dxDataGrid instance', () => {
+      initializeComponent();
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+
+      component.refreshDataSource();
+
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
+    it('should not throw when the grid is not yet available', () => {
+      initializeComponent();
+      component.mepGrid = undefined;
+
+      expect(() => component.refreshDataSource()).not.toThrow();
+    });
   });
 
   describe('Disable create tag', () => {
@@ -288,7 +306,7 @@ describe('WbsTagsGridComponent', () => {
         selectedRowsData: [{ id: '1', name: 'test', forestId: '1', treeId: '1' }] as any,
       });
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
-        expect(tooltipText).toEqual("wbs.deleteTag");
+        expect(tooltipText).toEqual('wbs.deleteTag');
         done();
       });
     });
@@ -313,7 +331,6 @@ describe('WbsTagsGridComponent', () => {
         },
       } as MEPGridOptions;
 
-
       fixture.detectChanges();
 
       component.mepGrid = <any>{
@@ -326,7 +343,7 @@ describe('WbsTagsGridComponent', () => {
 
       component.onSelectionChanged(null);
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
-        expect(tooltipText).toEqual("wbs.selectTagToDelete");
+        expect(tooltipText).toEqual('wbs.selectTagToDelete');
         done();
       });
     });
@@ -358,12 +375,12 @@ describe('WbsTagsGridComponent', () => {
     { data: { isCellEditing: false, event: <any>{ selectedRowsData: [] } }, expected: true },
     { data: { isCellEditing: false, event: null }, expected: true },
   ].forEach((testData) => {
-    it(`should set disableDeleteTag$ to true when isCellEditing is ${testData.data.isCellEditing} and a row is not selected on onSelectionChanged`, () => {    
+    it(`should set disableDeleteTag$ to true when isCellEditing is ${testData.data.isCellEditing} and a row is not selected on onSelectionChanged`, () => {
       initializeComponent();
 
       fixture.detectChanges();
       component.isCellEditing = testData.data.isCellEditing;
- 
+
       jest.spyOn(component, 'onSelectionChanged');
       jest.spyOn(component.disableDeleteTag$, 'next');
 
@@ -447,19 +464,17 @@ describe('WbsTagsGridComponent', () => {
     });
     component.gridOptions.toolbarOptions.items.find((item) => item.id === 'deleteWbsTag').itemClicked({});
 
-    expect(dialogServiceStub.customDialog).toHaveBeenCalledWith(
-      {
-        dialogHeight: "auto", 
-        dialogMinHeight: "120px",
-        dialogWidth: "445px", 
-        isCloseDisabled: false, 
-        message: "wbs.deleteTagDialogDescription",
-        primaryButtonText: "wbs.yesDeleteTag", 
-        secondaryButtonText: "wbs.noCancel",
-        title: "wbs.deleteTag", 
-        useInnerHTML: true
-      } as MEPDialogOptions
-    );
+    expect(dialogServiceStub.customDialog).toHaveBeenCalledWith({
+      dialogHeight: 'auto',
+      dialogMinHeight: '120px',
+      dialogWidth: '445px',
+      isCloseDisabled: false,
+      message: 'wbs.deleteTagDialogDescription',
+      primaryButtonText: 'wbs.yesDeleteTag',
+      secondaryButtonText: 'wbs.noCancel',
+      title: 'wbs.deleteTag',
+      useInnerHTML: true,
+    } as MEPDialogOptions);
     expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalled();
   });
 
@@ -483,7 +498,7 @@ describe('WbsTagsGridComponent', () => {
 
     const event = {
       event: {
-        stopImmediatePropagation: jest.fn()
+        stopImmediatePropagation: jest.fn(),
       },
       component: {
         hasEditData: () => {
@@ -498,5 +513,53 @@ describe('WbsTagsGridComponent', () => {
     component.gridOptions.onCellClick(event as any);
     expect(event.event.stopImmediatePropagation).toHaveBeenCalled();
     expect(event.component.saveEditData).toHaveBeenCalled();
+  });
+
+  describe('reorderEnabled', () => {
+    it('should hide the reorder toolbar item by default (AC7)', () => {
+      initializeComponent();
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toBe(false);
+    });
+
+    it('should show the reorder toolbar item when the reorderEnabled input is true on init', () => {
+      fixture = TestBed.createComponent(WbsTagsGridComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('reorderEnabled', true);
+      component.gridOptions = (<any>{
+        columns: [],
+        editing: { mode: 'cell' },
+        selection: { showRowSelector: undefined },
+        toolbarOptions: { visible: false, items: [{ disableItem$: of(false), tooltipText$: of('') }] },
+        dataSource: <any>{},
+      }) as MEPGridOptions;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toBe(true);
+    });
+
+    it('should update reorder visibility reactively when the reorderEnabled input changes', () => {
+      initializeComponent();
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toBe(false);
+
+      fixture.componentRef.setInput('reorderEnabled', true);
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toBe(true);
+    });
+  });
+
+  describe('onRowMoved', () => {
+    it('should forward the row-moved event emitted by mep-grid', (done) => {
+      initializeComponent();
+
+      const rowMove = { itemToMove: { id: '1' }, lowerBoundKey: null, upperBoundKey: '2' };
+      component.onRowMoved.subscribe((emitted) => {
+        expect(emitted).toEqual(rowMove);
+        done();
+      });
+
+      component.onRowMoved.emit(rowMove as any);
+    });
   });
 });

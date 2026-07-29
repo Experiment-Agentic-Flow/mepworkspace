@@ -14,11 +14,11 @@ describe('PROJECT_COLOR_PALETTE', () => {
 
 describe('getColorName', () => {
   it('should return the human-readable name for a known color (lowercase)', () => {
-    expect(getColorName('#e6194b')).toBe('Crimson');
+    expect(getColorName('#7c3aed')).toBe('Violet');
   });
 
   it('should return the human-readable name for a known color (uppercase)', () => {
-    expect(getColorName('#E6194B')).toBe('Crimson');
+    expect(getColorName('#7C3AED')).toBe('Violet');
   });
 
   it('should return the hex string for an unknown color', () => {
@@ -37,14 +37,14 @@ describe('getColorName', () => {
 describe('getTextColor', () => {
   it('should return white for dark backgrounds', () => {
     expect(getTextColor('#000075')).toBe('#FFFFFF');
-    expect(getTextColor('#800000')).toBe('#FFFFFF');
+    expect(getTextColor('#312e81')).toBe('#FFFFFF');
     expect(getTextColor('#4363D8')).toBe('#FFFFFF');
   });
 
   it('should return dark for light backgrounds', () => {
     expect(getTextColor('#FFE119')).toBe('#1A1A1A');
     expect(getTextColor('#FABED4')).toBe('#1A1A1A');
-    expect(getTextColor('#AAFFC3')).toBe('#1A1A1A');
+    expect(getTextColor('#C7D2FE')).toBe('#1A1A1A');
   });
 
   it('should return dark color for null, undefined, or short hex', () => {

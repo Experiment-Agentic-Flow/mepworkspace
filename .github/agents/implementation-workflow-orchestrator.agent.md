@@ -1,17 +1,31 @@
 ---
 name: Implementation Workflow Orchestrator
 description: Orchestrates the implementation workflow from a validated Spec document through code, tests, review, and commit
-tools: ['agent', 'read/readFile', 'edit/createFile', 'edit/editFiles', 'search/textSearch', 'search/fileSearch', 'execute', 'nx-mcp-server/*']
+tools:
+  [
+    'agent',
+    'read/readFile',
+    'edit/createFile',
+    'edit/editFiles',
+    'search/textSearch',
+    'search/fileSearch',
+    'execute',
+    'nx-mcp-server/*',
+  ]
 user-invocable: true
 disable-model-invocation: false
 handoffs:
-  - label: "Step 5: Review Implementation"
-    agent: Angular Reviewer
-    prompt: "Review the local implementation changeset (not a PR diff). Check Nx boundaries, Angular 21+ patterns, security, and test adequacy."
+  - label: 'Step 4: Generate Tests'
+    agent: Unit Test Generator
+    prompt: "Generate or update unit tests for the files just implemented, matching the project's existing test conventions. Achieve 100% branch/function/line/statement coverage."
     send: false
-  - label: "Step 6: Commit"
+  - label: 'Step 5: Review Implementation'
+    agent: Angular Reviewer
+    prompt: 'Review the local implementation changeset (not a PR diff). Check Nx boundaries, Angular 21+ patterns, security, and test adequacy.'
+    send: false
+  - label: 'Step 6: Commit'
     agent: Git Operator
-    prompt: "Stage and commit the implementation files confirmed by the user."
+    prompt: 'Stage and commit the implementation files confirmed by the user.'
     send: false
 ---
 
@@ -42,7 +56,7 @@ Operates over: validated Spec documents in `docs/specs/{JIRA_KEY}/`, workspace c
 ## Single Source of Truth
 
 - Implementation conventions: `.github/skills/implementation-rules/SKILL.md` (canonical implementation rules)
-- Testing conventions: `.github/instructions/testing.instructions.md`
+- Testing conventions: `.github/skills/unit-testing/SKILL.md`
 - Nx patterns: `.github/skills/nx-patterns/SKILL.md`
 - Security rules: `.github/instructions/security.instructions.md`
 - Error taxonomy: `.github/skills/specs-error-handling/SKILL.md`
@@ -83,6 +97,7 @@ Operates over: validated Spec documents in `docs/specs/{JIRA_KEY}/`, workspace c
 3. If **found**: read `currentStep` and `resumable`.
    - **Terminal state** (`complete`, `error`): display run summary and ask "Start fresh? (y/n)". If yes: proceed to Step 2 (Initialize).
    - **Resumable state**: display resume prompt:
+
      ```
      ⏸ Interrupted implementation found for {issueKey}
      Last step: {currentStep}  |  Interrupted at: {interruptedAt}
@@ -90,6 +105,7 @@ Operates over: validated Spec documents in `docs/specs/{JIRA_KEY}/`, workspace c
 
      Resume from {currentStep}? (resume/restart/cancel)
      ```
+
    - If `resume`: skip completed steps (PREFLIGHT, IMPLEMENT, REVIEW as applicable).
    - If `restart`: proceed to Step 2 (Initialize).
    - If `cancel`: exit.
@@ -106,7 +122,7 @@ resumable: true
 interruptedAt: null
 completedSteps: []
 spec:
-  filePath: {user-provided}
+  filePath: { user-provided }
   issueKey: pending
   issueType: pending
   title: pending
@@ -119,12 +135,13 @@ Write this state to `docs/specs/{JIRA_KEY}/implementation-workflow-state.yml`.
 ### Step 3: Pre-Flight Spec Quality Check (PREFLIGHT)
 
 **Action**:
+
 1. Resolve the spec file path:
    - If a Jira key was provided: glob for `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}*.md`. Use the first match. If none found, return HARD STOP: "No spec file found at `docs/specs/{JIRA_KEY}/`."
    - If spec file was attached: use the provided path directly.
 2. Read the spec file from the resolved path.
-2. Extract from YAML frontmatter: `issueKey`, `issueType`, `title`, `qualityScore`, `qualityBucket`, `failedImportantGates`, `backendValidationOverride`, `status`.
-3. Display the pre-flight report to the user:
+3. Extract from YAML frontmatter: `issueKey`, `issueType`, `title`, `qualityScore`, `qualityBucket`, `failedImportantGates`, `backendValidationOverride`, `status`.
+4. Display the pre-flight report to the user:
 
 ```
 📋 Implementation Pre-Flight Report
@@ -149,8 +166,12 @@ Backend API:   {✅ Validated | ⚠️ Override — Swagger unavailable at spec 
 6. If frontmatter fields are absent (spec not produced by `/create-specs`): log "Spec metadata not available — pre-flight skipped" and proceed.
 
 7. **Lessons Surfacing**: Load relevant lessons before the developer begins implementation.
-   - Infer the primary app from the SPEC/CONTEXT predicted file list: the app is the most frequently occurring `apps/{app}/` path prefix in the Implementation Plan's file list. If no single app dominates (e.g., a pure shared-lib change), fall back to workspace-root lessons only.
-   - Read `apps/{app}/.github/lessons.md` (if it exists for the inferred app) and `.github/lessons.md` (workspace root, if it exists). If neither file exists, skip silently.
+   - Extract all file paths from the SPEC's Implementation Plan and the CONTEXT's predicted file list, then resolve scope using this algorithm:
+     1. If more than 50% of those paths share a common `apps/{app}` prefix → app-scoped: read `apps/{app}/.github/lessons.md`.
+     2. Else if more than 50% share a common `libs/{domain}/{layer}` prefix → lib-scoped: read `libs/{domain}/{layer}/.github/lessons.md`.
+     3. Otherwise (no dominant app or lib prefix, e.g. a change spanning many unrelated libs) → fall back to workspace-root lessons only.
+   - Always also read `.github/lessons.md` (workspace root, if it exists) in addition to whichever scoped file was resolved above — cross-cutting lessons apply regardless of scope.
+   - If neither the scoped file nor the workspace-root file exists, skip silently.
    - Include any entries whose topic matches the current ticket's domain or issue type in the pre-flight output under a `### Lessons` section. If no relevant entries are found, skip the section.
 
 8. Capture `git status --porcelain` output as the pre-implementation baseline. Record in `artifacts.gitBaseline`. This is used in COMMIT to isolate files changed by this session only.
@@ -158,6 +179,7 @@ Backend API:   {✅ Validated | ⚠️ Override — Swagger unavailable at spec 
 9. Update workflow state: `currentStep: implement`. Add `preflight` to `completedSteps`. Write updated state to `docs/specs/{JIRA_KEY}/implementation-workflow-state.yml`.
 
 **State Update**:
+
 ```yaml
 currentStep: implement
 completedSteps: [preflight]
@@ -177,15 +199,34 @@ artifacts:
 ### Step 4: Implementation & Tests (IMPLEMENT)
 
 **Action**:
+
 1. Follow the implementation rules defined in `.github/skills/implementation-rules/SKILL.md` (Sections 1–3: Pre-Implementation Validation, Controlled Implementation, Verification & Definition of Done).
+
    > **⚠️ SYNC WARNING**: The skill file owns the canonical implementation rules. Do not duplicate or override them here — always defer to that skill.
    - **Read both artifacts**: Use `spec.filePath` (resolved in Step 3 via `SPEC-{JIRA_KEY}*.md` glob) and `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md`. Both must be read before writing any code. The SPEC's Implementation Plan links to specific sections in the CONTEXT via Markdown anchors — follow those links.
    - Validate implementation plan against existing codebase
    - Implement all changes; maintain a running list of every created/modified file
-   - Generate or update unit tests to achieve 100% coverage
-   - Run tests to confirm all pass
 
-2. **Lesson Capture** — evaluate after every IMPLEMENT iteration (including mid-run user corrections):
+2. Invoke the **Unit Test Generator** subagent (see `.github/agents/unit-test-generator.agent.md`) to generate or update unit tests for the files just implemented, achieving 100% coverage:
+
+```typescript
+const testResult = await runSubagent({
+  agentName: 'Unit Test Generator',
+  description: 'Generate/update tests for implementation changeset',
+  prompt: `Generate or update unit tests for the following implemented files,
+           matching the project's existing test conventions and achieving
+           100% branch/function/line/statement coverage.
+
+           changedFiles:
+           ${workflowState.artifacts.changedFiles.join('\n')}
+
+           Return: test files created/updated, and coverage result per project.`,
+});
+```
+
+Run tests to confirm all pass. Add any test files the Unit Test Generator created/updated to `artifacts.changedFiles`.
+
+3. **Lesson Capture** — evaluate after every IMPLEMENT iteration (including mid-run user corrections):
 
    A **confirmed correction event** is any of the following:
    - (a) The user explicitly corrects generated code or an architecture choice mid-run.
@@ -193,28 +234,31 @@ artifacts:
    - (c) The Angular Reviewer flags a code issue and the agent accepts the fix (`reviewIterations > 0`).
    - Reviewer comments accepted without modification do NOT trigger lesson capture.
 
-   When a confirmed correction event occurs, **immediately** (before proceeding to the next step) append one lesson to the appropriate file:
-   - **App-scoped lesson**: write to `apps/{app}/.github/lessons.md` (inferred from SPEC/CONTEXT predicted file list as in PREFLIGHT). Create the file if absent.
-   - **Cross-cutting lesson** (shared lib patterns, Nx boundary rules, NgRx conventions, testing patterns, or if no single app is identifiable): write to `.github/lessons.md` at the workspace root. Create if absent.
-   - When a run touches both, write to both — the cross-cutting entry should be general, the app-scoped entry may include specifics.
+   When a confirmed correction event occurs, **immediately** (before proceeding to the next step) append one lesson to the appropriate file, using the same scope resolution as PREFLIGHT's Lessons Surfacing step:
+   - **App-scoped lesson** (>50% of changed files share an `apps/{app}` prefix): write to `apps/{app}/.github/lessons.md`. Create the file if absent.
+   - **Lib-scoped lesson** (>50% of changed files share a `libs/{domain}/{layer}` prefix, with no dominant app): write to `libs/{domain}/{layer}/.github/lessons.md`. Create the file if absent.
+   - **Cross-cutting lesson** (Nx boundary rules, NgRx conventions, testing patterns, or if no single app/lib prefix dominates): write to `.github/lessons.md` at the workspace root. Create if absent.
+   - When a run touches multiple scopes, write to each applicable file — the cross-cutting entry should be general, the app-/lib-scoped entry may include specifics.
 
    Lesson format (one paragraph max):
+
    ```
    **[Situation]**: [Mistake made or pattern observed] → [Rule to apply next time]
    ```
 
    Example: `**[NgRx selector in template]**: Used selector directly in component template instead of exposing it via a facade method → Always expose store state through facade methods; components must not import selectors directly.`
 
-3. Record every created/modified file in `artifacts.changedFiles`. This list must NOT include the spec file itself or any `docs/specs/` files.
+4. Record every created/modified file in `artifacts.changedFiles`. This list must NOT include the spec file itself or any `docs/specs/` files.
 
-4. Update workflow state: `currentStep: review`. Add `implement` to `completedSteps`. Write updated state to `docs/specs/{JIRA_KEY}/implementation-workflow-state.yml`.
+5. Update workflow state: `currentStep: review`. Add `implement` to `completedSteps`. Write updated state to `docs/specs/{JIRA_KEY}/implementation-workflow-state.yml`.
 
 **State Update**:
+
 ```yaml
 currentStep: review
 completedSteps: [preflight, implement]
 artifacts:
-  changedFiles: [{list of source, test, and config files}]
+  changedFiles: [{ list of source, test, and config files }]
 ```
 
 **Blocking Condition**: Do NOT proceed to REVIEW unless tests pass and 100% coverage is confirmed.
@@ -222,12 +266,13 @@ artifacts:
 ### Step 5: Local Implementation Review (REVIEW)
 
 **Action**:
+
 1. Invoke the Angular Reviewer as a subagent on the local changeset (not a PR diff). MUST pass the list of changed files explicitly:
 
 ```typescript
 const reviewResult = await runSubagent({
-  agentName: "Angular Reviewer",
-  description: "Local Implementation Review",
+  agentName: 'Angular Reviewer',
+  description: 'Local Implementation Review',
   prompt: `Review the following locally changed files for Nx boundary violations,
            Angular 21+ pattern compliance (standalone, modern control flow,
            signals, takeUntilDestroyed, readonly fields), security issues,
@@ -241,7 +286,7 @@ const reviewResult = await runSubagent({
            Apply .github/skills/nx-patterns/SKILL.md and
            .github/instructions/security.instructions.md.
            Return: risk rating (Low/Moderate/High/Critical), findings by severity,
-           and required fixes.`
+           and required fixes.`,
 });
 ```
 
@@ -260,23 +305,25 @@ const reviewResult = await runSubagent({
 4. Update workflow state: `currentStep: commit`. Add `review` to `completedSteps`. Write updated state to `docs/specs/{JIRA_KEY}/implementation-workflow-state.yml`.
 
 **State Update**:
+
 ```yaml
 currentStep: commit
 completedSteps: [preflight, implement, review]
 review:
   riskRating: Low | Moderate | High | Critical
-  reviewIterations: {0-2}
-  findings: {summary}
+  reviewIterations: { 0-2 }
+  findings: { summary }
   userDecision: fix | skip | null
 artifacts:
   specAccuracySignal:
-    modifiedNotInSpec: [{file paths}]
-    inSpecNotModified: [{file paths}]
+    modifiedNotInSpec: [{ file paths }]
+    inSpecNotModified: [{ file paths }]
 ```
 
 ### Step 6: Commit (COMMIT)
 
 **Action**:
+
 1. Present the final file list to the user and **WAIT for explicit confirmation**:
 
 ```
@@ -302,12 +349,15 @@ Type "commit" to proceed or "skip" to defer.
    - `pushPolicy`: `confirm`
 
 3. If `artifacts.specAccuracySignal` has any entries and `spec.issueKey` is known, append a row to `docs/specs/METRICS.md`:
+
    ```
    | {date} | {issueKey} | {issueType} | accuracy | — | — | {qualityScore | N/A} | modified-not-in-spec: {count}; in-spec-not-modified: {count} |
    ```
+
    Create `docs/specs/METRICS.md` with standard header if it does not exist (see `/accept-spec` for header format).
 
 4. **Implementation Retrospective**: If `spec.issueKey` is known, append a `## Implementation Retrospective` section to the Spec file:
+
    ```markdown
    ## Implementation Retrospective
 
@@ -316,16 +366,19 @@ Type "commit" to proceed or "skip" to defer.
    **Commit**: {commitHash}
 
    ### Spec Accuracy
-   | Category | Files |
-   |----------|-------|
-   | Modified and in spec | {count matching} |
+
+   | Category                 | Files            |
+   | ------------------------ | ---------------- |
+   | Modified and in spec     | {count matching} |
    | Modified but NOT in spec | {list or "none"} |
    | In spec but NOT modified | {list or "none"} |
 
    ### Notes
+
    {If divergences exist}: Review divergences above — consider updating the spec or filing a follow-up ticket.
    {If no divergences}: Implementation matched the spec plan.
    ```
+
    If the spec file cannot be written, log a warning and continue — do NOT fail the workflow.
 
 5. Update workflow state: `currentStep: complete`. Add `commit` to `completedSteps`. Write final state to `docs/specs/{JIRA_KEY}/implementation-workflow-state.yml`. Then **archive**: move `implementation-workflow-state.yml` to `docs/specs/{JIRA_KEY}/archive/implementation-workflow-state-{workflowId}.yml` (create `archive/` directory if absent).
@@ -333,6 +386,7 @@ Type "commit" to proceed or "skip" to defer.
 ### Step 7: Complete Workflow (COMPLETE)
 
 **Output Format**:
+
 ```markdown
 ✅ Implementation Complete
 
@@ -345,12 +399,15 @@ Type "commit" to proceed or "skip" to defer.
 **Commit**: {commitHash}
 
 {if specAccuracySignal has entries}
+
 ### Spec Accuracy Signal
+
 Modified but not in spec: {list}
 In spec but not modified: {list}
 (Consider updating the spec or filing a follow-up ticket if significant.)
 
 ### Next Steps
+
 - Record developer feedback: `/feedback-spec {issueKey} --accuracy <accurate|partially-accurate|inaccurate>`
 ```
 
@@ -360,13 +417,13 @@ In spec but not modified: {list}
 
 See `.github/skills/specs-error-handling/SKILL.md` for standard error patterns.
 
-| Error Type | Action |
-|------------|--------|
-| Spec file not found | HARD STOP: verify path |
-| Tests fail | Stay in IMPLEMENT: fix before proceeding to REVIEW |
-| Coverage threshold not met | Stay in IMPLEMENT: add tests before proceeding |
-| Reviewer returns Critical | PAUSE: present to user for fix/skip decision |
-| Git Operator fails | Return error with remediation steps |
+| Error Type                 | Action                                             |
+| -------------------------- | -------------------------------------------------- |
+| Spec file not found        | HARD STOP: verify path                             |
+| Tests fail                 | Stay in IMPLEMENT: fix before proceeding to REVIEW |
+| Coverage threshold not met | Stay in IMPLEMENT: add tests before proceeding     |
+| Reviewer returns Critical  | PAUSE: present to user for fix/skip decision       |
+| Git Operator fails         | Return error with remediation steps                |
 
 ---
 
@@ -423,6 +480,7 @@ The orchestrator maintains `docs/specs/{JIRA_KEY}/audit.log` (append-only, never
 - At COMPLETE: record final summary
 
 Entry format:
+
 ```
 ## {workflowId} | {ISO-8601-timestamp} | implementation-workflow-orchestrator
 Decision: {e.g., "PREFLIGHT complete; qualityScore=82; backendValidationOverride=false" | "REVIEW: riskRating=Moderate; user=skip"}
@@ -445,6 +503,7 @@ No flags. Provide either an attached spec file or a Jira key (e.g. `HON-123`) to
 **READ implications only**: This orchestrator reads `issueKey` and `issueType` from the spec frontmatter. It does NOT interact with Jira MCP tools directly.
 
 **Prohibited**:
+
 - ❌ Post Jira comments
 - ❌ Transition issue status
 - ❌ Update Jira fields
@@ -454,7 +513,7 @@ No flags. Provide either an attached spec file or a Jira key (e.g. `HON-123`) to
 ## Workspace Policy References
 
 - `.github/skills/implementation-rules/SKILL.md` — canonical implementation rules (single source of truth)
-- `.github/instructions/testing.instructions.md` — test conventions (100% coverage)
+- `.github/skills/unit-testing/SKILL.md` — test conventions (100% coverage)
 - `.github/skills/nx-patterns/SKILL.md` — Nx layer boundaries
 - `.github/instructions/security.instructions.md` — security rules
 - `.github/skills/specs-error-handling/SKILL.md` — error taxonomy

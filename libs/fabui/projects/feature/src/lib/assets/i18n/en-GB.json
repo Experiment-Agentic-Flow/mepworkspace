@@ -5,7 +5,6 @@
   "allProjectsLoaded": "All {{ count }} projects loaded",
   "avgCompletion": "Avg. Completion",
   "backToProjects": "Back to Projects",
-  "createNewProject": "Create New Project",
   "createProject": "Create Project",
   "from": "From",
   "to": "To",
@@ -79,7 +78,7 @@
       "company": "Company",
       "createdat": "Create Date",
       "description": "Description",
-      "estimatedcompletion": "Estimated Completion",
+      "estimatedcompletion": "End Date",
       "generalContractor": "General Contractor",
       "jobsitecity": "Jobsite City",
       "jobsitecountry": "Jobsite Country",
@@ -109,7 +108,7 @@
   },
   "viewTable": {
     "columns": {
-      "color": "Color",
+      "color": "Colour",
       "number": "Number",
       "name": "Name",
       "projectType": "Type",
@@ -140,7 +139,6 @@
     "lastModified": "Last Modified",
     "location": "Location",
     "metadata": "Metadata",
-    "models": "Models",
     "progress": "Progress",
     "projectDetails": "Project Details",
     "projectManager": "Project Manager",
@@ -159,7 +157,7 @@
     "projectNameRequired": "Project name is required",
     "projectTypeRequired": "Project type is required",
     "startDateRequired": "Start date is required",
-    "estimatedCompletionRequired": "Estimated completion is required",
+    "estimatedCompletionRequired": "End date is required",
     "regionLocationRequired": "Region/Location is required",
     "sequenceRequired": "Sequence is required",
     "requiredFieldsIncomplete": "Please complete all required fields"
@@ -172,6 +170,15 @@
     "subtitle": "Configure project information and preferences",
     "edit": "Edit settings",
     "workPackages": "Work Packages",
+    "summary": {
+      "title": "Project Info"
+    },
+    "stats": {
+      "progress": "Progress",
+      "workPackages": "Work Packages",
+      "completed": "Completed",
+      "members": "Members"
+    },
     "loading": "Loading project details...",
     "loadError": "Unable to load project details",
     "tabs": {
@@ -204,21 +211,21 @@
       "tags": "Tags"
     },
     "sections": {
-      "basics":{
+      "basics": {
         "title": "Basics",
         "subtitle": "Configure basic project information and settings"
       },
-      "siteAddress":{
+      "siteAddress": {
         "title": "Site Address",
         "subtitle": "Configure project site address information"
       },
-      "integrations":{
+      "integrations": {
         "title": "Integrations",
         "subtitle": "Choose which platforms to integrate with your project (optional)"
       },
-      "tags":{
+      "tags": {
         "title": "Project Tags",
-        "subtitle": "Add tags to categorize and organize your project (optional)"
+        "subtitle": "Add tags to categorise and organise your project (optional)"
       }
     }
   },
@@ -256,7 +263,7 @@
         "projectPhoto": "Project Photo",
         "uploadPhotoPlaceholderText": "Drop image here",
         "uploadPhotoPlaceholderSubtext": "or click to upload",
-        "projectColor": "Project Color",
+        "projectColor": "Project Colour",
         "selectPlaceholder": "Select an option...",
         "classification": "Classification",
         "description": "Description",
@@ -274,8 +281,9 @@
         "projectName": "Project Name",
         "projectNamePlaceholder": "Example: Skyline Tower",
         "projectType": "Project Type",
-        "projectTypePlaceholder": "Mechanical, Electrical, HVAC…",
+        "projectTypePlaceholder": "Please select",
         "generalContractor": "General Contractor",
+        "generalContractorPlaceholder": "Enter or select general contractor",
         "sequence": "Sequence",
         "sequencePlaceholder": "00123",
         "startDate": "Start Date",
@@ -316,7 +324,6 @@
         "changeTrimbleConnectProject": "Change Trimble Connect Project",
         "confirmChangeTrimbleConnectProject": "Yes, Change Project",
         "connectedProject": "Connected Project",
-        "createNewProject": "Create new project",
         "createNewTCProject": "Create new Trimble Connect project",
         "description": "Connect external project systems.",
         "label": "Integrations",
@@ -357,7 +364,7 @@
       },
       "tags": {
         "title": "Project Tags",
-        "subtitle": "Add tags to categorize and organize your project (optional)",
+        "subtitle": "Add tags to categorise and organise your project (optional)",
         "add": "Add",
         "addTag": "Add Tag",
         "create": "Create",
@@ -379,12 +386,48 @@
     "unexpectedError": "An unexpected error occurred. Please try again later.",
     "wizardStepsAriaLabel": "Wizard steps"
   },
-  "workPackages":{
+  "workPackages": {
     "deleteDialog": {
       "primaryText": "Delete work package {{packageId}}?",
       "secondaryText": "This action cannot be undone.",
       "confirmButton": "Delete",
       "cancelButton": "Cancel"
     }
+  },
+  "list": {
+    "locationNotSpecified": "Location not specified",
+    "searchTagsPlaceholder": "Search by tags (comma separated)",
+    "sortAscending": "Sort ascending",
+    "sortDescending": "Sort descending",
+    "loadedOfTotal": "Loaded {{ loaded }} of {{ total }} projects"
+  },
+  "viewer3d": {
+    "assembliesPanel": {
+      "ariaLabel": "Assemblies panel",
+      "title": "Assemblies",
+      "settingsAriaLabel": "Settings",
+      "closeAriaLabel": "Close",
+      "creatingTitle": "Creating Assemblies",
+      "boxIn3dLabel": "Box In 3D",
+      "sortAriaLabel": "Sort",
+      "newButton": "+ Assembly",
+      "listAriaLabel": "Assemblies list",
+      "loading": "Loading assemblies...",
+      "empty": {
+        "title": "No assemblies created yet",
+        "subtitle": "Open the create form and add your first assembly."
+      },
+      "partCount": "{{count}} parts"
+    },
+    "errorModal": {
+      "title": "Could not create assembly",
+      "confirmButton": "OK",
+      "updateFailed": "Could not update assembly"
+    },
+    "toast": {
+      "assemblyCreated": "\"{{name}}\" created successfully",
+      "assemblyUpdated": "\"{{name}}\" updated successfully"
+    },
+    "partTypeDefault": "Part"
   }
 }

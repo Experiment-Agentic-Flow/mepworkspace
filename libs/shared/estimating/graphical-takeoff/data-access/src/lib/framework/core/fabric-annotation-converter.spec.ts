@@ -3426,7 +3426,7 @@ describe('FabricAnnotationConverter', () => {
         startCircle.layerId = 'layer-mc-rev';
         startCircle.length = 0;
         startCircle.locked = false;
-        (startCircle.multiDrawingLink = {
+        ((startCircle.multiDrawingLink = {
           linkRevisionId: 'rev-2',
           linkDrawingName: 'Other Drawing',
           linkPointId: 'point-2',
@@ -3445,7 +3445,7 @@ describe('FabricAnnotationConverter', () => {
             },
           ],
         }),
-          (startCircle.opacity = 0.85);
+          (startCircle.opacity = 0.85));
         startCircle.ordinal = 1;
         startCircle.originX = 'left';
         startCircle.originY = 'top';

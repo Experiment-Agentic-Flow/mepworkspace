@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   FILE_JOB_STEP_NAME_LABEL,
   FILE_JOB_STEP_STATUS_ICON,
-  FILE_JOB_STEP_STATUS_LABEL,
   FileJob,
   FileJobPriority,
   FileJobStatus,
@@ -89,41 +88,8 @@ describe('FileStatusPopupContentComponent', () => {
     expect(component.fileJobStepStatusIcon).toBe(FILE_JOB_STEP_STATUS_ICON);
   });
 
-  describe('getStepTooltip()', () => {
-    it('should return base label when step has no statusDetail', () => {
-      fixture.componentRef.setInput('file', makeFile());
-      fixture.detectChanges();
-      const step = { name: FileJobStepName.Ingestion, status: FileJobStepStatus.Completed, statusDetail: undefined };
-
-      const result = component.getStepTooltip(step as any);
-
-      expect(result).toBe(`${FILE_JOB_STEP_NAME_LABEL[step.name]} ${FILE_JOB_STEP_STATUS_LABEL[step.status]}`);
-    });
-
-    it('should append statusDetail when present', () => {
-      fixture.componentRef.setInput('file', makeFile());
-      fixture.detectChanges();
-      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.Failed, statusDetail: 'Missing columns' };
-
-      const result = component.getStepTooltip(step as any);
-
-      const base = `${FILE_JOB_STEP_NAME_LABEL[step.name]} ${FILE_JOB_STEP_STATUS_LABEL[step.status]}`;
-      expect(result).toBe(`${base}. Missing columns`);
-    });
-
-    it('should return base label when statusDetail is empty string', () => {
-      fixture.componentRef.setInput('file', makeFile());
-      fixture.detectChanges();
-      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress, statusDetail: '' };
-
-      const result = component.getStepTooltip(step as any);
-
-      expect(result).toBe(`${FILE_JOB_STEP_NAME_LABEL[step.name]} ${FILE_JOB_STEP_STATUS_LABEL[step.status]}`);
-    });
-  });
-
   describe('onStepClick()', () => {
-    it('should return if step is Not Started', () => {
+    it('should return if step is Not Started Yet', () => {
       fixture.componentRef.setInput('file', makeFile());
       fixture.detectChanges();
       const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.NotStarted };
@@ -133,13 +99,23 @@ describe('FileStatusPopupContentComponent', () => {
       expect(result).toBeUndefined();
     });
 
-    it('should trigger discard changes modal', () => {
+    it('should return if step is Failed', () => {
+      fixture.componentRef.setInput('file', makeFile());
+      fixture.detectChanges();
+      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.Failed };
+
+      const result = component.onStepClick(step as any);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should trigger discard changes modal when navigating to a different step', () => {
       fixture.componentRef.setInput('file', makeFile());
       fixture.componentRef.setInput('hasUnsavedChanges', true);
       const confirmationModal = (component as any).confirmationModalComponent() as any;
       const openSpy = jest.spyOn(confirmationModal, 'open').mockImplementation(() => {});
       fixture.detectChanges();
-      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress };
+      const step = { name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.InProgress };
 
       const result = component.onStepClick(step as any);
 
@@ -147,11 +123,24 @@ describe('FileStatusPopupContentComponent', () => {
       expect(result).toBeUndefined();
     });
 
-    it('should redirect to step', () => {
+    it('should not open discard changes modal when clicking the current step', () => {
+      fixture.componentRef.setInput('file', makeFile());
+      fixture.componentRef.setInput('hasUnsavedChanges', true);
+      fixture.detectChanges();
+      const confirmationModal = (component as any).confirmationModalComponent() as any;
+      const openSpy = jest.spyOn(confirmationModal, 'open').mockImplementation(() => {});
+      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress };
+
+      component.onStepClick(step as any);
+
+      expect(openSpy).not.toHaveBeenCalled();
+    });
+
+    it('should redirect to step when navigating to a different step', () => {
       fixture.componentRef.setInput('file', makeFile());
       const redirectToStepSpy = jest.spyOn(component as any, 'redirectToStep').mockImplementation(() => {});
       fixture.detectChanges();
-      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress };
+      const step = { name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.InProgress };
 
       const result = component.onStepClick(step as any);
 

@@ -1,5 +1,5 @@
-import { InfoModal } from "../models/info-modal.model";
-import { Observable } from "rxjs";
+import { InfoModal } from '@hcworkspace/admin-assist-portal/shared/model';
+import { Observable } from 'rxjs';
 
 export abstract class SharedApi {
   abstract onSubmit$: Observable<void>;

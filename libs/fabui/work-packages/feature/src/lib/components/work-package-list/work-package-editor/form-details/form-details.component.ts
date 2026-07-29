@@ -1,13 +1,5 @@
 import { CommonModule } from '@angular/common';
-import {
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
@@ -19,9 +11,7 @@ import {
   ISelectOption,
   SearchAutocompleteItemsFn,
 } from '@hcworkspace/fabui/shared/common/ui';
-import {
-  IWorkPackage,
-} from '@hcworkspace/fabui/work-packages/models';
+import { IWorkPackage } from '@hcworkspace/fabui/work-packages/models';
 import { WorkPackagesService } from '@hcworkspace/fabui/work-packages/data-access';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
@@ -76,6 +66,7 @@ export class WpFormDetailsComponent {
   readonly valueChange = output<Partial<DetailsFormValue>>();
   readonly validityChange = output<boolean>();
   readonly fetchingDefaultsChange = output<boolean>();
+  readonly touched = output<void>();
 
   private readonly formBuilder = inject(FormBuilder);
   private readonly workPackagesService = inject(WorkPackagesService);
@@ -85,6 +76,7 @@ export class WpFormDetailsComponent {
   readonly statusOptions = computed<ISelectOption[]>(() => this.buildOptions('workpackageStatus'));
   readonly fetchingDefaults = signal(false);
   readonly statusIsReady = signal<boolean>(false);
+  private _touched = false;
 
   readonly searchWorkshops: SearchAutocompleteItemsFn = (nameFilter?: string) =>
     this.workPackagesService
@@ -98,10 +90,7 @@ export class WpFormDetailsComponent {
       );
 
   readonly form: DetailsFormGroup = this.formBuilder.group({
-    prefix: this.formBuilder.control<string | null>(null, [
-      Validators.required,
-      Validators.maxLength(10),
-    ]),
+    prefix: this.formBuilder.control<string | null>(null, [Validators.required, Validators.maxLength(10)]),
     number: this.formBuilder.control<number | null>(null),
     description: this.formBuilder.control<string | null>(null, [Validators.maxLength(2000)]),
     status: this.formBuilder.control<string | null>(null, [Validators.required]),
@@ -181,7 +170,15 @@ export class WpFormDetailsComponent {
     // Pre-populate from existing work package (edit mode)
     effect(() => {
       const wp = this.workPackage();
-      if (!wp) return;
+      this._touched = false;
+      this.form.markAsPristine();
+      if (!wp) {
+        if (this.isCreating()) {
+          this.form.patchValue({ status: 'draft' }, { emitEvent: false });
+          this.validityChange.emit(this.form.valid);
+        }
+        return;
+      }
       this.form.patchValue(
         {
           prefix: wp.prefix ?? null,
@@ -213,6 +210,18 @@ export class WpFormDetailsComponent {
       });
       this.validityChange.emit(this.form.valid);
     });
+
+    this.form.valueChanges
+      .pipe(
+        filter(() => this.form.dirty),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        if (!this._touched) {
+          this._touched = true;
+          this.touched.emit();
+        }
+      });
   }
 
   private setFetchingDefaults(source: 'project' | 'prefix', fetching: boolean): void {
@@ -235,11 +244,14 @@ export class WpFormDetailsComponent {
     const key = name.toLowerCase();
     const items = this.picklists()[key] ?? [];
     const emptyOption: ISelectOption = { label: '', value: '' };
-    return [emptyOption, ...items.flatMap((item) => {
-      const value = item.value ?? '';
-      if (!value) return [];
-      return [{ label: item.label ?? value, value }];
-    })];
+    return [
+      emptyOption,
+      ...items.flatMap((item) => {
+        const value = item.value ?? '';
+        if (!value) return [];
+        return [{ label: item.label ?? value, value }];
+      }),
+    ];
   }
 
   markAllAsTouched(): void {

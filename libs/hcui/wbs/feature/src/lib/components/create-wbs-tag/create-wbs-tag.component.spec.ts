@@ -50,7 +50,7 @@ describe('CreateWbsTagComponent', () => {
       providers: [
         { provide: WbsFacade, useValue: wbsFacade },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -237,6 +237,5 @@ describe('CreateWbsTagComponent', () => {
       expect(tagNameErrors).not.toBeNull();
       expect(tagNameErrors.existingWbs).toBe(true);
     });
-
   });
 });

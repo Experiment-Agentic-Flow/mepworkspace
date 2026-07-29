@@ -2,10 +2,10 @@ import { ColumnChooserComponent } from './column-chooser.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, NO_ERRORS_SCHEMA } from '@angular/core';
 import * as cdkDragDrop from '@angular/cdk/drag-drop';
-import { SectionModel } from '../../models/section.model';
 import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
+import { SectionModel } from '@hcworkspace/admin-assist-portal/shared/model';
 
 jest.mock('@angular/cdk/drag-drop', () => {
   const originalModule = jest.requireActual('@angular/cdk/drag-drop');
@@ -24,32 +24,30 @@ describe('ColumnChooserComponent', () => {
   const mepGridMock = {
     gridOptions: {
       stateStoring: {
-        storageKey: 'grid-storage-key'
-      }
+        storageKey: 'grid-storage-key',
+      },
     },
     dxGrid: {
-      columns: [
-        { name: 'fixed-col', fixed: true, visible: true }
-      ],
+      columns: [{ name: 'fixed-col', fixed: true, visible: true }],
       instance: {
         state: jest.fn(),
         refresh: jest.fn(),
         beginUpdate: jest.fn(),
         endUpdate: jest.fn(),
-        columnOption: jest.fn()
-      }
-    }
+        columnOption: jest.fn(),
+      },
+    },
   };
 
   beforeEach(() => {
-    sharedApiServiceStub = { 
+    sharedApiServiceStub = {
       showModal: jest.fn(),
       onSubmit$: new Subject<void>().asObservable(),
-      onCancel$: new Subject<void>().asObservable()
+      onCancel$: new Subject<void>().asObservable(),
     } as Partial<SharedApiService>;
 
     translocoServiceStub = {
-      translate: jest.fn()
+      translate: jest.fn(),
     } as Partial<TranslocoService>;
 
     TestBed.configureTestingModule({
@@ -57,7 +55,7 @@ describe('ColumnChooserComponent', () => {
       imports: [],
       providers: [
         { provide: SharedApiService, useValue: sharedApiServiceStub },
-        { provide: TranslocoService, useValue: translocoServiceStub }
+        { provide: TranslocoService, useValue: translocoServiceStub },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -67,7 +65,7 @@ describe('ColumnChooserComponent', () => {
 
     component.sections = [];
     component.openModalEvent = new EventEmitter<any>();
-    
+
     fixture.detectChanges();
   });
 
@@ -79,17 +77,17 @@ describe('ColumnChooserComponent', () => {
     const section = new SectionModel();
     section.id = 'sec-1';
     section.title = 'Section 1';
-  
+
     const mockEvent = {
       columnChooserConfig: {
         mepGrid: 'test-grid',
         columns: [
           { id: '1', visible: true, visibleIndex: 2, caption: 'B', trueText: 'sec-1' },
           { id: '2', visible: true, visibleIndex: 1, caption: 'A', trueText: 'sec-1' },
-          { id: '3', visible: false, visibleIndex: 3, caption: 'C', trueText: '0' }
+          { id: '3', visible: false, visibleIndex: 3, caption: 'C', trueText: '0' },
         ],
-        sections: [section]
-      }
+        sections: [section],
+      },
     } as any;
 
     component.ngOnInit();
@@ -98,8 +96,8 @@ describe('ColumnChooserComponent', () => {
     expect(component.isOpen).toBe(true);
     expect(component.mepGrid).toBe('test-grid');
 
-    expect(component.sections[0].id).toBe("0");
-    expect(component.sections[0].title).toBe("Selected Items to Display");
+    expect(component.sections[0].id).toBe('0');
+    expect(component.sections[0].title).toBe('Selected Items to Display');
     expect(component.sections[0].columns.length).toBe(2);
     expect(component.sections[0].columns[0].trueText).toBe('sec-1');
     expect(component.showToolTip).toBe(false);
@@ -115,8 +113,8 @@ describe('ColumnChooserComponent', () => {
       columnChooserConfig: {
         columns: [{ id: '1', visible: true, visibleIndex: 1 }],
         sections: [],
-        mepGrid: {}
-      }
+        mepGrid: {},
+      },
     } as any;
 
     component.ngOnInit();
@@ -132,7 +130,7 @@ describe('ColumnChooserComponent', () => {
     const mockEvent = {
       previousIndex: 0,
       currentIndex: 1,
-      container: { data: mockData }
+      container: { data: mockData },
     } as any;
 
     component.drop(mockEvent);
@@ -143,27 +141,27 @@ describe('ColumnChooserComponent', () => {
   it('should select all columns in section and add them to selectedItemsSection when checked is true', () => {
     const mockEvent = {
       detail: {
-        target: { checked: true }
-      }
+        target: { checked: true },
+      },
     };
 
     component.showToolTip = false;
     component.sections = [
-      { 
-        id: '0', 
-        title: 'Selected Items', 
-        columns: [], 
-        numberOfVisibleColumns: 0 
+      {
+        id: '0',
+        title: 'Selected Items',
+        columns: [],
+        numberOfVisibleColumns: 0,
       } as any,
-      { 
-        id: 'sec-1', 
-        title: 'Section 1', 
+      {
+        id: 'sec-1',
+        title: 'Section 1',
         columns: [
           { id: 'col1', visible: false },
-          { id: 'col2', visible: false }
-        ], 
-        numberOfVisibleColumns: 0 
-      } as any
+          { id: 'col2', visible: false },
+        ],
+        numberOfVisibleColumns: 0,
+      } as any,
     ];
 
     component.selectAll(mockEvent, 'sec-1');
@@ -171,7 +169,7 @@ describe('ColumnChooserComponent', () => {
     const currentSection = component.sections[1];
     const selectedSection = component.sections[0];
 
-    expect(currentSection.columns.every(c => c.visible)).toBe(true);
+    expect(currentSection.columns.every((c) => c.visible)).toBe(true);
     expect(currentSection.numberOfVisibleColumns).toBe(2);
 
     expect(selectedSection.columns.length).toBe(2);
@@ -186,21 +184,21 @@ describe('ColumnChooserComponent', () => {
 
     component.showToolTip = false;
     component.sections = [
-      { 
-        id: '0', 
-        title: 'Selected Items', 
-        columns: [], 
-        numberOfVisibleColumns: 0 
+      {
+        id: '0',
+        title: 'Selected Items',
+        columns: [],
+        numberOfVisibleColumns: 0,
       } as any,
-      { 
-        id: 'sec-1', 
-        title: 'Section 1', 
+      {
+        id: 'sec-1',
+        title: 'Section 1',
         columns: [
           { id: 'col1', visible: false },
-          { id: 'col2', visible: false }
-        ], 
-        numberOfVisibleColumns: 0 
-      } as any
+          { id: 'col2', visible: false },
+        ],
+        numberOfVisibleColumns: 0,
+      } as any,
     ];
 
     component.sections[0].columns = [col1, col2, col3];
@@ -208,14 +206,14 @@ describe('ColumnChooserComponent', () => {
 
     const mockEvent = {
       detail: {
-        target: { checked: false }
-      }
+        target: { checked: false },
+      },
     };
 
     component.selectAll(mockEvent, 'sec-1');
 
     const selectedSection = component.sections[0];
-    
+
     expect(selectedSection.columns).toContain(col3);
     expect(selectedSection.columns).not.toContain(col1);
     expect(selectedSection.columns.length).toBe(1);
@@ -225,21 +223,21 @@ describe('ColumnChooserComponent', () => {
   it('should force check back to true if no columns would remain visible', () => {
     component.showToolTip = false;
     component.sections = [
-      { 
-        id: '0', 
-        title: 'Selected Items', 
-        columns: [], 
-        numberOfVisibleColumns: 0 
+      {
+        id: '0',
+        title: 'Selected Items',
+        columns: [],
+        numberOfVisibleColumns: 0,
       } as any,
-      { 
-        id: 'sec-1', 
-        title: 'Section 1', 
+      {
+        id: 'sec-1',
+        title: 'Section 1',
         columns: [
           { id: 'col1', visible: false },
-          { id: 'col2', visible: false }
-        ], 
-        numberOfVisibleColumns: 0 
-      } as any
+          { id: 'col2', visible: false },
+        ],
+        numberOfVisibleColumns: 0,
+      } as any,
     ];
 
     const col1 = { id: 'col1', visible: true };
@@ -249,8 +247,8 @@ describe('ColumnChooserComponent', () => {
     const mockTarget = { checked: false };
     const mockEvent = {
       detail: {
-        target: mockTarget
-      }
+        target: mockTarget,
+      },
     };
 
     component.selectAll(mockEvent, 'sec-1');
@@ -262,23 +260,23 @@ describe('ColumnChooserComponent', () => {
 
   it('should add item to selectedItemsSection when checked is true', () => {
     const mockEvent = {
-      detail: { target: { checked: true } }
+      detail: { target: { checked: true } },
     };
     component.showToolTip = false;
     component.sections = [
-      { 
-        id: "0", 
-        columns: [], 
-        numberOfVisibleColumns: 0 
+      {
+        id: '0',
+        columns: [],
+        numberOfVisibleColumns: 0,
       },
-      { 
-        id: "sec-1", 
+      {
+        id: 'sec-1',
         columns: [
-          { name: "colA", visible: false },
-          { name: "colB", visible: false }
-        ], 
-        numberOfVisibleColumns: 0 
-      }
+          { name: 'colA', visible: false },
+          { name: 'colB', visible: false },
+        ],
+        numberOfVisibleColumns: 0,
+      },
     ] as any;
 
     component.selectItem(mockEvent, 'sec-1', 'colA');
@@ -295,31 +293,31 @@ describe('ColumnChooserComponent', () => {
   });
 
   it('should remove item from selectedItemsSection when checked is false', () => {
-    const colA = { name: "colA", visible: true };
-    const colB = { name: "colB", visible: true };
+    const colA = { name: 'colA', visible: true };
+    const colB = { name: 'colB', visible: true };
 
     component.showToolTip = false;
     component.sections = [
-      { 
-        id: "0", 
-        columns: [], 
-        numberOfVisibleColumns: 0 
+      {
+        id: '0',
+        columns: [],
+        numberOfVisibleColumns: 0,
       },
-      { 
-        id: "sec-1", 
+      {
+        id: 'sec-1',
         columns: [
-          { name: "colA", visible: false },
-          { name: "colB", visible: false }
-        ], 
-        numberOfVisibleColumns: 0 
-      }
+          { name: 'colA', visible: false },
+          { name: 'colB', visible: false },
+        ],
+        numberOfVisibleColumns: 0,
+      },
     ] as any;
     component.sections[0].columns = [colA, colB];
     component.sections[0].numberOfVisibleColumns = 2;
     component.sections[1].columns = [colA, colB];
 
     const mockEvent = {
-      detail: { target: { checked: false } }
+      detail: { target: { checked: false } },
     };
 
     component.selectItem(mockEvent, 'sec-1', 'colA');
@@ -332,21 +330,21 @@ describe('ColumnChooserComponent', () => {
   });
 
   it('should prevent deselecting the last item (safety check)', () => {
-    const colA = { name: "colA", visible: true };
+    const colA = { name: 'colA', visible: true };
     component.sections = [
-      { 
-        id: "0", 
-        columns: [], 
-        numberOfVisibleColumns: 0 
+      {
+        id: '0',
+        columns: [],
+        numberOfVisibleColumns: 0,
       },
-      { 
-        id: "sec-1", 
+      {
+        id: 'sec-1',
         columns: [
-          { name: "colA", visible: false },
-          { name: "colB", visible: false }
-        ], 
-        numberOfVisibleColumns: 0 
-      }
+          { name: 'colA', visible: false },
+          { name: 'colB', visible: false },
+        ],
+        numberOfVisibleColumns: 0,
+      },
     ] as any;
     component.sections[0].columns = [colA];
     component.sections[0].numberOfVisibleColumns = 1;
@@ -354,7 +352,7 @@ describe('ColumnChooserComponent', () => {
 
     const mockTarget = { checked: false };
     const mockEvent = {
-      detail: { target: mockTarget }
+      detail: { target: mockTarget },
     };
 
     component.selectItem(mockEvent, 'sec-1', 'colA');
@@ -366,22 +364,22 @@ describe('ColumnChooserComponent', () => {
 
   it('should set showToolTip to false when more than one column is visible', () => {
     component.sections = [
-      { 
-        id: 'selected', 
-        columns: [{ name: 'Col1', visible: true }], 
-        numberOfVisibleColumns: 1 
+      {
+        id: 'selected',
+        columns: [{ name: 'Col1', visible: true }],
+        numberOfVisibleColumns: 1,
       },
-      { 
-        id: 'section-1', 
-        columns: [{ name: 'Col2', visible: false }], 
-        numberOfVisibleColumns: 0 
-      }
+      {
+        id: 'section-1',
+        columns: [{ name: 'Col2', visible: false }],
+        numberOfVisibleColumns: 0,
+      },
     ] as any;
-  
+
     const mockEvent = {
       detail: {
-        target: { checked: true } 
-      }
+        target: { checked: true },
+      },
     };
 
     component.selectItem(mockEvent, 'section-1', 'Col2');
@@ -392,12 +390,8 @@ describe('ColumnChooserComponent', () => {
 
   it('should return true if some (but not all) columns are visible', () => {
     const mockSection = {
-      columns: [
-        { visible: true },
-        { visible: false },
-        { visible: true }
-      ],
-      numberOfVisibleColumns: 0
+      columns: [{ visible: true }, { visible: false }, { visible: true }],
+      numberOfVisibleColumns: 0,
     };
 
     const result = component.isSelectAllIndeterminate(mockSection);
@@ -408,11 +402,8 @@ describe('ColumnChooserComponent', () => {
 
   it('should return false if all columns are visible', () => {
     const mockSection = {
-      columns: [
-        { visible: true },
-        { visible: true }
-      ],
-      numberOfVisibleColumns: 0
+      columns: [{ visible: true }, { visible: true }],
+      numberOfVisibleColumns: 0,
     };
 
     const result = component.isSelectAllIndeterminate(mockSection);
@@ -423,11 +414,8 @@ describe('ColumnChooserComponent', () => {
 
   it('should return false if no columns are visible', () => {
     const mockSection = {
-      columns: [
-        { visible: false },
-        { visible: false }
-      ],
-      numberOfVisibleColumns: 0
+      columns: [{ visible: false }, { visible: false }],
+      numberOfVisibleColumns: 0,
     };
 
     const result = component.isSelectAllIndeterminate(mockSection);
@@ -439,7 +427,7 @@ describe('ColumnChooserComponent', () => {
   it('should return false if the columns array is empty', () => {
     const mockSection = {
       columns: [],
-      numberOfVisibleColumns: 0
+      numberOfVisibleColumns: 0,
     };
 
     const result = component.isSelectAllIndeterminate(mockSection);
@@ -456,12 +444,10 @@ describe('ColumnChooserComponent', () => {
     const translations: Record<string, string> = {
       'shared.infoModal.title': 'Fake Title',
       'shared.infoModal.subtitle': 'Fake Message',
-      'shared.infoModal.confirmBtn': 'Confirm'
+      'shared.infoModal.confirmBtn': 'Confirm',
     };
 
-    jest.spyOn(translocoService, 'translate').mockImplementation(
-      (key: string) => translations[key] ?? key
-    );
+    jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => translations[key] ?? key);
 
     component.onResetClick();
 
@@ -473,7 +459,7 @@ describe('ColumnChooserComponent', () => {
       primaryBtnText: 'Confirm',
       secondaryBtnText: 'Cancel',
       useEvents: true,
-      width: "475"
+      width: '475',
     });
   });
 
@@ -481,7 +467,7 @@ describe('ColumnChooserComponent', () => {
     let subject = new Subject<void>();
     let sharedApiService = TestBed.inject(SharedApiService);
     sharedApiService.onSubmit$ = subject.asObservable();
-      
+
     fixture = TestBed.createComponent(ColumnChooserComponent);
     component = fixture.componentInstance;
     component.mepGrid = mepGridMock as any;
@@ -520,9 +506,9 @@ describe('ColumnChooserComponent', () => {
       {
         columns: [
           { name: 'col1', visible: true, visibleIndex: 5 },
-          { name: 'col2', visible: false, visibleIndex: 10 }
-        ]
-      } as any
+          { name: 'col2', visible: false, visibleIndex: 10 },
+        ],
+      } as any,
     ];
 
     const mockState = { columns: [] };
@@ -539,7 +525,7 @@ describe('ColumnChooserComponent', () => {
     expect(localStorage.getItem).toHaveBeenCalledWith('grid-storage-key');
 
     const savedData = JSON.parse((localStorage.setItem as jest.Mock).mock.calls[0][1]);
-    
+
     expect(savedData.columns.find((c: any) => c.name === 'col1')).not.toHaveProperty('visibleIndex');
     expect(component.isOpen).toBe(false);
     expect(component.sections.length).toBe(0);

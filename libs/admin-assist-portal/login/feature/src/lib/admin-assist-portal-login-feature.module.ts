@@ -10,23 +10,18 @@ export const loginFeatureRoutes: Routes = [
   {
     path: '',
     component: LoginComponent,
-  }
+  },
 ];
 
 @NgModule({
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    TranslocoLocaleModule,
-    RouterModule.forChild(loginFeatureRoutes)
-  ],
+  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule, RouterModule.forChild(loginFeatureRoutes)],
   declarations: [LoginComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
+    },
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

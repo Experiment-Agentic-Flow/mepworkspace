@@ -33,10 +33,7 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-import {
-  SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
-} from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { navigationConfig } from './module-configs/navigation.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
@@ -45,7 +42,6 @@ import {
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { LoginOrchestrationStateService } from './module-services/login-orchestration-state.service';
 import { SharedStateServiceInterface } from '@hcworkspace/vendorweb3d/shared/feature';
 import { ALLOW_BASIC_ACCESS_FOR_USERS_WITHOUT_LICENSE } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
@@ -57,6 +53,7 @@ import { ErrorHandlingInterceptorService } from './module-services/error-handlin
 import { DxToastModule } from 'devextreme-angular';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import LogRocket from 'logrocket';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -111,7 +108,7 @@ import LogRocket from 'logrocket';
     },
     {
       provide: ALLOW_BASIC_ACCESS_FOR_USERS_WITHOUT_LICENSE,
-      useValue: env.environment.features.allowBasicAccessForUsersWithoutLicense
+      useValue: env.environment.features.allowBasicAccessForUsersWithoutLicense,
     },
     {
       provide: HTTP_INTERCEPTORS,
@@ -123,9 +120,9 @@ import LogRocket from 'logrocket';
       useClass: ErrorHandlingInterceptorService,
       multi: true,
     },
-    { 
-      provide: SharedStateServiceInterface, 
-      useExisting: LoginOrchestrationStateService 
+    {
+      provide: LOGIN_ORCHESTRATION_SKU,
+      useValue: 'vendorweb3dSku',
     },
     {
       provide: LOGGER_CONFIG,
@@ -154,7 +151,6 @@ import LogRocket from 'logrocket';
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     provideTransloco({
       config: getTranslocoConfig(),
       loader: TranslocoHttpLoader,

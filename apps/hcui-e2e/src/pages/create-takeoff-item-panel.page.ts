@@ -2,18 +2,18 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { type Locator, type Page } from "@playwright/test";
-import { BasePage } from "./base.page";
-import { DX_NUMBER_BOX_INPUT_SELECTOR } from "./devextreme-selectors";
+import { type Locator, type Page } from '@playwright/test';
+import { BasePage } from './base.page';
+import { DX_NUMBER_BOX_INPUT_SELECTOR } from './devextreme-selectors';
 
 /**
  * The two measure modes the "Create and Takeoff Estimate Item" side panel
  * supports. The `measureType` ng-select switches between them and the
  * corresponding quantity input (count or length) is the one that becomes
- * visible. Defaults to `count` when omitted, matching HON-38253's
+ * visible. Defaults to `count` when omitted, matching 's
  * minimal-fill behaviour.
  */
-export type MeasureType = "count" | "length";
+export type MeasureType = 'count' | 'length';
 
 /**
  * Fields the "Create and Takeoff Estimate Item" side panel can fill.
@@ -38,8 +38,8 @@ export type MeasureType = "count" | "length";
  *   under normal TypeScript usage.
  *
  * Both the count-based scenario (`estimate-item-takeoff.spec.ts`,
- * HON-38253) and the length-based scenario
- * (`estimate-item-takeoff-length.spec.ts`, HON-38322) drive the panel
+ * ) and the length-based scenario
+ * (`estimate-item-takeoff-length.spec.ts`, ) drive the panel
  * through `fillForm` with the same shared base fields: `description`
  * + pricing (`price`, `priceUnit`) + labor (`labor`, `laborUnit`).
  * Only the measure mode (and its matching quantity field) differs
@@ -71,9 +71,8 @@ interface ICreateAndTakeoffItemFieldsBase {
  * wait with no signal that the count was the cause. Caller must
  * validate before passing.
  */
-interface ICreateAndTakeoffItemFieldsCount
-  extends ICreateAndTakeoffItemFieldsBase {
-  readonly measureType?: "count";
+interface ICreateAndTakeoffItemFieldsCount extends ICreateAndTakeoffItemFieldsBase {
+  readonly measureType?: 'count';
   readonly count: string;
   /** Forbidden in count variant — set `measureType: "length"` to use the length variant. */
   readonly length?: never;
@@ -85,17 +84,14 @@ interface ICreateAndTakeoffItemFieldsCount
  * with the same numeric-string contract and silent-fail mode as
  * {@link ICreateAndTakeoffItemFieldsCount}'s `count`.
  */
-interface ICreateAndTakeoffItemFieldsLength
-  extends ICreateAndTakeoffItemFieldsBase {
-  readonly measureType: "length";
+interface ICreateAndTakeoffItemFieldsLength extends ICreateAndTakeoffItemFieldsBase {
+  readonly measureType: 'length';
   readonly length: string;
   /** Forbidden in length variant — omit `measureType` (or set it to `"count"`) to use the count variant. */
   readonly count?: never;
 }
 
-export type ICreateAndTakeoffItemFields =
-  | ICreateAndTakeoffItemFieldsCount
-  | ICreateAndTakeoffItemFieldsLength;
+export type ICreateAndTakeoffItemFields = ICreateAndTakeoffItemFieldsCount | ICreateAndTakeoffItemFieldsLength;
 
 /**
  * Page Object Model for the "Create and Takeoff Estimate Item" side panel
@@ -162,13 +158,13 @@ export class CreateTakeoffItemPanelPage extends BasePage {
     // always the panel's count field, not a similarly-named control on the
     // takeoff page underneath.
     this.panel = page.locator('[data-test="createCustomItemPanel"]');
-    this.descriptionInput = this.panel.locator("#itemDescriptionTextArea");
+    this.descriptionInput = this.panel.locator('#itemDescriptionTextArea');
 
     // ng-select renders as `ng-select[id="measureType"]`. The clickable
     // surface is the `.ng-select-container` child; option labels live in
     // a portaled `.ng-dropdown-panel` outside this panel, so options are
     // located on `page` rather than scoped to `this.panel`.
-    this.measureTypeSelect = this.panel.locator("ng-select#measureType");
+    this.measureTypeSelect = this.panel.locator('ng-select#measureType');
 
     // Outer `[data-test-input]` lives on the `<dx-number-box>` wrapper,
     // not the inner `<input>`; chain the shared
@@ -176,17 +172,13 @@ export class CreateTakeoffItemPanelPage extends BasePage {
     // real input. See the constant's JSDoc for the upgrade path
     // (TODO(HON-XXXXX) — add `[inputAttr]` binding to the template)
     // and the centralised DevExtreme-version stamp.
-    this.countInput = this.panel
-      .locator('[data-test-input="count"]')
-      .locator(DX_NUMBER_BOX_INPUT_SELECTOR);
-    this.lengthInput = this.panel
-      .locator('[data-test-input="length"]')
-      .locator(DX_NUMBER_BOX_INPUT_SELECTOR);
+    this.countInput = this.panel.locator('[data-test-input="count"]').locator(DX_NUMBER_BOX_INPUT_SELECTOR);
+    this.lengthInput = this.panel.locator('[data-test-input="length"]').locator(DX_NUMBER_BOX_INPUT_SELECTOR);
 
-    this.pricingGrid = this.panel.locator("#takeoffPricingGrid");
-    this.laborGrid = this.panel.locator("#takeoffLaborGrid");
+    this.pricingGrid = this.panel.locator('#takeoffPricingGrid');
+    this.laborGrid = this.panel.locator('#takeoffLaborGrid');
 
-    this.commitButton = this.panel.locator("#submitButton");
+    this.commitButton = this.panel.locator('#submitButton');
   }
 
   /**
@@ -197,8 +189,8 @@ export class CreateTakeoffItemPanelPage extends BasePage {
    */
   async goto(): Promise<void> {
     throw new Error(
-      "CreateTakeoffItemPanelPage is not reachable via direct navigation. " +
-        "Open via EstimateItemsTabPage.clickCreateItem()."
+      'CreateTakeoffItemPanelPage is not reachable via direct navigation. ' +
+        'Open via EstimateItemsTabPage.clickCreateItem().'
     );
   }
 
@@ -207,7 +199,7 @@ export class CreateTakeoffItemPanelPage extends BasePage {
    * first focusable control and a reliable readiness probe.
    */
   async expectVisible(): Promise<void> {
-    await this.descriptionInput.waitFor({ state: "visible" });
+    await this.descriptionInput.waitFor({ state: 'visible' });
   }
 
   /**
@@ -220,16 +212,12 @@ export class CreateTakeoffItemPanelPage extends BasePage {
    * `<ng-option>` (see `takeoff-measure.component.html`).
    */
   private async selectMeasureType(measureType: MeasureType): Promise<void> {
-    await this.measureTypeSelect.locator(".ng-select-container").click();
+    await this.measureTypeSelect.locator('.ng-select-container').click();
     // Option labels are translated `<measureType>Based` strings — Count Based / Length Based
     // in en-US. Filtering by `i`-flagged regex makes the assertion locale-tolerant
     // while still pinpointing the correct option.
-    const optionLabel = measureType === "count" ? /^count based$/i : /^length based$/i;
-    await this.page
-      .locator(".ng-dropdown-panel .ng-option")
-      .filter({ hasText: optionLabel })
-      .first()
-      .click();
+    const optionLabel = measureType === 'count' ? /^count based$/i : /^length based$/i;
+    await this.page.locator('.ng-dropdown-panel .ng-option').filter({ hasText: optionLabel }).first().click();
   }
 
   /**
@@ -256,9 +244,9 @@ export class CreateTakeoffItemPanelPage extends BasePage {
    */
   private async fillDxNumberBox(editor: Locator, value: string): Promise<void> {
     await editor.click();
-    await editor.press("Control+a");
+    await editor.press('Control+a');
     await editor.pressSequentially(value);
-    await editor.press("Tab");
+    await editor.press('Tab');
   }
 
   /**
@@ -296,11 +284,7 @@ export class CreateTakeoffItemPanelPage extends BasePage {
    * `[data-test-field]` query never collides with the audit-trail grid
    * which uses identical column names.
    */
-  private async editCell(
-    grid: Locator,
-    dataField: string,
-    value: string
-  ): Promise<void> {
+  private async editCell(grid: Locator, dataField: string, value: string): Promise<void> {
     await grid.scrollIntoViewIfNeeded();
     const displayCell = grid.locator(`[data-test-field="${dataField}"]`).first();
     // DX Grid cell-edit mode: when Tab commits the previous cell, the grid
@@ -319,7 +303,7 @@ export class CreateTakeoffItemPanelPage extends BasePage {
     // while a cell that is genuinely absent because DX already moved the
     // editor there causes the wait to expire and the click to be skipped.
     const displayCellVisible = await displayCell
-      .waitFor({ state: "visible", timeout: 3_000 })
+      .waitFor({ state: 'visible', timeout: 3_000 })
       .then(() => true)
       .catch(() => false);
     if (displayCellVisible) {
@@ -339,7 +323,7 @@ export class CreateTakeoffItemPanelPage extends BasePage {
     // "50" splits across two elements). Targeting the editor input by its
     // scoped locator removes the dependency on ambient focus state entirely.
     const editorInput = grid.locator(DX_NUMBER_BOX_INPUT_SELECTOR).first();
-    await editorInput.waitFor({ state: "visible", timeout: 5_000 });
+    await editorInput.waitFor({ state: 'visible', timeout: 5_000 });
     // Click the editor input directly so the browser gives it real DOM
     // focus before the Ctrl+A. Without this click, when the editor was
     // opened by a Tab from the previous cell (display cell skipped above),
@@ -349,9 +333,9 @@ export class CreateTakeoffItemPanelPage extends BasePage {
     // (e.g. laborQuantity "1" + "50" → "150"). Mirrors the explicit click
     // in fillDxNumberBox which has the same pre-Ctrl+A focus requirement.
     await editorInput.click();
-    await editorInput.press("Control+a");
+    await editorInput.press('Control+a');
     await editorInput.pressSequentially(value);
-    await editorInput.press("Tab");
+    await editorInput.press('Tab');
   }
 
   /**
@@ -377,8 +361,8 @@ export class CreateTakeoffItemPanelPage extends BasePage {
    *   5. Labor grid   — labor first, then laborUnit (laborQuantity).
    *
    * Any optional field omitted from `fields` is left at its backend
-   * default. The count-based scenario (HON-38253) fills description +
-   * count + price/labor; the length-based scenario (HON-38322) fills
+   * default. The count-based scenario fills description +
+   * count + price/labor; the length-based scenario fills
    * description + length + price/labor.
    */
   async fillForm(fields: ICreateAndTakeoffItemFields): Promise<void> {
@@ -386,8 +370,8 @@ export class CreateTakeoffItemPanelPage extends BasePage {
     // Angular form reconfiguration triggered by the type change does not
     // discard values already entered into the description input. The count
     // variant inherits the panel default and skips the dropdown interaction.
-    if (fields.measureType === "length") {
-      await this.selectMeasureType("length");
+    if (fields.measureType === 'length') {
+      await this.selectMeasureType('length');
     }
 
     await this.descriptionInput.fill(fields.description);
@@ -400,11 +384,11 @@ export class CreateTakeoffItemPanelPage extends BasePage {
     // discriminated union forbids omitting the variant-required
     // field), but kept as belt-and-braces against `as any` callers
     // (one-shot probes, future JS-only call sites).
-    if (fields.measureType === "length") {
+    if (fields.measureType === 'length') {
       if (fields.length === undefined) {
         throw new Error(
           "[CreateTakeoffItemPanelPage] fillForm: `length` is required when measureType is 'length' " +
-            "(runtime backstop — the discriminated union normally enforces this at compile time)."
+            '(runtime backstop — the discriminated union normally enforces this at compile time).'
         );
       }
       await this.fillDxNumberBox(this.lengthInput, fields.length);
@@ -415,7 +399,7 @@ export class CreateTakeoffItemPanelPage extends BasePage {
       if (fields.count === undefined) {
         throw new Error(
           "[CreateTakeoffItemPanelPage] fillForm: `count` is required when measureType is 'count' " +
-            "or omitted (runtime backstop — the discriminated union normally enforces this at compile time)."
+            'or omitted (runtime backstop — the discriminated union normally enforces this at compile time).'
         );
       }
       await this.fillDxNumberBox(this.countInput, fields.count);
@@ -425,19 +409,19 @@ export class CreateTakeoffItemPanelPage extends BasePage {
     // "Price Unit". Scope to `this.pricingGrid` so the cell selector
     // never matches the audit-trail grid's own `price` column.
     if (fields.price !== undefined) {
-      await this.editCell(this.pricingGrid, "price", fields.price);
+      await this.editCell(this.pricingGrid, 'price', fields.price);
     }
     if (fields.priceUnit !== undefined) {
-      await this.editCell(this.pricingGrid, "priceQuantity", fields.priceUnit);
+      await this.editCell(this.pricingGrid, 'priceQuantity', fields.priceUnit);
     }
 
     // Labor grid — `laborQuantity` is the dataField; the UI label is
     // "Labor Unit". Same scoping rationale as the pricing grid.
     if (fields.labor !== undefined) {
-      await this.editCell(this.laborGrid, "labor", fields.labor);
+      await this.editCell(this.laborGrid, 'labor', fields.labor);
     }
     if (fields.laborUnit !== undefined) {
-      await this.editCell(this.laborGrid, "laborQuantity", fields.laborUnit);
+      await this.editCell(this.laborGrid, 'laborQuantity', fields.laborUnit);
     }
   }
 

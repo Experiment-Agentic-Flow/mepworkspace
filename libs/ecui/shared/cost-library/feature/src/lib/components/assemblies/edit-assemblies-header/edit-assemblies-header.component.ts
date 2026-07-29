@@ -1,15 +1,28 @@
 import { Component, Input, OnInit, OnDestroy, EventEmitter, Output, ViewChild, ElementRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { takeUntil } from 'rxjs/operators';
-import { TextInputLogic, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService } from '@hcworkspace/ecui/ui-common';
-import { TranslocoService } from '@jsverse/transloco';
-import { FieldUtils, FileHelper } from '@hcworkspace/ecui/utils-common';
-import { LibraryData, AssembliesFacade, Assembly, AssemblyToggleItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import {
+  TextInputLogic,
+  SnackbarEntryMessageType,
+  SnackbarEntryActionType,
+  SnackbarService,
+  UiCommonModule,
+} from '@hcworkspace/ecui/ui-common';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { FieldUtils, FileHelper, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
+import {
+  LibraryData,
+  AssembliesFacade,
+  Assembly,
+  AssemblyToggleItem,
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Subject } from 'rxjs';
 import { AssemblyDto, CostLibraryAssemblyService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Router } from '@angular/router';
 
-// This is a poorly named component.  It should (at minumum) be EditAssemblyHeaderComponent and 
+// This is a poorly named component.  It should (at minumum) be EditAssemblyHeaderComponent and
 // <edit-assembly-header>, that is to say, not use the plural.  It should be renamed at some point.
 //
 // But I also don't understand why the edit-assemblies-header is not a child of the EditAssembliesContainerComponent
@@ -18,7 +31,7 @@ import { Router } from '@angular/router';
   selector: 'edit-assemblies-header',
   templateUrl: './edit-assemblies-header.component.html',
   styleUrls: ['./edit-assemblies-header.component.scss'],
-  standalone: false
+  imports: [CommonModule, FormsModule, TranslocoModule, UiCommonModule, UtilsCommonModule],
 })
 export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   @Input() library: LibraryData;
@@ -30,25 +43,25 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
 
   assemblyCards: { key: keyof AssemblyToggleItem; text: string }[] = [
     {
-      key: "assemblyMember",
-      text: this.translate("createAssembly.assemblyMembersCheckboxLabel")
+      key: 'assemblyMember',
+      text: this.translate('createAssembly.assemblyMembersCheckboxLabel'),
     },
     {
-      key: "variable",
-      text: this.translate("createAssembly.variablesCheckboxLabel")
+      key: 'variable',
+      text: this.translate('createAssembly.variablesCheckboxLabel'),
     },
     {
-      key: "workBreakdowns",
-      text: this.translate("createAssembly.wbsCheckboxLabel")
+      key: 'workBreakdowns',
+      text: this.translate('createAssembly.wbsCheckboxLabel'),
     },
     {
-      key: "formula",
-      text: this.translate("createAssembly.assemblyFormulaCheckboxLabel")
-    }
+      key: 'formula',
+      text: this.translate('createAssembly.assemblyFormulaCheckboxLabel'),
+    },
   ];
 
   checkedAssemblyItemsKeys: string[] = [];
-  memo = "";
+  memo = '';
   accept = FileHelper.acceptImageExts;
   file: any;
   public imgSrc: string;
@@ -57,7 +70,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   assemblyNameMax = AssemblyDto.constraints.description.maxLength;
   assemblyCodeMax = AssemblyDto.constraints.code.maxLength;
   memoMax: number = AssemblyDto.constraints.note.maxLength;
-  assemblyKeys: {code: string; description: string}[];
+  assemblyKeys: { code: string; description: string }[];
   imageId: string;
 
   @Output() assemblyNameError = new EventEmitter<boolean>();
@@ -68,7 +81,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   @ViewChild('myFileInput') myFileInput: ElementRef;
   private ngUnSubscribe = new Subject<void>();
 
-  @Input("assembly") set setAssembly(assembly: Assembly) {
+  @Input('assembly') set setAssembly(assembly: Assembly) {
     if (assembly) {
       this.assembly = assembly;
       this.assemblyNameLogic.value = this.assembly.description;
@@ -78,7 +91,13 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
     }
   }
 
-  constructor(private assembliesFacade: AssembliesFacade, private translation: TranslocoService, public assemblyService: CostLibraryAssemblyService, private readonly _snackbarService: SnackbarService, private router: Router) {
+  constructor(
+    private assembliesFacade: AssembliesFacade,
+    private translation: TranslocoService,
+    public assemblyService: CostLibraryAssemblyService,
+    private readonly _snackbarService: SnackbarService,
+    private router: Router
+  ) {
     this.assemblyNameLogic = new TextInputLogic();
     this.assemblyCodeLogic = new TextInputLogic();
     // When the image is loaded we will set it as source of our img tag
@@ -99,13 +118,15 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
     //   this.isDisabledCheckbox = false
     // }
 
-    this.assembliesFacade.createdAssembly$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(createdAssembly => {
+    this.assembliesFacade.createdAssembly$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((createdAssembly) => {
       if (createdAssembly) {
         const systemWbsItems = [];
-        this.library.wbsHierarchies.forEach(wh => wh.wbsTypes.forEach(wt => wt.wbsItems.forEach(wi => systemWbsItems.push(wi))));        
+        this.library.wbsHierarchies.forEach((wh) =>
+          wh.wbsTypes.forEach((wt) => wt.wbsItems.forEach((wi) => systemWbsItems.push(wi)))
+        );
         this.assembly = new Assembly();
         this.assembly.loadFromDto(createdAssembly, systemWbsItems, this.library.items);
-        this.assemblyChanged.emit(this.assembly);        
+        this.assemblyChanged.emit(this.assembly);
       }
     });
 
@@ -122,14 +143,16 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
     */
 
     this.assembliesFacade.loadAssembliesByLibraryId(this.library.id);
-    this.assembliesFacade.assembliesByLibraryId$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(assemblies => {
+    this.assembliesFacade.assembliesByLibraryId$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((assemblies) => {
       if (assemblies) {
-        // we only use the list of assemblies to check for key collision 
-        this.assemblyKeys = assemblies.map((a) => { return { code: a.code, description: a.description}; });
+        // we only use the list of assemblies to check for key collision
+        this.assemblyKeys = assemblies.map((a) => {
+          return { code: a.code, description: a.description };
+        });
       }
     });
 
-    this.assembliesFacade.error$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
+    this.assembliesFacade.error$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((error) => {
       if (error) {
         if (this.assembly.isNewAssembly) {
           return;
@@ -145,7 +168,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.assembliesFacade.loadAssembliesError$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
+    this.assembliesFacade.loadAssembliesError$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((error) => {
       if (error) {
         this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
         this.showSnackbar(
@@ -157,7 +180,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.assembliesFacade.uploadedImage$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(imageId => {
+    this.assembliesFacade.uploadedImage$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((imageId) => {
       if (imageId) {
         this.itemsLoaded.emit({ showLoader: false, isImageUploaded: true });
         this.assembly.imageId = imageId;
@@ -168,7 +191,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.assembliesFacade?.uploadedImageError$?.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
+    this.assembliesFacade?.uploadedImageError$?.pipe(takeUntil(this.ngUnSubscribe)).subscribe((error) => {
       this.itemsLoaded.emit({ showLoader: false, isImageUploaded: false });
       if (error) {
         this.showSnackbar(
@@ -179,19 +202,21 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.assembliesFacade.deletedImage$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(isDeleted => {
-      if (isDeleted) {
-        this.itemsLoaded.emit({ showLoader: false, isImageUploaded: true });
-        this.assembly.imageId = null;
-        this.assembly.imageName = null;
+    this.assembliesFacade.deletedImage$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(
+      (isDeleted) => {
+        if (isDeleted) {
+          this.itemsLoaded.emit({ showLoader: false, isImageUploaded: true });
+          this.assembly.imageId = null;
+          this.assembly.imageName = null;
+        }
+      },
+      (error) => {
+        // stop spinner on error
+        this.itemsLoaded.emit({ showLoader: false, isImageUploaded: false });
       }
-    },
-    error => {
-      // stop spinner on error
-      this.itemsLoaded.emit({ showLoader: false, isImageUploaded: false });
-    });
+    );
 
-    this.assembliesFacade?.deletedImageError$?.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
+    this.assembliesFacade?.deletedImageError$?.pipe(takeUntil(this.ngUnSubscribe)).subscribe((error) => {
       this.itemsLoaded.emit({ showLoader: false, isImageUploaded: false });
       if (error) {
         this.showSnackbar(
@@ -206,14 +231,14 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
       this.itemsLoaded.emit({ showLoader: true, isImageUploaded: false });
       this.assembliesFacade.downloadImage(this.assembly.imageId);
     }
-    this.assembliesFacade.downloadedImage$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(imageArray => {
+    this.assembliesFacade.downloadedImage$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((imageArray) => {
       if (imageArray !== undefined) {
         this.itemsLoaded.emit({ showLoader: false, isImageUploaded: true });
-        this.imgSrc = "data:image/png;base64," + imageArray;
+        this.imgSrc = 'data:image/png;base64,' + imageArray;
       }
     });
 
-    this.assembliesFacade?.downloadedImageError$?.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
+    this.assembliesFacade?.downloadedImageError$?.pipe(takeUntil(this.ngUnSubscribe)).subscribe((error) => {
       this.itemsLoaded.emit({ showLoader: false, isImageUploaded: false });
       if (error) {
         this.showSnackbar(
@@ -236,7 +261,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   }
 
   public translate(key: string): string {
-    return this.translation.translate("costLibrary." + key);
+    return this.translation.translate('costLibrary.' + key);
   }
 
   assemblyNameEditingComplete() {
@@ -246,7 +271,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   }
 
   assemblyCodeEditingComplete() {
-    this.assembly.code = this.assembly.code === undefined ? "" : this.assembly.code;
+    this.assembly.code = this.assembly.code === undefined ? '' : this.assembly.code;
     if (this.assembly.code !== this.assemblyCodeLogic.value) {
       this.updateAssembly();
     }
@@ -254,7 +279,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
 
   // Snackbar stuff
   public showSnackbar(message: string, messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType) {
-    this._snackbarService.show("Assemblies", messageType, message, actionType);
+    this._snackbarService.show('Assemblies', messageType, message, actionType);
   }
 
   createOrUpdateAssembly() {
@@ -273,21 +298,22 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
 
   updateAssembly() {
     const patch = new JsonPatch();
-    if (!this.assemblyNameLogic?.hasError &&
+    if (
+      !this.assemblyNameLogic?.hasError &&
       this.assemblyNameLogic?.value &&
       this.assemblyNameLogic?.value !== this.assembly.description
     ) {
       this.assembly.description = this.assemblyNameLogic?.value.trim();
-      patch.replace("/description", this.assembly.description);
+      patch.replace('/description', this.assembly.description);
     }
 
     if (!this.assemblyCodeLogic?.hasError && this.assemblyCodeLogic?.value !== this.assembly.code) {
       if (this.assemblyCodeLogic?.hasValue) {
-        this.assembly.code = this.assemblyCodeLogic?.value.trim()
-        patch.replace("/code", this.assembly.code);
+        this.assembly.code = this.assemblyCodeLogic?.value.trim();
+        patch.replace('/code', this.assembly.code);
       } else if (this.assembly && this.assembly.code && this.assemblyCodeLogic?.value !== this.assembly.code) {
-        this.assembly.code = "";
-        patch.replace("/code", "");
+        this.assembly.code = '';
+        patch.replace('/code', '');
       }
     }
 
@@ -295,18 +321,18 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
       if (this.memo) {
         this.assembly.note = this.memo;
         this.memo = this.memo.trim();
-        patch.replace("/note", this.memo);
+        patch.replace('/note', this.memo);
       } else if (this.assembly.note) {
-        this.assembly.note = "";
-        patch.replace("/note", "");
+        this.assembly.note = '';
+        patch.replace('/note', '');
       }
     }
     if (this.file && this.file.name && this.imageId) {
-      patch.replace("/imageId", this.imageId);
-      patch.replace("/imageName", this.file.name);
+      patch.replace('/imageId', this.imageId);
+      patch.replace('/imageName', this.file.name);
     } else if (this.fileRemoved) {
-      patch.replace("/imageId", null);
-      patch.replace("/imageName", null);
+      patch.replace('/imageId', null);
+      patch.replace('/imageName', null);
     }
 
     if (patch.items.length > 0) {
@@ -331,12 +357,12 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   // The toggle state is rebuilt and emitted only when it actually changes
   // (initial load and checkBoxClicked) via emitAssemblyToggle.
   protected isChecked(key: string): boolean {
-    return !!this.checkedAssemblyItemsKeys && this.checkedAssemblyItemsKeys.some(id => id === key);
+    return !!this.checkedAssemblyItemsKeys && this.checkedAssemblyItemsKeys.some((id) => id === key);
   }
 
   private emitAssemblyToggle() {
-    this.assemblyCards.forEach(card => {
-      this.assemblyToggleItem[card.key] = this.checkedAssemblyItemsKeys.some(id => id === card.key);
+    this.assemblyCards.forEach((card) => {
+      this.assemblyToggleItem[card.key] = this.checkedAssemblyItemsKeys.some((id) => id === card.key);
     });
     this.assemblyToggle.emit(this.assemblyToggleItem);
   }
@@ -348,16 +374,20 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
       if (this.file.name.length > AssemblyDto.constraints.fileName.maxLength) {
         this.file = null;
         this.myFileInput.nativeElement.value = '';
-        this.showSnackbar(this.translation.translate('errorMessageForServiceFailures.fileNameMax'), SnackbarEntryMessageType.Error, SnackbarEntryActionType.None);
+        this.showSnackbar(
+          this.translation.translate('errorMessageForServiceFailures.fileNameMax'),
+          SnackbarEntryMessageType.Error,
+          SnackbarEntryActionType.None
+        );
       } else {
         // Load image as a base64 encoded URI
         this._reader.readAsDataURL(this.file);
         this.fileRemoved = false;
         const formData: FormData = new FormData();
         if (this.file) {
-          formData.append("file", this.file, this.file.name);
+          formData.append('file', this.file, this.file.name);
         }
-        formData.append("Id", this.assembly.id);
+        formData.append('Id', this.assembly.id);
         this.itemsLoaded.emit({ showLoader: true, isImageUploaded: false });
         this.assembliesFacade.uploadImage(formData);
       }
@@ -365,7 +395,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   }
 
   public fileBrowse(event: MouseEvent) {
-    const fileInput = document.querySelector("#file") as HTMLInputElement;
+    const fileInput = document.querySelector('#file') as HTMLInputElement;
     if (!this.file) {
       event.stopImmediatePropagation();
       fileInput.click();
@@ -379,19 +409,19 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   }
 
   public fileRemove(event: MouseEvent) {
-    const fileInput = document.querySelector("#file") as HTMLInputElement;
+    const fileInput = document.querySelector('#file') as HTMLInputElement;
     if (this.file || this.imgSrc) {
       event.stopImmediatePropagation();
       // Remove file from input and state
       if (fileInput) {
         fileInput.value = '';
       }
-      this.imgSrc = "";
+      this.imgSrc = '';
       this.file = null;
       this.fileRemoved = true;
       const formData: FormData = new FormData();
-      formData.append("fileId", this.assembly.imageId);
-      formData.append("Id", this.assembly.id);
+      formData.append('fileId', this.assembly.imageId);
+      formData.append('Id', this.assembly.id);
       this.itemsLoaded.emit({ showLoader: true, isImageUploaded: false });
 
       //deletedImage$ subscription, calls only for the very first time but the state management worked correctly.
@@ -400,25 +430,26 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
       // this.itemsLoaded.emit({ showLoader: true, isImageUploaded: false });
       // this.assembliesFacade.deleteImage(formData);
 
-      this.assemblyService.deleteImage(formData).subscribe(result => {
-        //Remove the Id on removing the Image.
-        if (result) {
+      this.assemblyService.deleteImage(formData).subscribe(
+        (result) => {
+          //Remove the Id on removing the Image.
+          if (result) {
+            this.itemsLoaded.emit({ showLoader: false, isImageUploaded: false });
+            this.assembly.imageId = null;
+            this.assembly.imageName = null;
+          }
+        },
+        (error) => {
+          // stop spinner on error
           this.itemsLoaded.emit({ showLoader: false, isImageUploaded: false });
-          this.assembly.imageId = null;
-          this.assembly.imageName = null;
+          if (error) {
+            this.showSnackbar(
+              this.translation.translate('errorMessageForServiceFailures.deletingImage'),
+              SnackbarEntryMessageType.Error,
+              SnackbarEntryActionType.None
+            );
+          }
         }
-      },
-      (error) => {
-        // stop spinner on error
-        this.itemsLoaded.emit({ showLoader: false, isImageUploaded: false });
-        if (error) {
-          this.showSnackbar(
-            this.translation.translate('errorMessageForServiceFailures.deletingImage'),
-            SnackbarEntryMessageType.Error,
-            SnackbarEntryActionType.None
-          );
-        }
-      }
       );
     }
   }
@@ -437,29 +468,29 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   }
 
   private getSourceFromReader(): string {
-    if (typeof this._reader.result === "string") {
+    if (typeof this._reader.result === 'string') {
       return Object.throwIfUndefined<string>(this._reader.result);
     }
 
-    return "";
+    return '';
   }
 
   get toolTipAssemblyCode() {
-    return this.assemblyCodeLogic.hasValue ? this.assemblyCodeLogic.value : "";
+    return this.assemblyCodeLogic.hasValue ? this.assemblyCodeLogic.value : '';
   }
 
   get toolTipAssemblyName() {
-    return this.assemblyNameLogic.hasValue ? this.assemblyNameLogic.value : "";
+    return this.assemblyNameLogic.hasValue ? this.assemblyNameLogic.value : '';
   }
 
   get toolTipNote() {
-    return this.memo ? this.memo : "";
+    return this.memo ? this.memo : '';
   }
 
   validateAssemblyNameBlur(): boolean {
     if (this.assemblyNameLogic.hasValue) {
       if (this.assemblyNameLogic.value.length > this.assemblyNameMax) {
-        this.assemblyNameLogic.errorCode = "fieldMustBeFewerChars";
+        this.assemblyNameLogic.errorCode = 'fieldMustBeFewerChars';
         this.assemblyNameLogic.errorArgs = { maxLength: this.assemblyNameMax };
         this.assemblyNameError.emit(true);
         return false;
@@ -469,23 +500,25 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
         const name = this.assemblyNameLogic.value.trim();
         const lower = FieldUtils.toLocaleLowerCase(name);
         let newName = true;
-        if (this.assembly && this.assembly.description && FieldUtils.sameLocaleLowerCase(this.assembly.description.trim(), lower)) {
+        if (
+          this.assembly &&
+          this.assembly.description &&
+          FieldUtils.sameLocaleLowerCase(this.assembly.description.trim(), lower)
+        ) {
           newName = false;
         }
-        if (
-          this.assemblyKeys.some(p => FieldUtils.sameLocaleLowerCase(p.description.trim(), lower) && newName)
-        ) {
-          this.assemblyNameLogic.errorCode = "assemblyAlreadyExists";
+        if (this.assemblyKeys.some((p) => FieldUtils.sameLocaleLowerCase(p.description.trim(), lower) && newName)) {
+          this.assemblyNameLogic.errorCode = 'assemblyAlreadyExists';
           this.assemblyNameError.emit(true);
           return false;
         }
       }
     } else {
-      this.assemblyNameLogic.errorCode = "fieldIsRequired";
+      this.assemblyNameLogic.errorCode = 'fieldIsRequired';
       this.assemblyNameError.emit(true);
       return false;
     }
-    this.assemblyNameLogic.errorCode = "";
+    this.assemblyNameLogic.errorCode = '';
     this.assemblyNameError.emit(false);
     return true;
   }
@@ -493,12 +526,12 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   validateAssemblyNameKey(): boolean {
     if (this.assemblyNameLogic.hasValue) {
       if (this.assemblyNameLogic.value.length > this.assemblyNameMax) {
-        this.assemblyNameLogic.errorCode = "fieldMustBeFewerChars";
+        this.assemblyNameLogic.errorCode = 'fieldMustBeFewerChars';
         this.assemblyNameLogic.errorArgs = { maxLength: this.assemblyNameMax };
         this.assemblyNameError.emit(true);
         return false;
       }
-      this.assemblyNameLogic.errorCode = "";
+      this.assemblyNameLogic.errorCode = '';
       this.assemblyNameError.emit(false);
       return true;
     }
@@ -507,11 +540,11 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   validateAssemblyCodeBlur(): boolean {
     if (this.assemblyCodeLogic.hasValue) {
       if (this.assemblyCodeLogic.value.length > this.assemblyCodeMax) {
-        this.assemblyCodeLogic.errorCode = "fieldMustBeFewerChars";
+        this.assemblyCodeLogic.errorCode = 'fieldMustBeFewerChars';
         this.assemblyCodeLogic.errorArgs = { maxLength: this.assemblyCodeMax };
         return false;
       }
-      this.assemblyCodeLogic.errorCode = "";
+      this.assemblyCodeLogic.errorCode = '';
       return true;
     }
   }
@@ -519,11 +552,11 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   validateAssemblyCodeKey(): boolean {
     if (this.assemblyCodeLogic.hasValue) {
       if (this.assemblyCodeLogic.value.length > this.assemblyCodeMax) {
-        this.assemblyCodeLogic.errorCode = "fieldMustBeFewerChars";
+        this.assemblyCodeLogic.errorCode = 'fieldMustBeFewerChars';
         this.assemblyCodeLogic.errorArgs = { maxLength: this.assemblyCodeMax };
         return false;
       }
-      this.assemblyCodeLogic.errorCode = "";
+      this.assemblyCodeLogic.errorCode = '';
       return true;
     }
   }

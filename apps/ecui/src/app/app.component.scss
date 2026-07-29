@@ -24,8 +24,7 @@
   cursor: not-allowed !important;
 }
 
-
-//Using !important to overwrite the ID specific styling for top-navigation 
+//Using !important to overwrite the ID specific styling for top-navigation
 ::ng-deep mep-top-navigation {
   .center-side-navigation {
     color: #005f9e !important;

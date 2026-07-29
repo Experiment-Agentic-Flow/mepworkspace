@@ -5,6 +5,7 @@ import * as FileProcessingActions from './file-processing.actions';
 import {
   FileProcessingEntity,
   FileJob,
+  User,
   Manufacturer,
   UploadFileStatus,
   TargetField,
@@ -31,9 +32,14 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   fileMapping: FileMapping | null;
   originalFileMapping: FileMapping | null;
   calculations: FileCalculation[] | null;
+  originalCalculations: FileCalculation[] | null;
+  addedCalculationRows: FileCalculation[];
+  dismissedCalculationFields: string[];
   primaryKeyTargetFields: string[];
+  originalPrimaryKeyTargetFields: string[];
   comparisonResults: GetComparisonResultsResponse | null;
   calculationChanges: CalculationChangesResponse | null;
+  users: User[];
 }
 
 export interface FileProcessingPartialState {
@@ -55,9 +61,14 @@ export const initialFileProcessingState: FileProcessingState = fileProcessingAda
   fileMapping: null,
   originalFileMapping: null,
   calculations: null,
+  originalCalculations: null,
+  addedCalculationRows: [],
+  dismissedCalculationFields: [],
   primaryKeyTargetFields: [],
+  originalPrimaryKeyTargetFields: [],
   comparisonResults: null,
   calculationChanges: null,
+  users: [],
 });
 
 const reducer = createReducer(
@@ -186,12 +197,20 @@ const reducer = createReducer(
   on(FileProcessingActions.getCalculations, (state) => ({
     ...state,
     calculations: null,
+    originalCalculations: null,
+    addedCalculationRows: [],
+    dismissedCalculationFields: [],
     primaryKeyTargetFields: [],
+    originalPrimaryKeyTargetFields: [],
   })),
   on(FileProcessingActions.getCalculationsSuccess, (state, { calculations, primaryKeyTargetFields }) => ({
     ...state,
     calculations,
+    originalCalculations: calculations,
+    addedCalculationRows: [],
+    dismissedCalculationFields: [],
     primaryKeyTargetFields,
+    originalPrimaryKeyTargetFields: primaryKeyTargetFields,
   })),
   on(FileProcessingActions.togglePrimaryKeyTargetField, (state, { targetField }) => ({
     ...state,
@@ -199,19 +218,42 @@ const reducer = createReducer(
       ? state.primaryKeyTargetFields.filter((f) => f !== targetField)
       : [...state.primaryKeyTargetFields, targetField],
   })),
+  on(FileProcessingActions.addCalculationRow, (state, { calculation }) => ({
+    ...state,
+    addedCalculationRows: [...state.addedCalculationRows, calculation],
+  })),
+  on(FileProcessingActions.removeCalculationRow, (state, { targetField }) => {
+    const isAddedRow = state.addedCalculationRows.some((r) => r.targetField === targetField);
+    if (isAddedRow) {
+      return {
+        ...state,
+        addedCalculationRows: state.addedCalculationRows.filter((r) => r.targetField !== targetField),
+      };
+    }
+    if (state.dismissedCalculationFields.includes(targetField)) {
+      return state;
+    }
+    return {
+      ...state,
+      dismissedCalculationFields: [...state.dismissedCalculationFields, targetField],
+    };
+  }),
   on(FileProcessingActions.getCalculationsFailure, (state, { error }) => ({
     ...state,
     calculations: null,
     error,
   })),
-  on(FileProcessingActions.saveAndConfirmCalculations, (state) => ({
+  on(FileProcessingActions.saveCalculationsSuccess, (state, { calculations }) => ({
     ...state,
+    calculations,
+    originalCalculations: calculations,
+    originalPrimaryKeyTargetFields: state.primaryKeyTargetFields,
+    addedCalculationRows: [],
+    dismissedCalculationFields: [],
   })),
-  on(FileProcessingActions.saveAndConfirmCalculationsSuccess, (state) => ({
+  on(FileProcessingActions.getFileMappingFailure, (state, { error }) => ({
     ...state,
-  })),
-  on(FileProcessingActions.saveAndConfirmCalculationsFailure, (state, { error }) => ({
-    ...state,
+    originalCalculations: null,
     error,
   })),
   on(FileProcessingActions.getComparisonResultsSuccess, (state, { results }) => ({
@@ -273,6 +315,16 @@ const reducer = createReducer(
     ...state,
     error,
     calculationChanges: null,
+  })),
+
+  on(FileProcessingActions.loadUsersSuccess, (state, { users }) => ({
+    ...state,
+    users,
+  })),
+  on(FileProcessingActions.loadUsersFailure, (state, { error }) => ({
+    ...state,
+    users: [],
+    error,
   }))
 );
 

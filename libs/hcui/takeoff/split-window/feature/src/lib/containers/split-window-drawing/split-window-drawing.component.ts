@@ -1,6 +1,7 @@
-import { AfterViewInit, Component, effect, HostListener, inject, OnDestroy, OnInit, Signal } from '@angular/core';
+import { AfterViewInit, Component, computed, effect, HostListener, inject, OnDestroy, OnInit, Signal, TemplateRef, untracked, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
@@ -17,11 +18,15 @@ import {
   TakeoffAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { AutocountDesignationPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { Guid } from 'guid-typescript';
@@ -35,6 +40,9 @@ import { BehaviorSubject, combineLatest, filter, take, withLatestFrom } from 'rx
   standalone: false,
 })
 export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, OnInit {
+  @ViewChild('reviewPanelTemplate', { static: true }) private readonly reviewPanelTemplate: TemplateRef<any>;
+  @ViewChild(AutocountDesignationPanelComponent) private designationPanel: AutocountDesignationPanelComponent;
+
   selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
   isSpinnerVisible = false;
   private selectedLineItemId: string;
@@ -50,13 +58,28 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly mepDialogService = inject(MepDialogService);
   private readonly sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
+  private readonly textSearchApiService = inject(TextSearchApiService);
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
   private readonly takeoffAutomaticFittingService = inject(TakeoffAutomaticFittingService);
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
+  private readonly autocountApi = inject(AutocountApi);
+  private readonly coreTakeoffApi = inject(CoreTakeoffApi);
+  private readonly schedulesApi = inject(SchedulesApi);
+
+  private readonly linkedDesignation = computed(() => {
+    const search = this.autocountApi.selectedSearch();
+    if (!search?.isAutoScheduleDetection) return undefined;
+    const searchName = search.name;
+    return this.schedulesApi
+      .loadedSchedules()
+      .filter((s) => s.listCategories?.includes('Estimating:Designations'))
+      .flatMap((s) => s.designations)
+      .find((d) => d.key === searchName);
+  });
 
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
-  
+
   isPrimaryDrawingDisabled = false;
 
   private selectedEstimateId: string;
@@ -64,6 +87,21 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
   private transactionId: string = Guid.create().toString();
 
   constructor() {
+    effect(() => {
+      const linkedDesignation = this.linkedDesignation();
+      if (linkedDesignation) {
+        untracked(() => {
+          this.autocountApi.registerReviewPanelTemplate({
+            templateRef: this.reviewPanelTemplate,
+            onDrawAndClose: (resultsToDraw) => this.designationPanel?.onDrawAndClose(resultsToDraw),
+            onDrawAndContinue: (resultsToDraw) => this.designationPanel?.onDrawAndContinue(resultsToDraw),
+          });
+        });
+      } else {
+        untracked(() => this.autocountApi.clearReviewPanelTemplate());
+      }
+    });
+
     this.splitWindowDrawingFacade.setIsWindowDrawingDetached();
 
     this.splitWindowDrawingFacade.isWindowDrawingDetached$
@@ -83,13 +121,14 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
     const isSearchTextVisible = window['stateOptions']?.isSearchTextVisible;
     if (
       typeof isSearchTextVisible === 'boolean' &&
-      this.sharedGraphicalTakeoffApi.isSearchTextVisible() !== isSearchTextVisible
+      this.textSearchApiService.isSearchTextVisible() !== isSearchTextVisible
     ) {
-      this.sharedGraphicalTakeoffApi.toggleSearchText();
+      this.textSearchApiService.toggleSearchText();
     }
 
     this.prepareAnnotationLink();
     this.setRunOnTakeoffStarted();
+    this.createRunOnTakeoffStartedForDesignation();
     this.resetRunOnTakeoffFinished();
     this.resetRunOnTakeoffQuantityCleared();
     this.handleCancelRunSuccess();
@@ -261,6 +300,17 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
       });
   }
 
+  private createRunOnTakeoffStartedForDesignation() {
+    this.coreTakeoffApi.takeoffStarted$
+      .pipe(
+        takeUntilDestroyed(),
+        filter((takeoff) => takeoff.mode === TakeoffMode.Add && !!this.linkedDesignation())
+      )
+      .subscribe((takeoff) => {
+        this.setTakeoffTool(takeoff.measureType, takeoff.description);
+      });
+  }
+
   private resetRunOnTakeoffFinished() {
     this.splitWindowDrawingFacade.finishTakeoffFromSplitTakeoff$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.sharedGraphicalTakeoffApi.cancelRun(true);
@@ -344,7 +394,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
       itemDescription,
       annotationGroupType,
       isLinkToEstimatingStep: false,
-      presentation: 'secondary',
+      presentation: this.linkedDesignation() ? 'none' : 'secondary',
     });
   }
 
@@ -363,6 +413,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
   }
 
   ngOnDestroy(): void {
+    this.autocountApi.clearReviewPanelTemplate();
     this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId, this.transactionId);
     this.splitWindowDrawingFacade.combineWindowDrawing();
   }

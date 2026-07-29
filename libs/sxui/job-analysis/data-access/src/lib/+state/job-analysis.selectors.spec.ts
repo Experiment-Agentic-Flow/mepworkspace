@@ -17,7 +17,7 @@ describe('JobAnalysis Selectors', () => {
     price: 54,
     uom: 'M',
     matchStatus: 'Main Price',
-    responseStatus: 'Alternate Match'
+    responseStatus: 'Alternate Match',
   } as PriceRequestDetails;
 
   const importCrossReferenceMockupData = {
@@ -36,7 +36,7 @@ describe('JobAnalysis Selectors', () => {
     mainItemPercentage: 0,
     altOnlyPercentage: 0,
     noPricePercentage: 0,
-    noMatchPercentage: 0
+    noMatchPercentage: 0,
   } as JobDetails;
 
   const jobsResponseMockData = {
@@ -52,7 +52,7 @@ describe('JobAnalysis Selectors', () => {
           identifier: 'identifier',
           manufacturerName: 'manufacturerName',
           manufacturerCatalogCode: 'manufacturerCatalogCode',
-          quantity: '80'
+          quantity: '80',
         },
         response: {
           source: 'source',
@@ -61,7 +61,7 @@ describe('JobAnalysis Selectors', () => {
           manufacturerCatalogCode: 'manufacturerCatalogCode',
           itemDescription: 'itemDescription',
           price: '124',
-          uom: 'uom'
+          uom: 'uom',
         },
         matchStatus: 'Main Price',
         responseStatus: 'responseStatus',
@@ -73,11 +73,11 @@ describe('JobAnalysis Selectors', () => {
             manufacturerCatalogCode: 'manufacturerCatalogCode',
             itemDescription: 'itemDescription',
             price: '156',
-            uom: 'uom'
-          }
-        ]
-      }
-    ]
+            uom: 'uom',
+          },
+        ],
+      },
+    ],
   };
 
   describe('isEditPopupVisible', () => {
@@ -85,8 +85,8 @@ describe('JobAnalysis Selectors', () => {
       state = {
         jobAnalysis: {
           ...initialJobAnalysisState,
-          crossReferencePopUpVisible: true
-        }
+          crossReferencePopUpVisible: true,
+        },
       };
       const result = JobAnalysisSelectors.iscrossReferencePopUpVisible(state);
       expect(result).toEqual(true);
@@ -98,8 +98,8 @@ describe('JobAnalysis Selectors', () => {
       state = {
         jobAnalysis: {
           ...initialJobAnalysisState,
-          crossReferencePopUpData: crossReferenceMockData
-        }
+          crossReferencePopUpData: crossReferenceMockData,
+        },
       };
       const result = JobAnalysisSelectors.getCrossReferenceData(state);
       expect(result).toEqual(crossReferenceMockData);
@@ -111,8 +111,8 @@ describe('JobAnalysis Selectors', () => {
       state = {
         jobAnalysis: {
           ...initialJobAnalysisState,
-          importCrossReferencePopUpVisible: true
-        }
+          importCrossReferencePopUpVisible: true,
+        },
       };
       const result = JobAnalysisSelectors.isImportCrossReferencePopUpVisible(state);
       expect(result).toEqual(true);
@@ -124,8 +124,8 @@ describe('JobAnalysis Selectors', () => {
       state = {
         jobAnalysis: {
           ...initialJobAnalysisState,
-          importCrossReferencePopUpData: importCrossReferenceMockupData
-        }
+          importCrossReferencePopUpData: importCrossReferenceMockupData,
+        },
       };
       const result = JobAnalysisSelectors.getImportCrossReferenceData(state);
       expect(result).toEqual(importCrossReferenceMockupData);
@@ -137,8 +137,8 @@ describe('JobAnalysis Selectors', () => {
       state = {
         jobAnalysis: {
           ...initialJobAnalysisState,
-          jobs: jobsResponseMockData
-        }
+          jobs: jobsResponseMockData,
+        },
       };
       const result = JobAnalysisSelectors.getJobsByPriceRequestId(state);
       expect(result).toEqual(jobsResponseMockData);
@@ -148,8 +148,8 @@ describe('JobAnalysis Selectors', () => {
       state = {
         jobAnalysis: {
           ...initialJobAnalysisState,
-          errorMessage
-        }
+          errorMessage,
+        },
       };
       const result = JobAnalysisSelectors.getJobsByPriceRequestIdErrorMessage(state);
       expect(result).toEqual(errorMessage);
@@ -159,8 +159,8 @@ describe('JobAnalysis Selectors', () => {
       state = {
         jobAnalysis: {
           ...initialJobAnalysisState,
-          selectedPriceRequestId: priceRequestId
-        }
+          selectedPriceRequestId: priceRequestId,
+        },
       };
       const result = JobAnalysisSelectors.getSelectedPriceRequestId(state);
       expect(result).toEqual(priceRequestId);

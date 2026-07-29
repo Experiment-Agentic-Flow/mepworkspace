@@ -56,7 +56,7 @@ describe('CreateCustomItemPanelComponent', () => {
       providers: [
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: EstimatesApi, useValue: estimatesApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

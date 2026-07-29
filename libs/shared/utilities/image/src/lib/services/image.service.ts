@@ -62,7 +62,7 @@ export class ImageService {
     img: HTMLImageElement,
     area: { width: number; height: number; x: number; y: number },
     padding: number,
-    rotation: number 
+    rotation: number
   ): HTMLCanvasElement {
     const cropCanvas = document.createElement('canvas');
     const centerX = area.x;

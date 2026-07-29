@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import type { APIRequestContext, APIResponse } from "@playwright/test";
+import type { APIRequestContext, APIResponse } from '@playwright/test';
 import type {
   IAddFavoriteAssemblyRequest,
   ICreateFavoriteListRequest,
@@ -10,7 +10,7 @@ import type {
   IFavoriteListItem,
   ITopazAssembly,
   ITopazAssemblySearchResponse,
-} from "../../core/configuration/types";
+} from '../../core/configuration/types';
 
 /**
  * Single source of truth for the description prefix used by THIS test
@@ -30,14 +30,14 @@ import type {
  *
  * Why "FavouriteList-" (with the British "u") rather than
  * "FavoriteList-"
- *   The original HON-38428 spec used this spelling in its visible
+ *   The original  spec used this spelling in its visible
  *   list names and the UI's Favourites tab is also spelled with the
  *   "u"; aligning the prefix with the UI text keeps the diagnostic
  *   logs (`[Favorites API] Pre-test reset … description="FavouriteList-…"`)
  *   visually consistent with what the tester sees in the headed
  *   browser.
  */
-export const FAVOURITE_LIST_DESCRIPTION_PREFIX = "FavouriteList-";
+export const FAVOURITE_LIST_DESCRIPTION_PREFIX = 'FavouriteList-';
 
 /**
  * API client for the **Favourites** content lists that surface in the
@@ -114,6 +114,7 @@ export class Favorites {
   private readonly bearerToken: string;
   private readonly apiBaseUrl: string;
   private readonly topazAssembliesBaseUrl: string;
+  private readonly topazComponentDiscoveryBaseUrl: string;
   private readonly region: string;
 
   /**
@@ -122,7 +123,7 @@ export class Favorites {
    * clients hit the same backend service through different category
    * filters, so the prefix is shared verbatim.
    */
-  private readonly listManagementPath = "/contentlistmanager";
+  private readonly listManagementPath = '/contentlistmanager';
 
   /**
    * Category constant for user-owned Favourites lists. Verified against
@@ -135,7 +136,7 @@ export class Favorites {
    * created without BOTH categories will not surface in the Estimate's
    * Favourites tab. We always send both.
    */
-  static readonly FAVORITES_CATEGORY = "Estimating:Favorites";
+  static readonly FAVORITES_CATEGORY = 'Estimating:Favorites';
 
   /**
    * Provider key stamped on the item's `source` field so the
@@ -144,29 +145,31 @@ export class Favorites {
    * in `libs/shared/estimating/content-provider/topaz-assemblies/`
    * `feature/src/lib/topaz-assemblies.tokens.ts`.
    */
-  static readonly ASSEMBLY_SOURCE = "Assemblies" as const;
+  static readonly ASSEMBLY_SOURCE = 'Assemblies' as const;
 
   constructor(
     request: APIRequestContext,
     bearerToken: string,
     apiBaseUrl: string,
     topazAssembliesBaseUrl: string,
+    topazComponentDiscoveryBaseUrl: string,
     region: string
   ) {
     if (!region) {
       throw new Error(
-        "[Favorites API] region argument is required — favourites lists are " +
-          "filtered by `[Estimating:Favorites, <region>]`, so a list created " +
+        '[Favorites API] region argument is required — favourites lists are ' +
+          'filtered by `[Estimating:Favorites, <region>]`, so a list created ' +
           "without the region category will not surface in the Estimate's " +
-          "Favourites tab."
+          'Favourites tab.'
       );
     }
     this.request = request;
     this.bearerToken = bearerToken;
     // Strip trailing slashes so path concatenation is consistent with
     // sibling API clients.
-    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, "");
-    this.topazAssembliesBaseUrl = topazAssembliesBaseUrl.replace(/\/$/, "");
+    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, '');
+    this.topazAssembliesBaseUrl = topazAssembliesBaseUrl.replace(/\/$/, '');
+    this.topazComponentDiscoveryBaseUrl = topazComponentDiscoveryBaseUrl.replace(/\/$/, '');
     this.region = region;
   }
 
@@ -179,8 +182,8 @@ export class Favorites {
   private get authHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.bearerToken}`,
-      "Content-Type": "application/json",
-      "x-application": "mep",
+      'Content-Type': 'application/json',
+      'x-application': 'mep',
     };
   }
 
@@ -192,8 +195,8 @@ export class Favorites {
   private get deleteHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.bearerToken}`,
-      "x-application": "mep",
-      Accept: "application/json, text/plain, */*",
+      'x-application': 'mep',
+      Accept: 'application/json, text/plain, */*',
     };
   }
 
@@ -211,8 +214,8 @@ export class Favorites {
   private get topazHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.bearerToken}`,
-      "Content-Type": "application/json",
-      Accept: "application/json, text/plain, */*",
+      'Content-Type': 'application/json',
+      Accept: 'application/json, text/plain, */*',
     };
   }
 
@@ -233,20 +236,15 @@ export class Favorites {
    * stale bearer triggers the `PLAYWRIGHT_FORCE_REAUTH=1` reflex rather
    * than a head-scratch.
    */
-  private async assertOk(
-    response: APIResponse,
-    context: string
-  ): Promise<APIResponse> {
+  private async assertOk(response: APIResponse, context: string): Promise<APIResponse> {
     if (!response.ok()) {
-      const body = await response.text().catch(() => "<unreadable body>");
+      const body = await response.text().catch(() => '<unreadable body>');
       const hint =
         response.status() === 401
-          ? "\n[Hint] Bearer token has expired or the session was invalidated server-side. " +
-            "Delete .auth/ProjectOwner.json and re-run, or set PLAYWRIGHT_FORCE_REAUTH=1."
-          : "";
-      throw new Error(
-        `[Favorites API] ${context} failed with status ${response.status()}: ${body}${hint}`
-      );
+          ? '\n[Hint] Bearer token has expired or the session was invalidated server-side. ' +
+            'Delete .auth/ProjectOwner.json and re-run, or set PLAYWRIGHT_FORCE_REAUTH=1.'
+          : '';
+      throw new Error(`[Favorites API] ${context} failed with status ${response.status()}: ${body}${hint}`);
     }
     return response;
   }
@@ -258,7 +256,7 @@ export class Favorites {
    * `parentId: null` makes the list a top-level entry in the user's
    * Favourites section — mirrors the `parentId: null` the UI sends from
    * the "Create New list" dialog when "Add top level list" is checked
-   * (see screenshot in the HON-38428 ticket).
+   * (see screenshot in the  ticket).
    *
    * @param description — Human-readable list name (the user-facing
    *   label in the Favourites UI). Tests should use a unique-per-run
@@ -271,17 +269,14 @@ export class Favorites {
       description,
       parentId: null,
     };
-    const response = await this.request.post(
-      this.listUrl("/contentlist/lists"),
-      {
-        headers: this.authHeaders,
-        data: body,
-      }
-    );
-    await this.assertOk(response, "POST /contentlist/lists");
+    const response = await this.request.post(this.listUrl('/contentlist/lists'), {
+      headers: this.authHeaders,
+      data: body,
+    });
+    await this.assertOk(response, 'POST /contentlist/lists');
 
     const created = (await response.json()) as IFavoriteList;
-    if (!created || typeof created.id !== "string" || created.id.length === 0) {
+    if (!created || typeof created.id !== 'string' || created.id.length === 0) {
       throw new Error(
         `[Favorites API] POST /contentlist/lists succeeded but returned no id. ` +
           `Response body: ${JSON.stringify(created)}`
@@ -320,14 +315,9 @@ export class Favorites {
    *   Topaz catalog entry verbatim — typographic quote substitution,
    *   trailing whitespace, etc. will fail the exact-match step.
    */
-  async addAssemblyByDescription(
-    listId: string,
-    description: string
-  ): Promise<IFavoriteListItem> {
+  async addAssemblyByDescription(listId: string, description: string): Promise<IFavoriteListItem> {
     if (!listId) {
-      throw new Error(
-        "[Favorites API] addAssemblyByDescription requires a non-empty listId."
-      );
+      throw new Error('[Favorites API] addAssemblyByDescription requires a non-empty listId.');
     }
 
     const match = await this.searchAssemblyByDescription(description);
@@ -338,10 +328,7 @@ export class Favorites {
       // the assembly's `group` field, falling back to the string
       // "Assembly" when `group` is empty or absent. Mirror that
       // fallback chain so the wire payload matches what the UI sends.
-      itemType:
-        typeof match.group === "string" && match.group.length > 0
-          ? match.group
-          : "Assembly",
+      itemType: typeof match.group === 'string' && match.group.length > 0 ? match.group : 'Assembly',
     };
     const body: IAddFavoriteAssemblyRequest = {
       description,
@@ -349,20 +336,15 @@ export class Favorites {
       source: Favorites.ASSEMBLY_SOURCE,
       itemProps,
     };
-    const url = this.listUrl(
-      `/contentlist/lists/${encodeURIComponent(listId)}/items`
-    );
+    const url = this.listUrl(`/contentlist/lists/${encodeURIComponent(listId)}/items`);
     const response = await this.request.post(url, {
       headers: this.authHeaders,
       data: body,
     });
-    await this.assertOk(
-      response,
-      `POST /contentlist/lists/${listId}/items`
-    );
+    await this.assertOk(response, `POST /contentlist/lists/${listId}/items`);
 
     const created = (await response.json()) as IFavoriteListItem;
-    if (!created || typeof created.id !== "string" || created.id.length === 0) {
+    if (!created || typeof created.id !== 'string' || created.id.length === 0) {
       throw new Error(
         `[Favorites API] POST /contentlist/lists/${listId}/items succeeded ` +
           `but returned no item id. Response body: ${JSON.stringify(created)}`
@@ -409,17 +391,13 @@ export class Favorites {
     favoriteListId: string,
     customLibraryItemId: string,
     description: string,
-    measureType: "count" | "length" = "count"
+    measureType: 'count' | 'length' = 'count'
   ): Promise<IFavoriteListItem> {
     if (!favoriteListId) {
-      throw new Error(
-        "[Favorites API] addCustomLibraryItemById requires a non-empty favoriteListId."
-      );
+      throw new Error('[Favorites API] addCustomLibraryItemById requires a non-empty favoriteListId.');
     }
     if (!customLibraryItemId) {
-      throw new Error(
-        "[Favorites API] addCustomLibraryItemById requires a non-empty customLibraryItemId."
-      );
+      throw new Error('[Favorites API] addCustomLibraryItemById requires a non-empty customLibraryItemId.');
     }
     const body = {
       description,
@@ -430,25 +408,172 @@ export class Favorites {
       // two API clients remain independent at the module level; the value
       // is a stable protocol constant (verified against
       // `libs/data-models/estimate-models/src/lib/models/catalog.ts`).
-      source: "ItemLibrary" as const,
+      source: 'ItemLibrary' as const,
       itemProps: { measureType },
     };
-    const url = this.listUrl(
-      `/contentlist/lists/${encodeURIComponent(favoriteListId)}/items`
-    );
+    const url = this.listUrl(`/contentlist/lists/${encodeURIComponent(favoriteListId)}/items`);
     const response = await this.request.post(url, {
       headers: this.authHeaders,
       data: body,
     });
-    await this.assertOk(
-      response,
-      `POST /contentlist/lists/${favoriteListId}/items (Custom Library item)`
-    );
+    await this.assertOk(response, `POST /contentlist/lists/${favoriteListId}/items (Custom Library item)`);
     const created = (await response.json()) as IFavoriteListItem;
-    if (!created || typeof created.id !== "string" || created.id.length === 0) {
+    if (!created || typeof created.id !== 'string' || created.id.length === 0) {
       throw new Error(
         `[Favorites API] POST /contentlist/lists/${favoriteListId}/items succeeded ` +
           `but returned no item id for Custom Library item "${description}". ` +
+          `Response body: ${JSON.stringify(created)}`
+      );
+    }
+    return created;
+  }
+
+  /**
+   * Resolve a Trade Service catalog item by catalog number, then add it to
+   * the supplied favourites list.
+   *
+   * Trade Service items in the NA Electrical context are served by the
+   * **Topaz Component Discovery API** — a different host from the Topaz
+   * Assemblies API:
+   *
+   *   Assemblies:  `https://stg-topaz.mepdevelopment.net/assembly/assemblies`
+   *   Components:  `https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3/componentSearches`
+   *
+   * Verified by intercepting page-level network requests during a live run of
+   * `graphical-trade-service-takeoff.spec.ts` (2026-07-02): the UI sends
+   *   `POST https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3/componentSearches
+   *   ?pageNumber=1&pageSize=100`
+   * with body `{ filters: [{ property: "ContinentCode", values: ["NA"] },
+   *   { property: "TradeDisciplines", values: ["Electrical"] }],
+   *   search: { mode: "end", text: "TP7102" } }`.
+   * The filter property names differ from the assembly search (`Continent` →
+   * `ContinentCode`, `TradeDiscipline` → `TradeDisciplines`).
+   *
+   * Step 1 — Component search
+   *   `POST https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3/componentSearches
+   *   ?pageNumber=1&pageSize=100` with the en-US Electrical NA filter set.
+   *
+   * Step 2 — First-result pick
+   *   A catalog-number search ("TP7102") is deterministic. We take the first
+   *   result and extract its `componentId`, which becomes `sourceIdentifier`.
+   *   The component's product name is used as the list item `description`.
+   *
+   * Step 3 — Add to list
+   *   `POST /contentlist/lists/{listId}/items` with
+   *   `{ description, sourceIdentifier: componentId, source: "TradeService",
+   *     itemProps: { measureType } }`.
+   *
+   * @param favoriteListId - The owning favourites list id (from
+   *   {@link createList}).
+   * @param catalogNumber - Catalog number to search (e.g. `"TP7102"`).
+   * @param measureType - `"count"` (default) or `"length"`.
+   * @returns The created `IFavoriteListItem`.
+   */
+  async addTradeServiceItemById(
+    favoriteListId: string,
+    catalogNumber: string,
+    measureType: 'count' | 'length' = 'count'
+  ): Promise<IFavoriteListItem> {
+    if (!favoriteListId) {
+      throw new Error('[Favorites API] addTradeServiceItemById requires a non-empty favoriteListId.');
+    }
+    if (!catalogNumber) {
+      throw new Error('[Favorites API] addTradeServiceItemById requires a non-empty catalogNumber.');
+    }
+
+    // The Topaz Component Discovery API is on a different origin from the
+    // Topaz Assemblies API. Base URL is injected via the constructor so it
+    // flows from the env JSON → IEnvironmentConfiguration → fixture guard
+    // rather than being hardcoded here.
+    const componentDiscoveryBase = this.topazComponentDiscoveryBaseUrl;
+    const searchUrl = `${componentDiscoveryBase}/componentSearches` + `?pageNumber=1&pageSize=100`;
+
+    const searchBody = {
+      // Filter property names differ from the assembly search:
+      //   "Continent" → "ContinentCode"
+      //   "TradeDiscipline" → "TradeDisciplines"
+      // Verified from live network capture.
+      filters: [
+        { property: 'ContinentCode', values: ['NA'] },
+        { property: 'TradeDisciplines', values: ['Electrical'] },
+      ],
+      search: { mode: 'end', text: catalogNumber },
+    };
+
+    // 60 s timeout — same rationale as `searchAssemblyByDescription`.
+    const searchResponse = await this.request.post(searchUrl, {
+      headers: this.topazHeaders,
+      data: searchBody,
+      timeout: 60_000,
+    });
+    await this.assertOk(searchResponse, `POST ${searchUrl}`);
+
+    const parsed = (await searchResponse.json()) as Record<string, unknown>;
+    if (!parsed || !Array.isArray(parsed['items'])) {
+      throw new Error(
+        `[Favorites API] Topaz component search returned a non-paged-shape body. ` +
+          `Expected { totalItems, items }, got: ${JSON.stringify(parsed)}.`
+      );
+    }
+
+    const items = parsed['items'] as Record<string, unknown>[];
+    if (items.length === 0) {
+      throw new Error(
+        `[Favorites API] Topaz component search for "${catalogNumber}" returned 0 ` +
+          `results. Verify the catalog number is correct and the Trade Service ` +
+          `catalog is accessible on this environment.`
+      );
+    }
+
+    // Take the first result — catalog-number searches are deterministic.
+    // Extract `componentId` as the sourceIdentifier and use the product name
+    // as the list item description so the Favourites tab results grid shows a
+    // human-readable label rather than the catalog number.
+    const firstItem = items[0];
+    const componentId = typeof firstItem['componentId'] === 'string' ? firstItem['componentId'] : undefined;
+
+    if (!componentId) {
+      throw new Error(
+        `[Favorites API] Topaz component search for "${catalogNumber}" returned ` +
+          `a row with no componentId field. Row: ${JSON.stringify(firstItem)}`
+      );
+    }
+
+    // Prefer the full product name; fall back to componentName then catalog number.
+    const productInfo = firstItem['product'] as Record<string, unknown> | undefined;
+    const itemDescription =
+      (typeof productInfo?.['name'] === 'string' && productInfo['name']) ||
+      (typeof firstItem['componentName'] === 'string' && firstItem['componentName']) ||
+      catalogNumber;
+
+    const body = {
+      description: itemDescription,
+      sourceIdentifier: componentId,
+      // "TopazComponent" is the Catalog.TopazComponent enum value and the
+      // providerKey used by TrimbleLibraryContentProvider — the content
+      // provider that LibraryTakeoffEffects.loadContent$ resolves when
+      // the Favourites tab's onTakeoffClicked dispatches takeoffLibraryContent.
+      // Contrast with addCustomLibraryItemById which uses "ItemLibrary" to
+      // match ItemLibraryContentProvider.providerKey. Using "TradeService"
+      // here would cause the effect to call
+      // `providers.find(p => p.providerKey === "TradeService")` which returns
+      // undefined — surfacing as a permanent spinner in #libraryTakeoffPanel.
+      source: 'TopazComponent' as const,
+      itemProps: { measureType },
+    };
+
+    const url = this.listUrl(`/contentlist/lists/${encodeURIComponent(favoriteListId)}/items`);
+    const response = await this.request.post(url, {
+      headers: this.authHeaders,
+      data: body,
+    });
+    await this.assertOk(response, `POST /contentlist/lists/${favoriteListId}/items (Trade Service item)`);
+
+    const created = (await response.json()) as IFavoriteListItem;
+    if (!created || typeof created.id !== 'string' || created.id.length === 0) {
+      throw new Error(
+        `[Favorites API] POST /contentlist/lists/${favoriteListId}/items succeeded ` +
+          `but returned no item id for Trade Service item "${catalogNumber}". ` +
           `Response body: ${JSON.stringify(created)}`
       );
     }
@@ -484,34 +609,51 @@ export class Favorites {
    *   real user's path; the exact-match check below pins us to the
    *   correct row regardless of how many siblings the substring catches.
    */
-  async searchAssemblyByDescription(
-    description: string
-  ): Promise<ITopazAssembly> {
-    const url =
-      `${this.topazAssembliesBaseUrl}/assemblies` +
-      `?pageNumber=1&pageSize=50&api-version=3`;
+  async searchAssemblyByDescription(description: string): Promise<ITopazAssembly> {
+    const url = `${this.topazAssembliesBaseUrl}/assemblies` + `?pageNumber=1&pageSize=50&api-version=3`;
     const body = {
       filters: [
-        { property: "Continent", values: ["NA"] },
-        { property: "TradeDiscipline", values: ["Electrical"] },
+        { property: 'Continent', values: ['NA'] },
+        { property: 'TradeDiscipline', values: ['Electrical'] },
       ],
-      search: { mode: "end", text: description },
+      search: { mode: 'end', text: description },
     };
-    // Explicit 60 s timeout — the Topaz catalog search routinely exceeds
-    // Playwright's default 10 s `actionTimeout` on cold-start Stage
-    // workers (empirically reproduced on the first HON-38428 run: a
-    // single uncached search timed out at exactly 10 000 ms while the
-    // backend had not yet returned). Matches the pattern HON-38421 /
-    // HON-38417 use on `POST /estimateorchestrator/estimate` and other
-    // slow Platform Services calls — when an upstream is documented
-    // as occasionally slow, set the per-request timeout explicitly
-    // rather than relying on the test-level `actionTimeout` ceiling.
-    const response = await this.request.post(url, {
-      headers: this.topazHeaders,
-      data: body,
-      timeout: 60_000,
-    });
-    await this.assertOk(response, `POST ${url}`);
+    // Explicit 60 s timeout per attempt — the Topaz catalog search routinely
+    // exceeds Playwright's default 10 s `actionTimeout` on cold-start Stage
+    // workers (empirically reproduced on the first  run: a single
+    // uncached search timed out at exactly 10 000 ms while the backend had
+    // not yet returned). Matches the pattern  use on
+    // `POST /estimateorchestrator/estimate` and other slow Platform Services
+    // calls — when an upstream is documented as occasionally slow, set the
+    // per-request timeout explicitly rather than relying on the test-level
+    // `actionTimeout` ceiling.
+    //
+    // Up to 3 attempts with a 5 s back-off between retries. The Topaz
+    // Azure Application Gateway returns 504 during cold-start warm-up; a
+    // single retry typically succeeds once the upstream container is ready.
+    const MAX_ATTEMPTS = 3;
+    const RETRY_DELAY_MS = 5_000;
+    let response: import('@playwright/test').APIResponse | undefined;
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      response = await this.request.post(url, {
+        headers: this.topazHeaders,
+        data: body,
+        timeout: 60_000,
+      });
+      if (response.ok()) break;
+      const status = response.status();
+      // Retry only on gateway / server-overload errors. Auth failures (401),
+      // not-found (404), bad-request (400), etc. are not transient and should
+      // surface immediately so the caller sees the real error.
+      const isTransient = status === 502 || status === 503 || status === 504;
+      if (!isTransient || attempt === MAX_ATTEMPTS) break;
+      console.warn(
+        `[Favorites API] POST ${url} returned ${status} on attempt ${attempt}/${MAX_ATTEMPTS}. ` +
+          `Retrying in ${RETRY_DELAY_MS / 1000} s…`
+      );
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    }
+    await this.assertOk(response!, `POST ${url}`);
 
     const parsed = (await response.json()) as ITopazAssemblySearchResponse;
     if (!parsed || !Array.isArray(parsed.items)) {
@@ -527,7 +669,7 @@ export class Favorites {
       throw new Error(
         `[Favorites API] Topaz assembly search for "${description}" matched ` +
           `${parsed.items.length} row(s) on substring but ZERO on exact name. ` +
-          `Candidate names (first 10): [${candidateNames.join(", ")}]. ` +
+          `Candidate names (first 10): [${candidateNames.join(', ')}]. ` +
           `The Topaz catalog may have renamed this assembly — verify in the ` +
           `Assemblies tab UI and update the test's expected description.`
       );
@@ -540,7 +682,7 @@ export class Favorites {
       console.warn(
         `[Favorites API] Topaz catalog returned ${exactMatches.length} rows ` +
           `with the exact name "${description}". Using the first match. ` +
-          `assemblyIds: [${exactMatches.map((r) => r.assemblyId).join(", ")}].`
+          `assemblyIds: [${exactMatches.map((r) => r.assemblyId).join(', ')}].`
       );
     }
     return exactMatches[0];
@@ -568,18 +710,15 @@ export class Favorites {
     // than one `categories` param is supplied. So we send both — the
     // resulting list is exactly the set of lists that surface in the
     // user's Favourites tab for this estimate's region.
-    params.append("categories", Favorites.FAVORITES_CATEGORY);
-    params.append("categories", this.region);
+    params.append('categories', Favorites.FAVORITES_CATEGORY);
+    params.append('categories', this.region);
     const url = this.listUrl(`/contentlist/lists?${params.toString()}`);
     const response = await this.request.get(url, { headers: this.authHeaders });
-    await this.assertOk(
-      response,
-      `GET /contentlist/lists?categories=Estimating:Favorites&categories=${this.region}`
-    );
+    await this.assertOk(response, `GET /contentlist/lists?categories=Estimating:Favorites&categories=${this.region}`);
     const parsed = (await response.json()) as unknown;
     if (!Array.isArray(parsed)) {
       throw new Error(
-        "[Favorites API] GET /contentlist/lists returned a non-array body " +
+        '[Favorites API] GET /contentlist/lists returned a non-array body ' +
           `(typeof=${typeof parsed}). The endpoint contract may have changed.`
       );
     }
@@ -600,11 +739,9 @@ export class Favorites {
    */
   async deleteList(listId: string): Promise<void> {
     if (!listId) {
-      throw new Error("[Favorites API] deleteList requires a non-empty listId.");
+      throw new Error('[Favorites API] deleteList requires a non-empty listId.');
     }
-    const url = this.listUrl(
-      `/contentlist/lists/${encodeURIComponent(listId)}`
-    );
+    const url = this.listUrl(`/contentlist/lists/${encodeURIComponent(listId)}`);
     const response = await this.request.delete(url, {
       headers: this.deleteHeaders,
     });
@@ -638,7 +775,7 @@ export class Favorites {
    * **Why prefix-scoped, not "delete-everything-for-user"**
    *   Originally this was an unfiltered sweep modelled after the C#
    *   automation repo's `EstimationMEPTestFixture.ResetData()`.
-   *   HON-38428 review caught the latent race: if `workers` is ever
+   *    review caught the latent race: if `workers` is ever
    *   raised above 1 (forecast as execution-time grows) OR CI ever
    *   runs concurrent builds against the same automation user, the
    *   unfiltered sweep can delete a sibling worker's freshly-created
@@ -673,7 +810,7 @@ export class Favorites {
     // mounts into every user's favourites tree but does NOT permit
     // deletion of — `DELETE /contentlist/lists/{id}` returns
     // `404 ListNotFound` for them (empirically reproduced on the
-    // first HON-38428 run). The product UI mirrors this: the
+    // first  run). The product UI mirrors this: the
     // per-row delete icon is disabled for `isSeeded: true` entries.
     //
     // Verified against
@@ -701,9 +838,8 @@ export class Favorites {
     // Equality on the prefix is exact (`startsWith`), not a regex
     // — a regex would invite future maintainers to drop a `?` or
     // `.*` that re-broadens the sweep without anyone noticing.
-    const runCreated = userOwned.filter((list) =>
-      typeof list.description === "string" &&
-      list.description.startsWith(FAVOURITE_LIST_DESCRIPTION_PREFIX)
+    const runCreated = userOwned.filter(
+      (list) => typeof list.description === 'string' && list.description.startsWith(FAVOURITE_LIST_DESCRIPTION_PREFIX)
     );
     const nonMatchingCount = userOwned.length - runCreated.length;
     if (nonMatchingCount > 0) {
@@ -737,9 +873,7 @@ export class Favorites {
         failed++;
         console.error(
           `[Favorites API] Failed to delete favourites list id="${list.id}" ` +
-            `description="${list.description}": ${
-              e instanceof Error ? e.message : String(e)
-            }`
+            `description="${list.description}": ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }

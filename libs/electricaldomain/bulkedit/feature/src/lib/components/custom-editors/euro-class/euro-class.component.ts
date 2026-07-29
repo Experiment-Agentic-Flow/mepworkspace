@@ -1,18 +1,11 @@
 import { CommonModule } from '@angular/common';
-import {
-  Component,
-  OnInit,
-  inject,
-  input,
-  signal,
-  OnDestroy,
-} from '@angular/core';
+import { Component, OnInit, inject, input, signal, OnDestroy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { DxPopupModule, DxButtonModule, DxLoadIndicatorModule } from 'devextreme-angular';
 import {
   CableEuroClassificationOptions,
   CableEuroClassification,
-  EuroClass, 
+  EuroClass,
   SmokeProduction,
   FlamingDroplets,
   Acidity,
@@ -25,7 +18,10 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { SelectionOption } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { CableService } from 'libs/electricaldomain/cable/data-access/src/lib/services/cable.services';
-import { getEuroClassificationDisplayValue, getNormalizedEuroClassification } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import {
+  getEuroClassificationDisplayValue,
+  getNormalizedEuroClassification,
+} from '@hcworkspace/electricaldomain/bulkedit/data-access';
 
 @Component({
   selector: 'custom-euro-class-editor',
@@ -79,18 +75,17 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
     this.value = this.ecInitDisplayValueIp();
     this.ec = { ...this.ecIp() };
     this.showPopup = true;
-    if(!this.optsIp()) {
+    if (!this.optsIp()) {
       this.updateEuroClassOptions();
     } else {
       this.opts = this.optsIp();
     }
-    
   }
 
   onSave(): void {
     this.showPopup = false;
     let displayValue = getEuroClassificationDisplayValue(this.ec, this.opts);
-    
+
     // If euro class is set to Undefined, reset SmokeProduction, FlamingDroplets and Acidity
     if (this.ec.euroClass === EuroClass.Undefined) {
       this.ec = {
@@ -99,32 +94,32 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
         flamingDroplets: FlamingDroplets.Undefined,
         acidity: Acidity.Undefined,
       };
-    } 
-    else {
+    } else {
       this.ec = getNormalizedEuroClassification(this.ec, this.opts);
     }
 
-    this.cellInfoIp().setValue(this.ec); // This causes the RowUpdating event to fire in the grid.
-    this.value = displayValue; // Update the component's value property for immediate display
     const undefinedString = this.translocoService.translate('bulkedit.cable.euroClass.undefined');
 
     const dpNameParts = [
       this.opts?.euroClass?.available
-        ? (this.opts.euroClass.availableOptions.find(o => o.value === this.ec.euroClass)?.displayValue ?? null)
+        ? (this.opts.euroClass.availableOptions.find((o) => o.value === this.ec.euroClass)?.displayValue ?? null)
         : null,
       this.opts?.smokeProduction?.available
-        ? (this.opts.smokeProduction.availableOptions.find(o => o.value === this.ec.smokeProduction)?.displayValue ?? null)
+        ? (this.opts.smokeProduction.availableOptions.find((o) => o.value === this.ec.smokeProduction)?.displayValue ??
+          null)
         : null,
       this.opts?.flamingDroplets?.available
-        ? (this.opts.flamingDroplets.availableOptions.find(o => o.value === this.ec.flamingDroplets)?.displayValue ?? null)
+        ? (this.opts.flamingDroplets.availableOptions.find((o) => o.value === this.ec.flamingDroplets)?.displayValue ??
+          null)
         : null,
       this.opts?.acidity?.available
-        ? (this.opts.acidity.availableOptions.find(o => o.value === this.ec.acidity)?.displayValue ?? null)
+        ? (this.opts.acidity.availableOptions.find((o) => o.value === this.ec.acidity)?.displayValue ?? null)
         : null,
     ].filter((v): v is string => v !== null && v !== undefined && v !== '' && v !== undefinedString);
 
-    this.value = dpNameParts.length > 0 ? dpNameParts.join(', ') : undefinedString;
+    displayValue = dpNameParts.length > 0 ? dpNameParts.join(', ') : undefinedString;
 
+    this.cellInfoIp().setValue({ ec: this.ec, displayValue: displayValue }); // Update the cell value with the new Euro Classification and display value. This causes the RowUpdating event to fire in the grid.
     this.cellInfoIp().component?.closeEditCell(); // Manually close the popup after saving
   }
 
@@ -152,7 +147,8 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
 
     const currentStateEuroClassId = this.currentStateEuroClassSignal();
     const userSelectedOption = this.euroClassOptionMap.get(event.value);
-    const currentStateOption = currentStateEuroClassId !== undefined ? this.euroClassOptionMap.get(currentStateEuroClassId) : undefined;
+    const currentStateOption =
+      currentStateEuroClassId !== undefined ? this.euroClassOptionMap.get(currentStateEuroClassId) : undefined;
 
     if (userSelectedOption && currentStateOption && event.value !== this.currentStateEuroClassSignal()) {
       this.currentStateEuroClassSignal.set(event.value);

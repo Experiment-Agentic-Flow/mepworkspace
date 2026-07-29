@@ -8,7 +8,7 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
   selector: 'mep-sxui-projects',
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ProjectsComponent implements OnInit {
   @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;
@@ -17,12 +17,15 @@ export class ProjectsComponent implements OnInit {
   private allowedPageSizes: number[] = [25, 50, 100];
   customGridOptions: MEPGridOptions;
 
-  constructor(private projectsFacade: SxuiProjectsFacade, private router: Router) {}
+  constructor(
+    private projectsFacade: SxuiProjectsFacade,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.customGridOptions = {
       pager: this.getPagerConfig(),
-      paging: this.getPagingConfig()
+      paging: this.getPagingConfig(),
     } as MEPGridOptions;
   }
 
@@ -49,8 +52,8 @@ export class ProjectsComponent implements OnInit {
     return {
       enabled: true,
       pageIndex: 0,
-      pageSize: this.allowedPageSizes[0]
-    }
+      pageSize: this.allowedPageSizes[0],
+    };
   }
 
   getPagerConfig() {
@@ -58,6 +61,6 @@ export class ProjectsComponent implements OnInit {
       visible: true,
       showPageSizeSelector: true,
       allowedPageSizes: this.allowedPageSizes,
-    }
+    };
   }
 }

@@ -1,4 +1,4 @@
-import { IndustryType } from "./industry-type.enum";
+import { IndustryType } from './industry-type.enum';
 
 export interface PresetList {
   id: string;

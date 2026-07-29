@@ -163,7 +163,8 @@ describe('AssembliesFacade', () => {
   });
 
   describe('updateAssemblyError$', () => {
-    it('updateAssemblyError$ should return the undefined values', async () => { // COVERAGE_ONLY
+    it('updateAssemblyError$ should return the undefined values', async () => {
+      // COVERAGE_ONLY
       let updateAssembly = await firstValueFrom(facade.updateAssemblyError$);
       let deleteAssembly = await firstValueFrom(facade.deleteAssemblyError$);
 

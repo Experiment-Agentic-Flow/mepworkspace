@@ -1,7 +1,7 @@
 import { ElementRef, provideZoneChangeDetection, Signal, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -68,7 +68,7 @@ describe('MeasurementSummaryComponent', () => {
 
     userSettingsApi = MockService(UserSettingsApi, {
       linkedSetting: (_key, defaultValue) => signal(defaultValue),
-      userSettings: jest.fn().mockReturnValue({}),
+      userSettings: signal({}),
       updateUserSettings: jest.fn(),
     });
 
@@ -140,7 +140,7 @@ describe('MeasurementSummaryComponent', () => {
   describe('gridOptions', () => {
     beforeEach(() => {
       drawingsApi.allActiveDrawings = signal([{ id: 'drawing-id', name: 'drawing-name' } as Drawing]);
-      annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+      annotationLayersApi.layers$ = of([{ id: 'layer-id', name: 'layer-name' } as Layer]);
       estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
       jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
         signal([
@@ -466,7 +466,7 @@ describe('MeasurementSummaryComponent', () => {
 
         // Create component with mock data
         drawingsApi.allActiveDrawings = signal(testDrawings);
-        annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+        annotationLayersApi.layers$ = of([{ id: 'layer-id', name: 'layer-name' } as Layer]);
         estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
 
         // Setup measurement with multiple drawing IDs - should use first one in array for display
@@ -506,7 +506,7 @@ describe('MeasurementSummaryComponent', () => {
         ];
 
         drawingsApi.allActiveDrawings = signal(testDrawings);
-        annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+        annotationLayersApi.layers$ = of([{ id: 'layer-id', name: 'layer-name' } as Layer]);
         estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
 
         jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
@@ -573,7 +573,7 @@ describe('MeasurementSummaryComponent', () => {
         const columns = component.gridOptions().columns;
         const layerIdColumn = columns.find((column) => column.dataField === 'layerId');
 
-        const layerDisplayValue = (layerIdColumn.lookup.dataSource as Signal<LayerNode[]>)().find(
+        const layerDisplayValue = (layerIdColumn.lookup.dataSource as Signal<Layer[]>)().find(
           (layer) => layer[layerIdColumn.lookup.valueExpr] === 'layer-id'
         )?.[layerIdColumn.lookup.displayExpr as string];
 
@@ -731,40 +731,6 @@ describe('MeasurementSummaryComponent', () => {
         expect(isLinkedColumn.visible).toEqual(true);
       });
 
-      it(`should not display 'Item Description' and 'Linked' columns if measurement summary data source does not contains takeoffs`, () => {
-        jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
-          signal([
-            {
-              layerId: 'layer-id',
-              itemDescription: 'item-description',
-              annotationDescription: 'annotation-description',
-              length: 5,
-              count: 6,
-              area: 7,
-              groupType: AnnotationGroupType.lengthTakeoff,
-              isLinked: false,
-              drawingIds: ['drawing-id'],
-              userName: 'user-name',
-              workspaceNames: ['The Workspace'],
-            } as Measurement,
-          ])
-        );
-
-        createComponent();
-
-        const gridOptions = component.gridOptions();
-        const itemDescriptionColumn = gridOptions.columns.find(
-          (column) => column.dataField === 'itemDescription'
-        ) as Column<any, any>;
-        const isLinkedColumn = gridOptions.columns.find((column) => column.dataField === 'isLinked') as Column<
-          any,
-          any
-        >;
-
-        expect(itemDescriptionColumn.visible).toEqual(false);
-        expect(isLinkedColumn.visible).toEqual(false);
-      });
-
       it('should have the width set correctly', () => {
         createComponent();
 
@@ -799,7 +765,7 @@ describe('MeasurementSummaryComponent', () => {
   describe('isDownloadDisabled', () => {
     beforeEach(() => {
       drawingsApi.allActiveDrawings = signal([{ id: 'drawing-id', name: 'drawing-name' } as Drawing]);
-      annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+      annotationLayersApi.layers$ = of([{ id: 'layer-id', name: 'layer-name' } as Layer]);
       estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
     });
 
@@ -1116,7 +1082,7 @@ describe('MeasurementSummaryComponent', () => {
 
       // Create component with mock data
       drawingsApi.allActiveDrawings = signal(testDrawings);
-      annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+      annotationLayersApi.layers$ = of([{ id: 'layer-id', name: 'layer-name' } as Layer]);
       estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
     });
 
@@ -1131,8 +1097,8 @@ describe('MeasurementSummaryComponent', () => {
           } as Measurement,
         ])
       );
-      const comp = createComponent();
-      const data = comp.gridOptions().dataSource as any;
+      createComponent();
+      const data = getGridDataSource();
       const rows = await data.load();
       expect(rows[0].drawingName).toBe('A-101 - Floor Plan');
     });
@@ -1148,8 +1114,8 @@ describe('MeasurementSummaryComponent', () => {
           } as Measurement,
         ])
       );
-      const comp = createComponent();
-      const data = comp.gridOptions().dataSource as any;
+      createComponent();
+      const data = getGridDataSource();
       const rows = await data.load();
       expect(rows[0].drawingName).toBe('Elevation');
     });
@@ -1166,7 +1132,7 @@ describe('MeasurementSummaryComponent', () => {
       ];
 
       drawingsApi.allActiveDrawings = signal(testDrawings);
-      annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+      annotationLayersApi.layers$ = of([{ id: 'layer-id', name: 'layer-name' } as Layer]);
       estimatesApi.selectedEstimate$ = of({
         id: 'estimate-id',
         name: 'Estimate',
@@ -1227,7 +1193,7 @@ describe('MeasurementSummaryComponent', () => {
       ];
 
       drawingsApi.allActiveDrawings = signal(testDrawings);
-      annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+      annotationLayersApi.layers$ = of([{ id: 'layer-id', name: 'layer-name' } as Layer]);
       estimatesApi.selectedEstimate$ = of({
         id: 'estimate-id',
         name: 'Estimate',
@@ -1280,7 +1246,7 @@ describe('MeasurementSummaryComponent', () => {
       const testDrawings = [{ id: 'drawing1', name: 'Test Plan', numberText: 'X-999' } as Drawing];
 
       drawingsApi.allActiveDrawings = signal(testDrawings);
-      annotationLayersApi.layers$ = of([{ id: 'layer1', nodeName: 'Layer 1' } as LayerNode]);
+      annotationLayersApi.layers$ = of([{ id: 'layer1', name: 'Layer 1' } as Layer]);
       estimatesApi.selectedEstimate$ = of({
         id: 'estimate-id',
         name: 'Estimate',
@@ -1603,7 +1569,7 @@ describe('MeasurementSummaryComponent', () => {
   });
 
   function getGridDataSource() {
-    return component.gridOptions().dataSource as CustomStore<MeasurementRowData, string>;
+    return component.dataSource();
   }
 
   async function loadGridDataSource() {

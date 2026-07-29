@@ -1,7 +1,7 @@
-import { Subject } from "rxjs";
+import { Subject } from 'rxjs';
 
 export class SearchState {
-  public searchInputText = "";
+  public searchInputText = '';
   public maxNumberOfRecentSearchTexts = 20;
   public showSearch = false;
   public matchCase = false;
@@ -14,7 +14,7 @@ export class SearchState {
   }
 
   public get recentTexts(): string[] {
-    return this.recentSearchSource.map(entry => entry.name);
+    return this.recentSearchSource.map((entry) => entry.name);
   }
 
   private loadRecentSearchSource(recentSearchTexts: string[]) {
@@ -47,22 +47,22 @@ export class SearchState {
     const changed = this.searchInputText !== event;
     this.searchInputText = event;
     if (changed) {
-      this.notifyStateChanged.next("searchInputText");
+      this.notifyStateChanged.next('searchInputText');
     }
   }
 
   public onToggleSearchClicked(): void {
-    this.showSearch = ! this.showSearch;
-    this.notifyStateChanged.next("showSearch");
+    this.showSearch = !this.showSearch;
+    this.notifyStateChanged.next('showSearch');
   }
 
   public onMatchCaseClicked(): void {
-    this.matchCase = ! this.matchCase;
-    this.notifyStateChanged.next("matchCase");
+    this.matchCase = !this.matchCase;
+    this.notifyStateChanged.next('matchCase');
   }
 
   public onMatchWholeWordClicked(): void {
-    this.matchWholeWord = ! this.matchWholeWord;
-    this.notifyStateChanged.next("matchWholeWord");
+    this.matchWholeWord = !this.matchWholeWord;
+    this.notifyStateChanged.next('matchWholeWord');
   }
 }

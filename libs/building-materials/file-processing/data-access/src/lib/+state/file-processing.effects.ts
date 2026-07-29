@@ -9,6 +9,7 @@ import { MapingsService } from '../services/mappings/mapings.service';
 import { CalculationsService } from '../services/calculations/calculations.service';
 import { ComparisonResultsService } from '../services/comparison-results/comparison-results.service';
 import { TransformationService } from '../services/transformation/transformation.service';
+import { UsersService } from '../services/users/users.service';
 
 @Injectable()
 export class FileProcessingEffects {
@@ -20,6 +21,7 @@ export class FileProcessingEffects {
   private readonly calculationsService = inject(CalculationsService);
   private readonly comparisonResultsService = inject(ComparisonResultsService);
   private readonly transformationService = inject(TransformationService);
+  private readonly usersService = inject(UsersService);
 
   uploadFile$ = createEffect(() =>
     this.actions$.pipe(
@@ -233,27 +235,34 @@ export class FileProcessingEffects {
     )
   );
 
-  saveAndConfirmCalculations$ = createEffect(() =>
+  saveCalculations$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(FileProcessingActions.saveAndConfirmCalculations),
+      ofType(FileProcessingActions.saveCalculations),
       exhaustMap(({ fileId, calculations, primaryKeyTargetFields }) =>
         this.calculationsService.saveCalculations({ fileId, calculations, primaryKeyTargetFields }).pipe(
-          concatMap(() =>
-            this.calculationsService.confirmCalculations(fileId).pipe(
-              map(() => FileProcessingActions.saveAndConfirmCalculationsSuccess()),
-              catchError((error) =>
-                of(
-                  FileProcessingActions.saveAndConfirmCalculationsFailure({
-                    error: error?.message ?? 'Failed to confirm calculations',
-                  })
-                )
-              )
-            )
-          ),
+          map(() => FileProcessingActions.saveCalculationsSuccess({ calculations })),
           catchError((error) =>
             of(
-              FileProcessingActions.saveAndConfirmCalculationsFailure({
+              FileProcessingActions.saveCalculationsFailure({
                 error: error?.message ?? 'Failed to save calculations',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  confirmCalculations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.confirmCalculations),
+      exhaustMap(({ fileId }) =>
+        this.calculationsService.confirmCalculations(fileId).pipe(
+          map(() => FileProcessingActions.confirmCalculationsSuccess()),
+          catchError((error) =>
+            of(
+              FileProcessingActions.confirmCalculationsFailure({
+                error: error?.message ?? 'Failed to confirm calculations',
               })
             )
           )
@@ -413,4 +422,18 @@ export class FileProcessingEffects {
     }
     return null;
   }
+
+  loadUsers$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.loadUsers),
+      switchMap(() =>
+        this.usersService.getUsers().pipe(
+          map((users) => FileProcessingActions.loadUsersSuccess({ users })),
+          catchError((error) =>
+            of(FileProcessingActions.loadUsersFailure({ error: error?.message ?? 'Failed to load users' }))
+          )
+        )
+      )
+    )
+  );
 }

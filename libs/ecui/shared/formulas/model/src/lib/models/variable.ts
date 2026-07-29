@@ -12,7 +12,7 @@ export enum RoundingOption {
 export class Variable {
   static constraints = {
     name: { maxLength: 300 },
-    value: { maxLength: 15 }
+    value: { maxLength: 15 },
   };
 
   id: string;
@@ -26,13 +26,40 @@ export class Variable {
   maximum: number;
   rounding: RoundingOption;
   choices: VariableChoice[];
-  //variableType: AssemblyVariableType;
-  //updateVariable: boolean;
+
   constructor(id = '', name = '', unit = '', choices?: VariableChoice[]) {
     this.id = id;
     this.name = name;
     this.unit = unit;
     this.choices = choices ?? [];
+  }
+
+  public same(variable: Variable): boolean {
+    if (
+      variable.name != this.name ||
+      variable.unit != this.unit ||
+      variable.initialValue != this.initialValue ||
+      variable.id != this.id ||
+      variable.note != this.note ||
+      variable.minimum != this.minimum ||
+      variable.maximum != this.maximum
+    ) {
+      return false;
+    }
+
+    if (variable.choices?.length != this.choices?.length) {
+      return false;
+    }
+
+    for (let index = 0; index < this.choices.length; index++) {
+      const choice = this.choices[index];
+      const choice2 = variable.choices[index];
+      if (choice.code !== choice2.code || choice.name !== choice2.name) {
+        return false;
+      }
+    }
+
+    return true;
   }
 
   static clone(variable: Variable): Variable {
@@ -91,7 +118,7 @@ export class Variable {
     return !(variable.minimum === 0 && variable.maximum === 0);
   }
 
-  static getChoiceByRoundingOption (choices: VariableChoice[], mode: RoundingOption, value: number): VariableChoice {
+  static getChoiceByRoundingOption(choices: VariableChoice[], mode: RoundingOption, value: number): VariableChoice {
     let choiceMatch: VariableChoice;
 
     if (choices.length == 0 || mode == RoundingOption.None) {
@@ -99,14 +126,14 @@ export class Variable {
     }
 
     if (mode == RoundingOption.MustBeExact) {
-      choiceMatch = choices.find(vc => vc.code == value);
+      choiceMatch = choices.find((vc) => vc.code == value);
     } else {
       if (choices.length == 1) {
         choiceMatch = choices[0];
       } else {
         // for all rounding modes, exact wins
-        choiceMatch = choices.find(vc => vc.code == value);
-        if ( ! choiceMatch) {
+        choiceMatch = choices.find((vc) => vc.code == value);
+        if (!choiceMatch) {
           const sortedChoices = [...choices];
           sortedChoices.sort((c1, c2) => c1.code - c2.code);
 
@@ -143,18 +170,3 @@ export class Variable {
     return choiceMatch;
   }
 }
-
-// export enum VariableFieldNames {
-
-//   name = 'name',
-//   unit = 'unit',
-//   minimum = 'minimum',
-//   maximum = 'maximum',
-//   default = 'default',
-//   variableTypeName = 'variableTypeName'
-// }
-
-// export enum AssemblyVariableType {
-//   Dimensional,
-//   //Specification
-//}

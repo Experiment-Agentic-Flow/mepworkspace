@@ -91,7 +91,7 @@ describe('LicenseService', () => {
 
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
         const testRequest = httpTestingController.expectOne(
-            `${licenseBaseURI}/${testInput.licenseVersion}/account?feature=${configStub.features[0].coreFeature}&licenseType=${configStub.features[0].licenseType}`
+          `${licenseBaseURI}/${testInput.licenseVersion}/account?feature=${configStub.features[0].coreFeature}&licenseType=${configStub.features[0].licenseType}`
         );
         testRequest.flush([<any>{ accountId: '112' }]);
         expect(testRequest.request.method).toEqual('GET');
@@ -194,39 +194,33 @@ describe('LicenseService', () => {
         isEmsV4FeatureFlag: false,
         licenseVersion: 'v3',
       },
-    ].forEach(
-      (testInput: {
-        useLicenseV4: LicenseV4Using;
-        isEmsV4FeatureFlag: boolean;
-        licenseVersion: string;
-      }) => {
-        it(`should checkout a license by calling License ${testInput.licenseVersion}`, () => {
-          const config = TestBed.inject(MepLicenseConfig);
-          config.useLicenseV4 = testInput.useLicenseV4;
-          const licenseBaseURI = TestBed.inject(LICENSE_BASE_URI);
-          const service: LicenseService = TestBed.inject(LicenseService);
-          const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    ].forEach((testInput: { useLicenseV4: LicenseV4Using; isEmsV4FeatureFlag: boolean; licenseVersion: string }) => {
+      it(`should checkout a license by calling License ${testInput.licenseVersion}`, () => {
+        const config = TestBed.inject(MepLicenseConfig);
+        config.useLicenseV4 = testInput.useLicenseV4;
+        const licenseBaseURI = TestBed.inject(LICENSE_BASE_URI);
+        const service: LicenseService = TestBed.inject(LicenseService);
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-          const license: License = {
-            licenseType: LicenseType.EmsNamed,
-            customerId: 'CUSTOMER-1',
-            feature: 'TEST-CORE-FEATURE',
-            userId: '',
-            email: '',
-          };
-          const mapLicenseToTrimbleLicenseSpy = jest.spyOn(service, 'mapLicenseToTrimbleLicense');
+        const license: License = {
+          licenseType: LicenseType.EmsNamed,
+          customerId: 'CUSTOMER-1',
+          feature: 'TEST-CORE-FEATURE',
+          userId: '',
+          email: '',
+        };
+        const mapLicenseToTrimbleLicenseSpy = jest.spyOn(service, 'mapLicenseToTrimbleLicense');
 
-          service.checkoutLicense(license, testInput.isEmsV4FeatureFlag).subscribe();
+        service.checkoutLicense(license, testInput.isEmsV4FeatureFlag).subscribe();
 
-          const testRequest = httpTestingController.expectOne(`${licenseBaseURI}/${testInput.licenseVersion}/license`);
-          testRequest.flush(<any>{});
-          expect(testRequest.request.method).toEqual('POST');
-          expect(testRequest.request.url).toEqual(`${licenseBaseURI}/${testInput.licenseVersion}/license`);
-          expect(testRequest.request.body).toEqual(license);
-          expect(mapLicenseToTrimbleLicenseSpy).toHaveBeenCalledTimes(1);
-        });
-      }
-    );
+        const testRequest = httpTestingController.expectOne(`${licenseBaseURI}/${testInput.licenseVersion}/license`);
+        testRequest.flush(<any>{});
+        expect(testRequest.request.method).toEqual('POST');
+        expect(testRequest.request.url).toEqual(`${licenseBaseURI}/${testInput.licenseVersion}/license`);
+        expect(testRequest.request.body).toEqual(license);
+        expect(mapLicenseToTrimbleLicenseSpy).toHaveBeenCalledTimes(1);
+      });
+    });
 
     [LicenseType.EmsNamed, LicenseType.EmsPooled].forEach((licenseType: LicenseType) => {
       it(`should checkout a license by calling License with set licenseType ${licenseType}`, () => {
@@ -262,6 +256,40 @@ describe('LicenseService', () => {
         const testRequest = httpTestingController.expectOne(`${licenseBaseURI}/v4/license`);
         testRequest.flush(responseLicense);
         expect(emissions[0].licenseType).toEqual(licenseType);
+      });
+    });
+  });
+
+  describe('getLicenseById', () => {
+    [
+      {
+        useLicenseV4: LicenseV4Using.Always,
+        isEmsV4FeatureFlag: true,
+        licenseVersion: 'v4',
+      },
+      {
+        useLicenseV4: LicenseV4Using.On,
+        isEmsV4FeatureFlag: false,
+        licenseVersion: 'v3',
+      },
+    ].forEach((testInput: { useLicenseV4: LicenseV4Using; isEmsV4FeatureFlag: boolean; licenseVersion: string }) => {
+      it(`should get and map license by id from License ${testInput.licenseVersion}`, () => {
+        const config = TestBed.inject(MepLicenseConfig);
+        config.useLicenseV4 = testInput.useLicenseV4;
+        const licenseBaseURI = TestBed.inject(LICENSE_BASE_URI);
+        const service: LicenseService = TestBed.inject(LicenseService);
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const mapLicenseToTrimbleLicenseSpy = jest.spyOn(service, 'mapLicenseToTrimbleLicense');
+
+        service.getLicenseById('license-id', testInput.isEmsV4FeatureFlag).subscribe();
+
+        const testRequest = httpTestingController.expectOne(
+          `${licenseBaseURI}/${testInput.licenseVersion}/license/license-id`
+        );
+        testRequest.flush({ id: 'license-id' });
+        expect(testRequest.request.method).toEqual('GET');
+        expect(testRequest.request.url).toEqual(`${licenseBaseURI}/${testInput.licenseVersion}/license/license-id`);
+        expect(mapLicenseToTrimbleLicenseSpy).toHaveBeenCalledTimes(1);
       });
     });
   });
@@ -303,29 +331,25 @@ describe('LicenseService', () => {
         isEmsV4FeatureFlag: false,
         licenseVersion: 'v3',
       },
-    ].forEach(
-      (testInput: {
-        useLicenseV4: LicenseV4Using;
-        isEmsV4FeatureFlag: boolean;
-        licenseVersion: string;
-      }) => {
-        it(`should renew license by calling License ${testInput.licenseVersion}`, () => {
-          const config = TestBed.inject(MepLicenseConfig);
-          config.useLicenseV4 = testInput.useLicenseV4;
-          const licenseBaseURI = TestBed.inject(LICENSE_BASE_URI);
-          const service: LicenseService = TestBed.inject(LicenseService);
-          const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-          const licenseId = 'test';
+    ].forEach((testInput: { useLicenseV4: LicenseV4Using; isEmsV4FeatureFlag: boolean; licenseVersion: string }) => {
+      it(`should renew license by calling License ${testInput.licenseVersion}`, () => {
+        const config = TestBed.inject(MepLicenseConfig);
+        config.useLicenseV4 = testInput.useLicenseV4;
+        const licenseBaseURI = TestBed.inject(LICENSE_BASE_URI);
+        const service: LicenseService = TestBed.inject(LicenseService);
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const licenseId = 'test';
 
-          service.renewLicense(licenseId, testInput.isEmsV4FeatureFlag).subscribe();
+        service.renewLicense(licenseId, testInput.isEmsV4FeatureFlag).subscribe();
 
-          const testRequest = httpTestingController.expectOne(`${licenseBaseURI}/${testInput.licenseVersion}/license/renew`);
-          expect(testRequest.request.method).toEqual('PUT');
-          expect(testRequest.request.url).toEqual(`${licenseBaseURI}/${testInput.licenseVersion}/license/renew`);
-          expect(testRequest.request.body).toEqual({ licenseId });
-        });
-      }
-    );
+        const testRequest = httpTestingController.expectOne(
+          `${licenseBaseURI}/${testInput.licenseVersion}/license/renew`
+        );
+        expect(testRequest.request.method).toEqual('PUT');
+        expect(testRequest.request.url).toEqual(`${licenseBaseURI}/${testInput.licenseVersion}/license/renew`);
+        expect(testRequest.request.body).toEqual({ licenseId });
+      });
+    });
   });
 
   describe('deleteLicense', () => {
@@ -365,28 +389,24 @@ describe('LicenseService', () => {
         isEmsV4FeatureFlag: false,
         licenseVersion: 'v3',
       },
-    ].forEach(
-      (testInput: {
-        useLicenseV4: LicenseV4Using;
-        isEmsV4FeatureFlag: boolean;
-        licenseVersion: string;
-      }) => {
-        it(`should delete license by calling License ${testInput.licenseVersion}`, () => {
-          const config = TestBed.inject(MepLicenseConfig);
-          config.useLicenseV4 = testInput.useLicenseV4;
-          const licenseBaseURI = TestBed.inject(LICENSE_BASE_URI);
-          const service: LicenseService = TestBed.inject(LicenseService);
-          const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-          const licenseId = 'test';
+    ].forEach((testInput: { useLicenseV4: LicenseV4Using; isEmsV4FeatureFlag: boolean; licenseVersion: string }) => {
+      it(`should delete license by calling License ${testInput.licenseVersion}`, () => {
+        const config = TestBed.inject(MepLicenseConfig);
+        config.useLicenseV4 = testInput.useLicenseV4;
+        const licenseBaseURI = TestBed.inject(LICENSE_BASE_URI);
+        const service: LicenseService = TestBed.inject(LicenseService);
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const licenseId = 'test';
 
-          service.deleteLicense(licenseId, testInput.isEmsV4FeatureFlag).subscribe();
+        service.deleteLicense(licenseId, testInput.isEmsV4FeatureFlag).subscribe();
 
-          const testRequest = httpTestingController.expectOne(`${licenseBaseURI}/${testInput.licenseVersion}/license/` + licenseId);
-          expect(testRequest.request.method).toEqual('DELETE');
-          expect(testRequest.request.url).toEqual(`${licenseBaseURI}/${testInput.licenseVersion}/license/` + licenseId);
-        });
-      }
-    );
+        const testRequest = httpTestingController.expectOne(
+          `${licenseBaseURI}/${testInput.licenseVersion}/license/` + licenseId
+        );
+        expect(testRequest.request.method).toEqual('DELETE');
+        expect(testRequest.request.url).toEqual(`${licenseBaseURI}/${testInput.licenseVersion}/license/` + licenseId);
+      });
+    });
   });
 
   it('mapCustomerResponseToCustomerModel should map corectly to the model', () => {

@@ -207,20 +207,18 @@ describe('ListManagementSearchAdapter', () => {
       const entityId = 'estimate-999';
       const orderBy = 'orderKey';
       const contentListManagementService = TestBed.inject(ContentListManagementService);
-      jest
-        .spyOn(contentListManagementService, 'loadLists')
-        .mockReturnValue(
-          of([
-            {
-              id: 'list-id-1',
-              description: 'list-description-1',
-              hasChildren: true,
-              parentId: null,
-              isSeeded: false,
-              orderKey: 1
-            },
-          ])
-        );
+      jest.spyOn(contentListManagementService, 'loadLists').mockReturnValue(
+        of([
+          {
+            id: 'list-id-1',
+            description: 'list-description-1',
+            hasChildren: true,
+            parentId: null,
+            isSeeded: false,
+            orderKey: 1,
+          },
+        ])
+      );
 
       // Create adapter with both entityId and orderBy
       const adapter = new ListManagementSearchAdapter(
@@ -265,7 +263,12 @@ describe('ListManagementSearchAdapter', () => {
       subject.loadFilterSubCategories('list-id-1', 'list-id-1').subscribe((categories) => (result = categories));
 
       const category = result[0];
-      expect(contentListManagementService.loadLists).toHaveBeenCalledWith(listCategories, undefined, 'list-id-1', undefined);
+      expect(contentListManagementService.loadLists).toHaveBeenCalledWith(
+        listCategories,
+        undefined,
+        'list-id-1',
+        undefined
+      );
       expect(category.id).toBeDefined();
       expect(category.filterKey).toEqual('list-id-2');
       expect(category.filterHeading).toEqual('list-description-2');
@@ -285,7 +288,7 @@ describe('ListManagementSearchAdapter', () => {
             hasChildren: false,
             parentId: 'list-id-1',
             isSeeded: false,
-            orderKey: 1
+            orderKey: 1,
           },
         ])
       );
@@ -303,7 +306,12 @@ describe('ListManagementSearchAdapter', () => {
       adapter.loadFilterSubCategories('list-id-1', 'list-id-1').subscribe((categories) => (result = categories));
 
       const category = result[0];
-      expect(contentListManagementService.loadLists).toHaveBeenCalledWith(listCategories, entityId, 'list-id-1', orderBy);
+      expect(contentListManagementService.loadLists).toHaveBeenCalledWith(
+        listCategories,
+        entityId,
+        'list-id-1',
+        orderBy
+      );
       expect(category.id).toBeDefined();
       expect(category.filterKey).toEqual('list-id-3');
       expect(category.filterHeading).toEqual('list-description-3');
@@ -465,7 +473,12 @@ describe('ListManagementSearchAdapter with OrderBy', () => {
       subject.loadFilterSubCategories('list-id-1', 'list-id-1').subscribe((categories) => (result = categories));
 
       const category = result[0];
-      expect(contentListManagementService.loadLists).toHaveBeenCalledWith(listCategories, undefined, 'list-id-1', orderBy);
+      expect(contentListManagementService.loadLists).toHaveBeenCalledWith(
+        listCategories,
+        undefined,
+        'list-id-1',
+        orderBy
+      );
       expect(category.id).toBeDefined();
       expect(category.filterKey).toEqual('list-id-2');
       expect(category.filterHeading).toEqual('list-description-2');

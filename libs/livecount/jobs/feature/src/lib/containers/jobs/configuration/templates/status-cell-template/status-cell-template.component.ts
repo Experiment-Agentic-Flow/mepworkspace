@@ -7,13 +7,13 @@ import { TranslocoService } from '@jsverse/transloco';
   templateUrl: './status-cell-template.component.html',
   styleUrls: ['./status-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class StatusCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-  constructor(private translocoService: TranslocoService,) {
+  constructor(private translocoService: TranslocoService) {
     super();
   }
 

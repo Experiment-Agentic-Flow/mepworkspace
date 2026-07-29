@@ -210,22 +210,12 @@ modus-wc-side-navigation .modus-wc-menu-item button {
 // Override at the li, button, content, and icon levels so the glyph always
 // inherits our theme-aware --fab-color-text-primary (light in dark mode,
 // dark in light mode).
-modus-wc-side-navigation
-  .modus-wc-menu-item:not(.modus-wc-menu-item-selected),
-modus-wc-side-navigation
-  .modus-wc-menu-item:not(.modus-wc-menu-item-selected) button,
-modus-wc-side-navigation
-  .modus-wc-menu-item:not(.modus-wc-menu-item-selected)
-  .modus-wc-menu-item-content,
-modus-wc-side-navigation
-  .modus-wc-menu-item:not(.modus-wc-menu-item-selected)
-  modus-wc-icon,
-modus-wc-side-navigation
-  .modus-wc-menu-item:not(.modus-wc-menu-item-selected)
-  i.modus-wc-icon,
-modus-wc-side-navigation
-  .modus-wc-menu-item:not(.modus-wc-menu-item-selected)
-  i.modus-wc-icon::before {
+modus-wc-side-navigation .modus-wc-menu-item:not(.modus-wc-menu-item-selected),
+modus-wc-side-navigation .modus-wc-menu-item:not(.modus-wc-menu-item-selected) button,
+modus-wc-side-navigation .modus-wc-menu-item:not(.modus-wc-menu-item-selected) .modus-wc-menu-item-content,
+modus-wc-side-navigation .modus-wc-menu-item:not(.modus-wc-menu-item-selected) modus-wc-icon,
+modus-wc-side-navigation .modus-wc-menu-item:not(.modus-wc-menu-item-selected) i.modus-wc-icon,
+modus-wc-side-navigation .modus-wc-menu-item:not(.modus-wc-menu-item-selected) i.modus-wc-icon::before {
   color: var(--fab-color-text-primary) !important;
 }
 
@@ -236,22 +226,12 @@ modus-wc-side-navigation
 // back to the user-agent button color and the icon renders dark on the
 // pale-blue tile. Mirror the non-selected override at every nested level
 // so the glyph stays the primary color regardless of focus state.
-modus-wc-side-navigation
-  .modus-wc-menu-item.modus-wc-menu-item-selected,
-modus-wc-side-navigation
-  .modus-wc-menu-item.modus-wc-menu-item-selected button,
-modus-wc-side-navigation
-  .modus-wc-menu-item.modus-wc-menu-item-selected
-  .modus-wc-menu-item-content,
-modus-wc-side-navigation
-  .modus-wc-menu-item.modus-wc-menu-item-selected
-  modus-wc-icon,
-modus-wc-side-navigation
-  .modus-wc-menu-item.modus-wc-menu-item-selected
-  i.modus-wc-icon,
-modus-wc-side-navigation
-  .modus-wc-menu-item.modus-wc-menu-item-selected
-  i.modus-wc-icon::before {
+modus-wc-side-navigation .modus-wc-menu-item.modus-wc-menu-item-selected,
+modus-wc-side-navigation .modus-wc-menu-item.modus-wc-menu-item-selected button,
+modus-wc-side-navigation .modus-wc-menu-item.modus-wc-menu-item-selected .modus-wc-menu-item-content,
+modus-wc-side-navigation .modus-wc-menu-item.modus-wc-menu-item-selected modus-wc-icon,
+modus-wc-side-navigation .modus-wc-menu-item.modus-wc-menu-item-selected i.modus-wc-icon,
+modus-wc-side-navigation .modus-wc-menu-item.modus-wc-menu-item-selected i.modus-wc-icon::before {
   color: var(--modus-wc-color-primary) !important;
 }
 
@@ -314,6 +294,15 @@ modus-wc-side-navigation:not([expanded]) .modus-wc-menu-item-labels {
    🎛️ MODUS WEB COMPONENT SPACING OVERRIDES
    ======================================== */
 
+// The modus-wc-styles.css sets background: var(--modus-wc-color-base-page) on the
+// modus-wc-select host element, which causes the label header above the dropdown
+// to appear gray. The inner <select> retains its background via
+// modus-wc-select .modus-wc-select { background-color: ... } so the dropdown
+// control is unaffected.
+modus-wc-select {
+  background: transparent !important;
+}
+
 // Reduce label-to-input gap in the model panel project selector.
 // Global rule is required because Angular view encapsulation and
 // Stencil scoped CSS prevent component-level overrides from reaching
@@ -352,7 +341,9 @@ modus-wc-dropdown-menu.feature-visibility-share-dropdown.modus-wc-dropdown-menu 
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.12));
 }
 
-[data-theme='modus-classic-dark'] modus-wc-dropdown-menu.feature-visibility-share-dropdown.modus-wc-dropdown-menu .menu-wrapper,
+[data-theme='modus-classic-dark']
+  modus-wc-dropdown-menu.feature-visibility-share-dropdown.modus-wc-dropdown-menu
+  .menu-wrapper,
 .dark modus-wc-dropdown-menu.feature-visibility-share-dropdown.modus-wc-dropdown-menu .menu-wrapper {
   filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
 }
@@ -408,4 +399,3 @@ html[data-icon-mode='new'] modus-wc-navbar [data-fabui-navbar-overlay] {
   -webkit-mask-repeat: no-repeat;
   pointer-events: none;
 }
-

@@ -7,7 +7,7 @@ import { SpecializedStageItem, SpecializedTakeoffStages } from '@hcworkspace/hcu
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoModule } from '@jsverse/transloco';
 import { DxNumberBoxModule, DxTreeListModule } from 'devextreme-angular';
-import { combineLatest, distinctUntilChanged, filter, map, skip, startWith } from 'rxjs';
+import { distinctUntilChanged, filter, map, skip, startWith } from 'rxjs';
 import { AssemblyEditorShellComponent } from '../../assembly-editor-shell/assembly-editor-shell.component';
 import { AssemblyItemSearchComponent } from '../../assembly-item-search/assembly-item-search.component';
 
@@ -27,24 +27,29 @@ import { AssemblyItemSearchComponent } from '../../assembly-item-search/assembly
   standalone: true,
 })
 export class StageItemsComponent {
+  readonly specializedTakeoffStages = SpecializedTakeoffStages;
   stageType = input.required<SpecializedTakeoffStages>();
 
   private assemblyFacade = inject(AssemblyFacade);
 
   readonly measureForm = new FormGroup(
     {
-      count: new FormControl<number>(undefined, [this.countValidator.bind(this)]),
-      length: new FormControl<number>(undefined, [this.lengthValidator.bind(this)]),
+      count: new FormControl<number>(undefined),
+      length: new FormControl<number>(undefined),
     },
-    { validators: [this.countLengthValidator.bind(this)] } as AbstractControlOptions
+    { validators: [this.measureGroupValidator.bind(this)] } as AbstractControlOptions
   );
-  readonly numberOfRunsControl = new FormControl<number>(this.assemblyFacade.assemblyNumberOfRuns());
-
+  readonly numberOfRunsControl = new FormControl<number>(this.assemblyFacade.selectedStageHeader()?.numberOfRuns);
+  readonly lengthMultiplierControl = new FormControl<number>(
+    this.assemblyFacade.selectedStageHeader()?.lengthMultiplier
+  );
+  readonly lengthAdditionControl = new FormControl<number>(this.assemblyFacade.selectedStageHeader()?.lengthAddition);
+  readonly isWiringStage = computed(() => this.stageType() === SpecializedTakeoffStages.Wiring);
+  readonly isAccessoriesStage = computed(() => this.stageType() === SpecializedTakeoffStages.Accessories);
   readonly isCountDisabled = computed(() => this.assemblyFacade.assemblyType() === AssemblyType.Length);
   readonly isLengthDisabled = computed(() => this.assemblyFacade.assemblyType() === AssemblyType.Count);
   readonly selectedStageHeader = this.assemblyFacade.selectedStageHeader;
   readonly selectedStageItem = this.assemblyFacade.selectedStageItem;
-  readonly defaultRunsToFill = this.assemblyFacade.assemblyNumberOfRuns;
 
   readonly assemblyCategory = computed<AssemblyCategory>(() => {
     switch (this.stageType()) {
@@ -83,10 +88,8 @@ export class StageItemsComponent {
 
   constructor() {
     this.handleFormValueChanges();
-    this.handleStateValueChanges();
-    this.resetOnStageItemChange();
-    this.resetOnAssemblyCategoryChange();
     this.syncFormControlDisabledState();
+    this.resetOnStageItemChange();
     this.trackFormValidity();
   }
 
@@ -98,7 +101,7 @@ export class StageItemsComponent {
   }
 
   onAddClicked() {
-    this.assemblyFacade.stageItemAddedToPreview(this.selectedStageHeader().headerKey);
+    this.assemblyFacade.stageItemAddedToPreview();
   }
 
   onBackClicked() {
@@ -118,35 +121,47 @@ export class StageItemsComponent {
 
   onCountCleared() {
     this.measureForm.controls.count.reset();
-    this.assemblyFacade.stageCountChanged(undefined);
+    this.assemblyFacade.countChanged(undefined);
   }
 
   onLengthCleared() {
     this.measureForm.controls.length.reset();
-    this.assemblyFacade.stageLengthChanged(undefined);
+    this.assemblyFacade.lengthChanged(undefined);
   }
 
   private syncFormControlDisabledState() {
-    toObservable(this.isCountDisabled)
+    toObservable(this.assemblyFacade.assemblyType)
       .pipe(distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe((disabled) => {
-        if (disabled) {
+      .subscribe((assemblyType) => {
+        const countDisabled = assemblyType === AssemblyType.Length;
+        const lengthDisabled = assemblyType === AssemblyType.Count;
+
+        if (countDisabled) {
           this.measureForm.controls.count.reset(undefined, { emitEvent: false });
           this.measureForm.controls.count.disable({ emitEvent: false });
         } else {
           this.measureForm.controls.count.enable({ emitEvent: false });
         }
-      });
 
-    toObservable(this.isLengthDisabled)
-      .pipe(distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe((disabled) => {
-        if (disabled) {
+        if (lengthDisabled) {
           this.measureForm.controls.length.reset(undefined, { emitEvent: false });
           this.measureForm.controls.length.disable({ emitEvent: false });
+          this.lengthMultiplierControl.reset(undefined, { emitEvent: false });
+          this.lengthMultiplierControl.disable({ emitEvent: false });
+          this.lengthAdditionControl.reset(undefined, { emitEvent: false });
+          this.lengthAdditionControl.disable({ emitEvent: false });
         } else {
+          if (this.isWiringStage()) {
+            this.measureForm.controls.length.setValue(this.selectedStageHeader()?.length ?? 0, { emitEvent: false });
+          }
           this.measureForm.controls.length.enable({ emitEvent: false });
+          this.lengthMultiplierControl.setValue(this.selectedStageHeader()?.lengthMultiplier, { emitEvent: false });
+          this.lengthMultiplierControl.enable({ emitEvent: true });
+          this.lengthAdditionControl.setValue(this.selectedStageHeader()?.lengthAddition, { emitEvent: false });
+          this.lengthAdditionControl.enable({ emitEvent: true });
         }
+
+        this.measureForm.updateValueAndValidity({ emitEvent: true });
       });
   }
 
@@ -164,78 +179,61 @@ export class StageItemsComponent {
   private handleFormValueChanges() {
     this.measureForm.controls.count.valueChanges
       .pipe(distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe((count) => this.assemblyFacade.stageCountChanged(count));
+      .subscribe((count) => this.assemblyFacade.countChanged(count));
 
     this.measureForm.controls.length.valueChanges
       .pipe(distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe((length) => this.assemblyFacade.stageLengthChanged(length));
+      .subscribe((length) => this.assemblyFacade.lengthChanged(length));
 
     this.numberOfRunsControl.valueChanges
       .pipe(distinctUntilChanged(), takeUntilDestroyed())
       .subscribe((numberOfRuns) => this.assemblyFacade.numberOfRunsChanged(numberOfRuns));
-  }
 
-  private handleStateValueChanges() {
-    combineLatest([this.assemblyFacade.assemblyCount$, toObservable(this.assemblyFacade.selectedStageHeaderKey)])
-      .pipe(
-        filter(([_, key]) => !!key),
-        map(([count]) => count),
-        distinctUntilChanged(),
-        takeUntilDestroyed()
-      )
-      .subscribe((count) => this.measureForm.controls.count.setValue(count, { emitEvent: false }));
+    this.lengthMultiplierControl.valueChanges
+      .pipe(distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe((lengthMultiplier) => this.assemblyFacade.lengthMultiplierChanged(lengthMultiplier));
 
-    combineLatest([this.assemblyFacade.assemblyLength$, toObservable(this.assemblyFacade.selectedStageHeaderKey)])
-      .pipe(
-        filter(([_, key]) => !!key),
-        map(([length]) => length),
-        distinctUntilChanged(),
-        takeUntilDestroyed()
-      )
-      .subscribe((length) => this.measureForm.controls.length.setValue(length, { emitEvent: false }));
-  }
-
-  private resetOnAssemblyCategoryChange() {
-    toObservable(this.assemblyFacade.assemblyCategory)
-      .pipe(skip(1), distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe(() => {
-        this.measureForm.reset(undefined, { emitEvent: false });
-        this.numberOfRunsControl.setValue(this.defaultRunsToFill(), { emitEvent: false });
-        this.assemblyFacade.specializedStageItemDeselected();
-      });
+    this.lengthAdditionControl.valueChanges
+      .pipe(distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe((lengthAddition) => this.assemblyFacade.lengthAdditionChanged(lengthAddition));
   }
 
   private resetOnStageItemChange() {
-    toObservable(this.assemblyFacade.selectedStageHeaderKey)
+    toObservable(this.assemblyFacade.selectedStageHeader)
       .pipe(
         skip(1),
+        distinctUntilChanged((a, b) => a?.headerKey === b?.headerKey),
         filter((header) => !!header),
         takeUntilDestroyed()
       )
       .subscribe(() => {
         this.measureForm.reset(undefined, { emitEvent: false });
-        const runsToApply = this.assemblyFacade.selectedStageHeader()?.numberOfRuns ?? this.defaultRunsToFill();
-        this.numberOfRunsControl.setValue(runsToApply, { emitEvent: false });
-        this.assemblyFacade.numberOfRunsChanged(runsToApply);
+
+        if (this.isWiringStage() && !this.isLengthDisabled()) {
+          this.measureForm.controls.length.setValue(this.selectedStageHeader()?.length, { emitEvent: false });
+          this.lengthMultiplierControl.setValue(this.selectedStageHeader()?.lengthMultiplier, { emitEvent: false });
+          this.lengthAdditionControl.setValue(this.selectedStageHeader()?.lengthAddition, {
+            emitEvent: false,
+          });
+        }
+
+        this.numberOfRunsControl.setValue(this.selectedStageHeader()?.numberOfRuns, {
+          emitEvent: false,
+        });
+
+        this.measureForm.updateValueAndValidity({ emitEvent: true });
       });
   }
 
-  private countLengthValidator(form: FormGroup) {
-    if (this.countValidator(form.controls.count) || this.lengthValidator(form.controls.length)) {
-      return { invalid: true };
-    }
-    return null;
+  private measureGroupValidator(form: FormGroup) {
+    const countInvalid = this.isControlInvalid(form.controls.count);
+    const lengthInvalid = this.isControlInvalid(form.controls.length);
+    return countInvalid || lengthInvalid ? { hasError: true } : null;
   }
 
-  private countValidator(control: AbstractControl) {
-    return control.enabled && this.isQuantityInvalid(control.value) ? { required: true } : null;
-  }
-
-  private lengthValidator(control: AbstractControl) {
-    return control.enabled && this.isQuantityInvalid(control.value) ? { required: true } : null;
-  }
-
-  private isQuantityInvalid(quantity: number | null | undefined) {
-    return quantity === null || quantity === undefined || quantity <= 0;
+  private isControlInvalid(control: AbstractControl): boolean {
+    if (!control.enabled) return false;
+    const value = control.value;
+    return value === null || value === undefined || value <= 0;
   }
 }

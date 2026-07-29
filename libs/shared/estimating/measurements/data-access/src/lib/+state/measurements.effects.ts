@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { MeasurementReportRequest } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -65,14 +65,19 @@ export class MeasurementsEffects {
   );
 
   private buildMeasurementReportRequestObject(
-    layers: LayerNode[],
+    layers: Layer[],
     allActiveDrawings: Drawing[],
     selectedEstimateId: string
   ) {
-    const layersIdsNames = Object.assign({}, ...layers.map((x) => ({ [x.id]: x.nodeName })));
+    const layersIdsNames = Object.assign({}, ...layers.map((x) => ({ [x.id]: x.name })));
     const drawingsInfo = Object.assign(
       {},
-      ...allActiveDrawings.map((x) => ({ [x.id]: { name: (x.numberText ? `${x.numberText} - ${x.name}`: x.name), unitOfMeasure: x.scale?.drawingUoM?.name } }))
+      ...allActiveDrawings.map((x) => ({
+        [x.id]: {
+          name: x.numberText ? `${x.numberText} - ${x.name}` : x.name,
+          unitOfMeasure: x.scale?.drawingUoM?.name,
+        },
+      }))
     );
 
     const measurementReportRequestObject: MeasurementReportRequest = {

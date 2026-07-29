@@ -7,7 +7,6 @@ import {
   PatternSearchArea,
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DxScrollViewTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -23,19 +22,18 @@ describe('AutocountResultMatchesComponent', () => {
   let autocountFacade: AutocountFacade;
   let autocountImageService: AutocountImageService;
   let mepDialogService: MepDialogService;
-  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade, {
       selectedSearch: signal(undefined),
+      autocountAiEnabled: signal(false),
     });
     spyOnAllFunctions(autocountFacade);
+    jest.spyOn(autocountFacade, 'autocountAiEnabled').mockReturnValue(false);
 
     autocountImageService = MockService(AutocountImageService);
 
     mepDialogService = MockService(MepDialogService);
-
-    featureFlagsApi = MockService(FeatureFlagsApi, { getFlagStatus: jest.fn().mockReturnValue(signal(false)) });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -55,7 +53,6 @@ describe('AutocountResultMatchesComponent', () => {
         },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: AutocountImageService, useValue: autocountImageService },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -93,6 +90,33 @@ describe('AutocountResultMatchesComponent', () => {
       tick();
 
       expect(component.imgDataUrls).toEqual(['new value']);
+    }));
+
+    it('should ignore changes when matches is not present', () => {
+      component.imgDataUrls = ['existing'];
+      const cropSpy = jest.spyOn(autocountImageService, 'getCroppedImageDataURLs');
+
+      component.ngOnChanges({} as SimpleChanges);
+
+      expect(cropSpy).not.toHaveBeenCalled();
+      expect(component.imgDataUrls).toEqual(['existing']);
+    });
+
+    it('should not add images when matches did not change', fakeAsync(() => {
+      const changes: SimpleChanges = {
+        drawingRotation: new SimpleChange(0, 180, false),
+      };
+      autocountFacade.selectedSearch = signal({ url: 'expectedUrl' } as SearchResult);
+      component.matches = [{ imgDataURL: 'img1', height: 1, width: 2, centerX: 3, centerY: 4 }] as MatchExtended[];
+      jest.spyOn(autocountImageService, 'getCroppedImageDataURLs').mockReturnValue(Promise.resolve(['new value']));
+
+      component.ngOnChanges(changes);
+
+      expect(autocountImageService.getCroppedImageDataURLs).not.toHaveBeenCalled();
+
+      tick();
+
+      expect(component.imgDataUrls).toEqual([]);
     }));
 
     it('should not add images to matches if not selected search', fakeAsync(() => {
@@ -507,7 +531,7 @@ describe('AutocountResultMatchesComponent', () => {
     });
 
     it('should hide the secondary search icon when autocountAI is true', () => {
-      (featureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
+      jest.spyOn(autocountFacade, 'autocountAiEnabled').mockReturnValue(true);
       fixture = TestBed.createComponent(AutocountResultMatchesComponent);
       component = fixture.componentInstance;
       component.isAutomatedSearch = false;

@@ -2,36 +2,52 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import * as fs from "fs";
-import * as path from "path";
+import * as fs from 'fs';
+import * as path from 'path';
 import {
   request as apiRequest,
   expect as baseExpect,
   type BrowserContext,
   type Page,
-} from "@playwright/test";
-import { randomUUID } from "crypto";
+  type TestInfo,
+} from '@playwright/test';
+import { randomUUID } from 'crypto';
 
-import { test as base, expect } from "../core/configuration/fixtures";
-import { Projects } from "../apis/projects/projects";
-import { Estimates } from "../apis/estimates/estimates";
-import { Layers } from "../apis/layers/layers";
-import { CustomLibraries } from "../apis/custom-libraries/custom-libraries";
-import { Drawings } from "../apis/drawings/drawings";
-import { Favorites } from "../apis/favorites/favorites";
-import type { IDrawing, IScale } from "../core/configuration/types";
-import { SCALE_TYPE_IMPERIAL } from "../core/configuration/types";
-import { AllEstimatesPage } from "../pages/all-estimates.page";
+import { test as base, expect } from '../core/configuration/fixtures';
+import { Projects } from '../apis/projects/projects';
+import { Estimates } from '../apis/estimates/estimates';
+import { Layers } from '../apis/layers/layers';
+import { CustomLibraries } from '../apis/custom-libraries/custom-libraries';
+import { Drawings } from '../apis/drawings/drawings';
+import { Favorites } from '../apis/favorites/favorites';
+import type { IDrawing, IScale } from '../core/configuration/types';
+import { SCALE_TYPE_IMPERIAL } from '../core/configuration/types';
+import { AllEstimatesPage } from '../pages/all-estimates.page';
 import {
   extractBearerToken,
   extractUserId,
   readConnectLicenseId,
   readUserApplicationSettings,
   readTokenExpiry,
-} from "../auth/token-helper";
-import { AUTH_FILE } from "../auth/constants";
-import { loginToSite } from "../auth/login-helper";
-import { provisionDrawingEstimateDirectly } from "../utils/provision-drawing-directly";
+} from '../auth/token-helper';
+import { authFileForUser } from '../auth/constants';
+import { loginToSite } from '../auth/login-helper';
+import { provisionDrawingEstimateDirectly } from '../utils/provision-drawing-directly';
+import {
+  saveDrawingEstimateIds,
+  resolveActiveEnvPath,
+  readRuntimeIds,
+  clearRuntimeIdsFile,
+} from '../utils/save-env-ids';
+import { registerOrphanProject, unregisterOrphanProject } from '../utils/orphan-project-registry';
+import { sanitiseAfterTest } from '../utils/ui-state-recovery';
+import {
+  type WorkerState,
+  type TestProfile,
+  resolveTestProfile,
+  recoverManagedPageBefore,
+  recordManagedPageOutcome,
+} from './managed-page';
 
 /**
  * Default Trimble Connect Organisation API host used by the layers
@@ -41,8 +57,7 @@ import { provisionDrawingEstimateDirectly } from "../utils/provision-drawing-dir
  * Environments whose data region differs should set
  * `layersApiBaseUrl` in their environment JSON to override.
  */
-const DEFAULT_LAYERS_API_BASE_URL =
-  "https://org-api.us-east-1.stage.connect.trimble.com";
+const DEFAULT_LAYERS_API_BASE_URL = 'https://org-api.us-east-1.stage.connect.trimble.com';
 
 /**
  * Default Topaz Trimble Assemblies catalog host used by the favourites
@@ -58,8 +73,15 @@ const DEFAULT_LAYERS_API_BASE_URL =
  * Environments whose Topaz host differs should set
  * `topazAssembliesApiBaseUrl` in their environment JSON to override.
  */
-const DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL =
-  "https://stg-topaz.mepdevelopment.net/assembly";
+const DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL = 'https://stg-topaz.mepdevelopment.net/assembly';
+
+/**
+ * Default base URL for the Topaz Component Discovery API. Shared by dev, stg,
+ * and local environments — all three point at the same staging Trimble Cloud
+ * origin. Environments that override it set `topazComponentDiscoveryBaseUrl`
+ * in their env JSON.
+ */
+export const DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL = 'https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3';
 
 /**
  * Allowlist of non-production hostnames that the API fixtures will talk to.
@@ -124,7 +146,7 @@ export interface ISharedTakeoffEstimate {
 /**
  * Read-only handle to the single, persistent shared drawing-bearing
  * estimate that every graphical takeoff UI test in the worker reuses
- * (HON-38503). Mirrors how non-graphical takeoff tests share
+ *. Mirrors how non-graphical takeoff tests share
  * {@link ISharedTakeoffEstimate} — the estimate, project, drawing,
  * and calibrated scale persist across runs. Each test annotates,
  * commits, and deletes only its own line items + linked annotation
@@ -160,6 +182,41 @@ export interface ISharedDrawingTakeoffEstimate {
 }
 
 /**
+ * Handle returned by the `lineItemCleanup` fixture.
+ *
+ * Call `setEstimateId` before any side-effecting step so the teardown
+ * knows which estimate to delete from. Call `stashIds` after each
+ * successful POST to register the created ids. On the happy path call
+ * `deleteAll` at the end of the test body — teardown then becomes a
+ * no-op. On the failure path the fixture's own teardown drains any
+ * remaining ids automatically.
+ */
+export interface LineItemCleanupFixture {
+  /**
+   * Record the estimate id that owns all line items created in this
+   * test. Must be called before any side-effecting step.
+   */
+  setEstimateId(id: string): void;
+  /**
+   * Drain a parent line item (parent id + every child id) into the
+   * cleanup Set. Safe to call multiple times with different line items.
+   *
+   * @throws if {@link setEstimateId} has not been called first — misuse
+   * is surfaced immediately rather than silently skipping cleanup.
+   */
+  stashIds(lineItem: { id: string; children?: readonly { id: string }[] }): void;
+  /**
+   * Explicitly delete all stashed ids. Call at the end of the test
+   * body on the happy path — proves the delete API works and clears
+   * the Set so the fixture teardown becomes a no-op.
+   *
+   * Unlike the fixture teardown this call is NOT wrapped in try/catch:
+   * a delete failure on the happy path should fail the test.
+   */
+  deleteAll(estimatesApi: Estimates): Promise<void>;
+}
+
+/**
  * Type declaration for all custom page-object fixtures available in tests.
  * Add new page objects here as the test suite grows.
  */
@@ -174,6 +231,12 @@ export type AppFixtures = {
    */
   estimatesApi: Estimates;
   /**
+   * Pre-configured helper that creates a new estimate and immediately seeds
+   * it with a Trade Service line item via API. Use this helper directly in
+   * tests instead of through a custom fixture.
+   */
+  // TODO: wire up `estimateWithTakeoffItemApi` fixture when needed.
+  /**
    * Pre-configured Custom Libraries API client (List Management service)
    * authenticated with the current session's Bearer token.
    *
@@ -185,7 +248,7 @@ export type AppFixtures = {
    * appends the `/contentlistmanager` path internally. No separate env
    * field is required.
    *
-   * Used by HON-38417 to provision a Count- (or Length-) based Custom
+   * Used by  to provision a Count- (or Length-) based Custom
    * Library and clean up residuals from prior failed runs.
    */
   customLibrariesApi: CustomLibraries;
@@ -216,14 +279,49 @@ export type AppFixtures = {
    *   - Topaz catalog search: `envConfig.topazAssembliesApiBaseUrl`
    *     (default `https://stg-topaz.mepdevelopment.net/assembly`).
    *
-   * Used by HON-38428 to seed a favourites list with a Trimble Assembly
+   * Used by  to seed a favourites list with a Trimble Assembly
    * via API (Topaz search → resolve assemblyId → POST item) and to
    * reset / clean up favourites at test boundaries. Both hosts pass
    * through `assertNonProdHost` so the fixture cannot accidentally
    * mutate production data.
    */
   favoritesApi: Favorites;
+  /**
+   * Per-test line-item cleanup scaffold.
+   *
+   * Owns the `Set<string>` of created ids and the target `estimateId`.
+   * Automatically calls `deleteLineItems` in teardown if the test did
+   * not already call `deleteAll()` explicitly on the happy path.
+   * The only difference between the two specs that use this fixture
+   * is the log prefix string, which is supplied via `setEstimateId`
+   * and stashed internally.
+   */
+  lineItemCleanup: LineItemCleanupFixture;
+
+  /** Auto-run inter-test UI reset for shared worker page state. */
+  _interTestUiRecovery: void;
+  /**
+   * A test-scoped handle to the worker-scoped `Page` with an intelligent
+   * before/after lifecycle wrapper. Replaces `page` in tests that require
+   * profile-aware state recovery:
+   *
+   *   - Fast path: previous test passed → no-op before-phase.
+   *   - Slow path: previous test failed → full bootstrap navigation
+   *     (all three NgRx-bootstrap gates) before the test body runs.
+   *
+   * Tests that use `managedPage` should NOT also destructure `page`
+   * separately — they are the same underlying `Page` object.
+   */
+  managedPage: Page;
 };
+
+/**
+ * Mutable worker-scoped state shared by `managedPage` across the lifetime
+ * of the worker. Aliased from `WorkerState` (defined in `managed-page.ts`)
+ * so callers that import only from `fixtures/index.ts` have a single entry
+ * point.
+ */
+export type IWorkerTestOutcome = WorkerState;
 
 export type AppWorkerFixtures = {
   /**
@@ -274,7 +372,7 @@ export type AppWorkerFixtures = {
 
   /**
    * Worker-scoped Project + Estimate pair shared by every UI test in the
-   * worker that operates against a takeoff (HON-38253 and follow-ups).
+   * worker that operates against a takeoff ( and follow-ups).
    *
    * Created via API on first use and torn down at worker close. Per-test
    * line-item cleanup remains the test's responsibility (use the
@@ -284,7 +382,7 @@ export type AppWorkerFixtures = {
 
   /**
    * Worker-scoped read-only handle to the single, persistent shared
-   * drawing-bearing estimate (HON-38503). Every graphical takeoff UI
+   * drawing-bearing estimate. Every graphical takeoff UI
    * test in the worker reuses the same one, mirroring how
    * non-graphical tests reuse {@link sharedTakeoffEstimate}.
    *
@@ -310,7 +408,45 @@ export type AppWorkerFixtures = {
    * `libs/hcui/takeoff/estimate/feature/.../takeoff-audit-trail-grid.component.ts`).
    */
   sharedDrawingTakeoffEstimate: ISharedDrawingTakeoffEstimate;
+  /**
+   * Worker-scoped mutable record tracking the outcome of the last test.
+   * Consumed by `_interTestUiRecovery` to decide between a fast no-op
+   * path and a full bootstrap-aware recovery navigation.
+   */
+  workerTestOutcome: IWorkerTestOutcome;
+  /**
+   * The `RegionIndustryId` of the logon account this Playwright project uses.
+   * Set via `use: { accountId: '...' }` in `playwright.config.ts`.
+   * Defaults to `"ProjectOwner"` so existing projects require no change.
+   */
+  accountId: string;
+  /**
+   * Absolute path to the saved Cognito session file for the active account
+   * (resolved from `accountId`). All fixtures that read the bearer token or
+   * session data from disk should consume this worker fixture rather than
+   * importing the static `AUTH_FILE` constant directly.
+   */
+  authFilePath: string;
 };
+
+/**
+ * Extend Playwright's built-in WorkerOptions interface so `accountId` is
+ * recognised as a valid option in `playwright.config.ts`'s per-project
+ * `use` blocks without requiring a type cast.
+ *
+ * Declared here, alongside the fixture implementation, to keep the
+ * option declaration and its default co-located.
+ */
+declare module '@playwright/test' {
+  interface PlaywrightWorkerOptions {
+    /**
+     * The `RegionIndustryId` of the logon account for this Playwright project.
+     * Maps to a `UserList` entry in the active environment JSON.
+     * Defaults to `"ProjectOwner"` when not set in the project `use` block.
+     */
+    accountId: string;
+  }
+}
 
 /**
  * Extended test with app-specific fixtures.
@@ -318,6 +454,68 @@ export type AppWorkerFixtures = {
  * instead of from `@playwright/test` directly.
  */
 export const test = base.extend<AppFixtures, AppWorkerFixtures>({
+  // ── Account identity ─────────────────────────────────────────────────────
+  // Worker-scoped Playwright option. Set per-project in playwright.config.ts:
+  //   use: { accountId: 'USElec' }
+  // Omitting it falls back to 'ProjectOwner' so the default project
+  // (EstMep-ProjectOwner) requires no change.
+  accountId: ['ProjectOwner', { scope: 'worker', option: true }],
+
+  // ── Session file path ─────────────────────────────────────────────────────
+  // Derived from accountId so every fixture that reads the bearer token or
+  // storageState from disk uses the correct per-account file.
+  authFilePath: [
+    async ({ accountId }, use) => {
+      await use(authFileForUser(accountId));
+    },
+    { scope: 'worker' },
+  ],
+
+  _interTestUiRecovery: [
+    // Lightweight auto sanitization that runs for EVERY test, regardless
+    // of whether the test uses `managedPage`. Its sole job is to dismiss
+    // DevExtreme overlays and issue a fast commit-wait navigate to
+    // /all-estimates so the DOM is clean when each test starts.
+    //
+    // Smart routing (full bootstrap nav, outcome tracking, profile detection)
+    // is the responsibility of `managedPage` for tests that opt in.
+    //
+    // Clean-slate skip: when `workerTestOutcome.lastTestProfile === null`,
+    // no test has yet run in this worker. The browser context was just
+    // created by `loggedInContext` and the page is already on a clean
+    // /all-estimates route — there is nothing to sanitise before the first
+    // test fires. The before-phase is skipped to avoid an unnecessary
+    // reload that would add latency and re-fire the resolver unnecessarily.
+    async ({ page, workerTestOutcome }, use, testInfo: TestInfo) => {
+      const testLabel = testInfo.titlePath.join(' > ');
+
+      // Before: skip on clean slate (first test in worker); otherwise
+      // dismiss overlays + fast commit-wait nav to /all-estimates.
+      if (workerTestOutcome.lastTestProfile !== null) {
+        await sanitiseAfterTest(page, testLabel).catch((err: unknown) => {
+          console.warn(
+            `[ui-recovery] pre-test sanitise failed for "${testLabel}": ` +
+              `${err instanceof Error ? err.message : String(err)}`
+          );
+        });
+      } else {
+        console.log(`[ui-recovery] Clean-slate worker — skipping before-phase sanitise for "${testLabel}".`);
+      }
+
+      await use();
+
+      // After: sanitise always — leave the page clean for the next test's
+      // before-phase (whether that is this auto-fixture again, or managedPage).
+      await sanitiseAfterTest(page, testLabel).catch((err: unknown) => {
+        console.warn(
+          `[ui-recovery] post-test sanitise failed for "${testLabel}": ` +
+            `${err instanceof Error ? err.message : String(err)}`
+        );
+      });
+    },
+    { auto: true },
+  ],
+
   /**
    * Establish an authenticated BrowserContext once per worker and keep it
    * alive for the worker's lifetime. See the detailed rationale on
@@ -347,18 +545,16 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    *      localStorage — the real bootstrap-complete signal the takeoff
    *      route resolver depends on.
    *
-   * Both paths persist storageState to AUTH_FILE so
+   * Both paths persist storageState to `authFilePath` so
    * `extractBearerToken` / `readConnectLicenseId` /
    * `readUserApplicationSettings` continue to work unchanged.
    */
   loggedInContext: [
-    async ({ browser, getLogin, envConfig }, use, workerInfo) => {
-      // AUTH_FILE is a single static path (.auth/ProjectOwner.json) and
-      // this fixture writes the resulting storageState to it (see
-      // `context.storageState({ path: AUTH_FILE })` below). With more
-      // than one worker each worker would overwrite the file at roughly
-      // the same time, and a peer worker that calls
-      // `extractBearerToken(AUTH_FILE)` from `projectsApi` /
+    async ({ browser, getLogin, envConfig, accountId, authFilePath }, use, workerInfo) => {
+      // `authFilePath` is a per-account session file (.auth/<accountId>.json).
+      // With more than one worker each worker would overwrite the file at
+      // roughly the same time, and a peer worker that calls
+      // `extractBearerToken(authFilePath)` from `projectsApi` /
       // `estimatesApi` / `sharedTakeoffEstimate` could read a partial
       // JSON document and fail with a cryptic parse error instead of a
       // structured auth failure.
@@ -368,23 +564,18 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       // to make the next person who edits the worker count fail fast
       // with a clear pointer to the refactor work, rather than ship
       // an intermittently broken suite. To scale workers:
-      //   1. Make AUTH_FILE per-worker (e.g. include
+      //   1. Make authFilePath per-worker (e.g. include
       //      workerInfo.parallelIndex in the filename).
-      //   2. Thread the resolved path through projectsApi /
-      //      estimatesApi / sharedTakeoffEstimate via a worker-scoped
-      //      `authFilePath` fixture instead of importing the global
-      //      constant directly.
-      //   3. Audit shared resource names (project/estimate prefixes,
+      //   2. Audit shared resource names (project/estimate prefixes,
       //      forest ids) for inter-worker collision the same way.
       if (workerInfo.config.workers > 1) {
         throw new Error(
           `[loggedInContext] Detected workers=${workerInfo.config.workers} in ` +
-            `playwright.config.ts but AUTH_FILE is a single shared path ` +
-            `(.auth/ProjectOwner.json). Multiple workers writing concurrently ` +
+            `playwright.config.ts but authFilePath is a single shared path ` +
+            `(${authFilePath}). Multiple workers writing concurrently ` +
             `will race storageState writes and any peer worker reading the ` +
             `bearer token from disk mid-write will see malformed JSON. Either ` +
-            `revert to workers=1 or refactor AUTH_FILE to be per-worker (see ` +
-            `the comment above this throw for the migration steps).`
+            `revert to workers=1 or make authFilePath per-worker.`
         );
       }
 
@@ -392,13 +583,11 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       // window of expiry are treated as expired to avoid a token expiring
       // mid-suite.
       const TOKEN_EXPIRY_BUFFER_MS = 5 * 60 * 1_000;
-      const FORCE_REAUTH = process.env["PLAYWRIGHT_FORCE_REAUTH"] === "1";
+      const FORCE_REAUTH = process.env['PLAYWRIGHT_FORCE_REAUTH'] === '1';
 
-      const tokenExpiry = FORCE_REAUTH ? null : readTokenExpiry(AUTH_FILE);
+      const tokenExpiry = FORCE_REAUTH ? null : readTokenExpiry(authFilePath);
       const canUseCache =
-        !FORCE_REAUTH &&
-        tokenExpiry !== null &&
-        tokenExpiry.getTime() - Date.now() >= TOKEN_EXPIRY_BUFFER_MS;
+        !FORCE_REAUTH && tokenExpiry !== null && tokenExpiry.getTime() - Date.now() >= TOKEN_EXPIRY_BUFFER_MS;
 
       let context: BrowserContext;
       let page: Page;
@@ -413,49 +602,59 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         // will find customerForestId on first navigation — no Cognito
         // round-trip required.
         console.log(
-          `[loggedInContext] Reusing cached auth state (token valid until ` +
-            `${tokenExpiry!.toISOString()}).`
+          `[loggedInContext] Reusing cached auth state (token valid until ` + `${tokenExpiry!.toISOString()}).`
         );
         context = await browser.newContext({
           viewport: { width: 1920, height: 1080 },
-          storageState: AUTH_FILE,
+          storageState: authFilePath,
         });
         page = await context.newPage();
         // Navigate to the app so Angular bootstraps and the meta-reducer
         // re-hydrates. domcontentloaded is sufficient — we gate on the
         // localStorage checks below rather than networkidle.
-        await page.goto(envConfig.baseUrl, { waitUntil: "domcontentloaded" });
+        // Use 60 s here instead of the global 30 s navigationTimeout: the
+        // initial Angular bootstrap on a cold CDN edge can exceed 30 s on
+        // a briefly-congested dev environment without indicating a real
+        // test failure.
+        await page.goto(envConfig.baseUrl, { waitUntil: 'domcontentloaded', timeout: 60_000 });
       } else {
         // ── Slow path: full Cognito UI login ──────────────────────────────
         if (FORCE_REAUTH) {
-          console.log(
-            "[loggedInContext] PLAYWRIGHT_FORCE_REAUTH=1 — performing fresh login."
-          );
+          console.log('[loggedInContext] PLAYWRIGHT_FORCE_REAUTH=1 — performing fresh login.');
         } else {
-          console.log(
-            "[loggedInContext] Cached token expired or missing — performing fresh login."
-          );
+          console.log('[loggedInContext] Cached token expired or missing — performing fresh login.');
         }
         context = await browser.newContext({
           viewport: { width: 1920, height: 1080 },
         });
         page = await context.newPage();
-        const login = getLogin("ProjectOwner");
+        const login = getLogin(accountId);
 
-        await loginToSite(
-          page,
-          login,
-          envConfig.baseUrl,
-          envConfig.automationLogin ?? true
-        );
+        // Guard: if credentials are still an App Config key reference (not a
+        // resolved email address), fail immediately rather than spending 60 s
+        // waiting for a Cognito form that will never accept the placeholder
+        // string. Tests that use an account whose credentials are unavailable
+        // in the current environment should call test.skip() in a beforeAll
+        // hook (checking envConfig.users.userList) before this fixture runs.
+        const RESOLVED_CREDENTIAL_RE = /^[^@]+@[^@]+\.[^@]+$/;
+        if (!RESOLVED_CREDENTIAL_RE.test(login.userName) || !login.password) {
+          throw new Error(
+            `[loggedInContext] Credentials for account "${accountId}" are not resolved in this environment ` +
+              `(userName="${login.userName}" is not a valid email address). ` +
+              `Add a test.skip() guard in the spec file's beforeAll hook to skip tests for environments ` +
+              `where this account is not available.`
+          );
+        }
+
+        await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
 
         // Selenium-equivalent bootstrap-complete gate (step 1): the
         // toolbar "Create Estimate" button is ENABLED only after the
         // post-login NgRx chain has wired up auth/identity/permissions/
         // license and the customer-forest binding. This alone is NOT
         // sufficient — see step 2 below.
-        const createEstimateButton = page.getByRole("button", {
-          name: "Create Estimate",
+        const createEstimateButton = page.getByRole('button', {
+          name: 'Create Estimate',
           exact: true,
         });
         await baseExpect(createEstimateButton).toBeEnabled({
@@ -500,7 +699,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       await page
         .waitForFunction(
           () => {
-            const v = localStorage.getItem("workBreakdownStructures");
+            const v = localStorage.getItem('workBreakdownStructures');
             if (!v) return false;
             try {
               // Honest cast: JSON.parse returns `unknown` at runtime. The
@@ -509,9 +708,9 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
               // value as `unknown` and narrow explicitly so the cast
               // doesn't overstate what we know.
               const parsed: unknown = JSON.parse(v);
-              if (!parsed || typeof parsed !== "object") return false;
+              if (!parsed || typeof parsed !== 'object') return false;
               const cf = (parsed as Record<string, unknown>).customerForest;
-              return typeof cf === "string" && cf.length > 0;
+              return typeof cf === 'string' && cf.length > 0;
             } catch {
               return false;
             }
@@ -521,14 +720,14 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         )
         .catch((err: unknown) => {
           throw new Error(
-            "[loggedInContext] Timed out waiting for the WBS bootstrap chain " +
-              "to populate `workBreakdownStructures.customerForest` in " +
-              `localStorage within ${canUseCache ? "15s from cached storageState" : "60s after a fresh UI login"}. This means ` +
-              "the takeoff route resolver will silently stall (see " +
-              "WbsNodesResolver in libs/hcui/wbs/feature). Most likely the " +
-              "/wbsreferencedata/referencedata or " +
-              "/v1/forests/MepWbsCustomerForest_<tenant>_<env>/trees call " +
-              "failed for this user. Underlying error: " +
+            '[loggedInContext] Timed out waiting for the WBS bootstrap chain ' +
+              'to populate `workBreakdownStructures.customerForest` in ' +
+              `localStorage within ${canUseCache ? '15s from cached storageState' : '60s after a fresh UI login'}. This means ` +
+              'the takeoff route resolver will silently stall (see ' +
+              'WbsNodesResolver in libs/hcui/wbs/feature). Most likely the ' +
+              '/wbsreferencedata/referencedata or ' +
+              '/v1/forests/MepWbsCustomerForest_<tenant>_<env>/trees call ' +
+              'failed for this user. Underlying error: ' +
               (err instanceof Error ? err.message : String(err))
           );
         });
@@ -550,7 +749,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       await page
         .waitForFunction(
           () => {
-            const v = localStorage.getItem("applicationSettings");
+            const v = localStorage.getItem('applicationSettings');
             if (!v) return false;
             try {
               // Honest cast: same rationale as the customerForest wait
@@ -559,17 +758,11 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
               // TypeScript-only shape annotation that the runtime
               // cannot enforce.
               const parsed: unknown = JSON.parse(v);
-              if (!parsed || typeof parsed !== "object") return false;
-              const settings = (parsed as Record<string, unknown>)
-                .applicationSettings;
-              if (!settings || typeof settings !== "object") return false;
+              if (!parsed || typeof parsed !== 'object') return false;
+              const settings = (parsed as Record<string, unknown>).applicationSettings;
+              if (!settings || typeof settings !== 'object') return false;
               const { region, tenant } = settings as Record<string, unknown>;
-              return (
-                typeof region === "string" &&
-                region.length > 0 &&
-                typeof tenant === "string" &&
-                tenant.length > 0
-              );
+              return typeof region === 'string' && region.length > 0 && typeof tenant === 'string' && tenant.length > 0;
             } catch {
               return false;
             }
@@ -580,30 +773,30 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         .catch((err: unknown) => {
           throw new Error(
             "[loggedInContext] Timed out waiting for the user's " +
-              "`applicationSettings` (region + tenant) to land in " +
-              `localStorage within ${canUseCache ? "5s from cached storageState" : "10s after the WBS bootstrap chain completed"}. ` +
-              "These values are required by the API fixtures " +
-              "to build orchestrator payloads (see " +
-              "readUserApplicationSettings in auth/token-helper). Most " +
-              "likely the platform-services applicationSettings call " +
-              "failed for this user, or the WBS chain raced ahead of " +
-              "the settings write. Underlying error: " +
+              '`applicationSettings` (region + tenant) to land in ' +
+              `localStorage within ${canUseCache ? '5s from cached storageState' : '10s after the WBS bootstrap chain completed'}. ` +
+              'These values are required by the API fixtures ' +
+              'to build orchestrator payloads (see ' +
+              'readUserApplicationSettings in auth/token-helper). Most ' +
+              'likely the platform-services applicationSettings call ' +
+              'failed for this user, or the WBS chain raced ahead of ' +
+              'the settings write. Underlying error: ' +
               (err instanceof Error ? err.message : String(err))
           );
         });
 
-      await context.storageState({ path: AUTH_FILE });
+      await context.storageState({ path: authFilePath });
       console.log(
         canUseCache
-          ? `[loggedInContext] Session verified from cached storageState; refreshed AUTH_FILE.`
+          ? `[loggedInContext] Session verified from cached storageState; refreshed "${authFilePath}".`
           : `[loggedInContext] Live login complete; WBS bootstrap committed; ` +
-              `storageState saved to "${AUTH_FILE}".`
+              `storageState saved to "${authFilePath}".`
       );
 
       await use(context);
       await context.close();
     },
-    { scope: "worker" },
+    { scope: 'worker' },
   ],
 
   /**
@@ -617,13 +810,13 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       const existing = loggedInContext.pages();
       if (existing.length === 0) {
         throw new Error(
-          "[loggedInPage] loggedInContext has no pages — the login fixture must " +
-            "leave its page open. Did `loginToSite` throw before yielding?"
+          '[loggedInPage] loggedInContext has no pages — the login fixture must ' +
+            'leave its page open. Did `loginToSite` throw before yielding?'
         );
       }
       await use(existing[0]);
     },
-    { scope: "worker" },
+    { scope: 'worker' },
   ],
 
   /**
@@ -674,7 +867,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    * subscription in `WbsNodesResolver` re-subscribes to slices that
    * the new tab never populated, so the takeoff route resolver
    * silently stalls on dblclick navigation. This is the exact bug
-   * HON-38253 fixed by introducing this fixture stack. If a future
+   *  fixed by introducing this fixture stack. If a future
    * change makes per-tab bootstrapping cheap enough (e.g. the WBS
    * chain re-fires on `ROOT_EFFECTS_INIT`), revisit this trade-off
    * — but do not regress it for "cleanliness" alone.
@@ -687,66 +880,54 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     await use(loggedInPage);
   },
 
-  projectsApi: async ({ request, envConfig }, use) => {
-    const token = extractBearerToken(AUTH_FILE);
+  projectsApi: async ({ request, envConfig, authFilePath }, use) => {
+    const token = extractBearerToken(authFilePath);
     const apiBaseUrl = envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
-    assertNonProdHost(apiBaseUrl, "projectsApi");
+    assertNonProdHost(apiBaseUrl, 'projectsApi');
     const api = new Projects(request, token, apiBaseUrl);
     await use(api);
   },
 
-  estimatesApi: async ({ request, envConfig }, use) => {
-    const token = extractBearerToken(AUTH_FILE);
-    const apiBaseUrl =
-      envConfig.estimatesApiBaseUrl ??
-      envConfig.projectsApiBaseUrl ??
-      envConfig.baseUrl;
-    assertNonProdHost(apiBaseUrl, "estimatesApi");
+  estimatesApi: async ({ request, envConfig, authFilePath }, use) => {
+    const token = extractBearerToken(authFilePath);
+    const apiBaseUrl = envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+    assertNonProdHost(apiBaseUrl, 'estimatesApi');
     const api = new Estimates(request, token, apiBaseUrl);
     await use(api);
   },
 
-  customLibrariesApi: async ({ request, envConfig }, use) => {
-    const token = extractBearerToken(AUTH_FILE);
+  customLibrariesApi: async ({ request, envConfig, authFilePath }, use) => {
+    const token = extractBearerToken(authFilePath);
     // Reuses the Platform Services origin (same host as Estimates). The
     // `CustomLibraries` client appends `/contentlistmanager` internally so
     // the fallback chain stays identical to `estimatesApi` — any env where
     // estimates can run, Custom Library calls can run too.
-    const apiBaseUrl =
-      envConfig.estimatesApiBaseUrl ??
-      envConfig.projectsApiBaseUrl ??
-      envConfig.baseUrl;
-    assertNonProdHost(apiBaseUrl, "customLibrariesApi");
+    const apiBaseUrl = envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+    assertNonProdHost(apiBaseUrl, 'customLibrariesApi');
     const api = new CustomLibraries(request, token, apiBaseUrl);
     await use(api);
   },
 
-  drawingsApi: async ({ request, envConfig }, use) => {
-    const token = extractBearerToken(AUTH_FILE);
-    const userId = extractUserId(AUTH_FILE);
+  drawingsApi: async ({ request, envConfig, authFilePath }, use) => {
+    const token = extractBearerToken(authFilePath);
+    const userId = extractUserId(authFilePath);
     // Drawings + Conversion + Scales all live on the same Platform
     // Services host as Estimates. Same fallback chain so any env where
     // estimates run, drawings run too.
-    const apiBaseUrl =
-      envConfig.estimatesApiBaseUrl ??
-      envConfig.projectsApiBaseUrl ??
-      envConfig.baseUrl;
-    assertNonProdHost(apiBaseUrl, "drawingsApi");
+    const apiBaseUrl = envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+    assertNonProdHost(apiBaseUrl, 'drawingsApi');
     const api = new Drawings(request, token, apiBaseUrl, userId);
     await use(api);
   },
 
-  favoritesApi: async ({ request, envConfig }, use) => {
-    const token = extractBearerToken(AUTH_FILE);
+  favoritesApi: async ({ request, envConfig, authFilePath }, use) => {
+    const token = extractBearerToken(authFilePath);
     // Reuses the Platform Services origin (same host as Estimates) for
     // the list-management surface; the `Favorites` client appends
     // `/contentlistmanager` internally. Same fallback chain as
     // `customLibrariesApi` — both clients share that backend.
-    const apiBaseUrl =
-      envConfig.estimatesApiBaseUrl ??
-      envConfig.projectsApiBaseUrl ??
-      envConfig.baseUrl;
-    assertNonProdHost(apiBaseUrl, "favoritesApi (list-management)");
+    const apiBaseUrl = envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+    assertNonProdHost(apiBaseUrl, 'favoritesApi (list-management)');
 
     // Topaz Trimble Assemblies catalog host. This is a SEPARATE origin
     // from Platform Services — the Topaz service hosts the assembly
@@ -755,10 +936,12 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     // matches the dev/stg arm of the product code's `TOPAZ_ASSEMBLIES_URI`
     // injection token; envs that point at a different Topaz instance
     // must override via `topazAssembliesApiBaseUrl` in their env JSON.
-    const topazAssembliesBaseUrl =
-      envConfig.topazAssembliesApiBaseUrl ??
-      DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL;
-    assertNonProdHost(topazAssembliesBaseUrl, "favoritesApi (topaz)");
+    const topazAssembliesBaseUrl = envConfig.topazAssembliesApiBaseUrl ?? DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL;
+    assertNonProdHost(topazAssembliesBaseUrl, 'favoritesApi (topaz)');
+
+    const topazComponentDiscoveryBaseUrl =
+      envConfig.topazComponentDiscoveryBaseUrl ?? DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL;
+    assertNonProdHost(topazComponentDiscoveryBaseUrl, 'favoritesApi (topaz component discovery)');
 
     // Region is read from the same `applicationSettings` slice
     // `sharedTakeoffEstimate` reads for the orchestrator payload — the
@@ -768,15 +951,67 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     // See `libs/shared/estimating/content-provider/favorite-lists/`
     // `feature/src/lib/search-config/`
     // `favorite-lists-search-config.factory.ts:23`.
-    const userSettings = readUserApplicationSettings(AUTH_FILE);
+    const userSettings = readUserApplicationSettings(authFilePath);
     const api = new Favorites(
       request,
       token,
       apiBaseUrl,
       topazAssembliesBaseUrl,
+      topazComponentDiscoveryBaseUrl,
       userSettings.region
     );
     await use(api);
+  },
+
+  lineItemCleanup: async ({ estimatesApi }, use) => {
+    let lineItemIds: Set<string> | undefined;
+    let estimateId: string | undefined;
+
+    const fixture: LineItemCleanupFixture = {
+      setEstimateId(id: string): void {
+        estimateId = id;
+        if (!lineItemIds) {
+          lineItemIds = new Set();
+        }
+      },
+      stashIds(lineItem: { id: string; children?: readonly { id: string }[] }): void {
+        if (!estimateId) {
+          throw new Error(
+            '[lineItemCleanup] stashIds() called before setEstimateId(). ' +
+              'Call lineItemCleanup.setEstimateId(estimateId) before any ' +
+              'side-effecting step so teardown knows which estimate to clean up.'
+          );
+        }
+        if (lineItem.id) lineItemIds!.add(lineItem.id);
+        if (lineItem.children) {
+          for (const child of lineItem.children) {
+            if (child.id) lineItemIds!.add(child.id);
+          }
+        }
+      },
+      async deleteAll(api: Estimates): Promise<void> {
+        if (!estimateId || !lineItemIds || lineItemIds.size === 0) return;
+        await api.deleteLineItems(estimateId, Array.from(lineItemIds));
+        lineItemIds.clear();
+      },
+    };
+
+    await use(fixture);
+
+    // Fallback teardown: runs only if the test did not call deleteAll()
+    // on the happy path (i.e. the test failed before reaching Step 9).
+    if (estimateId && lineItemIds && lineItemIds.size > 0) {
+      const ids = Array.from(lineItemIds);
+      try {
+        await estimatesApi.deleteLineItems(estimateId, ids);
+      } catch (e) {
+        console.error(
+          `[lineItemCleanup] Teardown failed to delete ${JSON.stringify(ids)} ` +
+            `from estimate ${estimateId}: ` +
+            `${e instanceof Error ? e.message : String(e)}`
+        );
+      }
+    }
   },
 
   sharedTakeoffEstimate: [
@@ -784,18 +1019,16 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     // ordering: Playwright awaits every destructured fixture before
     // invoking this factory, so by listing it here we guarantee the
     // worker-scoped UI login has already run to completion (and written
-    // AUTH_FILE) before we read the bearer token from disk below. The
+    // `authFilePath`) before we read the bearer token from disk below. The
     // identifier is intentionally not referenced inside the body — the
     // dependency is fully expressed by its presence in the parameter list.
-    async ({ envConfig, loggedInContext: _loggedInContext, loggedInPage }, use) => {
-      const token = extractBearerToken(AUTH_FILE);
-      const userId = extractUserId(AUTH_FILE);
-      const licenseId = readConnectLicenseId(AUTH_FILE);
+    async ({ envConfig, authFilePath, loggedInContext: _loggedInContext, loggedInPage }, use) => {
+      const token = extractBearerToken(authFilePath);
+      const userId = extractUserId(authFilePath);
+      const licenseId = readConnectLicenseId(authFilePath);
 
-      const projectsApiBaseUrl =
-        envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
-      const estimatesApiBaseUrl =
-        envConfig.estimatesApiBaseUrl ?? envConfig.baseUrl;
+      const projectsApiBaseUrl = envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+      const estimatesApiBaseUrl = envConfig.estimatesApiBaseUrl ?? envConfig.baseUrl;
       let layersApiBaseUrl = envConfig.layersApiBaseUrl;
       if (!layersApiBaseUrl) {
         layersApiBaseUrl = DEFAULT_LAYERS_API_BASE_URL;
@@ -814,15 +1047,9 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             `the per-estimate LayersTree fetch.`
         );
       }
-      assertNonProdHost(projectsApiBaseUrl, "sharedTakeoffEstimate (projects)");
-      assertNonProdHost(
-        estimatesApiBaseUrl,
-        "sharedTakeoffEstimate (estimates)"
-      );
-      assertNonProdHost(
-        layersApiBaseUrl,
-        "sharedTakeoffEstimate (layers)"
-      );
+      assertNonProdHost(projectsApiBaseUrl, 'sharedTakeoffEstimate (projects)');
+      assertNonProdHost(estimatesApiBaseUrl, 'sharedTakeoffEstimate (estimates)');
+      assertNonProdHost(layersApiBaseUrl, 'sharedTakeoffEstimate (layers)');
 
       // Worker-scoped APIRequestContext — the per-test `request` fixture is
       // not available at worker scope, so we build a fresh context that
@@ -833,9 +1060,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
 
       // Per-invocation suffix so multiple workers and back-to-back runs
       // never collide on resource names.
-      const runId = `${Date.now().toString(36)}-${Math.random()
-        .toString(36)
-        .slice(2, 6)}`;
+      const runId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
       const estimateName = `E2E-TakeoffSuite-${runId}`;
       const projectName = estimateName;
 
@@ -845,7 +1070,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       // the orchestrator payload matches the customer's actual settings.
       // The saga silently rejects mismatched values (HTTP 202 + no event),
       // so we pull these from `applicationSettings` rather than hard-coding.
-      const userSettings = readUserApplicationSettings(AUTH_FILE);
+      const userSettings = readUserApplicationSettings(authFilePath);
       const customerForestId = `MepWbsCustomerForest_${userSettings.tenant}_${envConfig.environment}`;
       // The layers forest is keyed by the same (tenant, env) pair as the
       // WBS forest. The HCUI Create-Estimate wizard provisions one
@@ -854,12 +1079,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       // satisfy the takeoff route resolver's `LayersTree_<estimateId>`
       // fetch (which would otherwise 404 and stall the dblclick).
       const layersForestId = `MepLayersCustomerForest_${userSettings.tenant}_${envConfig.environment}`;
-      const layersApi = new Layers(
-        ctx,
-        token,
-        layersApiBaseUrl,
-        layersForestId
-      );
+      const layersApi = new Layers(ctx, token, layersApiBaseUrl, layersForestId);
 
       let estimateId: string | undefined;
       let projectId: string | undefined;
@@ -883,17 +1103,16 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         const createdProject = await projectsApi.createProject({
           id: null,
           name: projectName,
-          description: "Created by automated e2e test — safe to delete",
+          description: 'Created by automated e2e test — safe to delete',
           startDate: today.toISOString(),
           endDate: dueDate.toISOString(),
           licenseId,
         });
         if (!createdProject.id) {
-          throw new Error(
-            "[sharedTakeoffEstimate] POST /tc/api/2.0/projects succeeded but returned no id."
-          );
+          throw new Error('[sharedTakeoffEstimate] POST /tc/api/2.0/projects succeeded but returned no id.');
         }
         projectId = createdProject.id;
+        registerOrphanProject(projectId, 'sharedTakeoffEstimate');
 
         // Step 2 — Create the estimate linked to the TC project we just
         // created. Using `isNewProject: false` + `projectId` skips the
@@ -916,26 +1135,26 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           projectId,
           newEstimate: {
             name: estimateName,
-            estimateid: "",
-            estimatorName: "Playwright",
+            estimateid: '',
+            estimatorName: 'Playwright',
             industry: userSettings.industry,
             region: userSettings.region,
-            laborUnits: "Trimble Labor",
-            availableLaborUnits: ["Trimble Labor"],
+            laborUnits: 'Trimble Labor',
+            availableLaborUnits: ['Trimble Labor'],
             mcaaLaborChosen: false,
-            currency: "USD",
+            currency: 'USD',
             // The HCUI "Create Estimate" wizard defaults new estimates to
             // "Draft", and we mirror that here so the takeoff route
             // resolver treats the seeded estimate the same way it
             // treats a user-created one.
-            status: "Draft",
-            measurementSystem: "US customary units (feet, inches)",
+            status: 'Draft',
+            measurementSystem: 'US customary units (feet, inches)',
             // Wizard-created estimates leave `dueDate` as `null` when
             // the user skips the optional "Submit By Date" field. Some
             // downstream resolver/effect in HCUI parses this value and
             // silently aborts on any non-null/non-ISO format — and ISO
             // strings with milliseconds (`.943Z`) trip that path. The
-            // one-shot HON-38253 probe (since deleted) confirmed
+            // one-shot  probe (since deleted) confirmed
             // `dueDate` is the *only* remaining structural difference
             // between a wizard-created estimate and our API-seeded one
             // once status is set to "Draft", so we match the wizard
@@ -950,7 +1169,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             version: 2,
             isDeleted: false,
             isModelBased: false,
-            contentLanguage: "en",
+            contentLanguage: 'en',
             physicalDrawings: [],
             projectName,
           },
@@ -963,7 +1182,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         estimateId = estimate?.id;
         if (!estimateId) {
           throw new Error(
-            "[sharedTakeoffEstimate] POST /estimateorchestrator/estimate succeeded but returned no estimate id. " +
+            '[sharedTakeoffEstimate] POST /estimateorchestrator/estimate succeeded but returned no estimate id. ' +
               `Response payload: ${JSON.stringify(estimate)}`
           );
         }
@@ -982,7 +1201,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         // mep-spinner-background overlay. Calling `createLayersTree`
         // here matches the wizard's behaviour so test-seeded
         // estimates route into `/estimate-takeoff` identically to
-        // user-created ones. Confirmed during the one-shot HON-38253
+        // user-created ones. Confirmed during the one-shot 
         // network capture (`POST .../trees` → 201 right after the
         // orchestrator POST in the UI flow; the probe spec itself has
         // since been deleted).
@@ -1025,7 +1244,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       if (!projectId || !estimateId) {
         await ctx.dispose();
         throw new Error(
-          "[sharedTakeoffEstimate] BUG: setup completed without throwing but " +
+          '[sharedTakeoffEstimate] BUG: setup completed without throwing but ' +
             `projectId="${projectId}" / estimateId="${estimateId}" — invariant violated.`
         );
       }
@@ -1076,6 +1295,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         }
         try {
           await projectsApi.deleteProject(projectId);
+          unregisterOrphanProject(projectId);
         } catch (e) {
           console.warn(
             `[sharedTakeoffEstimate] Failed to delete project ${projectId}: ` +
@@ -1085,12 +1305,12 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         await ctx.dispose();
       }
     },
-    { scope: "worker" },
+    { scope: 'worker' },
   ],
 
   /**
    * Worker-scoped read-only handle to the single, persistent shared
-   * drawing-bearing estimate (HON-38503).
+   * drawing-bearing estimate.
    *
    * This fixture intentionally mirrors the non-graphical pattern (one
    * estimate every test reuses + per-test line-item cleanup) rather
@@ -1114,7 +1334,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    * drawing, or scale at worker teardown. These are shared resources
    * across runs and are owned by `drawing-seed.spec.ts`.
    *
-   * Auto-provisioning (HON-38489 pattern):
+   * Auto-provisioning ( pattern):
    *   If the env config does NOT carry `SharedDrawingTakeoffEstimateId`
    *   and `SharedDrawingTakeoffProjectId`, this fixture automatically
    *   invokes `drawing-seed.spec.ts` as a one-time-per-worker
@@ -1126,28 +1346,29 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     // `loggedInContext` is destructured purely to establish fixture
     // ordering: Playwright awaits every destructured fixture before
     // invoking this factory, so by listing it here we guarantee the
-    // worker-scoped UI login has already run (and written AUTH_FILE)
+    // worker-scoped UI login has already run (and written `authFilePath`)
     // before we read the bearer token from disk below.
     async (
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      { loggedInContext, envConfig },
+      { loggedInContext, envConfig, authFilePath },
       use
     ) => {
-      let estimateId = envConfig.sharedDrawingTakeoffEstimateId;
-      let projectId = envConfig.sharedDrawingTakeoffProjectId;
+      // Prefer IDs from the runtime temp file (.runtime-ids.json) over the
+      // env config. Within a single Playwright run, the first worker to
+      // auto-provision a new drawing estimate writes the new IDs to the
+      // runtime file. Any worker that respawns after a crash in the same run
+      // reads those IDs here and reuses the already-provisioned estimate
+      // instead of creating a second fresh one.
+      const runtimeIds = readRuntimeIds();
+      let estimateId = runtimeIds?.SharedDrawingTakeoffEstimateId ?? envConfig.sharedDrawingTakeoffEstimateId;
+      let projectId = runtimeIds?.SharedDrawingTakeoffProjectId ?? envConfig.sharedDrawingTakeoffProjectId;
 
-      const token = extractBearerToken(AUTH_FILE);
-      const userId = extractUserId(AUTH_FILE);
-      const estimatesApiBaseUrl =
-        envConfig.estimatesApiBaseUrl ??
-        envConfig.projectsApiBaseUrl ??
-        envConfig.baseUrl;
+      const token = extractBearerToken(authFilePath);
+      const userId = extractUserId(authFilePath);
+      const estimatesApiBaseUrl = envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
       const apiBaseUrl = estimatesApiBaseUrl;
 
-      assertNonProdHost(
-        apiBaseUrl,
-        "sharedDrawingTakeoffEstimate (estimates)"
-      );
+      assertNonProdHost(apiBaseUrl, 'sharedDrawingTakeoffEstimate (estimates)');
 
       const ctx = await apiRequest.newContext();
       const estimatesApi = new Estimates(ctx, token, estimatesApiBaseUrl);
@@ -1159,36 +1380,62 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         const needsProvision = !estimateId || !projectId;
         let estimate: Awaited<ReturnType<typeof estimatesApi.getEstimate>> | undefined;
 
-        if (!needsProvision) {
+        if (!needsProvision && estimateId) {
           try {
             estimate = await estimatesApi.getEstimate(estimateId!);
-          } catch {
-            console.warn(
-              `[sharedDrawingTakeoffEstimate] Stored estimateId="${estimateId}" is stale (404). ` +
-                `Auto-provisioning a fresh shared drawing estimate...`
-            );
+          } catch (err) {
+            const msg = err instanceof Error ? err.message : String(err);
+            // Only treat a genuine HTTP 404 as "stale estimate needs
+            // re-provisioning". Any other failure (network timeout, 5xx,
+            // 401 token expiry) is a transient infrastructure problem that
+            // should surface loudly rather than silently trigger a slow
+            // auto-provision that eats the test's entire timeout budget.
+            if (msg.includes('status 404')) {
+              console.warn(
+                `[sharedDrawingTakeoffEstimate] Stored estimateId="${estimateId}" returned 404 (stale). ` +
+                  `Auto-provisioning a fresh shared drawing estimate...`
+              );
+            } else {
+              throw new Error(
+                `[sharedDrawingTakeoffEstimate] GET estimate/${estimateId} failed with a non-404 error ` +
+                  `— this is likely a transient network or auth issue, not a stale estimate. ` +
+                  `Do NOT auto-provision. Retry the test run. Original error: ${msg}`
+              );
+            }
           }
         }
 
         if (!estimate?.id) {
-          const projectsApiBaseUrl =
-            envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
-          const provisioned = await provisionDrawingEstimateDirectly(
-            token,
-            userId,
-            projectsApiBaseUrl,
-            apiBaseUrl,
-            { autoSave: true, environment: envConfig.environment }
-          );
+          const projectsApiBaseUrl = envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+          const provisioned = await provisionDrawingEstimateDirectly(token, userId, projectsApiBaseUrl, apiBaseUrl, {
+            autoSave: true,
+            environment: envConfig.environment,
+          });
           estimateId = provisioned.estimateId;
           projectId = provisioned.projectId;
+          if (!estimateId) {
+            throw new Error('[sharedDrawingTakeoffEstimate] Auto-provision returned no estimateId.');
+          }
           estimate = await estimatesApi.getEstimate(estimateId);
         }
 
-        if (!estimate?.id) {
+        if (!estimate?.id || !estimateId || !projectId) {
           throw new Error(
             `[sharedDrawingTakeoffEstimate] GET /estimate/${estimateId} returned no ` +
               `usable estimate after auto-provision attempt.`
+          );
+        }
+
+        // Always write the resolved IDs to the runtime temp file so
+        // global-teardown.ts can clean up this estimate after every suite run,
+        // regardless of whether the estimate was newly provisioned or reused.
+        try {
+          const envPath = resolveActiveEnvPath();
+          await saveDrawingEstimateIds(projectId ?? estimate.projectId ?? '', estimate.id, envPath);
+        } catch (saveErr) {
+          console.warn(
+            `[sharedDrawingTakeoffEstimate] Could not persist IDs to runtime file: ` +
+              `${saveErr instanceof Error ? saveErr.message : String(saveErr)}`
           );
         }
 
@@ -1228,13 +1475,156 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           drawing,
         });
       } finally {
+        // ── Post-suite defensive teardown ─────────────────────────────────────
+        // Aggressively delete the drawing-bearing estimate, its drawings/scales,
+        // and the owning project as soon as the drawing suite finishes. This
+        // prevents global-setup / global-teardown from paying the expensive
+        // Phase-1 API loop on every CI run. Each delete is wrapped independently
+        // so a failure in one step does not block the rest.
+        //
+        // Order: scales → drawings → estimates → project (same sequence used by
+        // global-teardown Phase 1).
+        if (estimateId && projectId) {
+          console.log(
+            `[sharedDrawingTakeoffEstimate] Post-suite teardown:\n` +
+              `   estimateId = ${estimateId}\n` +
+              `   projectId  = ${projectId}`
+          );
+
+          const projectsApiBaseUrl = envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+
+          const cleanupProjectsApi = new Projects(ctx, token, projectsApiBaseUrl);
+
+          // Step 1: enumerate and delete drawings + scales
+          let drawings: { id: string; scaleId?: string }[] = [];
+          try {
+            drawings = await drawingsApi.listDrawingsForEstimate(estimateId);
+            console.log(
+              `[sharedDrawingTakeoffEstimate] Found ${drawings.length} drawing(s) on estimate ${estimateId}.`
+            );
+          } catch (e) {
+            console.warn(
+              `[sharedDrawingTakeoffEstimate] listDrawingsForEstimate(${estimateId}) failed: ` +
+                `${e instanceof Error ? e.message : String(e)}`
+            );
+          }
+          for (const drawing of drawings) {
+            if (drawing.scaleId && drawing.scaleId !== 'Not Set') {
+              await drawingsApi
+                .deleteScale(drawing.scaleId)
+                .catch((e) =>
+                  console.warn(
+                    `[sharedDrawingTakeoffEstimate] deleteScale(${drawing.scaleId}) failed: ` +
+                      `${e instanceof Error ? e.message : String(e)}`
+                  )
+                );
+            }
+            await drawingsApi
+              .deleteDrawing(drawing.id)
+              .catch((e) =>
+                console.warn(
+                  `[sharedDrawingTakeoffEstimate] deleteDrawing(${drawing.id}) failed: ` +
+                    `${e instanceof Error ? e.message : String(e)}`
+                )
+              );
+          }
+
+          // Step 2: delete all estimates linked to the project, then the project itself
+          await estimatesApi
+            .deleteAllEstimatesForProject(projectId)
+            .catch((e) =>
+              console.warn(
+                `[sharedDrawingTakeoffEstimate] deleteAllEstimatesForProject(${projectId}) failed: ` +
+                  `${e instanceof Error ? e.message : String(e)}`
+              )
+            );
+          await cleanupProjectsApi
+            .deleteProject(projectId)
+            .catch((e) =>
+              console.warn(
+                `[sharedDrawingTakeoffEstimate] deleteProject(${projectId}) failed: ` +
+                  `${e instanceof Error ? e.message : String(e)}`
+              )
+            );
+
+          // Step 3: signal a clean environment to global-setup / global-teardown
+          // by removing the runtime IDs file. Both lifecycle hooks gate their
+          // Phase-1 drawing loops on the existence of this file — deleting it
+          // here lets them skip those expensive API calls entirely.
+          clearRuntimeIdsFile();
+
+          console.log(`[sharedDrawingTakeoffEstimate] Post-suite teardown complete.`);
+        }
+
         // No estimate / project / drawing / scale teardown — the
         // shared estimate persists across runs. Only the per-fixture
         // APIRequestContext is disposed.
         await ctx.dispose();
       }
     },
-    { scope: "worker" },
+    { scope: 'worker' },
+  ],
+
+  /**
+   * Opt-in managed page fixture. Returns the same worker-scoped `Page`
+   * as `page` / `loggedInPage`, wrapped with a profile-aware recovery
+   * lifecycle:
+   *
+   *   **Before-phase** (runs after `_interTestUiRecovery`'s basic sanitise):
+   *     - Fast path: previous test passed → no-op.
+   *     - Slow path: previous test failed → overlay dismissal + canvas-
+   *       spinner settlement (20 s) + full bootstrap navigation
+   *       (`AllEstimatesPage.goto()` with all three NgRx-bootstrap gates).
+   *
+   *   **After-phase** (runs before `_interTestUiRecovery`'s final sanitise):
+   *     - Records `testInfo.status` → `workerTestOutcome.lastTestFailed`.
+   *     - Records `profile` → `workerTestOutcome.lastTestProfile`.
+   *     - Page sanitisation (overlay dismiss + fast navigate) is left
+   *       to `_interTestUiRecovery`'s after-phase to avoid double-run.
+   */
+  managedPage: async ({ page, workerTestOutcome }, use, testInfo: TestInfo) => {
+    const testLabel = testInfo.titlePath.join(' > ');
+    const profile = resolveTestProfile(testInfo);
+
+    // ── BEFORE phase ────────────────────────────────────────────────────
+    // At this point, _interTestUiRecovery's before-phase has already run
+    // (auto fixtures run first in Playwright's setup order) and left the
+    // page on /all-estimates via a fast domcontentloaded navigate. If the
+    // previous test failed, we now layer on the full bootstrap navigation
+    // to guarantee the grid snapshot and NgRx bootstrap chain are complete.
+    await recoverManagedPageBefore(
+      page,
+      testLabel,
+      workerTestOutcome.lastTestFailed,
+      profile,
+      workerTestOutcome.lastTestProfile
+    ).catch((err: unknown) => {
+      console.warn(
+        `[managedPage] Pre-test recovery error for "${testLabel}": ` +
+          `${err instanceof Error ? err.message : String(err)}`
+      );
+    });
+
+    // Yield the page to the test body.
+    await use(page);
+
+    // ── AFTER phase ────────────────────────────────────────────────────
+    // Record outcome immediately so the next test's before-phase reads
+    // an accurate flag, even if the sanitisation step below throws.
+    // Page sanitisation (overlay dismiss + navigate) is handled by
+    // _interTestUiRecovery's after-phase which runs after this teardown.
+    recordManagedPageOutcome(page, testLabel, testInfo, profile, workerTestOutcome);
+  },
+
+  workerTestOutcome: [
+    async ({}, use) => {
+      const state: IWorkerTestOutcome = {
+        lastTestFailed: false,
+        lastTestProfile: null,
+      };
+      await use(state);
+    },
+    { scope: 'worker' },
   ],
 });
 

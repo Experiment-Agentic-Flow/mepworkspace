@@ -5,13 +5,14 @@ import { map, switchMap, take } from 'rxjs/operators';
 import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DashboardModelContextService } from './dashboard-model-context.service';
-import { FocusNavigationContextService } from './focus-navigation-context.service';
+import { FocusNavigationContext, FocusNavigationContextService } from './focus-navigation-context.service';
 import { NavigationOriginService } from './navigation-origin.service';
 import {
   findRuntimeModelKeyForWorkPackageId,
   findSeedForWorkPackageId,
   ModelWpSeed,
 } from '../mock-data/model-work-packages.mock';
+import { IFabItem } from '../models/assembly.model';
 
 /** Corsa project or WP-domain mock project shape — enough to resolve TC display name */
 export interface WpFocusParentProjectRef {
@@ -193,11 +194,7 @@ export class WpFocusContextService {
     if (!id) return of(null);
     return this.tcProjects.getFilesAndFolders(id).pipe(
       map((result) => {
-        const picked = pickModelFileForWorkPackageOrFirst(
-          result.items as FsTreeRow[],
-          workPackageId ?? '',
-          id
-        );
+        const picked = pickModelFileForWorkPackageOrFirst(result.items as FsTreeRow[], workPackageId ?? '', id);
         if (!picked) return null;
         return {
           trimbleConnectProjectUuid: id,
@@ -222,8 +219,7 @@ export class WpFocusContextService {
     );
     if (!seed) return null;
 
-    const tcProjectId =
-      seed.trimbleConnectProjectId || parentProject?.trimbleConnect?.projectId?.trim();
+    const tcProjectId = seed.trimbleConnectProjectId || parentProject?.trimbleConnect?.projectId?.trim();
     if (!tcProjectId) return null;
 
     const modelId = seed.trimbleFileId || seed.modelId;
@@ -248,6 +244,56 @@ export class WpFocusContextService {
     toast: MepToastService,
     returnTarget?: WpFocusReturnTarget
   ): void {
+    this.resolveFocusModelAndNavigate(wp.id, parentProject, router, toast, returnTarget, (resolved, modelRef) => ({
+      focusType: 'workPackage',
+      trimbleConnectProjectId: resolved.trimbleConnectProjectUuid,
+      projectName: parentProject?.name?.trim() || wpFocusTrimbleDisplayName(parentProject) || undefined,
+      models: [modelRef],
+      bomScheduleModels: [modelRef],
+      workPackageId: wp.id,
+      workPackageName: wp.name,
+    }));
+  }
+
+  /**
+   * Open the FAB Focus page for a single assembly, resolving TC project + model file for its work package.
+   */
+  navigateAssemblyToFocusPage(
+    assembly: Pick<IFabItem, 'id' | 'name' | 'itemIds' | 'assemblyColor' | 'fabDataAssembly'>,
+    wp: { id: string; name: string },
+    parentProject: WpFocusParentProjectRef | undefined,
+    router: Router,
+    toast: MepToastService,
+    returnTarget?: WpFocusReturnTarget
+  ): void {
+    this.resolveFocusModelAndNavigate(wp.id, parentProject, router, toast, returnTarget, (resolved, modelRef) => ({
+      focusType: 'assembly',
+      trimbleConnectProjectId: resolved.trimbleConnectProjectUuid,
+      projectName: parentProject?.name?.trim() || wpFocusTrimbleDisplayName(parentProject) || undefined,
+      models: [modelRef],
+      bomScheduleModels: [modelRef],
+      assemblyId: assembly.id,
+      assemblyName: assembly.name,
+      assemblyItemIds: assembly.itemIds ?? [],
+      assemblyColor: assembly.assemblyColor,
+      assemblyPartCount: assembly.itemIds?.length ?? 0,
+      assemblyStatus: assembly.fabDataAssembly?.assemblyStatus,
+      workPackageId: wp.id,
+      workPackageName: wp.name,
+    }));
+  }
+
+  private resolveFocusModelAndNavigate(
+    workPackageId: string,
+    parentProject: WpFocusParentProjectRef | undefined,
+    router: Router,
+    toast: MepToastService,
+    returnTarget: WpFocusReturnTarget | undefined,
+    buildContext: (
+      resolved: { trimbleConnectProjectUuid: string; modelId: string; modelName: string },
+      modelRef: { modelId: string; modelName: string }
+    ) => FocusNavigationContext
+  ): void {
     if (returnTarget) {
       this.navigationOrigin.setReturnTarget(returnTarget.commands, returnTarget.queryParams);
     }
@@ -260,19 +306,14 @@ export class WpFocusContextService {
     }
 
     const focusRoute = returnTarget?.focusPath ?? '/focus';
-    const navigateToFocus = (
-      resolved: { trimbleConnectProjectUuid: string; modelId: string; modelName: string }
-    ): void => {
+    const navigateToFocus = (resolved: {
+      trimbleConnectProjectUuid: string;
+      modelId: string;
+      modelName: string;
+    }): void => {
       this.dashboardModelCtx.getAndClear();
       const modelRef = { modelId: resolved.modelId, modelName: resolved.modelName };
-      this.focusNav.setContext({
-        focusType: 'workPackage',
-        trimbleConnectProjectId: resolved.trimbleConnectProjectUuid,
-        models: [modelRef],
-        bomScheduleModels: [modelRef],
-        workPackageId: wp.id,
-        workPackageName: wp.name,
-      });
+      this.focusNav.setContext(buildContext(resolved, modelRef));
       void router.navigate([focusRoute], { queryParams: { focusContext: 'true' } });
     };
 
@@ -283,7 +324,7 @@ export class WpFocusContextService {
         navigateToFocus(resolved);
         return;
       }
-      const seedFallback = this.resolveFocusFromSeed(wp.id, parentProject);
+      const seedFallback = this.resolveFocusFromSeed(workPackageId, parentProject);
       if (seedFallback) {
         navigateToFocus(seedFallback);
         return;
@@ -292,7 +333,7 @@ export class WpFocusContextService {
     };
 
     const handleError = (): void => {
-      const seedFallback = this.resolveFocusFromSeed(wp.id, parentProject);
+      const seedFallback = this.resolveFocusFromSeed(workPackageId, parentProject);
       if (seedFallback) {
         navigateToFocus(seedFallback);
         return;
@@ -301,7 +342,7 @@ export class WpFocusContextService {
     };
 
     if (useDirectConnectProjectId && nestedPid) {
-      this.resolveFirstModelForTrimbleProjectUuid(nestedPid, wp.id)
+      this.resolveFirstModelForTrimbleProjectUuid(nestedPid, workPackageId)
         .pipe(take(1))
         .subscribe({ next: finishNavigate, error: handleError });
       return;
@@ -309,7 +350,7 @@ export class WpFocusContextService {
 
     const tcName = wpFocusTrimbleDisplayName(parentProject);
     if (!tcName) {
-      const seedFallback = this.resolveFocusFromSeed(wp.id, parentProject);
+      const seedFallback = this.resolveFocusFromSeed(workPackageId, parentProject);
       if (seedFallback) {
         navigateToFocus(seedFallback);
         return;
@@ -318,7 +359,7 @@ export class WpFocusContextService {
       return;
     }
 
-    this.resolveTrimbleProjectAndFirstModel(tcName, wp.id)
+    this.resolveTrimbleProjectAndFirstModel(tcName, workPackageId)
       .pipe(take(1))
       .subscribe({ next: finishNavigate, error: handleError });
   }

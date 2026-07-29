@@ -61,56 +61,84 @@
           </div>
         }
         <div class="item-wrapper">
-          <label class="col-7 label-style">
-            <span [ngClass]="{ 'hidden-property': item.isHidden && isActiveList }">
-              {{ item.name }}
-            </span>
-            @if (item.isCustomProperty) {
-              <span #customPropertyIcon class="custom-property-icon" [ngClass]="{ 'hidden-property': item.isHidden && isActiveList }"><i class="modus-icons">person</i></span>
+          <div class="label-style">
+            <span class="property-name-row">
+              <span
+                #propertyNameTooltipRef
+                class="property-name-text"
+                [ngClass]="{ 'hidden-property': item.isHidden && isActiveList }"
+              >
+                {{ item.name }}
+              </span>
+              <!-- Tooltip only shown when property name text is truncated (ellipsis visible) -->
               <dx-tooltip
-                [target]="customPropertyIcon"
+                [target]="propertyNameTooltipRef"
+                [disabled]="propertyNameTooltipRef.scrollWidth <= propertyNameTooltipRef.clientWidth"
                 showEvent="mouseenter"
                 hideEvent="mouseleave"
                 position="top"
               >
-                {{ t('customPropertyTooltip') }}
+                {{ item.name }}
               </dx-tooltip>
-            }
-            @if (item.setName) {
-              <span class="setNameStyle" [ngClass]="{ 'hidden-property': item.isHidden && isActiveList }">
-                {{ item.setName }}
-              </span>
-            }
+              @if (isCustomProperty(item)) {
+                <span
+                  #customPropertyIcon
+                  class="custom-property-icon"
+                  [ngClass]="{ 'hidden-property': item.isHidden && isActiveList }"
+                  ><i class="modus-icons">person</i></span
+                >
+                <dx-tooltip [target]="customPropertyIcon" showEvent="mouseenter" hideEvent="mouseleave" position="top">
+                  {{ t('customPropertyTooltip') }}
+                </dx-tooltip>
+              }
+              @if (item.setName) {
+                <span class="setNameStyle" [ngClass]="{ 'hidden-property': item.isHidden && isActiveList }">
+                  {{ item.setName }}
+                </span>
+              }
+            </span>
             @if (item.modelName) {
-              <span class="modelNameStyle">
+              <span #modelNameTooltipRef class="modelNameStyle">
                 {{ item.modelName }}
               </span>
+              <!-- Tooltip only shown when model name text is truncated (ellipsis visible) -->
+              <dx-tooltip
+                [target]="modelNameTooltipRef"
+                [disabled]="modelNameTooltipRef.scrollWidth <= modelNameTooltipRef.clientWidth"
+                showEvent="mouseenter"
+                hideEvent="mouseleave"
+                position="top"
+              >
+                {{ item.modelName }}
+              </dx-tooltip>
             }
-          </label>
+          </div>
 
-          <div class="col-3">
+          <div class="right-actions-container">
             @if (showHideColumnCheckbox) {
-              <div class="checkbox-container" [class.always-visible]="item.isHidden">
-                <div *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
-                  <input
-                    type="checkbox"
-                    id="hideColumn-{{ item.id }}"
-                    [checked]="item.isHidden"
-                    (click)="toggleColumnVisibility(item)"
-                  />
-                  <label for="hideColumn-{{ item.id }}" class="hide-column-checkbox-label">{{ t('hideColumn') }}</label>
-                </div>
+              <div
+                class="checkbox-container"
+                *transloco="let t; read: 'quantityTakeoffUi.manageProperty'"
+                [class.always-visible]="item.isHidden"
+              >
+                <input
+                  type="checkbox"
+                  id="hideColumn-{{ item.id }}"
+                  [checked]="item.isHidden"
+                  (click)="toggleColumnVisibility(item)"
+                />
+                <label for="hideColumn-{{ item.id }}" class="hide-column-checkbox-label">{{ t('hideColumn') }}</label>
+              </div>
+            }
+            @if (quantityTypes.includes(item.type)) {
+              <div class="summation" #tooltipTarget>
+                <img src="assets/images/summation.svg" />
+                <dx-tooltip [target]="tooltipTarget" showEvent="mouseenter" hideEvent="mouseleave" position="top">
+                  {{ t('summationTooltip') }}
+                </dx-tooltip>
               </div>
             }
           </div>
-          @if (quantityTypes.includes(item.type)) {
-            <div class="summation" #tooltipTarget>
-              <img src="assets/images/summation.svg" />
-              <dx-tooltip [target]="tooltipTarget" showEvent="mouseenter" hideEvent="mouseleave" position="top">
-                {{ t('summationTooltip') }}
-              </dx-tooltip>
-            </div>
-          }
         </div>
       </div>
     </dx-list>

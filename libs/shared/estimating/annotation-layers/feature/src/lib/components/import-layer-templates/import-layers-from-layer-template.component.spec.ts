@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { LayerNode, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer, LayerNode, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -47,7 +47,7 @@ describe('ImportLayersFromLayerTemplateComponent', () => {
       providers: [
         { provide: LayersFacade, useValue: layersFacade },
         { provide: StateService, useValue: stateService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -162,6 +162,23 @@ describe('ImportLayersFromLayerTemplateComponent', () => {
       layerTemplateBehaviorSubject.next([layerTemplateWithLayers]);
 
       expect(layersFacade.loadLayerTemplateLayerNodes).toHaveBeenCalledWith(layerTemplate.id);
+      expect(layersFacade.toggleImportLayerTemplateDialog).toHaveBeenCalled();
+    });
+
+    it('should not call importLayersFromLayerTemplate when all template layers already exist on the job', () => {
+      const layerTemplate: LayerTemplate = { id: 'layer-template-id' } as LayerTemplate;
+      const layer: LayerNode = { nodeName: 'layer-name' } as LayerNode;
+      layerTemplate.layers = [layer];
+      layersFacade.layerTemplates$ = of([layerTemplate]);
+      layersFacade.layers$ = of([{ name: 'layer-name' } as Layer]);
+
+      stateService.jobStyles$ = of([]);
+
+      createComponent().selectedLayerTemplate = layerTemplate;
+
+      component.onImportLayerTemplate();
+
+      expect(layersFacade.importLayersFromLayerTemplate).not.toHaveBeenCalled();
       expect(layersFacade.toggleImportLayerTemplateDialog).toHaveBeenCalled();
     });
 

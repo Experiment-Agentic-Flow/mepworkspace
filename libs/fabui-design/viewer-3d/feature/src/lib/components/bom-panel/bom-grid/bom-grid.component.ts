@@ -9,7 +9,9 @@ import {
   OnDestroy,
   ViewChild,
   effect,
+  inject,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
 import {
@@ -34,11 +36,15 @@ import {
 } from '../bom.models';
 import { ModelFilterState } from '../../model-panel/filters-tab/filter.models';
 import { BOMGridFilterState } from '@hcworkspace/fabui-design/shared/data-access';
+import { STATUS_CONFIG, WorkPackageStatus } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
   STORAGE_KEYS,
   UI_TIMING,
   extractModusValue,
   extractModusNumberValue,
+  formatFilterCountAriaLabel,
+  formatFilterCountDisplay,
+  IconModeService,
 } from '@hcworkspace/fabui-design/shared/util';
 
 interface GridColumnLike {
@@ -93,6 +99,22 @@ interface RowPreparedEvent {
   groupIndex?: number;
 }
 
+interface CellPreparedEvent {
+  rowType?: string;
+  column?: GridColumnLike;
+  cellElement: HTMLElement;
+}
+
+const BOM_RIGHT_ALIGN_FIELDS = new Set([
+  'quantity',
+  'length',
+  'totalWeight',
+  'weight',
+  'diameter',
+  'angle',
+  'tapDimensioning',
+]);
+
 const EMPTY_BOM_SUMMARY: BOMSummary = {
   totalItems: 0,
   totalQuantity: 0,
@@ -103,7 +125,6 @@ const EMPTY_BOM_SUMMARY: BOMSummary = {
   workPackageCounts: {},
   materialTotalsBySize: [],
 };
-
 
 @Component({
   selector: 'fabui-bom-grid',
@@ -124,9 +145,24 @@ const EMPTY_BOM_SUMMARY: BOMSummary = {
   templateUrl: './bom-grid.component.html',
   styleUrls: ['./bom-grid.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[class.layout-project-details]': 'layoutVariant() === "project-details"',
+  },
 })
 export class BomGridComponent implements OnInit, OnDestroy {
+  readonly formatFilterCountDisplay = formatFilterCountDisplay;
+  readonly formatFilterCountAriaLabel = formatFilterCountAriaLabel;
+  private readonly iconModeService = inject(IconModeService);
+
   @ViewChild(DxDataGridComponent) dataGrid!: DxDataGridComponent;
+
+  private readonly iconSetMode = toSignal(this.iconModeService.observeMode(), {
+    initialValue: this.iconModeService.getMode(),
+  });
+
+  readonly columnChooserIconName = computed(() =>
+    this.iconSetMode() === 'new' ? 'square-split-horizontal' : 'columns'
+  );
 
   // Inputs
   items = input<BOMItem[]>([]);
@@ -137,6 +173,10 @@ export class BomGridComponent implements OnInit, OnDestroy {
   autoSelectEnabled = input(true);
   showLinkTo3DToggle = input(true);
   itemCount = input(1000);
+  /** `viewer` = 3D panel / focus / pop-out. `project-details` = embedded BOM tab styling. */
+  layoutVariant = input<'viewer' | 'project-details'>('viewer');
+
+  readonly isProjectDetailsLayout = computed(() => this.layoutVariant() === 'project-details');
 
   // External selection input (from parent component - for viewer selection sync)
   externalSelectedItems = input<BOMItem[]>([]);
@@ -225,6 +265,10 @@ export class BomGridComponent implements OnInit, OnDestroy {
   ];
 
   filteredItems = computed(() => this.applyAllBomFilters());
+
+  filteredItemCount = computed(() => this.filteredItems().length);
+
+  totalItemCount = computed(() => this.items().length);
 
   gridDataSourceForView = computed(() => this.filteredItems());
 
@@ -491,7 +535,6 @@ export class BomGridComponent implements OnInit, OnDestroy {
       });
     });
   }
-
 
   private bannerDismissTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -829,7 +872,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
       ...((grid.getSelectedRowsData() as BOMItem[]) || []),
     ];
     const rowDataDedup = mergedRowData.filter(
-      (row, idx, arr) => row && arr.findIndex((x) => x && String(x.id) === String(row.id)) === idx,
+      (row, idx, arr) => row && arr.findIndex((x) => x && String(x.id) === String(row.id)) === idx
     );
 
     // Check if any group rows are selected - if so, convert to child selection
@@ -998,6 +1041,21 @@ export class BomGridComponent implements OnInit, OnDestroy {
       this.selectionUpdateTrigger.update((v) => v + 1);
       this.itemsSelected.emit(selectedRows);
     });
+  }
+
+  onCellPrepared(e: CellPreparedEvent): void {
+    if (e.rowType !== 'header' && e.rowType !== 'data') {
+      return;
+    }
+
+    if (e.column?.type === 'selection') {
+      return;
+    }
+
+    const dataField = e.column?.dataField;
+    if (dataField && BOM_RIGHT_ALIGN_FIELDS.has(dataField)) {
+      e.cellElement.classList.add('bom-cell-align-right');
+    }
   }
 
   onRowPrepared(e: RowPreparedEvent): void {
@@ -1391,22 +1449,19 @@ export class BomGridComponent implements OnInit, OnDestroy {
 
   // Status badge color (legacy - keeping for reference)
   getStatusColor(status: BOMItemStatus | undefined): string {
-    if (!status) return '#6a6e79';
+    if (!status) return STATUS_CONFIG.Draft.bgColor;
+    if (status in STATUS_CONFIG) {
+      return STATUS_CONFIG[status as WorkPackageStatus].bgColor;
+    }
     const colors: Partial<Record<BOMItemStatus, string>> = {
-      pending: '#6a6e79',
-      validated: '#0063a3',
-      approved: '#1e8e3e',
-      fabricated: '#e49325',
-      shipped: '#8e44ad',
-      installed: '#27ae60',
-      'Draft': '#6a6e79',
-      'Ready': '#0063a3',
-      'In Progress': '#e49325',
-      'At Risk': '#e74c3c',
-      'Complete': '#1e8e3e',
-      'Hold': '#8e44ad',
+      pending: STATUS_CONFIG.Draft.bgColor,
+      validated: STATUS_CONFIG['Released to Shop'].bgColor,
+      approved: STATUS_CONFIG.Completed.bgColor,
+      fabricated: STATUS_CONFIG['In Progress'].bgColor,
+      shipped: '#ede9fe',
+      installed: STATUS_CONFIG.Completed.bgColor,
     };
-    return colors[status] || '#6a6e79';
+    return colors[status] || STATUS_CONFIG.Draft.bgColor;
   }
 
   // Status badge Modus color mapping
@@ -1419,12 +1474,11 @@ export class BomGridComponent implements OnInit, OnDestroy {
       fabricated: 'warning',
       shipped: 'secondary',
       installed: 'success',
-      'Draft': 'tertiary',
-      'Ready': 'primary',
+      Draft: 'tertiary',
+      'Ready for Fab': 'tertiary',
+      'Released to Shop': 'primary',
       'In Progress': 'warning',
-      'At Risk': 'danger',
-      'Complete': 'success',
-      'Hold': 'secondary',
+      Completed: 'success',
     };
     return colorMap[status] || 'tertiary';
   }
