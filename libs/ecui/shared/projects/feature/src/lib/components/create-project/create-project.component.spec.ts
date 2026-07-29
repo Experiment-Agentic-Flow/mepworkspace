@@ -43,7 +43,6 @@ import {
   SnackbarService,
 } from '@hcworkspace/ecui/ui-common';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { ProjectArchitectServiceStub, ProjectClientServiceStub } from '../../shared-projects-feature.module.spec';
 
 // Dev notes:
 // 1. Don't return [] when stubbing add/update of service/facade
@@ -149,8 +148,14 @@ describe('CreateProjectComponent', () => {
           provide: ProjectConfig,
           useValue: { projectURI: 'https://dev-services.trimbleplatform.ninja/projects/project' },
         },
-        ProjectArchitectServiceStub.provide(),
-        ProjectClientServiceStub.provide(),
+        {
+          provide: ProjectArchitectService,
+          useFactory: () => ({ get: () => of([]), add: (value: unknown) => of(value), update: () => of({}) }),
+        },
+        {
+          provide: ProjectClientService,
+          useFactory: () => ({ get: () => of([]), add: (value: unknown) => of(value), update: () => of({}) }),
+        },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         provideZoneChangeDetection(),
       ],

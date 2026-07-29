@@ -1,11 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { of } from 'rxjs';
 
 import { EstimateItemService } from './estimate-items.service';
 import { EstimatesConfig } from '../config/estimate.config';
-import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
 import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
 import { PageResponse } from '@hcworkspace/ecui/utils-common-model';
 
@@ -336,19 +334,3 @@ describe('EstimateItemService', () => {
     });
   });
 });
-
-export class EstimateItemServiceStub extends CrudServiceStub {
-  private static theStub = new EstimateItemServiceStub();
-
-  static provide() {
-    // Can use instances instead
-    return { provide: EstimateItemService, useFactory: () => EstimateItemServiceStub.theStub };
-  }
-
-  addEstimateItems(value: string[]) {
-    return of([]);
-  }
-  getByEstimateId(estimateId: string) {
-    return of([]);
-  }
-}

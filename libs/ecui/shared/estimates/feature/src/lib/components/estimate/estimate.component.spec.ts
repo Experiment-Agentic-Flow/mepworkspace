@@ -39,6 +39,7 @@ import {
   MEPEstimate,
   MEPEstimateCustomPayload,
   TrackableChangeDto,
+  EstimateTotalsService,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
@@ -74,7 +75,7 @@ import {
   TestHelper,
   ViewRecGroupType,
 } from '@hcworkspace/ecui/ui-common';
-import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import {
@@ -121,16 +122,12 @@ import { WbsType } from '../../data/WbsType';
 import { WbsItem } from '../../data/WbsItem';
 
 import { estWbsAlterTests } from './est-wbs-alt.spec';
-import { CostLibraryAssemblyServiceStub } from '@hcworkspace/ecui/shared/cost-library/data-access-testing';
+import { CostLibraryAssemblyService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibrariesFacadeStub } from '@hcworkspace/ecui/shared/cost-library/data-access-testing';
-import { CostTypeServiceStub } from '@hcworkspace/ecui/shared/cost-types/data-access-testing';
 import { KeyQuantityTypeServiceStub } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing';
 import { EstimatesFacadeStub } from 'libs/ecui/shared/estimates/data-access/src/lib/+state/estimates.facade.spec';
-import { EstimateItemServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-items.service.spec';
 import { EstimateItemHistoryServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-item-history.service.spec';
-import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
 import { FormulaEngineServiceStub } from '@hcworkspace/ecui/shared/formula-engine/data-access-testing';
-import { FormulaServiceStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
 import { FormulaRepositoryStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
 import { UnitServiceStub } from '@hcworkspace/ecui/shared/units/data-access-testing';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -425,14 +422,31 @@ export async function estCompBeforeEachAsync() {
       LabEqDbsFacadeStub.provide(),
       { provide: AssemblyFormulaRepository, useFactory: () => assemblyFormulaRepositoryStub },
       CostLibrariesFacadeStub.provide(),
-      CostLibraryAssemblyServiceStub.provide(),
-      CostTypeServiceStub.provide(),
+      {
+        provide: CostLibraryAssemblyService,
+        useFactory: () => ({ getAssemblies: () => of([]), deleteImage: () => of(false) }),
+      },
+      { provide: CosttypeService, useFactory: () => ({ getAllCostTypes: () => of([]) }) },
       KeyQuantityTypeServiceStub.provide(),
       EstimatesFacadeStub.provide(),
       EstimateItemHistoryServiceStub.provide(),
-      EstimateItemServiceStub.provide(),
-      EstimateTotalsServiceStub.provide(),
-      FormulaServiceStub.provide(),
+      {
+        provide: EstimateItemService,
+        useFactory: () => ({ getByEstimateId: () => of([]), addEstimateItems: () => of([]) }),
+      },
+      {
+        provide: EstimateTotalsService,
+        useFactory: () => ({
+          getEstimateTotalsByEstimateId: () => of([]),
+          createEstimateTotals: () => of(undefined),
+          deleteEstimateTotalsById: () => of(true),
+          updateEstimateTotalsById: () => of(true),
+          batchUpdateTotalsPageItems: (items: unknown[]) => of(items?.length ?? 0),
+          batchAddTotalsPageItems: (items: unknown[]) => of(items?.length ?? 0),
+          batchDeleteTotalsPageItemsByIds: (ids: string[]) => of(ids?.length ?? 0),
+        }),
+      },
+      { provide: FormulaService, useValue: {} },
       FormulaEngineServiceStub.provide(),
       FormulaRepositoryStub.provide(),
       WbsLoadSaveServiceStub.provide(),

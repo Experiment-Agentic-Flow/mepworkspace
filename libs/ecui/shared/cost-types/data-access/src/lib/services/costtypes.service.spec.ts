@@ -4,6 +4,7 @@ import { HttpTestingController, HttpClientTestingModule } from '@angular/common/
 import { CosttypeService } from './costtypes.service';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
 describe(CosttypeService.name, () => {
@@ -196,6 +197,79 @@ describe(CosttypeService.name, () => {
       expect(result).toBeDefined();
       expect(result.id).toBe('1');
       expect(result.name).toBe('harddelete');
+    });
+  });
+
+  describe('add', () => {
+    it('should POST the cost type and return the saved record when called', () => {
+      const toAdd = costtypes('1', 'new');
+      let result: CostTypeDto;
+
+      service.add(toAdd).subscribe((r) => (result = r));
+
+      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/costtypes/`);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.body).toEqual(toAdd);
+      testRequest.flush(toAdd);
+
+      expect(result).toEqual(toAdd);
+    });
+  });
+
+  describe('update', () => {
+    it('should PATCH the cost type with the provided patch when called', () => {
+      const patch = new JsonPatch();
+      patch.replace('name', 'renamed');
+
+      service.update<CostTypeDto>('1', patch).subscribe();
+
+      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/costtypes/1`);
+      expect(testRequest.request.method).toEqual('PATCH');
+      expect(testRequest.request.body).toEqual(patch.items);
+      testRequest.flush(costtypes('1', 'renamed'));
+    });
+  });
+
+  describe('delete', () => {
+    it('should send a DELETE request and return the result when called', () => {
+      let deleteResult: boolean;
+
+      service.delete('1').subscribe((r) => (deleteResult = r));
+
+      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/costtypes/1`);
+      expect(testRequest.request.method).toEqual('DELETE');
+      testRequest.flush(true);
+
+      expect(deleteResult).toBe(true);
+    });
+  });
+
+  describe('restore', () => {
+    it('should GET the restore endpoint and return the restored cost type when called', () => {
+      const restored = costtypes('1', 'restored');
+      let result: CostTypeDto;
+
+      service.restore<CostTypeDto>('1').subscribe((r) => (result = r));
+
+      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/costtypes/1/restore`);
+      expect(testRequest.request.method).toEqual('GET');
+      testRequest.flush(restored);
+
+      expect(result).toEqual(restored);
+    });
+  });
+
+  describe('headers', () => {
+    it('should use the stored languageId as the Accept-Language header when present', () => {
+      localStorage.setItem('languageId', 'fr-CA');
+
+      service.getAllCostTypes().subscribe();
+
+      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/costtypes/`);
+      testRequest.flush([]);
+
+      expect(testRequest.request.headers.get('Accept-Language')).toEqual('fr-CA');
+      localStorage.removeItem('languageId');
     });
   });
 });

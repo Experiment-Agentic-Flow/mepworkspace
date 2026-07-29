@@ -4,8 +4,6 @@ import { TestBed } from '@angular/core/testing';
 import { EstimatesConfig } from '../config/estimate.config';
 import { EstimateTotalsService } from './estimatetotals.service';
 import { TotalsPageItemDto } from '@hcworkspace/ecui/shared/estimates/feature';
-import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
-import { of } from 'rxjs';
 
 const config: EstimatesConfig = <any>{ estimateTotalsURI: 'https://dev-estimatetotalsTest' };
 describe(EstimateTotalsService.name, () => {
@@ -242,37 +240,3 @@ describe(EstimateTotalsService.name, () => {
     });
   });
 });
-
-export class EstimateTotalsServiceStub extends CrudServiceStub {
-  static provide() {
-    return { provide: EstimateTotalsService, useFactory: () => new EstimateTotalsServiceStub() };
-  }
-
-  getEstimateTotalsByEstimateId(estimateId: string) {
-    return of([]);
-  }
-
-  createEstimateTotals() {
-    return of(undefined);
-  }
-
-  deleteEstimateTotalsById(id: string) {
-    return of(true);
-  }
-
-  updateEstimateTotalsById(item: any) {
-    return of(true);
-  }
-
-  batchUpdateTotalsPageItems(items: TotalsPageItemDto[]) {
-    return of(items?.length ?? 0);
-  }
-
-  batchAddTotalsPageItems(items: TotalsPageItemDto[]) {
-    return of(items?.length ?? 0);
-  }
-
-  batchDeleteTotalsPageItemsByIds(ids: string[]) {
-    return of(ids?.length ?? 0);
-  }
-}

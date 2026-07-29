@@ -16,16 +16,13 @@ import { EstimateComponent } from '../estimate.component';
 import {
   AssembliesFacade,
   AssemblyFormulaRepository,
+  CostLibraryAssemblyService,
   CostLibraryItemService,
   DuplicateImage,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
-import {
-  CostLibraryAssemblyServiceStub,
-  CostLibrariesFacadeStub,
-} from '@hcworkspace/ecui/shared/cost-library/data-access-testing';
+import { CostLibrariesFacadeStub } from '@hcworkspace/ecui/shared/cost-library/data-access-testing';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { CostTypeServiceStub } from '@hcworkspace/ecui/shared/cost-types/data-access-testing';
 import { KeyQuantityTypeService } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 import { KeyQuantityTypeServiceStub } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing';
 import {
@@ -42,9 +39,7 @@ import {
   EstimateItemsFacade,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimatesFacadeStub } from 'libs/ecui/shared/estimates/data-access/src/lib/+state/estimates.facade.spec';
-import { EstimateItemServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-items.service.spec';
 import { EstimateItemHistoryServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-item-history.service.spec';
-import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
 import { ProjectViewService } from '@hcworkspace/ecui/shared/projects/data-access';
 import { SharedEstimatesFeatureModule } from '../../../shared-estimates-feature.module';
 import { Estimate } from '../../../data/estimate';
@@ -80,7 +75,8 @@ import { FormatDatePipe, MultiWindowMessage, MultiWindowManager } from '@hcworks
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { FormulaEngineServiceStub } from '@hcworkspace/ecui/shared/formula-engine/data-access-testing';
-import { FormulaServiceStub, FormulaRepositoryStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
+import { FormulaRepositoryStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
+import { FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   TakeoffCalculatorComponent,
@@ -297,14 +293,31 @@ export async function setupEstimateComponentMocksBeforeEachAsync() {
       LabEqDbsFacadeStub.provide(),
       { provide: AssemblyFormulaRepository, useFactory: () => assemblyFormulaRepositoryStub },
       CostLibrariesFacadeStub.provide(),
-      CostLibraryAssemblyServiceStub.provide(),
-      CostTypeServiceStub.provide(),
+      {
+        provide: CostLibraryAssemblyService,
+        useFactory: () => ({ getAssemblies: () => of([]), deleteImage: () => of(false) }),
+      },
+      { provide: CosttypeService, useFactory: () => ({ getAllCostTypes: () => of([]) }) },
       KeyQuantityTypeServiceStub.provide(),
       EstimatesFacadeStub.provide(),
       EstimateItemHistoryServiceStub.provide(),
-      EstimateItemServiceStub.provide(),
-      EstimateTotalsServiceStub.provide(),
-      FormulaServiceStub.provide(),
+      {
+        provide: EstimateItemService,
+        useFactory: () => ({ getByEstimateId: () => of([]), addEstimateItems: () => of([]) }),
+      },
+      {
+        provide: EstimateTotalsService,
+        useFactory: () => ({
+          getEstimateTotalsByEstimateId: () => of([]),
+          createEstimateTotals: () => of(undefined),
+          deleteEstimateTotalsById: () => of(true),
+          updateEstimateTotalsById: () => of(true),
+          batchUpdateTotalsPageItems: (items: unknown[]) => of(items?.length ?? 0),
+          batchAddTotalsPageItems: (items: unknown[]) => of(items?.length ?? 0),
+          batchDeleteTotalsPageItemsByIds: (ids: string[]) => of(ids?.length ?? 0),
+        }),
+      },
+      { provide: FormulaService, useValue: {} },
       FormulaEngineServiceStub.provide(),
       FormulaRepositoryStub.provide(),
       { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: '' } },

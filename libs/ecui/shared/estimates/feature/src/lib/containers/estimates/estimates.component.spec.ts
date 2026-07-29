@@ -50,7 +50,6 @@ import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { EstimatesFacadeStub } from 'libs/ecui/shared/estimates/data-access/src/lib/+state/estimates.facade.spec';
-import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { EstimateChangeNotifier } from '../../services/estimate-change-notifier.service';
@@ -160,7 +159,7 @@ describe('EstimatesComponent', () => {
         { provide: WbsService, useFactory: () => wbsServiceStub },
         WbsLoadSaveServiceStub.provide(),
         { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
-        EstimateTotalsServiceStub.provide(),
+        { provide: EstimateTotalsService, useFactory: () => ({ getEstimateTotalsByEstimateId: () => of([]) }) },
         { provide: EstimateChangeNotifier, useFactory: () => estimateChangeNotifierStub },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },

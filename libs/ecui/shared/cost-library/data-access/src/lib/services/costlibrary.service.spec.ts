@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { CostLibraryService } from './costlibrary.service';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibrary } from '../+state/costlibraries/cost-library.interface';
 
 const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
@@ -234,6 +235,88 @@ describe('CostLibraryService', () => {
       expect(testRequest.request.method).toEqual('PATCH');
       expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/libraries/wbs/${costLibrary.id}`);
       expect(testRequest.request.body).toEqual(wbsTypeId);
+    });
+  });
+
+  describe('mergeCostLibrary', () => {
+    it('should POST the source id to the merge endpoint and return library data when called', () => {
+      const sourceId = 'source-1';
+      const destinationId = 'destination-2';
+      const expectedResponse = { id: destinationId };
+      const results = [];
+
+      service.mergeCostLibrary(sourceId, destinationId).subscribe((result) => results.push(result));
+
+      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/libraries/merge/${destinationId}`);
+      testRequest.flush(expectedResponse);
+
+      expect(results.length).toBe(1);
+      expect(results[0]).toEqual(expectedResponse);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.body).toEqual(JSON.stringify(sourceId));
+    });
+  });
+
+  describe('get', () => {
+    it('should GET all cost libraries from the root endpoint when called', () => {
+      const costLibrary = [createCostlibraries('1'), createCostlibraries('2', 'code', true)];
+      const results = [];
+
+      service.get<typeof costLibrary>().subscribe((result) => results.push(result));
+
+      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/libraries/`);
+      testRequest.flush(costLibrary);
+
+      expect(results.length).toBe(1);
+      expect(results[0]).toEqual(costLibrary);
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/libraries/`);
+    });
+  });
+
+  describe('getById', () => {
+    it('should GET a single cost library by id when id is provided', () => {
+      const costLibrary = createCostlibraries('1');
+      const results = [];
+
+      service.getById(costLibrary.id).subscribe((result) => results.push(result));
+
+      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/libraries/${costLibrary.id}`);
+      testRequest.flush(costLibrary);
+
+      expect(results.length).toBe(1);
+      expect(results[0]).toEqual(costLibrary);
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/libraries/${costLibrary.id}`);
+    });
+  });
+
+  describe('update', () => {
+    it('should PATCH the cost library with the provided patch when called', () => {
+      const patch = new JsonPatch();
+      patch.replace('name', 'renamed');
+
+      service.update('1', patch).subscribe();
+
+      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/libraries/1`);
+      testRequest.flush({ id: '1' });
+
+      expect(testRequest.request.method).toEqual('PATCH');
+      expect(testRequest.request.body).toEqual(patch.items);
+    });
+  });
+
+  describe('delete', () => {
+    it('should send a DELETE request and return the result when called', () => {
+      let deleteResult: boolean;
+
+      service.delete('1').subscribe((result) => (deleteResult = result));
+
+      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/libraries/1`);
+      testRequest.flush(true);
+
+      expect(testRequest.request.method).toEqual('DELETE');
+      expect(deleteResult).toBe(true);
     });
   });
 });

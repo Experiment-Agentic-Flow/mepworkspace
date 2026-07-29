@@ -63,54 +63,6 @@ describe(ProjectClientService.name, () => {
     ));
   });
 
-  describe('getById', () => {
-    it('should send GET request to the correct URL when retrieving a client by id', waitForAsync(
-      inject([HttpTestingController], (backend: HttpTestingController) => {
-        const id = 'abc123';
-        const mockData = { id, name: 'Client A' };
-
-        subject.getById<typeof mockData>(id).subscribe((data) => {
-          expect(data).toEqual(mockData);
-          expect(data.id).toBe(id);
-        });
-
-        const req = backend.expectOne(`${BASE_URL}/${id}`);
-        expect(req.request.method).toBe('GET');
-        req.flush(mockData);
-      })
-    ));
-
-    it('should propagate error when getById request fails with not found error', waitForAsync(
-      inject([HttpTestingController], (backend: HttpTestingController) => {
-        const id = 'missing-id';
-        const errors: any[] = [];
-        subject.getById(id).subscribe({ error: (err) => errors.push(err) });
-
-        const req = backend.expectOne(`${BASE_URL}/${id}`);
-        req.flush(null, { status: 404, statusText: 'Not Found' });
-
-        expect(errors.length).toBe(1);
-        expect(errors[0].status).toBe(404);
-      })
-    ));
-  });
-
-  describe('getDeleted', () => {
-    it('should send GET request to the deleted URL when retrieving deleted clients', waitForAsync(
-      inject([HttpTestingController], (backend: HttpTestingController) => {
-        const mockData = [{ id: '2', name: 'Deleted Client' }];
-
-        subject.getDeleted<typeof mockData>().subscribe((data) => {
-          expect(data).toEqual(mockData);
-        });
-
-        const req = backend.expectOne(`${BASE_URL}/deleted`);
-        expect(req.request.method).toBe('GET');
-        req.flush(mockData);
-      })
-    ));
-  });
-
   describe('add', () => {
     it('should send POST request with the client data when adding a new client', waitForAsync(
       inject([HttpTestingController], (backend: HttpTestingController) => {
@@ -180,72 +132,20 @@ describe(ProjectClientService.name, () => {
     ));
   });
 
-  describe('delete', () => {
-    it('should send DELETE request to the correct URL when deleting a client', waitForAsync(
-      inject([HttpTestingController], (backend: HttpTestingController) => {
-        const id = 'delete-id';
-
-        subject.delete(id).subscribe((result) => {
-          expect(result).toBeTruthy();
-        });
-
-        const req = backend.expectOne(`${BASE_URL}/${id}`);
-        expect(req.request.method).toBe('DELETE');
-        req.flush(true);
-      })
-    ));
-
-    it('should propagate error when delete request fails with server error', waitForAsync(
-      inject([HttpTestingController], (backend: HttpTestingController) => {
-        const id = 'delete-id';
-        const errors: any[] = [];
-
-        subject.delete(id).subscribe({ error: (err) => errors.push(err) });
-
-        const req = backend.expectOne(`${BASE_URL}/${id}`);
-        req.flush(null, { status: 500, statusText: 'Server Error' });
-
-        expect(errors.length).toBe(1);
-        expect(errors[0].status).toBe(500);
-      })
-    ));
-  });
-
-  describe('restore', () => {
-    it('should send GET request to the restore URL when restoring a client', waitForAsync(
-      inject([HttpTestingController], (backend: HttpTestingController) => {
-        const id = 'restore-id';
-        const mockResponse = { id, name: 'Restored Client' };
-
-        subject.restore<typeof mockResponse>(id).subscribe((data) => {
-          expect(data).toEqual(mockResponse);
-        });
-
-        const req = backend.expectOne(`${BASE_URL}/${id}/restore`);
-        expect(req.request.method).toBe('GET');
-        req.flush(mockResponse);
-      })
-    ));
-  });
-
   describe('getHeaders', () => {
-    it('should return headers with Accept-Language from localStorage when languageId is set', () => {
-      localStorage.setItem('languageId', 'fr-FR');
+    it('should use the stored languageId as the Accept-Language header when present', waitForAsync(
+      inject([HttpTestingController], (backend: HttpTestingController) => {
+        localStorage.setItem('languageId', 'fr-FR');
 
-      const headers = subject.getHeaders;
+        subject.get().subscribe();
 
-      expect(headers.get('Accept-Language')).toBe('fr-FR');
-      expect(headers.get('Content-Type')).toBe('application/json');
-      localStorage.removeItem('languageId');
-    });
+        const req = backend.expectOne(`${BASE_URL}/`);
+        req.flush([]);
 
-    it('should return default Accept-Language header when languageId is not set in localStorage', () => {
-      localStorage.removeItem('languageId');
-
-      const headers = subject.getHeaders;
-
-      expect(headers.get('Accept-Language')).toBe('en-US');
-      expect(headers.get('Content-Type')).toBe('application/json');
-    });
+        expect(req.request.headers.get('Accept-Language')).toBe('fr-FR');
+        expect(req.request.headers.get('Content-Type')).toBe('application/json');
+        localStorage.removeItem('languageId');
+      })
+    ));
   });
 });

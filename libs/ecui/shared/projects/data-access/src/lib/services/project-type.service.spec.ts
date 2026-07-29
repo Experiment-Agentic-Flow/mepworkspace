@@ -68,4 +68,20 @@ describe(ProjectTypeService.name, () => {
       })
     ));
   });
+
+  describe('getHeaders', () => {
+    it('should use the stored languageId as the Accept-Language header when present', waitForAsync(
+      inject([HttpTestingController], (backend: HttpTestingController) => {
+        localStorage.setItem('languageId', 'fr-FR');
+
+        subject.getAllProjectTypes().subscribe();
+
+        const req = backend.expectOne(`${BASE_URL}/`);
+        req.flush([]);
+
+        expect(req.request.headers.get('Accept-Language')).toBe('fr-FR');
+        localStorage.removeItem('languageId');
+      })
+    ));
+  });
 });

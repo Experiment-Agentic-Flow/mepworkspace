@@ -4,6 +4,7 @@ import { HttpTestingController, HttpClientTestingModule } from '@angular/common/
 
 import { ProjectService } from './project.service';
 import { ProjectConfig } from '../config/project.config';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 const config: ProjectConfig = <any>{ projectURI: 'https://dev-projectTest' };
 
@@ -69,21 +70,53 @@ describe(ProjectService.name, () => {
     });
   });
 
-  describe('getConnectConfig', () => {
-    it('should return connect config when called', () => {
-      const mockConfig = { serverUrl: 'https://connect.example.com', version: '2.0' };
+  describe('getById', () => {
+    it('should return a single project when called with project id', () => {
+      const id = 'project-123';
+      const mockProject = { id, name: 'Project A' };
       let results: any;
 
-      subject.getConnectConfig().subscribe((result) => {
+      subject.getById(id).subscribe((result) => {
         results = result;
       });
 
-      const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/connectconfig`);
-      testRequest.flush(mockConfig);
+      const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/${id}`);
+      testRequest.flush(mockProject);
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(`${config.projectURI}/projects/connectconfig`);
-      expect(results).toEqual(mockConfig);
+      expect(testRequest.request.url).toEqual(`${config.projectURI}/projects/${id}`);
+      expect(results).toEqual(mockProject);
+    });
+  });
+
+  describe('update', () => {
+    it('should PATCH the project with the provided patch when called', () => {
+      const id = 'project-123';
+      const patch = new JsonPatch();
+      patch.replace('name', 'renamed');
+
+      subject.update(id, patch).subscribe();
+
+      const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/${id}`);
+      expect(testRequest.request.method).toEqual('PATCH');
+      expect(testRequest.request.body).toEqual(patch.items);
+      testRequest.flush({ id });
+    });
+  });
+
+  describe('delete', () => {
+    it('should send a DELETE request and return the result when called with project id', () => {
+      const id = 'project-123';
+      let result: boolean;
+
+      subject.delete(id).subscribe((r) => (result = r));
+
+      const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/${id}`);
+      testRequest.flush(true);
+
+      expect(testRequest.request.method).toEqual('DELETE');
+      expect(testRequest.request.url).toEqual(`${config.projectURI}/projects/${id}`);
+      expect(result).toBe(true);
     });
   });
 
@@ -296,6 +329,20 @@ describe(ProjectService.name, () => {
       );
       expect(results).toEqual(mockResponse);
       expect(results.role).toEqual(role);
+    });
+  });
+
+  describe('getHeaders', () => {
+    it('should use the stored languageId as the Accept-Language header when present', () => {
+      localStorage.setItem('languageId', 'fr-FR');
+
+      subject.getAllProjects().subscribe();
+
+      const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/`);
+      testRequest.flush([]);
+
+      expect(testRequest.request.headers.get('Accept-Language')).toEqual('fr-FR');
+      localStorage.removeItem('languageId');
     });
   });
 });

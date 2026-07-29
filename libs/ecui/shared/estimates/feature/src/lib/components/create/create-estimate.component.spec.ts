@@ -20,7 +20,6 @@ import { UiCommonModule, SuggestionSelection, UnitSearchType, SnackbarService } 
 import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { ProjectService } from '@hcworkspace/ecui/shared/projects/data-access';
-import { ProjectServiceStub } from 'libs/ecui/shared/projects/feature/src/lib/shared-projects-feature.module.spec';
 
 describe('CreateEstimateComponent', () => {
   let component: CreateEstimateComponent;
@@ -95,7 +94,7 @@ describe('CreateEstimateComponent', () => {
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-        ProjectServiceStub.provide(),
+        { provide: ProjectService, useFactory: () => ({ getById: (id: string) => of({ id }) }) },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
