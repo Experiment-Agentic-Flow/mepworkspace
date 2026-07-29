@@ -16,9 +16,7 @@ export class DrawingsExportService {
 
   async exportToExcel(drawings: Drawing[], jobName?: string): Promise<void> {
     const workbook = new Workbook();
-    const worksheet = workbook.addWorksheet(
-      this.transloco.translate(`${featureScopeName}.newDrawingList.drawings`)
-    );
+    const worksheet = workbook.addWorksheet(this.transloco.translate(`${featureScopeName}.newDrawingList.drawings`));
 
     worksheet.columns = [
       {
@@ -95,21 +93,23 @@ export class DrawingsExportService {
       column.width = Math.max(maxLength + 2, 8);
     });
 
-    const filename = `${jobName} - ${this.transloco.translate(`${featureScopeName}.newDrawingList.drawingsList`)}.xlsx`
+    const filename = `${jobName} - ${this.transloco.translate(`${featureScopeName}.newDrawingList.drawingsList`)}.xlsx`;
 
     const buffer = await workbook.xlsx.writeBuffer();
     saveAs(new Blob([buffer], { type: 'application/octet-stream' }), filename);
   }
 
   private getVersionText(drawing: Drawing): string {
-    if (drawing.versionText) {
-      return drawing.versionText;
-    }
-    if (drawing.versionNumber !== undefined) {
+    if (drawing.versionNumber) {
       return this.transloco.translate(`${featureScopeName}.newDrawingList.versionTextFormat`, {
         versionNumber: drawing.versionNumber,
       });
     }
+
+    if (drawing.versionText) {
+      return drawing.versionText;
+    }
+
     return '';
   }
 
