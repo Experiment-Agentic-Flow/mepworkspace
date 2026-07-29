@@ -7,8 +7,6 @@
   height: 100%;
 
   .merge-takeoff-items-body {
-    flex: 1;
-    margin-bottom: 0;
     font-size: $font-size-14;
     font-family: $primary-font;
     color: $col_neutral_gray_9;
@@ -28,6 +26,22 @@
       line-height: 21px;
       letter-spacing: 0.15%;
     }
+
+    .merge-option-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .merge-radio-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .radio-label-text {
+      margin: 0;
+    }
   }
 
   .merge-takeoff-items-footer {
@@ -42,6 +56,101 @@
     .merge-takeoff-items-cancel-button,
     .merge-takeoff-items-submit-button {
       min-width: 80px;
+    }
+  }
+}
+
+.merge-into-select-box {
+  width: 396px;
+  margin-left: 20px;
+
+  ::ng-deep .dx-dropdowneditor-field-template-wrapper {
+    min-width: 0;
+  }
+
+  .selected-field {
+    overflow: hidden;
+  }
+
+  .dx-texteditor-input {
+    overflow: hidden;
+    white-space: nowrap;
+    font-style: normal;
+
+    &.dx-placeholder {
+      color: $col_neutral_gray_6;
+
+      &::before {
+        padding: 0;
+      }
+    }
+  }
+}
+
+::ng-deep .merge-into-select-dropdown {
+
+  .dx-popup-normal {
+    padding: 8px 0px !important;
+  }
+
+  .dx-list-item {
+
+    .dx-item-content,
+    .dx-list-item-content {
+      padding: 8px !important;
+    }
+
+    &.dx-list-item-selected {
+      
+      .dx-item-content,
+      .dx-list-item-content {
+        background-color: $col_blue_pale;
+      }
+
+      .option-checkmark {
+        visibility: visible;
+      }
+
+      .takeoff-item-option .option-text .option-description {
+        color: $col_blue;
+      }
+    }
+
+    &.dx-list-item-selected:hover,
+    &.dx-list-item-selected.dx-state-hover {
+      background-color: $col_blue_pale !important;
+    }
+  }
+
+  .takeoff-item-option {
+    display: flex;
+    gap: 8px;
+
+    .option-text {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      gap: 2px;
+      overflow: hidden;
+
+      .option-description {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: $col_trimble_brand_neutral_gray;
+      }
+
+      .option-subtitle {
+        font-size: $font-size-10;
+        color: $col_neutral_gray_6;
+        font-weight: 400;
+      }
+    }
+
+    .option-checkmark {
+      visibility: hidden;
+      width: 16px;
+      height: 16px;
+      font-size: 16px;
     }
   }
 }

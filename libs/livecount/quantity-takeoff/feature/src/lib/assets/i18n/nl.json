@@ -95,6 +95,9 @@
     "mergeTakeoffHeader": "Items samenvoegen",
     "mergeInto": "Samenvoegen met",
     "description": "Voeg de geselecteerde items samen met een bestaand item, of maak een nieuw item aan.",
+    "existingItem": "Bestaand item",
+    "selectAnItem": "Selecteer een item",
+    "customItem": "Aangepast item",
     "cancel": "Annuleren",
     "merge": "Samenvoegen"
   },

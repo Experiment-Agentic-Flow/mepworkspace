@@ -7,6 +7,7 @@ import { cloneDeep } from 'lodash';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import {
   ArchitecturalItemTypes,
+  OriginType,
   PropertyResetRequest,
   QuantityTakeoffItem,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -60,6 +61,19 @@ describe('QuantityTakeoffItemDetailReducer', () => {
       );
 
       expect(result.selectedRows).toEqual([existingOtherParent, newRow]);
+    });
+
+    it('should replace an existing row whose parentId is undefined when the new bucket key is null (e.g. manually added items)', () => {
+      const existingManualItem = { id: '1', parentId: undefined, origin: OriginType.manual } as QuantityTakeoffItem;
+      const updatedManualItem = { id: '1', parentId: undefined, origin: OriginType.manual } as QuantityTakeoffItem;
+      state.selectedRows = [existingManualItem];
+
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.rowsSelected({ items: [updatedManualItem], parentId: null })
+      );
+
+      expect(result.selectedRows).toEqual([updatedManualItem]);
     });
   });
 
