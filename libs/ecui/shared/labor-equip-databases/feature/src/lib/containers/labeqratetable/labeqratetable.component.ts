@@ -12,8 +12,8 @@ import {
   computed,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { filter, take, takeUntil } from 'rxjs/operators';
-import { forkJoin, Subject, Subscription } from 'rxjs';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { forkJoin, Subject, Subscription, timer } from 'rxjs';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { ContextMenu } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { LabEqRateTableStatusBar } from './labeqratetable-statusbar';
@@ -210,6 +210,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   viewInfo: ViewInfo;
   rateTableIsLoading = false;
+
+  columnOperationsPending = false;
 
   showAddItemScreen: boolean;
 
@@ -948,17 +950,44 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         }
       });
 
-    this.titleBarService.selectedId$.subscribe((id) => {
+    // Block the spreadsheet with a spinner while column add/remove requests are pending, so the
+    // user can't edit a cell that would otherwise be silently overwritten by the spreadsheet reload
+    this.labEqDbsFacade.pendingColumnOps$
+      .pipe(
+        map((pendingOps) => pendingOps > 0),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((isPending) => {
+        this.columnOperationsPending = isPending;
+      });
+
+    this.labEqDbsFacade.columnOperationsFailed$
+      .pipe(
+        filter((hasFailures) => hasFailures),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe(() =>
+        this.showSnackbar(
+          this.translation.translate('labEqRateTable.columnChangesSaveFailed'),
+          SnackbarEntryMessageType.Error
+        )
+      );
+
+    this.titleBarService.selectedId$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((id) => {
       this.rateTableIsLoading = true;
-      setTimeout(() => {
-        const routerRateTableId = this.parseRateTableFromUrl(this.router.url);
-        if (id === routerRateTableId.rateTableId) {
-          this.onCloseSidePanel();
-          this.acquireAllData(id);
-          this.refreshGrid();
-        }
-      }, 1000);
-    });
+      timer(1000)
+        .pipe(takeUntil(this.unsubscribe))
+        .subscribe(() => {
+          const routerRateTableId = this.parseRateTableFromUrl(this.router.url);
+          if (id === routerRateTableId.rateTableId) {
+            this.onCloseSidePanel();
+            this.acquireAllData(id);
+            this.refreshGrid();
+          }
+        });
+      });
 
     this.undoRedoStack.clear();
   }
@@ -1852,8 +1881,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   deleteBaseRateColumnRow(event: { row: BaseRateColumnRow }) {
-    const baseRateColumnRow = event.row;
-    let index = this.baseRateColumnRows.indexOf(baseRateColumnRow);
+    const index = this.baseRateColumnRows.findIndex((br) => br.id === event.row.id);
+    if (index < 0) {
+      return;
+    }
+    const baseRateColumnRow = this.baseRateColumnRows[index];
 
     baseRateColumnRow.isDeleted = true;
     this.baseRateColumnRows = this.baseRateColumnRows.filter((ur) => !ur.isDeleted);
@@ -2011,7 +2043,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       this.changeUserRateColumnName(userRateColumnRow, oldValue);
     } else {
       if (true) {
-        //(fieldName === FieldPath.nameof<UserRateColumn>('sumTo')) {
         const ucol = this.labEqRateTable.userRateColumns.find((urc) => urc.id === userRateColumnRow.userRateColumn.id);
         if (ucol) {
           ucol.sumTo = userRateColumnRow.userRateColumn.sumTo;
@@ -2069,8 +2100,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   deleteUserRateColumnRow(event: { row: UserRateColumnRow }) {
-    const userRateColumnRow = event.row;
-    let index = this.userRateColumnRows.indexOf(userRateColumnRow);
+    const index = this.userRateColumnRows.findIndex((ur) => ur.id === event.row.id);
+    if (index < 0) {
+      return;
+    }
+    const userRateColumnRow = this.userRateColumnRows[index];
     userRateColumnRow.isDeleted = true;
     this.userRateColumnRows = this.userRateColumnRows.filter((ur) => !ur.isDeleted);
     const errorRows = this.userRateColumnRows.filter(
