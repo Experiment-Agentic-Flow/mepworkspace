@@ -2544,16 +2544,6 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(event.data.origin).toBe(OriginType.manual);
     });
 
-    it('should set parentId to null when initializing new row', () => {
-      mockDxGridInstance();
-      const event = {
-        data: {} as any,
-      };
-      component.gridOptions.onInitNewRow(event as any);
-
-      expect(event.data.parentId).toBeNull();
-    });
-
     it('should set new row grid instance when initializing new row', () => {
       const quantityTakeoffGridsNewRowManagementService = TestBed.inject(QuantityTakeoffGridsNewRowManagementService);
       jest.spyOn(quantityTakeoffGridsNewRowManagementService, 'setNewRowGridInstance');

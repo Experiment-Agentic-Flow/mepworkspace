@@ -1159,10 +1159,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private onInitNewRow(e) {
     e.data.itemType = 'other';
     e.data.origin = OriginType.manual;
-    // Explicitly set parentId to null (not left undefined) so this row matches the shape of
-    // 3D master rows and is correctly bucketed/replaced by the rowsSelected reducer instead of
-    // accumulating as duplicate entries in selectedRows on subsequent selection changes.
-    e.data.parentId = null;
     this.quantityTakeoffGridsNewRowManagementService.setNewRowGridInstance(this.itemsGrid.dxGrid.instance);
   }
 
