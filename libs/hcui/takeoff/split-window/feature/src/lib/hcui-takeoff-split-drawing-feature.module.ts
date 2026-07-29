@@ -17,6 +17,7 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SharedEstimatingGraphicalTakeoffMainFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { HcuiTakeoffOrchestratorDataAccessModule } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 
 export const splitRoutes: Route[] = [
   {
@@ -42,6 +43,7 @@ export const splitRoutes: Route[] = [
     SharedUserInterfaceMepSnackbarModule,
     SharedUserInterfaceMepSpinnerModule,
     HcuiTakeoffOrchestratorDataAccessModule,
+    HcuiTakeoffAssembliesFeatureModule,
     RouterModule.forChild(splitRoutes),
     TranslocoModule,
     TranslocoLocaleModule,
