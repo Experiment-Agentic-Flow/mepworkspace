@@ -24,7 +24,7 @@ import { OVERLAY_WAIT_TIMEOUT_MS } from '../utils/timeouts';
  * Tab structure (left sidebar — see
  * `automation/apps/hcui-e2e/hcui-e2e/Pages/AuditTrail/AuditTrailPage.cs`
  * for the original Selenium ID inventory):
- *   - `#estimateTakeoffSearch`     — **Items** (catalog search; HON-38344
+ *   - `#estimateTakeoffSearch`     — **Items** (catalog search; 
  *                                    enters here. The toolbar template
  *                                    uses `{{ t('library') }}` which
  *                                    resolves to "Items" in en-US — see
@@ -32,21 +32,21 @@ import { OVERLAY_WAIT_TIMEOUT_MS } from '../utils/timeouts';
  *                                    key `library`. The internal codename
  *                                    is "library" but the user-facing tab
  *                                    label is "Items", which is why
- *                                    HON-38344's ticket calls this the
+ *                                    's ticket calls this the
  *                                    "Items" tab even though the POM is
  *                                    named `LibraryTabPage`.)
  *   - `#favoritesTakeoff`          — Favourites
  *   - `#assembliesTakeoff`         — Assemblies
  *   - `#estimateAssembliesTakeoff` — Estimate Assemblies
- *   - `#estimateTakeoffCustomItem` — **Estimate Items** (HON-38253 enters
+ *   - `#estimateTakeoffCustomItem` — **Estimate Items** ( enters
  *                                    here — labeled `estimateItemText`
  *                                    which resolves to "Estimate Items").
  *                                    NOT the same as `#estimateTakeoffSearch`
  *                                    above — that one renders the catalog
- *                                    search panel (HON-38344), this one
+ *                                    search panel, this one
  *                                    renders the per-estimate local items
  *                                    grid + Create/Takeoff buttons.
- *   - `#estimateTakeoffAuditTrail` — **Audit Trail** (HON-38253 verifies here)
+ *   - `#estimateTakeoffAuditTrail` — **Audit Trail** ( verifies here)
  *
  * Why no `goto()`?
  *   The estimate-takeoff route depends on `selectedEstimate` state being
@@ -70,7 +70,7 @@ export class EstimatePage extends BasePage {
 
   /**
    * Assemblies tab — surfaces the library search for assemblies that can be
-   * taken off into the estimate (HON-38340).
+   * taken off into the estimate.
    *
    * The anchor lives inside a `dxi-toolbar-item` template; DevExtreme
    * sometimes wraps the element in an extra `<div>` based on toolbar-overflow
@@ -81,10 +81,10 @@ export class EstimatePage extends BasePage {
 
   /**
    * Favourites tab — surfaces the favourites takeoff search panel
-   * (HON-38428). User clicks here to take off an item from a
+   *. User clicks here to take off an item from a
    * pre-curated favourites list (any catalog source — Trimble
    * Assemblies, Item Library, etc., flattened across the user's
-   * lists). HON-38431 uses the same surface to drill into the
+   * lists).  uses the same surface to drill into the
    * platform-seeded `Trimble Recommendations - Electrical` list.
    *
    * Same toolbar-anchor mechanics as `assembliesTabLink` — id-by-locator
@@ -96,7 +96,7 @@ export class EstimatePage extends BasePage {
    * Estimate Assemblies tab — lists every assembly already taken off into
    * the current estimate, with a toolbar Takeoff button that re-takes off
    * the selected assembly using its existing definition as the template
-   * (HON-38421).
+   *.
    */
   readonly estimateAssembliesTabLink: Locator;
 
@@ -144,7 +144,7 @@ export class EstimatePage extends BasePage {
    * seconds. For a brand-new estimate (no drawings — what
    * `sharedTakeoffEstimate` provisions), the resolver instead lands on the
    * takeoff-options landing page that asks the user to choose between
-   * "Take off with drawings" and "Take off without drawings". HON-38253 is
+   * "Take off with drawings" and "Take off without drawings".  is
    * a count-only flow that does not need drawings, so we click the second
    * button (`#btnNavigateAuditTrail`) which routes to `/estimate-takeoff`.
    *
@@ -251,7 +251,7 @@ export class EstimatePage extends BasePage {
   }
 
   /**
-   * Click the Assemblies tab and return its POM (HON-38340).
+   * Click the Assemblies tab and return its POM.
    *
    * Mirrors {@link openEstimateItemsTab}: clicks the toolbar anchor and
    * awaits the tab content's readiness probe before handing the POM back,
@@ -273,7 +273,7 @@ export class EstimatePage extends BasePage {
   }
 
   /**
-   * Click the Favourites tab and return its POM (HON-38428).
+   * Click the Favourites tab and return its POM.
    *
    * Mirrors {@link openAssembliesTab}: clicks the toolbar anchor and
    * awaits the tab content's readiness probe before handing the POM
@@ -294,7 +294,7 @@ export class EstimatePage extends BasePage {
   }
 
   /**
-   * Click the Estimate Assemblies tab and return its POM (HON-38421).
+   * Click the Estimate Assemblies tab and return its POM.
    *
    * Mirrors {@link openAssembliesTab} — clicks the toolbar anchor and
    * awaits the tab content's readiness probe (grid visible) before
@@ -315,7 +315,7 @@ export class EstimatePage extends BasePage {
   /**
    * Click the Items (catalog search) tab and return its POM.
    *
-   * The Items tab is the catalog-search surface that HON-38344's flow
+   * The Items tab is the catalog-search surface that 's flow
    * enters: provider dropdown (Trade Service is the default), search
    * input, results grid, Takeoff button. Awaits visibility of the
    * search-component anchor so callers can immediately interact with
@@ -373,10 +373,24 @@ export class EstimatePage extends BasePage {
       // class sets `pointer-events: none`, causing the parent
       // `dx-toolbar-item-content` wrapper to intercept the click. Wait for
       // the class to be removed before clicking.
-      await expect(this.auditTrailTabLink).not.toHaveClass('disabled', {
-        timeout: 30_000,
+      //
+      // Use a regex so the guard tests for 'disabled' as a word within the
+      // full class-attribute string — Playwright's toHaveClass with a plain
+      // string performs a full-attribute comparison rather than a
+      // classList.contains check in some versions, making the string form
+      // ineffective as a class-membership guard.
+      //
+      // 120 s ceiling: graphical orchestrators are async (202) and can take
+      // up to 120 s to materialise the first audit-trail row (which is what
+      // enables this tab). Matches the Stage-1 poll budget used in the
+      // graphical takeoff specs.
+      await expect(this.auditTrailTabLink).not.toHaveClass(/\bdisabled\b/, {
+        timeout: 120_000,
       });
-      await this.auditTrailTabLink.click();
+      // force:true dispatches the click event directly to the element,
+      // bypassing the DevExtreme toolbar-item wrapper that intercepts pointer
+      // events during the disabled → enabled transition.
+      await this.auditTrailTabLink.click({ force: true });
     }
     // Diagnostic-rich error matching `waitForReady`'s shape. A bare
     // `expectVisible()` failure here would surface as a generic

@@ -218,7 +218,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     [Then(@"the estimator copy and pastes the dimension on a different drawing")]
     public void ThenTheEstimatorCopyAndPastesTheDimensionOnADifferentDrawing()
     {
-      PointCoords[] selectPastedDimensionCoords = { new(637, 517) };
+      PointCoords[] selectPastedDimensionCoords = { new(586, 465) };
       PointCoords[] deSelectDimensionCoords = { new(160, 160) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");

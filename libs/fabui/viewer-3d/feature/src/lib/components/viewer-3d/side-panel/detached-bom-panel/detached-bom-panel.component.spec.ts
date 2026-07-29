@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
+import { TranslocoService } from '@jsverse/transloco';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { DetachedBOMPanelComponent } from './detached-bom-panel.component';
@@ -62,8 +63,14 @@ describe('DetachedBOMPanelComponent', () => {
     BroadcastChannelMock.instances = [];
     jest.resetAllMocks();
 
+    const translocoServiceMock = {
+      instant: jest.fn((key: string) => key),
+      get: jest.fn(() => Promise.resolve({})),
+    };
+
     await TestBed.configureTestingModule({
       imports: [DetachedBOMPanelComponent],
+      providers: [{ provide: TranslocoService, useValue: translocoServiceMock }],
     })
       .overrideComponent(DetachedBOMPanelComponent, {
         set: {

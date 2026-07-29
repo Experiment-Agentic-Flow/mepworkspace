@@ -409,6 +409,13 @@ export class EstimateInfoData {
 
     logic.colClassNumber = cell.colClassNumber;
 
+    if (
+      cell?.fieldName?.endsWith(FieldPath.nameof<EstimateInfoSectionJobEstimate>('bidStatus')) ||
+      cell?.fieldName?.endsWith(FieldPath.nameof<EstimateInfoSectionJobEstimate>('estimateStatus'))
+    ) {
+      logic.maxMenuHeight = 'none';
+    }
+
     if (entry.dataType == DataType.Boolean) {
       if (entry.dataEntryMode === DataEntryMode.ComboBox) {
         logic.setUpBooleanFieldComboBox(this.booleanComboBoxEntries);

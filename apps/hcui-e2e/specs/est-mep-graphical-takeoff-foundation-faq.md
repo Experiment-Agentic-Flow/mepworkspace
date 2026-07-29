@@ -1,7 +1,7 @@
 # EstMep — Graphical Takeoff Foundation FAQ
 
 > Companion to [`EstMep-GraphicalTakeoffFoundation.md`](./EstMep-GraphicalTakeoffFoundation.md).
-> Captures clarifications raised while finalising HON-38503 so future
+> Captures clarifications raised while finalising it so future
 > readers don't have to re-derive them from the planning doc.
 
 ## 1. What are the two ids in env config?
@@ -31,7 +31,7 @@ To swap the drawing or recreate the shared estimate from scratch:
 
 ## 2. How do we verify a right-click commit succeeded without checking the audit trail?
 
-HON-38503 explicitly excludes audit-trail assertions (those belong in
+It explicitly excludes audit-trail assertions (those belong in
 the downstream scenario tickets), but every graphical takeoff test
 still needs to know its commit landed. The available signals, ranked
 by reliability:
@@ -66,7 +66,7 @@ listener BEFORE clicking Commit, await it after the click, parse the body
 as `IEstimateLineItem`, then assert `created.id` is truthy. The graphical
 case is identical except the endpoint URL differs.
 
-### What the HON-38503 smoke test does today
+### What the smoke test does today
 
 The smoke test in this ticket installs a passive listener (`page.on('response', ...)`)
 that opportunistically captures every orchestrator-commit response, walks

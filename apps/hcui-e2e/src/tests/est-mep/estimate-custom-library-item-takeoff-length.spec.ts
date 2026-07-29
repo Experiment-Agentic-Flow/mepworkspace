@@ -15,12 +15,12 @@ import { generateRunId } from '../../utils/run-id';
  * Length-based Custom Library item takeoff via UI (with audit-trail
  * validation).
  *
- * Builds on HON-38417's count-based Custom Library infrastructure (the
+ * Builds on 's count-based Custom Library infrastructure (the
  * {@link LibraryTabPage} POM, the {@link LibraryTakeoffPanelPage} POM,
  * the {@link CustomLibraries} API client, and the backend-driven
  * `AuditTrailGridPage.verifyRowFromBackend` validator) and exercises
  * the **length-based** path of the Library Takeoff side panel —
- * distinct from HON-38417's count-based path. Both scenarios route
+ * distinct from 's count-based path. Both scenarios route
  * through the same Items-tab catalog search surface, the same Library
  * Takeoff side panel, and the same `/components/create` orchestrator
  * endpoint; the material difference is the `measureType` of the
@@ -28,7 +28,7 @@ import { generateRunId } from '../../utils/run-id';
  * time.
  *
  * Why an API-driven setup
- *   Same rationale as HON-38417: list-level creation is done via the
+ *   Same rationale as : list-level creation is done via the
  *   List Management API (`POST /contentlistmanager/contentlist/lists`)
  *   rather than driving the Item Library UI, keeping the UI test
  *   focused on the takeoff flow under test. See
@@ -65,7 +65,7 @@ import { generateRunId } from '../../utils/run-id';
  */
 
 test.describe('Estimate Items Tab — Custom Library length-based takeoff (UI)', () => {
-  // Same 300 s budget as HON-38417. The length-based scenario adds the
+  // Same 300 s budget as . The length-based scenario adds the
   // same two extra API round-trips on setup (residual cleanup + create
   // list/item) and one extra DELETE on teardown. The dblclick
   // orchestration's worst-case retry budget remains the dominant cost.
@@ -139,6 +139,7 @@ test.describe('Estimate Items Tab — Custom Library length-based takeoff (UI)',
 
   test('take off a length-based Custom Library item and verify audit-trail row', async ({
     page,
+    envConfig,
     sharedTakeoffEstimate,
     customLibrariesApi,
   }) => {
@@ -162,7 +163,7 @@ test.describe('Estimate Items Tab — Custom Library length-based takeoff (UI)',
     // AND the audit-trail row (visible AFTER takeoff), so a headed run
     // shows meaningful pricing / labor data at every step.
     //
-    // Why these specific values — mirrors HON-38417's rationale:
+    // Why these specific values — mirrors 's rationale:
     //   - `catalogNumber`: runId-suffixed to avoid residual collisions.
     //   - `size`: typical MEP catalog string — renders verbatim in the
     //     audit-trail `sizeString` cell with no locale-formatting.
@@ -181,7 +182,7 @@ test.describe('Estimate Items Tab — Custom Library length-based takeoff (UI)',
     //     audit-trail `labor` column. Produces a non-trivial
     //     `laborTotal` once multiplied by the length quantity.
     const catalogNumber = `CL-LEN-${runId}`;
-    const sizeString = '1/2 in';
+    const sizeString = envConfig.testData.customLibrarySizeString;
     const unitPrice = 25.5;
     const discountMultiplier = 1;
     const priceQuantity = 1;
@@ -240,8 +241,8 @@ test.describe('Estimate Items Tab — Custom Library length-based takeoff (UI)',
 
     // -------------------------------------------------------------------------
     // Step 3 — Land on /all-estimates, wait for the seeded estimate
-    // row, and double-click into it. Same orchestration chain HON-38253
-    // / HON-38344 / HON-38417 document; see the HON-38253 spec for the
+    // row, and double-click into it. Same orchestration chain 
+    // document; see the  spec for the
     // full resolver-cancel rationale.
     // -------------------------------------------------------------------------
     const allEstimatesPage = new AllEstimatesPage(page);
@@ -274,7 +275,7 @@ test.describe('Estimate Items Tab — Custom Library length-based takeoff (UI)',
 
     // Register the create-POST listener BEFORE clicking Takeoff so the
     // listener catches the request the Commit click fires
-    // (HON-38228 race-prevention pattern; see HON-38253 / HON-38344
+    // ( race-prevention pattern; see 
     // specs for the original rationale). The predicate matches on URL
     // + method only — asserting `.ok()` after the await surfaces the
     // real server status in the failure message rather than leaving
@@ -358,7 +359,7 @@ test.describe('Estimate Items Tab — Custom Library length-based takeoff (UI)',
     // Step 8b — Verify the audit-trail grid was updated.
     //
     // Coverage is driven by the `created` POST response shape — same
-    // backend-driven strategy as HON-38417. One per-call invariant
+    // backend-driven strategy as . One per-call invariant
     // overrides a response-derived value:
     //
     //   - `catalog: "Custom Library"` — the Source column's
@@ -368,7 +369,7 @@ test.describe('Estimate Items Tab — Custom Library length-based takeoff (UI)',
     //     translation in `BACKEND_TO_GRID_FIELD` would force every
     //     provider scenario to share one canonical translation table.
     //     Per-spec `extraInvariants` is the cleaner fit — same
-    //     pattern HON-38417 and HON-38344 use.
+    //     pattern  and  use.
     // -------------------------------------------------------------------------
     const auditTrail = await estimatePage.openAuditTrailTab();
     await auditTrail.verifyRowFromBackend(created, {
@@ -384,19 +385,19 @@ test.describe('Estimate Items Tab — Custom Library length-based takeoff (UI)',
         // verifyRowFromBackend and go directly into expectedNumericCells,
         // so `count: 0` is an active assertion (not skipped).
         // Same pattern used by estimate-trade-service-item-takeoff-length
-        // (HON-38343).
+        //.
         count: 0,
         length: lengthQuantity,
       },
     });
 
-    // WBS stop-gap check — same rationale as HON-38417. Until
+    // WBS stop-gap check — same rationale as . Until
     // WBS-aware audit-trail verification exists as a dedicated effort,
     // assert every WBS column that rendered in the grid displays an
     // empty cell for this row. The takeoff flow above never selects a
     // WBS tag, so per the user contract the cell must be empty whether
     // or not the column is present. Remove this call alongside the
-    // equivalent call in HON-38417's spec once full WBS coverage lands.
+    // equivalent call in 's spec once full WBS coverage lands.
     await auditTrail.expectWbsCellsEmpty(created, { timeout: 10_000 });
   });
 });

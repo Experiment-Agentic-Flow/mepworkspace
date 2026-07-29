@@ -17,12 +17,12 @@ import {
 } from '../../utils/audit-trail-assertions';
 
 /**
- * HON-38423 — Edit a length+count composite Trimble assembly takeoff and
+ *  — Edit a length+count composite Trimble assembly takeoff and
  * re-take it off from the Estimate Assemblies tab (with audit-trail
  * validation).
  *
- * Mirrors HON-38421 (`estimate-assembly-edit-and-re-takeoff.spec.ts`,
- * count-only) and HON-38422
+ * Mirrors  (`estimate-assembly-edit-and-re-takeoff.spec.ts`,
+ * count-only) and 
  * (`estimate-assembly-length-edit-and-re-takeoff.spec.ts`, length-only)
  * but uses a **length+count composite** assembly where BOTH the length
  * and count inputs are enabled simultaneously.
@@ -34,7 +34,7 @@ import {
  * returns `{ header: { id, itemDescription, ... }, components: [...] }` —
  * both seed and re-takeoff use this path. The edit endpoint
  * (`/estimatelineitem/v2/assemblylineitem/update`) returns `{ id }` (flat),
- * the same shape used by HON-38421 and HON-38422.
+ * the same shape used by  and .
  *
  * UI steps:
  *   2. Navigate to Estimate detail.
@@ -82,6 +82,7 @@ test.describe('Estimate Assembly Length + Count Edit + Re-Takeoff (UI)', () => {
 
   test('edit a length+count assembly takeoff and re-take it off from Estimate Assemblies tab', async ({
     page,
+    envConfig,
     sharedTakeoffEstimate,
     estimatesApi,
     lineItemCleanup,
@@ -104,15 +105,15 @@ test.describe('Estimate Assembly Length + Count Edit + Re-Takeoff (UI)', () => {
 
     // Length+count composite assembly. Both length and count inputs are
     // enabled for this assembly type.
-    const assemblyDescription = '1 1/2" PVC in Slab - 3 #1 THHN Copper';
+    const assemblyDescription = envConfig.testData.trimbleAssemblyNameLengthAndCount;
 
-    // " - Estimate Assembly" suffix mirrors HON-38421/38422 convention:
+    // " - Estimate Assembly" suffix mirrors /38422 convention:
     // self-documenting in screenshots, ASCII-only, no collision with the
     // library description. The description mutation flips catalog →
     // EstimateAssembly, making the row visible in the Estimate Assemblies tab.
     //
     // Uniqueness note: the base assemblyDescription is distinct from
-    // HON-38421's ('1 x 15A S/P Switch (1/2" EMT)') and HON-38422's
+    // 's ('1 x 15A S/P Switch (1/2" EMT)') and 's
     // ('12 x 3" EB Duct Bank'), so concurrent runs of all three specs
     // against the same shared estimate cannot collide on audit-trail
     // row counts.
@@ -134,10 +135,10 @@ test.describe('Estimate Assembly Length + Count Edit + Re-Takeoff (UI)', () => {
     await assembliesTab.search(assemblyDescription);
     await assembliesTab.selectResultByDescription(assemblyDescription);
 
-    // HON-38228 pattern: register listener BEFORE clickTakeoff.
+    //  pattern: register listener BEFORE clickTakeoff.
     //
     // Endpoint: POST /estimatelineitem/v1/{estimateId}/assemblies/create
-    // TODO(HON-38423): the v1/v2 endpoint split (v1 for create, v2 for
+    // TODO: the v1/v2 endpoint split (v1 for create, v2 for
     // update) was discovered via browser Network-tab inspection and is not
     // documented in an authoritative API contract. If the backend team
     // ever migrates the create path to v2 (or introduces v3), these
@@ -156,7 +157,7 @@ test.describe('Estimate Assembly Length + Count Edit + Re-Takeoff (UI)', () => {
 
     // Guards: fail fast if the catalog reclassifies this assembly.
     // For a length+count composite BOTH inputs must be enabled —
-    // the inverse of HON-38422 (count disabled) and HON-38421 (length
+    // the inverse of  (count disabled) and  (length
     // disabled by implication of count-only type).
     expect(
       await seedTakeoffPanel.isLengthEnabled(),
@@ -218,7 +219,7 @@ test.describe('Estimate Assembly Length + Count Edit + Re-Takeoff (UI)', () => {
     await auditTrail.selectRowByDescription(assemblyDescription);
 
     // Endpoint: POST /estimatelineitem/v2/assemblylineitem/update
-    // The edit flow uses v2 (same as HON-38421 and HON-38422);
+    // The edit flow uses v2 (same as  and );
     // only create uses v1.
     const editResponsePromise = page.waitForResponse(
       (resp) =>

@@ -5,7 +5,7 @@ import {
   ApplyResponseForMultipleCables,
   ApplyResponseForMultipleLoads,
   ApplyResponseForMultipleProtectiveDevices,
-  ApplyResponseForMultipleDistributionBoards,
+  ApplyResponseForMultipleBoards,
   BulkEditCableRowOptions,
   BulkEditEntity,
   BulkEditExtraInfo,
@@ -16,9 +16,9 @@ import {
   DisplayableDeviceCombination,
   DisplayableViewCable,
   DisplayableViewLoad,
+  DisplayableViewDistributionBoard,
 } from './bulkedit.models';
 import { Regulation } from '@hcworkspace/electricaldomain/common/data-access';
-import { DisplayableDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
@@ -82,11 +82,11 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   // Bulk Distribution Boards
   batchUpdatingDistributionBoards: boolean;
   batchApplyingDistributionBoards: boolean;
-  bulkDistributionBoards: DisplayableDistributionBoard[];
+  bulkDistributionBoards: DisplayableViewDistributionBoard[];
   bulkDistributionBoardsLoaded: boolean;
   bulkDistributionBoardsError?: string | null;
   batchApplyDistributionBoardsError?: string | null;
-  batchApplyDistributionBoardsResponse?: ApplyResponseForMultipleDistributionBoards | null;
+  batchApplyDistributionBoardsResponse?: ApplyResponseForMultipleBoards | null;
   modifiedDistributionBoardIds: string[];
   distributionBoardRowOptions: { [distributionBoardId: string]: BulkEditDistributionBoardRowOptions };
 
@@ -757,11 +757,40 @@ const reducer = createReducer(
       modifiedDistributionBoardIds: [...state.modifiedDistributionBoardIds, ...batchIds],
     };
   }),
-  on(BulkEditActions.batchUpdateDistributionBoardsSuccess, (state) => ({
-    ...state,
-    batchUpdatingDistributionBoards: false,
-    batchUpdateError: null,
-  })),
+
+  on(BulkEditActions.batchUpdateDistributionBoardsSuccess, (state, { response }) => {
+    const updatedDistributionBoards = state.bulkDistributionBoards.map((db) => {
+      const result = response.results.find((r) => r.boardId === db.id);
+      if (result?.currentState) {
+        return result.currentState;
+      }
+      return db;
+    });
+
+    // Invalidate loadRowOptions for all loads that were updated,
+    // because the server may have coerced dependent fields
+    const updatedDistributionBoardOptions = { ...state.distributionBoardRowOptions };
+    for (const result of response.results) {
+      if (updatedDistributionBoardOptions[result.boardId]) {
+        updatedDistributionBoardOptions[result.boardId] = {
+          distributionBoardId: result.boardId,
+          stateHash: null,
+          options: null,
+          loading: false,
+          error: null,
+        };
+      }
+    }
+
+    return {
+      ...state,
+      batchUpdatingDistributionBoards: false,
+      batchUpdateError: null,
+      bulkDistributionBoards: updatedDistributionBoards,
+      distributionBoardRowOptions: updatedDistributionBoardOptions,
+    };
+  }),
+
   on(BulkEditActions.batchUpdateDistributionBoardsFailure, (state, { error }) => ({
     ...state,
     batchUpdatingDistributionBoards: false,

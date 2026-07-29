@@ -12,7 +12,7 @@
  * the only edit needed to change verification coverage — there is no
  * per-spec inline field list.
  *
- * ## Coverage policy (HON-38344 — count-based Trade Service items)
+ * ## Coverage policy ( — count-based Trade Service items)
  *
  * The validator is **strictly backend-driven**: every Expected value comes
  * from the `IEstimateLineItem` returned by
@@ -86,10 +86,10 @@
  * coincidence. The numeric side kept the original skip-on-null rule
  * pending empirical evidence of how the grid renders null numerics.
  *
- * ## Source data (HON-38344 probe run — May 2026)
+ * ## Source data ( probe run — May 2026)
  *
  * The mapping below was authored against an actual create-POST response
- * captured during the HON-38344 implementation probe run for catalog
+ * captured during the  implementation probe run for catalog
  * item `TP7102` (Trade Service). Reproduce by re-adding the temporary
  * `console.log(JSON.stringify(created, null, 2))` immediately after the
  * `createResponse.json()` call in
@@ -195,7 +195,7 @@ export const NUMERIC_GRID_FIELDS: ReadonlySet<string> = new Set<string>([
  *      `libs/hcui/wbs/feature/src/lib/services/wbs-column-factory.service.ts`
  *      builds the column list from the estimate's
  *      `workBreakdownTreeList`. The static investigation predicted
- *      "empty tree list → zero columns", but an empirical HON-38344
+ *      "empty tree list → zero columns", but an empirical 
  *      run showed `workBreakdown2` rendering in the DOM despite the
  *      seed estimate provisioned via `sharedTakeoffEstimate` being
  *      believed to have no tree subscriptions. We therefore cannot
@@ -223,7 +223,7 @@ export const NUMERIC_GRID_FIELDS: ReadonlySet<string> = new Set<string>([
  *      WBS verification is wired up, the mapping is a clean identity:
  *      backend field `workBreakdown1` → grid `data-test-field`
  *      `workBreakdown1`, and so on through `workBreakdown6`. The
- *      empirical HON-38344 run confirmed this naming directly
+ *      empirical  run confirmed this naming directly
  *      (`workBreakdown2` rendered as a `data-test-field`, not `phase`
  *      or `workBreakdownStructure.treeNames.WorkBreakdown2`).
  *
@@ -259,7 +259,7 @@ export const NUMERIC_GRID_FIELDS: ReadonlySet<string> = new Set<string>([
  *     supplied description — directly reflecting the contract
  *     "this spec never selects a WBS tag, so the cell must be empty".
  *
- * The HON-38344 spec calls it after `verifyRowFromBackend`. This
+ * The  spec calls it after `verifyRowFromBackend`. This
  * catches the bug class the row-content validator cannot:
  * `workBreakdownN` is intentionally absent from this mapping, so a
  * present WBS cell containing stale chip text, a fallback string, or
@@ -287,12 +287,12 @@ export const NUMERIC_GRID_FIELDS: ReadonlySet<string> = new Set<string>([
  *   4. Delete the `expectWbsCellsEmpty` call from the spec — the
  *      positive-space coverage subsumes the stop-gap, AND the row
  *      validator gains real WBS value coverage.
- *   5. Migrate HON-38253 / HON-38322 to `verifyRowFromBackend` so they
+ *   5. Migrate  to `verifyRowFromBackend` so they
  *      pick up the new mapping; their inline expected blocks would
  *      otherwise fail when WBS columns start rendering.
  *
  * Owner: a follow-up ticket dedicated to WBS-aware audit-trail
- * verification, NOT a drive-by extension of HON-38344.
+ * verification, NOT a drive-by extension of .
  *
  * ## Why `catalog` (the user-facing "Source" column) is not in this map
  *
@@ -312,7 +312,7 @@ export const NUMERIC_GRID_FIELDS: ReadonlySet<string> = new Set<string>([
  * Recommended verification path: the calling spec passes the rendered
  * value through `opts.extraInvariants` on
  * `AuditTrailGridPage.verifyRowFromBackend`, keyed by the grid
- * `data-test-field`. HON-38344 does this with
+ * `data-test-field`.  does this with
  * `{ catalog: "Trade Service" }` because that spec explicitly selects
  * "Trade Service" as the provider.
  *

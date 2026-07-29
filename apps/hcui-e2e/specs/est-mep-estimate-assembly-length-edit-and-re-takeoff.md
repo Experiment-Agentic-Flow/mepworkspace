@@ -1,22 +1,20 @@
 # EstMep - Estimate Assembly Length Edit + Re-Takeoff (UI) Test Plan
 
-Jira: HON-38422
-
 ## Application overview
 
 This test plan extends the **Estimate Assembly Edit + Re-Takeoff** scenario
 documented in
 [`est-mep-estimate-assembly-edit-and-re-takeoff.md`](./est-mep-estimate-assembly-edit-and-re-takeoff.md)
-(HON-38421) to cover the **length-based** variant of the same flow.
+to cover the **length-based** variant of the same flow.
 
-Where HON-38421 seeds a **count-only** assembly (`1 x 15A S/P Switch`),
+Where it seeds a **count-only** assembly (`1 x 15A S/P Switch`),
 edits its description, and re-takes it off with a different count,
-HON-38422 seeds a **length-only** assembly (`12 x 3" EB Duct Bank`),
+It seeds a **length-only** assembly (`12 x 3" EB Duct Bank`),
 edits its description, and re-takes it off with a different length.
 The count input is fully disabled for this assembly type — filling
 length alone is sufficient to enable the Commit button.
 
-UI surfaces used by this test are identical to HON-38421; no new POMs or
+UI surfaces used by this test are identical to it; no new POMs or
 fixtures are required.
 
 ---
@@ -77,7 +75,7 @@ exclude the sibling POSTs that fire from the same panel
 
 ## Why we MUST mutate the description in the Edit step
 
-See HON-38421 spec for the full rationale. In brief: the Estimate
+See spec for the full rationale. In brief: the Estimate
 Assemblies tab filters on `catalog === EstimateAssembly`. The
 `updateAssemblyTakeoff` orchestrator only flips `catalog` when the user
 makes a "material" edit such as the description. Editing JUST the length
@@ -100,7 +98,7 @@ appear in Step 8's Estimate Assemblies tab.
 
 ## Timeout budget
 
-`test.setTimeout(300_000)` — same as HON-38421. The three POSTs
+`test.setTimeout(300_000)`. The three POSTs
 (seed create, update, re-takeoff create) are individually fast; the
 budget is dominated by the initial `goToEstimate` dblclick retry window
 and the audit-trail polling gates.

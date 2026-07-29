@@ -6,7 +6,7 @@
  * @file drawing-seed.spec.ts
  *
  * **One-time-per-environment** API seed for the Graphical Takeoff
- * foundation (HON-38503). Creates the single, persistent
+ * foundation. Creates the single, persistent
  * **shared drawing-bearing estimate** that every graphical takeoff
  * scenario reuses via the `sharedDrawingTakeoffEstimate` fixture in
  * `fixtures/index.ts` — same model as the non-graphical
@@ -86,7 +86,6 @@ import { randomUUID } from 'crypto';
 import { test } from '../../fixtures/index';
 import { Drawings } from '../../apis/drawings/drawings';
 import { NOT_SET_SCALE_ID, SCALE_TYPE_IMPERIAL } from '../../core/configuration/types';
-import { AUTH_FILE } from '../../auth/constants';
 import {
   extractBearerToken,
   extractUserId,
@@ -190,7 +189,7 @@ test.describe('@seed Shared drawing-bearing estimate seed', () => {
   // deadline for the surrounding setup/teardown steps.
   test.setTimeout(1_080_000);
 
-  test('creates the shared drawing-bearing estimate', async ({ projectsApi, estimatesApi, envConfig, page }) => {
+  test('creates the shared drawing-bearing estimate', async ({ projectsApi, estimatesApi, envConfig, page, authFilePath }) => {
     // -------------------------------------------------------------------------
     // Idempotency guard: if the env config already points at a usable
     // shared estimate, log the existing ids and exit. The operator can
@@ -237,10 +236,10 @@ test.describe('@seed Shared drawing-bearing estimate seed', () => {
         `mime=${asset.mimeType}).`
     );
 
-    const token = extractBearerToken(AUTH_FILE);
-    const userId = extractUserId(AUTH_FILE);
-    const licenseId = readConnectLicenseId(AUTH_FILE);
-    const userSettings = readUserApplicationSettings(AUTH_FILE);
+    const token = extractBearerToken(authFilePath);
+    const userId = extractUserId(authFilePath);
+    const licenseId = readConnectLicenseId(authFilePath);
+    const userSettings = readUserApplicationSettings(authFilePath);
 
     // Reuse the same platform-services host the estimatesApi fixture
     // resolved against. The Drawings client lives on the same host.
@@ -292,7 +291,7 @@ test.describe('@seed Shared drawing-bearing estimate seed', () => {
         id: null,
         name: projectName,
         description:
-          'Shared graphical-takeoff project — owns the drawing-bearing estimate that every HON-38503+ canvas test reuses. Created by drawing-seed.spec.ts. Safe to delete once env JSON is updated.',
+          'Shared graphical-takeoff project — owns the drawing-bearing estimate that every + canvas test reuses. Created by drawing-seed.spec.ts. Safe to delete once env JSON is updated.',
         startDate: today.toISOString(),
         endDate: dueDate.toISOString(),
         licenseId,

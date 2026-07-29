@@ -212,7 +212,7 @@ export class FileProcessingDashboardGridComponent {
   }
 
   isOpenDisabled(file: FileJob): boolean {
-    if (file.status === FileJobStatus.Completed) {
+    if (file.status === FileJobStatus.Completed || file.status === FileJobStatus.Failed) {
       return false;
     }
 

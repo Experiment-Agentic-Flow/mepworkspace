@@ -57,7 +57,6 @@ apps/sxui/                                          @@Blaze
 apps/sxmobile/                                      @@Fireflies
 apps/vendorweb3d/                                   @@Fireflies
 apps/quick-adds-assistant/                          @@SoftServe
-apps/materials-gpt/                                 @@Fireflies
 apps/sysque-electrical-e2e/                         @@SysQue
 apps/sysque-electrical/                             @@SysQue
 apps/admin-assist-portal/                           @@ConArtist
@@ -86,7 +85,6 @@ libs/ecui/                                          @@Atom @@Twine
 libs/sxui/                                          @@Blaze
 libs/sxmobile/                                      @@Fireflies
 libs/vendorweb3d/                                   @@Fireflies
-libs/materials-gpt/                                 @@Fireflies
 libs/quick-adds-assistant/                          @@Fireflies
 libs/sysque/                                        @@SysQue
 libs/electricaldomain/                              @@Rocket

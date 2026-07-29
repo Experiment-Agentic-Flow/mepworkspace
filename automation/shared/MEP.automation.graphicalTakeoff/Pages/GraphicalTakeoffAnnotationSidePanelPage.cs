@@ -72,7 +72,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byStrokeWidth = By.CssSelector("[formcontrolname='strokeWidth']");
     private By _byStrokeWidthField = By.CssSelector("[formcontrolname='strokeWidth']");
     private By _byStyleComboBox = By.CssSelector(".ng-option .option-container span");
-    private By _byStyleDropdown = By.CssSelector("[data-product-id='annotationDetailsStyleSelector'] .ng-value .option-container span");
+    private By _byStyleDropdown = By.CssSelector("[data-product-id='annotationDetailsStyleSelector'] .ng-select-container");
     private By _byStyleDropdownValue = By.XPath("//div[@id='form-group']//span[@class='ng-value-label']");
     private By _byStyleFilter = By.CssSelector("[class=\"style-select-filter\"]");
     private By _byStyleFilterActivated = By.CssSelector("[placeholder=\"Filter styles\"]");

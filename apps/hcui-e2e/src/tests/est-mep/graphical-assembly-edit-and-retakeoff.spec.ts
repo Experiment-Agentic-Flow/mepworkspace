@@ -13,7 +13,7 @@ import type { AuditTrailGridPage } from '../../pages/audit-trail-grid.page';
 
 /**
  * Drawing-bearing variant of `estimate-assembly-edit-and-re-takeoff.spec.ts`
- * (HON-38421). Both the **seed takeoff** (Step 3, from the Assemblies tab)
+ *. Both the **seed takeoff** (Step 3, from the Assemblies tab)
  * and the **re-takeoff** (Step 7, from the Estimate Assemblies tab) are
  * committed via **canvas annotation** — the user places count-circle
  * annotations on the drawing canvas and right-clicks to Commit — rather than
@@ -24,7 +24,7 @@ import type { AuditTrailGridPage } from '../../pages/audit-trail-grid.page';
  *
  * Canvas interactions use `GraphicalTakeoffCanvasPage`
  * (`placeCountAnnotations` + `commitViaContextMenu`) — the same POM used by
- * `graphical-assembly-takeoff.spec.ts` (HON-38494) — so the canvas
+ * `graphical-assembly-takeoff.spec.ts` — so the canvas
  * interaction layer is not duplicated here.
  *
  * Flow:
@@ -32,7 +32,7 @@ import type { AuditTrailGridPage } from '../../pages/audit-trail-grid.page';
  *   2. Seed a count-based Trimble assembly via the Assemblies tab:
  *      canvas annotation × `seedCount` clicks → orchestrator commit.
  *   3. Edit its description from the Audit Trail's Edit toolbar button
- *      (panel-based, same as HON-38421 — the Edit modal does not use the
+ *      (panel-based, same as  — the Edit modal does not use the
  *      canvas).
  *   4. Re-take it off from the Estimate Assemblies tab:
  *      canvas annotation × `reTakeoffCount` clicks → orchestrator commit.
@@ -61,7 +61,7 @@ import type { AuditTrailGridPage } from '../../pages/audit-trail-grid.page';
  *
  * ## Why `verifyRowFromBackend` is not used for assembly parent rows
  *
- * Same two blockers as HON-38421:
+ * Same two blockers as :
  *   1. Field-rename collision: `BACKEND_TO_GRID_FIELD` maps
  *      `quantity → count`, but assembly parents carry `quantity: 0` and
  *      store the user count under `assemblyCount`.
@@ -173,7 +173,7 @@ test.describe('Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate', () => {
   // 10-minute budget: the graphical-takeoff surface loads slowly (drawing
   // conversion artefacts); two canvas annotation + orchestrator commit
   // cycles add another ~2 min worst-case. Matches the budget used by
-  // graphical-assembly-takeoff.spec.ts (HON-38494).
+  // graphical-assembly-takeoff.spec.ts.
   test.setTimeout(600_000);
 
   // IDs tracked separately (one pair per orchestrator commit) rather than
@@ -207,7 +207,7 @@ test.describe('Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate', () => {
         await estimatesApi.deleteLineItems(estimateIdForCleanup, lineItemIds, annotationGroupIds);
       } catch (e) {
         // Log loudly but do not rethrow — stale items must not mask the
-        // real test failure. Same rationale as HON-38421 / HON-38494.
+        // real test failure. Same rationale as .
         console.error(
           `[GraphicalAssemblyEditAndReTakeoff] afterEach cleanup failed — ` +
             `deleteLineItems([${lineItemIds.join(', ')}]) from estimate ` +
@@ -243,6 +243,7 @@ test.describe('Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate', () => {
 
   test('edit a count assembly on a drawing-bearing estimate and re-take it off from Estimate Assemblies tab', async ({
     page,
+    envConfig,
     estimatesApi,
     sharedDrawingTakeoffEstimate,
   }) => {
@@ -263,7 +264,7 @@ test.describe('Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate', () => {
 
     // Verbatim catalog entry. Re-check if the Trimble Assemblies catalog
     // renames this entry — the search in Step 3 surfaces a clear failure.
-    const assemblyDescription = '1 x 15A S/P Switch (1/2" EMT)';
+    const assemblyDescription = envConfig.testData.trimbleAssemblyNameCount;
 
     // The " - Estimate Assembly" suffix flips the assembly's catalog from
     // TrimbleAssemblies → EstimateAssembly so the row appears in the
@@ -294,7 +295,7 @@ test.describe('Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate', () => {
     // POST …/takeofforchestrators/takeofforchestrator/assembly-line-item
     // (async 202 orchestrator endpoint, not the sync /v2/assemblylineitem).
     //
-    // HON-38228 race-prevention: register the response listener BEFORE
+    //  race-prevention: register the response listener BEFORE
     // calling commitViaContextMenu() so we cannot miss the 202 response.
     const assembliesTab = await estimatePage.openAssembliesTab();
     await assembliesTab.ensureTrimbleAssembliesProvider();
@@ -307,7 +308,10 @@ test.describe('Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate', () => {
     });
     await canvas.waitForReady();
 
-    const seedOrchResp = await canvas.placeCountAnnotationsAndCommit(seedCount);
+    // This test performs two orchestrator round-trips (seed + re-takeoff).
+    // The dev environment occasionally takes longer than the 90 s default;
+    // bump to 120 s to stay well within the 600 s test budget.
+    const seedOrchResp = await canvas.placeCountAnnotationsAndCommit(seedCount, undefined, 120_000);
     if (seedOrchResp.status() !== 202 || !seedOrchResp.ok()) {
       const body = await seedOrchResp.text().catch(() => '<unreadable body>');
       throw new Error(
@@ -330,7 +334,7 @@ test.describe('Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate', () => {
     // in the grid, then assert count = seedCount and that a drawing is
     // linked (drawingId ≠ "No drawing"). We don't assert `origin` here:
     // graphical commits may render a different origin label than the
-    // panel-based "Manual" used in HON-38421.
+    // panel-based "Manual" used in .
     let auditTrail = await estimatePage.openAuditTrailTab();
     await expect
       .poll(async () => auditTrail.rowByDescription(assemblyDescription).count(), {
@@ -419,7 +423,7 @@ test.describe('Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate', () => {
     // microtask batch as the triggering action — eliminates the
     // UI/network race condition where the 202/200 response could arrive
     // before Playwright's internal listener was registered
-    // (HON-38228 / HON-38499 race-prevention).
+    // ( race-prevention).
     const [editRawResponse] = await Promise.all([
       page.waitForResponse(
         (resp) =>
@@ -502,7 +506,7 @@ test.describe('Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate', () => {
     await canvas.waitForReady();
     await canvas.waitForCountTool();
 
-    const reTakeoffOrchResp = await canvas.placeCountAnnotationsAndCommit(reTakeoffCount);
+    const reTakeoffOrchResp = await canvas.placeCountAnnotationsAndCommit(reTakeoffCount, undefined, 120_000);
     if (reTakeoffOrchResp.status() !== 202 || !reTakeoffOrchResp.ok()) {
       const body = await reTakeoffOrchResp.text().catch(() => '<unreadable body>');
       throw new Error(

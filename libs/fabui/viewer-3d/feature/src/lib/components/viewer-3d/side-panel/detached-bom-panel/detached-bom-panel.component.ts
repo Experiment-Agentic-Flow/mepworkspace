@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, ViewChild } from '@angular/core';
 import { FabuiToolbarComponent, ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
@@ -83,7 +83,9 @@ export class DetachedBOMPanelComponent implements OnInit {
 
   @ViewChild(BomGridComponent, { static: false }) bomGrid!: BomGridComponent;
 
-  readonly headerTools: readonly ToolbarToolId[] = ['attach', 'refresh'];
+  readonly headerTools = computed<readonly ToolbarToolId[]>(() => {
+    return ['attach', 'refresh'];
+  });
 
   ngOnInit(): void {
     this.setDetachedWindowState(true);

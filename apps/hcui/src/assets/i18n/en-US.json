@@ -917,7 +917,8 @@
       "addTagFail": "Failed to add tag",
       "deleteTagFail": "Failed to delete tag",
       "addTagSuccess": "Tag successfully added",
-      "deleteTagSuccess": "Tag successfully deleted"
+      "deleteTagSuccess": "Tag successfully deleted",
+      "saveTagFail": "Failed to save tag"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Tag name is required",

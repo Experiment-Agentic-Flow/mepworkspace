@@ -178,7 +178,8 @@ export const saveCalculations = createAction(
   props<{ fileId: string; calculations: FileCalculation[]; primaryKeyTargetFields: string[] }>()
 );
 export const saveCalculationsSuccess = createAction(
-  '[FileProcessing Calculations Step Page] Save Calculations Success'
+  '[FileProcessing Calculations Step Page] Save Calculations Success',
+  props<{ calculations: FileCalculation[] }>()
 );
 export const saveCalculationsFailure = createAction(
   '[FileProcessing Calculations Step Page] Save Calculations Failure',

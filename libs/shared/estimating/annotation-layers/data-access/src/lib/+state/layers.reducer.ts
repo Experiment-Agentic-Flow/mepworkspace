@@ -180,7 +180,7 @@ const layersReducer = createReducer(
   })),
   on(LayersActions.setActiveLayer, (state, action) => {
     const activeLayerName = state.layers.find((x) => x.id === action.layerId)?.name;
-    if (!activeLayerName) {
+    if (!activeLayerName || state.activeLayerName === activeLayerName) {
       return state;
     }
 

@@ -59,7 +59,7 @@ import { AssemblyTakeoffPanelPage } from './assembly-takeoff-panel.page';
  *                                `components/takeoff-search/`
  *                                `takeoff-search.component.ts`)
  *
- *  - Drilldown / category-tree (HON-38420):
+ *  - Drilldown / category-tree:
  *    - Filter-panel host:        `#filter-panel-view`
  *    - DevExtreme TreeList host: `#categoryTreeList`
  *    - Rows:                     `.dx-treelist-rowsview .dx-row`
@@ -182,7 +182,7 @@ export class AssembliesTabPage extends BasePage {
    *
    * Why first-row only
    *   The walker / search path always selects the first row (per
-   *   HON-38340 contract), so the test only ever needs to read this
+   *    contract), so the test only ever needs to read this
    *   ONE row's takeoff type. A generic "any row" reader would be
    *   trivial to add later (parameterise `data-test-row`) but is
    *   YAGNI for the current scenarios.
@@ -205,14 +205,14 @@ export class AssembliesTabPage extends BasePage {
    * `filterCategoriesSupported = true` (Trimble Assemblies does). Hosts
    * the {@link drilldownTree} child.
    *
-   * Used by HON-38420 (drilldown navigation) — HON-38340's search path
+   * Used by  (drilldown navigation) — 's search path
    * does not interact with this surface.
    */
   readonly filterPanel: Locator;
 
   /**
    * DevExtreme `<dx-tree-list>` host for the category drilldown
-   * (HON-38420). NOT a Material accordion or mat-tree — verified
+   *. NOT a Material accordion or mat-tree — verified
    * against `libs/shared/content/unified-search/ui/src/lib/`
    * `default-components/search-filter-tree/`
    * `search-filter-tree.component.html:7-24`.
@@ -248,7 +248,7 @@ export class AssembliesTabPage extends BasePage {
     // therefore combine them into a single attribute-selector chain
     // rather than two stacked `.locator(...)` calls (which are
     // descendant-of and would never resolve siblings on the same
-    // element). The first probe run (HON-38420 run 7) failed exactly
+    // element). The first probe run ( run 7) failed exactly
     // here — that fix is in place now.
     //
     // We anchor on the results-panel-scoped `#resultsGrid` (the DX
@@ -272,7 +272,7 @@ export class AssembliesTabPage extends BasePage {
     // more REAL rows appeared. `.dx-data-row` (without
     // `.dx-freespace-row`) is the canonical "actual data" filter.
     // Verified empirically on the assemblies catalog (probe run on
-    // HON-38420 showed 9 data rows × 1 freespace row × 2 = 18 total
+    //  showed 9 data rows × 1 freespace row × 2 = 18 total
     // `.dx-row` matches before any expansion).
     this.drilldownRows = this.drilldownTree.locator('.dx-treelist-rowsview .dx-data-row');
   }
@@ -468,7 +468,7 @@ export class AssembliesTabPage extends BasePage {
    * Why `pressSequentially` and not `fill`
    *   The `<input id="contentSearchInput">` is a plain HTML input, so
    *   `fill` would work for the value-write itself — but the assembly
-   *   description in HON-38340 contains a `"` (double-quote)
+   *   description in  contains a `"` (double-quote)
    *   character, and `fill` is more vulnerable to input-event-debounce
    *   races than `pressSequentially` on inputs that re-evaluate
    *   placeholder / clear-button state on every keystroke. We use
@@ -533,8 +533,8 @@ export class AssembliesTabPage extends BasePage {
    *
    * Why this exists alongside {@link selectFirstResult}
    *   `selectFirstResult` is the right tool when the test doesn't care
-   *   which row it picks (HON-38340's drilldown scenario). When a test
-   *   needs a SPECIFIC assembly (e.g. the HON-38421 seed flow needs
+   *   which row it picks ('s drilldown scenario). When a test
+   *   needs a SPECIFIC assembly (e.g. the  seed flow needs
    *   `1 x 15A S/P Switch (1/2" EMT)` exactly), relying on first-result
    *   is fragile — a future catalog update that inserts another match
    *   above the target row would silently shift the test onto the wrong
@@ -611,14 +611,14 @@ export class AssembliesTabPage extends BasePage {
    *
    * When to use {@link selectResultByDescription} instead
    *   First-result is the deterministic choice when the test doesn't
-   *   care WHICH row it picks (e.g. HON-38340's drilldown probe). If
+   *   care WHICH row it picks (e.g. 's drilldown probe). If
    *   you need a specific assembly, prefer
    *   `selectResultByDescription` so a catalog reorder fails the test
    *   loudly instead of silently switching the seed.
    *
    * Strict-mode handling
    *   `.first()` keeps the locator strict-mode safe; we never need to
-   *   target a row past the first because HON-38340 specifies the
+   *   target a row past the first because  specifies the
    *   "first result" as the deterministic choice.
    */
   async selectFirstResult(): Promise<void> {
@@ -798,7 +798,7 @@ export class AssembliesTabPage extends BasePage {
       // pattern that DevExtreme TreeList implements) rather than the
       // `.dx-treelist-collapsed` / `.dx-treelist-expanded` icon
       // CSS classes. The icon classes proved unreliable on this
-      // catalog: empirical probing on HON-38420 showed the icon
+      // catalog: empirical probing on  showed the icon
       // classes do not always reflect the row's actual state (the
       // explanation is that DevExtreme renders BOTH icon elements
       // and toggles visibility rather than class, so an icon-class
@@ -839,7 +839,7 @@ export class AssembliesTabPage extends BasePage {
         //
         // We do NOT poll for total row count growth here. DevExtreme
         // TreeList runs in VIRTUALIZED scrolling mode in this app
-        // (verified empirically — see the HON-38420 probe run):
+        // (verified empirically — see the  probe run):
         // when a container expands and the new children push siblings
         // below the viewport, those siblings are unmounted from the
         // DOM by the virtualizer. The total `.dx-data-row` count can
@@ -883,7 +883,7 @@ export class AssembliesTabPage extends BasePage {
         // than counting rows globally
         //   Virtualization (DevExtreme TreeList in this app
         //   renders in virtual scrolling mode — verified
-        //   empirically on the HON-38420 probe run) makes
+        //   empirically on the  probe run) makes
         //   "total row count" an unreliable signal: expanding a
         //   container can ADD or REMOVE rows from the DOM
         //   depending on viewport size and scroll position.

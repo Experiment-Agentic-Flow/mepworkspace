@@ -6,6 +6,13 @@
   display: none;
 }
 
+// Without this, the columnOperationsPending spinner rendered inside #gridDiv would cover 
+// the entire viewport - including the Add Base/User Rate Column toolbar buttons above the grid.
+.column-ops-spinner-scope {
+  position: relative;
+  contain: layout;
+}
+
 .box-system {
   border-radius: 2px;
   box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);

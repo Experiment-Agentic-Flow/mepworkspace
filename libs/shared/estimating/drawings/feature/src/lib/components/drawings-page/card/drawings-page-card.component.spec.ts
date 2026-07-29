@@ -29,6 +29,8 @@ describe('DrawingsPageCardComponent', () => {
       selectedDrawingIds,
       allActiveDrawings,
       setSelectedDrawingIds: jest.fn(),
+      toggleRangeSelectionAcrossFilteredDrawings: jest.fn(),
+      toggleSelectedDrawing: jest.fn(),
     });
 
     await TestBed.configureTestingModule({
@@ -75,21 +77,22 @@ describe('DrawingsPageCardComponent', () => {
     expect(fixture.debugElement.query(By.css('mep-drawings-page-card-scale'))).toBeNull();
   });
 
-  it('should add the drawing to the selection when it is not selected', () => {
+  it('should toggle drawing selection when *not* holding shift', () => {
     const subject = createComponent('digital-1');
 
-    subject.toggleDrawingSelection();
+    const pointerEvent = new MouseEvent('mousedown', { shiftKey: false }) as PointerEvent;
+    subject.onSelectionCheckboxClick(pointerEvent);
 
-    expect(drawingsFacade.setSelectedDrawingIds).toHaveBeenCalledWith(new Set(['digital-1']));
+    expect(drawingsFacade.toggleSelectedDrawing).toHaveBeenCalledWith('digital-1');
   });
 
-  it('should remove the drawing from the selection when it is already selected', () => {
-    selectedDrawingIds.set(new Set(['digital-1', 'no-drawing-1']));
+  it('should toggle *range* drawing selection when holding shift', () => {
     const subject = createComponent('digital-1');
 
-    subject.toggleDrawingSelection();
+    const pointerEvent = new MouseEvent('mousedown', { shiftKey: true }) as PointerEvent;
+    subject.onSelectionCheckboxClick(pointerEvent);
 
-    expect(drawingsFacade.setSelectedDrawingIds).toHaveBeenCalledWith(new Set(['no-drawing-1']));
+    expect(drawingsFacade.toggleRangeSelectionAcrossFilteredDrawings).toHaveBeenCalledWith('digital-1');
   });
 
   it('should apply the selected host class when the drawing is selected', () => {

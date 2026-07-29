@@ -12,10 +12,10 @@ import { EstimatePage } from '../../pages/estimate.page';
 import { generateRunId } from '../../utils/run-id';
 
 /**
- * HON-38322 — Length-based Estimate Item Takeoff via UI (with pricing,
+ *  — Length-based Estimate Item Takeoff via UI (with pricing,
  * labor, and audit-trail validation).
  *
- * Builds on HON-38253's shared infrastructure (sharedTakeoffEstimate
+ * Builds on 's shared infrastructure (sharedTakeoffEstimate
  * fixture, EstimateItemsTabPage, AuditTrailGridPage,
  * CreateTakeoffItemPanelPage) and exercises the length-based variant of
  * the takeoff flow.
@@ -28,7 +28,7 @@ import { generateRunId } from '../../utils/run-id';
  *   2. Double-click the estimate, open the "Estimate Item" tab.
  *   3. Click Create Item, select measure type "length", fill description
  *      + length + price + price unit + labor + labor unit, then Commit.
- *      Mirroring HON-38253's count-based behaviour, the Create + Takeoff
+ *      Mirroring 's count-based behaviour, the Create + Takeoff
  *      panel's Commit IS the takeoff event — the audit-trail row is
  *      hydrated as part of the create transaction, so no separate
  *      "click Takeoff → enter length → Commit" cycle is needed.
@@ -101,7 +101,7 @@ test.describe('Estimate Item Takeoff — length-based (UI)', () => {
     const laborUnit = '50';
 
     // Step 2 — Land on /all-estimates and double-click the seeded estimate
-    // to reach /estimate-takeoff. Same orchestration chain HON-38253
+    // to reach /estimate-takeoff. Same orchestration chain 
     // documents at length; see estimate-item-takeoff.spec.ts for the full
     // resolver-cancel rationale.
     const allEstimatesPage = new AllEstimatesPage(page);
@@ -117,7 +117,7 @@ test.describe('Estimate Item Takeoff — length-based (UI)', () => {
     // field the ticket calls out: description + length + price + price
     // unit + labor + labor unit). Capture the create POST BEFORE clicking
     // Commit so the listener is registered before the request fires
-    // (HON-38228 race-prevention pattern).
+    // ( race-prevention pattern).
     //
     // The predicate intentionally matches on URL + method only, NOT on
     // status. Including `resp.status() >= 200 && < 300` here would mean
@@ -177,10 +177,10 @@ test.describe('Estimate Item Takeoff — length-based (UI)', () => {
     // + Takeoff commit. For length-based items the relevant numeric
     // columns are `length` (instead of `count`), and the price/labor
     // columns now carry the values we typed (instead of backend zeros
-    // as in the HON-38253 count-only scenario).
+    // as in the  count-only scenario).
     //
     // Hidden columns and WBS-extended columns are intentionally not
-    // verified — same rationale as HON-38253 (see its spec markdown).
+    // verified — same rationale as  (see its spec markdown).
     const auditTrail = await estimatePage.openAuditTrailTab();
 
     // Row-existence gate: a fast pre-check that produces a clearer
@@ -268,7 +268,7 @@ test.describe('Estimate Item Takeoff — length-based (UI)', () => {
             normalized[field] = snapshot[field];
           }
           for (const field of numericFields) {
-            // Empty string → 0 mirrors HON-38253's contract: an empty
+            // Empty string → 0 mirrors 's contract: an empty
             // cell on the length-based row means "no value", which we
             // treat as numeric zero so the diff stays readable.
             normalized[field] = snapshot[field] === '' ? 0 : Number(snapshot[field]);

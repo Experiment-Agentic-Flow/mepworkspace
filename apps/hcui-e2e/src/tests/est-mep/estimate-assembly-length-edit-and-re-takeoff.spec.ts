@@ -17,10 +17,10 @@ import {
 } from '../../utils/audit-trail-assertions';
 
 /**
- * HON-38422 — Edit a length-based Trimble assembly takeoff and re-take it
+ *  — Edit a length-based Trimble assembly takeoff and re-take it
  * off from the Estimate Assemblies tab (with audit-trail validation).
  *
- * Mirrors HON-38421 (`estimate-assembly-edit-and-re-takeoff.spec.ts`) with
+ * Mirrors  (`estimate-assembly-edit-and-re-takeoff.spec.ts`) with
  * the measure axis switched from count to length. The assembly under test is
  * `12 x 3" EB Duct Bank` — a length-only assembly whose count input is fully
  * disabled.
@@ -29,7 +29,7 @@ import {
  * returns `{ header: { id, itemDescription, ... }, components: [...] }` — both
  * seed and re-takeoff use this path. The edit endpoint
  * (`/estimatelineitem/v2/assemblylineitem/update`) returns `{ id }` (flat),
- * the same shape used by the count-based HON-38421 spec.
+ * the same shape used by the count-based  spec.
  *
  * UI steps:
  *   2. Navigate to Estimate detail.
@@ -75,6 +75,7 @@ test.describe('Estimate Assembly Length Edit + Re-Takeoff (UI)', () => {
 
   test('edit a length assembly takeoff and re-take it off from Estimate Assemblies tab', async ({
     page,
+    envConfig,
     sharedTakeoffEstimate,
     estimatesApi,
     lineItemCleanup,
@@ -95,15 +96,15 @@ test.describe('Estimate Assembly Length Edit + Re-Takeoff (UI)', () => {
     const reTakeoffLength = '20';
 
     // Length-only assembly. Count input is fully disabled for this type.
-    const assemblyDescription = '12 x 3" EB Duct Bank';
+    const assemblyDescription = envConfig.testData.trimbleAssemblyNameDuct;
 
-    // " - Estimate Assembly" suffix mirrors HON-38421 convention:
+    // " - Estimate Assembly" suffix mirrors  convention:
     // self-documenting in screenshots, ASCII-only, no collision with the
     // library description. The description mutation flips catalog →
     // EstimateAssembly, making the row visible in the Estimate Assemblies tab.
     //
     // Uniqueness note: the base assemblyDescription ('12 x 3" EB Duct Bank')
-    // is distinct from HON-38421's ('1 x 15A S/P Switch (1/2" EMT)'), so
+    // is distinct from 's ('1 x 15A S/P Switch (1/2" EMT)'), so
     // the two editedDescriptions are disjoint and concurrent runs of both
     // specs against the same shared estimate cannot collide on audit-trail
     // row counts. If this assembly is ever reused in another spec, append
@@ -125,10 +126,10 @@ test.describe('Estimate Assembly Length Edit + Re-Takeoff (UI)', () => {
     await assembliesTab.search(assemblyDescription);
     await assembliesTab.selectResultByDescription(assemblyDescription);
 
-    // HON-38228 pattern: register listener BEFORE clickTakeoff.
+    //  pattern: register listener BEFORE clickTakeoff.
     //
     // Endpoint: POST /estimatelineitem/v1/{estimateId}/assemblies/create
-    // TODO(HON-38422): the v1/v2 endpoint split (v1 for create, v2 for
+    // TODO: the v1/v2 endpoint split (v1 for create, v2 for
     // update) was discovered via browser Network-tab inspection and is not
     // documented in an authoritative API contract. If the backend team
     // ever migrates the create path to v2 (or introduces v3), these
@@ -196,7 +197,7 @@ test.describe('Estimate Assembly Length Edit + Re-Takeoff (UI)', () => {
     await auditTrail.selectRowByDescription(assemblyDescription);
 
     // Endpoint: POST /estimatelineitem/v2/assemblylineitem/update
-    // The edit flow uses v2 (same as HON-38421); only create uses v1.
+    // The edit flow uses v2 (same as ); only create uses v1.
     const editResponsePromise = page.waitForResponse(
       (resp) =>
         /\/estimatelineitem\/v2\/assemblylineitem\/update(?:\?|$)/.test(resp.url()) &&

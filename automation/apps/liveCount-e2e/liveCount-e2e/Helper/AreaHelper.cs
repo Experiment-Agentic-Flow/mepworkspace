@@ -91,7 +91,7 @@ namespace liveCount_e2e.Helper
 
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _waitHelper.WaitUntilUrlContains("settings");
-      _userSettingsHelper.Click90DegreePolarIfNotAlreadySelected();
+      _userSettingsHelper.ClickAngleIntervalOptionIfNotAlreadySelected("90°");
       _headerPage.ClickGoBackLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
@@ -128,7 +128,7 @@ namespace liveCount_e2e.Helper
     {
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _waitHelper.WaitUntilUrlContains("settings");
-      _userSettingsHelper.Click90DegreePolarIfNotAlreadySelected();
+      _userSettingsHelper.ClickAngleIntervalOptionIfNotAlreadySelected("90°");
       _headerPage.ClickGoBackLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");

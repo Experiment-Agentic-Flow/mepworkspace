@@ -485,7 +485,7 @@ export class Estimates {
    * @param lineItemIds - One or more line item ids to delete.
    * @param annotationGroupIds - Annotation group ids linked to the line
    *   items (empty array when the line items have no graphical takeoff,
-   *   which is the case for HON-38253's count-only items).
+   *   which is the case for 's count-only items).
    */
   async deleteLineItems(
     estimateId: string,
@@ -509,7 +509,7 @@ export class Estimates {
 
   /**
    * Convenience wrapper around {@link deleteLineItems} for the common
-   * "delete one line item, no annotations" case Step 7 of HON-38253 needs.
+   * "delete one line item, no annotations" case Step 7 of  needs.
    */
   async deleteLineItem(estimateId: string, lineItemId: string): Promise<void> {
     await this.deleteLineItems(estimateId, [lineItemId]);
