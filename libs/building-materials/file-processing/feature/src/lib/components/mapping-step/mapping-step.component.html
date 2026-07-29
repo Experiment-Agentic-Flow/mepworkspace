@@ -11,8 +11,8 @@
     >
       <dxo-data-grid-paging [enabled]="false"></dxo-data-grid-paging>
       <dxi-data-grid-column
-        caption="Source File Field"
         cellTemplate="sourceFieldCellTemplate"
+        headerCellTemplate="sourceFieldHeaderTemplate"
         dataField="sourceField"
         [minWidth]="280"
       ></dxi-data-grid-column>
@@ -130,7 +130,12 @@
               </div>
 
               <div *dxTemplate="let tag of 'customTagTemplate'" class="dx-tag-content d-flex flex-row">
-                <span>{{ tag.name }}</span>
+                @if (tag.name === IGNORE_TARGET_FIELD.name) {
+                  <span class="ignore-field-icon"></span>
+                  <span>Ignore</span>
+                } @else {
+                  <span>{{ tag.name }}</span>
+                }
                 @if (tag.required) {
                   <span class="required-asterisk">*</span>
                 }
@@ -171,14 +176,23 @@
 
       <div *dxTemplate="let cell of 'originCellTemplate'">
         <div [class]="'origin-cell ' + (cell.value?.toLowerCase() || '')">
-          <modus-wc-icon
-            custom-class="origin-icon mr-1"
-            size="xs"
-            [name]="MAPPING_STEP_ORIGIN_ICON[cell.value]"
-            [variant]="cell.value === mappingOrigin.Manual ? 'solid' : 'outlined'"
-          ></modus-wc-icon>
+          @if (cell.value === mappingOrigin.Ai) {
+            <span class="ai-mapped-by-icon"></span>
+          } @else {
+            <modus-wc-icon
+              custom-class="origin-icon mr-1"
+              size="xs"
+              [name]="MAPPING_STEP_ORIGIN_ICON[cell.value]"
+              [variant]="cell.value === mappingOrigin.Manual ? 'solid' : 'outlined'"
+            ></modus-wc-icon>
+          }
           <span class="origin-label">{{ cell.value }}</span>
         </div>
+      </div>
+
+      <div *dxTemplate="let _ of 'sourceFieldHeaderTemplate'" class="source-field-header">
+        <span>Source File Field</span>
+        <span class="source-field-count">({{ filteredMappingRows().length }})</span>
       </div>
     </dx-data-grid>
   </div>
