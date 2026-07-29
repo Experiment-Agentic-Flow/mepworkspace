@@ -796,14 +796,12 @@ describe('EstimateCloseoutQuotesComponent', () => {
         component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
         component.mepGrid.dxGrid.instance.saveEditData = jest.fn().mockResolvedValue(undefined);
         component.mepGrid.dxGrid.instance.repaint = jest.fn();
-        component.mepGrid.dxGrid.instance.getVisibleRows = jest
-          .fn()
-          .mockReturnValue([
-            {
-              isNewRow: true,
-              data: { cost: 100, tax: 5, overhead: 10, markup: 2, costAdjPercent: 0, costAdjAmount: 0 },
-            },
-          ]);
+        component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
+          {
+            isNewRow: true,
+            data: { cost: 100, tax: 5, overhead: 10, markup: 2, costAdjPercent: 0, costAdjAmount: 0 },
+          },
+        ]);
 
         component.gridOptions.onEditorPreparing(editorPreparingEvent);
 
@@ -997,14 +995,12 @@ describe('EstimateCloseoutQuotesComponent', () => {
 
         const event = buildEvent(component);
         component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
-        component.mepGrid.dxGrid.instance.getVisibleRows = jest
-          .fn()
-          .mockReturnValue([
-            {
-              isNewRow: true,
-              data: { cost: null, costAdjPercent: null, costAdjAmount: null, tax: null, overhead: null, markup: null },
-            },
-          ]);
+        component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
+          {
+            isNewRow: true,
+            data: { cost: null, costAdjPercent: null, costAdjAmount: null, tax: null, overhead: null, markup: null },
+          },
+        ]);
         component.gridOptions.onEditorPreparing(event);
 
         const enterEvent = {

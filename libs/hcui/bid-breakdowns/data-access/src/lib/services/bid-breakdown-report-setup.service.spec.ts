@@ -119,9 +119,7 @@ describe('BidBreakdownReportSetupService', () => {
 
       service.initialize();
 
-      expect(reportsFacade.getReportEmbedConfig).toHaveBeenCalledWith(
-        '/bidbreakdown/bidBreakdownUnitPriceEmbedConfig'
-      );
+      expect(reportsFacade.getReportEmbedConfig).toHaveBeenCalledWith('/bidbreakdown/bidBreakdownUnitPriceEmbedConfig');
     });
 
     it('should dispatch getReportEmbedConfig with the standard endpoint when no definition is selected', () => {

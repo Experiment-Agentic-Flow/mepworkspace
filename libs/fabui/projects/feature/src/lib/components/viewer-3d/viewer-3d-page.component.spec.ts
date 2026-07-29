@@ -172,14 +172,10 @@ describe('Viewer3DPageComponent', () => {
 
     createAssemblySuccessSubject.next({ assembly: { name: 'Test Assembly' } as IAssembly });
 
-    expect(translocoService.translate).toHaveBeenCalledWith(
-      'projects.viewer3d.toast.assemblyCreated',
-      { name: 'Test Assembly' }
-    );
-    expect(toastService.success).toHaveBeenCalledWith(
-      'Assembly created successfully',
-      'toastSuccess-assemblyCreated'
-    );
+    expect(translocoService.translate).toHaveBeenCalledWith('projects.viewer3d.toast.assemblyCreated', {
+      name: 'Test Assembly',
+    });
+    expect(toastService.success).toHaveBeenCalledWith('Assembly created successfully', 'toastSuccess-assemblyCreated');
     expect(component.isAssembliesCreateFormVisible()).toBe(false);
   });
 
@@ -187,7 +183,7 @@ describe('Viewer3DPageComponent', () => {
     viewer3DFacade.getProperties.mockRejectedValue(new Error('viewer error'));
 
     selectionSubject.next([{ modelId: 'model-1', entities: [{ entityId: 1, guid: 'guid-1' }] }] as Fab3DSelectionRef[]);
-    await new Promise(resolve => setTimeout(resolve, 0));
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(component.selectionLoading()).toBe(false);
   });
@@ -221,14 +217,10 @@ describe('Viewer3DPageComponent', () => {
 
     updateAssemblySuccessSubject.next({ assembly });
 
-    expect(translocoService.translate).toHaveBeenCalledWith(
-      'projects.viewer3d.toast.assemblyUpdated',
-      { name: 'Updated Assembly' }
-    );
-    expect(toastService.success).toHaveBeenCalledWith(
-      'Assembly created successfully',
-      'toastSuccess-assemblyUpdated'
-    );
+    expect(translocoService.translate).toHaveBeenCalledWith('projects.viewer3d.toast.assemblyUpdated', {
+      name: 'Updated Assembly',
+    });
+    expect(toastService.success).toHaveBeenCalledWith('Assembly created successfully', 'toastSuccess-assemblyUpdated');
     expect(component.isFormVisible()).toBe(false);
   });
 
@@ -316,8 +308,6 @@ describe('Viewer3DPageComponent', () => {
     expect(component.isPanelOpen()).toBe(false);
   });
 
-
-
   it('should show assemblies create form and enter creation mode', () => {
     component.showAssembliesCreateForm();
 
@@ -390,7 +380,7 @@ describe('Viewer3DPageComponent', () => {
     selectionSubject.next([
       { modelId: 'model-2', entities: [{ entityId: 42, guid: 'abc-123' }] },
     ] as Fab3DSelectionRef[]);
-    await new Promise(resolve => setTimeout(resolve, 0));
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(component.selectedParts()).toHaveLength(1);
     expect(component.selectedParts()[0]).toMatchObject({
@@ -405,13 +395,11 @@ describe('Viewer3DPageComponent', () => {
 
   it('should clear selected parts and stop loading when selection becomes empty', async () => {
     viewer3DFacade.getProperties.mockResolvedValue({ productName: 'Part' });
-    selectionSubject.next([
-      { modelId: 'model-1', entities: [{ entityId: 1, guid: 'g1' }] },
-    ] as Fab3DSelectionRef[]);
-    await new Promise(resolve => setTimeout(resolve, 0));
+    selectionSubject.next([{ modelId: 'model-1', entities: [{ entityId: 1, guid: 'g1' }] }] as Fab3DSelectionRef[]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     selectionSubject.next([]);
-    await new Promise(resolve => setTimeout(resolve, 0));
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(component.selectedParts()).toHaveLength(0);
     expect(component.selectionLoading()).toBe(false);
@@ -420,9 +408,15 @@ describe('Viewer3DPageComponent', () => {
   it('should filter out excluded guids from formSelectedParts', async () => {
     viewer3DFacade.getProperties.mockResolvedValue({ productName: 'Part' });
     selectionSubject.next([
-      { modelId: 'model-1', entities: [{ entityId: 1, guid: 'g1' }, { entityId: 2, guid: 'g2' }] },
+      {
+        modelId: 'model-1',
+        entities: [
+          { entityId: 1, guid: 'g1' },
+          { entityId: 2, guid: 'g2' },
+        ],
+      },
     ] as Fab3DSelectionRef[]);
-    await new Promise(resolve => setTimeout(resolve, 0));
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     component.onRemoveSelectedPart({ modelId: 'model-1', guid: 'g1' });
 

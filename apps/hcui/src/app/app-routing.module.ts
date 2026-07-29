@@ -451,10 +451,7 @@ export const appRoutes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLIES,
-    canActivate: [
-      canActivateWithValidAuthentication,
-      canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
-    ],
+    canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
     component: AssembliesComponent,
     data: {
       breadcrumb: { skip: true },

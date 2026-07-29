@@ -87,7 +87,9 @@ describe('AutocountFacade', () => {
 
   describe('reviewDraft', () => {
     it('should expose the draft style and layer ids from the store', () => {
-      jest.spyOn(store as any, 'selectSignal').mockReturnValue(signal({ styleId: 'style-id', layerId: 'layer-id' }) as any);
+      jest
+        .spyOn(store as any, 'selectSignal')
+        .mockReturnValue(signal({ styleId: 'style-id', layerId: 'layer-id' }) as any);
 
       autocountFacade = TestBed.inject(AutocountFacade);
 

@@ -1,5 +1,6 @@
 jest.mock('@hcworkspace/fabui/shared/common/ui', () => {
-  const { Component, Input, Output, EventEmitter, forwardRef } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  const { Component, Input, Output, EventEmitter, forwardRef } =
+    jest.requireActual<typeof import('@angular/core')>('@angular/core');
   const { NG_VALUE_ACCESSOR } = jest.requireActual<typeof import('@angular/forms')>('@angular/forms');
 
   @Component({
@@ -60,7 +61,8 @@ jest.mock('@hcworkspace/fabui/shared/common/ui', () => {
 });
 
 jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
-  const { Component, Input, Output, EventEmitter } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  const { Component, Input, Output, EventEmitter } =
+    jest.requireActual<typeof import('@angular/core')>('@angular/core');
 
   @Component({ selector: 'fabui-test-modus-wc-text-input', standalone: true, template: '' })
   class ModusWcTextInput {
@@ -206,7 +208,10 @@ describe('AssemblyCreationFormComponent', () => {
           translocoConfig: { availableLangs: ['en-US'], defaultLang: 'en-US' },
         }),
       ],
-      providers: [{ provide: WorkPackagesService, useValue: mockWorkPackagesService }, { provide: PickListFacade, useValue: mockPickListFacade }],
+      providers: [
+        { provide: WorkPackagesService, useValue: mockWorkPackagesService },
+        { provide: PickListFacade, useValue: mockPickListFacade },
+      ],
     })
       .overrideComponent(AssemblyCreationFormComponent, {
         set: {
@@ -286,7 +291,7 @@ describe('AssemblyCreationFormComponent', () => {
             </section>
           `,
           imports: [TranslocoModule, FabuiModusWcText, FabuiModusWcNumber, FabuiModusWcSelect, ModusWcButton],
-        providers: [
+          providers: [
             {
               provide: TRANSLOCO_SCOPE,
               useValue: { scope: 'assemblies', loader: { 'en-US': () => Promise.resolve({}) } },
@@ -474,9 +479,7 @@ describe('AssemblyCreationFormComponent', () => {
   it('should add a catalog material via onAddFromCatalog', () => {
     fixture.componentRef.setInput('mode', 'create');
     fixture.componentRef.setInput('creationDefaults', { prefix: 'SP', nextNumber: 1 });
-    fixture.componentRef.setInput('selectedParts', [
-      createSelectedPart({ guid: 'guid-1', rawMaterial: 'PVC' }),
-    ]);
+    fixture.componentRef.setInput('selectedParts', [createSelectedPart({ guid: 'guid-1', rawMaterial: 'PVC' })]);
     fixture.detectChanges();
 
     expect(component.selectedMaterials()).toEqual(['PVC']);
@@ -490,9 +493,7 @@ describe('AssemblyCreationFormComponent', () => {
   it('should not add the same catalog material twice via onAddFromCatalog', () => {
     fixture.componentRef.setInput('mode', 'create');
     fixture.componentRef.setInput('creationDefaults', { prefix: 'SP', nextNumber: 1 });
-    fixture.componentRef.setInput('selectedParts', [
-      createSelectedPart({ guid: 'guid-1', rawMaterial: 'PVC' }),
-    ]);
+    fixture.componentRef.setInput('selectedParts', [createSelectedPart({ guid: 'guid-1', rawMaterial: 'PVC' })]);
     fixture.detectChanges();
 
     component.onAddFromCatalog('Carbon');
@@ -505,9 +506,7 @@ describe('AssemblyCreationFormComponent', () => {
   it('should exclude active materials from availableToAdd', () => {
     fixture.componentRef.setInput('mode', 'create');
     fixture.componentRef.setInput('creationDefaults', { prefix: 'SP', nextNumber: 1 });
-    fixture.componentRef.setInput('selectedParts', [
-      createSelectedPart({ guid: 'guid-1', rawMaterial: 'PVC' }),
-    ]);
+    fixture.componentRef.setInput('selectedParts', [createSelectedPart({ guid: 'guid-1', rawMaterial: 'PVC' })]);
     fixture.detectChanges();
 
     expect(component.availableToAdd()).not.toContain('PVC');
@@ -600,7 +599,13 @@ describe('AssemblyCreationFormComponent', () => {
 
   it('should derive statusOptions from the assemblyStatus picklist', () => {
     picklistSubject.next([
-      { name: 'assemblyStatus', items: [{ value: 'none', label: 'None' }, { value: 'fabricated', label: 'Fabricated' }] },
+      {
+        name: 'assemblyStatus',
+        items: [
+          { value: 'none', label: 'None' },
+          { value: 'fabricated', label: 'Fabricated' },
+        ],
+      },
     ]);
 
     expect(component.statusOptions()).toEqual([
@@ -655,7 +660,22 @@ describe('AssemblyCreationFormComponent', () => {
   });
 
   it('should allow digits and navigation keys in onNumberKeyDown', () => {
-    const allowed = ['1', '9', '0', 'Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+    const allowed = [
+      '1',
+      '9',
+      '0',
+      'Backspace',
+      'Delete',
+      'Tab',
+      'Escape',
+      'Enter',
+      'ArrowLeft',
+      'ArrowRight',
+      'ArrowUp',
+      'ArrowDown',
+      'Home',
+      'End',
+    ];
     for (const key of allowed) {
       const event = new KeyboardEvent('keydown', { key, cancelable: true });
       component.onNumberKeyDown(event);
@@ -678,8 +698,6 @@ describe('AssemblyCreationFormComponent', () => {
     expect(event.defaultPrevented).toBe(false);
   });
 
-
-
   it('should cycle colors with default key when projectId is empty', () => {
     fixture.componentRef.setInput('mode', 'create');
     fixture.componentRef.setInput('projectId', '');
@@ -692,12 +710,8 @@ describe('AssemblyCreationFormComponent', () => {
     component.onSubmit();
     component.onSubmit();
 
-    expect(submitSpy.mock.calls[0][0]).toEqual(
-      expect.objectContaining({ color: '#E63946' })
-    );
-    expect(submitSpy.mock.calls[1][0]).toEqual(
-      expect.objectContaining({ color: '#2196F3' })
-    );
+    expect(submitSpy.mock.calls[0][0]).toEqual(expect.objectContaining({ color: '#E63946' }));
+    expect(submitSpy.mock.calls[1][0]).toEqual(expect.objectContaining({ color: '#2196F3' }));
   });
 
   it('should initialize selectedWorkPackage as null', () => {
@@ -719,9 +733,7 @@ describe('AssemblyCreationFormComponent', () => {
     const submitSpy = jest.spyOn(component.submitted, 'emit');
     component.onSubmit();
 
-    expect(submitSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ workPackageId: 'wp-123' })
-    );
+    expect(submitSpy).toHaveBeenCalledWith(expect.objectContaining({ workPackageId: 'wp-123' }));
   });
 
   it('should omit workPackageId from create submit payload when empty', () => {
@@ -734,7 +746,7 @@ describe('AssemblyCreationFormComponent', () => {
     const submitSpy = jest.spyOn(component.submitted, 'emit');
     component.onSubmit();
 
-    const payload = (submitSpy.mock.calls[0][0] as Record<string, unknown>);
+    const payload = submitSpy.mock.calls[0][0] as Record<string, unknown>;
     expect(payload['workPackageId']).toBeUndefined();
   });
 

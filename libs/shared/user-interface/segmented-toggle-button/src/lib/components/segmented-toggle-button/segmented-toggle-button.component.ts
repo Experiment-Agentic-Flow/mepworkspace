@@ -6,7 +6,7 @@ import { DxTooltipComponent } from 'devextreme-angular';
   templateUrl: './segmented-toggle-button.component.html',
   styleUrls: ['./segmented-toggle-button.component.scss'],
   standalone: true,
-  imports: [DxTooltipComponent]
+  imports: [DxTooltipComponent],
 })
 export class SegmentedToggleButtonComponent {
   readonly isActive = input<boolean>(false);

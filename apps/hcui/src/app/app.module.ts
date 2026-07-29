@@ -94,9 +94,7 @@ import {
 } from '@hcworkspace/shared/estimating/grid-views/data-access';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 
-import {
-  SharedEstimatingFavoriteListsFeatureModule,
-} from '@hcworkspace/shared/estimating/content/favorites/feature';
+import { SharedEstimatingFavoriteListsFeatureModule } from '@hcworkspace/shared/estimating/content/favorites/feature';
 import { SharedEstimatingItemLibraryFeatureModule } from '@hcworkspace/shared/estimating/content/item-library/feature';
 import { SharedEstimatingItemLibraryUtilModule } from '@hcworkspace/shared/estimating/content/item-library/util';
 import { DrawingsNavigationService } from '@hcworkspace/shared/estimating/drawings/feature';

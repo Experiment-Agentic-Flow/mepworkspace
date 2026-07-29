@@ -2116,10 +2116,14 @@ describe('ConnectFileProcessor', () => {
         modelId: 'model-1',
         estimateId: 'est-1',
         isMetricJob: true,
-        psetDefinitions: [{ propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue }],
+        psetDefinitions: [
+          { propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue },
+        ],
         changeSetDetails: [],
         customPropertiesData: [{ elementId: 'elem-001', propertyValues: { 'cp-001': 42 } }],
-        customPropertyDefinitions: [{ id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure }],
+        customPropertyDefinitions: [
+          { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure },
+        ],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -2140,10 +2144,14 @@ describe('ConnectFileProcessor', () => {
         modelId: 'model-1',
         estimateId: 'est-1',
         isMetricJob: true,
-        psetDefinitions: [{ propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue }],
+        psetDefinitions: [
+          { propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue },
+        ],
         changeSetDetails: [],
         customPropertiesData: [],
-        customPropertyDefinitions: [{ id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure }],
+        customPropertyDefinitions: [
+          { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure },
+        ],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -2161,10 +2169,14 @@ describe('ConnectFileProcessor', () => {
         modelId: 'model-1',
         estimateId: 'est-1',
         isMetricJob: true,
-        psetDefinitions: [{ propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue }],
+        psetDefinitions: [
+          { propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue },
+        ],
         changeSetDetails: [],
         customPropertiesData: [{ elementId: 'elem-001', propertyValues: { 'cp-001': 42 } }],
-        customPropertyDefinitions: [{ id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure }],
+        customPropertyDefinitions: [
+          { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure },
+        ],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -2182,7 +2194,9 @@ describe('ConnectFileProcessor', () => {
         modelId: 'model-1',
         estimateId: 'est-1',
         isMetricJob: true,
-        psetDefinitions: [{ propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue }],
+        psetDefinitions: [
+          { propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue },
+        ],
         changeSetDetails: [],
         customPropertiesData: [{ elementId: 'elem-001', propertyValues: { 'unknown-cp': 'value' } }],
         customPropertyDefinitions: [], // No definitions
@@ -2206,13 +2220,17 @@ describe('ConnectFileProcessor', () => {
         modelId: 'model-1',
         estimateId: 'est-1',
         isMetricJob: true,
-        psetDefinitions: [{ propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue }],
+        psetDefinitions: [
+          { propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue },
+        ],
         changeSetDetails: [],
         customPropertiesData: [
           { elementId: 'elem-001', propertyValues: { 'cp-001': 10 } },
           { elementId: 'elem-002', propertyValues: { 'cp-001': 20 } },
         ],
-        customPropertyDefinitions: [{ id: 'cp-001', propertyName: 'Length', pSetName: '', propertyType: PropertyType.LengthMeasure }],
+        customPropertyDefinitions: [
+          { id: 'cp-001', propertyName: 'Length', pSetName: '', propertyType: PropertyType.LengthMeasure },
+        ],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -2233,13 +2251,17 @@ describe('ConnectFileProcessor', () => {
         modelId: 'model-1',
         estimateId: 'est-1',
         isMetricJob: true,
-        psetDefinitions: [{ propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue }],
+        psetDefinitions: [
+          { propertyName: 'Product Name', pSetName: 'Product', propertyType: PropertyType.StringValue },
+        ],
         changeSetDetails: [],
         customPropertiesData: [
           { elementId: 'elem-001', propertyValues: { 'cp-count': 5 } },
           { elementId: 'elem-002', propertyValues: { 'cp-count': 3 } },
         ],
-        customPropertyDefinitions: [{ id: 'cp-count', propertyName: 'Bolt Count', pSetName: '', propertyType: PropertyType.Count }],
+        customPropertyDefinitions: [
+          { id: 'cp-count', propertyName: 'Bolt Count', pSetName: '', propertyType: PropertyType.Count },
+        ],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);

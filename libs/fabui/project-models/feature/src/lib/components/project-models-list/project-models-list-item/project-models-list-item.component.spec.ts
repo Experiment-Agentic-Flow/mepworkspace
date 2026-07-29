@@ -242,8 +242,7 @@ describe('ProjectModelsListItemComponent', () => {
       fixture.componentRef.setInput('thumbnailUrl', 'blob:test-url');
       fixture.detectChanges();
 
-      const img: HTMLImageElement = fixture.debugElement.query(By.css('[data-testid="thumbnail-image"]'))
-        .nativeElement;
+      const img: HTMLImageElement = fixture.debugElement.query(By.css('[data-testid="thumbnail-image"]')).nativeElement;
       expect(img.src).toContain('blob:test-url');
       expect(img.alt).toBe('model.trb');
     });

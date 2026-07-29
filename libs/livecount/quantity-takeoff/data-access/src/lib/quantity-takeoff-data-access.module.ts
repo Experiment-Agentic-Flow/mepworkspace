@@ -15,7 +15,10 @@ import { CUSTOM_PROPERTIES_FEATURE_KEY } from './+state/custom-properties/custom
 import { customPropertiesReducer } from './+state/custom-properties/custom-properties.reducer';
 import { MergePropertiesEffects } from './+state/merge-properties/merge-properties.effects';
 import { MergePropertiesFacade } from './+state/merge-properties/merge-properties.facade';
-import { mergePropertiesReducer, MERGE_PROPERTIES_FEATURE_KEY } from './+state/merge-properties/merge-properties.reducer';
+import {
+  mergePropertiesReducer,
+  MERGE_PROPERTIES_FEATURE_KEY,
+} from './+state/merge-properties/merge-properties.reducer';
 
 @NgModule({
   imports: [

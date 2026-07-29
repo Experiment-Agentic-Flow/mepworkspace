@@ -359,7 +359,12 @@ export class FormulaTools {
       if (!unitCode) {
         unitWithCode = { code: '', name: '', unitTypeDisplayName: unitTypeNameOfNumber, unitTypeDefinition: '' };
       } else {
-        unitWithCode = {code: unitCode, name: '', unitTypeDisplayName: UnitTypeTypeName.Number, unitTypeDefinition: ''};
+        unitWithCode = {
+          code: unitCode,
+          name: '',
+          unitTypeDisplayName: UnitTypeTypeName.Number,
+          unitTypeDefinition: '',
+        };
       }
     }
 

@@ -62,6 +62,7 @@ git diff --name-only origin/${BASE_BRANCH}...HEAD | grep -E '^\.env'
 If any `.env*` filename appears, **immediately report a 🔴 Blocking finding** and continue the rest of the audit — do not stop.
 
 Filter the result to Playwright automation files only:
+
 - `*.spec.ts`, `*.test.ts`
 - `*.page.ts`, `*.fixture.ts`, `*.helper.ts`
 - `playwright.config.ts`
@@ -81,6 +82,7 @@ and stop.
 > Run in **Git Bash**, **WSL**, or a bash-capable shell.
 >
 > **PowerShell equivalents for all commands in this step:**
+>
 > ```powershell
 > # Fetch
 > git fetch origin
@@ -91,6 +93,7 @@ and stop.
 > # Path-based diff
 > git diff "origin/$BASE_BRANCH...HEAD" -- "tests/**/*.ts" "e2e/**/*.ts" "automation/**/*.ts" "playwright/**/*.ts"
 > ```
+>
 > Note: In PowerShell, `"*.spec.ts"` glob patterns in double quotes are passed directly to git (PowerShell does not expand them), which is the correct behaviour.
 
 Retrieve the complete diff for automation files using both extension-based and path-based patterns:
@@ -111,16 +114,16 @@ The full file read is required for duplication and isolation analysis — diff l
 
 Apply all eight detection functions defined in `.github/skills/playwright-static-analyzer/SKILL.md`:
 
-| # | Function | Focus |
-|---|---|---|
-| 1 | `DetectDebugArtifacts()` | `test.only()`, `it.only()`, `describe.only()`, `.skip()`, `test.slow()`, untagged tests, `console.log()`, `page.pause()`, `debugger` |
-| 2 | `AuditAsyncHygiene()` | Missing `await` on all Playwright actions (`click()`, `fill()`, `goto()`, `expect()`, locator methods, `waitFor*()`) |
-| 3 | `ScanForExposedSecrets()` | Hardcoded passwords, tokens, API keys, base URLs as string literals |
-| 4 | `VerifySelectorRobustness()` | Deep CSS chains, absolute XPaths, index-based selectors |
-| 5 | `CheckTestIsolation()` | Shared mutable state, missing `afterEach` cleanup, leaked browser contexts |
-| 6 | `InspectCodeDuplication()` | Repeated login flows, navigation setup, assertion blocks within the diff (≥ 5 consecutive identical statements) |
-| 7 | `DetectFlakinessPatterns()` | Time-dependent assertions, non-deterministic counts, `nth(0)` without order guarantee |
-| 8 | `CheckConfigCompliance()` | `playwright.config.ts` retries, screenshot/video/trace settings, `fullyParallel` alignment |
+| #   | Function                     | Focus                                                                                                                                |
+| --- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | `DetectDebugArtifacts()`     | `test.only()`, `it.only()`, `describe.only()`, `.skip()`, `test.slow()`, untagged tests, `console.log()`, `page.pause()`, `debugger` |
+| 2   | `AuditAsyncHygiene()`        | Missing `await` on all Playwright actions (`click()`, `fill()`, `goto()`, `expect()`, locator methods, `waitFor*()`)                 |
+| 3   | `ScanForExposedSecrets()`    | Hardcoded passwords, tokens, API keys, base URLs as string literals                                                                  |
+| 4   | `VerifySelectorRobustness()` | Deep CSS chains, absolute XPaths, index-based selectors                                                                              |
+| 5   | `CheckTestIsolation()`       | Shared mutable state, missing `afterEach` cleanup, leaked browser contexts                                                           |
+| 6   | `InspectCodeDuplication()`   | Repeated login flows, navigation setup, assertion blocks within the diff (≥ 5 consecutive identical statements)                      |
+| 7   | `DetectFlakinessPatterns()`  | Time-dependent assertions, non-deterministic counts, `nth(0)` without order guarantee                                                |
+| 8   | `CheckConfigCompliance()`    | `playwright.config.ts` retries, screenshot/video/trace settings, `fullyParallel` alignment                                           |
 
 > Note: `InspectCodeDuplication()` and `CheckConfigCompliance()` for the Local Auditor operate **within the diff scope only**.
 > Cross-codebase duplication analysis is performed by the PR Gatekeeper.
@@ -145,16 +148,19 @@ Produce the structured **Playwright Local Audit Report** defined in the Output F
 ## Strict Contracts
 
 **MUST abort** (before analysis) if:
+
 - Not inside a git repository
 - The base branch cannot be resolved locally or remotely
 
 **MUST NOT**:
+
 - Modify any source files
 - Execute any tests or browser sessions
 - Make HTTP requests to external services or execute browser automation during the audit
 - Run in the background — this is a foreground, blocking operation
 
 **MUST**:
+
 - Complete the full analysis before returning any output
 - Report every finding with its exact **file path** and **line number**
 - Deduplicate findings: when the same violation appears in multiple files, group them into one finding with multiple `Location` entries
@@ -222,13 +228,13 @@ Produce the structured **Playwright Local Audit Report** defined in the Output F
 
 ## Error Handling
 
-| Condition | Behaviour |
-|-----------|-----------|
-| Not inside a git repository | Abort: `"Not inside a git repository. Run this command from your workspace root."` |
-| Base branch not found | Abort: `"Base branch '${BASE_BRANCH}' not found. Run 'git fetch origin' and verify the branch name."` |
-| No automation files in diff | Exit cleanly: `"No Playwright automation files changed. Audit not required."` |
-| Individual file read failure | Warn and continue: `"Could not read [file] — skipping this file."` |
-| Empty diff on valid branch | Exit: `"No changes detected against '${BASE_BRANCH}'. Nothing to audit."` |
+| Condition                    | Behaviour                                                                                             |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Not inside a git repository  | Abort: `"Not inside a git repository. Run this command from your workspace root."`                    |
+| Base branch not found        | Abort: `"Base branch '${BASE_BRANCH}' not found. Run 'git fetch origin' and verify the branch name."` |
+| No automation files in diff  | Exit cleanly: `"No Playwright automation files changed. Audit not required."`                         |
+| Individual file read failure | Warn and continue: `"Could not read [file] — skipping this file."`                                    |
+| Empty diff on valid branch   | Exit: `"No changes detected against '${BASE_BRANCH}'. Nothing to audit."`                             |
 
 ## Skill & Prompt References
 

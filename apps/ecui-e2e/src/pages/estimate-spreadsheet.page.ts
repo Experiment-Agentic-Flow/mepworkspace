@@ -131,21 +131,15 @@ export class EstimateSpreadsheetPage extends BasePage {
     this.inlineEditor = page.locator('#theGridTextInput, #unit-comboInput').first();
     this.deleteButton = page.locator('#deleteButton').first();
     this.confirmDeleteButton = page.locator('#ok-bs-confirm').first();
-    this.addItemsButton = page.locator('[data-product-id="add-estimate-item"] button, [data-product-id="add-estimate-item"]').first();
+    this.addItemsButton = page
+      .locator('[data-product-id="add-estimate-item"] button, [data-product-id="add-estimate-item"]')
+      .first();
     this.addItemsModal = page.locator('#add-item-estimate-modal');
     this.addItemsDialog = this.addItemsModal.locator('#addEstimateDialog');
-    this.addItemsCostLibraryButton = this.addItemsDialog
-      .locator('#add-item-cost-library-comboboxButton')
-      .first();
-    this.addItemsCostLibraryList = this.addItemsDialog
-      .locator('#add-item-cost-library-comboboxList')
-      .first();
-    this.addItemsCostLibrarySelectedText = this.addItemsDialog
-      .locator('#add-item-cost-library-comboboxSel')
-      .first();
-    this.addItemsSearchInput = this.addItemsDialog
-      .locator('#add-item-search-comboboxTextInput')
-      .first();
+    this.addItemsCostLibraryButton = this.addItemsDialog.locator('#add-item-cost-library-comboboxButton').first();
+    this.addItemsCostLibraryList = this.addItemsDialog.locator('#add-item-cost-library-comboboxList').first();
+    this.addItemsCostLibrarySelectedText = this.addItemsDialog.locator('#add-item-cost-library-comboboxSel').first();
+    this.addItemsSearchInput = this.addItemsDialog.locator('#add-item-search-comboboxTextInput').first();
     this.addItemsSearchGoButton = this.addItemsDialog.locator('#searchGo').first();
     this.addItemsConfirmButton = this.addItemsDialog
       .locator('#confirm-dialog-buttonButton, #add-item-confirm-dialog-buttonButton')
@@ -339,9 +333,7 @@ export class EstimateSpreadsheetPage extends BasePage {
 
   /** Wait until Add-items modal overlay spinner no longer blocks pointer input. */
   async waitForAddItemsModalReady(): Promise<void> {
-    await this.addItemsSpinner
-      .waitFor({ state: 'hidden', timeout: 30_000 })
-      .catch(() => undefined);
+    await this.addItemsSpinner.waitFor({ state: 'hidden', timeout: 30_000 }).catch(() => undefined);
   }
 
   /** Pick a Cost Library in the Add-items dialog by visible name. */
@@ -353,7 +345,9 @@ export class EstimateSpreadsheetPage extends BasePage {
     await this.addItemsCostLibraryList.waitFor({ state: 'visible', timeout: 15_000 });
     await this.addItemsCostLibraryList.getByText(name, { exact: true }).first().click();
     await this.addItemsCostLibrarySelectedText.waitFor({ state: 'visible', timeout: 15_000 });
-    await this.addItemsCostLibrarySelectedText.getByText(name, { exact: true }).waitFor({ state: 'visible', timeout: 15_000 });
+    await this.addItemsCostLibrarySelectedText
+      .getByText(name, { exact: true })
+      .waitFor({ state: 'visible', timeout: 15_000 });
   }
 
   /** Run an item search inside the Add-items dialog. */

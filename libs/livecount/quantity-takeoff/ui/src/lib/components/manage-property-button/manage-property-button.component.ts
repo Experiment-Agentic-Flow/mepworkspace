@@ -28,7 +28,10 @@ export class ManagePropertyButtonComponent {
 
   @Output() columnConfigApplied = new EventEmitter<PropertyInfo[]>();
   @Output() managePropertyPopupClosed = new EventEmitter<void>();
-  @Output() mergePropertiesRequested = new EventEmitter<{ mergedName: string; selectedProperties: MergeablePropertyItem[] }>();
+  @Output() mergePropertiesRequested = new EventEmitter<{
+    mergedName: string;
+    selectedProperties: MergeablePropertyItem[];
+  }>();
 
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
 
