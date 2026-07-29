@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
+import { CostCenterDto } from '../models/dto/costlibraries/costcenter';
 
 @Injectable({
   providedIn: 'root',
@@ -27,12 +28,12 @@ export class CostCenterService {
     return this.headers;
   }
 
-  add<T>(value: T): Observable<T> {
-    return this.http.post<T>(this.getApiUri(''), value, { headers: this.getHeaders() });
+  add(value: CostCenterDto): Observable<CostCenterDto> {
+    return this.http.post<CostCenterDto>(this.getApiUri(''), value, { headers: this.getHeaders() });
   }
 
-  update<T>(id: string, patch: JsonPatch): Observable<T> {
-    return this.http.patch<T>(this.getApiUri(id), patch.items, { headers: this.getHeaders() });
+  update(id: string, patch: JsonPatch): Observable<CostCenterDto> {
+    return this.http.patch<CostCenterDto>(this.getApiUri(id), patch.items, { headers: this.getHeaders() });
   }
 
   delete(id: string): Observable<boolean> {

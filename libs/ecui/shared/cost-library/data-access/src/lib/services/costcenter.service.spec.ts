@@ -37,7 +37,7 @@ describe(CostCenterService.name, () => {
       const created = { id: 'new-id', name: 'New Center' };
       let result: any;
 
-      subject.add(newCenter).subscribe((data) => (result = data));
+      subject.add(newCenter as any).subscribe((data) => (result = data));
 
       const req = httpController.expectOne(`${baseUrl}/`);
       req.flush(created);

@@ -53,12 +53,12 @@ export class CosttypeService {
     return this.http.delete<CostTypeDto>(this.getApiUri(`${id}/hard`), { headers: this.getHeaders() });
   }
 
-  add<T>(value: T): Observable<T> {
-    return this.http.post<T>(this.getApiUri(''), value, { headers: this.getHeaders() });
+  add(value: CostTypeDto): Observable<CostTypeDto> {
+    return this.http.post<CostTypeDto>(this.getApiUri(''), value, { headers: this.getHeaders() });
   }
 
-  update<T>(id: string, patch: JsonPatch): Observable<T> {
-    return this.http.patch<T>(this.getApiUri(id), patch.items, { headers: this.getHeaders() });
+  update(id: string, patch: JsonPatch): Observable<CostTypeDto> {
+    return this.http.patch<CostTypeDto>(this.getApiUri(id), patch.items, { headers: this.getHeaders() });
   }
 
   delete(id: string): Observable<boolean> {
@@ -66,8 +66,8 @@ export class CosttypeService {
   }
 
   // For soft-deleted entities: restore upon undo
-  restore<T>(id: string): Observable<T> {
-    return this.http.get<T>(this.getApiUri(`${id}/restore`), { headers: this.getHeaders() });
+  restore(id: string): Observable<CostTypeDto> {
+    return this.http.get<CostTypeDto>(this.getApiUri(`${id}/restore`), { headers: this.getHeaders() });
   }
 
   private getApiUri(requestTarget: string): string {

@@ -366,7 +366,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
     this.busy = true;
     //var instance = this;
     forkJoin({
-      library: this.costLibraryService.getById<LibraryDataDto>(this.costLibraryId),
+      library: this.costLibraryService.getById(this.costLibraryId),
       items: this.costLibraryItemService.getItemsByLibraryId(this.costLibraryId),
       wbsHierarchies: this.wbsLoadSave.getWbsHierarchies(),
       costTypeDtos: this.costTypeService.getAllCostTypes(),

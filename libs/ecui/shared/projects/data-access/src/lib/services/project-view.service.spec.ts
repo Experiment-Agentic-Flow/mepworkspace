@@ -65,7 +65,7 @@ describe(ProjectViewService.name, () => {
         const newView = { name: 'New View' };
         const mockResponse = { id: 'new-id', name: 'New View' };
 
-        subject.add<typeof mockResponse>(newView as any).subscribe((data) => {
+        subject.add(newView as any).subscribe((data) => {
           expect(data).toEqual(mockResponse);
         });
 
@@ -85,7 +85,7 @@ describe(ProjectViewService.name, () => {
         patch.replace('name', 'Updated View');
         const mockResponse = { id, name: 'Updated View' };
 
-        subject.update<typeof mockResponse>(id, patch).subscribe((data) => {
+        subject.update(id, patch).subscribe((data) => {
           expect(data).toEqual(mockResponse);
         });
 

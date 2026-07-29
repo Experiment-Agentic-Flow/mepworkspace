@@ -58,7 +58,7 @@ describe(CostLibraryAssemblyService.name, () => {
       const mockResponse = { id } as AssemblyDto;
       const results = [];
 
-      service.getById<AssemblyDto>(id).subscribe((result) => results.push(result));
+      service.getById(id).subscribe((result) => results.push(result));
 
       const testRequest = httpTestingController.expectOne(expectedUrl);
       testRequest.flush(mockResponse);
@@ -96,7 +96,7 @@ describe(CostLibraryAssemblyService.name, () => {
       const patch = new JsonPatch();
       patch.replace('name', 'renamed');
 
-      service.update<AssemblyDto>(id, patch).subscribe();
+      service.update(id, patch).subscribe();
 
       const testRequest = httpTestingController.expectOne(expectedUrl);
       testRequest.flush({ id });

@@ -221,7 +221,7 @@ describe(CosttypeService.name, () => {
       const patch = new JsonPatch();
       patch.replace('name', 'renamed');
 
-      service.update<CostTypeDto>('1', patch).subscribe();
+      service.update('1', patch).subscribe();
 
       const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/costtypes/1`);
       expect(testRequest.request.method).toEqual('PATCH');
@@ -249,7 +249,7 @@ describe(CosttypeService.name, () => {
       const restored = costtypes('1', 'restored');
       let result: CostTypeDto;
 
-      service.restore<CostTypeDto>('1').subscribe((r) => (result = r));
+      service.restore('1').subscribe((r) => (result = r));
 
       const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/costtypes/1/restore`);
       expect(testRequest.request.method).toEqual('GET');

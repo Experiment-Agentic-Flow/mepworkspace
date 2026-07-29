@@ -25,7 +25,6 @@ import {
 import { ProjectService } from '../services/project.service';
 import { map, mergeMap } from 'rxjs/operators';
 import { ProjectTypeService } from '../services/project-type.service';
-import { ProjectDto } from '../models/dto/project';
 
 @Injectable()
 export class ProjectsEffects {
@@ -129,7 +128,7 @@ export class ProjectsEffects {
       pessimisticUpdate({
         run: (action: UpdateProject) => {
           return this.projectService
-            .update<ProjectDto>(action.id, action.patch)
+            .update(action.id, action.patch)
             .pipe(mergeMap((data) => [new ProjectUpdated(data)]));
         },
         onError: (action: UpdateProject, error) => {

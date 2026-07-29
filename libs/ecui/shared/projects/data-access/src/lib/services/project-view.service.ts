@@ -37,12 +37,12 @@ export class ProjectViewService {
     }
   }
 
-  add<T>(value: T): Observable<T> {
-    return this.http.post<T>(this.getApiUri(''), value, { headers: this.getHeaders() });
+  add(value: ProjectViewDto): Observable<ProjectViewDto> {
+    return this.http.post<ProjectViewDto>(this.getApiUri(''), value, { headers: this.getHeaders() });
   }
 
-  update<T>(id: string, patch: JsonPatch): Observable<T> {
-    return this.http.patch<T>(this.getApiUri(id), patch.items, { headers: this.getHeaders() });
+  update(id: string, patch: JsonPatch): Observable<ProjectViewDto> {
+    return this.http.patch<ProjectViewDto>(this.getApiUri(id), patch.items, { headers: this.getHeaders() });
   }
 
   delete(id: string): Observable<boolean> {

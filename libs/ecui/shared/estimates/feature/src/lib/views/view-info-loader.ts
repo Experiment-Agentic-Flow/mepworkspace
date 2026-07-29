@@ -213,7 +213,7 @@ export class ViewInfoLoader {
         const patch = new JsonPatch();
         patch.replace('/Value', JSON.stringify(view));
 
-        this.projectViewService.update<ProjectViewDto>(view.id, patch).subscribe(
+        this.projectViewService.update(view.id, patch).subscribe(
           () => {},
           (error) => console.log('Error updating PV', error)
         );

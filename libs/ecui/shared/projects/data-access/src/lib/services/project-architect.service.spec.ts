@@ -37,7 +37,7 @@ describe(ProjectArchitectService.name, () => {
       inject([HttpTestingController], (backend: HttpTestingController) => {
         const mockData = [{ id: '1', name: 'Architect A' }];
 
-        subject.get<typeof mockData>().subscribe((data) => {
+        subject.get().subscribe((data) => {
           expect(data).toEqual(mockData);
           expect(data.length).toBe(1);
         });
@@ -69,7 +69,7 @@ describe(ProjectArchitectService.name, () => {
         const newArchitect = { name: 'New Architect' };
         const mockResponse = { id: 'new-id', name: 'New Architect' };
 
-        subject.add<typeof mockResponse>(newArchitect).subscribe((data) => {
+        subject.add(newArchitect as any).subscribe((data) => {
           expect(data).toEqual(mockResponse);
           expect(data.id).toBe('new-id');
         });
@@ -84,7 +84,7 @@ describe(ProjectArchitectService.name, () => {
     it('should propagate error when add request fails with server error', waitForAsync(
       inject([HttpTestingController], (backend: HttpTestingController) => {
         const errors: any[] = [];
-        subject.add({ name: 'Test' }).subscribe({ error: (err) => errors.push(err) });
+        subject.add({ name: 'Test' } as any).subscribe({ error: (err) => errors.push(err) });
 
         const req = backend.expectOne(`${BASE_URL}/`);
         req.flush(null, { status: 500, statusText: 'Server Error' });
@@ -103,7 +103,7 @@ describe(ProjectArchitectService.name, () => {
         patch.replace('name', 'Updated Architect');
         const mockResponse = { id, name: 'Updated Architect' };
 
-        subject.update<typeof mockResponse>(id, patch).subscribe((data) => {
+        subject.update(id, patch).subscribe((data) => {
           expect(data).toEqual(mockResponse);
         });
 

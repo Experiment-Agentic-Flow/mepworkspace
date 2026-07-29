@@ -40,12 +40,12 @@ export class ProjectService {
     return this.http.get<ProjectDto[]>(this.getApiUri(''), { headers: this.getHeaders() });
   }
 
-  getById<T>(id: string): Observable<T> {
-    return this.http.get<T>(this.getApiUri(id), { headers: this.getHeaders() });
+  getById(id: string): Observable<ProjectDto> {
+    return this.http.get<ProjectDto>(this.getApiUri(id), { headers: this.getHeaders() });
   }
 
-  update<T>(id: string, patch: JsonPatch): Observable<T> {
-    return this.http.patch<T>(this.getApiUri(id), patch.items, { headers: this.getHeaders() });
+  update(id: string, patch: JsonPatch): Observable<ProjectDto> {
+    return this.http.patch<ProjectDto>(this.getApiUri(id), patch.items, { headers: this.getHeaders() });
   }
 
   delete(id: string): Observable<boolean> {

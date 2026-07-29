@@ -43,8 +43,8 @@ export class CostLibraryService {
     return this.http.post<CostLibraryCreateDto>(this.getApiUri('create'), costLibrary, { headers: this.getHeaders() });
   }
 
-  get<T>(): Observable<T> {
-    return this.http.get<T>(this.getApiUri(''), { headers: this.getHeaders() });
+  get(): Observable<CostLibraryDto[]> {
+    return this.http.get<CostLibraryDto[]>(this.getApiUri(''), { headers: this.getHeaders() });
   }
 
   // Somehow, CostLibrariesEffects doesn't like get<T>
@@ -52,8 +52,8 @@ export class CostLibraryService {
     return this.http.get<CostLibraryDto[]>(this.getApiUri(''), { headers: this.getHeaders() });
   }
 
-  getById<T>(id: string): Observable<T> {
-    return this.http.get<T>(this.getApiUri(id), { headers: this.getHeaders() });
+  getById(id: string): Observable<LibraryDataDto> {
+    return this.http.get<LibraryDataDto>(this.getApiUri(id), { headers: this.getHeaders() });
   }
 
   getCostLibraryAssemblies(id: string): Observable<AssemblyDto[]> {
@@ -90,8 +90,8 @@ export class CostLibraryService {
     });
   }
 
-  update<T>(id: string, patch: JsonPatch): Observable<T> {
-    return this.http.patch<T>(this.getApiUri(id), patch.items, { headers: this.getHeaders() });
+  update(id: string, patch: JsonPatch): Observable<LibraryDataDto> {
+    return this.http.patch<LibraryDataDto>(this.getApiUri(id), patch.items, { headers: this.getHeaders() });
   }
 
   delete(id: string): Observable<boolean> {

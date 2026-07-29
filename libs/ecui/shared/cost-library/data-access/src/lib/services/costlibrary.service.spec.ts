@@ -262,7 +262,7 @@ describe('CostLibraryService', () => {
       const costLibrary = [createCostlibraries('1'), createCostlibraries('2', 'code', true)];
       const results = [];
 
-      service.get<typeof costLibrary>().subscribe((result) => results.push(result));
+      service.get().subscribe((result) => results.push(result));
 
       const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/libraries/`);
       testRequest.flush(costLibrary);

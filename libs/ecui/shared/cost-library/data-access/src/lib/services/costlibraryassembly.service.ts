@@ -34,16 +34,16 @@ export class CostLibraryAssemblyService {
     return this.http.get<AssemblyDto[]>(this.getApiUri(''), { headers: this.getHeaders() });
   }
 
-  getById<T>(id: string): Observable<T> {
-    return this.http.get<T>(this.getApiUri(id), { headers: this.getHeaders() });
+  getById(id: string): Observable<AssemblyDto> {
+    return this.http.get<AssemblyDto>(this.getApiUri(id), { headers: this.getHeaders() });
   }
 
-  add<T>(value: T): Observable<T> {
-    return this.http.post<T>(this.getApiUri(''), value, { headers: this.getHeaders() });
+  add(value: AssemblyDto): Observable<AssemblyDto> {
+    return this.http.post<AssemblyDto>(this.getApiUri(''), value, { headers: this.getHeaders() });
   }
 
-  update<T>(id: string, patch: JsonPatch): Observable<T> {
-    return this.http.patch<T>(this.getApiUri(id), patch.items, { headers: this.getHeaders() });
+  update(id: string, patch: JsonPatch): Observable<AssemblyDto> {
+    return this.http.patch<AssemblyDto>(this.getApiUri(id), patch.items, { headers: this.getHeaders() });
   }
 
   delete(id: string): Observable<boolean> {

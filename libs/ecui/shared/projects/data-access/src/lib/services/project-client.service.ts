@@ -2,6 +2,7 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { ProjectClientDto } from '../models/dto/project-client';
 import { ProjectConfig } from '../config/project.config';
 
 @Injectable({
@@ -28,16 +29,16 @@ export class ProjectClientService {
     return this.headers;
   }
 
-  get<T>(): Observable<T> {
-    return this.http.get<T>(this.getApiUri(''), { headers: this.getHeaders() });
+  get(): Observable<ProjectClientDto[]> {
+    return this.http.get<ProjectClientDto[]>(this.getApiUri(''), { headers: this.getHeaders() });
   }
 
-  add<T>(value: T): Observable<T> {
-    return this.http.post<T>(this.getApiUri(''), value, { headers: this.getHeaders() });
+  add(value: ProjectClientDto): Observable<ProjectClientDto> {
+    return this.http.post<ProjectClientDto>(this.getApiUri(''), value, { headers: this.getHeaders() });
   }
 
-  update<T>(id: string, patch: JsonPatch): Observable<T> {
-    return this.http.patch<T>(this.getApiUri(id), patch.items, { headers: this.getHeaders() });
+  update(id: string, patch: JsonPatch): Observable<ProjectClientDto> {
+    return this.http.patch<ProjectClientDto>(this.getApiUri(id), patch.items, { headers: this.getHeaders() });
   }
 
   private getApiUri(requestTarget: string): string {
