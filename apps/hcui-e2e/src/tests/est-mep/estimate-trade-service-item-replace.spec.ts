@@ -137,7 +137,7 @@ test.describe('Audit trail - Trade Service Replace Item (Single instance)', asyn
 
     // Register the replace-POST listener BEFORE clicking Replace Item so
     // the listener is in place when the button fires the request
-    // (same HON-38228 race-prevention pattern as the initial takeoff POST).
+    // (same  race-prevention pattern as the initial takeoff POST).
     // The replace endpoint is POST /estimatelineitem/v1/{estimateId}/components/replace.
     const replaceLineItemResponse = page.waitForResponse(
       (resp) =>

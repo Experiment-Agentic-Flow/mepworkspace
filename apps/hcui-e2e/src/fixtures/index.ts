@@ -146,7 +146,7 @@ export interface ISharedTakeoffEstimate {
 /**
  * Read-only handle to the single, persistent shared drawing-bearing
  * estimate that every graphical takeoff UI test in the worker reuses
- * (HON-38503). Mirrors how non-graphical takeoff tests share
+ *. Mirrors how non-graphical takeoff tests share
  * {@link ISharedTakeoffEstimate} — the estimate, project, drawing,
  * and calibrated scale persist across runs. Each test annotates,
  * commits, and deletes only its own line items + linked annotation
@@ -235,7 +235,7 @@ export type AppFixtures = {
    * it with a Trade Service line item via API. Use this helper directly in
    * tests instead of through a custom fixture.
    */
-  // TODO(HON-38725): wire up `estimateWithTakeoffItemApi` fixture when needed.
+  // TODO: wire up `estimateWithTakeoffItemApi` fixture when needed.
   /**
    * Pre-configured Custom Libraries API client (List Management service)
    * authenticated with the current session's Bearer token.
@@ -248,7 +248,7 @@ export type AppFixtures = {
    * appends the `/contentlistmanager` path internally. No separate env
    * field is required.
    *
-   * Used by HON-38417 to provision a Count- (or Length-) based Custom
+   * Used by  to provision a Count- (or Length-) based Custom
    * Library and clean up residuals from prior failed runs.
    */
   customLibrariesApi: CustomLibraries;
@@ -279,7 +279,7 @@ export type AppFixtures = {
    *   - Topaz catalog search: `envConfig.topazAssembliesApiBaseUrl`
    *     (default `https://stg-topaz.mepdevelopment.net/assembly`).
    *
-   * Used by HON-38428 to seed a favourites list with a Trimble Assembly
+   * Used by  to seed a favourites list with a Trimble Assembly
    * via API (Topaz search → resolve assemblyId → POST item) and to
    * reset / clean up favourites at test boundaries. Both hosts pass
    * through `assertNonProdHost` so the fixture cannot accidentally
@@ -372,7 +372,7 @@ export type AppWorkerFixtures = {
 
   /**
    * Worker-scoped Project + Estimate pair shared by every UI test in the
-   * worker that operates against a takeoff (HON-38253 and follow-ups).
+   * worker that operates against a takeoff ( and follow-ups).
    *
    * Created via API on first use and torn down at worker close. Per-test
    * line-item cleanup remains the test's responsibility (use the
@@ -382,7 +382,7 @@ export type AppWorkerFixtures = {
 
   /**
    * Worker-scoped read-only handle to the single, persistent shared
-   * drawing-bearing estimate (HON-38503). Every graphical takeoff UI
+   * drawing-bearing estimate. Every graphical takeoff UI
    * test in the worker reuses the same one, mirroring how
    * non-graphical tests reuse {@link sharedTakeoffEstimate}.
    *
@@ -867,7 +867,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    * subscription in `WbsNodesResolver` re-subscribes to slices that
    * the new tab never populated, so the takeoff route resolver
    * silently stalls on dblclick navigation. This is the exact bug
-   * HON-38253 fixed by introducing this fixture stack. If a future
+   *  fixed by introducing this fixture stack. If a future
    * change makes per-tab bootstrapping cheap enough (e.g. the WBS
    * chain re-fires on `ROOT_EFFECTS_INIT`), revisit this trade-off
    * — but do not regress it for "cleanliness" alone.
@@ -1157,7 +1157,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             // downstream resolver/effect in HCUI parses this value and
             // silently aborts on any non-null/non-ISO format — and ISO
             // strings with milliseconds (`.943Z`) trip that path. The
-            // one-shot HON-38253 probe (since deleted) confirmed
+            // one-shot  probe (since deleted) confirmed
             // `dueDate` is the *only* remaining structural difference
             // between a wizard-created estimate and our API-seeded one
             // once status is set to "Draft", so we match the wizard
@@ -1204,7 +1204,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         // mep-spinner-background overlay. Calling `createLayersTree`
         // here matches the wizard's behaviour so test-seeded
         // estimates route into `/estimate-takeoff` identically to
-        // user-created ones. Confirmed during the one-shot HON-38253
+        // user-created ones. Confirmed during the one-shot 
         // network capture (`POST .../trees` → 201 right after the
         // orchestrator POST in the UI flow; the probe spec itself has
         // since been deleted).
@@ -1313,7 +1313,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
 
   /**
    * Worker-scoped read-only handle to the single, persistent shared
-   * drawing-bearing estimate (HON-38503).
+   * drawing-bearing estimate.
    *
    * This fixture intentionally mirrors the non-graphical pattern (one
    * estimate every test reuses + per-test line-item cleanup) rather
@@ -1337,7 +1337,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    * drawing, or scale at worker teardown. These are shared resources
    * across runs and are owned by `drawing-seed.spec.ts`.
    *
-   * Auto-provisioning (HON-38489 pattern):
+   * Auto-provisioning ( pattern):
    *   If the env config does NOT carry `SharedDrawingTakeoffEstimateId`
    *   and `SharedDrawingTakeoffProjectId`, this fixture automatically
    *   invokes `drawing-seed.spec.ts` as a one-time-per-worker

@@ -17,7 +17,7 @@ import { DX_NUMBER_BOX_INPUT_SELECTOR } from './devextreme-selectors';
  * Distinct from `TakeoffPanelPage` (`#customItemTakeoffPanel`),
  * `CreateTakeoffItemPanelPage` (`[data-test="createCustomItemPanel"]`),
  * and `AssemblyTakeoffPanelPage` (`#assemblyTakeoffPanel`, landed on
- * develop via HON-38340):
+ * develop via ):
  *
  *   - This panel commits a Catalog component line item via
  *     `POST /estimatelineitem/v1/{estimateId}/components/create` (same
@@ -58,14 +58,14 @@ import { DX_NUMBER_BOX_INPUT_SELECTOR } from './devextreme-selectors';
  *   Not currently exposed in this POM. Catalog items with multiple
  *   available sizes mount a Size dropdown above the measure controls;
  *   `TP7102` is a single-size SKU so the dropdown reduces to a
- *   read-only value and HON-38344 does not interact with it. If a
+ *   read-only value and  does not interact with it. If a
  *   future test targets a multi-size SKU, add a `sizeDropdown` locator
  *   here following the same `ng-select` empirical-ARIA pattern used
  *   for the measure-type dropdown below.
  *
  * Pricing / Labor inputs
  *   `<mep-takeoff-pricing-and-labor>` mounts at the bottom of the
- *   panel. Not exposed in this POM because HON-38344 commits using
+ *   panel. Not exposed in this POM because  commits using
  *   the catalog-supplied price/labor — explicit pricing input is the
  *   custom-item Create + Takeoff scenario covered by
  *   `CreateTakeoffItemPanelPage`. If a future ticket needs to override
@@ -92,9 +92,9 @@ export class LibraryTakeoffPanelPage extends BasePage {
 
   /**
    * Length input — mounted ONLY when `measureType === 'length'`. For
-   * count-based Trade Service items (HON-38344's TP7102) this locator
+   * count-based Trade Service items ('s TP7102) this locator
    * resolves to zero elements and any `pressSequentially` / `waitFor`
-   * call against it will fail. Use {@link countInput} for HON-38344.
+   * call against it will fail. Use {@link countInput} for .
    *
    * Identified by `[data-test-input="length"]` (shared with the count
    * input via `[data-test-field="quantity"]`, distinguished by the
@@ -282,7 +282,7 @@ export class LibraryTakeoffPanelPage extends BasePage {
    *
    * Identical idiom to `CreateTakeoffItemPanelPage.fillDxNumberBox` /
    * `TakeoffPanelPage.fillCount` / `AssemblyTakeoffPanelPage.fillDxNumberBox`
-   * (the last landed on develop via HON-38340): the `dx-number-box`
+   * (the last landed on develop via ): the `dx-number-box`
    * only commits its model on `keyup`, which `fill()` never
    * dispatches. `pressSequentially` issues real keystrokes (one keyup
    * per char) and the trailing `Tab` blurs the field so any debounced
@@ -318,7 +318,7 @@ export class LibraryTakeoffPanelPage extends BasePage {
    * Type a numeric length value into the length input. Caller must
    * have ensured the measure type is "Length Based" (the dual of
    * {@link ensureCountBasedMeasure}) so the length input is mounted.
-   * Used by HON-38343 (length-based Trade Service takeoff); mirrored
+   * Used by  (length-based Trade Service takeoff); mirrored
    * by {@link fillCount} for count-based paths.
    */
   async fillLength(value: string): Promise<void> {
@@ -342,7 +342,7 @@ export class LibraryTakeoffPanelPage extends BasePage {
    *   `POST /estimatelineitem/v1/{estimateId}/components/create`
    *
    * Callers should register a `page.waitForResponse(...)` listener
-   * BEFORE invoking this method (HON-38228 race-prevention pattern);
+   * BEFORE invoking this method ( race-prevention pattern);
    * see the spec test for the canonical predicate shape.
    */
   async clickCommit(): Promise<void> {

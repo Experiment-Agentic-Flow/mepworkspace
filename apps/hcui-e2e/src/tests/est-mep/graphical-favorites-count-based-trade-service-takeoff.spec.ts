@@ -357,7 +357,7 @@ test.describe('graphical-favorites-count-based-trade-service-takeoff', () => {
     await canvas.placeCountAnnotations(COUNT_PLACED);
 
     // Register the orchestrator response listener BEFORE clicking Commit
-    // (HON-38228 race-prevention pattern: the listener must be in place
+    // ( race-prevention pattern: the listener must be in place
     // before the click that triggers the POST so the response is never
     // missed even on a fast connection).
     const orchestratorResponsePromise = page.waitForResponse(

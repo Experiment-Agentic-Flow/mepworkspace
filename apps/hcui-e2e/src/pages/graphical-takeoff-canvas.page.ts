@@ -35,7 +35,7 @@ const CANVAS_ANNOTATION_CONFIG = {
  *   // Trade Service / library path only — see waitForCountTool() JSDoc:
  *   await canvas.waitForCountTool();
  *   await canvas.placeCountAnnotations(2);
- *   // Register waitForResponse BEFORE commitViaContextMenu (HON-38228):
+ *   // Register waitForResponse BEFORE commitViaContextMenu:
  *   const resp = page.waitForResponse(...);
  *   await canvas.commitViaContextMenu();
  */
@@ -47,7 +47,7 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
 
   // Counts how many times placeCountAnnotations() has been called on this
   // instance. Each call gets its own y-row so re-takeoff annotations never
-  // land on seed annotation circles from a previous call (HON-38499).
+  // land on seed annotation circles from a previous call.
   private _callCount = 0;
 
   // BasePage requires goto() — the canvas has no standalone URL.
@@ -218,7 +218,7 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    *
    * IMPORTANT: call `page.waitForResponse(...)` BEFORE calling this method so
    * the response listener is registered before the POST is triggered
-   * (HON-38228 race-prevention pattern).
+   * ( race-prevention pattern).
    *
    * Uses native mouse events throughout — DevExtreme context menus require the
    * full pointerdown / mousedown / mouseup sequence that `element.click()` does
@@ -250,7 +250,7 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    *
    * Encapsulates the common pattern of:
    *   1. `placeCountAnnotations(count)`
-   *   2. `page.waitForResponse(...)` (HON-38228 race-prevention registered BEFORE commit)
+   *   2. `page.waitForResponse(...)` ( race-prevention registered BEFORE commit)
    *   3. `commitViaContextMenu()`
    *   4. Await and return the response
    *
@@ -270,7 +270,7 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    *   );
    *
    * @invariant The response listener MUST be registered before
-   * `commitViaContextMenu()` is called (HON-38228 race-prevention).
+   * `commitViaContextMenu()` is called ( race-prevention).
    *
    * @param count Number of count-circle annotations to place
    * @param orchestratorUrlPattern Endpoint matcher used by waitForResponse
@@ -285,7 +285,7 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
     await this.placeCountAnnotations(count);
 
     // Register response listener BEFORE commitViaContextMenu so the race
-    // condition (HON-38228) cannot occur. The orchestrator endpoint is:
+    // condition cannot occur. The orchestrator endpoint is:
     //   POST …/takeofforchestrators/takeofforchestrator/assembly-line-item
     const respPromise = this.page.waitForResponse(
       (resp) => orchestratorUrlPattern.test(resp.url()) && resp.request().method() === 'POST',

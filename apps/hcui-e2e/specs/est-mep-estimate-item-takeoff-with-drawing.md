@@ -1,7 +1,5 @@
 # EstMep - Estimate Item Takeoff on Drawing-Bearing Estimate (UI) Test Plan
 
-Jira: HON-38489
-
 ## Application Overview
 
 This test verifies the **Estimate Item Takeoff** workflow specifically on **drawing-bearing estimates** — estimates that have an associated PDF/PNG drawing that has been:

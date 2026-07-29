@@ -15,7 +15,7 @@ import { GraphicalTakeoffCanvasPage } from '../../pages/graphical-takeoff-canvas
 /**
  * Number of count-circle annotations placed on the canvas in Step 6.
  *
- * Matches the drilldown graphical specs pattern (HON-38341, HON-38505)
+ * Matches the drilldown graphical specs pattern (, )
  * so the Two-Stage audit-trail fingerprint scanning strategy is directly
  * comparable across all drawing-bearing graphical specs that use the
  * drilldown navigation path.
@@ -32,13 +32,13 @@ const COUNT_PLACED = 3;
  *
  * This spec is the **graphical + drilldown** combination:
  *
- *   - `estimate-trade-service-item-drilldown-takeoff.spec.ts` (HON-38419)
+ *   - `estimate-trade-service-item-drilldown-takeoff.spec.ts`
  *     covers the non-graphical (no-drawing) drilldown path, committing via
  *     form inputs in the Library Takeoff panel.
  *   - `graphical-trade-service-takeoff.spec.ts` covers the graphical path
  *     but locates the item via text search ("TP7102"), not the category tree.
  *   - THIS spec walks the Trade Service category tree to the first leaf
- *     (exactly as HON-38419 does) and then commits via canvas annotation
+ *     (exactly as  does) and then commits via canvas annotation
  *     (exactly as `graphical-trade-service-takeoff.spec.ts` does).
  *
  * Why the category tree walker is content-agnostic
@@ -50,7 +50,7 @@ const COUNT_PLACED = 3;
  *   on the wrong item.
  *
  * Why COUNT_PLACED = 3
- *   Matches HON-38341 and HON-38505 so the fingerprint scanning strategy
+ *   Matches  and  so the fingerprint scanning strategy
  *   is directly comparable between drilldown graphical specs. All three use
  *   count-circle annotations to drive the takeoff quantity.
  *
@@ -82,8 +82,8 @@ test.describe('Graphical Trade Service Item Drilldown Takeoff — Drawing-Bearin
   // entry; category-tree network round-trips add another ~20 s; canvas
   // annotation + commit + Two-Stage audit-trail polling add ~120 s worst
   // case. Remaining headroom covers the dblclick / provider-settle chain
-  // and the audit-trail API ID-resolution scan. Matches HON-38341 and
-  // HON-38505.
+  // and the audit-trail API ID-resolution scan. Matches  and
+  // .
   test.setTimeout(600_000);
 
   // -------------------------------------------------------------------------
@@ -131,7 +131,7 @@ test.describe('Graphical Trade Service Item Drilldown Takeoff — Drawing-Bearin
     sharedDrawingTakeoffEstimate,
   }) => {
     // Assign BEFORE any UI step so `afterEach` can still delete the line
-    // item if the test throws during navigation (HON-38505 pattern).
+    // item if the test throws during navigation ( pattern).
     estimateIdForCleanup = sharedDrawingTakeoffEstimate.estimateId;
     const estimateId = sharedDrawingTakeoffEstimate.estimateId;
 
@@ -166,7 +166,7 @@ test.describe('Graphical Trade Service Item Drilldown Takeoff — Drawing-Bearin
     // Pre-takeoff baseline: capture the audit-trail row count BEFORE the
     // commit so Stage-1 can assert a delta rather than assuming the shared
     // estimate starts empty (it accumulates rows across worker runs).
-    // Mirrors HON-38494 / HON-38505 / HON-38341.
+    // Mirrors .
     const auditTrailBefore = await estimatePage.openAuditTrailTab();
     const rowCountBefore = await auditTrailBefore.itemDescriptionCells.count();
 
@@ -189,7 +189,7 @@ test.describe('Graphical Trade Service Item Drilldown Takeoff — Drawing-Bearin
     // `selectFirstDrilldownItem()` walks the DevExtreme Tree List
     // (`role="treegrid"`) by clicking the first row at each `aria-level`
     // until `#results-panel-view` contains at least one result row. This
-    // mirrors the HON-38419 drilldown flow but runs on a drawing-bearing
+    // mirrors the  drilldown flow but runs on a drawing-bearing
     // estimate instead of the no-drawing `sharedTakeoffEstimate`.
     //
     // No search term is typed — this is the pure category-browse path.
@@ -203,7 +203,7 @@ test.describe('Graphical Trade Service Item Drilldown Takeoff — Drawing-Bearin
     // clicks the first row, and gates on the Takeoff button becoming enabled.
     //
     // Register the orchestrator listener BEFORE clicking Takeoff so the
-    // response is never missed on a fast connection (HON-38228
+    // response is never missed on a fast connection (
     // race-prevention pattern). The POST fires after `commitViaContextMenu`
     // below, not after the Takeoff click itself; early registration is
     // intentional.
@@ -275,7 +275,7 @@ test.describe('Graphical Trade Service Item Drilldown Takeoff — Drawing-Bearin
     // The orchestrator typically returns 202 with { id, annotationGroupId, ... }.
     // Log the full body for diagnostics; an empty-body 202 is equally valid
     // per the orchestrator contract — IDs are resolved from the audit trail
-    // API when absent inline. Mirrors HON-38505 / graphical-trade-service-
+    // API when absent inline. Mirrors graphical-trade-service-
     // takeoff.spec.ts.
     let orchBody: Record<string, unknown> = {};
     try {
@@ -299,7 +299,7 @@ test.describe('Graphical Trade Service Item Drilldown Takeoff — Drawing-Bearin
     // The component-line-items orchestrator is async (202): the audit-trail
     // row may not appear immediately after the HTTP response settles. The
     // Two-Stage pattern gives deterministic convergence (identical to
-    // graphical-trade-service-takeoff.spec.ts and HON-38341):
+    // graphical-trade-service-takeoff.spec.ts and ):
     //
     //   Stage 1 — Poll until the grid gains at least one new row compared
     //             to the pre-commit baseline. Proves the saga landed WITHOUT
@@ -339,7 +339,7 @@ test.describe('Graphical Trade Service Item Drilldown Takeoff — Drawing-Bearin
     const findTargetRowIndex = async (): Promise<number> => {
       // Batch-read every required column — one `allInnerTexts()` round-trip
       // per column. Far cheaper than locating each cell individually inside
-      // an `expect.poll` retry loop (same approach as HON-38341 /
+      // an `expect.poll` retry loop (same approach as  /
       // findParentRowIndex).
       const catalogs = await auditTrail.grid.locator('[data-test-field="catalog"]').allInnerTexts();
       const drawingIds = await auditTrail.grid.locator('[data-test-field="drawingId"]').allInnerTexts();
@@ -396,7 +396,7 @@ test.describe('Graphical Trade Service Item Drilldown Takeoff — Drawing-Bearin
     //
     // The API returns rows newest-first; scanning from index 0 picks the
     // most recently committed matching row. Mirrors graphical-trade-service-
-    // takeoff.spec.ts and HON-38505.
+    // takeoff.spec.ts and .
     // -----------------------------------------------------------------------
     if (!createdLineItemId) {
       console.log(

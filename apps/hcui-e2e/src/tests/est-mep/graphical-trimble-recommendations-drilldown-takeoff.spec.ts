@@ -19,7 +19,7 @@ const normalize = AuditTrailGridPage.normalizeCellText;
 /**
  * Number of count-circle annotations placed on the canvas in Step 6.
  *
- * Matches HON-38505 (`graphical-favorites-assembly-takeoff-length-count.spec.ts`)
+ * Matches  (`graphical-favorites-assembly-takeoff-length-count.spec.ts`)
  * so the Two-Stage audit-trail fingerprint scanning strategy is directly
  * comparable between the two drawing-bearing graphical specs.
  *
@@ -85,7 +85,7 @@ async function findParentRowIndex(
   expectedItemDescription: string = ''
 ): Promise<{ index: number; drawingId: string; length: number }> {
   // Batch-read every required column — one `allInnerTexts()` round-trip per
-  // column, consistent with the HON-38505 / HON-38494 approach: far cheaper
+  // column, consistent with the  approach: far cheaper
   // than locating each cell individually inside an `expect.poll` retry loop.
   const descriptions = await auditTrail.grid.locator('[data-test-field="itemDescription"]').allInnerTexts();
   const counts = await auditTrail.grid.locator('[data-test-field="count"]').allInnerTexts();
@@ -141,11 +141,11 @@ async function findParentRowIndex(
 }
 
 /**
- * HON-38341 — Graphical canvas variant of the Trimble Recommendations
+ *  — Graphical canvas variant of the Trimble Recommendations
  * drilldown takeoff on a drawing-bearing estimate.
  *
- * This spec is the graphical counterpart of HON-38431
- * (`trimble-recommendations-drilldown-takeoff.spec.ts`). Where HON-38431
+ * This spec is the graphical counterpart of 
+ * (`trimble-recommendations-drilldown-takeoff.spec.ts`). Where 
  * drives a non-drawing estimate and commits quantity values manually via
  * the assembly / library takeoff panel, this scenario:
  *
@@ -154,21 +154,21 @@ async function findParentRowIndex(
  *     to `/graphical-takeoff`.
  *   - Walks the tree to the first leaf using
  *     `FavoritesTabPage.drillToFirstLeafFromRoot`, then selects the first
- *     result row exactly as HON-38431 does.
+ *     result row exactly as  does.
  *   - Detects the result source (`TrimbleAssemblies` or `TradeService`) via
  *     `FavoritesTabPage.getFirstResultRowSource` so the takeoff-click and
  *     canvas wait strategy branch correctly.
  *   - Commits via `GraphicalTakeoffCanvasPage.placeCountAnnotations` +
- *     `commitViaContextMenu` (HON-38494 / HON-38505 graphical canvas pattern)
+ *     `commitViaContextMenu` ( graphical canvas pattern)
  *     rather than filling quantity inputs in the panel.
  *   - Verifies the audit-trail row with the Two-Stage polling gate
- *     (HON-38494 pattern): Stage-1 row-count delta then Stage-2 three-field
+ *     ( pattern): Stage-1 row-count delta then Stage-2 three-field
  *     fingerprint scan (description + count + drawingId), followed by
  *     `drawingId` and branch-specific `length` hard assertions.
  *   - Resolves the created line-item and annotation-group ids from the
- *     audit-trail API and deletes them (HON-38505 cleanup pattern).
+ *     audit-trail API and deletes them ( cleanup pattern).
  *
- * Why the walker is content-agnostic (same rationale as HON-38431)
+ * Why the walker is content-agnostic (same rationale as )
  *   The Trimble Recommendations catalog is curated content that product
  *   can reorganise ad-hoc. Pinning to a specific leaf path would silently
  *   break the moment curators re-bucket the tree. The walker always picks
@@ -180,12 +180,12 @@ async function findParentRowIndex(
  *   The Trimble Recommendations roots (`Trimble Recommendations - Electrical`,
  *   `Trimble Recommendations - Mechanical`) are platform-seeded for every
  *   user (`isSeeded: true` on the favourites list). No API creation of a
- *   user-owned favourites list is needed — unlike HON-38428 / HON-38505
+ *   user-owned favourites list is needed — unlike 
  *   which provision a run-scoped list. The `beforeEach` is a pure state
  *   reset (no network calls).
  *
  * Why COUNT_PLACED = 3
- *   Matches HON-38505 (`graphical-favorites-assembly-takeoff-length-count.
+ *   Matches  (`graphical-favorites-assembly-takeoff-length-count.
  *   spec.ts`) so the fingerprint scanning strategy is directly comparable
  *   between the two drawing-bearing graphical specs. Both use count-circle
  *   annotations to drive the takeoff quantity.
@@ -216,12 +216,12 @@ async function findParentRowIndex(
  *   Step 8.  Resolve line-item id + annotation-group id from audit-trail API;
  *            delete via `estimatesApi.deleteLineItems`.
  */
-test.describe('HON-38341 — Graphical Trimble Recommendations Drilldown Takeoff (Drawing-Bearing Estimate)', () => {
+test.describe(' — Graphical Trimble Recommendations Drilldown Takeoff (Drawing-Bearing Estimate)', () => {
   // 10-minute budget: drawing background load can take up to 60 s on first
   // entry; canvas annotation + commit + Two-Stage audit-trail polling add
   // another ~120 s worst-case. The remaining headroom covers the dblclick /
   // drilldown walker / provider-settle chain and the audit-trail API
-  // ID-resolution scan. Matches HON-38505 and HON-38494.
+  // ID-resolution scan. Matches  and .
   test.setTimeout(600_000);
 
   // -------------------------------------------------------------------------
@@ -231,7 +231,7 @@ test.describe('HON-38341 — Graphical Trimble Recommendations Drilldown Takeoff
   // can read them regardless of where in the test body a throw lands.
   // Reset at the START of each `beforeEach` (belt-and-braces: `afterEach`
   // is the primary cleanup, but a failed `afterEach` in one test must not
-  // leak ids into the next). See HON-38340 / HON-38420 / HON-38505 for the
+  // leak ids into the next). See  for the
   // full rationale.
   // -------------------------------------------------------------------------
 
@@ -251,7 +251,7 @@ test.describe('HON-38341 — Graphical Trimble Recommendations Drilldown Takeoff
 
   test.beforeEach(() => {
     // Belt-and-braces reset so a failed afterEach in the previous test
-    // cannot propagate stale ids into this run. See HON-38505 / HON-38428.
+    // cannot propagate stale ids into this run. See .
     createdLineItemId = undefined;
     createdAnnotationGroupId = undefined;
     estimateIdForCleanup = undefined;
@@ -266,7 +266,7 @@ test.describe('HON-38341 — Graphical Trimble Recommendations Drilldown Takeoff
     // accumulate across worker runs and poison the audit-trail row-count
     // baseline for subsequent tests. Error level (not warn) so CI dashboards
     // surface the failure without failing the test result — established suite
-    // convention (see HON-38505 / HON-38340 afterEach rationale).
+    // convention (see  afterEach rationale).
     // -----------------------------------------------------------------------
     if (createdLineItemId && estimateIdForCleanup) {
       try {
@@ -296,7 +296,7 @@ test.describe('HON-38341 — Graphical Trimble Recommendations Drilldown Takeoff
     sharedDrawingTakeoffEstimate,
   }) => {
     // Assign BEFORE any UI step so `afterEach` can still delete the line
-    // item if the test throws during navigation (HON-38505 pattern).
+    // item if the test throws during navigation ( pattern).
     estimateIdForCleanup = sharedDrawingTakeoffEstimate.estimateId;
     const estimateId = sharedDrawingTakeoffEstimate.estimateId;
 
@@ -305,14 +305,14 @@ test.describe('HON-38341 — Graphical Trimble Recommendations Drilldown Takeoff
     // platform-seeded Electrical recommendations root. Every Electrical-
     // industry user has this row; if it's missing the test fails as a
     // pre-condition failure (account region mismatch), not a takeoff
-    // failure (HON-38431 rationale preserved here).
+    // failure ( rationale preserved here).
     const seededRootName = envConfig.testData.trimbleRecommendationsRootName;
 
     // -----------------------------------------------------------------------
     // Step 1 — [Via fixture] Drawing-bearing estimate is pre-provisioned by
     // `sharedDrawingTakeoffEstimate`. No API setup is required for Trimble
     // Recommendations — the drilldown tree is platform-seeded for every
-    // user (`isSeeded: true`), unlike HON-38428 / HON-38505 which provision
+    // user (`isSeeded: true`), unlike  which provision
     // a user-owned favourites list in beforeEach.
     // -----------------------------------------------------------------------
 
@@ -342,7 +342,7 @@ test.describe('HON-38341 — Graphical Trimble Recommendations Drilldown Takeoff
     // The graphical-takeoff route initialises synchronously but the store
     // population is async; opening a tab before the store settles can
     // cause silent failures on the commit action. Mirrors
-    // `graphical-assembly-takeoff.spec.ts` and HON-38505.
+    // `graphical-assembly-takeoff.spec.ts` and .
     await estimatePage.waitForReady();
 
     // -----------------------------------------------------------------------
@@ -352,7 +352,7 @@ test.describe('HON-38341 — Graphical Trimble Recommendations Drilldown Takeoff
     // Pre-takeoff baseline: capture the audit-trail row count BEFORE the
     // commit so Stage-1 can measure a delta rather than assuming the shared
     // estimate starts empty (it accumulates rows across worker runs).
-    // Mirrors HON-38494 / HON-38505.
+    // Mirrors .
     // -----------------------------------------------------------------------
     const auditTrailBefore = await estimatePage.openAuditTrailTab();
     const rowCountBefore = await auditTrailBefore.itemDescriptionCells.count();
@@ -380,7 +380,7 @@ test.describe('HON-38341 — Graphical Trimble Recommendations Drilldown Takeoff
     // the runtime-discovered description instead of a hardcoded name.
     //
     // Why content-agnostic walking is required here — same rationale as
-    // HON-38431: the Trimble Recommendations catalog is curated content
+    // : the Trimble Recommendations catalog is curated content
     // that product can reorganise at any time. Pinning to a specific path
     // (e.g. "Distribution > Services > 30A 480V") would silently break the
     // moment curators re-bucket the tree.
@@ -396,7 +396,7 @@ test.describe('HON-38341 — Graphical Trimble Recommendations Drilldown Takeoff
     // first result row and returns "TrimbleAssemblies" or "TradeService".
     // It throws on any other source (e.g. Luckins for UK licences) so an
     // unhandled catalog surfaces as a clear error rather than a silent
-    // panel mismatch — HON-38431 rationale, preserved here.
+    // panel mismatch —  rationale, preserved here.
     //
     // `selectFirstResult` waits for the DevExtreme LoadPanel overlay to
     // detach and the Takeoff button to enable before returning, making the
@@ -429,7 +429,7 @@ test.describe('HON-38341 — Graphical Trimble Recommendations Drilldown Takeoff
     //   `setCanvasTool(manualCountTakeoff)`, so `waitForCountTool()` is NOT
     //   needed before `placeCountAnnotations`. The returned panel POM is
     //   discarded — the canvas route drives the commit entirely via the
-    //   right-click context menu (HON-38505 pattern).
+    //   right-click context menu ( pattern).
     //
     // TradeService path
     //   `clickTakeoffAsLibraryItem()` mounts `<mep-library-takeoff-panel>`
@@ -481,7 +481,7 @@ test.describe('HON-38341 — Graphical Trimble Recommendations Drilldown Takeoff
     // (`.../assembly-line-item`) and the component orchestrator
     // (`.../component-line-items`) return 202 {} (async saga) with no
     // inline ids. Intercepting the 202 adds no value — ids are resolved
-    // exclusively via the audit-trail API scan below (HON-38505 rationale:
+    // exclusively via the audit-trail API scan below ( rationale:
     // registering the listener was a prior source of TimeoutError).
     //
     // `commitViaContextMenu()` right-clicks at the last annotation position
@@ -503,7 +503,7 @@ test.describe('HON-38341 — Graphical Trimble Recommendations Drilldown Takeoff
     }
 
     await canvas.placeCountAnnotations(COUNT_PLACED);
-    // HON-38228 race-prevention: the `waitForResponse` listener must be
+    //  race-prevention: the `waitForResponse` listener must be
     // registered BEFORE the action that triggers the POST. However, for
     // graphical assembly/component orchestrators, the 202 response carries
     // an empty body, so registering a listener here yields no IDs and was
@@ -521,7 +521,7 @@ test.describe('HON-38341 — Graphical Trimble Recommendations Drilldown Takeoff
     //
     // Stage 1: Row-count delta gate — proves at least one new row was added
     //   by this run regardless of prior orphaned rows from failed cleanups.
-    //   120 s budget matches HON-38505 (graphical assembly orchestrator can
+    //   120 s budget matches  (graphical assembly orchestrator can
     //   be slow on cold-start CI workers).
     //
     // Stage 2: Three-field fingerprint scan — locks onto THIS run's row
@@ -662,7 +662,7 @@ test.describe('HON-38341 — Graphical Trimble Recommendations Drilldown Takeoff
     // component orchestrator (`.../component-line-items`) both return
     // 202 {} (async saga) — no inline ids. We therefore scan the audit-trail
     // API for the row matching `leafDescription` + non-empty `drawingId`
-    // (HON-38505 pattern). The `drawingId !== ""` guard excludes orphaned
+    // ( pattern). The `drawingId !== ""` guard excludes orphaned
     // non-graphical rows that share the same description from prior runs.
     //
     // Count is not checked in the API scan because the field name varies:
@@ -671,7 +671,7 @@ test.describe('HON-38341 — Graphical Trimble Recommendations Drilldown Takeoff
     // row exists by count — the API scan only needs to resolve the id.
     //
     // Deleting here on the happy path proves the `deleteLineItems` API
-    // works (HON-38505 explicit-delete rationale) and clears
+    // works ( explicit-delete rationale) and clears
     // `createdLineItemId` so `afterEach` becomes a no-op.
     // -----------------------------------------------------------------------
     const auditApiItems = await estimatesApi.getAuditTrailItems(estimateId);
