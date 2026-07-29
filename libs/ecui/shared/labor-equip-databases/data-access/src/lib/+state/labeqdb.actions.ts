@@ -483,7 +483,10 @@ export const BaseRateColumnAdded = createAction(
   LabEqDbsActionTypes.BaseRateColumnAdded,
   props<{ payload: LabEqRateTableDto }>()
 );
-export const BaseRateColumnAddError = createAction(LabEqDbsActionTypes.BaseRateColumnAddError, props<{ error: any }>());
+export const BaseRateColumnAddError = createAction(
+  LabEqDbsActionTypes.BaseRateColumnAddError,
+  props<{ error: unknown }>()
+);
 
 /** Remove BaseRateColumn */
 export const BaseRateColumnRemove = createAction(
@@ -496,7 +499,7 @@ export const BaseRateColumnRemoved = createAction(
 );
 export const BaseRateColumnRemoveError = createAction(
   LabEqDbsActionTypes.BaseRateColumnRemoveError,
-  props<{ error: any }>()
+  props<{ error: unknown }>()
 );
 
 /** Add UserRateColumn */
@@ -508,7 +511,10 @@ export const UserRateColumnAdded = createAction(
   LabEqDbsActionTypes.UserRateColumnAdded,
   props<{ payload: LabEqRateTableDto }>()
 );
-export const UserRateColumnAddError = createAction(LabEqDbsActionTypes.UserRateColumnAddError, props<{ error: any }>());
+export const UserRateColumnAddError = createAction(
+  LabEqDbsActionTypes.UserRateColumnAddError,
+  props<{ error: unknown }>()
+);
 
 /** Remove UserRateColumn */
 export const UserRateColumnRemove = createAction(
@@ -521,7 +527,7 @@ export const UserRateColumnRemoved = createAction(
 );
 export const UserRateColumnRemoveError = createAction(
   LabEqDbsActionTypes.UserRateColumnRemoveError,
-  props<{ error: any }>()
+  props<{ error: unknown }>()
 );
 
 export type LabEqDbsAction =
