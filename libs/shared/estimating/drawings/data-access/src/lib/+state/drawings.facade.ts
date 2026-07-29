@@ -398,6 +398,48 @@ export class DrawingsFacade {
     this.store.dispatch(selectDrawingIds({ drawingIds }));
   }
 
+  private readonly lastSelectedDrawingId = signal<string>(undefined);
+
+  toggleSelectedDrawing(drawingId: string) {
+    const selectedDrawingIds = new Set(this.selectedDrawingIds());
+    selectedDrawingIds.delete(drawingId) || selectedDrawingIds.add(drawingId);
+    this.setSelectedDrawingIds(selectedDrawingIds);
+
+    this.lastSelectedDrawingId.set(drawingId);
+  }
+
+  /**
+   * Select or deselects a range of drawings between the given drawing id and the last drawing id set by
+   * `toggleSelectedDrawing` or this method.
+   */
+  toggleRangeSelectionAcrossFilteredDrawings(currentDrawingId: string) {
+    const filteredDrawingIds = this.filteredActiveDrawings()
+      .map((drawing) => drawing.id)
+      .filter(Boolean /* filter out "No drawing" (id is null) */);
+    const indexOfLast = filteredDrawingIds.indexOf(this.lastSelectedDrawingId());
+    if (indexOfLast < 0) {
+      this.toggleSelectedDrawing(currentDrawingId);
+      return;
+    }
+
+    const indexOfCurrent = filteredDrawingIds.indexOf(currentDrawingId);
+    const inRange = filteredDrawingIds.slice(
+      Math.min(indexOfLast, indexOfCurrent),
+      Math.max(indexOfLast, indexOfCurrent) + 1
+    );
+    const isCurrentAlreadySelected = this.selectedDrawingIds().has(currentDrawingId);
+
+    const selectedDrawingIds = new Set(this.selectedDrawingIds());
+    if (isCurrentAlreadySelected) {
+      inRange.forEach((id) => selectedDrawingIds.delete(id));
+    } else {
+      inRange.forEach((id) => selectedDrawingIds.add(id));
+    }
+    this.setSelectedDrawingIds(selectedDrawingIds);
+
+    this.lastSelectedDrawingId.set(currentDrawingId);
+  }
+
   getDrawingsWithAnnotations(estimateId: string) {
     this.store.dispatch(getDrawingsWithAnnotations({ estimateId: estimateId }));
   }

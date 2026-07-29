@@ -20,6 +20,7 @@ export class BaseDropdown {
   // Width of dropdown; use 100% to match width of the box
   @Input() menuWidth: string;
   @Input() menuHeight: string;
+  @Input() maxMenuHeight: string = '201px';
   // Size
   @Input() width: string;
   @Input() height = '2.5em';
