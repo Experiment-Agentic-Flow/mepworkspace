@@ -49,13 +49,13 @@
     >
       <button class="status-btn status-warning">
         <modus-wc-icon name="alert" size="xs"></modus-wc-icon>
-        <span>{{ unmappedRequiredCount() }} required field(s) unmapped</span>
+        <span>{{ unmappedRequiredCount() }} required field{{ unmappedRequiredCount() > 1 ? 's' : '' }} unmapped</span>
       </button>
 
       @if (isRequiredFieldsPopupOpen()) {
         <div class="popup-content">
           <div class="popup-body">
-            <div class="popup-title">Required EDMS Fields Unmapped:</div>
+            <div class="popup-title">Required EDMS Field{{ unmappedRequiredCount() > 1 ? 's' : '' }} Unmapped:</div>
             @for (field of unmappedRequiredFields(); track field.name) {
               <div class="popup-subtitle">{{ field.name }}<span class="required-asterisk">*</span></div>
             }

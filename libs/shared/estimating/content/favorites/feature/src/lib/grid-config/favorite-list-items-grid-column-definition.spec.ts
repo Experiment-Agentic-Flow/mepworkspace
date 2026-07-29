@@ -1,15 +1,15 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { FavoriteItemsGridColumnDefinition } from './favorite-list-items-grid-column-definition';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MockService } from 'ng-mocks';
-import { StateService } from '../application-services/state.service';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { featureScopeName } from '../transloco.scope';
 
 describe('FavoriteListItemsGridColumnDefinition', () => {
   beforeEach(waitForAsync(() => {
-    const stateService = MockService(StateService, {
-      isUkLicense$: EMPTY,
+    const featureFlagsApi = MockService(FeatureFlagsApi,{
+      isUkLicenseFlag$: of(false),
     });
 
     TestBed.configureTestingModule({
@@ -22,7 +22,7 @@ describe('FavoriteListItemsGridColumnDefinition', () => {
           },
         }),
       ],
-      providers: [FavoriteItemsGridColumnDefinition, { provide: StateService, useValue: stateService }],
+      providers: [FavoriteItemsGridColumnDefinition, { provide: FeatureFlagsApi, useValue: featureFlagsApi }],
     });
   }));
 
@@ -52,8 +52,8 @@ describe('FavoriteListItemsGridColumnDefinition', () => {
 
   describe('Item Source calculateCellValue', () => {
     it('should return Luckins when source is TopazComponent and isUkLicense is true', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isUkLicense$ = of(true);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicenseFlag$ = of(true);
       const subject = TestBed.inject(FavoriteItemsGridColumnDefinition);
       const columns = subject.getColumns();
       const itemSourceColumn = columns.find((c) => c.dataField === 'source');
@@ -63,8 +63,8 @@ describe('FavoriteListItemsGridColumnDefinition', () => {
     });
 
     it('should return TopazComponent when source is TopazComponent and isUkLicense is false', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isUkLicense$ = of(false);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicenseFlag$ = of(false);
       const subject = TestBed.inject(FavoriteItemsGridColumnDefinition);
       const columns = subject.getColumns();
       const itemSourceColumn = columns.find((c) => c.dataField === 'source');

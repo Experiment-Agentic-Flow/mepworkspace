@@ -247,7 +247,11 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
     if (rowIndex === -1) {
       return;
     }
-    const newTargetFields = this.resolveTargetFields(this.mappingRows()[rowIndex].targetFields, value);
+    const currentFields = this.mappingRows()[rowIndex].targetFields;
+    if (value.length === currentFields.length && value.every((v) => currentFields.includes(v))) {
+      return;
+    }
+    const newTargetFields = this.resolveTargetFields(currentFields, value);
     this.applyRowChanges(sourceField, rowIndex, newTargetFields);
   }
 

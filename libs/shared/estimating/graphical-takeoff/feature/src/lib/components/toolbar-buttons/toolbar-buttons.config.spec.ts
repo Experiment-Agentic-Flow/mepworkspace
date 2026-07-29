@@ -73,6 +73,7 @@ describe('ToolbarButtonsConfig', () => {
       isSearchTextVisible: signal(false),
       takeoffEditingDisabled: signal(false),
       leftCanvasPanelContext: signal({ type: LeftCanvasPanelType.None }),
+      rightCanvasPanelData: signal(undefined),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -831,7 +832,26 @@ describe('ToolbarButtonsConfig', () => {
       expect(autocountApi.toggleListingResults).not.toHaveBeenCalled();
     });
 
-    it('should be active when activeContext is ListingResults', async () => {
+    it('should open listing results when clicked during auto-count review', () => {
+      autocountActiveContext.set({ type: AutocountContextType.NotifyingAutomatedFound } as AutocountContext);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.autoCount.onClick();
+
+      expect(autocountApi.toggleListingResults).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.toggleRightCanvasPanel).not.toHaveBeenCalled();
+    });
+
+    it('should be active when the autoCount panel is open and autocount is closed', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'rightCanvasPanelData').mockImplementation(
+        signal({ id: 'autoCount' } as any)
+      );
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.autoCount.isActive$)).toBeTrue();
+    });
+
+    it('should not be active when activeContext is ListingResults and the panel is closed', async () => {
       jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
         of({
           type: AutocountContextType.ListingResults,
@@ -839,10 +859,10 @@ describe('ToolbarButtonsConfig', () => {
       );
 
       const config = TestBed.inject(ToolbarButtonsConfig);
-      expect(await firstValueFrom(config.autoCount.isActive$)).toBeTrue();
+      expect(await firstValueFrom(config.autoCount.isActive$)).toBeFalse();
     });
 
-    it('should stay active when activeContext is DrawingPrimarySearch', async () => {
+    it('should not be active while drawing a primary search', async () => {
       jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
         of({
           type: AutocountContextType.DrawingPrimarySearch,
@@ -850,10 +870,59 @@ describe('ToolbarButtonsConfig', () => {
       );
 
       const config = TestBed.inject(ToolbarButtonsConfig);
-      expect(await firstValueFrom(config.autoCount.isActive$)).toBeTrue();
+      expect(await firstValueFrom(config.autoCount.isActive$)).toBeFalse();
     });
 
-    it('should not be active when activeContext is not ListingResults', async () => {
+    it('should not be active while defining a primary search', async () => {
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.DefiningPrimarySearch,
+        } as AutocountContext)
+      );
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.autoCount.isActive$)).toBeFalse();
+    });
+
+    it('should not be active while drawing a secondary search', async () => {
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.DrawingSecondarySearch,
+        } as AutocountContext)
+      );
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.autoCount.isActive$)).toBeFalse();
+    });
+
+    it('should not be active while defining a repeat search', async () => {
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({ type: AutocountContextType.DefiningRepeatSearch } as AutocountContext)
+      );
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.autoCount.isActive$)).toBeFalse();
+    });
+
+    it('should not be active while editing a search', async () => {
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({ type: AutocountContextType.EditingSearch } as AutocountContext)
+      );
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.autoCount.isActive$)).toBeFalse();
+    });
+
+    it('should not be active when autocount is notifying automated found and the panel is closed', async () => {
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({ type: AutocountContextType.NotifyingAutomatedFound } as AutocountContext)
+      );
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.autoCount.isActive$)).toBeFalse();
+    });
+
+    it('should not be active when autocount is closed and the panel is closed', async () => {
       jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(of({ type: AutocountContextType.None }));
 
       const config = TestBed.inject(ToolbarButtonsConfig);

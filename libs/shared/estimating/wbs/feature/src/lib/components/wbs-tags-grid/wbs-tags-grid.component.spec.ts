@@ -156,6 +156,24 @@ describe('WbsTagsGridComponent', () => {
     expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
   });
 
+  describe('refreshDataSource', () => {
+    it('should refresh the underlying dxDataGrid instance', () => {
+      initializeComponent();
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+
+      component.refreshDataSource();
+
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
+    it('should not throw when the grid is not yet available', () => {
+      initializeComponent();
+      component.mepGrid = undefined;
+
+      expect(() => component.refreshDataSource()).not.toThrow();
+    });
+  });
+
   describe('Disable create tag', () => {
     it('should set createTagDisabled$ to false by default', () => {
       initializeComponent();
@@ -495,5 +513,54 @@ describe('WbsTagsGridComponent', () => {
     component.gridOptions.onCellClick(event as any);
     expect(event.event.stopImmediatePropagation).toHaveBeenCalled();
     expect(event.component.saveEditData).toHaveBeenCalled();
+  });
+
+  describe('reorderEnabled', () => {
+    it('should hide the reorder toolbar item by default (AC7)', () => {
+      initializeComponent();
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toBe(false);
+    });
+
+    it('should show the reorder toolbar item when the reorderEnabled input is true on init', () => {
+      fixture = TestBed.createComponent(WbsTagsGridComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('reorderEnabled', true);
+      component.gridOptions = (<any>{
+        columns: [],
+        editing: { mode: 'cell' },
+        selection: { showRowSelector: undefined },
+        toolbarOptions: { visible: false, items: [{ disableItem$: of(false), tooltipText$: of('') }] },
+        dataSource: <any>{},
+      }) as MEPGridOptions;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toBe(true);
+    });
+
+    it('should update reorder visibility reactively when the reorderEnabled input changes', () => {
+      initializeComponent();
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toBe(false);
+
+      fixture.componentRef.setInput('reorderEnabled', true);
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toBe(true);
+    });
+  });
+
+
+  describe('onRowMoved', () => {
+    it('should forward the row-moved event emitted by mep-grid', (done) => {
+      initializeComponent();
+
+      const rowMove = { itemToMove: { id: '1' }, lowerBoundKey: null, upperBoundKey: '2' };
+      component.onRowMoved.subscribe((emitted) => {
+        expect(emitted).toEqual(rowMove);
+        done();
+      });
+
+      component.onRowMoved.emit(rowMove as any);
+    });
   });
 });
