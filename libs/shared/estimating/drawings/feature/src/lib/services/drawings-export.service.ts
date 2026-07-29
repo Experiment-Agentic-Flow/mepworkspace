@@ -100,14 +100,16 @@ export class DrawingsExportService {
   }
 
   private getVersionText(drawing: Drawing): string {
-    if (drawing.versionText) {
-      return drawing.versionText;
-    }
-    if (drawing.versionNumber !== undefined) {
+    if (drawing.versionNumber) {
       return this.transloco.translate(`${featureScopeName}.newDrawingList.versionTextFormat`, {
         versionNumber: drawing.versionNumber,
       });
     }
+
+    if (drawing.versionText) {
+      return drawing.versionText;
+    }
+
     return '';
   }
 
