@@ -36,6 +36,7 @@ declare global {
        */
       resizeToScale(): void;
       _requestRerender(): void;
+      _containsCenterOfCanvas(pointTL: fabric.Point, pointBR: fabric.Point, calculate?: boolean): boolean;
       /**
        * The last pointer position where the context menu was opened (undefined if never opened).
        */

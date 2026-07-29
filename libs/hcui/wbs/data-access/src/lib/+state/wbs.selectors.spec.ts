@@ -231,7 +231,7 @@ describe('Wbs Selectors', () => {
   });
 
   describe('getFilteredActiveNodes', () => {
-    it('should return the active tags sorted by node name alphabetically and logically', () => {
+    it('should return the active tags sorted by node name alphabetically and logically when no orderKey is assigned (AC5)', () => {
       const wbsNodes = [
         { id: '1', nodeName: 'test' },
         { id: '2', nodeName: 'Test' },
@@ -249,22 +249,30 @@ describe('Wbs Selectors', () => {
         },
       };
 
-      const expectedWbsNodes = [
-        { id: '7', nodeName: 'a  b    c    d  e' },
-        { id: '4', nodeName: 'a     b    c    f' },
-        { id: '1', nodeName: 'test' },
-        { id: '2', nodeName: 'Test' },
-        { id: '6', nodeName: 'test 1' },
-        { id: '3', nodeName: 'test 12' },
-        { id: '5', nodeName: 'test 14' },
-      ] as WbsNode[];
-
-      SortingService.sortDataByProperty = jest.fn().mockReturnValue(expectedWbsNodes);
+      const expectedIdOrder = ['7', '4', '1', '2', '6', '3', '5'];
 
       const result = wbsQuery.getFilteredActiveNodes(storeState);
 
-      expect(result).toEqual(expectedWbsNodes);
-      expect(SortingService.sortDataByProperty).toHaveBeenCalledWith(wbsNodes, 'nodeName');
+      expect(result.map((node) => node.id)).toEqual(expectedIdOrder);
+    });
+
+    it('should sort the active tags by orderKey when a company-defined order has been assigned (AC1/AC2)', () => {
+      const wbsNodes = [
+        { id: '1', nodeName: 'zzz', orderKey: 3 },
+        { id: '2', nodeName: 'aaa', orderKey: 1 },
+        { id: '3', nodeName: 'mmm', orderKey: 2 },
+      ] as WbsNode[];
+
+      const storeState = {
+        workBreakdownStructures: {
+          defaultNodeCopies: [],
+          activeNodes: wbsNodes,
+        },
+      };
+
+      const result = wbsQuery.getFilteredActiveNodes(storeState);
+
+      expect(result.map((node) => node.id)).toEqual(['2', '3', '1']);
     });
   });
 
