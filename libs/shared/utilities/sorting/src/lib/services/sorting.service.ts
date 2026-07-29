@@ -78,6 +78,29 @@ export class SortingService {
 
     return;
   }
+
+  /**
+   * Sorts items by a numeric property ascending, placing items with a null/undefined value for that
+   * property last. Items without a value for `numericProperty` fall back to a natural (alphanumeric)
+   * sort by `fallbackProperty`, so they still render in a stable, human-friendly order.
+   */
+  static sortByNumericProperty<T>(data: T[], numericProperty: keyof T, fallbackProperty: keyof T): T[] {
+    const withNumericValue = data
+      .filter((item) => item[numericProperty] != null)
+      .sort((a, b) => (a[numericProperty] as unknown as number) - (b[numericProperty] as unknown as number));
+
+    const withoutNumericValue = data
+      .filter((item) => item[numericProperty] == null)
+      .sort((a, b) =>
+        collapseWhitespace(a[fallbackProperty] as unknown as string).localeCompare(
+          collapseWhitespace(b[fallbackProperty] as unknown as string),
+          undefined,
+          { numeric: true, sensitivity: 'base' }
+        )
+      );
+
+    return [...withNumericValue, ...withoutNumericValue];
+  }
 }
 
 function collapseWhitespace(input: string): string {

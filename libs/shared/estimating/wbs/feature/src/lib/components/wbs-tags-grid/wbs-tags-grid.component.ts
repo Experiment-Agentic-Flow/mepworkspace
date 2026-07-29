@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, input, signal } from '@angular/core';
 
 import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, Observable, Subject, map, takeUntil } from 'rxjs';
@@ -8,6 +8,7 @@ import {
   MEPGridComponent,
   MEPToolbarOptions,
   MepGridApi,
+  RowMove,
   createToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -26,6 +27,8 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
 export class WbsTagsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() gridOptions: MEPGridOptions;
+  readonly reorderEnabled = input(false);
+  @Output() onRowMoved = new EventEmitter<RowMove>();
 
   readonly createTagDisabled$ = new BehaviorSubject(false);
   readonly disableDeleteTag$ = new BehaviorSubject(true);
@@ -64,6 +67,10 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
 
   onGridApiReady(gridApi) {
     this.mepGridApi = gridApi;
+  }
+
+  refreshDataSource(): void {
+    this.mepGrid?.dxGrid?.instance?.refresh();
   }
 
   onEditCanceled(e) {
@@ -132,6 +139,10 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
       ],
       showColumnPicker: false,
       showColumnGrouping: false,
+      reorderItems: {
+        isVisible: this.reorderEnabled,
+        isDisabled: signal(false)
+      },
     });
     return toolBarOptions;
   }

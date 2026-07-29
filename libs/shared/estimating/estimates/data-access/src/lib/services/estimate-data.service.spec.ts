@@ -204,6 +204,23 @@ describe('EstimateDataService', () => {
       expect(req.request.method).toEqual('POST');
       expect(req.request.headers.get('X-Application')).toEqual(config.applicationId);
     });
+
+    it('should exclude createdDate and estimatorName from the request body', () => {
+      const subject = TestBed.inject(EstimateDataService);
+
+      subject
+        .createEstimate(<Estimate>{ id: 'estimate-id', createdDate: new Date(), estimatorName: 'John' })
+        .subscribe();
+
+      const req = httpTestingController.expectOne({
+        url: 'http://service/estimatedata/v2/estimate',
+        method: 'POST',
+      });
+
+      expect(req.request.body.createdDate).toBeUndefined();
+      expect(req.request.body.estimatorName).toBeUndefined();
+      expect(req.request.body.id).toEqual('estimate-id');
+    });
   });
 
   describe('deleteEstimate()', () => {
@@ -451,6 +468,8 @@ describe('EstimateDataService', () => {
       expect(requestResult.request.body.correlationId).toBeDefined();
       expect(requestResult.request.body.templateEstimateId).toEqual(templateEstimateId);
       expect(requestResult.request.body.newEstimate).toEqual(estimate);
+      expect(requestResult.request.body.newEstimate.createdDate).toBeUndefined();
+      expect(requestResult.request.body.newEstimate.estimatorName).toBeUndefined();
       expect(requestResult.request.body.isNewProject).toEqual(isNewEstimate);
       expect(requestResult.request.body.projectId).toEqual(projectInfo.projectId);
       expect(requestResult.request.body.projectName).toEqual(projectInfo.projectName);

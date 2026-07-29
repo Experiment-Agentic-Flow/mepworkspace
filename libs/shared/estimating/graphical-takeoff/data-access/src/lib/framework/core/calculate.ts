@@ -532,4 +532,38 @@ export default class Calculate {
 
     return isInside;
   }
+
+  static isPointNearEdges(
+    point: { x: number; y: number },
+    edges: Array<[fabric.Point, fabric.Point]>,
+    tolerance: number
+  ): boolean {
+    return edges.some(
+      ([start, end]) => Calculate.distancePointToSegment(point.x, point.y, start.x, start.y, end.x, end.y) <= tolerance
+    );
+  }
+
+  static distancePointToSegment(
+    pointX: number,
+    pointY: number,
+    startX: number,
+    startY: number,
+    endX: number,
+    endY: number
+  ): number {
+    const deltaX = endX - startX;
+    const deltaY = endY - startY;
+    const lengthSquared = deltaX * deltaX + deltaY * deltaY;
+
+    if (lengthSquared === 0) {
+      return Math.hypot(pointX - startX, pointY - startY);
+    }
+
+    const projection = ((pointX - startX) * deltaX + (pointY - startY) * deltaY) / lengthSquared;
+    const position = Math.max(0, Math.min(1, projection));
+    const closestX = startX + position * deltaX;
+    const closestY = startY + position * deltaY;
+
+    return Math.hypot(pointX - closestX, pointY - closestY);
+  }
 }
