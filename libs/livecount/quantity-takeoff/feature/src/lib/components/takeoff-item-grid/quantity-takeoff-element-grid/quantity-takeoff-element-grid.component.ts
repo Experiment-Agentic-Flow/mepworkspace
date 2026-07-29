@@ -99,16 +99,16 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
         takeUntilDestroyed()
       )
       .subscribe((currentParentSelection) => {
-        // Track the parent's selection state locally so we can restore it on re-expand.
-        // If currentParentSelection is undefined, it means this parent is not in the
-        // selectedParents array at all (e.g., deselected because a child was deselected).
-        const isSelected = currentParentSelection?.isSelected ?? false;
-        this.parentIsSelected.set(isSelected);
+        // Skip if this parent isn't in the emission (let onSelectionChanged handle local changes)
+        if (currentParentSelection === undefined) {
+          return;
+        }
 
-        if (isSelected) {
+        this.parentIsSelected.set(currentParentSelection.isSelected);
+
+        if (currentParentSelection.isSelected) {
           this.elementGrid.dxGrid.instance.selectAll();
-        } else if (currentParentSelection) {
-          // Only deselect if we actually received an explicit deselection event
+        } else {
           this.elementGrid.dxGrid.instance.deselectAll();
         }
       });
@@ -124,7 +124,7 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
       changes.gridState &&
       !this.isEqual(changes.gridState.currentValue, changes.gridState.previousValue)
     ) {
-      this.setGridState();
+      this.applyGridStateAndSelection();
     }
   }
 
@@ -252,18 +252,14 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
     this.quantityTakeoffManagerFacade.rowsSelected(e.selectedRowsData, this.parentId);
 
     const totalCount = this.elementGrid.dxGrid.instance.getDataSource().totalCount();
-    const isParentSelected = this.quantityTakeoffManagerFacade.selectedRows().some((row) => row.id === this.parentId);
-    const parentSelection = e.selectedRowKeys.length === totalCount;
+    const allChildrenSelected = e.selectedRowKeys.length === totalCount && totalCount > 0;
 
-    if (parentSelection !== isParentSelected) {
-      // Update local tracking of parent selection state so re-expand works correctly.
-      // This handles the case where a child is deselected, causing the parent's checkbox
-      // to become unchecked - we need to track this locally since itemsSelected$ won't
-      // emit for selection changes originating from within this element grid.
-      this.parentIsSelected.set(parentSelection);
+    // Compare against local state (facade may already be updated by rowsSelected above)
+    if (allChildrenSelected !== this.parentIsSelected()) {
+      this.parentIsSelected.set(allChildrenSelected);
       this.parentSelected.emit({
         itemId: this.parentId,
-        isSelected: parentSelection,
+        isSelected: allChildrenSelected,
       });
     }
   }
@@ -276,46 +272,37 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
     }
   }
 
-  /**
-   * Applies the saved grid state (columns/sorting/filters) and then restores the current
-   * selection from the facade's source of truth.
-   *
-   * This must run on EVERY expand (not just the very first), because DevExtreme's `state()`
-   * call resets the grid's internal row selection each time it's invoked. Without re-applying
-   * selection afterward, a parent row selected while its detail row was collapsed (or an
-   * element grid whose Angular component instance is kept alive across collapse/expand cycles)
-   * would appear unselected the next time it's expanded, even though `itemsSelected$` had
-   * already selected it while hidden.
-   *
-   * `state()` does not reliably re-trigger onContentReady, so the selection restore is deferred
-   * to the next animation frame, after state application has completed.
-   */
+  /** Applies grid state and restores selection (state() resets selection as a side effect). */
   private applyGridStateAndSelection(): void {
+    this.doNotTriggerSelectionChange.set(true);
     this.elementGrid.dxGrid?.instance.state(this.gridState);
-    requestAnimationFrame(() => this.applyPendingSelection());
+    requestAnimationFrame(() => {
+      this.applyPendingSelection();
+      this.doNotTriggerSelectionChange.set(false);
+    });
   }
 
   private applyPendingSelection(): void {
-    // First check if the parent itself is selected (tracked via itemsSelected$ subscription).
-    // This is the primary source of truth for "parent checkbox is checked" state.
-    if (this.parentIsSelected()) {
-      this.doNotTriggerSelectionChange.set(true);
+    const selectedRows = this.quantityTakeoffManagerFacade.selectedRows();
+    const parentRowSelected = selectedRows.some((row) => row.id === this.parentId);
+
+    // Select all if parent is selected (local state or facade fallback for first expand)
+    if (this.parentIsSelected() || parentRowSelected) {
+      if (!this.parentIsSelected() && parentRowSelected) {
+        this.parentIsSelected.set(true);
+      }
       this.elementGrid.dxGrid.instance.selectAll();
-      this.doNotTriggerSelectionChange.set(false);
       return;
     }
 
-    // Otherwise, check for individually selected elements from the facade
-    const selectedRows = this.quantityTakeoffManagerFacade.selectedRows();
+    // Otherwise, select individual elements
     if (selectedRows.length > 0) {
       const selectedElementRowKeys = selectedRows
         .filter((row) => row.id && row.parentId === this.parentId)
         .map((row) => row.id);
 
       if (selectedElementRowKeys.length > 0) {
-        this.doNotTriggerSelectionChange.set(true);
         this.elementGrid.dxGrid.instance.selectRows(selectedElementRowKeys, false);
-        this.doNotTriggerSelectionChange.set(false);
       }
     }
   }
