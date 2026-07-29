@@ -1735,6 +1735,12 @@ describe(TakeoffItemGridComponent.name, () => {
 
             expect(nextSpy).toHaveBeenCalled();
           });
+
+          it('should clear row selection on destroy', () => {
+            fixture.destroy();
+
+            expect(quantityTakeoffManagerFacade.clearRowsSelection).toHaveBeenCalled();
+          });
         });
 
         describe('viewToggleButtonClicked', () => {
