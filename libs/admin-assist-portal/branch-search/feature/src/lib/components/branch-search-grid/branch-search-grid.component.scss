@@ -2,7 +2,14 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-width: 93vw;
+  max-width: calc(100vw - 135px);
+  height: 100%;
+  overflow: hidden;
+}
+
+.grid {
+  display: flex;
+  height: 100%;
 }
 
 .display-column {
@@ -39,7 +46,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #FFFFFFE5;
+  background-color: #ffffffe5;
   z-index: 1000;
 }
 
@@ -59,14 +66,14 @@
 
 .message-title {
   font-weight: 400;
-  color: #6A6E79;
+  color: #6a6e79;
   font-size: 20px;
   line-height: 32px;
 }
 
 .message-subtitle {
   font-weight: 400;
-  color: #6A6E79;
+  color: #6a6e79;
   font-size: 16px;
   line-height: 24px;
 }
@@ -84,17 +91,18 @@
 :host ::ng-deep {
   #mepGrid {
     max-width: fit-content !important;
+    height: 100% !important;
   }
 
   modus-wc-dropdown-menu .menu-wrapper {
     position: fixed !important;
   }
 
-  .dx-data-row:has(modus-wc-button[aria-expanded="true"]) {
+  .dx-data-row:has(modus-wc-button[aria-expanded='true']) {
     z-index: 1001 !important;
     position: relative;
   }
-  
+
   modus-wc-dropdown-menu.modus-wc-dropdown-menu:hover {
     background-color: transparent;
   }
@@ -103,14 +111,14 @@
     border-radius: 15px;
   }
 
-  .dx-datagrid-headers td[aria-label*="Actions"],
+  .dx-datagrid-headers td[aria-label*='Actions'],
   .dx-datagrid-rowsview td:last-child {
     right: 0;
     background-color: #fff;
     z-index: 2;
   }
 
-  .dx-datagrid-headers td[aria-label*="Actions"] {
+  .dx-datagrid-headers td[aria-label*='Actions'] {
     background-color: inherit;
   }
 }

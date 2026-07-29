@@ -21,40 +21,60 @@ Place this block in the YAML frontmatter of `CONTEXT-{KEY}.md`:
 ```yaml
 assumptions:
   - id: A1
-    type: architectural        # architectural | ticket-ambiguity
+    type: architectural # architectural | ticket-ambiguity
     blocking: false
-    confidence: high           # high | medium | low
-    text: "Assuming ComponentX owns this feature based on existing routing"
+    confidence: high # high | medium | low
+    text: 'Assuming ComponentX owns this feature based on existing routing'
+    resolution: null # set when the Resolution Attempt Protocol below resolves this before recording
+    evidence: null # file path / grep result / git log reference that resolved it, if any
   - id: A2
     type: ticket-ambiguity
     blocking: true
     confidence: high
-    text: "AC3 targets ComponentY but ComponentY is read-only; no owner identified"
+    text: 'AC3 targets ComponentY but ComponentY is read-only; no owner identified'
+    resolution: null
+    evidence: null
 ```
 
 ### Field definitions
 
-| Field | Values | Meaning |
-|-------|--------|---------|
-| `id` | A1, A2, … | Sequential identifier for referencing in blocking gate output |
-| `type` | `architectural` | An inference about design or ownership made without explicit ticket guidance |
-| `type` | `ticket-ambiguity` | A conflict or gap discovered when the AC/requirement is checked against the actual codebase |
-| `blocking` | `true` | Orchestrator gate fires; workflow pauses before Spec Writer is invoked |
-| `blocking` | `false` | Flows through to Spec Writer's Open Questions section |
-| `confidence` | `high` | Confirmed by direct code inspection or codebase evidence |
-| `confidence` | `medium` | Inferred from indirect evidence; not directly verified |
-| `confidence` | `low` | Speculative; minimal codebase evidence found |
+| Field        | Values                                                  | Meaning                                                                                     |
+| ------------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `id`         | A1, A2, …                                               | Sequential identifier for referencing in blocking gate output                               |
+| `type`       | `architectural`                                         | An inference about design or ownership made without explicit ticket guidance                |
+| `type`       | `ticket-ambiguity`                                      | A conflict or gap discovered when the AC/requirement is checked against the actual codebase |
+| `blocking`   | `true`                                                  | Orchestrator gate fires; workflow pauses before Spec Writer is invoked                      |
+| `blocking`   | `false`                                                 | Flows through to Spec Writer's Open Questions section                                       |
+| `confidence` | `high`                                                  | Confirmed by direct code inspection or codebase evidence                                    |
+| `confidence` | `medium`                                                | Inferred from indirect evidence; not directly verified                                      |
+| `confidence` | `low`                                                   | Speculative; minimal codebase evidence found                                                |
+| `resolution` | free text or `null`                                     | How the item was resolved via the Resolution Attempt Protocol, if it was                    |
+| `evidence`   | file path / grep output / `git log` reference or `null` | The concrete evidence that produced the resolution                                          |
+
+---
+
+## Resolution Attempt Protocol
+
+Before recording **any** assumption/ambiguity entry, attempt to resolve it from the codebase first. Most "open questions" in a ticket are facts sitting somewhere in the workspace — they only stay open when nobody looked.
+
+- **Architectural questions** (which component/service owns a feature, whether a store slice exists): check Nx project `tags` in `project.json` and existing module boundaries before guessing from routing alone.
+- **"Does X exist" / "is X used elsewhere" questions**: grep the codebase for the symbol/pattern rather than assuming based on the current file's context.
+- **Historical-intent questions** (why a pattern was chosen, whether a workaround is still needed): check `git log`/`git blame` on the relevant file for commit messages or linked ticket references before recording as unresolved.
+
+**Cross-service rule**: any question of the form "does anything else depend on X" or "is X used elsewhere" must be checked across **all sibling backend services and the frontend workspace** where they are locally available, not just the current one. Grep scoped to a single service only answers "does this service use it" — it does not answer the actual question being asked.
+
+If resolved: set `resolution` to the answer and `evidence` to the concrete source (file path, grep match, or `git log` reference), and set `confidence: high`. If the protocol is attempted and nothing conclusive is found, record the entry as usual with `resolution: null` and proceed per the matrix below.
 
 ### `blocking` × `confidence` behavior matrix
 
-| `blocking` | `confidence` | Gate behavior |
-|---|---|---|
-| `false` | `high` | Appear in Research Summary as verified context (no warning) |
-| `false` | `medium` | Appear in Research Summary with a light caveat ("unverified — check during implementation") |
-| `false` | `low` | Surfaced separately as "unverified — proceed with caution" |
-| `true` | `high` | Gate fires with a direct blocker notice (no hedging; confirmed by code inspection) |
-| `true` | `medium` | Gate fires with a strong warning ("high-confidence assumption but not directly verified") |
-| `true` | `low` | Gate fires with a strong warning, indicating low certainty ("speculative — cannot proceed safely") |
+| `blocking` | `confidence` | Gate behavior                                                                                      |
+| ---------- | ------------ | -------------------------------------------------------------------------------------------------- |
+| `false`    | `high`       | Appear in Research Summary as verified context (no warning)                                        |
+| `false`    | `medium`     | Appear in Research Summary with a light caveat ("unverified — check during implementation")        |
+| `false`    | `low`        | Surfaced separately as "unverified — proceed with caution"                                         |
+| `true`     | `high`       | Gate fires with a direct blocker notice (no hedging; confirmed by code inspection)                 |
+| `true`     | `medium`     | Gate fires with a strong warning ("high-confidence assumption but not directly verified")          |
+| `true`     | `low`        | Gate fires with a strong warning, indicating low certainty ("speculative — cannot proceed safely") |
 
 ---
 
@@ -90,13 +110,14 @@ When all assumptions are **non-blocking**, the Specs Writer reads the `assumptio
 ```markdown
 ## Open Questions / Assumptions
 
-| ID | Type | Confidence | Assumption |
-|----|------|------------|------------|
-| A1 | architectural | high | Assuming ComponentX owns this feature based on existing routing |
+| ID  | Type          | Confidence | Assumption                                                      |
+| --- | ------------- | ---------- | --------------------------------------------------------------- |
+| A1  | architectural | high       | Assuming ComponentX owns this feature based on existing routing |
 ```
 
 Low-confidence non-blocking assumptions (`confidence: low`) should additionally include an italicized caution line:
-> *Unverified — confirm during implementation before relying on this assumption.*
+
+> _Unverified — confirm during implementation before relying on this assumption._
 
 Do **not** include blocking assumptions in the SPEC — the orchestrator gate stops the run before the Spec Writer is ever invoked when `blocking: true` entries exist.
 

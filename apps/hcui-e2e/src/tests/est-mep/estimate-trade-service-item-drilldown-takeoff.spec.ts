@@ -5,18 +5,18 @@
 // spec: specs/est-mep-estimate-trade-service-item-drilldown-takeoff.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import type { IEstimateLineItem } from "../../core/configuration/types";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { EstimatePage } from "../../pages/estimate.page";
+import { test, expect } from '../../fixtures/index';
+import type { IEstimateLineItem } from '../../core/configuration/types';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { EstimatePage } from '../../pages/estimate.page';
 
 /**
- * HON-38419 — Count-based Trade Service item takeoff via category drilldown
+ *  — Count-based Trade Service item takeoff via category drilldown
  * (with audit-trail validation).
  *
  * Exercises the **category browse / drilldown** path of the Library / Item
  * Search tab — distinct from the **text-search** path covered by
- * `estimate-trade-service-item-takeoff.spec.ts` (HON-38344), which types a
+ * `estimate-trade-service-item-takeoff.spec.ts`, which types a
  * catalog number ("TP7102") directly into the search box.
  *
  * This spec navigates the Trade Service provider's hierarchical category
@@ -40,7 +40,7 @@ import { EstimatePage } from "../../pages/estimate.page";
  *   9. (Cleanup) Delete the created line item via API in `afterEach`.
  */
 
-test.describe("Estimate Items Tab — Trade Service count-based takeoff via drilldown (UI)", () => {
+test.describe('Estimate Items Tab — Trade Service count-based takeoff via drilldown (UI)', () => {
   // Same 300 s budget as the sibling takeoff specs. The drilldown path
   // adds a category-navigation round-trip (similar cost to a text search
   // request) on top of the standard estimate-open / commit / audit-trail
@@ -64,16 +64,11 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff via dril
   test.afterEach(async ({ estimatesApi }) => {
     if (createdLineItemId && estimateIdForCleanup) {
       try {
-        await estimatesApi.deleteLineItem(
-          estimateIdForCleanup,
-          createdLineItemId
-        );
+        await estimatesApi.deleteLineItem(estimateIdForCleanup, createdLineItemId);
       } catch (e) {
         console.error(
           `[EstimateTradeServiceItemDrilldownTakeoff] Failed to delete line item ${createdLineItemId} ` +
-            `from estimate ${estimateIdForCleanup}: ${
-              e instanceof Error ? e.message : String(e)
-            }`
+            `from estimate ${estimateIdForCleanup}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
@@ -81,7 +76,7 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff via dril
     estimateIdForCleanup = undefined;
   });
 
-  test("take off a count-based Trade Service item via drilldown and verify audit-trail row", async ({
+  test('take off a count-based Trade Service item via drilldown and verify audit-trail row', async ({
     page,
     sharedTakeoffEstimate,
   }) => {
@@ -91,15 +86,13 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff via dril
     // assertion passes.
     estimateIdForCleanup = sharedTakeoffEstimate.estimateId;
 
-    const countQuantity = "3";
+    const countQuantity = '3';
 
     // Step 2 — Land on /all-estimates, wait for the seeded estimate
     // row, and double-click into it.
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
     await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);
@@ -109,7 +102,7 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff via dril
     // on "Trade Service". `ensureProvider` is idempotent so it's safe
     // to call even when the default is already correct.
     const itemsTab = await estimatePage.openLibraryTab();
-    await itemsTab.ensureProvider("Trade Service");
+    await itemsTab.ensureProvider('Trade Service');
 
     // Step 4 — Click the first drilldown category item rendered by the
     // Trade Service category browser (no text search term typed). The
@@ -122,18 +115,17 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff via dril
     await itemsTab.selectFirstResult();
 
     // Step 6 — Register the create-POST listener BEFORE clicking Takeoff
-    // (HON-38228 race-prevention pattern). The Takeoff click itself only
+    // ( race-prevention pattern). The Takeoff click itself only
     // fires a GET against the catalog adapter (`getContentDetails(itemId)` —
     // loads the selected item's full metadata into the takeoff panel state).
     // The create POST fires when the user clicks Commit below. Registering
     // here keeps the listener as close as possible to the boundary after
     // which a POST can appear, without splitting across the select/takeoff
     // steps. 60 s timeout gives comfortable margin for the orchestrator saga
-    // on cold network paths (same as HON-38344).
+    // on cold network paths (same as ).
     const createLineItemResponse = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) &&
-        resp.request().method() === "POST",
+        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) && resp.request().method() === 'POST',
       { timeout: 60_000 }
     );
 
@@ -155,9 +147,7 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff via dril
     // JSON-parse exceptions obscure them.
     const createResponse = await createLineItemResponse;
     if (!createResponse.ok()) {
-      const body = await createResponse
-        .text()
-        .catch(() => "<unreadable body>");
+      const body = await createResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[EstimateTradeServiceItemDrilldownTakeoff] POST /estimatelineitem/v1/.../components/create ` +
           `returned ${createResponse.status()} ${createResponse.statusText()} — ${body}`
@@ -193,7 +183,7 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff via dril
     // "Trade Service".
     const auditTrail = await estimatePage.openAuditTrailTab();
     await auditTrail.verifyRowFromBackend(created, {
-      extraInvariants: { catalog: "Trade Service" },
+      extraInvariants: { catalog: 'Trade Service' },
     });
 
     // WBS stop-gap check — assert every WBS column that rendered in the

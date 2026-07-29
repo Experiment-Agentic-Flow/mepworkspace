@@ -3,45 +3,42 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { SelectedItemsSignalService } from './selected-items-signal.service';
 
 describe('SelectedItemsService', () => {
-    let service: SelectedItemsSignalService;
+  let service: SelectedItemsSignalService;
 
-    beforeEach(() => {
-        TestBed.configureTestingModule({
-            providers: [SelectedItemsSignalService]
-        });
-        service = TestBed.inject(SelectedItemsSignalService);
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [SelectedItemsSignalService],
     });
+    service = TestBed.inject(SelectedItemsSignalService);
+  });
 
-    it('should be created', () => {
-        expect(service).toBeTruthy();
-    });
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
 
-    it('should set selected items', () => {
-        const items: EstimateLineItem[] = [{ id: '1' } as EstimateLineItem];
-        
-        service.setSelectedItems(items);
+  it('should set selected items', () => {
+    const items: EstimateLineItem[] = [{ id: '1' } as EstimateLineItem];
 
-        expect(service.getSelectedItems()).toEqual(items);
-    });
+    service.setSelectedItems(items);
 
-    it('should get selected items', () => {
-        const items: EstimateLineItem[] = [{ id: '1' } as EstimateLineItem];
-        service.setSelectedItems(items);
+    expect(service.getSelectedItems()).toEqual(items);
+  });
 
-        const selectedItems = service.getSelectedItems();
+  it('should get selected items', () => {
+    const items: EstimateLineItem[] = [{ id: '1' } as EstimateLineItem];
+    service.setSelectedItems(items);
 
-        expect(selectedItems).toEqual(items);
-    });
+    const selectedItems = service.getSelectedItems();
 
-    it('should delete selected items', () => {
-        const items: EstimateLineItem[] = [
-            { id: '1' } as EstimateLineItem,
-            { id: '2' } as EstimateLineItem
-        ];
+    expect(selectedItems).toEqual(items);
+  });
 
-        service.setSelectedItems(items);
-        service.deleteSelectedItems(['1']);
+  it('should delete selected items', () => {
+    const items: EstimateLineItem[] = [{ id: '1' } as EstimateLineItem, { id: '2' } as EstimateLineItem];
 
-        expect(service.getSelectedItems()).toEqual([{ id: '2' } as EstimateLineItem]);
-    });
+    service.setSelectedItems(items);
+    service.deleteSelectedItems(['1']);
+
+    expect(service.getSelectedItems()).toEqual([{ id: '2' } as EstimateLineItem]);
+  });
 });

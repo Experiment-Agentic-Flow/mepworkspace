@@ -1,6 +1,6 @@
-import { GroupMode } from "../../view/group-mode";
-import { ViewSortInfo } from "../../view/view-sort-info";
-import { FieldListDropdownComponent } from "../../components/field-list-dropdown/field-list-dropdown.component";
+import { GroupMode } from '../../view/group-mode';
+import { ViewSortInfo } from '../../view/view-sort-info';
+import { FieldListDropdownComponent } from '../../components/field-list-dropdown/field-list-dropdown.component';
 
 export class EditingViewSortInfo {
   viewSortInfo: ViewSortInfo;
@@ -22,7 +22,7 @@ export class EditingViewSortInfo {
 
   set separatorCount(value: number) {
     if (this.viewSortInfo) {
-      this.viewSortInfo.separators = (value ?? 0);
+      this.viewSortInfo.separators = value ?? 0;
     }
   }
 
@@ -36,7 +36,7 @@ export class EditingViewSortInfo {
   //     this.viewSortInfo.separators = count;
   // }
 
-  constructor() { }
+  constructor() {}
 
   get isNewSortRow(): boolean {
     return this.id == null || this.id === undefined;

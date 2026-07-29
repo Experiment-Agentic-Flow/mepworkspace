@@ -33,9 +33,7 @@ describe('FinalgeneralexpenseComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [FinalgeneralexpenseComponent],
-      providers: [{ provide: CloseoutFacade, useValue: closeoutFacadeStub },
-        provideZoneChangeDetection()
-      ],
+      providers: [{ provide: CloseoutFacade, useValue: closeoutFacadeStub }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FinalgeneralexpenseComponent);

@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'mep-action-cell-template',
@@ -8,11 +8,11 @@ import { Component } from "@angular/core";
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <span id="action">{{ cell.data.action | action }}</span>
+      <span id="action">{{ cell.data | action }}</span>
     </div>
   `,
   styles: [],
-  standalone: false
+  standalone: false,
 })
 export class ActionCellTemplateComponent {
   constructor() {}

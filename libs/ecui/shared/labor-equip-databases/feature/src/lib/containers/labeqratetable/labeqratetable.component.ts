@@ -12,8 +12,8 @@ import {
   computed,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { filter, take, takeUntil } from 'rxjs/operators';
-import { forkJoin, Subject, Subscription } from 'rxjs';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { forkJoin, Subject, Subscription, timer } from 'rxjs';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { ContextMenu } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { LabEqRateTableStatusBar } from './labeqratetable-statusbar';
@@ -37,7 +37,6 @@ import {
   FindCommandNames,
   FindState,
   PanelToolbarItem,
-  TextInputLogic,
   ViewTableRowsChangedReason,
   TextInputValidator,
   SidePanelComponent,
@@ -52,15 +51,11 @@ import {
   ViewSelection,
   TitleBarService,
   TitleBarMode,
-  TextInputLogicMode,
   PrimaryButtonComponent,
   IconButtonComponent,
-  TabsComponent,
-  InputLabelComponent,
   PanelToolbarComponent,
   SpinnerComponent,
   StatusBarComponent,
-  TabComponent,
 } from '@hcworkspace/ecui/ui-common';
 import {
   CommandRouter,
@@ -79,7 +74,6 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import {
   SelectDialogComponent,
-  SpreadsheetRowCellCommandNames,
   ContextMenuCommand,
   TablePopupComponent,
   SpreadsheetComponent,
@@ -88,6 +82,7 @@ import {
   SpreadsheetColumnCommandNames,
 } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { LabEqRateTableMemberCommandNames } from './labeqratetable-member-commandnames';
 
 import { HostListener } from '@angular/core';
 import { ShowCustomColumnType } from './show-custom-column-type';
@@ -105,11 +100,7 @@ import {
   LabEqUserRateColumnType,
   LabEqDbDto,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import {
-  LabEqRateTable,
-  LabEqRateTableMemberRow,
-  LabEqTypeId,
-} from './lab-eq-rate-table';
+import { LabEqRateTable, LabEqRateTableMemberRow, LabEqTypeId } from './lab-eq-rate-table';
 import { LabEqRateTableViewRecManager } from './labeqratetable-viewrec-manager';
 import { TradePieceListCheckBox } from '../tradepiecelist-sidepanel/trade-piece-list-check-box';
 import { TradePieceListSidePanelComponent } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
@@ -145,17 +136,14 @@ export enum PtbItemNames {
     LabEqRateTableInfoComponent,
     TradePieceListSidePanelComponent,
     LabEqBaseRateColumnRowComponent,
-    TabsComponent,
-    TabComponent,
     LabEqUserRateColumnRowComponent,
-    InputLabelComponent,
     PanelToolbarComponent,
     StatusBarComponent,
     BsComponentModalComponent,
     SpinnerComponent,
     TablePopupComponent,
     BsSimpleModalComponent,
-    SidePanelComponent
+    SidePanelComponent,
   ],
 })
 export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked {
@@ -196,11 +184,9 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   public disabled = false;
   //Toggle between showing percent columns as percent or amount
-  protected readonly showPercentColumnsAs = signal<ShowCustomColumnType>(ShowCustomColumnType.Percent);
+  public readonly showPercentColumnsAs = signal<ShowCustomColumnType>(ShowCustomColumnType.Percent);
   protected readonly isShowingAsPercent = computed(() => this.showPercentColumnsAs() === ShowCustomColumnType.Percent);
 
-  setActiveTabIndex = -1;
-  backgroundColor = '#FFFFFF';
   uniqueNames = [];
   isAddedOrDeleted: boolean;
 
@@ -224,6 +210,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   viewInfo: ViewInfo;
   rateTableIsLoading = false;
+
+  columnOperationsPending = false;
 
   showAddItemScreen: boolean;
 
@@ -266,7 +254,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   // For canDeactivate
   promptSaveSubject = new EventEmitter<boolean>();
 
-  valueAmountLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
   readonly rateTableNameInputId = 'rate-table-name';
   readonly baseRateNameInputIdPrefix = 'base-rate-name-';
 
@@ -285,9 +272,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   public undoRedoStack = new UndoRedoStack();
   private undoRedoActiveEntryChangedSubject: Subscription;
 
-  selectedMemberRow: ViewRow;
-  selectedRateColumn: ColumnInfo;
-
   protected rateTablesDropListChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
     if (fieldName === FieldPath.nameof<LabEqRateTableDto>('id')) {
       const newRateTableId = newValue;
@@ -299,15 +283,15 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   };
 
   toolbarItems = [
-    //new ToolbarItem('refresh', 'refresh', SpreadsheetRowCellCommandNames.Refresh),
-    //new ToolbarItem('undo', 'undo', SpreadsheetRowCellCommandNames.Undo),
-    //new ToolbarItem('redo', 'redo', SpreadsheetRowCellCommandNames.Redo),
-    new ToolbarItem('delete', 'delete', SpreadsheetRowCellCommandNames.Delete),
-    //new ToolbarItem('cut', 'content_cut', SpreadsheetRowCellCommandNames.ClipboardCut),
-    new ToolbarItem('copy', 'content_copy', SpreadsheetRowCellCommandNames.ClipboardCopy),
-    new ToolbarItem('paste', 'content_paste', SpreadsheetRowCellCommandNames.ClipboardPaste),
-    new ToolbarItem('print', 'print', SpreadsheetRowCellCommandNames.PrintView),
-    new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView),
+    //new ToolbarItem('refresh', 'refresh', LabEqRateTableMemberCommandNames.Refresh),
+    //new ToolbarItem('undo', 'undo', LabEqRateTableMemberCommandNames.Undo),
+    //new ToolbarItem('redo', 'redo', LabEqRateTableMemberCommandNames.Redo),
+    new ToolbarItem('delete', 'delete', LabEqRateTableMemberCommandNames.Delete),
+    //new ToolbarItem('cut', 'content_cut', LabEqRateTableMemberCommandNames.ClipboardCut),
+    new ToolbarItem('copy', 'content_copy', LabEqRateTableMemberCommandNames.ClipboardCopy),
+    new ToolbarItem('paste', 'content_paste', LabEqRateTableMemberCommandNames.ClipboardPaste),
+    new ToolbarItem('print', 'print', LabEqRateTableMemberCommandNames.PrintView),
+    new ToolbarItem('export', 'content_export', LabEqRateTableMemberCommandNames.ExportView),
   ];
 
   // Helpers
@@ -404,7 +388,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       this.undoRedoStack,
       this.snackbarService,
       this.translation,
-      this.modalAdapters,
       this.userAppSettingManager
     );
 
@@ -543,14 +526,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     const selectedItems =
       rows.length > 1
         ? rows.map((row) => {
-          return {
-            id: row.dataItem?.id,
-            label: this.rowNumberPrefix.replace('[[value]]', (row.index + 1).toString()) + row.dataItem[fieldName],
-          };
-        })
+            return {
+              id: row.dataItem?.id,
+              label: this.rowNumberPrefix.replace('[[value]]', (row.index + 1).toString()) + row.dataItem[fieldName],
+            };
+          })
         : rows.map((row) => {
-          return { id: row.dataItem?.id, label: undefined };
-        });
+            return { id: row.dataItem?.id, label: undefined };
+          });
     //this.changeHelper.selectItems(selectedItems, typeId);
     // } else {
     //   this.changeHelper.selectItems([], "");
@@ -679,8 +662,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     this.updateToolbarButtonTooltips(undefined);
 
-    this.valueAmountLogic.localeChanged();
-
     //this.changeHelper.languageChanged();
   }
 
@@ -757,23 +738,30 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     return rateColumnInfo;
   }
 
-  createUserRateColumnInfo(index: number, userRateColumnName?: string, userRateColumn?: UserRateColumn): ViewColumnInfo {
+  createUserRateColumnInfo(
+    index: number,
+    userRateColumnName?: string,
+    userRateColumn?: UserRateColumn
+  ): ViewColumnInfo {
     const isPercent = userRateColumn?.valueType === LabEqUserRateColumnType.Percent;
-    const showAsPercent = isPercent && this.isShowingAsPercent();
-    const format = showAsPercent ? 'N2' : 'C2';
-    const memberField = showAsPercent
+    // Percent-type columns always bind to `value`; formatFieldValue in the ViewRecManager
+    // handles switching between percent display and dollar-amount display.
+    // Amount-type columns always bind to `amount` — the toggle does not affect them.
+    const memberField = isPercent
       ? FieldPath.nameof<MemberUserRate>('value')
       : FieldPath.nameof<MemberUserRate>('amount');
-    const fieldName =
-      FieldPath.nameof<LabEqRateTableMemberRow>('memberUserRates') +
-      '[' +
-      index +
-      '].' +
-      memberField;
+    const format = isPercent
+      ? 'P2:Z-' // % symbol included; zero values displayed as blank
+      : 'C2';
+    const fieldName = FieldPath.nameof<LabEqRateTableMemberRow>('memberUserRates') + '[' + index + '].' + memberField;
     const fieldDisplayName = userRateColumnName ?? this.defaultUserRateColumnDisplayName();
 
+    const isColumnPercentNonZero = isPercent && (userRateColumn?.value ?? 0) !== 0;
+
     const rateColumnInfo = new ViewColumnInfo(fieldName, fieldDisplayName, DataType.Number, 80, 'right', format);
-    rateColumnInfo.dataEntryMode = DataEntryMode.TextInput;
+    rateColumnInfo.dataEntryMode = isColumnPercentNonZero ? DataEntryMode.None : DataEntryMode.TextInput;
+    rateColumnInfo.nonEditable = isColumnPercentNonZero;
+    rateColumnInfo.readOnly = isColumnPercentNonZero;
     return rateColumnInfo;
   }
 
@@ -897,8 +885,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         SpreadsheetColumnCommandNames.EditColumnFormat,
         SpreadsheetColumnCommandNames.EditColumnLabel,
         SpreadsheetColumnCommandNames.RemoveColumn,
-        //SpreadsheetRowCellCommandNames.Delete,
-        SpreadsheetRowCellCommandNames.Filldown,
+        //LabEqRateTableMemberCommandNames.Delete,
+        LabEqRateTableMemberCommandNames.Filldown,
       ];
       this.spreadsheet.menu.menuItemFilter = (item: ContextMenuCommand) => {
         return keepers.includes(item.name);
@@ -962,17 +950,44 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         }
       });
 
-    this.titleBarService.selectedId$.subscribe((id) => {
+    // Block the spreadsheet with a spinner while column add/remove requests are pending, so the
+    // user can't edit a cell that would otherwise be silently overwritten by the spreadsheet reload
+    this.labEqDbsFacade.pendingColumnOps$
+      .pipe(
+        map((pendingOps) => pendingOps > 0),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((isPending) => {
+        this.columnOperationsPending = isPending;
+      });
+
+    this.labEqDbsFacade.columnOperationsFailed$
+      .pipe(
+        filter((hasFailures) => hasFailures),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe(() =>
+        this.showSnackbar(
+          this.translation.translate('labEqRateTable.columnChangesSaveFailed'),
+          SnackbarEntryMessageType.Error
+        )
+      );
+
+    this.titleBarService.selectedId$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((id) => {
       this.rateTableIsLoading = true;
-      setTimeout(() => {
-        const routerRateTableId = this.parseRateTableFromUrl(this.router.url);
-        if (id === routerRateTableId.rateTableId) {
-          this.onCloseSidePanel();
-          this.acquireAllData(id);
-          this.refreshGrid();
-        }
-      }, 1000);
-    });
+      timer(1000)
+        .pipe(takeUntil(this.unsubscribe))
+        .subscribe(() => {
+          const routerRateTableId = this.parseRateTableFromUrl(this.router.url);
+          if (id === routerRateTableId.rateTableId) {
+            this.onCloseSidePanel();
+            this.acquireAllData(id);
+            this.refreshGrid();
+          }
+        });
+      });
 
     this.undoRedoStack.clear();
   }
@@ -997,11 +1012,15 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
             let allTrades = results[1];
             let allRateTableMembers = results[2];
 
-            let database = allDatabases
-              ? allDatabases.find((dto) => dto.id == rateTable.databaseId)
-              : undefined;
+            let database = allDatabases ? allDatabases.find((dto) => dto.id == rateTable.databaseId) : undefined;
 
-            this.loadRateTableData(rateTable, cloneDeep(database), allRateTables, cloneDeep(allRateTableMembers), cloneDeep(allTrades));
+            this.loadRateTableData(
+              rateTable,
+              cloneDeep(database),
+              allRateTables,
+              cloneDeep(allRateTableMembers),
+              cloneDeep(allTrades)
+            );
 
             this.rateTableIsLoading = false;
           },
@@ -1333,8 +1352,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       if (command && !command.disabled) {
         command.execute();
         if (
-          command.name == SpreadsheetRowCellCommandNames.ClipboardCopy ||
-          command.name == SpreadsheetRowCellCommandNames.ClipboardCut
+          command.name == LabEqRateTableMemberCommandNames.ClipboardCopy ||
+          command.name == LabEqRateTableMemberCommandNames.ClipboardCut
         ) {
           this.spreadSheetClipboardChanged();
         }
@@ -1548,11 +1567,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.labEqDbsFacade.addUserRate(this.labEqRateTable.id, cloneDeep(userRate));
   }
 
-  protected onShowAsPercent(): void {
+  onShowAsPercent(): void {
     this.onShowPercentColumnsAsChanged(ShowCustomColumnType.Percent);
   }
 
-  protected onShowAsAmount(): void {
+  onShowAsAmount(): void {
     this.onShowPercentColumnsAsChanged(ShowCustomColumnType.Amount);
   }
 
@@ -1561,6 +1580,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       return;
     }
     this.showPercentColumnsAs.set(value);
+    this.viewRecManager.showCustomColumnType = value;
     this.initializeColumnsFromRateTable(this.labEqRateTable);
     this.viewState.columnsChanged(true);
   }
@@ -1613,44 +1633,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       this.queryClipboardPaste(true);
     }, 1);
   }
-
-  gridCellClicked(event: { event: MouseEvent | KeyboardEvent; rowIndex: number; columnIndex: number }) {
-    this.valueAmountLogic.setInitialValue('');
-    const row = this.viewState.getRowAtIndex(event.rowIndex);
-    const columnInfo = this.viewState.getColumnAtIndex(event.columnIndex);
-    let memberItem: LabEqRateTableMemberRow;
-
-    if (ViewRow.isDataItemRow(row)) {
-      memberItem = row.dataItem as LabEqRateTableMemberRow;
-    }
-    this.selectedMemberRow = row;
-    this.selectedRateColumn = columnInfo;
-
-    if (row && columnInfo && memberItem) {
-      const selection = this.viewState.getSelection();
-      const selectedCellIsUserRateColumn = this.userRateColumnRows.find((i) => i.name === columnInfo.fieldDisplayName);
-      let memberUserRate: MemberUserRate;
-      if (memberItem && memberItem.memberUserRates && selectedCellIsUserRateColumn) {
-        memberUserRate = memberItem.memberUserRates.find((i) => i.userRateColumnId === selectedCellIsUserRateColumn.id);
-      }
-      if (selection.isSingleCell && selectedCellIsUserRateColumn) {
-        this.selectPanelTooblarItem(PtbItemNames.UserRates);
-        this.setActiveTabIndex = 1;
-        if (memberUserRate) {
-          let value = memberUserRate.value;
-          this.valueAmountLogic.setInitialValue(value ? value : '');
-        } else {
-          this.valueAmountLogic.setInitialValue('');
-        }
-      }
-    }
-  }
-
-  gridCellDblClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) {}
-
-  gridRowHeaderDblClicked(event: { event: MouseEvent; rowIndex: number }) {}
-
-  gridRowHeaderClicked(event: boolean) {}
 
   gridClipboardChanged() {
     this.spreadSheetClipboardChanged();
@@ -1717,13 +1699,13 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   queryRefresh(reloadFromCommandState = false): boolean {
-    return this.queryCommand(SpreadsheetRowCellCommandNames.Refresh, reloadFromCommandState);
+    return this.queryCommand(LabEqRateTableMemberCommandNames.Refresh, reloadFromCommandState);
   }
 
   executeRefresh() {
     let executed = false;
     if (this.queryRefresh()) {
-      executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.Refresh);
+      executed = this.commandRouter.execute(LabEqRateTableMemberCommandNames.Refresh);
     }
 
     return executed;
@@ -1748,8 +1730,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   queryClipboardCopy(reloadFromCommandState = false): boolean {
-    return this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCopy, reloadFromCommandState);
-    //return this.commandRouter.query(SpreadsheetRowCellCommandNames.ClipboardCopy);
+    return this.queryCommand(LabEqRateTableMemberCommandNames.ClipboardCopy, reloadFromCommandState);
+    //return this.commandRouter.query(LabEqRateTableMemberCommandNames.ClipboardCopy);
   }
 
   executeClipboardCopy() {
@@ -1757,7 +1739,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     const clipBoardText = this.clipboard.clipboardAsText;
     //this.referredItemsForCut.clear();
     if (this.queryClipboardCopy()) {
-      executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.ClipboardCopy);
+      executed = this.commandRouter.execute(LabEqRateTableMemberCommandNames.ClipboardCopy);
     } else {
       //Cost type/NetCost/Grand total rows cannot be copied, but using ctrl + V if user copies the row,
       //the browser clipboard data is getting overwritten with a blank space. A work around to fix that.
@@ -1773,7 +1755,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   executeUndo() {
     let executed = false;
     if (this.queryUndo()) {
-      executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.Undo);
+      executed = this.commandRouter.execute(LabEqRateTableMemberCommandNames.Undo);
     }
 
     this.gridSelectionChanged();
@@ -1782,13 +1764,13 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   queryUndo(reloadFromCommandState = false): boolean {
-    return this.queryCommand(SpreadsheetRowCellCommandNames.Undo, reloadFromCommandState);
+    return this.queryCommand(LabEqRateTableMemberCommandNames.Undo, reloadFromCommandState);
   }
 
   executeRedo() {
     let executed = false;
     if (this.queryRedo()) {
-      executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.Redo);
+      executed = this.commandRouter.execute(LabEqRateTableMemberCommandNames.Redo);
     }
 
     this.gridSelectionChanged();
@@ -1797,19 +1779,19 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   queryRedo(reloadFromCommandState = false): boolean {
-    return this.queryCommand(SpreadsheetRowCellCommandNames.Redo, reloadFromCommandState);
+    return this.queryCommand(LabEqRateTableMemberCommandNames.Redo, reloadFromCommandState);
   }
 
   queryClipboardPaste(reloadFromCommandState = false): boolean {
     //this.clipboard.readFromWebClipboardAPI();
-    //return this.commandRouter.query(SpreadsheetRowCellCommandNames.ClipboardPaste);
-    return this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardPaste, reloadFromCommandState);
+    //return this.commandRouter.query(LabEqRateTableMemberCommandNames.ClipboardPaste);
+    return this.queryCommand(LabEqRateTableMemberCommandNames.ClipboardPaste, reloadFromCommandState);
   }
 
   executeClipboardPaste() {
     let executed = false;
     if (this.queryClipboardPaste()) {
-      executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.ClipboardPaste);
+      executed = this.commandRouter.execute(LabEqRateTableMemberCommandNames.ClipboardPaste);
     }
 
     this.spreadSheetSelectionChanged();
@@ -1818,15 +1800,15 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   queryClipboardCut(reloadFromCommandState = false): boolean {
-    //return this.commandRouter.query(SpreadsheetRowCellCommandNames.ClipboardCut);
-    return this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCut, reloadFromCommandState);
+    //return this.commandRouter.query(LabEqRateTableMemberCommandNames.ClipboardCut);
+    return this.queryCommand(LabEqRateTableMemberCommandNames.ClipboardCut, reloadFromCommandState);
   }
 
   executeClipboardCut() {
     let executed = false;
 
     if (this.queryClipboardCut()) {
-      executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.ClipboardCut);
+      executed = this.commandRouter.execute(LabEqRateTableMemberCommandNames.ClipboardCut);
     }
 
     this.spreadSheetSelectionChanged();
@@ -1836,14 +1818,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   queryFilldown(reloadFromCommandState = false): boolean {
-    return this.queryCommand(SpreadsheetRowCellCommandNames.Filldown, reloadFromCommandState);
+    return this.queryCommand(LabEqRateTableMemberCommandNames.Filldown, reloadFromCommandState);
   }
 
   executeFilldown() {
     let executed = false;
 
     if (this.queryFilldown()) {
-      executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.Filldown);
+      executed = this.commandRouter.execute(LabEqRateTableMemberCommandNames.Filldown);
     }
 
     this.spreadSheetSelectionChanged();
@@ -1852,13 +1834,13 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   queryDelete(reloadFromCommandState = false): boolean {
-    return this.queryCommand(SpreadsheetRowCellCommandNames.Delete, reloadFromCommandState);
+    return this.queryCommand(LabEqRateTableMemberCommandNames.Delete, reloadFromCommandState);
   }
 
   executeDelete() {
     let executed = false;
     if (this.queryDelete()) {
-      executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.Delete);
+      executed = this.commandRouter.execute(LabEqRateTableMemberCommandNames.Delete);
     }
 
     this.spreadSheetSelectionChanged();
@@ -1899,8 +1881,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   deleteBaseRateColumnRow(event: { row: BaseRateColumnRow }) {
-    const baseRateColumnRow = event.row;
-    let index = this.baseRateColumnRows.indexOf(baseRateColumnRow);
+    const index = this.baseRateColumnRows.findIndex((br) => br.id === event.row.id);
+    if (index < 0) {
+      return;
+    }
+    const baseRateColumnRow = this.baseRateColumnRows[index];
 
     baseRateColumnRow.isDeleted = true;
     this.baseRateColumnRows = this.baseRateColumnRows.filter((ur) => !ur.isDeleted);
@@ -1948,44 +1933,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     return this.translation
       .translate('fieldDisplayNames.labEqRateTable.' + translocoKey)
       .replace('[[index]]', index.toString());
-  }
-
-  changedValueOrAmount() {
-    const newValue = this.valueAmountLogic.floatingPointValue;
-    if (this.valueAmountLogic.hasChanges && !this.valueAmountLogic.hasError) {
-      const selectedCellIsUserRateColumn = this.userRateColumnRows.find(
-        (i) => i.name === this.selectedRateColumn.fieldDisplayName
-      );
-      const memberItem = this.selectedMemberRow.dataItem as LabEqRateTableMemberRow;
-      if (selectedCellIsUserRateColumn.userRateColumn.valueType == LabEqUserRateColumnType.Percent) {
-        let memberUserRate = memberItem.memberUserRates.find(
-          (i) => i.userRateColumnId === selectedCellIsUserRateColumn?.id
-        );
-        if (memberUserRate) {
-          memberItem.memberDto.memberUserRates.find(
-            (x) => x.userRateColumnId === memberUserRate.userRateColumnId
-          ).value = newValue;
-          let indexOfSelectedUserRateColumn = this.userRateColumnRows.indexOf(selectedCellIsUserRateColumn);
-          let fieldname = this.fieldName(
-            'fieldName',
-            typeof indexOfSelectedUserRateColumn === 'number' ? indexOfSelectedUserRateColumn : 0
-          );
-          this.viewRecManager.fieldWasChanged(memberItem, fieldname, newValue, ChangeMethod.Unknown);
-        } else {
-          if (memberItem && memberItem.isNewItem) {
-            let index = this.userRateColumnRows.indexOf(selectedCellIsUserRateColumn);
-            let memberUserRates = new MemberUserRate();
-            memberUserRates.userRateColumnId = selectedCellIsUserRateColumn.id;
-            memberUserRates.value = newValue;
-            memberUserRates.amount = 0;
-            memberItem.memberDto.memberUserRates[index] = memberUserRates;
-            this.viewRecManager.updateRateTableMember(memberItem);
-          }
-        }
-      } else {
-        return;
-      }
-    }
   }
 
   changeBaseRateColumnName(baseRateColumnRow: BaseRateColumnRow, oldValue: string) {
@@ -2056,7 +2003,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         }
         if (this.labEqRateTable.userRateColumns) {
           const index = this.userRateColumnRows.indexOf(x);
-          let ciNewName = this.createUserRateColumnInfo(index, undefined, this.userRateColumnRows[index]?.userRateColumn);
+          let ciNewName = this.createUserRateColumnInfo(
+            index,
+            undefined,
+            this.userRateColumnRows[index]?.userRateColumn
+          );
           let match = this.viewState.columns.find((ci) => ci.fieldName == ciNewName.fieldName);
           if (match) {
             match.fieldDisplayName = x.name;
@@ -2091,18 +2042,22 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     if (fieldName === FieldPath.nameof<UserRateColumnRow>('name')) {
       this.changeUserRateColumnName(userRateColumnRow, oldValue);
     } else {
-      if (true) { //(fieldName === FieldPath.nameof<UserRateColumn>('sumTo')) {
+      if (true) {
         const ucol = this.labEqRateTable.userRateColumns.find((urc) => urc.id === userRateColumnRow.userRateColumn.id);
         if (ucol) {
           ucol.sumTo = userRateColumnRow.userRateColumn.sumTo;
         }
 
-        const urcr = this.userRateColumnRows.find((urcr) => urcr.userRateColumn.id === userRateColumnRow.userRateColumn.id);
+        const urcr = this.userRateColumnRows.find(
+          (urcr) => urcr.userRateColumn.id === userRateColumnRow.userRateColumn.id
+        );
         if (urcr) {
           urcr.isExpanded = true;
         }
 
-        const ixurc = this.labEqRateTable.labEqRateTableDto.userRateColumns.findIndex((urc) => urc.id === userRateColumnRow.userRateColumn.id);
+        const ixurc = this.labEqRateTable.labEqRateTableDto.userRateColumns.findIndex(
+          (urc) => urc.id === userRateColumnRow.userRateColumn.id
+        );
         if (ixurc >= 0) {
           this.labEqRateTable.labEqRateTableDto.userRateColumns[ixurc] = userRateColumnRow.userRateColumn;
         }
@@ -2116,21 +2071,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
           this.refreshGrid();
         }
       }
-      if (fieldName === FieldPath.nameof<UserRateColumn>('valueType')) {
+      if (
+        fieldName === FieldPath.nameof<UserRateColumn>('valueType') ||
+        fieldName === FieldPath.nameof<UserRateColumn>('value')
+      ) {
         this.initializeColumnsFromRateTable(this.labEqRateTable);
         this.viewState.columnsChanged(true);
       }
       this.labEqDbsFacade.updateRateTable(cloneDeep(this.labEqRateTable.labEqRateTableDto));
-      this.getSelectedCellValue();
-    }
-  }
-  
-  getSelectedCellValue() {
-    const selection = this.viewState.getSelection();
-    if (selection) {
-      const columIndex = selection.range.column1;
-      const rowIndex = selection.range.row1;
-      this.gridCellClicked({ event: {} as MouseEvent, rowIndex: rowIndex, columnIndex: columIndex });
     }
   }
 
@@ -2152,8 +2100,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   deleteUserRateColumnRow(event: { row: UserRateColumnRow }) {
-    const userRateColumnRow = event.row;
-    let index = this.userRateColumnRows.indexOf(userRateColumnRow);
+    const index = this.userRateColumnRows.findIndex((ur) => ur.id === event.row.id);
+    if (index < 0) {
+      return;
+    }
+    const userRateColumnRow = this.userRateColumnRows[index];
     userRateColumnRow.isDeleted = true;
     this.userRateColumnRows = this.userRateColumnRows.filter((ur) => !ur.isDeleted);
     const errorRows = this.userRateColumnRows.filter(

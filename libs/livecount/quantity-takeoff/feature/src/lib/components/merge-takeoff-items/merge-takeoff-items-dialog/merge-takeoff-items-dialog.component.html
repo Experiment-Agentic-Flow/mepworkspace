@@ -1,0 +1,56 @@
+<div class="merge-takeoff-items-dialog-container" *transloco="let t; read: 'quantityTakeoffFeature.mergeTakeoff'">
+  <div class="merge-takeoff-items-body">
+    <p class="merge-takeoff-items-description">{{ t('description') }}</p>
+    <strong class="merge-takeoff-items-into-label">{{ t('mergeInto') }}</strong>
+
+    <div class="merge-option-container">
+      <div class="merge-radio-option">
+        <input id="existingItemRadio" type="radio" name="mergeMode" checked />
+        <label class="radio-label-text" for="existingItemRadio">{{ t('existingItem') }}</label>
+      </div>
+
+      <dx-select-box
+        id="mergeIntoSelectBox"
+        class="merge-into-select-box"
+        [dataSource]="mergeableItems()"
+        valueExpr="id"
+        displayExpr="description"
+        [value]="selectedItemId.value"
+        [dropDownOptions]="{ wrapperAttr: { class: 'merge-into-select-dropdown' } }"
+        itemTemplate="itemTemplate"
+        fieldTemplate="selectedField"
+        (onValueChanged)="onItemSelected($event)"
+      >
+        <div *dxTemplate="let item of 'selectedField'" class="selected-field">
+          <p class="dx-texteditor-input" [class.dx-placeholder]="!item">{{ item ? item.description : t('selectAnItem') }}</p>
+        </div>
+        <div *dxTemplate="let item of 'itemTemplate'" class="takeoff-item-option">
+          <div class="option-text">
+            <span class="option-description">{{ item.description }}</span>
+            <span class="option-subtitle">{{ item.subtitle }}</span>
+          </div>
+          <i class="modus-icons option-checkmark">check_bold</i>
+        </div>
+      </dx-select-box>
+    </div>
+  </div>
+  <div class="merge-takeoff-items-footer">
+    <button
+      id="cancelButton"
+      type="button"
+      class="theme-button-secondary merge-takeoff-items-cancel-button"
+      (click)="onCancel()"
+    >
+      {{ t('cancel') }}
+    </button>
+    <button
+      id="submitButton"
+      type="submit"
+      class="theme-button-primary merge-takeoff-items-submit-button"
+      (click)="onMerge()"
+      [disabled]="selectedItemId.invalid"
+    >
+      {{ t('merge') }}
+    </button>
+  </div>
+</div>

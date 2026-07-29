@@ -3,11 +3,12 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { AppComponent } from './app.component';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { of, Subject } from 'rxjs';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import jwt_decode from 'jwt-decode';
 import { AdminAssistPortalRoutes } from '../settings/admin-assist-portal-routes';
 import { SpinnerFacade } from './+state/spinner/spinner.facade';
 import { ToastMessageFacade } from './+state/toast-message/toast-message.facade';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import * as env from '../environments/environment';
 import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
 import { InfoModal } from '@hcworkspace/admin-assist-portal/shared/feature';
 import { TranslocoService } from '@jsverse/transloco';
@@ -17,32 +18,28 @@ jest.mock('jwt-decode', () => ({
   default: jest.fn(),
 }));
 
+(jwt_decode as jest.Mock).mockReturnValue({
+  picture: 'https://img.com/default.png',
+  email: ['default@trimble.com'],
+  name: 'Default User',
+});
+
 describe('AppComponent', () => {
   let component: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let routerEvents$: Subject<any> = new Subject<any>();
-  let stateService: LoginOrchestrationStateService;
 
   //#region Service Mocks
 
   const routerStub = {
     url: '/dashboard',
     events: routerEvents$.asObservable(),
-    navigate: jest.fn()
+    navigate: jest.fn(),
   } as Partial<Router>;
 
   const mockActivatedRoute = {
     firstChild: null,
     snapshot: { data: {} },
-  };
-
-  const stateServiceStub = {
-    isAuthenticated$: of(true),
-    sessionToken$: of({
-      jwt: 'fake.jwt.token',
-    }),
-    myProfileUrl: 'https://trimble.com/profile',
-    logout: jest.fn()
   };
 
   const spinnerFacadeStub = {
@@ -51,7 +48,7 @@ describe('AppComponent', () => {
 
   const toastMessageFacadeStub = {
     toastMessage$: of(undefined),
-    resetToastMessageConfig: jest.fn()
+    resetToastMessageConfig: jest.fn(),
   };
 
   const sharedApiServiceStub = {
@@ -60,7 +57,15 @@ describe('AppComponent', () => {
   };
 
   const translocoServiceStub = {
-    translate: jest.fn()
+    translate: jest.fn(),
+  };
+
+  const authApiStub = {
+    isAuthenticated$: of(true),
+    sessionToken$: of({
+      jwt: 'fake.jwt.token',
+    }),
+    logout: jest.fn(),
   };
 
   //#endregion
@@ -75,14 +80,13 @@ describe('AppComponent', () => {
         { provide: SharedApiService, useValue: sharedApiServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
         { provide: ToastMessageFacade, useValue: toastMessageFacadeStub },
-        { provide: LoginOrchestrationStateService, useValue: stateServiceStub },
-        provideZoneChangeDetection()
-      ]
+        { provide: AuthenticateApi, useValue: authApiStub },
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
-    stateService = TestBed.inject(LoginOrchestrationStateService) as any;
     fixture.detectChanges();
   });
 
@@ -106,12 +110,10 @@ describe('AppComponent', () => {
     const translations: Record<string, string> = {
       'infoModal.title': 'Fake Title',
       'infoModal.subtitle': 'Fake Message',
-      'infoModal.confirmBtn': 'Confirm'
+      'infoModal.confirmBtn': 'Confirm',
     };
 
-    jest.spyOn(translocoService, 'translate').mockImplementation(
-      (key: string) => translations[key] ?? key
-    );
+    jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => translations[key] ?? key);
 
     component.comingSoonWarning();
 
@@ -122,7 +124,7 @@ describe('AppComponent', () => {
       primaryBtnText: 'Confirm',
       secondaryBtnText: undefined,
       useEvents: false,
-      width: "475"
+      width: '475',
     });
   });
 
@@ -133,7 +135,7 @@ describe('AppComponent', () => {
 
       const fixture = TestBed.createComponent(AppComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges()
+      fixture.detectChanges();
 
       expect(component.showSpinner).toBe(showSpinnerValue);
     });
@@ -160,7 +162,7 @@ describe('AppComponent', () => {
     toastMessageFacade.toastMessage$ = of({
       message: 'Test message',
       type: 'info',
-      delay: 3000
+      delay: 3000,
     });
 
     const fixture = TestBed.createComponent(AppComponent);
@@ -171,7 +173,7 @@ describe('AppComponent', () => {
     expect(component.toastMessageConfig).toEqual({
       message: 'Test message',
       type: 'info',
-      delay: 3000
+      delay: 3000,
     });
 
     jest.advanceTimersByTime(3000);
@@ -237,15 +239,15 @@ describe('AppComponent', () => {
 
     component.onMyTrimbleClick();
 
-    expect(openSpy).toHaveBeenCalledWith(stateService.myProfileUrl, '_blank');
+    expect(openSpy).toHaveBeenCalledWith(env.environment.myProfileUrl, '_blank');
   });
 
-   it('should call logout and remove localStorage item on signOut', () => {
-    const removeSpy = jest.spyOn(localStorage.__proto__, 'removeItem');
+  it('should call logout and remove localStorage item on signOut', () => {
+    const removeSpy = jest.spyOn(Storage.prototype, 'removeItem');
 
     component.onSignOutClick();
 
-    expect(stateService.logout).toHaveBeenCalledWith(AdminAssistPortalRoutes.Transition);
+    expect(authApiStub.logout).toHaveBeenCalledWith(AdminAssistPortalRoutes.Transition);
     expect(removeSpy).toHaveBeenCalledWith('isInternalUser');
   });
 
@@ -271,9 +273,9 @@ describe('AppComponent', () => {
 
   it('should correctly set user card details', () => {
     const user = { picture: 'https://img.com/pic.png', email: 'test@trimble.com', name: 'John Doe' };
-    
+
     (component as any).setUserCard(user.picture, user.email, user.name);
-    
+
     expect(component.userCard.name).toBe('John Doe');
     expect(component.userCard.email).toBe('test@trimble.com');
     expect(component.userCard.avatarSrc).toBe(user.picture);
@@ -282,9 +284,9 @@ describe('AppComponent', () => {
 
   it('should remove avatarSrc if picture contains default_profile', () => {
     const user = { picture: 'default_profile_pic.png', email: 'a@b.com', name: 'Alice Bob' };
-    
+
     (component as any).setUserCard(user.picture, user.email, user.name);
-    
+
     expect(component.userCard.avatarSrc).toBeUndefined();
   });
 

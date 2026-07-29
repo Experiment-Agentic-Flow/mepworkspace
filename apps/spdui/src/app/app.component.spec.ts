@@ -35,7 +35,7 @@ describe('AppComponent', () => {
             }),
         },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

@@ -27,9 +27,9 @@ buildDataApiService.GetFittingDataByQuery = jest.fn(() => Promise.resolve([]));
 describe('CurateSearchService', () => {
   let service: CurateSearchService;
   let buildDataApiService: BuildingDataApiService = {
-    getSizeData : jest.fn()
+    getSizeData: jest.fn(),
   } as unknown as BuildingDataApiService;
-  
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -49,25 +49,27 @@ describe('CurateSearchService', () => {
   it('should get fitting sizes for documents', async () => {
     const mockDocuments: ResultInformation[] = [
       {
-        FittingId: 1, sizes: [],
+        FittingId: 1,
+        sizes: [],
         ManufacturerResult: '',
         NameResult: '',
         ImagePath: '',
         Image: '',
         Path: '',
         Discipline: Discipline.None,
-        FittingIdNumber: ''
+        FittingIdNumber: '',
       },
       {
-        FittingId: 2, sizes: [],
+        FittingId: 2,
+        sizes: [],
         ManufacturerResult: '',
         NameResult: '',
         ImagePath: '',
         Image: '',
         Path: '',
         Discipline: Discipline.None,
-        FittingIdNumber: ''
-      }
+        FittingIdNumber: '',
+      },
     ];
 
     const mockSizes = ['size1', 'size2'];
@@ -81,7 +83,7 @@ describe('CurateSearchService', () => {
     expect(mockDocuments[0].sizes).toEqual(mockSizes);
     expect(mockDocuments[1].sizes).toEqual(mockSizes);
   });
-  
+
   it('should return the correct result', (done) => {
     service.getCurateSearchOption().subscribe((result) => {
       expect(result).toEqual({
@@ -158,7 +160,7 @@ describe('CurateSearchService', () => {
     });
   });
 
-  it('should return the correct result when there are results with base64Image', async () => {
+  (it('should return the correct result when there are results with base64Image', async () => {
     const document: DocumentResult = {
       _id: 'mockId',
       base64Image: 'mockBase64Image',
@@ -232,7 +234,7 @@ describe('CurateSearchService', () => {
 
         expect(result).toEqual(excepted);
       }
-    );
+    ));
 
   it('should return the correct result for productDisciplineID', async () => {
     const mockQuery = new CurateSearchVm();

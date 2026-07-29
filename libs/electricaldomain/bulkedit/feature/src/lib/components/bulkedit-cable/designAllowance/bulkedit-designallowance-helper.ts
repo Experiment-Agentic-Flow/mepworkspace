@@ -1,6 +1,7 @@
 import { BulkEditColumnOptions, DesignAllowance } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { AllowanceType } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoService } from '@jsverse/transloco';
+import { createCalculatedNumericFilterExpression } from '../../common/helper';
 
 export function getDesignAllowanceColumn(translocoService: TranslocoService): BulkEditColumnOptions {
   return {
@@ -24,6 +25,7 @@ export function getTotalLengthColumn(translocoService: TranslocoService): BulkEd
     dataType: 'number',
     width: 100,
     minWidth: 70,
+    calculateFilterExpression: createCalculatedNumericFilterExpression((rowData: any) => parseTotalLength(rowData)),
     calculateDisplayValue: (rowData: any) => resolveTotalLengthDisplayText(rowData),
   };
 }
@@ -44,23 +46,24 @@ export function resolveDesignAllowanceDisplayText(rowData: any): string {
 }
 
 export function resolveTotalLengthDisplayText(rowData: any): string {
-  if (!rowData.designAllowance || !rowData.length ) {
-    return '';
+  const parsedLength = parseTotalLength(rowData);
+  return parsedLength != null ? `${parsedLength}` : '';
+}
+
+function parseTotalLength(rowData: any): number | null {
+  if (!rowData.designAllowance || rowData.length == null) {
+    return null;
   }
-  let displayText = '';
 
   const designAllowance = rowData.designAllowance as DesignAllowance;
 
-  if (designAllowance.shouldOverrideDesignAllowance) {
-    if (designAllowance.overrideDesignAllowanceType === AllowanceType.Percentage) {
-      const calculatedDesignAllowance = (rowData.length * designAllowance.overrideDesignAllowance) / 100;
-      displayText = `${rowData.length + calculatedDesignAllowance}`;
-    } else {
-      displayText = `${rowData.length + designAllowance.overrideDesignAllowance}`;
-    }
-  } else {
-    displayText = `${rowData.length}`;
+  if (!designAllowance.shouldOverrideDesignAllowance) {
+    return rowData.length;
   }
 
-  return displayText;
+  if (designAllowance.overrideDesignAllowanceType === AllowanceType.Percentage) {
+    return rowData.length + (rowData.length * designAllowance.overrideDesignAllowance) / 100;
+  }
+
+  return rowData.length + designAllowance.overrideDesignAllowance;
 }

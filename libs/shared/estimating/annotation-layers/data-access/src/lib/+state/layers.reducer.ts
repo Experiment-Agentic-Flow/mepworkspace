@@ -1,12 +1,12 @@
 import {
   DEFAULT_LAYER_ID,
   DEFAULT_LAYER_NAME,
+  Layer,
   LayerNode,
   LayerTemplate,
   LayerTreeResponse,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Action, createReducer, on } from '@ngrx/store';
-import { cloneDeep } from 'lodash';
 import * as LayersActions from './layers.actions';
 
 export const LAYERS_FEATURE_KEY = 'layers';
@@ -16,7 +16,7 @@ export interface LayersState {
   estimateTreeId?: string;
 
   currentTree: LayerTreeResponse;
-  layers: LayerNode[];
+  layers: Layer[];
   treeLoaded: boolean;
   nodesLoaded: boolean;
   isCreateOrEditLayerPopupVisible: boolean;
@@ -58,13 +58,11 @@ export const initialState: LayersState = {
   isLayerTemplateSaveInProgress: false,
 };
 
-const defaultLayerNode: LayerNode = {
+const defaultLayer: Layer = {
   id: DEFAULT_LAYER_ID,
-  nodeName: DEFAULT_LAYER_NAME,
-  metadata: { styleReferenceId: null },
-  treeId: null,
-  forestId: null,
-  deleted: false,
+  name: DEFAULT_LAYER_NAME,
+  estimateId: null,
+  styleId: null,
 };
 
 const layersReducer = createReducer(
@@ -78,60 +76,18 @@ const layersReducer = createReducer(
     isSaveTemplateDialogOpen: false,
     isImportLayerTemplatePopupVisible: false,
   })),
-  on(LayersActions.initializeLayersForestSuccess, (state, action) => ({
-    ...state,
-    customerLayerForestId: action.forestId,
-  })),
-  on(LayersActions.initializeLayersForestFailure, (state, action) => ({
-    ...state,
-    customerLayerForestId: null,
-  })),
-  on(LayersActions.initializeEstimateTreeSuccess, (state, action) => ({
-    ...state,
-    estimateTreeId: action.treeId,
-  })),
-  on(LayersActions.initializeEstimateTreeFailure, (state, action) => ({
-    ...state,
-    estimateTreeId: null,
-  })),
-  on(LayersActions.checkAndCreateLayersTree, (state, action) => ({
-    ...state,
-    treeLoaded: false,
-    currentTree: null,
-    layers: [],
-    isLayerSaveInProgress: false,
-    isLayerDeleteInProgress: false,
-    isCreateOrEditLayerPopupVisible: false,
-    manageLayersVisible: false,
-    selectedLayerId: null,
-  })),
-  on(LayersActions.checkAndCreateLayersTreeSuccess, (state, action) => ({
-    ...state,
-    treeLoaded: true,
-    currentTree: action.treeDetail,
-    isCreateOrEditLayerPopupVisible: false,
-  })),
-  on(LayersActions.createLayerTreeSuccess, (state, action) => ({
-    ...state,
-    treeLoaded: true,
-    currentTree: action.treeDetail,
-    isCreateOrEditLayerPopupVisible: false,
-  })),
   on(LayersActions.loadLayerNodes, (state, action) => ({
     ...state,
     nodesLoaded: false,
   })),
   on(LayersActions.loadLayerNodesSuccess, (state, action) => {
-    const defaultLayerNodeLowercaseName = defaultLayerNode.nodeName.toLocaleLowerCase();
-    const defaultLayerNodeIndex = action.layerNodes.findIndex(
-      (layer) => layer?.nodeName?.toLocaleLowerCase() === defaultLayerNodeLowercaseName
-    );
-    const allLayerNodes =
-      defaultLayerNodeIndex === -1 ? [defaultLayerNode, ...action.layerNodes] : [...action.layerNodes];
+    const defaultLayerNameLower = defaultLayer.name.toLocaleLowerCase();
+    const hasDefaultLayer = action.layers.some((layer) => layer?.name?.toLocaleLowerCase() === defaultLayerNameLower);
+    const allLayers = hasDefaultLayer ? [...action.layers] : [defaultLayer, ...action.layers];
 
     return {
       ...state,
-      layers: allLayerNodes,
+      layers: allLayers,
       nodesLoaded: true,
     };
   }),
@@ -140,13 +96,22 @@ const layersReducer = createReducer(
     layers: [],
     nodesLoaded: true,
   })),
-  on(LayersActions.addLayerNode, (state, action) => ({
+  on(LayersActions.importLayersFromLayerTemplateSuccess, (state, action) => {
+    const importedLayerIds = new Set(action.importedLayers.map((layer) => layer.id));
+    const existingLayers = state.layers.filter((layer) => !importedLayerIds.has(layer.id));
+
+    return {
+      ...state,
+      layers: [...action.importedLayers, ...existingLayers],
+    };
+  }),
+  on(LayersActions.createLayer, (state, action) => ({
     ...state,
     isLayerSaveInProgress: true,
   })),
-  on(LayersActions.addLayerNodeSuccess, (state, action) => ({
+  on(LayersActions.createLayerSuccess, (state, action) => ({
     ...state,
-    layers: [action.node, ...state.layers],
+    layers: [action.layer, ...state.layers],
     isLayerSaveInProgress: false,
     isCreateOrEditLayerPopupVisible: false,
   })),
@@ -174,41 +139,24 @@ const layersReducer = createReducer(
     ...state,
     isLayerDeleteInProgress: true,
   })),
-  on(LayersActions.deleteLayerSuccess, (state, action) => {
-    const targetLayerIndex = state.layers.findIndex((x) => x.id === action.node.id);
-    const layer = state.layers[targetLayerIndex];
-    const updatedLayer = {
-      ...layer,
-      deleted: true,
-    };
-
-    const updatedLayers = [...state.layers];
-    updatedLayers[targetLayerIndex] = updatedLayer;
-
-    return {
-      ...state,
-      layers: updatedLayers,
-      selectedLayerId: null,
-      isLayerDeleteInProgress: false,
-    };
-  }),
+  on(LayersActions.deleteLayerSuccess, (state, action) => ({
+    ...state,
+    layers: state.layers.filter((layer) => layer.id !== action.layerId),
+    selectedLayerId: null,
+    isLayerDeleteInProgress: false,
+  })),
   on(LayersActions.deleteLayerFailure, (state, action) => ({
     ...state,
     isLayerDeleteInProgress: false,
   })),
-  on(LayersActions.editLayerNode, (state, action) => ({
+  on(LayersActions.patchLayer, (state, action) => ({
     ...state,
     isLayerSaveInProgress: true,
   })),
-  on(LayersActions.editLayerNodeSuccess, (state, action) => {
-    const targetLayerIndex = state.layers.findIndex((x) => x.id === action.node.id);
-    const layer = state.layers[targetLayerIndex];
-    const updatedLayer = {
-      ...layer,
-      ...action.node,
-    };
+  on(LayersActions.patchLayerSuccess, (state, action) => {
+    const targetLayerIndex = state.layers.findIndex((x) => x.id === action.layer.id);
     const updatedLayers = [...state.layers];
-    updatedLayers[targetLayerIndex] = updatedLayer;
+    updatedLayers[targetLayerIndex] = action.layer;
     return {
       ...state,
       layers: updatedLayers,
@@ -219,25 +167,20 @@ const layersReducer = createReducer(
   }),
   on(LayersActions.setLayerStyleSuccess, (state, action) => {
     const targetLayerIndex = state.layers.findIndex((x) => x.id === action.layerId);
-    const layer = cloneDeep(state.layers[targetLayerIndex]) as LayerNode;
-    layer.metadata = {
-      ...layer.metadata,
-      styleReferenceId: action.styleId,
-    };
     const updatedLayers = [...state.layers];
-    updatedLayers[targetLayerIndex] = layer;
+    updatedLayers[targetLayerIndex] = { ...state.layers[targetLayerIndex], styleId: action.styleId };
     return {
       ...state,
       layers: updatedLayers,
     };
   }),
-  on(LayersActions.editLayerNodeFailure, (state, action) => ({
+  on(LayersActions.patchLayerFailure, (state, action) => ({
     ...state,
     isLayerSaveInProgress: false,
   })),
   on(LayersActions.setActiveLayer, (state, action) => {
-    const activeLayerName = state.layers.find((x) => x.id === action.layerId)?.nodeName;
-    if (!activeLayerName) {
+    const activeLayerName = state.layers.find((x) => x.id === action.layerId)?.name;
+    if (!activeLayerName || state.activeLayerName === activeLayerName) {
       return state;
     }
 

@@ -1,0 +1,39 @@
+<ng-template #menuContent>
+  <div slot="menu" class="discard-confirmation">
+    <div class="discard-confirmation-title">{{ title }}</div>
+    <div class="discard-confirmation-body">{{ message() }}</div>
+    <div class="discard-confirmation-actions">
+      <modus-wc-button color="tertiary" size="sm" (buttonClick)="onKeepEditing()"> Keep editing </modus-wc-button>
+      <modus-wc-button color="danger" size="sm" (buttonClick)="onDiscard()"> Discard </modus-wc-button>
+    </div>
+  </div>
+</ng-template>
+
+@if (variant() === 'back') {
+  <modus-wc-dropdown-menu
+    #dropdown
+    button-color="tertiary"
+    button-size="sm"
+    button-variant="outlined"
+    menu-placement="bottom-start"
+    [attr.custom-class]="'back-btn ' + customClass()"
+  >
+    <div slot="button" class="back-button-content">
+      <modus-wc-icon name="arrow_back" size="xs"></modus-wc-icon>
+      Back
+    </div>
+    <ng-container *ngTemplateOutlet="menuContent"></ng-container>
+  </modus-wc-dropdown-menu>
+} @else {
+  <modus-wc-dropdown-menu
+    #dropdown
+    button-color="tertiary"
+    button-size="sm"
+    button-variant="borderless"
+    menu-placement="bottom-start"
+    [attr.custom-class]="customClass()"
+  >
+    <div slot="button">Cancel</div>
+    <ng-container *ngTemplateOutlet="menuContent"></ng-container>
+  </modus-wc-dropdown-menu>
+}

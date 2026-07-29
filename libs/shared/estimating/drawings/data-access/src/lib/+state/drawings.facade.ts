@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, Signal, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingCommands, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -9,8 +9,6 @@ import {
   DrawingPatch,
   DrawingsSelection,
   DrawingsSelectionOptions,
-  FileCountResult,
-  FileSearchMatch,
   Legend,
   RenameDrawingContext,
   RunScaleDetectionOption,
@@ -73,7 +71,7 @@ import {
   updateDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
-import { AllDrawingsTextSearchActions, TextSearchActions } from './text-search.actions';
+import { FeatureFlags } from '../../../../drawings-flags';
 
 export enum AddDrawingsMode {
   UploadDrawings,
@@ -119,11 +117,13 @@ export class DrawingsFacade {
     'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo_OptOut'
   );
 
+  private readonly runClassifyDrawing: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_LC_2DCanvas_DrawingClassification
+  );
+
   readonly runTitleBlockExtraction = computed(() => {
     return this.extractTitleBlock() && !this.optOutExtractTitleBlock();
   });
-
-  readonly isTextSearchEnabled = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_TextSearch');
 
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
@@ -280,6 +280,7 @@ export class DrawingsFacade {
         autoRenamePrefix: options.autoRenameDrawings ? options.autoRenamePrefix : undefined,
         autoRenameSuffix: options.autoRenameDrawings ? options.autoRenameSuffix : undefined,
         storeFileTextData: options.storeFileTextData,
+        runClassifyDrawing: this.runClassifyDrawing(),
       });
     });
   }
@@ -397,6 +398,48 @@ export class DrawingsFacade {
     this.store.dispatch(selectDrawingIds({ drawingIds }));
   }
 
+  private readonly lastSelectedDrawingId = signal<string>(undefined);
+
+  toggleSelectedDrawing(drawingId: string) {
+    const selectedDrawingIds = new Set(this.selectedDrawingIds());
+    selectedDrawingIds.delete(drawingId) || selectedDrawingIds.add(drawingId);
+    this.setSelectedDrawingIds(selectedDrawingIds);
+
+    this.lastSelectedDrawingId.set(drawingId);
+  }
+
+  /**
+   * Select or deselects a range of drawings between the given drawing id and the last drawing id set by
+   * `toggleSelectedDrawing` or this method.
+   */
+  toggleRangeSelectionAcrossFilteredDrawings(currentDrawingId: string) {
+    const filteredDrawingIds = this.filteredActiveDrawings()
+      .map((drawing) => drawing.id)
+      .filter(Boolean /* filter out "No drawing" (id is null) */);
+    const indexOfLast = filteredDrawingIds.indexOf(this.lastSelectedDrawingId());
+    if (indexOfLast < 0) {
+      this.toggleSelectedDrawing(currentDrawingId);
+      return;
+    }
+
+    const indexOfCurrent = filteredDrawingIds.indexOf(currentDrawingId);
+    const inRange = filteredDrawingIds.slice(
+      Math.min(indexOfLast, indexOfCurrent),
+      Math.max(indexOfLast, indexOfCurrent) + 1
+    );
+    const isCurrentAlreadySelected = this.selectedDrawingIds().has(currentDrawingId);
+
+    const selectedDrawingIds = new Set(this.selectedDrawingIds());
+    if (isCurrentAlreadySelected) {
+      inRange.forEach((id) => selectedDrawingIds.delete(id));
+    } else {
+      inRange.forEach((id) => selectedDrawingIds.add(id));
+    }
+    this.setSelectedDrawingIds(selectedDrawingIds);
+
+    this.lastSelectedDrawingId.set(currentDrawingId);
+  }
+
   getDrawingsWithAnnotations(estimateId: string) {
     this.store.dispatch(getDrawingsWithAnnotations({ estimateId: estimateId }));
   }
@@ -475,62 +518,5 @@ export class DrawingsFacade {
 
   setDrawingsAutoRenameCheckbox(isAutoRenameEnabled: boolean) {
     this.store.dispatch(setDrawingsAutoRenameCheckbox({ isAutoRenameEnabled }));
-  }
-
-  /**
-   * Dispatches an OCR text search for the given drawing file key, waits for the result,
-   * and returns an observable that emits the matched bounding boxes.
-   *
-   * @param drawingId  Client-side drawing id (for state correlation).
-   * @param fileKey    Drawing.pngPath — the key used to query the OCR search endpoint.
-   * @param query      Text to search for.
-   */
-  searchDrawing(drawingId: string, fileKey: string, query: string): Observable<FileSearchMatch[]> {
-    this.store.dispatch(TextSearchActions.searchDrawing({ drawingId, fileKey, query }));
-    return this.store.select(drawingsQuery.getTextSearchStatus).pipe(
-      filter((status) => status === 'success' || status === 'failure'),
-      take(1),
-      withLatestFrom(this.store.select(drawingsQuery.getTextSearchMatches)),
-      map(([status, matches]) => {
-        if (status === 'failure') {
-          throw new Error('OCR search failed');
-        }
-        return matches;
-      })
-    );
-  }
-
-  clearTextSearch(): void {
-    this.store.dispatch(TextSearchActions.clearTextSearch());
-  }
-
-  /**
-   * Dispatches a count search across all drawings in the currently selected estimate,
-   * waits for the result, and returns an observable that emits per-drawing match counts.
-   *
-   * @param query  Text to search for.
-   */
-  countAllDrawings(query: string): Observable<FileCountResult[]> {
-    return this.estimatesApi.selectedEstimateId$.pipe(
-      take(1),
-      switchMap((estimateId) => {
-        this.store.dispatch(AllDrawingsTextSearchActions.countAllDrawings({ estimateId, query }));
-        return this.store.select(drawingsQuery.getAllDrawingsTextSearchCountStatus).pipe(
-          filter((status) => status === 'success' || status === 'failure'),
-          take(1),
-          withLatestFrom(this.store.select(drawingsQuery.getAllDrawingsTextSearchCounts)),
-          map(([status, counts]) => {
-            if (status === 'failure') {
-              throw new Error('OCR all-drawings count search failed');
-            }
-            return counts;
-          })
-        );
-      })
-    );
-  }
-
-  clearAllDrawingsTextSearch(): void {
-    this.store.dispatch(AllDrawingsTextSearchActions.clearAllDrawingsTextSearch());
   }
 }

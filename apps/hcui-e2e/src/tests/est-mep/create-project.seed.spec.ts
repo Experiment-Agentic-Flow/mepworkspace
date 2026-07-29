@@ -34,11 +34,11 @@
  * deletes Projects via the UI.
  */
 
-import { test } from "../../fixtures/index";
-import { ProjectsPage } from "../../pages/projects.page";
+import { test } from '../../fixtures/index';
+import { ProjectsPage } from '../../pages/projects.page';
 
-test.describe("Create Project seed", () => {
-  test("lands on the authenticated Projects page", async ({ page }) => {
+test.describe('Create Project seed', () => {
+  test('lands on the authenticated Projects page', async ({ page }) => {
     const projectsPage = new ProjectsPage(page);
     await projectsPage.goto();
     await projectsPage.waitForGrid();

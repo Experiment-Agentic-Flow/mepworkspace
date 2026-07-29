@@ -19,15 +19,9 @@ describe('UpdateDictionaryModalComponent', () => {
   const createChangesWithAllTypes = (): CalculationChangesResponse => ({
     hasChanges: true,
     fileId: 'test-file-id',
-    primaryKeyChanges: [
-      { previousPrimaryKeys: ['OldPK1', 'OldPK2'], newPrimaryKey: ['NewPK1', 'NewPK2'] },
-    ],
-    mappingChanges: [
-      { sourceField: 'SourceA', previousTargetFields: ['OldTarget'], newTargetFields: ['NewTarget'] },
-    ],
-    calculationChanges: [
-      { targetField: 'FieldA', previousFormula: 'OldFormula', newFormula: 'NewFormula' },
-    ],
+    primaryKeyChanges: [{ previousPrimaryKeys: ['OldPK1', 'OldPK2'], newPrimaryKey: ['NewPK1', 'NewPK2'] }],
+    mappingChanges: [{ sourceField: 'SourceA', previousTargetFields: ['OldTarget'], newTargetFields: ['NewTarget'] }],
+    calculationChanges: [{ targetField: 'FieldA', previousFormula: 'OldFormula', newFormula: 'NewFormula' }],
   });
 
   const createTargetFields = (): TargetField[] => [
@@ -120,6 +114,65 @@ describe('UpdateDictionaryModalComponent', () => {
       fixture.detectChanges();
 
       expect(component.hasBusinessRuleChanges()).toBe(false);
+    });
+  });
+
+  describe('mappingChangesCount', () => {
+    it('should return the count when mappingChanges has items', () => {
+      const changes: CalculationChangesResponse = {
+        ...createEmptyChanges(),
+        mappingChanges: [
+          { sourceField: 'Source1', previousTargetFields: ['Old1'], newTargetFields: ['New1'] },
+          { sourceField: 'Source2', previousTargetFields: ['Old2'], newTargetFields: ['New2'] },
+          { sourceField: 'Source3', previousTargetFields: ['Old3'], newTargetFields: ['New3'] },
+        ],
+      };
+      componentRef.setInput('changes', changes);
+      fixture.detectChanges();
+
+      expect(component.mappingChangesCount()).toBe(3);
+    });
+
+    it('should return 0 when mappingChanges is empty', () => {
+      componentRef.setInput('changes', createEmptyChanges());
+      fixture.detectChanges();
+
+      expect(component.mappingChangesCount()).toBe(0);
+    });
+
+    it('should return 0 when changes is undefined', () => {
+      fixture.detectChanges();
+
+      expect(component.mappingChangesCount()).toBe(0);
+    });
+  });
+
+  describe('calculationChangesCount', () => {
+    it('should return the count when calculationChanges has items', () => {
+      const changes: CalculationChangesResponse = {
+        ...createEmptyChanges(),
+        calculationChanges: [
+          { targetField: 'Field1', previousFormula: 'OldFormula1', newFormula: 'NewFormula1' },
+          { targetField: 'Field2', previousFormula: 'OldFormula2', newFormula: 'NewFormula2' },
+        ],
+      };
+      componentRef.setInput('changes', changes);
+      fixture.detectChanges();
+
+      expect(component.calculationChangesCount()).toBe(2);
+    });
+
+    it('should return 0 when calculationChanges is empty', () => {
+      componentRef.setInput('changes', createEmptyChanges());
+      fixture.detectChanges();
+
+      expect(component.calculationChangesCount()).toBe(0);
+    });
+
+    it('should return 0 when changes is undefined', () => {
+      fixture.detectChanges();
+
+      expect(component.calculationChangesCount()).toBe(0);
     });
   });
 

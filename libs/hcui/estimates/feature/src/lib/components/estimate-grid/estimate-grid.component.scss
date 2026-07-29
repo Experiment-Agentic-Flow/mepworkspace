@@ -1,5 +1,9 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+.estimates-grid-container {
+  height: 100%;
+}
+
 .centeredMessageCardContainer {
   display: flex;
   align-items: center;

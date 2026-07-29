@@ -1,25 +1,23 @@
 # EstMep - Favourites Tab Assembly Takeoff (UI) Test Plan
 
-Jira: HON-38428
-
 ## Application overview
 
 HCUI's Estimate detail page (`/estimate-takeoff`) opens when a user
 double-clicks an Estimate row from the All Estimates grid
 (`/all-estimates`) or from a project's Estimates list. The page exposes
-a left sidebar of takeoff sources; HON-38428 enters via the
+a left sidebar of takeoff sources; enters via the
 **Favourites** tab (`#favoritesTakeoff`) — a list-picker surface that
 surfaces the user's pre-curated favourites lists and lets them take
 off any catalog item (Trimble Assembly, Trimble Library, Custom
 Library, etc.) without re-searching the originating provider.
 
 The Favourites tab is structurally different from the **Items**
-(HON-38344 / HON-38417) and **Assemblies** (HON-38340) tabs:
+and **Assemblies** tabs:
 
-| Tab          | Surface shape                       | Search input?        | Filter tree?         |
-|--------------|-------------------------------------|----------------------|----------------------|
-| Items        | Catalog search (per provider)       | Yes (`#contentSearchInput`) | No (search-only)     |
-| Assemblies   | Catalog search + drilldown tree     | Yes                  | Yes (HON-38420)      |
+| Tab            | Surface shape                                       | Search input?                             | Filter tree?                                |
+| -------------- | --------------------------------------------------- | ----------------------------------------- | ------------------------------------------- |
+| Items          | Catalog search (per provider)                       | Yes (`#contentSearchInput`)               | No (search-only)                            |
+| Assemblies     | Catalog search + drilldown tree                     | Yes                                       | Yes                              |
 | **Favourites** | **List-picker on the left, item grid on the right** | **No — `keywordSearchSupported = false`** | **Yes — the favourites tree IS the picker** |
 
 Verified at
@@ -81,22 +79,22 @@ UI surface used by this test:
   `favorite-takeoff-search.component.ts:48-67`: when the picked
   favourite's `source === "Assemblies"` (or `"AssemblyLibrary"`), the
   favourites takeoff routes through the same `<mep-assembly-takeoff-panel>`
-  + `AssemblyTakeoffFacade.takeoffAssembly(catalog, itemId)` chain.
-  The POM therefore reuses `AssemblyTakeoffPanelPage` as-is.
+  - `AssemblyTakeoffFacade.takeoffAssembly(catalog, itemId)` chain.
+    The POM therefore reuses `AssemblyTakeoffPanelPage` as-is.
 
 - **Audit Trail grid** (`#auditTrailGrid`) — same surface and locator
-  strategy as HON-38253 / HON-38322 / HON-38340.
+  strategy.
 
 ### What is a Favourites list?
 
 A **Favourites list** is a user-owned content list — the same backend
-resource as a Custom Library item list (HON-38417), distinguished only
+resource as a Custom Library item list, distinguished only
 by its `categories` array:
 
-| Resource             | `categories`                                    | Surfaces in            |
-|----------------------|------------------------------------------------|------------------------|
-| Custom Library list  | `["Estimating:ItemLibrary"]`                    | Items tab → Custom Library provider |
-| **Favourites list**  | `["Estimating:Favorites", "<region>"]`         | **Favourites tab (current scenario)** |
+| Resource            | `categories`                           | Surfaces in                           |
+| ------------------- | -------------------------------------- | ------------------------------------- |
+| Custom Library list | `["Estimating:ItemLibrary"]`           | Items tab → Custom Library provider   |
+| **Favourites list** | `["Estimating:Favorites", "<region>"]` | **Favourites tab (current scenario)** |
 
 The category constant is verified at
 `libs/shared/estimating/content/favorites/feature/src/feature-scope.ts:1`
@@ -130,8 +128,7 @@ is noise-free. Verified against
 Three backend resources are provisioned before the UI flow starts:
 
 1. **The Estimate** — `sharedTakeoffEstimate` (worker-scoped) seeds a
-   Trimble Connect project + Estimate + LayersTree exactly as in
-   HON-38253 / HON-38340. No change here.
+   Trimble Connect project + Estimate + LayersTree exactly. No change here.
 
 2. **The favourites list** — `favoritesApi` (per-test) creates one
    top-level favourites list:
@@ -154,7 +151,6 @@ Three backend resources are provisioned before the UI flow starts:
 3. **The favourite assembly item** — `favoritesApi.addAssemblyByDescription(...)`
    resolves the Topaz catalog `assemblyId` for the requested
    description, then POSTs the item to the list:
-
    - **Step 3a — Topaz catalog search**
 
      ```
@@ -180,7 +176,7 @@ Three backend resources are provisioned before the UI flow starts:
      An explicit 60s timeout is set on this POST — the catalog
      search routinely exceeds Playwright's default 10s
      `actionTimeout` on cold-start Stage workers (empirically
-     reproduced on the first HON-38428 run).
+     reproduced on the first run).
 
    - **Step 3b — Add the assembly to the favourites list**
 
@@ -234,7 +230,7 @@ delete failed.
 
 The first iteration of this spec used an unfiltered
 `deleteAllListsForCurrentUser()` modelled after the C# automation
-repo's `EstimationMEPTestFixture.ResetData()`. The HON-38428 review
+repo's `EstimationMEPTestFixture.ResetData()`. The review
 flagged the latent race:
 
 - `playwright.config.ts` currently pins `workers: 1` +
@@ -276,13 +272,13 @@ pattern when those migrations happen.
 
 ### Takeoff (UI → backend)
 
-The takeoff flow itself mirrors HON-38340 step-for-step: the user
+The takeoff flow itself mirrors step-for-step: the user
 picks a favourite list, selects the (only) item in the results grid,
 clicks Takeoff, the assembly takeoff side panel opens, length + count
 are typed, Commit is clicked, and the orchestrator's
 `generateLineItem$` effect maps the partial line item to
 **`POST /estimatelineitem/v2/assemblylineitem`** (the same create
-endpoint HON-38340 exercises).
+endpoint exercises).
 
 Important: the same base path hosts several SIBLING POST endpoints
 that the assembly takeoff flow exercises BEFORE the create:
@@ -313,11 +309,12 @@ Trimble Connect project + Estimate + LayersTree via the platform APIs
 once per worker.
 
 **Per-test fixture:** `favoritesApi` orchestrates the favourites list
-+ Topaz assembly lookup + add-item via the List Management and Topaz
-Assemblies APIs at the top of each test. Cleanup deletes only the
-specific list this test created in `afterEach` (NOT all lists — the
-pre-test reset already nukes residues; the post-test delete is
-targeted and well-behaved).
+
+- Topaz assembly lookup + add-item via the List Management and Topaz
+  Assemblies APIs at the top of each test. Cleanup deletes only the
+  specific list this test created in `afterEach` (NOT all lists — the
+  pre-test reset already nukes residues; the post-test delete is
+  targeted and well-behaved).
 
 **Pre-conditions**
 
@@ -361,17 +358,15 @@ targeted and well-behaved).
       `estimate-custom-library-item-takeoff.spec.ts`) so a residual list
       from a crashed prior run cannot collide on create.
    1. Call `favoritesApi.addAssemblyByDescription(list.id,
-      '1 1/2" PVC in Slab - 3 #1 THHN Copper')`. The client
+'1 1/2" PVC in Slab - 3 #1 THHN Copper')`. The client
       internally resolves the Topaz `assemblyId` then POSTs the item
       to the list — the spec only sees a single call.
 
 2. Navigate to `/all-estimates` and wait for the seeded Estimate row
-   to surface (same `waitForEstimateRow` polling as HON-38253 /
-   HON-38340).
+   to surface (same `waitForEstimateRow` polling).
 
 3. Double-click the seeded Estimate's row to reach `/estimate-takeoff`
-   (same resilient dblclick + resolver gate that HON-38253 / HON-38340
-   document).
+   (same resilient dblclick + resolver gate document).
 
 4. Click the **Favourites** tab (`#favoritesTakeoff`). Wait for the
    tab content to be ready — `FavoritesTabPage.expectVisible()`
@@ -382,7 +377,7 @@ targeted and well-behaved).
 
 5. Register a `page.waitForResponse(...)` listener for
    `POST /estimatelineitem/v2/assemblylineitem` **before** the
-   subsequent Commit click — HON-38228 race-prevention pattern. The
+   subsequent Commit click — race-prevention pattern. The
    listener is registered at this point (rather than just before
    Commit) so its predicate is in place ahead of any panel-side
    network activity. Match on URL + method only; assert
@@ -439,15 +434,14 @@ targeted and well-behaved).
 
 - That parent row's cells reflect the typed Length and Count:
 
-  | Column      | Expected value | Why                                                            |
-  |-------------|----------------|----------------------------------------------------------------|
-  | `length`    | `10`           | Length typed in step 9.                                        |
-  | `count`     | `5`            | Count typed in step 9.                                         |
-  | `origin`    | `Manual`       | Same as HON-38253 / HON-38322 / HON-38340 — no graphical takeoff. |
-  | `drawingId` | `No drawing`   | No drawing linked.                                             |
+  | Column      | Expected value | Why                                                               |
+  | ----------- | -------------- | ----------------------------------------------------------------- |
+  | `length`    | `10`           | Length typed in step 9.                                           |
+  | `count`     | `5`            | Count typed in step 9.                                            |
+  | `origin`    | `Manual`       | No graphical takeoff.                                             |
+  | `drawingId` | `No drawing`   | No drawing linked.                                                |
 
-  The `catalog` column is **not** asserted — same rationale as
-  HON-38340 (its rendering depends on the provider's `providerKey`
+  The `catalog` column is **not** asserted — (its rendering depends on the provider's `providerKey`
   routed through the audit-trail cell template, whose mapping can
   shift between releases).
 
@@ -467,13 +461,12 @@ targeted and well-behaved).
 - **Child-row verification (Step 7b)** — Expand the assembly's
   master-detail row in the audit trail and capture every detail row
   via `AuditTrailGridPage.snapshotAllAssemblyDetailRows()`. Assert:
-
   1. **Positional cardinality**: `detailSnapshot.length === apiChildren.length`.
      A divergence here means either the grid filtered/grouped some
      rows (a product bug) or the snapshot helper missed rows below
      the bottom of the virtualised viewport (a harness bug).
   2. **Per-row description match**: `detailSnapshot[i].itemDescription
-     === apiChildren[i].itemDescription` for each `i`. The detail
+=== apiChildren[i].itemDescription` for each `i`. The detail
      grid renders in stable `aria-rowindex` order which matches the
      create POST's child array order; mismatches indicate the
      render order has drifted from the API's child order.
@@ -482,8 +475,7 @@ targeted and well-behaved).
   at the FIRST drifting row.
 
 - Derived columns (`netPrice`, `priceTotal`, `laborTotal`,
-  `discountMultiplier`) are **not** asserted — same rationale as
-  HON-38253 / HON-38322 / HON-38340 (formula varies by region /
+  `discountMultiplier`) are **not** asserted — (formula varies by region /
   locale formatting).
 
 **Cleanup (afterEach)**
@@ -499,7 +491,7 @@ targeted and well-behaved).
   unconditionally; the post-test delete is targeted and
   well-behaved.
 - Both cleanup blocks log failures at **error** level (matches the
-  HON-38340 / HON-38417 pattern) so CI dashboards surface stale
+  pattern) so CI dashboards surface stale
   resources prominently. Each cleanup runs in its own try/catch so
   a failure in one path does not skip the other.
 
@@ -512,33 +504,31 @@ targeted and well-behaved).
 
 - **Non-assembly favourites.** The Favourites tab supports taking off
   Trimble Library items, Custom Library items, and Luckins items as
-  well as assemblies. HON-38428 covers only the assembly path; other
+  well as assemblies. Covers only the assembly path; other
   source types route through `<mep-library-item-takeoff-panel>`
   instead of `<mep-assembly-takeoff-panel>` (the
   `favorite-takeoff-search.component.ts:48-67` switch) and need their
   own scenarios.
-- **Graphical (drawing-based) favourites takeoff.** Same exclusion as
-  HON-38340 — the graphical path routes through the
+- **Graphical (drawing-based) favourites takeoff.** — the graphical path routes through the
   `createAssemblyLineItemAnnotations` saga (different POST URL).
 - **Editing an existing favourites takeoff via UI.** Out of scope.
 - **Folders / hierarchical favourites lists.** The List Management
-  API supports nested lists via `parentId`; HON-38428 lives at the
+  API supports nested lists via `parentId`; Lives at the
   top level (`parentId: null`).
 - **Multi-item favourites lists.** Step 7 picks "the first result";
   a multi-item list would force the test to either rely on grid
   ordering or invent disambiguation logic.
 - **Derived audit-trail columns** (`netPrice`, `priceTotal`,
-  `laborTotal`, `discountMultiplier`) — same rationale as
-  HON-38253 / HON-38322 / HON-38340.
-- **WBS column verification** — same rationale as HON-38340.
+  `laborTotal`, `discountMultiplier`).
+- **WBS column verification**.
 - **Dynamic per-column child-row verification.** Step 7b verifies
   positional cardinality + per-row description match against the
   create POST's children array. Full cell-by-cell verification of
   each child against backend values would require promoting
-  HON-38420's module-scoped `verifyRowAgainstApi` helper into a
+  module-scoped `verifyRowAgainstApi` helper into a
   shared utility — tracked as a follow-up ticket. The current
   depth covers the "verify from backend, parent + children"
-  contract the HON-38428 ticket reviewer asked for at the depth
+  contract the ticket reviewer asked for at the depth
   the suite supports today.
 - **Multi-region testing.** The Topaz catalog filters
   `Continent: NA` + `TradeDiscipline: Electrical` are hard-coded
@@ -565,7 +555,7 @@ targeted and well-behaved).
   passes the prod-guard. Production Topaz lives on a different
   Trimble Cloud subdomain and is explicitly NOT allowlisted.
 - **Pre-test reset deletes EVERY user-deletable favourites list,
-  not a prefix-matched subset** (unlike HON-38417's Custom Library
+  not a prefix-matched subset** (unlike Custom Library
   residual cleanup). The ticket calls for a clean-slate reset; the
   category-pair filter + bearer-token scope keep the blast radius
   to the current user's favourites in the current region.
@@ -581,7 +571,7 @@ targeted and well-behaved).
   `selectedListCheckMarkCellTemplate` wraps the visible text in two
   nested `<div>`s and Playwright's `getByText` with exact matching
   did not resolve a match against either wrapper on the live DOM
-  (empirically reproduced — verified during the HON-38428 pre-commit
+  (empirically reproduced — verified during the pre-commit
   review). The regex approach matches the row's `textContent`
   exactly with whitespace tolerance, sidestepping the wrapper
   question entirely.

@@ -86,7 +86,10 @@ export class ClearProject implements Action {
 }
 export class UpdateProject implements Action {
   readonly type = ProjectsActionTypes.UpdateProject;
-  constructor(public id: string, public patch: JsonPatch) {}
+  constructor(
+    public id: string,
+    public patch: JsonPatch
+  ) {}
 }
 export class ProjectUpdateError implements Action {
   readonly type = ProjectsActionTypes.ProjectUpdateError;

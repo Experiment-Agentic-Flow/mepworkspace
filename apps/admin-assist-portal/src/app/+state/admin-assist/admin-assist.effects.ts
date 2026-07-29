@@ -36,7 +36,8 @@ export class AdminAssistEffects {
       switchMap(([_, distributorSummaryCached]) => {
         const FIFTEEN_MIN = 15 * 60 * 1000;
 
-        if (!isBrowserRefreshed &&
+        if (
+          !isBrowserRefreshed &&
           distributorSummaryCached?.lastCacheRefresh &&
           Date.now() - new Date(distributorSummaryCached.lastCacheRefresh).getTime() < FIFTEEN_MIN
         ) {
@@ -69,13 +70,13 @@ export class AdminAssistEffects {
   extractReport$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AdminAssistActionTypes.ExtractReport),
-      switchMap((action: ExtractReport) => 
+      switchMap((action: ExtractReport) =>
         this.adminAssistService.extractReport(action.request).pipe(
           expand((result, index) => {
             if (result?.resultSets?.[0]?.rows?.length === action.request.pageSize) {
               return this.adminAssistService.extractReport({
                 ...action.request,
-                pageNumber: action.request.pageNumber + index + 1
+                pageNumber: action.request.pageNumber + index + 1,
               });
             }
             return EMPTY;
@@ -85,12 +86,12 @@ export class AdminAssistEffects {
               ...current,
               resultSets: current.resultSets.map((set, i) => ({
                 ...set,
-                rows: [...(acc.resultSets[i]?.rows || []), ...set.rows]
-              }))
+                rows: [...(acc.resultSets[i]?.rows || []), ...set.rows],
+              })),
             };
           }),
-          map(fullReport => new ExtractReportSuccess(fullReport)),
-          catchError(err => of(new ExtractReportFailure(err)))
+          map((fullReport) => new ExtractReportSuccess(fullReport)),
+          catchError((err) => of(new ExtractReportFailure(err)))
         )
       )
     )
@@ -102,7 +103,7 @@ export class AdminAssistEffects {
       switchMap((action: LoadCompanyDetail) => {
         return this.adminAssistService.getCompanyDetail(action.companyId).pipe(
           map((companyDetail) => {
-            if(companyDetail) {
+            if (companyDetail) {
               return new LoadCompanyDetailSuccess(companyDetail);
             } else {
               return new LoadCompanyDetailFailure('No company detail found.');
@@ -123,7 +124,7 @@ export class AdminAssistEffects {
       switchMap((action: SearchDistributorBranches) => {
         return this.adminAssistService.searchDistributorBranches(action.request).pipe(
           map((companySearchResults) => {
-            if(companySearchResults) {
+            if (companySearchResults) {
               return new SearchDistributorBranchesSuccess(companySearchResults);
             } else {
               return new SearchDistributorBranchesFailure('No search results found.');

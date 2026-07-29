@@ -41,7 +41,7 @@ export class CustomItemGridColumnDefinition {
         }),
         createAsyncRule({
           type: 'async',
-          message: this.translocoService.translate('takeoffCustomItemsFeature.itemDescriptionAndSizeMustBeUnique'),
+          message: this.translocoService.translate('takeoffCustomItemsFeature.itemDescriptionMustBeUnique'),
           validationCallback: this.validateItemUnique.bind(this),
           reevaluate: false,
         }),
@@ -147,7 +147,10 @@ export class CustomItemGridColumnDefinition {
 
     // We want to skip the API call if the description has not changed from the original (un-edited) value or it is empty (required validator covers this case),
     // as well as when sizes have not changed from original value, to avoid unnecessary validation calls.
-    if (event.column.dataField === this.itemDescription.dataField && (currentDescription === originalDescription || currentDescription === '')) {
+    if (
+      event.column.dataField === this.itemDescription.dataField &&
+      (currentDescription === originalDescription || currentDescription === '')
+    ) {
       return Promise.resolve(true);
     }
 

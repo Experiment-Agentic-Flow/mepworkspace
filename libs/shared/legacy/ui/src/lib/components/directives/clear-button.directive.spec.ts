@@ -15,7 +15,7 @@ import { ClearButtonDirective } from './clear-button.directive';
       [alwaysShowClearButton]="alwaysShowClearButton"
     />
   </div>`,
-  standalone: false
+  standalone: false,
 })
 class TestClearButtonComponent {
   alwaysShowClearButton = false;
@@ -24,10 +24,10 @@ class TestClearButtonComponent {
 }
 
 @Component({
-    template: `<div [formGroup]="testGroup">
+  template: `<div [formGroup]="testGroup">
     <textarea id="textAreaId" type="text" formControlName="testName" mepClearButton></textarea>
   </div>`,
-    standalone: false
+  standalone: false,
 })
 class TestClearButtonOnTextAreaComponent {
   testGroup: FormGroup;
@@ -41,9 +41,7 @@ describe('ClearButtonDirective', () => {
     TestBed.configureTestingModule({
       imports: [FormsModule, ReactiveFormsModule],
       declarations: [TestClearButtonComponent, TestClearButtonOnTextAreaComponent, ClearButtonDirective],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

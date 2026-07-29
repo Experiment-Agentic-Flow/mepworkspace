@@ -30,7 +30,12 @@
             </div>
           </div>
         </as-split-area>
-        <as-split-area id="takeoffBottomPanelSplit" [size]="auditTrailPercent" [maxSize]="maxAuditTrailPercent" [minSize]="MIN_AUDIT_TRAIL_SIZE">
+        <as-split-area
+          id="takeoffBottomPanelSplit"
+          [size]="auditTrailPercent"
+          [maxSize]="maxAuditTrailPercent"
+          [minSize]="MIN_AUDIT_TRAIL_SIZE"
+        >
           <div class="audit-trail-panel h-100">
             <div class="audit-trail-content h-100">
               <mep-takeoff-audit-trail

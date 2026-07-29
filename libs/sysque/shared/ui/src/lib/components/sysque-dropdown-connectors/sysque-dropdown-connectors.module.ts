@@ -11,6 +11,6 @@ import { SysqueSelectBoxModule } from '../sysque-select-box';
   declarations: [SysqueDropdownConnectorsComponent],
   imports: [CommonModule, SysqueSelectBoxModule],
   exports: [SysqueDropdownConnectorsComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueDropdownConnectorsModule {}

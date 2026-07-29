@@ -104,14 +104,14 @@
       background-color: $col_blue_light;
     }
   }
-  
+
   .dx-texteditor.dx-editor-outlined {
     margin-bottom: 8px;
     border: 1px solid $neutral-prog-grey6;
     border-radius: 4px;
-
   }
-  .dx-invalid.dx-texteditor, .phone-invalid.dx-texteditor {
+  .dx-invalid.dx-texteditor,
+  .phone-invalid.dx-texteditor {
     border: 1px solid $red-prog-red;
   }
 

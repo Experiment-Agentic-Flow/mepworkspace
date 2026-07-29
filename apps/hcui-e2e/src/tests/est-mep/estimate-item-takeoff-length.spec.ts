@@ -5,17 +5,17 @@
 // spec: specs/est-mep-estimate-item-takeoff-length.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import type { IEstimateLineItem } from "../../core/configuration/types";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { EstimatePage } from "../../pages/estimate.page";
-import { generateRunId } from "../../utils/run-id";
+import { test, expect } from '../../fixtures/index';
+import type { IEstimateLineItem } from '../../core/configuration/types';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { EstimatePage } from '../../pages/estimate.page';
+import { generateRunId } from '../../utils/run-id';
 
 /**
- * HON-38322 — Length-based Estimate Item Takeoff via UI (with pricing,
+ *  — Length-based Estimate Item Takeoff via UI (with pricing,
  * labor, and audit-trail validation).
  *
- * Builds on HON-38253's shared infrastructure (sharedTakeoffEstimate
+ * Builds on 's shared infrastructure (sharedTakeoffEstimate
  * fixture, EstimateItemsTabPage, AuditTrailGridPage,
  * CreateTakeoffItemPanelPage) and exercises the length-based variant of
  * the takeoff flow.
@@ -28,7 +28,7 @@ import { generateRunId } from "../../utils/run-id";
  *   2. Double-click the estimate, open the "Estimate Item" tab.
  *   3. Click Create Item, select measure type "length", fill description
  *      + length + price + price unit + labor + labor unit, then Commit.
- *      Mirroring HON-38253's count-based behaviour, the Create + Takeoff
+ *      Mirroring 's count-based behaviour, the Create + Takeoff
  *      panel's Commit IS the takeoff event — the audit-trail row is
  *      hydrated as part of the create transaction, so no separate
  *      "click Takeoff → enter length → Commit" cycle is needed.
@@ -37,7 +37,7 @@ import { generateRunId } from "../../utils/run-id";
  *      typed.
  */
 
-test.describe("Estimate Item Takeoff — length-based (UI)", () => {
+test.describe('Estimate Item Takeoff — length-based (UI)', () => {
   // Same 300 s budget as the count-based scenario; the length flow has
   // identical timing because it runs the same single Create + Commit
   // cycle plus audit-trail hydration — the Create + Takeoff panel
@@ -67,10 +67,7 @@ test.describe("Estimate Item Takeoff — length-based (UI)", () => {
   test.afterEach(async ({ estimatesApi }) => {
     if (createdLineItemId && estimateIdForCleanup) {
       try {
-        await estimatesApi.deleteLineItem(
-          estimateIdForCleanup,
-          createdLineItemId
-        );
+        await estimatesApi.deleteLineItem(estimateIdForCleanup, createdLineItemId);
       } catch (e) {
         // Surface the failure so a stale line item doesn't silently
         // accumulate, but don't fail the test result on cleanup alone.
@@ -85,9 +82,7 @@ test.describe("Estimate Item Takeoff — length-based (UI)", () => {
         // `estimate-assembly-takeoff.spec.ts` (suite-wide convention).
         console.error(
           `[EstimateItemTakeoffLength] Failed to delete line item ${createdLineItemId} ` +
-            `from estimate ${estimateIdForCleanup}: ${
-              e instanceof Error ? e.message : String(e)
-            }`
+            `from estimate ${estimateIdForCleanup}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
@@ -95,28 +90,23 @@ test.describe("Estimate Item Takeoff — length-based (UI)", () => {
     estimateIdForCleanup = undefined;
   });
 
-  test("create length-based line item and verify audit-trail row", async ({
-    page,
-    sharedTakeoffEstimate,
-  }) => {
+  test('create length-based line item and verify audit-trail row', async ({ page, sharedTakeoffEstimate }) => {
     estimateIdForCleanup = sharedTakeoffEstimate.estimateId;
 
     const description = `E2E-LengthItem-${generateRunId()}`;
-    const length = "10";
-    const price = "20";
-    const priceUnit = "100";
-    const labor = "2";
-    const laborUnit = "50";
+    const length = '10';
+    const price = '20';
+    const priceUnit = '100';
+    const labor = '2';
+    const laborUnit = '50';
 
     // Step 2 — Land on /all-estimates and double-click the seeded estimate
-    // to reach /estimate-takeoff. Same orchestration chain HON-38253
+    // to reach /estimate-takeoff. Same orchestration chain 
     // documents at length; see estimate-item-takeoff.spec.ts for the full
     // resolver-cancel rationale.
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
     await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);
@@ -127,7 +117,7 @@ test.describe("Estimate Item Takeoff — length-based (UI)", () => {
     // field the ticket calls out: description + length + price + price
     // unit + labor + labor unit). Capture the create POST BEFORE clicking
     // Commit so the listener is registered before the request fires
-    // (HON-38228 race-prevention pattern).
+    // ( race-prevention pattern).
     //
     // The predicate intentionally matches on URL + method only, NOT on
     // status. Including `resp.status() >= 200 && < 300` here would mean
@@ -140,15 +130,14 @@ test.describe("Estimate Item Takeoff — length-based (UI)", () => {
     // the hardening applied in `estimate-item-takeoff.spec.ts`.
     const createLineItemResponse = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) &&
-        resp.request().method() === "POST",
+        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) && resp.request().method() === 'POST',
       { timeout: 30_000 }
     );
 
     const createPanel = await itemsTab.clickCreateItem();
     await createPanel.fillForm({
       description,
-      measureType: "length",
+      measureType: 'length',
       length,
       price,
       priceUnit,
@@ -167,7 +156,7 @@ test.describe("Estimate Item Takeoff — length-based (UI)", () => {
       // (validation message, auth hint, etc.) rather than a downstream
       // JSON-parse exception when the next line tries to read an
       // error-shaped payload as an `IEstimateLineItem`.
-      const body = await createResponse.text().catch(() => "<unreadable body>");
+      const body = await createResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[EstimateItemTakeoffLength] POST /estimatelineitem/v1/.../components/create returned ` +
           `${createResponse.status()} ${createResponse.statusText()} — ${body}`
@@ -176,7 +165,7 @@ test.describe("Estimate Item Takeoff — length-based (UI)", () => {
     const created = (await createResponse.json()) as IEstimateLineItem;
     expect(
       created.id,
-      "POST /estimatelineitem/v1/{estimateId}/components/create must return a line item id for cleanup"
+      'POST /estimatelineitem/v1/{estimateId}/components/create must return a line item id for cleanup'
     ).toBeTruthy();
     createdLineItemId = created.id;
 
@@ -188,10 +177,10 @@ test.describe("Estimate Item Takeoff — length-based (UI)", () => {
     // + Takeoff commit. For length-based items the relevant numeric
     // columns are `length` (instead of `count`), and the price/labor
     // columns now carry the values we typed (instead of backend zeros
-    // as in the HON-38253 count-only scenario).
+    // as in the  count-only scenario).
     //
     // Hidden columns and WBS-extended columns are intentionally not
-    // verified — same rationale as HON-38253 (see its spec markdown).
+    // verified — same rationale as  (see its spec markdown).
     const auditTrail = await estimatePage.openAuditTrailTab();
 
     // Row-existence gate: a fast pre-check that produces a clearer
@@ -199,10 +188,7 @@ test.describe("Estimate Item Takeoff — length-based (UI)", () => {
     // poll below would catch this too, but its message would be a
     // giant diff against an empty record.
     await expect
-      .poll(
-        async () => auditTrail.rowByDescription(description).count(),
-        { timeout: 30_000 }
-      )
+      .poll(async () => auditTrail.rowByDescription(description).count(), { timeout: 30_000 })
       .toBeGreaterThan(0);
 
     // Text cells — strings the audit-trail template renders verbatim
@@ -212,16 +198,16 @@ test.describe("Estimate Item Takeoff — length-based (UI)", () => {
     // leave the count cell unpopulated).
     const expectedTextCells: Readonly<Record<string, string>> = {
       itemDescription: description,
-      catalog: "Estimate Items",
-      catalogNumber: "",
-      sizeString: "",
-      "componentProperties.installationType": "",
-      manufacturer: "",
-      "componentProperties.material": "",
-      "componentProperties.color": "",
-      "componentProperties.finish": "",
-      drawingId: "No drawing",
-      origin: "Manual",
+      catalog: 'Estimate Items',
+      catalogNumber: '',
+      sizeString: '',
+      'componentProperties.installationType': '',
+      manufacturer: '',
+      'componentProperties.material': '',
+      'componentProperties.color': '',
+      'componentProperties.finish': '',
+      drawingId: 'No drawing',
+      origin: 'Manual',
     };
 
     // Numeric cells (compared via `Number(...)` so we are resilient to
@@ -275,20 +261,17 @@ test.describe("Estimate Item Takeoff — length-based (UI)", () => {
     await expect
       .poll(
         async () => {
-          const snapshot = await auditTrail.getCellValuesForRow(
-            description,
-            allFields
-          );
+          const snapshot = await auditTrail.getCellValuesForRow(description, allFields);
           if (snapshot === null) return null;
           const normalized: Record<string, string | number> = {};
           for (const field of textFields) {
             normalized[field] = snapshot[field];
           }
           for (const field of numericFields) {
-            // Empty string → 0 mirrors HON-38253's contract: an empty
+            // Empty string → 0 mirrors 's contract: an empty
             // cell on the length-based row means "no value", which we
             // treat as numeric zero so the diff stays readable.
-            normalized[field] = snapshot[field] === "" ? 0 : Number(snapshot[field]);
+            normalized[field] = snapshot[field] === '' ? 0 : Number(snapshot[field]);
           }
           return normalized;
         },

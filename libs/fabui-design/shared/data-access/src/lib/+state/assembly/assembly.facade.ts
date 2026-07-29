@@ -25,10 +25,7 @@ import {
 import * as AssemblyActions from './assembly.actions';
 import { assemblyQuery } from './assembly.selectors';
 import { ViewerStateMachineService } from '../../services/viewer/viewer-state-machine.service';
-import {
-  finalizeModelWpSeedForPanel,
-  resolveModelWpSeed,
-} from '../../mock-data/model-work-packages.mock';
+import { finalizeModelWpSeedForPanel, resolveModelWpSeed } from '../../mock-data/model-work-packages.mock';
 
 @Injectable({ providedIn: 'root' })
 export class AssemblyFacade {
@@ -62,11 +59,6 @@ export class AssemblyFacade {
   public readonly viewMode$: Observable<AssemblyActions.AssemblyViewMode>;
   public readonly panelType$: Observable<AssemblyActions.AssemblyPanelType>;
   public readonly pendingAssemblyName$: Observable<string>;
-
-  // Visualization
-  public readonly highlightedAssemblyId$: Observable<string | null>;
-  public readonly highlightColor$: Observable<string | null>;
-  public readonly isolatedAssemblyId$: Observable<string | null>;
 
   // Loading & Errors
   public readonly loading$: Observable<boolean>;
@@ -135,10 +127,6 @@ export class AssemblyFacade {
     this.panelType$ = this.store.pipe(select(assemblyQuery.selectPanelType));
     this.pendingAssemblyName$ = this.store.pipe(select(assemblyQuery.selectPendingAssemblyName));
 
-    this.highlightedAssemblyId$ = this.store.pipe(select(assemblyQuery.selectHighlightedAssemblyId));
-    this.highlightColor$ = this.store.pipe(select(assemblyQuery.selectHighlightColor));
-    this.isolatedAssemblyId$ = this.store.pipe(select(assemblyQuery.selectIsolatedAssemblyId));
-
     this.loading$ = this.store.pipe(select(assemblyQuery.selectLoading));
     this.error$ = this.store.pipe(select(assemblyQuery.selectError));
     this.fabricationDataInitialized$ = this.store.pipe(select(assemblyQuery.selectFabricationDataInitialized));
@@ -193,7 +181,7 @@ export class AssemblyFacade {
     return this.actions$.pipe(
       ofType(AssemblyActions.loadWorkPackageDataSuccess),
       take(1),
-      map(() => undefined),
+      map(() => undefined)
     );
   }
 
@@ -201,11 +189,7 @@ export class AssemblyFacade {
    * Merge {@link MODEL_WP_SEED} + session runtime extras into the fabrication store
    * for the given Trimble file id (panel row id). Safe to call after model load effects run.
    */
-  public mergeRegistrySeedForModel(
-    panelModelId: string,
-    fileName?: string,
-    trimbleConnectProjectId?: string
-  ): void {
+  public mergeRegistrySeedForModel(panelModelId: string, fileName?: string, trimbleConnectProjectId?: string): void {
     const seed = resolveModelWpSeed(panelModelId, fileName, trimbleConnectProjectId);
     const hydrated = seed ? finalizeModelWpSeedForPanel(seed, panelModelId) : undefined;
     this.store.dispatch(
@@ -245,6 +229,15 @@ export class AssemblyFacade {
 
   public clearSelectedElements(): void {
     this.store.dispatch(AssemblyActions.clearSelectedElements());
+  }
+
+  /**
+   * Re-key element ids across assemblies, work packages, and the current
+   * selection (legacy numeric composites -> GUID composites, §8.3). Driven by
+   * the federated viewer's {entityId, guid} selection reports.
+   */
+  public remapElementIds(aliases: { from: string; to: string }[]): void {
+    this.store.dispatch(AssemblyActions.remapElementIds({ aliases }));
   }
 
   /**
@@ -307,26 +300,6 @@ export class AssemblyFacade {
 
   public clearSuggestedAssemblies(): void {
     this.store.dispatch(AssemblyActions.clearSuggestedAssemblies());
-  }
-
-  // ============================================
-  // VISUALIZATION
-  // ============================================
-
-  public highlightAssembly(assemblyId: string, color?: string): void {
-    this.store.dispatch(AssemblyActions.highlightAssembly({ assemblyId, color }));
-  }
-
-  public clearHighlight(): void {
-    this.store.dispatch(AssemblyActions.clearHighlight());
-  }
-
-  public isolateAssembly(assemblyId: string): void {
-    this.store.dispatch(AssemblyActions.isolateAssembly({ assemblyId }));
-  }
-
-  public showAllAssemblies(): void {
-    this.store.dispatch(AssemblyActions.showAllAssemblies());
   }
 
   // ============================================
@@ -398,9 +371,7 @@ export class AssemblyFacade {
     assemblyIds: string[],
     elementIds: string[]
   ): void {
-    this.store.dispatch(
-      AssemblyActions.createWorkPackageGroup({ workPackageId, name, assemblyIds, elementIds })
-    );
+    this.store.dispatch(AssemblyActions.createWorkPackageGroup({ workPackageId, name, assemblyIds, elementIds }));
   }
 
   public updateWorkPackageGroup(request: WorkPackageGroupUpdateRequest): void {

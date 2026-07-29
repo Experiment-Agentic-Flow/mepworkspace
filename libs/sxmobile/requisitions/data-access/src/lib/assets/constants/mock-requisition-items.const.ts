@@ -1,4 +1,4 @@
-import { RequisitionDetails } from "@hcworkspace/sxmobile/requisitions/model";
+import { RequisitionDetails } from '@hcworkspace/sxmobile/requisitions/model';
 
 export const mockRequisitions: RequisitionDetails[] = [
   {

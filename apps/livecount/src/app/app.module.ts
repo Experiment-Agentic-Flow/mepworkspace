@@ -25,6 +25,7 @@ import {
   QuantityTakeoffFeatureModule,
   StateService as QuantityTakeoffFeatureStateServiceInterface,
 } from '@hcworkspace/livecount/quantity-takeoff/feature';
+import { QuantityTakeoffSignalRDataAccessModule } from '@hcworkspace/livecount/quantity-takeoff-signalr/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import {
   HttpInterceptService,
@@ -36,10 +37,7 @@ import { SharedMepChatBotFeatureModule } from '@hcworkspace/shared-platform-mep-
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { SharedApplicationGuardDataAccessModule } from '@hcworkspace/shared/application/guard/data-access';
-import {
-  SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
-} from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   NAVIGATION_STATE_SERVICE,
@@ -51,9 +49,7 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
 import { SharedLayersDataAccessModule } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
-import {
-  SharedAnnotationsDataAccessModule,
-} from '@hcworkspace/shared/estimating/annotations/data-access';
+import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedEstimatingAttachmentsFeatureModule } from '@hcworkspace/shared/estimating/attachments/feature';
@@ -140,7 +136,6 @@ import { viewsConfig } from './module-configs/views.config';
 import { ConnectViewerFeatureStateService } from './module-services/connect-viewer-feature-state.service';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 import { LivecountJobsFeatureStateService } from './module-services/livecount-jobs-feature-state.service';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { QuantityTakeoffDataAccessStateService } from './module-services/quantity-takeoff-data-access-state.service';
 import { QuantityTakeoffFeatureStateService } from './module-services/quantity-takeoff-feature-state.service';
@@ -158,6 +153,7 @@ import { NavigationService } from './services/navigation.service';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
@@ -236,6 +232,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     SharedSchedulesDataAccessModule,
     SharedMepChatBotDataAccessModule.forRoot(mepChatBotDataAccessConfig),
     SharedMepChatBotFeatureModule,
+    QuantityTakeoffSignalRDataAccessModule,
   ],
   providers: [
     {
@@ -253,6 +250,10 @@ import { TranslocoHttpLoader } from './transloco.loader';
     {
       provide: ENVIRONMENT_APPLICATION_ID,
       useFactory: () => env.environment.applicationId,
+    },
+    {
+      provide: LOGIN_ORCHESTRATION_SKU,
+      useValue: 'livecountSku',
     },
     {
       provide: LOGGER_CONFIG,
@@ -343,14 +344,12 @@ import { TranslocoHttpLoader } from './transloco.loader';
         feature_mergeSplit: signal(true),
         feature_multiPage: signal(true),
         feature_touch: featureFlagsApi.getFlagStatus('TruEst_LC_TouchScreenSupport'),
+        feature_ai_auto_count: feature_ai('TruEst_LC_2DCanvas_AutoCountAI'),
+        feature_ai_auto_count_toggle: feature_ai('TruEst_LC_2DCanvas_AutoCountAIToggle'),
         feature_ai_takeoff_receptacles: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles'),
         feature_ai_takeoff_all: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffAll'),
         feature_ai_scales: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffScales'),
-        feature_ai_symbol_library: computed(
-          () =>
-            !disableAiFeatures() &&
-            featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffCompanyAILibrary')()
-        ),
+        feature_ai_symbol_library: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffCompanyAILibrary'),
         feature_ai_rename: feature_ai('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo'),
         feature_autoBranching: feature_ai('TruEst_LC_2DCanvas_AutoBranching'),
         feature_ai_takeoff_schedules: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffSchedules'),
@@ -397,7 +396,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
       useExisting: ViewsDataAccessStateService,
     },
     LiveCountMessageFacade,
-    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,

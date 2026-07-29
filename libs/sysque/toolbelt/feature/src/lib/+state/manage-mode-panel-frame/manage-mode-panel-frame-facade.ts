@@ -23,24 +23,24 @@ import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 
 @Injectable({ providedIn: 'root' })
-export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade { 
+export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
   constructor(
     private store: Store,
     public localStorageService: LocalStorageService,
     private backendService: BackendService,
     private stateManager: SystemStateManager
-  ) {} 
+  ) {}
 
   public logicToExecuteForHangerCopyCategory(items: PastedItemsInfo[], isSetUp: boolean): void {
-     this.backendService.messageHandler.sendRequestAsync('LogicToExecuteForHangerCopyCategory', [items, isSetUp]);
+    this.backendService.messageHandler.sendRequestAsync('LogicToExecuteForHangerCopyCategory', [items, isSetUp]);
   }
 
   public setManageModeDestinationState(state: SysqueElectricalState): void {
-     this.stateManager.setManageModeDestinationState(state);
+    this.stateManager.setManageModeDestinationState(state);
   }
 
   public openHangerSpecification(): void {
-   let sysquePopupConfig = new SysquePopupConfig();
+    let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG);
     this.store.dispatch(
       sendPopupRoutingAction({
@@ -124,7 +124,7 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
       this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
         systemName,
         categoryName,
-        false
+        false,
       ])
     );
   }
@@ -180,7 +180,7 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
       this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
         systemName,
         categoryName,
-        false
+        false,
       ])
     );
   }

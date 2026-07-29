@@ -1,105 +1,104 @@
 import { Variable, FormulaLanguage } from '@hcworkspace/ecui/shared/formulas/model';
 import { TranslocoService } from '@jsverse/transloco';
-import { FieldUtils, FormatParse } from "@hcworkspace/ecui/utils-common";
+import { FieldUtils, FormatParse } from '@hcworkspace/ecui/utils-common';
 
 export class VariableUtilities {
-  constructor(private translation: TranslocoService) {
-  }
+  constructor(private translation: TranslocoService) {}
 
-  private regexPattern = "^[^\.]+$"; //disallowing variable names from having periods (in part because of the ".ChoiceName" feature of the formula engine)
+  private regexPattern = '^[^\.]+$'; //disallowing variable names from having periods (in part because of the ".ChoiceName" feature of the formula engine)
 
   private keywordsCSharp = [
-    "bool",
-    "continue",
-    "else",
-    "else if", // catch sequnece of keywords that are problematic
-    "exception",
-    "foreach",
-    "int",
-    "is",
-    "value",
-    "var",
+    'bool',
+    'continue',
+    'else',
+    'else if', // catch sequnece of keywords that are problematic
+    'exception',
+    'foreach',
+    'int',
+    'is',
+    'value',
+    'var',
   ];
 
   // when checking VB code, need to capitalize these keywords
   private keywordsCSharpAndVB = [
-    "catch",
-    "const",
-    "continue",
-    "decimal",
-    "do",
-    "double",
-    "enum",
-    "event",
-    "exception",
-    "false",
-    "finally",
-    "get",
-    "if",
-    "let",
-    "long",
-    "new",
-    "object",
-    "operator",
-    "out",
-    "private",
-    "protected",
-    "public",
-    "return",
-    "set",
-    "short",
-    "this",
-    "throw",
-    "true",
-    "using",
-    "void",
-    "when",
-    "where",
-    "while",
-    "with",
+    'catch',
+    'const',
+    'continue',
+    'decimal',
+    'do',
+    'double',
+    'enum',
+    'event',
+    'exception',
+    'false',
+    'finally',
+    'get',
+    'if',
+    'let',
+    'long',
+    'new',
+    'object',
+    'operator',
+    'out',
+    'private',
+    'protected',
+    'public',
+    'return',
+    'set',
+    'short',
+    'this',
+    'throw',
+    'true',
+    'using',
+    'void',
+    'when',
+    'where',
+    'while',
+    'with',
   ];
 
   // when checking VB code, need to capitalize these keywords
   private keywordsVB = [
-    "and",
-    "as",
-    "each",
-    "dim",
-    "end",
-    "elseif",
-    "exit",
-    "function",
-    "integer",
-    "loop",
-    "next",
-    "not",
-    "of",
-    "on",
-    "or",
-    "property",
-    "stop",
-    "sub",
-    "then",
-    "widening",
+    'and',
+    'as',
+    'each',
+    'dim',
+    'end',
+    'elseif',
+    'exit',
+    'function',
+    'integer',
+    'loop',
+    'next',
+    'not',
+    'of',
+    'on',
+    'or',
+    'property',
+    'stop',
+    'sub',
+    'then',
+    'widening',
   ];
 
-  public validateNameOnKey(variable: Variable, nameToValidate: string): { errorCode: string, errorArgs: object } {
-    const variableNameMax = Variable.constraints.name.maxLength
+  public validateNameOnKey(variable: Variable, nameToValidate: string): { errorCode: string; errorArgs: object } {
+    const variableNameMax = Variable.constraints.name.maxLength;
 
     let variableName = nameToValidate;
     if (variableName === undefined) {
-      variableName = "";
+      variableName = '';
     } else {
       variableName = variableName.trim();
     }
 
     if (variableName.length > variableNameMax) {
-      return { errorCode: "fieldMustBeFewerChars", errorArgs: { maxLength: variableNameMax } };
+      return { errorCode: 'fieldMustBeFewerChars', errorArgs: { maxLength: variableNameMax } };
     }
 
     if (this.regexPattern) {
       if (!variableName.match(this.regexPattern)) {
-        return { errorCode: "formulaVariableNameInvalid", errorArgs: {} };
+        return { errorCode: 'formulaVariableNameInvalid', errorArgs: {} };
       }
     }
 
@@ -107,42 +106,48 @@ export class VariableUtilities {
     const variableNameAscii128 = variableName.removeDiacritics();
     const firstChar = variableNameAscii128.charAt(0);
     if (!firstChar.match(/[A-Za-z]/)) {
-      return { errorCode: "formulaVariableNameInvalid", errorArgs: {} };
+      return { errorCode: 'formulaVariableNameInvalid', errorArgs: {} };
     }
 
-    return { errorCode: "", errorArgs: {} };
+    return { errorCode: '', errorArgs: {} };
   }
 
-  public validateName(variable: Variable, nameToValidate: string, variables: Variable[], language = FormulaLanguage.CSharp): { errorCode: string, errorArgs: object } {
+  public validateName(
+    variable: Variable,
+    nameToValidate: string,
+    variables: Variable[],
+    language = FormulaLanguage.CSharp
+  ): { errorCode: string; errorArgs: object } {
     if (variables === undefined) {
       variables = [];
     }
 
     let variableName = nameToValidate;
     if (variableName === undefined) {
-      variableName = "";
+      variableName = '';
     } else {
       variableName = variableName.trim();
     }
 
     if (variableName.length == 0) {
-      return { errorCode: "fieldIsRequired", errorArgs: {} };
+      return { errorCode: 'fieldIsRequired', errorArgs: {} };
     }
-
 
     if (language === undefined) {
       language = 0;
     }
 
-    variables = [...variables];
-    variables.remove(variable);
+    // exclude the variable being edited by id (not just by reference), since callers often pass a
+    // cloned copy of the variable that no longer matches any object in the variables array by reference
+    variables = variables.filter((v) => v !== variable && !(variable.id && v.id === variable.id));
 
-    // check if variable name is duplicate
-
-    const existing = variables.find(v => v.name === variableName);
+    // check if variable name is duplicate. Comparison is trimmed and case-insensitive to stay
+    // consistent with validateVariableNameBlur in edit-variable.component (which uses sameLocaleLowerCase),
+    // so "V1" and "v1" are treated as the same name by both validation paths.
+    const existing = variables.find((v) => FieldUtils.sameLocaleLowerCase(v.name?.trim(), variableName));
 
     if (existing) {
-      return { errorCode: "formulaVariableNameExists", errorArgs: {} };
+      return { errorCode: 'formulaVariableNameExists', errorArgs: {} };
     }
 
     // now check if variable follows rules
@@ -150,7 +155,7 @@ export class VariableUtilities {
 
     if (this.regexPattern) {
       if (!variableName.match(this.regexPattern)) {
-        return { errorCode: "formulaVariableNameInvalid", errorArgs: {} };
+        return { errorCode: 'formulaVariableNameInvalid', errorArgs: {} };
       }
     }
 
@@ -158,31 +163,32 @@ export class VariableUtilities {
     const variableNameAscii128 = variableName.removeDiacritics();
     const firstChar = variableNameAscii128.charAt(0);
     if (!firstChar.match(/[A-Za-z]/)) {
-      return { errorCode: "formulaVariableNameInvalid", errorArgs: {} };
+      return { errorCode: 'formulaVariableNameInvalid', errorArgs: {} };
     }
 
     if (language & FormulaLanguage.CSharp) {
       const keys = [...this.keywordsCSharp, ...this.keywordsCSharpAndVB];
-      const keyMatch = keys.find(key => variableName === key);
+      const keyMatch = keys.find((key) => variableName === key);
 
       if (keyMatch) {
-        return { errorCode: "formulaVariableNameIsKeyword", errorArgs: {} };
+        return { errorCode: 'formulaVariableNameIsKeyword', errorArgs: {} };
       }
     }
 
     if (language & FormulaLanguage.VisualBasic) {
       const keys = [...this.keywordsVB, ...this.keywordsCSharpAndVB];
 
-      const keyMatch = keys.find(key => {
-        const keyCap = FieldUtils.toLocaleUpperCase(key.charAt(0)) + key.slice(1); return variableName === keyCap;
+      const keyMatch = keys.find((key) => {
+        const keyCap = FieldUtils.toLocaleUpperCase(key.charAt(0)) + key.slice(1);
+        return variableName === keyCap;
       });
 
       if (keyMatch) {
-        return { errorCode: "formulaVariableNameIsKeyword", errorArgs: {} };
+        return { errorCode: 'formulaVariableNameIsKeyword', errorArgs: {} };
       }
     }
 
-    return { errorCode: "", errorArgs: {} };
+    return { errorCode: '', errorArgs: {} };
   }
   // We have decided for now to not do validation of min/max/init.  Maybe revisit someday.
   /*
@@ -214,11 +220,11 @@ export class VariableUtilities {
     }
 */
   public createDefaultName(existingVariables: Variable[], defaultNameFormat?: string): string {
-    const replacement = "[[index]]";
-    const key = "defaultNameFormat";
+    const replacement = '[[index]]';
+    const key = 'defaultNameFormat';
 
     if (!defaultNameFormat) {
-      defaultNameFormat = this.translation.translate('costLibrary.variables.' + key) ?? "Variable [[index]]";
+      defaultNameFormat = this.translation.translate('costLibrary.variables.' + key) ?? 'Variable [[index]]';
     }
 
     if (existingVariables === undefined) {
@@ -240,7 +246,7 @@ export class VariableUtilities {
     }
 
     // if the row-number name is already used, then find the first indexed name that is unused
-    if (existingVariables.find(v => v.name === variableName)) {
+    if (existingVariables.find((v) => v.name === variableName)) {
       index = 0;
       do {
         ++index;
@@ -250,12 +256,8 @@ export class VariableUtilities {
         } else {
           variableName = defaultNameFormat.replace(replacement, indexText);
         }
-
-      } while (existingVariables.find(v => v.name === variableName));
+      } while (existingVariables.find((v) => v.name === variableName));
     }
     return variableName;
   }
 }
-
-
-

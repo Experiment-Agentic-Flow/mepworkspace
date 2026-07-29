@@ -1,7 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { ResolutionEnum, OrderLineResponse, OrderStatusEnum, OrderResponse, Paginated } from '@hcworkspace/sxui/orders/model';
+import {
+  ResolutionEnum,
+  OrderLineResponse,
+  OrderStatusEnum,
+  OrderResponse,
+  Paginated,
+} from '@hcworkspace/sxui/orders/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxTemplateModule } from 'devextreme-angular';
@@ -28,8 +34,8 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
       unitPrice: 10,
       uomQuantity: 1,
       quantity: 10,
-      totalPrice: 100
-    }
+      totalPrice: 100,
+    },
   } as OrderLineResponse;
 
   const mockOrderLine2 = {
@@ -47,8 +53,8 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
       unitPrice: 10,
       uomQuantity: 1,
       quantity: 10,
-      totalPrice: 100
-    }
+      totalPrice: 100,
+    },
   } as OrderLineResponse;
 
   const mockResponse = {
@@ -57,8 +63,8 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
     totalPages: 2,
     totalItems: 2,
     pageNumber: 1,
-    pageSize: 1
-  } as Paginated<OrderLineResponse>
+    pageSize: 1,
+  } as Paginated<OrderLineResponse>;
 
   const mockOrder = {
     accountNumber: 'account-no-1',
@@ -84,25 +90,26 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
     });
 
     const orderServiceStub = MockService(OrderService, {
-      getOrderLinesByOrderId: () => EMPTY
+      getOrderLinesByOrderId: () => EMPTY,
     });
 
     await TestBed.configureTestingModule({
-      imports: [MockModule(DxTemplateModule), 
+      imports: [
+        MockModule(DxTemplateModule),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [OrderItemsResolutionCellTemplateComponent],
       providers: [
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: OrderService, useFactory: () => orderServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -119,12 +126,45 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
 
   describe('isResolutionOptionsVisible', () => {
     [
-      { cell: { data: { requestPricing: { quantity: 10, totalPrice: 10 }, responsePricing:{ quantity: 0, totalPrice: 10 } } }, expect: false },
-      { cell: { data: { requestPricing: { quantity: 10, totalPrice: 10 }, responsePricing:{ quantity: 0, totalPrice: 100 } } }, expect: false },
-      { cell: { data: { requestPricing: { quantity: 10, totalPrice: 10 }, responsePricing:{ quantity: 10, totalPrice: 10 } } }, expect: false },
-      { cell: { data: { requestPricing: { quantity: 10, totalPrice: 10 }, responsePricing:{ quantity: 5, totalPrice: 10 } } }, expect: true },
-      { cell: { data: { requestPricing: { quantity: 10, totalPrice: 10 }, responsePricing:{ quantity: 10, totalPrice: 110 } } }, expect: true },
-      { cell: { data: { requestPricing: { quantity: 10, totalPrice: 10 }, responsePricing:{ quantity: 5, totalPrice: 110 } } }, expect: true },
+      {
+        cell: {
+          data: { requestPricing: { quantity: 10, totalPrice: 10 }, responsePricing: { quantity: 0, totalPrice: 10 } },
+        },
+        expect: false,
+      },
+      {
+        cell: {
+          data: { requestPricing: { quantity: 10, totalPrice: 10 }, responsePricing: { quantity: 0, totalPrice: 100 } },
+        },
+        expect: false,
+      },
+      {
+        cell: {
+          data: { requestPricing: { quantity: 10, totalPrice: 10 }, responsePricing: { quantity: 10, totalPrice: 10 } },
+        },
+        expect: false,
+      },
+      {
+        cell: {
+          data: { requestPricing: { quantity: 10, totalPrice: 10 }, responsePricing: { quantity: 5, totalPrice: 10 } },
+        },
+        expect: true,
+      },
+      {
+        cell: {
+          data: {
+            requestPricing: { quantity: 10, totalPrice: 10 },
+            responsePricing: { quantity: 10, totalPrice: 110 },
+          },
+        },
+        expect: true,
+      },
+      {
+        cell: {
+          data: { requestPricing: { quantity: 10, totalPrice: 10 }, responsePricing: { quantity: 5, totalPrice: 110 } },
+        },
+        expect: true,
+      },
     ].forEach((testData) => {
       it('should return visibility of resolution cell', () => {
         const result = component.isResolutionOptionsVisible(testData.cell);
@@ -137,33 +177,39 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
     [
       {
         orderLines: {
-          items: [{
-            id: 'id-1',
-            resolution: ResolutionEnum.Accepted
-          }] as OrderLineResponse[],
+          items: [
+            {
+              id: 'id-1',
+              resolution: ResolutionEnum.Accepted,
+            },
+          ] as OrderLineResponse[],
         } as Paginated<OrderLineResponse>,
         cell: { data: { id: 'id-1' } },
         expect: true,
       },
       {
         orderLines: {
-          items: [{
-            id: 'id-1',
-            resolution: ResolutionEnum.Declined
-          }] as OrderLineResponse[],
+          items: [
+            {
+              id: 'id-1',
+              resolution: ResolutionEnum.Declined,
+            },
+          ] as OrderLineResponse[],
         } as Paginated<OrderLineResponse>,
         cell: { data: { id: 'id-1' } },
         expect: false,
       },
       {
         orderLines: {
-          items: [{
-            id: 'id-1',
-          }] as OrderLineResponse[],
+          items: [
+            {
+              id: 'id-1',
+            },
+          ] as OrderLineResponse[],
         } as Paginated<OrderLineResponse>,
         cell: { data: { id: 'id-1' } },
         expect: false,
-      }
+      },
     ].forEach((testData) => {
       it('should verify if an order line has the resolution accepted', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
@@ -183,34 +229,40 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
     [
       {
         orderLines: {
-          items: [{
-            id: 'id-1',
-            resolution: ResolutionEnum.Declined
-          }] as OrderLineResponse[],
+          items: [
+            {
+              id: 'id-1',
+              resolution: ResolutionEnum.Declined,
+            },
+          ] as OrderLineResponse[],
         } as Paginated<OrderLineResponse>,
         cell: { data: { id: 'id-1' } },
         expect: true,
       },
       {
         orderLines: {
-          items: [{
-            id: 'id-1',
-            resolution: ResolutionEnum.Accepted
-          }] as OrderLineResponse[],
+          items: [
+            {
+              id: 'id-1',
+              resolution: ResolutionEnum.Accepted,
+            },
+          ] as OrderLineResponse[],
         } as Paginated<OrderLineResponse>,
         cell: { data: { id: 'id-1' } },
         expect: false,
       },
       {
         orderLines: {
-          items: [{
-            id: 'id-1',
-            resolution: ResolutionEnum.Declined
-          }] as OrderLineResponse[],
+          items: [
+            {
+              id: 'id-1',
+              resolution: ResolutionEnum.Declined,
+            },
+          ] as OrderLineResponse[],
         } as Paginated<OrderLineResponse>,
         cell: { data: { id: 'id-1' } },
         expect: true,
-      }
+      },
     ].forEach((testData) => {
       it('should verify if an order line has the resolution declined', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);

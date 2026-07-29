@@ -5,11 +5,11 @@ import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { ManagePropertyRowComponent } from './manage-property-row.component';
 import { MultiSelectDropdownComponent } from '../multi-select-dropdown/multi-select-dropdown.component';
 import { QueryList } from '@angular/core';
-import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, PropertyOrigin, PropertyType } from '@hcworkspace/livecount/models/model';
 import DataSource from 'devextreme/data/data_source';
-import { MockComponent, MockModule } from 'ng-mocks';
+import { MockComponent, MockModule, ngMocks } from 'ng-mocks';
 import { CommonModule } from '@angular/common';
-import { DxListModule, DxScrollViewModule, DxTooltipModule } from 'devextreme-angular';
+import { DxListModule, DxScrollViewModule, DxTooltipModule, DxTemplateDirective } from 'devextreme-angular';
 
 describe('ManagePropertyRowComponent', () => {
   let component: ManagePropertyRowComponent;
@@ -178,6 +178,181 @@ describe('ManagePropertyRowComponent', () => {
     });
   });
 
+  describe('DOM & Template Interaction Tests', () => {
+    const renderItemTemplate = (item: PropertyInfo): void => {
+      fixture.detectChanges();
+      const itemTemplate = ngMocks.findInstances(DxTemplateDirective).find((t) => t.dxTemplateOf === 'item');
+      ngMocks.render(itemTemplate, itemTemplate, item);
+      fixture.detectChanges();
+    };
+
+    describe('Custom Property Icon Rendering (Enum Fix)', () => {
+      it('should render custom property icon when propertyOrigin is Custom', () => {
+        // Arrange
+        const item = { id: 'p1', name: 'Custom Property', propertyOrigin: PropertyOrigin.Custom } as PropertyInfo;
+        component.dataSource = [item];
+        component.isActiveList = false;
+
+        // Act
+        renderItemTemplate(item);
+
+        // Assert
+        const customIconEl = fixture.debugElement.query(By.css('.custom-property-icon'));
+        expect(customIconEl).not.toBeNull();
+
+        const iconText = customIconEl.nativeElement.querySelector('i').textContent.trim();
+        expect(iconText).toBe('person');
+      });
+
+      it('should NOT render custom property icon when propertyOrigin is Model3D', () => {
+        // Arrange
+        const item = { id: 'p2', name: 'Model Property', propertyOrigin: PropertyOrigin.Model3D } as PropertyInfo;
+        component.dataSource = [item];
+        component.isActiveList = false;
+
+        // Act
+        renderItemTemplate(item);
+
+        // Assert
+        const customIconEl = fixture.debugElement.query(By.css('.custom-property-icon'));
+        expect(customIconEl).toBeNull();
+      });
+
+      it('should NOT render custom property icon when propertyOrigin is Merged', () => {
+        // Arrange
+        const item = { id: 'p3', name: 'Merged Property', propertyOrigin: PropertyOrigin.Merged } as PropertyInfo;
+        component.dataSource = [item];
+        component.isActiveList = false;
+
+        // Act
+        renderItemTemplate(item);
+
+        // Assert
+        const customIconEl = fixture.debugElement.query(By.css('.custom-property-icon'));
+        expect(customIconEl).toBeNull();
+      });
+
+      it('should NOT render custom property icon when propertyOrigin is undefined', () => {
+        // Arrange
+        const item = { id: 'p4', name: 'Legacy Property' } as PropertyInfo;
+        component.dataSource = [item];
+        component.isActiveList = false;
+
+        // Act
+        renderItemTemplate(item);
+
+        // Assert
+        const customIconEl = fixture.debugElement.query(By.css('.custom-property-icon'));
+        expect(customIconEl).toBeNull();
+      });
+    });
+
+    describe('Hide Column Checkbox Interaction', () => {
+      it('should render hide column checkbox when showHideColumnCheckbox is true', () => {
+        // Arrange
+        const item = { id: 'p1', name: 'Prop 1', isHidden: false } as PropertyInfo;
+        component.showHideColumnCheckbox = true;
+        component.dataSource = [item];
+
+        // Act
+        renderItemTemplate(item);
+
+        // Assert
+        const checkboxContainer = fixture.debugElement.query(By.css('.checkbox-container'));
+        expect(checkboxContainer).not.toBeNull();
+      });
+
+      it('should NOT render hide column checkbox when showHideColumnCheckbox is false', () => {
+        // Arrange
+        const item = { id: 'p1', name: 'Prop 1', isHidden: false } as PropertyInfo;
+        component.showHideColumnCheckbox = false;
+        component.dataSource = [item];
+
+        // Act
+        renderItemTemplate(item);
+
+        // Assert
+        const checkboxContainer = fixture.debugElement.query(By.css('.checkbox-container'));
+        expect(checkboxContainer).toBeNull();
+      });
+
+      it('should trigger toggleColumnVisibility when checkbox is clicked in DOM', () => {
+        // Arrange
+        const toggleSpy = jest.spyOn(component, 'toggleColumnVisibility');
+        const item = { id: 'p1', name: 'Prop 1', isHidden: false } as PropertyInfo;
+        component.showHideColumnCheckbox = true;
+        component.dataSource = [item];
+        renderItemTemplate(item);
+
+        // Act
+        const checkboxEl = fixture.debugElement.query(By.css(`#hideColumn-${item.id}`));
+        checkboxEl.triggerEventHandler('click', null);
+
+        // Assert
+        expect(toggleSpy).toHaveBeenCalledWith(item);
+      });
+
+      it('should apply "always-visible" class when item.isHidden is true', () => {
+        // Arrange
+        const item = { id: 'p1', name: 'Prop 1', isHidden: true } as PropertyInfo;
+        component.showHideColumnCheckbox = true;
+        component.dataSource = [item];
+
+        // Act
+        renderItemTemplate(item);
+
+        // Assert
+        const checkboxContainer = fixture.debugElement.query(By.css('.checkbox-container'));
+        expect(checkboxContainer.classes['always-visible']).toBe(true);
+      });
+    });
+
+  describe('isCustomProperty', () => {
+    it('should return true when propertyOrigin is Custom', () => {
+      // Arrange
+      const property = { id: 'p1', name: 'Prop 1', propertyOrigin: PropertyOrigin.Custom } as PropertyInfo;
+
+      // Act
+      const result = component.isCustomProperty(property);
+
+      // Assert
+      expect(result).toBe(true);
+    });
+
+    it('should return false when propertyOrigin is Model3D', () => {
+      // Arrange
+      const property = { id: 'p1', name: 'Prop 1', propertyOrigin: PropertyOrigin.Model3D } as PropertyInfo;
+
+      // Act
+      const result = component.isCustomProperty(property);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return false when propertyOrigin is Merged', () => {
+      // Arrange
+      const property = { id: 'p1', name: 'Prop 1', propertyOrigin: PropertyOrigin.Merged } as PropertyInfo;
+
+      // Act
+      const result = component.isCustomProperty(property);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return false when propertyOrigin is undefined', () => {
+      // Arrange
+      const property = { id: 'p1', name: 'Prop 1' } as PropertyInfo;
+
+      // Act
+      const result = component.isCustomProperty(property);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+  });
+
   describe('ngOnChanges', () => {
     it('should set listDataSource to a DataSource with paginate false when isActiveList is true', () => {
       // Arrange
@@ -271,9 +446,7 @@ describe('ManagePropertyRowComponent', () => {
       component.ngOnChanges({ dataSource: new SimpleChange(null, data, true) });
 
       // Act & Assert — no dispose method on plain array, should not throw
-      expect(() =>
-        component.ngOnChanges({ dataSource: new SimpleChange(data, data, false) })
-      ).not.toThrow();
+      expect(() => component.ngOnChanges({ dataSource: new SimpleChange(data, data, false) })).not.toThrow();
       expect(component.listDataSource).toBe(data);
     });
   });

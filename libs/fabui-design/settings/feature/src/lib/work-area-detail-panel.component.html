@@ -1,0 +1,214 @@
+@if (workArea(); as area) {
+  <div class="detail-panel-content">
+    <header class="detail-header">
+      <div class="detail-header-main">
+        <div class="detail-title-row">
+          <span class="detail-color" [style.background-color]="area.color"></span>
+          <span class="detail-eyebrow">{{ workshopName() }}</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="detail-section status-section" aria-label="Work area status">
+      <div class="status-row">
+        @if (workflowSteps().length > 0) {
+          <modus-wc-icon name="check_circle" size="sm" decorative class="status-ok"></modus-wc-icon>
+          <span
+            >Workflow configured ({{ workflowSteps().length }} checkpoint{{
+              workflowSteps().length === 1 ? '' : 's'
+            }})</span
+          >
+        } @else {
+          <modus-wc-icon name="warning" size="sm" decorative class="status-warn"></modus-wc-icon>
+          <span>No workflow checkpoints yet</span>
+        }
+      </div>
+    </section>
+
+    <div class="detail-tabs">
+      <modus-wc-tabs
+        [tabs]="panelTabs()"
+        [activeTabIndex]="activeTabIndex()"
+        size="sm"
+        (tabChange)="onTabChange($event)"
+      ></modus-wc-tabs>
+    </div>
+
+    @if (activeTab() === 'workflow') {
+      <section class="detail-section tab-panel" aria-label="Workflow">
+        <p class="tab-panel-intro">Checkpoint order assemblies follow on the shop floor.</p>
+
+        @if (!workflow()) {
+          <div class="section-empty">
+            <p>No workflow linked to this work area.</p>
+            <modus-wc-button color="primary" size="sm" (buttonClick)="ensureWorkflow()">
+              Create workflow
+            </modus-wc-button>
+          </div>
+        } @else if (workflowSteps().length === 0) {
+          <div class="section-empty">
+            <p>No active checkpoints yet. Add enabled steps from the pool below.</p>
+          </div>
+        } @else {
+          <div cdkDropList class="workflow-steps" (cdkDropListDropped)="onWorkflowDrop($event)">
+            @for (step of workflowSteps(); track step.checkpointId; let i = $index) {
+              <div cdkDrag class="workflow-step">
+                <span class="step-order">{{ i + 1 }}</span>
+                <modus-wc-icon cdkDragHandle name="drag_indicator" size="sm" class="drag-handle"></modus-wc-icon>
+                <span class="step-name">{{ step.checkpoint.name }}</span>
+                <modus-wc-badge color="secondary" size="sm" variant="text">
+                  {{ departmentLabels[step.checkpoint.department] }}
+                </modus-wc-badge>
+                <modus-wc-button
+                  variant="borderless"
+                  color="danger"
+                  size="xs"
+                  shape="square"
+                  aria-label="Remove checkpoint"
+                  (buttonClick)="removeCheckpointFromWorkflow(step.checkpointId)"
+                >
+                  <modus-wc-icon name="close" size="sm"></modus-wc-icon>
+                </modus-wc-button>
+              </div>
+            }
+          </div>
+        }
+
+        @if (disabledWorkflowSteps().length > 0) {
+          <div class="inactive-block">
+            <span class="subsection-label">Inactive in pool</span>
+            @for (step of disabledWorkflowSteps(); track step.checkpointId) {
+              <div class="inactive-row">
+                <span>{{ step.checkpoint.name }}</span>
+                <button type="button" class="text-btn" (click)="enableCheckpointInPool(step.checkpointId)">
+                  Enable
+                </button>
+                <modus-wc-button
+                  variant="borderless"
+                  color="danger"
+                  size="xs"
+                  shape="square"
+                  aria-label="Remove from workflow"
+                  (buttonClick)="removeCheckpointFromWorkflow(step.checkpointId)"
+                >
+                  <modus-wc-icon name="close" size="sm"></modus-wc-icon>
+                </modus-wc-button>
+              </div>
+            }
+            <button type="button" class="text-btn subtle" (click)="removeDisabledFromWorkflow()">
+              Remove all inactive steps
+            </button>
+          </div>
+        }
+
+        @if (availablePoolCheckpoints().length > 0) {
+          <div class="add-pool-block">
+            <span class="subsection-label">Add from pool</span>
+            <div class="pool-chips">
+              @for (checkpoint of availablePoolCheckpoints(); track checkpoint.id) {
+                <button type="button" class="pool-chip" (click)="addCheckpointToWorkflow(checkpoint.id)">
+                  <modus-wc-icon name="add" size="sm" decorative></modus-wc-icon>
+                  {{ checkpoint.name }}
+                </button>
+              }
+            </div>
+            @if (canOpenWorkflowsSettings()) {
+              <div class="tab-panel-nav">
+                <button type="button" class="pool-chip pool-chip-nav" (click)="openWorkflowsSettings()">
+                  <modus-wc-icon name="launch" size="xs" decorative></modus-wc-icon>
+                  Add checkpoint in Workflows
+                </button>
+              </div>
+            }
+          </div>
+        } @else if (canOpenWorkflowsSettings()) {
+          <div class="add-pool-block">
+            <span class="subsection-label">Add from pool</span>
+            <div class="tab-panel-nav tab-panel-nav--compact">
+              <button type="button" class="pool-chip pool-chip-nav" (click)="openWorkflowsSettings()">
+                <modus-wc-icon name="launch" size="xs" decorative></modus-wc-icon>
+                Add checkpoint in Workflows
+              </button>
+            </div>
+          </div>
+        }
+      </section>
+    } @else {
+      <section class="detail-section tab-panel" aria-label="Routing rules">
+        <div class="tab-panel-toolbar">
+          <p class="tab-panel-intro">Auto-assign work packages to this work area when conditions match.</p>
+          <div class="tab-panel-toolbar-actions">
+            <modus-wc-button variant="outlined" color="secondary" size="xs" (buttonClick)="onAddRoutingRule()">
+              Add rule
+            </modus-wc-button>
+          </div>
+        </div>
+
+        @if (routingRules().length === 0) {
+          <p class="section-hint">No rules — global routing rules apply as fallback.</p>
+        } @else {
+          <div class="routing-rules-list">
+            @for (rule of routingRules(); track rule.id) {
+              <div class="routing-rule-row" [class.rule-disabled]="!rule.enabled">
+                <modus-wc-switch
+                  [value]="rule.enabled"
+                  size="sm"
+                  (inputChange)="onToggleRoutingRule(rule)"
+                ></modus-wc-switch>
+
+                @if (isRuleConflicting(rule.id)) {
+                  <modus-wc-tooltip content="This condition also matches another work area">
+                    <modus-wc-icon name="warning" size="sm" class="conflict-icon"></modus-wc-icon>
+                  </modus-wc-tooltip>
+                }
+
+                @if (isEditingRule(rule.id)) {
+                  <modus-wc-select
+                    [value]="rule.conditionType"
+                    [options]="routingConditionOptions"
+                    size="sm"
+                    (inputChange)="onRuleConditionTypeChange(rule.id, $event)"
+                  ></modus-wc-select>
+                  <modus-wc-text-input
+                    [value]="rule.conditionValue"
+                    size="sm"
+                    [placeholder]="rule.conditionType === 'material' ? 'e.g. Copper' : 'e.g. hanger'"
+                    (valueChange)="onRuleConditionValueChange(rule.id, $event)"
+                  ></modus-wc-text-input>
+                } @else {
+                  <button type="button" class="routing-rule-summary" (click)="onEditRoutingRule(rule.id)">
+                    @if (rule.conditionType === 'material') {
+                      Material equals <strong>"{{ rule.conditionValue }}"</strong>
+                    } @else {
+                      Tag contains <strong>"{{ rule.conditionValue }}"</strong>
+                    }
+                  </button>
+                }
+
+                <modus-wc-button
+                  variant="borderless"
+                  color="danger"
+                  size="xs"
+                  shape="square"
+                  aria-label="Delete rule"
+                  (buttonClick)="onDeleteRoutingRule(rule.id)"
+                >
+                  <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+                </modus-wc-button>
+              </div>
+            }
+          </div>
+        }
+
+        @if (canOpenRoutingRulesSettings()) {
+          <div class="tab-panel-nav">
+            <button type="button" class="pool-chip pool-chip-nav" (click)="openGlobalRoutingRules()">
+              <modus-wc-icon name="launch" size="xs" decorative></modus-wc-icon>
+              View global routing rules
+            </button>
+          </div>
+        }
+      </section>
+    }
+  </div>
+}

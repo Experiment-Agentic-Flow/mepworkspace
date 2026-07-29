@@ -59,18 +59,41 @@ export class WorkflowToolbarButtonsConfig {
     dataTestId: 'annotationDetails',
     dataProductId: 'annotationDetailsToolbarButton',
   };
-  
+
+  private readonly isDrawingComparePanelOpen = computed(
+    () => this.sharedGraphicalTakeoffFacade.rightCanvasPanelData()?.id === 'drawingCompare'
+  );
+
   readonly autoCount: ToolbarButtonData = {
     ...this.config.autoCount,
+    onClick: () => {
+      const activeContextType = this.autocountApi.activeContext().type;
+
+      if (
+        activeContextType === AutocountContextType.None ||
+        activeContextType === AutocountContextType.NotifyingAutomatedFound ||
+        activeContextType === AutocountContextType.ReviewingInGrid ||
+        activeContextType === AutocountContextType.ReviewingOnDrawing ||
+        activeContextType === AutocountContextType.AddingMissedSymbols
+      ) {
+        this.autocountApi.toggleListingResults();
+        return;
+      }
+
+      this.sharedGraphicalTakeoffFacade.toggleRightCanvasPanel();
+    },
     dataProductId: 'autoCountRightToolbarButton',
   };
 
   readonly drawingCompare: ToolbarButtonData = {
     onClick: () => {
-      const drawingCompareMode = this.drawingCompareApi.drawingCompareMode();
-      this.drawingCompareApi.setDrawingCompareMode(!drawingCompareMode);
+      if (this.drawingCompareApi.drawingComparePanelVisible()) {
+        this.drawingCompareApi.hideDrawingCompareSidePanel();
+      } else {
+        this.drawingCompareApi.showDrawingCompareSidePanel();
+      }
     },
-    isActive$: this.drawingCompareApi.drawingCompareMode$,
+    isActive$: toObservable(this.isDrawingComparePanelOpen),
     isDisabled$: combineLatest([
       this.canDrawAnnotations$,
       this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled$,

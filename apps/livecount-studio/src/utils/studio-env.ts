@@ -56,6 +56,19 @@ export const deleteServiceRootUrls = isProdEnv()
 
 export const deleteServiceRootUrl = storedSignalOption('deleteServiceRootUrl', deleteServiceRootUrls);
 
+export const migrateLayersServiceRootUrls = isProdEnv()
+  ? (['http://localhost:12485/annotations', 'https://services.trimbleplatform.com/annotations'] as const)
+  : ([
+      'http://localhost:12485/annotations',
+      'https://dev-services.trimbleplatform.ninja/annotations',
+      'https://stg-services.trimbleplatform.ninja/annotations',
+    ] as const);
+
+export const migrateLayersServiceRootUrl = storedSignalOption(
+  'migrateLayersServiceRootUrl',
+  migrateLayersServiceRootUrls
+);
+
 export const mepAuthenticationUrl = computed(() =>
   isProdEnv()
     ? 'https://services.trimbleplatform.com/authentications'

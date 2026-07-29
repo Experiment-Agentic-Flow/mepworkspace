@@ -10,9 +10,7 @@ describe('hasAnnotationsCellTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [HasAnnotationsCellTemplateComponent, DxTemplateTestDoubleDirective],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
 

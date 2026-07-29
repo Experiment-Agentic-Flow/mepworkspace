@@ -8,16 +8,16 @@ import {
   FormulaEngineVariableValue,
   EvaluatedFormulaResult,
   CompiledFormulaResult,
-  FormulaEngineErrorReturn
+  FormulaEngineErrorReturn,
 } from '@hcworkspace/ecui/shared/formula-engine/data-access';
-import { Variable, VariableValue, Formula, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
+import { Variable, VariableValue, Formula, FormulaTools } from '@hcworkspace/ecui/shared/formulas/model';
 import { FormulaRepository } from './formula-repository';
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormatParse } from '@hcworkspace/ecui/utils-common';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class FormulaEngineManager {
   constructor(
@@ -25,12 +25,12 @@ export class FormulaEngineManager {
     private formulaEngineService: FormulaEngineService
   ) {}
   static unitTesting = false;
-  static nameOfUserErrorMessageFunctionCSharp = "ErrorMessage";
-  static nameOfUserWarningMessageFunctionCSharp = "WarningMessage";
+  static nameOfUserErrorMessageFunctionCSharp = 'ErrorMessage';
+  static nameOfUserWarningMessageFunctionCSharp = 'WarningMessage';
   static regExpUserErrorMessageFunctionCSharp = /\WErrorMessage\s*\(/g;
   static regExpUserWarningMessageFunctionCSharp = /\WWarningMessage\s*\(/g;
-  static nameOfUserErrorMessageFunctionJS = "userErrorMessage";
-  static nameOfUserWarningMessageFunctionJS = "userWarningMessage";
+  static nameOfUserErrorMessageFunctionJS = 'userErrorMessage';
+  static nameOfUserWarningMessageFunctionJS = 'userWarningMessage';
 
   static errorMessagesToString(
     error: { message: string; lineNumber: number; columnNumber: number },
@@ -54,7 +54,10 @@ export class FormulaEngineManager {
 
     if (error.lineNumber) {
       lineColumn = lineColumn.replaceAll('[[lineNumber]]', FormatParse.getFormattedNumberText(error.lineNumber, ''));
-      lineColumn = lineColumn.replaceAll('[[columnNumber]]', FormatParse.getFormattedNumberText(error.columnNumber, ''));
+      lineColumn = lineColumn.replaceAll(
+        '[[columnNumber]]',
+        FormatParse.getFormattedNumberText(error.columnNumber, '')
+      );
     } else {
       lineColumn = '';
     }
@@ -71,14 +74,14 @@ export class FormulaEngineManager {
     values: VariableValue[],
     getUnitByKey: (unit: string) => UnitWithCode
   ): Observable<EvaluatedFormulaResult[]> {
-    const feValues = values.map(v => new FormulaEngineVariableValue(v.name, v.value, v.unit));
-    const feVariables = variables.map(v => new FormulaEngineVariable(v.name, v.unit, v.minimum, v.maximum));
+    const feValues = values.map((v) => new FormulaEngineVariableValue(v.name, v.value, v.unit));
+    const feVariables = variables.map((v) => new FormulaEngineVariable(v.name, v.unit, v.minimum, v.maximum));
 
     let evaluateLocally = true;
 
-    formulas.forEach(formula => {
+    formulas.forEach((formula) => {
       if (evaluateLocally) {
-        if ( ! FormulaEngineManager.canEvaluateLocally(formula, variables)) {
+        if (!FormulaEngineManager.canEvaluateLocally(formula, variables)) {
           evaluateLocally = false;
         }
       }
@@ -86,7 +89,7 @@ export class FormulaEngineManager {
 
     if (evaluateLocally) {
       const results: EvaluatedFormulaResult[] = [];
-      formulas.forEach(formula => {
+      formulas.forEach((formula) => {
         if (evaluateLocally) {
           const result = FormulaEngineManager.evaluateFormulaLocally(formula, variables, values, getUnitByKey);
           if (result?.errors.length !== 0) {
@@ -103,7 +106,8 @@ export class FormulaEngineManager {
     }
 
     const fefs = formulas.map(
-      formula => new FormulaEngineFormula(formula.id, formula.name, formula.unit, formula.formulaDefinition, undefined)
+      (formula) =>
+        new FormulaEngineFormula(formula.id, formula.name, formula.unit, formula.formulaDefinition, undefined)
     );
 
     const efs = this.convertToEvaluatableFormulas(fefs, feVariables, feValues);
@@ -123,14 +127,14 @@ export class FormulaEngineManager {
       }
     }
 
-    const feValues = values.map(v => new FormulaEngineVariableValue(v.name, v.value, v.unit));
+    const feValues = values.map((v) => new FormulaEngineVariableValue(v.name, v.value, v.unit));
     const ef = this.convertToEvaluatableFormula(
       new FormulaEngineFormula(
         formula.id,
         formula.name,
         formula.unit,
         formula.formulaDefinition,
-        formula.variables.map(v => new FormulaEngineVariable(v.name, v.unit, v.minimum, v.maximum))
+        formula.variables.map((v) => new FormulaEngineVariable(v.name, v.unit, v.minimum, v.maximum))
       ),
       feValues
     );
@@ -143,17 +147,17 @@ export class FormulaEngineManager {
 
     const result$ = formula.formulaDefinition
       ? this.formulaEngineService.validateFormula(
-        this.convertToEvaluatableFormula(
-          new FormulaEngineFormula(
-            formula.id,
-            formula.name,
-            formula.unit,
-            formula.formulaDefinition,
-            formula.variables.map(v => new FormulaEngineVariable(v.name, v.unit, v.minimum, v.maximum))
-          ),
-          []
+          this.convertToEvaluatableFormula(
+            new FormulaEngineFormula(
+              formula.id,
+              formula.name,
+              formula.unit,
+              formula.formulaDefinition,
+              formula.variables.map((v) => new FormulaEngineVariable(v.name, v.unit, v.minimum, v.maximum))
+            ),
+            []
+          )
         )
-      )
       : of(this.emptyFormulaValidateResult(formula));
     //let result = FormulaTools.validateFormulaSimulate(formula, supportFormulaNames);
 
@@ -165,12 +169,12 @@ export class FormulaEngineManager {
     formulaVariables: Variable[]
   ): Observable<{ [id: string]: CompiledFormulaResult }> {
     //let supportFormulaNames = []; // TODO get list of formula names
-    const fevs = formulaVariables.map(v => new FormulaEngineVariable(v.name, v.unit, v.minimum, v.maximum));
+    const fevs = formulaVariables.map((v) => new FormulaEngineVariable(v.name, v.unit, v.minimum, v.maximum));
 
     const result$ = this.formulaEngineService.validateFormulas(
       this.convertToEvaluatableFormulas(
         formulas.map(
-          formula =>
+          (formula) =>
             new FormulaEngineFormula(formula.id, formula.name, formula.unit, formula.formulaDefinition, undefined)
         ),
         fevs,
@@ -231,22 +235,31 @@ export class FormulaEngineManager {
     return result;
   }
 
-  static evaluateFormulaLocally(formulaIn: Formula, variablesOpt: Variable[], values: { name: string, value: number, unit: string }[], getUnitByKey: (unit: string) => UnitWithCode): EvaluatedFormulaResult {
+  static evaluateFormulaLocally(
+    formulaIn: Formula,
+    variablesOpt: Variable[],
+    values: { name: string; value: number; unit: string }[],
+    getUnitByKey: (unit: string) => UnitWithCode
+  ): EvaluatedFormulaResult {
     const variablesIn = variablesOpt ? variablesOpt : formulaIn.variables;
     const result = new EvaluatedFormulaResult(formulaIn.id);
     const isProcedure = formulaIn.formulaMetaData.isProcedure;
 
-    if (variablesIn.length === 1 && formulaIn.formulaDefinition.trim() === variablesIn[0].name && variablesIn[0].unit === formulaIn.unit) {
-      const value = values.find(v => v.name === variablesIn[0].name);
+    if (
+      variablesIn.length === 1 &&
+      formulaIn.formulaDefinition.trim() === variablesIn[0].name &&
+      variablesIn[0].unit === formulaIn.unit
+    ) {
+      const value = values.find((v) => v.name === variablesIn[0].name);
       if (value) {
-        result.resultVariableValue = new FormulaEngineVariableValue("", value.value, formulaIn.unit);
+        result.resultVariableValue = new FormulaEngineVariableValue('', value.value, formulaIn.unit);
         return result;
       }
     }
 
-    const nameMap = FormulaEngineManager.createVariableNameMap(variablesIn.map(v => v.name));
-    const valueMap: { [name: string]: { name: string, value: number, unit: string } } = {};
-    values.forEach(value => {
+    const nameMap = FormulaEngineManager.createVariableNameMap(variablesIn.map((v) => v.name));
+    const valueMap: { [name: string]: { name: string; value: number; unit: string } } = {};
+    values.forEach((value) => {
       const identifier = nameMap[value.name];
       if (identifier) {
         valueMap[identifier] = value;
@@ -257,8 +270,8 @@ export class FormulaEngineManager {
     let definition = formula.formulaDefinition;
 
     // an empty formula will be treated as if it were "0"
-    if (definition.trim() === "") {
-      result.resultVariableValue = new FormulaEngineVariableValue("", 0, formula.unit);
+    if (definition.trim() === '') {
+      result.resultVariableValue = new FormulaEngineVariableValue('', 0, formula.unit);
       return result;
     }
 
@@ -278,31 +291,37 @@ export class FormulaEngineManager {
     for (let ix = 0; ix < formula.variables.length; ++ix) {
       const variable = formula.variables[ix];
       const value = valueMap[variable.name];
-      if ( ! value) {
-        console.log("evaluateFormulaLocally: failed to find mayching value for " + variable.name);
-      } else {
+
+      let convertedValue = 0; // in case the variableValue is missing, we initialize to 0
+      if (value) {
         const unit = getUnitByKey(value.unit);
-        let convertedValue = value.value;
+        convertedValue = value.value;
         if (unit) {
-          convertedValue = convertedValue * unit.convertMultiply / unit.convertDivide;
+          convertedValue = (convertedValue * unit.convertMultiply) / unit.convertDivide;
         }
+      }
 
-        const indexname = "@@@" + ix + "@@@";
+      const indexname = '@@@' + ix + '@@@';
 
-        while (definition.indexOf(variable.name) >= 0) {
-          definition = definition.replaceAll(variable.name, indexname);
-        }
+      while (definition.indexOf(variable.name) >= 0) {
+        definition = definition.replaceAll(variable.name, indexname);
+      }
 
-        const varRef = FormulaEngineManager.evaluationStateObjectName + "." + variable.name;
-        evaluateState[variable.name] = convertedValue;
-        while (definition.indexOf(indexname) >= 0) {
-          definition = definition.replaceAll(indexname, varRef);
-        }
+      const varRef = FormulaEngineManager.evaluationStateObjectName + '.' + variable.name;
+      evaluateState[variable.name] = convertedValue;
+      while (definition.indexOf(indexname) >= 0) {
+        definition = definition.replaceAll(indexname, varRef);
       }
     }
 
-    definition = definition.replaceAll(this.nameOfUserErrorMessageFunctionCSharp, FormulaEngineManager.evaluationStateObjectName + "." + this.nameOfUserErrorMessageFunctionJS);
-    definition = definition.replaceAll(this.nameOfUserWarningMessageFunctionCSharp, FormulaEngineManager.evaluationStateObjectName + "." + this.nameOfUserWarningMessageFunctionJS);
+    definition = definition.replaceAll(
+      this.nameOfUserErrorMessageFunctionCSharp,
+      FormulaEngineManager.evaluationStateObjectName + '.' + this.nameOfUserErrorMessageFunctionJS
+    );
+    definition = definition.replaceAll(
+      this.nameOfUserWarningMessageFunctionCSharp,
+      FormulaEngineManager.evaluationStateObjectName + '.' + this.nameOfUserWarningMessageFunctionJS
+    );
 
     let convertedValue = 0;
     try {
@@ -313,7 +332,7 @@ export class FormulaEngineManager {
         const unit = getUnitByKey(formula.unit);
         convertedValue = resultValueAndError.result;
         if (unit) {
-          convertedValue = convertedValue * unit.convertDivide / unit.convertMultiply;
+          convertedValue = (convertedValue * unit.convertDivide) / unit.convertMultiply;
         }
       } else {
         const feerror = new FormulaEngineErrorReturn();
@@ -325,44 +344,40 @@ export class FormulaEngineManager {
       feerror.message = JSON.stringify(error);
       result.errors.push(feerror);
     } finally {
-      result.resultVariableValue = new FormulaEngineVariableValue("", convertedValue, formula.unit);
+      result.resultVariableValue = new FormulaEngineVariableValue('', convertedValue, formula.unit);
     }
 
     return result;
   }
 
-  static evaluationStateObjectName = "evaluationStateObject";
+  static evaluationStateObjectName = 'evaluationStateObject';
 
-  static evaluateWithFunction(func: Function, evalState: object): { result: number, error: string } {
-
+  static evaluateWithFunction(func: Function, evalState: object): { result: number; error: string } {
     try {
-
       if (FormulaEngineManager.unitTesting) {
-        return { result: 0, error: "" };
+        return { result: 0, error: '' };
       }
 
       const result = func(evalState);
-      const returnValue = { result: result, error: "" };
+      const returnValue = { result: result, error: '' };
       return returnValue;
     } catch (error) {
-      return { result: undefined, error: "evalError" };
+      return { result: undefined, error: 'evalError' };
     }
   }
 
   static createLocalEvaluateFunction(definition: string, isProcedure: boolean): Function {
-
-    const body = ! isProcedure ? `"use strict";\r\n return ${definition};` : `"use strict";\r\n${definition}`;
+    const body = !isProcedure ? `"use strict";\r\n return ${definition};` : `"use strict";\r\n${definition}`;
 
     return Function(FormulaEngineManager.evaluationStateObjectName, body);
   }
-
 
   static createVariableNameMap(names: string[]): { [name: string]: string } {
     let map: { [name: string]: string } = {};
 
     let index = 1;
-    names.forEach(name => {
-      let identifier = "___var___" + index + "___";
+    names.forEach((name) => {
+      let identifier = '___var___' + index + '___';
       map[name] = identifier;
       ++index;
     });
@@ -374,7 +389,7 @@ export class FormulaEngineManager {
     let variables = variablesOpt ? variablesOpt : formulaIn.variables;
 
     // clone variables
-    variables = variables.map(v => Variable.clone(v));
+    variables = variables.map((v) => Variable.clone(v));
 
     // clone formula
     let formula = new Formula();
@@ -384,20 +399,24 @@ export class FormulaEngineManager {
     return formula;
   }
 
-  static transformForEval(formulaIn: Formula, variablesOpt: Variable[], variableNameMap: { [name: string]: string } ): Formula {
+  static transformForEval(
+    formulaIn: Formula,
+    variablesOpt: Variable[],
+    variableNameMap: { [name: string]: string }
+  ): Formula {
     let variables = variablesOpt ? variablesOpt : formulaIn.variables;
     const formula = FormulaEngineManager.cloneFormula(formulaIn, variables);
 
     variables = formula.variables;
     try {
-      let definition = formula.formulaDefinition ? FormulaTools.removeComments(formula.formulaDefinition) : "";
+      let definition = formula.formulaDefinition ? FormulaTools.removeComments(formula.formulaDefinition) : '';
       let results = FormulaTools.replaceStrings(definition);
 
       definition = results.result;
 
       let variableInLengthOrder = [...variables];
       variableInLengthOrder.sort((v1, v2) => v2.name.length - v1.name.length);
-      variableInLengthOrder.forEach(v => {
+      variableInLengthOrder.forEach((v) => {
         const replacement = variableNameMap[v.name];
         if (definition && replacement) {
           while (definition.indexOf(v.name) >= 0) {
@@ -410,7 +429,7 @@ export class FormulaEngineManager {
       // restore strings
       formula.formulaDefinition = FormulaTools.restoreStrings(definition, results.replaced);
     } catch (error) {
-      console.log("transformForEval:" + JSON.stringify(error));
+      console.log('transformForEval:' + JSON.stringify(error));
     }
 
     return formula;
@@ -430,15 +449,15 @@ export class FormulaEngineManager {
       return true;
     }
 
-    let definition = formula.formulaDefinition ? FormulaTools.removeComments(formula.formulaDefinition) : "";
+    let definition = formula.formulaDefinition ? FormulaTools.removeComments(formula.formulaDefinition) : '';
 
     // an empty formula will be treated as if it were "0"
-    if (definition.trim() === "") {
+    if (definition.trim() === '') {
       return true;
     }
 
     // add space at start and end to eleminate need to test for start and end of text in regexp
-    definition = " " + definition + " ";
+    definition = ' ' + definition + ' ';
 
     const variableInLengthOrder = [...variables];
 
@@ -448,22 +467,22 @@ export class FormulaEngineManager {
     const results = FormulaTools.replaceStrings(definition);
     definition = results.result;
 
-    variableInLengthOrder.forEach(v => {
+    variableInLengthOrder.forEach((v) => {
       if (definition.indexOf(v.name) >= 0) {
         while (definition.indexOf(v.name) >= 0) {
-          definition = definition.replaceAll(v.name, "[(@)]");
+          definition = definition.replaceAll(v.name, '[(@)]');
         }
       }
     });
 
-    definition = definition.replace(/\Wvar\s+/g, "");
-    definition = definition.replace(/\Wif\s*\(/g, "(");
-    definition = definition.replace(/\Wwhile\s*\(/g, "(");
-    definition = definition.replace(/\Wdo\s+\{/g, "{");
-    definition = definition.replace(/\Wfor\s*\(/g, "(");
-    definition = definition.replace(/\Wreturn[\(;\s]/g, "");
-    definition = definition.replace(this.regExpUserErrorMessageFunctionCSharp, "(");
-    definition = definition.replace(this.regExpUserWarningMessageFunctionCSharp, "(");
+    definition = definition.replace(/\Wvar\s+/g, '');
+    definition = definition.replace(/\Wif\s*\(/g, '(');
+    definition = definition.replace(/\Wwhile\s*\(/g, '(');
+    definition = definition.replace(/\Wdo\s+\{/g, '{');
+    definition = definition.replace(/\Wfor\s*\(/g, '(');
+    definition = definition.replace(/\Wreturn[\(;\s]/g, '');
+    definition = definition.replace(this.regExpUserErrorMessageFunctionCSharp, '(');
+    definition = definition.replace(this.regExpUserWarningMessageFunctionCSharp, '(');
 
     definition = definition.removeDiacritics();
 

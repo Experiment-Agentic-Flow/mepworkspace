@@ -1,4 +1,4 @@
-import { Injectable, Inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import {
@@ -14,7 +14,7 @@ import {
   switchMap,
   take,
 } from 'rxjs/operators';
-import { firstValueFrom, Observable, of, timer, merge, forkJoin } from 'rxjs';
+import { firstValueFrom, Observable, of, timer, forkJoin } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -26,38 +26,18 @@ import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { ManualTakeoffBatchModificationRequest } from '../../models/manual-takeoff-batch-modification-request.interface';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
-import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
-import {
-  createSignalRHub,
-  signalrHubUnstarted,
-  startSignalRHub,
-  stopSignalRHub,
-  switchMapHubToAction,
-} from 'ngrx-signalr-core';
 import { Guid } from 'guid-typescript';
-import { DeleteTakeoffEntriesRequest, DeletionType, TakeoffEntryIdentifier } from '../../models/delete-takeoff-entries-request';
-
-enum DeleteTakeoffEntriesStatus {
-  DeleteTakeoffEntriesSuccess = 'DeleteTakeoffEntriesSuccess',
-  DeleteTakeoffEntriesFailure = 'DeleteTakeoffEntriesFailure',
-}
-
-enum SaveTakeoffWithAnnotationsStatus {
-  SaveTakeoffWithAnnotationsSuccess = 'SaveTakeoffWithAnnotationsSuccess',
-  SaveTakeoffWithAnnotationsFailure = 'SaveTakeoffWithAnnotationsFailure',
-}
-
-export const ngrxSignalr = {
-  switchMapHubToAction,
-  startSignalRHub,
-  createSignalRHub,
-  stopSignalRHub,
-  signalrHubUnstarted,
-};
+import { CustomPropertiesService } from '../../services/custom-properties.service';
+import { CustomPropertiesFacade } from '../custom-properties/custom-properties.facade';
+import {
+  DeleteTakeoffEntriesRequest,
+  DeletionType,
+  TakeoffEntryIdentifier,
+} from '../../models/delete-takeoff-entries-request';
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
@@ -89,10 +69,11 @@ export class QuantityTakeoffManagerEffects {
     private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
     private featureFlagsApi: FeatureFlagsApi,
     private estimatesApi: EstimatesApi,
-    @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseURI: string,
     private readonly authenticateApi: AuthenticateApi,
     private readonly customerApi: CustomerApi,
-    private readonly annotationsApi: AnnotationsApi
+    private readonly annotationsApi: AnnotationsApi,
+    private readonly customPropertiesService: CustomPropertiesService,
+    private readonly customPropertiesFacade: CustomPropertiesFacade
   ) {}
 
   highlightElements$ = createEffect(() =>
@@ -186,22 +167,31 @@ export class QuantityTakeoffManagerEffects {
     }));
   }
 
-  removePropertyChangeset$ = createEffect(() =>
+  resetProperty$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.removePropertyChangeset),
-      switchMap((action) =>
-        this.quantityTakeoffService.updateTakeoffItem(action.removePropertyChangesetRequest).pipe(
-          map((result) => {
+      ofType(QuantityTakeoffManagerAction.resetProperty),
+      switchMap(({ propertyResetRequest }) => {
+        const takeoffEntry = propertyResetRequest.takeoffData;
+        const estimateId = this.estimatesApi.selectedEstimateId();
+        const changeSetRequest: ChangeSetUpdateRequest = {
+          id: takeoffEntry.id,
+          estimateId,
+          parentId: takeoffEntry.parentId ?? null,
+          changeset: { fieldName: propertyResetRequest.fieldName, value: null },
+        };
+        return this.quantityTakeoffService.updateTakeoffItem(changeSetRequest).pipe(
+          switchMap(async (result) => {
             if (!result) {
-              return QuantityTakeoffManagerAction.setPropertyChangesetRemovalFailure({
-                error: 'Changeset removal failed',
+              return QuantityTakeoffManagerAction.resetPropertyFailure({
+                error: new Error('Changeset removal failed'),
               });
             }
-            return QuantityTakeoffManagerAction.setPropertyChangesetRemovalSuccess();
+            await this.quantityTakeoffOPFSService.resetCellDataInOPFS(propertyResetRequest);
+            return QuantityTakeoffManagerAction.resetPropertySuccess();
           }),
-          catchError((error) => of(QuantityTakeoffManagerAction.setPropertyChangesetRemovalFailure({ error })))
-        )
-      )
+          catchError((error) => of(QuantityTakeoffManagerAction.resetPropertyFailure({ error })))
+        );
+      })
     )
   );
 
@@ -215,18 +205,21 @@ export class QuantityTakeoffManagerEffects {
     )
   );
 
-  downloadConnectModelsData$ = createEffect(() =>
+  loadQuantityTakeoffData$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.downloadConnectModels),
+      ofType(QuantityTakeoffManagerAction.loadQuantityTakeoffData),
       switchMap(({ jobModelsList }) =>
-        this.quantityTakeoffOPFSService.downloadConnectModels(jobModelsList).pipe(
+        // Worker handles everything: download from TFS (if not cached in OPFS) + API calls + processing
+        this.quantityTakeoffOPFSService.downloadAndProcessInWorker(jobModelsList).pipe(
           map((result) => {
-            return QuantityTakeoffManagerAction.downloadConnectModelsSuccess({
-              result,
-              jobModelsList,
-            });
+            if (!result) {
+              return QuantityTakeoffManagerAction.processConnectModelsDataFailure({
+                error: new Error('Connect files processing failed'),
+              });
+            }
+            return QuantityTakeoffManagerAction.processConnectModelsDataSuccess({ result });
           }),
-          catchError((error) => of(QuantityTakeoffManagerAction.downloadConnectModelsFailure({ error })))
+          catchError((error) => of(QuantityTakeoffManagerAction.processConnectModelsDataFailure({ error })))
         )
       )
     )
@@ -234,12 +227,9 @@ export class QuantityTakeoffManagerEffects {
 
   processConnectModelsData$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        QuantityTakeoffManagerAction.downloadConnectModelsSuccess,
-        QuantityTakeoffManagerAction.processModelUpdates
-      ),
+      ofType(QuantityTakeoffManagerAction.processModelUpdates),
       switchMap((action) => {
-        return this.quantityTakeoffOPFSService.processConnectFilesData(action.jobModelsList).pipe(
+        return this.quantityTakeoffOPFSService.downloadAndProcessInWorker(action.jobModelsList).pipe(
           map((result) => {
             if (!result) {
               return QuantityTakeoffManagerAction.processConnectModelsDataFailure({
@@ -470,9 +460,50 @@ export class QuantityTakeoffManagerEffects {
 
     if (isManualTakeoff) {
       return this.executeManualTakeoffUpdate(itemToUpdate, propertyName, parentToUpdate);
-    } else {
-      return this.execute3DModelUpdate(itemToUpdate, propertyName);
     }
+
+    // For 3D model elements (not parent rows), check if property is a custom property
+    const isElement = !!itemToUpdate.parentId;
+    if (isElement && this.isCustomProperty(propertyName)) {
+      return this.executeCustomPropertyUpdate(itemToUpdate, propertyName);
+    }
+
+    return this.execute3DModelUpdate(itemToUpdate, propertyName);
+  }
+
+  /**
+   * Checks if a property name corresponds to a custom property
+   */
+  private isCustomProperty(propertyName: string): boolean {
+    const customProperties = this.customPropertiesFacade.customProperties();
+    return customProperties.some((cp) => cp.id === propertyName);
+  }
+
+  /**
+   * Executes API call to save custom property value to PSet service
+   */
+  private executeCustomPropertyUpdate(itemToUpdate: ConnectFileItem, propertyName: string): Observable<boolean> {
+    // Extract element ID from item ID (format: jobModelId_elementId → elementId)
+    const elementId = this.extractElementId(itemToUpdate);
+    const propertyValue = this.extractPrimitiveValue(itemToUpdate[propertyName]);
+
+    return this.customPropertiesService.patchCustomPropertyData(elementId, propertyName, propertyValue);
+  }
+
+  /**
+   * Extracts the element ID from a composite item ID
+   * Item IDs are formatted as "jobModelId_elementId" — we strip the known jobModelId prefix
+   * (rather than splitting on the first underscore) so element IDs that themselves contain
+   * underscores are not truncated.
+   */
+  private extractElementId(item: ConnectFileItem): string {
+    const modelId = item.jobModelId;
+    if (!modelId) {
+      return item.id!;
+    }
+
+    const prefix = `${modelId}_`;
+    return item.id!.startsWith(prefix) ? item.id!.slice(prefix.length) : item.id!;
   }
 
   /**
@@ -558,19 +589,6 @@ export class QuantityTakeoffManagerEffects {
       return false;
     }
 
-    // If itemType changed on a parent, propagate to children
-    if (!isElement && propertyName === 'itemType') {
-      const propagateSuccess = await this.quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
-        itemToUpdate.id!,
-        propertyName,
-        itemToUpdate[propertyName]
-      );
-
-      if (!propagateSuccess) {
-        return false;
-      }
-    }
-
     // Update parent if provided (element edits)
     if (parentToUpdate && isElement) {
       return await this.quantityTakeoffOPFSService.updateEstimateItem(
@@ -626,8 +644,8 @@ export class QuantityTakeoffManagerEffects {
         // Model processing events - add/update models
         QuantityTakeoffManagerAction.processConnectModelsDataSuccess,
 
-        // Property changeset removal
-        QuantityTakeoffManagerAction.setPropertyChangesetRemovalSuccess,
+        // Property reset
+        QuantityTakeoffManagerAction.resetPropertySuccess,
 
         // Grid state changes (activating properties)
         QuantityTakeoffManagerAction.setCurrentGridState
@@ -722,115 +740,13 @@ export class QuantityTakeoffManagerEffects {
     );
   }
 
-  /**
-   * Generates the SignalR group ID for delete takeoff entries notifications.
-   * Group ID format: {customerId}_{userId}_{estimateId}_DELETE_TAKEOFF_ENTRIES
-   * Used to ensure clients only receive notifications for their own operations.
-   * @returns The formatted group ID string
-   */
   private getDeleteTakeoffEntriesGroupId(): string {
-    return `${this.customerApi.selectedCustomerId()}_${this.authenticateApi.userId()}_${this.estimatesApi.selectedEstimateId()}_DELETE_TAKEOFF_ENTRIES`;
+    return `${this.customerApi.selectedCustomerId()}_${this.authenticateApi.userId()}_${this.estimatesApi.selectedEstimateId()}`;
   }
 
-  /**
-   * Configures the SignalR hub connection for delete takeoff entries operations.
-   * Returns hub configuration with URL including groupId query parameter for automatic group joining.
-   * @returns Object containing hub URL and hub name for SignalR connection
-   */
-  private getDeleteTakeoffEntriesHub(): any {
-    const groupId = this.getDeleteTakeoffEntriesGroupId();
-    return {
-      url: `${this.quantityTakeoffBaseURI}/deletetakeoffentrieshub?groupId=${groupId}`,
-      hubName: 'DeleteTakeoffEntriesHub',
-      options: { automaticReconnect: true },
-    };
-  }
-
-  /**
-   * Generates the SignalR group ID for save takeoff with annotations notifications.
-   * Group ID format: {customerId}_{userId}_{estimateId}_SAVE_TAKEOFF_WITH_ANNOTATIONS
-   * Used to ensure clients only receive notifications for their own operations.
-   * @returns The formatted group ID string
-   */
   private getSaveTakeoffWithAnnotationsGroupId(): string {
-    return `${this.customerApi.selectedCustomerId()}_${this.authenticateApi.userId()}_${this.estimatesApi.selectedEstimateId()}_SAVE_TAKEOFF_WITH_ANNOTATIONS`;
+    return `${this.customerApi.selectedCustomerId()}_${this.authenticateApi.userId()}_${this.estimatesApi.selectedEstimateId()}`;
   }
-
-  /**
-   * Configures the SignalR hub connection for save takeoff with annotations operations.
-   * Returns hub configuration with URL including groupId query parameter for automatic group joining.
-   * @returns Object containing hub URL and hub name for SignalR connection
-   */
-  private getSaveTakeoffWithAnnotationsHub(): any {
-    const groupId = this.getSaveTakeoffWithAnnotationsGroupId();
-    return {
-      url: `${this.quantityTakeoffBaseURI}/savetakeoffwithannotationshub?groupId=${groupId}`,
-      hubName: 'SaveTakeoffWithAnnotationsHub',
-      options: { automaticReconnect: true },
-    };
-  }
-
-  /**
-   * Creates SignalR hub connection for delete takeoff entries notifications.
-   * Establishes real-time connection to receive success/failure events from backend.
-   * Uses automatic reconnection to handle temporary network issues.
-   */
-  createDeleteTakeoffEntriesConnection$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.createDeleteTakeoffEntriesSignalRConnection),
-      map(() => {
-        return ngrxSignalr.createSignalRHub({
-          ...this.getDeleteTakeoffEntriesHub(),
-        });
-      })
-    )
-  );
-
-  /**
-   * Disconnects from the delete takeoff entries SignalR hub.
-   */
-  disconnectDeleteTakeoffEntries$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.disconnectDeleteTakeoffEntriesSignalR),
-      map(() => {
-        return of(ngrxSignalr.stopSignalRHub(this.getDeleteTakeoffEntriesHub()));
-      }),
-      concatMap((action$) => action$)
-    )
-  );
-
-  /**
-   * Listens to events from the delete takeoff entries SignalR hub.
-   * Sets up event listeners for success and failure notifications.
-   * Starts the hub after setting up event listeners.
-   */
-  listenToDeleteTakeoffEntriesEvents$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ngrxSignalr.signalrHubUnstarted),
-      filter((action) => action.hubName === this.getDeleteTakeoffEntriesHub().hubName),
-      ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const onDeleteTakeoffEntriesSuccess$ = hub.on(DeleteTakeoffEntriesStatus.DeleteTakeoffEntriesSuccess).pipe(
-          map((transactionId: string) => {
-            return QuantityTakeoffManagerAction.deleteTakeoffEntriesSignalRSuccess({ transactionId });
-          })
-        );
-
-        const onDeleteTakeoffEntriesFailure$ = hub.on(DeleteTakeoffEntriesStatus.DeleteTakeoffEntriesFailure).pipe(
-          map((errorMessage: string) => {
-            return QuantityTakeoffManagerAction.deleteTakeoffEntriesSignalRFailure({
-              error: new Error(`SignalR Delete Failed: ${errorMessage}`),
-            });
-          })
-        );
-
-        return merge(
-          onDeleteTakeoffEntriesSuccess$,
-          onDeleteTakeoffEntriesFailure$,
-          of(ngrxSignalr.startSignalRHub(hub))
-        );
-      })
-    )
-  );
 
   /**
    * Handles successful delete takeoff entries SignalR notification.
@@ -872,70 +788,6 @@ export class QuantityTakeoffManagerEffects {
       ofType(QuantityTakeoffManagerAction.deleteTakeoffEntriesSignalRFailure),
       map(({ error }) => {
         return QuantityTakeoffManagerAction.deleteTakeoffEntriesFailure({ error });
-      })
-    )
-  );
-
-  /**
-   * Creates SignalR hub connection for save takeoff with annotations notifications.
-   * Establishes real-time connection to receive success/failure events from backend.
-   * Uses automatic reconnection to handle temporary network issues.
-   */
-  createSaveTakeoffWithAnnotationsConnection$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.createSaveTakeoffWithAnnotationsSignalRConnection),
-      map(() => {
-        return ngrxSignalr.createSignalRHub({
-          ...this.getSaveTakeoffWithAnnotationsHub(),
-        });
-      })
-    )
-  );
-
-  /**
-   * Disconnects from the save takeoff with annotations SignalR hub.
-   */
-  disconnectSaveTakeoffWithAnnotations$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.disconnectSaveTakeoffWithAnnotationsSignalR),
-      map(() => {
-        return of(ngrxSignalr.stopSignalRHub(this.getSaveTakeoffWithAnnotationsHub()));
-      }),
-      concatMap((action$) => action$)
-    )
-  );
-
-  /**
-   * Listens to events from the save takeoff with annotations SignalR hub.
-   * Sets up event listeners for success and failure notifications.
-   * Starts the hub after setting up event listeners.
-   */
-  listenToSaveTakeoffWithAnnotationsEvents$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ngrxSignalr.signalrHubUnstarted),
-      filter((action) => action.hubName === this.getSaveTakeoffWithAnnotationsHub().hubName),
-      ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const onSaveTakeoffWithAnnotationsSuccess$ = hub
-          .on(SaveTakeoffWithAnnotationsStatus.SaveTakeoffWithAnnotationsSuccess)
-          .pipe(
-            map((takeoffEntryIds: string[]) => {
-              return QuantityTakeoffManagerAction.saveTakeoffWithAnnotationsSignalRSuccess({ takeoffEntryIds });
-            })
-          );
-
-        const onSaveTakeoffWithAnnotationsFailure$ = hub
-          .on(SaveTakeoffWithAnnotationsStatus.SaveTakeoffWithAnnotationsFailure)
-          .pipe(
-            map((errorMessage: string) => {
-              return QuantityTakeoffManagerAction.saveTakeoffWithAnnotationsSignalRFailure({ errorMessage });
-            })
-          );
-
-        return merge(
-          onSaveTakeoffWithAnnotationsSuccess$,
-          onSaveTakeoffWithAnnotationsFailure$,
-          of(ngrxSignalr.startSignalRHub(hub))
-        );
       })
     )
   );

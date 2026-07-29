@@ -1,4 +1,4 @@
-import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { Formula } from './formula';
 import { FormulaMetaData } from './formula-meta-data';
@@ -63,7 +63,9 @@ describe('FormulaTools', () => {
       unitByCodeRepository.addByKey(UnitWithCode.createBasic('', 'Number', 'Number', ''), '');
       const formulaId = Formula.autoformulaIdPrefix + 'sqft';
 
-      const result = FormulaTools.createAutoFormulaFromFormulaId(formulaId, (code: string) => unitByCodeRepository.getByKey(code));
+      const result = FormulaTools.createAutoFormulaFromFormulaId(formulaId, (code: string) =>
+        unitByCodeRepository.getByKey(code)
+      );
 
       expect(result.unit).toEqual('sqft');
       expect(result.id).toEqual(Formula.composeAutoFormulaId('sqft'));
@@ -79,7 +81,9 @@ describe('FormulaTools', () => {
       unitByCodeRepository.addByKey(UnitWithCode.createBasic('', 'Number', 'Number', ''), '');
       const formulaId = Formula.autoformulaIdPrefix + 'Number';
 
-      const result = FormulaTools.createAutoFormulaFromFormulaId(formulaId, (code: string) => unitByCodeRepository.getByKey(code));
+      const result = FormulaTools.createAutoFormulaFromFormulaId(formulaId, (code: string) =>
+        unitByCodeRepository.getByKey(code)
+      );
 
       expect(result.unit).toEqual('Number');
       expect(result.id).toEqual(Formula.composeAutoFormulaId('Number'));
@@ -134,11 +138,15 @@ describe('FormulaTools', () => {
       expect(result.name).toBe(unitCode);
     });
 
-    it('should name formula as unitCode when unit lookup returns undefined', () => {
+    it('should name formula as Number - unitCode when unit lookup returns undefined', () => {
       const result = FormulaTools.createAutoFormula(unitCode, () => undefined, '');
 
-      expect(result.name).toBe(unitCode);
+      expect(result.name).toBe(UnitTypeTypeName.Number + ' - ' + unitCode);
       expect(result.unit).toBe(unitCode);
+      expect(result.formulaDefinition).toBe(UnitTypeTypeName.Number);
+      expect(result.variables.length).toBe(1);
+      expect(result.variables[0].name).toBe(UnitTypeTypeName.Number);
+      expect(result.variables[0].unit).toBe(unitCode);
     });
   });
 
@@ -224,7 +232,13 @@ describe('FormulaTools', () => {
     it('should rename a variable in the formula definition when a valid old name is provided', () => {
       const variablesDefinition = 'test test 1 test 12';
 
-      const result = FormulaTools.renameVariableInDefinition(['test 1', 'test 12'], [], variablesDefinition, 'test 12', 'test 11');
+      const result = FormulaTools.renameVariableInDefinition(
+        ['test 1', 'test 12'],
+        [],
+        variablesDefinition,
+        'test 12',
+        'test 11'
+      );
 
       expect(result).toBe('test test 1 test 11');
     });

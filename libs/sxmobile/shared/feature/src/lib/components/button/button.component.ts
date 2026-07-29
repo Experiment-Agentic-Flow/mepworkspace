@@ -1,10 +1,10 @@
-import { Component, EventEmitter, Input, Output } from "@angular/core";
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
-    selector: 'mep-button',
-    templateUrl: './button.component.html',
-    styleUrl: './button.component.scss',
-    standalone: false
+  selector: 'mep-button',
+  templateUrl: './button.component.html',
+  styleUrl: './button.component.scss',
+  standalone: false,
 })
 export class ButtonComponent {
   @Input() iconClass: any;
@@ -24,9 +24,10 @@ export class ButtonComponent {
   changeActive() {
     if (this.isToggleBtn) {
       this.active = !this.active;
-      this.iconClass && Object.keys(this.iconClass).forEach(key => {
-        this.iconClass[key] = !this.iconClass[key];
-      });
+      this.iconClass &&
+        Object.keys(this.iconClass).forEach((key) => {
+          this.iconClass[key] = !this.iconClass[key];
+        });
     }
   }
 }

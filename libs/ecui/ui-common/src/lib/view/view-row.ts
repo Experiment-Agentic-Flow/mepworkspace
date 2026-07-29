@@ -1,7 +1,7 @@
-import { GroupRow as wjGroupRow } from '@mescius/wijmo.grid'
-import { Row as wjRow } from '@mescius/wijmo.grid'
-import { CellType } from '@mescius/wijmo.grid'
-export { CellType as GridCellType}
+import { GroupRow as wjGroupRow } from '@mescius/wijmo.grid';
+import { Row as wjRow } from '@mescius/wijmo.grid';
+import { CellType } from '@mescius/wijmo.grid';
+export { CellType as GridCellType };
 
 export class ViewGroupRow extends wjGroupRow {
   constructor(dataItem?: any) {
@@ -73,8 +73,8 @@ export class ViewGroupEndRow extends wjGroupRow {
 export class ViewRow extends wjRow {
   static rowHeight = 30;
 
-  private static _paddingRowData = {id: "paddingRowData"};
-  private static _emptyBottomRowData = { id: "emptyBottomRowData" };
+  private static _paddingRowData = { id: 'paddingRowData' };
+  private static _emptyBottomRowData = { id: 'emptyBottomRowData' };
   // For Alternate
   deactivated?: boolean = false;
 
@@ -100,23 +100,23 @@ export class ViewRow extends wjRow {
     return row != undefined && row.dataItem === ViewRow._paddingRowData;
   }
 
-  public static isEmptyBottomRow(row: {dataItem: object}): boolean {
+  public static isEmptyBottomRow(row: { dataItem: object }): boolean {
     return row != undefined && row.dataItem === ViewRow._emptyBottomRowData;
   }
 
-  public static isDummyRow(row: {dataItem: object}): boolean {
+  public static isDummyRow(row: { dataItem: object }): boolean {
     return row != undefined && (ViewRow.isPaddingRow(row) || ViewRow.isEmptyBottomRow(row));
   }
 
-  public static isGroupRow(row: {dataItem: object}): boolean {
-    return row instanceof ViewGroupRow || row instanceof ViewGroupEndRow
+  public static isGroupRow(row: { dataItem: object }): boolean {
+    return row instanceof ViewGroupRow || row instanceof ViewGroupEndRow;
   }
 
-  public static isNormalRow(row: {dataItem: object}): boolean {
+  public static isNormalRow(row: { dataItem: object }): boolean {
     return row != undefined && !ViewRow.isDummyRow(row) && !ViewRow.isGroupRow(row);
   }
 
-  public static isDataItemRow(row: {dataItem: object}): boolean {
+  public static isDataItemRow(row: { dataItem: object } | undefined): boolean {
     return row != undefined && !ViewRow.isDummyRow(row) && row.dataItem != undefined;
   }
 

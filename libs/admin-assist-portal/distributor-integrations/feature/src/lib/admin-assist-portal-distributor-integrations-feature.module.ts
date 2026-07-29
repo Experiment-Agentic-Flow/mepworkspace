@@ -10,7 +10,6 @@ import { AdminAssistPortalDistributorIntegrationsDataAccessModule } from '@hcwor
 import { MatExpansionModule } from '@angular/material/expansion';
 import { ActionPipe, IntegrationStatusBadgePipe, WorkflowPipe } from './assets/pipes/workflow.pipe';
 import { ManageCommentModalComponent } from './components/manage-comment-modal/manage-comment-modal.component';
-import { CustomTimeFormatPipe } from './assets/pipes/date-time.pipe';
 import { UpdateHistoryModalComponent } from './components/update-history-modal/update-history-modal.component';
 import { UpdateHistoryGridComponent } from './components/update-history-grid/update-history-grid.component';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -21,12 +20,14 @@ import { StatusCellTemplateComponent } from './components/update-history-grid/te
 import { ActionCellTemplateComponent } from './components/update-history-grid/templates/action-cell-template.component';
 import { EditedByCellTemplateComponent } from './components/update-history-grid/templates/edited-by-cell-template.component';
 import { DateCellTemplateComponent } from './components/update-history-grid/templates/date-cell-template.component';
+import { WorkflowTransitionModalComponent } from './components/workflow-transition-modal/workflow-transition-modal.component';
+import { AdminAssistPortalSharedDataAccessModule } from '@hcworkspace/admin-assist-portal/shared/data-access';
 
 export const distributorIntegrationsFeatureRoutes: Routes = [
   {
     path: '',
     component: DistributorIntegrationsComponent,
-  }
+  },
 ];
 
 @NgModule({
@@ -40,14 +41,14 @@ export const distributorIntegrationsFeatureRoutes: Routes = [
     SharedUserInterfaceMepGridModule,
     AdminAssistPortalSharedFeatureModule,
     AdminAssistPortalDistributorIntegrationsDataAccessModule,
-    RouterModule.forChild(distributorIntegrationsFeatureRoutes)
+    RouterModule.forChild(distributorIntegrationsFeatureRoutes),
   ],
   declarations: [
     ActionPipe,
     WorkflowPipe,
-    CustomTimeFormatPipe,
     IntegrationStatusBadgePipe,
     ManageCommentModalComponent,
+    WorkflowTransitionModalComponent,
     UpdateHistoryModalComponent,
     UpdateHistoryGridComponent,
     StageCellTemplateComponent,
@@ -55,14 +56,14 @@ export const distributorIntegrationsFeatureRoutes: Routes = [
     ActionCellTemplateComponent,
     EditedByCellTemplateComponent,
     DateCellTemplateComponent,
-    DistributorIntegrationsComponent
+    DistributorIntegrationsComponent,
   ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
+    },
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

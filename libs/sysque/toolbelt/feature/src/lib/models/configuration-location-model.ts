@@ -3,8 +3,8 @@
  */
 
 export class ConfigurationLocationInfo {
-    pathLabel! : string;
-    applyName! : string;
-    revertName! : string;
-    linkProject!: string;
+  pathLabel!: string;
+  applyName!: string;
+  revertName!: string;
+  linkProject!: string;
 }

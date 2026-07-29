@@ -1,6 +1,7 @@
 export * from './lib/shared-cost-library-data-access.module';
 export * from './lib/models/assembly';
-export * from './lib/models/assembly-member';
+export * from './lib/models/assembly-member-dto';
+export * from './lib/models/assembly-member-type';
 export * from './lib/models/dto/costlibraries/cost';
 export * from './lib/models/dto/costlibraries/costcenter';
 export * from './lib/models/dto/costlibraries/cost-library-dto.interface';
@@ -27,7 +28,7 @@ export * from './lib/+state/assemblies/assemblies.effects';
 export * from './lib/models/costcenter';
 export * from './lib/models/dto/costlibraries/library';
 export * from './lib/models/dto/costlibraries/librarydata';
-export * from './lib/models/dto/assembly/assembly-member-item';
+export * from './lib/models/dto/assembly/assembly-member-item-dto';
 export * from './lib/models/dto/assembly/assembly-member-item-specification';
 export * from './lib/models/viewmodel/librarydata';
 export * from './lib/models/viewmodel/assembly';

@@ -1,14 +1,14 @@
-import { ViewInfo, ViewOperationData } from "./view-info";
-import { ViewSortInfo } from "./view-sort-info";
-import { ViewConditionInfo } from "./view-condition-info";
-import { ViewColumnInfo } from "./view-column-info";
-import { GroupOverrideUtils } from "./group-override-utils";
-import { GroupOverride } from "./group-override";
-import { GroupMode } from "./group-mode";
-import { GrandTotalRowInfo } from "./grand-total-row-info";
-import { DataType, SortCompareMode, ConditionCriteria } from "@hcworkspace/ecui/utils-common-model";
-import { ViewSortOrGroup } from "./view-sortorgroup";
-import { ViewGroupRec, ViewRecGroupType } from './view-group-rec.interface'
+import { ViewInfo, ViewOperationData } from './view-info';
+import { ViewSortInfo } from './view-sort-info';
+import { ViewConditionInfo } from './view-condition-info';
+import { ViewColumnInfo } from './view-column-info';
+import { GroupOverrideUtils } from './group-override-utils';
+import { GroupOverride } from './group-override';
+import { GroupMode } from './group-mode';
+import { GrandTotalRowInfo } from './grand-total-row-info';
+import { DataType, SortCompareMode, ConditionCriteria } from '@hcworkspace/ecui/utils-common-model';
+import { ViewSortOrGroup } from './view-sortorgroup';
+import { ViewGroupRec, ViewRecGroupType } from './view-group-rec.interface';
 
 describe('ViewInfo', () => {
   beforeEach(() => {
@@ -20,8 +20,8 @@ describe('ViewInfo', () => {
     let vs2: ViewSortInfo;
 
     beforeEach(() => {
-      vs1 = new ViewSortInfo("@", "test", "Test", DataType.Number);
-      vs2 = new ViewSortInfo("@", "test2", "Test2", DataType.Number);
+      vs1 = new ViewSortInfo('@', 'test', 'Test', DataType.Number);
+      vs2 = new ViewSortInfo('@', 'test2', 'Test2', DataType.Number);
     });
 
     it('should return true when both arrays contain identical sorts', () => {
@@ -46,8 +46,8 @@ describe('ViewInfo', () => {
     let vc2: ViewConditionInfo;
 
     beforeEach(() => {
-      vc1 = new ViewConditionInfo("@", "test", "Test", DataType.Number);
-      vc2 = new ViewConditionInfo("@", "test2", "Test2", DataType.Number);
+      vc1 = new ViewConditionInfo('@', 'test', 'Test', DataType.Number);
+      vc2 = new ViewConditionInfo('@', 'test2', 'Test2', DataType.Number);
     });
 
     it('should return true when conditions are identical', () => {
@@ -132,8 +132,8 @@ describe('ViewInfo', () => {
 
     it('conditionsMatch InSetOfValues', () => {
       let match: boolean;
-      const vcin1 = new ViewConditionInfo("@", "test", "Test", DataType.Number);
-      const vcin2 = new ViewConditionInfo("@", "test", "Test", DataType.Number);
+      const vcin1 = new ViewConditionInfo('@', 'test', 'Test', DataType.Number);
+      const vcin2 = new ViewConditionInfo('@', 'test', 'Test', DataType.Number);
       vcin1.criteria = ConditionCriteria.InSetOfValues;
       vcin2.criteria = ConditionCriteria.InSetOfValues;
 
@@ -159,7 +159,7 @@ describe('ViewInfo', () => {
       vcin2.setOfValues = [0, 1];
       // must be same length, we don't get all fancy here detecting the same values with different counts
       match = ViewInfo.conditionsMatch([vcin1], [vcin2]);
-      expect(match).toBeFalsy();      
+      expect(match).toBeFalsy();
 
       vcin1.setOfValues = undefined;
       vcin2.setOfValues = undefined;
@@ -167,7 +167,7 @@ describe('ViewInfo', () => {
       match = ViewInfo.conditionsMatch([vcin1], [vcin2]);
       expect(match).toBeTruthy();
 
-      vcin1.setOfValues = [0, 1, 2];;
+      vcin1.setOfValues = [0, 1, 2];
       vcin2.setOfValues = undefined;
       // edge case, one undefined, not a match
       match = ViewInfo.conditionsMatch([vcin1], [vcin2]);
@@ -177,18 +177,18 @@ describe('ViewInfo', () => {
       vcin2.setOfValues = [0, 1, 2];
       // edge case, the other undefined, not a match
       match = ViewInfo.conditionsMatch([vcin1], [vcin2]);
-      expect(match).toBeFalsy();      
+      expect(match).toBeFalsy();
     });
   });
 
   describe('deepCloneNoTransient', () => {
     it('should produce a deep clone that preserves all properties and restores class instances', () => {
       const col = new ViewColumnInfo('code', 'Code', DataType.String);
-      const groupSort = ViewSortOrGroup.createGroupOrSortHeadingTotals(col, undefined, true, "desc");
-      const extraSort = new ViewSortInfo("@", "test2", "Test2", DataType.Number);
-      const cond1 = new ViewConditionInfo("@", "test", "Test", DataType.Number);
-      const cond2 = new ViewConditionInfo("@", "test2", "Test2", DataType.Number);
-      const src = new ViewInfo("test", "test", "test", undefined, [col], [groupSort, extraSort], [cond1, cond2]);
+      const groupSort = ViewSortOrGroup.createGroupOrSortHeadingTotals(col, undefined, true, 'desc');
+      const extraSort = new ViewSortInfo('@', 'test2', 'Test2', DataType.Number);
+      const cond1 = new ViewConditionInfo('@', 'test', 'Test', DataType.Number);
+      const cond2 = new ViewConditionInfo('@', 'test2', 'Test2', DataType.Number);
+      const src = new ViewInfo('test', 'test', 'test', undefined, [col], [groupSort, extraSort], [cond1, cond2]);
       src.grandTotalRowInfo = new GrandTotalRowInfo(true, 'any', ' ');
 
       const clone = ViewInfo.deepCloneNoTransient(src);
@@ -217,9 +217,9 @@ describe('ViewInfo', () => {
     });
 
     it('should deep clone rowFormattingRules so the clone does not share references', () => {
-      const cond = new ViewConditionInfo("@", "type", "Type", DataType.Number, ConditionCriteria.EqualTo, 22);
-      const src = new ViewInfo("test", "test", "test");
-      src.rowFormattingRules = [{ conditions: [cond], matchColumnFieldNames: ["a.*.total"], format: "P1:Z-" }];
+      const cond = new ViewConditionInfo('@', 'type', 'Type', DataType.Number, ConditionCriteria.EqualTo, 22);
+      const src = new ViewInfo('test', 'test', 'test');
+      src.rowFormattingRules = [{ conditions: [cond], matchColumnFieldNames: ['a.*.total'], format: 'P1:Z-' }];
 
       const clone = ViewInfo.deepCloneNoTransient(src);
 
@@ -227,9 +227,9 @@ describe('ViewInfo', () => {
       expect(clone.rowFormattingRules).not.toBe(src.rowFormattingRules);
       expect(clone.rowFormattingRules[0]).not.toBe(src.rowFormattingRules[0]);
       expect(clone.rowFormattingRules[0].conditions[0]).not.toBe(cond);
-      expect(clone.rowFormattingRules[0].format).toBe("P1:Z-");
-      expect(clone.rowFormattingRules[0].matchColumnFieldNames).toEqual(["a.*.total"]);
-      expect(clone.rowFormattingRules[0].conditions[0].fieldName).toBe("type");
+      expect(clone.rowFormattingRules[0].format).toBe('P1:Z-');
+      expect(clone.rowFormattingRules[0].matchColumnFieldNames).toEqual(['a.*.total']);
+      expect(clone.rowFormattingRules[0].conditions[0].fieldName).toBe('type');
     });
   });
 
@@ -252,8 +252,14 @@ describe('ViewInfo', () => {
       const codes = ['type'];
       const fieldName = `prefix.${codes[0]}.code`;
       view.columns = [];
-      view.sorts = [new ViewSortInfo("id", fieldName, '', DataType.String), new ViewSortInfo("id", '', '', DataType.String)];
-      view.conditions = [new ViewConditionInfo("id", fieldName, '', DataType.String), new ViewConditionInfo("id", '', '', DataType.String)];
+      view.sorts = [
+        new ViewSortInfo('id', fieldName, '', DataType.String),
+        new ViewSortInfo('id', '', '', DataType.String),
+      ];
+      view.conditions = [
+        new ViewConditionInfo('id', fieldName, '', DataType.String),
+        new ViewConditionInfo('id', '', '', DataType.String),
+      ];
 
       const infos = view.findInfosForWbsTypes(codes);
 
@@ -269,11 +275,11 @@ describe('ViewInfo', () => {
 
     beforeEach(() => {
       const col = new ViewColumnInfo('code', 'Code', DataType.String);
-      const groupSort = ViewSortOrGroup.createGroupOrSortHeadingTotals(col, undefined, true, "desc");
-      const extraSort = new ViewSortInfo("@", "test2", "Test2", DataType.Number);
-      const cond1 = new ViewConditionInfo("@", "test", "Test", DataType.Number);
-      const cond2 = new ViewConditionInfo("@", "test2", "Test2", DataType.Number);
-      src = new ViewInfo("test", "test", "test", undefined, [col], [groupSort, extraSort], [cond1, cond2]);
+      const groupSort = ViewSortOrGroup.createGroupOrSortHeadingTotals(col, undefined, true, 'desc');
+      const extraSort = new ViewSortInfo('@', 'test2', 'Test2', DataType.Number);
+      const cond1 = new ViewConditionInfo('@', 'test', 'Test', DataType.Number);
+      const cond2 = new ViewConditionInfo('@', 'test2', 'Test2', DataType.Number);
+      src = new ViewInfo('test', 'test', 'test', undefined, [col], [groupSort, extraSort], [cond1, cond2]);
     });
 
     it('should return true for hasGrouping and correct count for numberOfGroupsNoGaps when grouped sorts are present', () => {
@@ -490,7 +496,7 @@ describe('GrandTotalRowInfo', () => {
   describe('getRowText', () => {
     it('should return "Grand Total" when displayAs is a non-empty string', () => {
       const subject = new GrandTotalRowInfo(true, 'any', ' ');
-      expect(subject.getRowText(undefined, undefined)).toBe("Grand Total");
+      expect(subject.getRowText(undefined, undefined)).toBe('Grand Total');
     });
 
     it('should return empty string when displayAs is empty and displayAsIsCurlyKeys is false', () => {
@@ -498,4 +504,4 @@ describe('GrandTotalRowInfo', () => {
       expect(subject.getRowText(undefined, undefined)).toBe('');
     });
   });
-})
+});

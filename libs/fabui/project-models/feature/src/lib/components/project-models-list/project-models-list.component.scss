@@ -1,60 +1,164 @@
-ul.project-models--list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  & li {
-    display: flex;
-    align-items: center;
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+  // Prevent any descendant's max-content width from propagating to the parent panel.
+  // contain:inline-size guarantees this element's inline size is independent of its content.
+  contain: inline-size;
+}
+
+.gap {
+  gap: 1rem;
+  @media (max-width: 768px) {
     gap: 0.5rem;
-    padding: 0.5rem;
-    border-bottom: 1px solid var(--fab-color-border-default);
-    cursor: pointer;
+  }
+}
 
-    &:last-child {
-      border-bottom: none;
-    }
+.models--layout {
+  @extend .gap;
 
-    &:hover {
-      background-color: var(--fab-color-surface-secondary);
-    }
-
-    & .project-models--list-item-icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      & .image-icon {
-        width: 2.5rem;
-        height: 2.5rem;
-        border: 1px solid var(--fab-color-border-default);
-        border-radius: var(--fab-radius-sm);
-      }
-    }
-
-    & .project-models--list-item-body {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.3rem;
-      flex-grow: 1;
-
-      & .project-models--list-item-name {
+  & .models--header {
+    & .models--header-layout {
+      @extend .gap;
+      & .slot-title {
+        flex-grow: 1;
         font-size: 0.875rem;
-        font-weight: 500;
-        color: var(--fab-color-text-primary);
-        text-overflow: ellipsis;
-        overflow: hidden;
+        font-weight: 600;
+        margin: 0;
+        color: var(--modus-wc-color-base-content, #252a2e);
         white-space: nowrap;
       }
-      & .project-models--list-item-description {
+    }
+
+    & .models--header-search {
+      display: flex;
+      margin-top: 0.5rem;
+      width: 100%;
+
+      @media (max-width: 768px) {
+        flex-grow: 1;
+      }
+    }
+
+    & .models--header-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding-top: 1rem;
+      @media (max-width: 768px) {
+        padding-top: 0.5rem;
+      }
+      & .models--header-actions-note {
         font-size: 0.75rem;
         font-weight: 400;
         color: var(--fab-color-text-secondary);
-        text-overflow: ellipsis;
-        overflow: hidden;
-        white-space: nowrap;
       }
 
-    }
+      & .new-models-fetch-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
 
+      & .new-model-connect-scan {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.25rem 0 0.5rem;
+        text-align: center;
+      }
+
+      & .new-model-connect-scan__text {
+        margin: 0;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--modus-highlight-blue-color, #0063a3);
+      }
+
+      & .new-model-connect-scan__bar {
+        align-self: stretch;
+        position: relative;
+        width: 100%;
+        height: 4px;
+        background: var(--modus-gray-2, #e0e1e9);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      & .new-model-connect-scan__bar-fill {
+        display: block;
+        height: 100%;
+        width: 40%;
+        background: var(--modus-highlight-blue-color, #0063a3);
+        border-radius: inherit;
+        animation: new-model-connect-scan-indeterminate 2.8s ease-in-out infinite;
+        will-change: transform;
+      }
+    }
+  }
+
+  & .models--content {
+    height: 100%;
+    width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    // modus-wc-accordion and modus-wc-collapse have no element-level display rule in
+    // modus-wc-styles.css, so they default to display:inline. Their inner .modus-wc-collapse
+    // wrapper is display:grid — a grid inside an inline parent auto-sizes to max-content,
+    // causing the parent fabui-layout to grow when accordion content is revealed.
+    modus-wc-accordion,
+    modus-wc-collapse {
+      display: block;
+      width: 100%;
+      min-width: 0;
+    }
+  }
+}
+
+@keyframes new-model-connect-scan-indeterminate {
+  0% {
+    transform: translateX(-120%);
+  }
+
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .models--layout .models--header .models--header-actions .new-model-connect-scan__bar-fill {
+    animation: none;
+    transform: translateX(75%);
+  }
+}
+
+.project-models--empty {
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--fab-color-text-secondary);
+}
+
+:host ::ng-deep .project-models--accordion {
+  .modus-wc-collapse {
+    background-color: transparent;
+  }
+  .project-models--load-more {
+    margin-top: 0.5rem;
+  }
+  ul.project-models--list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    & li {
+      margin: 0;
+      padding: 0;
+      border-bottom: 1px solid var(--fab-color-border-default);
+      &:last-child {
+        border-bottom: none;
+      }
+    }
   }
 }

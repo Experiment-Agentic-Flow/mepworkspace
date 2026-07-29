@@ -23,16 +23,13 @@
       class="viewer-main-area"
       #viewerMainArea
       tabindex="-1"
+      [class.shop-toolbar-mode]="shopMode()"
       [class.animations-enabled]="viewerAnimationsEnabled()"
       [class.panel-closing]="modelPanelClosing()"
       [style.margin-right.px]="viewerRightMargin()"
       style="outline: none"
     >
-      <div
-        class="focus-frame"
-        [class.creation-active]="!embedded() && viewerStateMachine.isCreationMode()"
-      >
-
+      <div class="focus-frame" [class.creation-active]="!embedded() && viewerStateMachine.isCreationMode()">
         <div class="focus-frame-canvas">
           @if (!embedded()) {
             <div class="custom-toolbar-left viewer-back-toolbar">
@@ -50,49 +47,19 @@
               </modus-wc-button>
             </div>
           }
-          @if (useIframeMode()) {
-            <fabui-fab-viewer-iframe
-              [initialTheme]="currentTheme()"
-              [initialProjectUnit]="currentProjectUnit()"
-              (selectionChanged)="onIframeSelectionChanged($event)"
-              (modelLoaded)="onIframeModelLoaded($event)"
-              (modelError)="onIframeModelError($event)"
-              (loadingProgress)="onIframeLoadingProgress($event)"
-              (viewerReady)="onIframeViewerReady()"
-            />
-          } @else {
-            <tc-fab-viewer-3d
-              #viewer
-              web3d-path="/assets/web3d/"
-              [attr.project-unit]="currentProjectUnit()"
-              [attr.theme]="currentTheme()"
-              background-color="#f9fafb"
-              show-toolbar="true"
-              show-contextual-toolbar="false"
-              use-connect-toolbar="true"
-              toolbar-preset="full"
-              toolbar-position="floating"
-              [attr.fit-to-view]="nativeViewerFitToViewAttr()"
-            >
-            </tc-fab-viewer-3d>
-          }
-
-          @if (!embedded() && hasLoadedModel() && !useIframeMode()) {
-            <fabui-assembly-tags-overlay [active]="true" />
-            <fabui-assembly-bounding-box-overlay [active]="true" />
-          }
+          <fabui-federated-viewer-host
+            (selectionChanged)="onFederatedSelectionChanged($event)"
+            (modelLoaded)="onFederatedModelLoaded($event)"
+            (modelError)="onViewerModelError($event)"
+            (viewerReady)="onFederatedViewerReady()"
+          />
 
           @if (!embedded() && ingestingLoadedModels().length > 0) {
             <div class="viewer-ingesting-overlay" role="status" aria-live="polite">
               @for (model of ingestingLoadedModels(); track model.modelId) {
                 <div class="viewer-ingesting-card">
                   <div class="viewer-ingesting-card__header">
-                    <modus-wc-icon
-                      name="sync"
-                      decorative
-                      size="sm"
-                      class="viewer-ingesting-card__icon"
-                    ></modus-wc-icon>
+                    <modus-wc-icon name="sync" decorative size="sm" class="viewer-ingesting-card__icon"></modus-wc-icon>
                     <div class="viewer-ingesting-card__text">
                       <div class="viewer-ingesting-card__title">Ingesting as Fab</div>
                       <div class="viewer-ingesting-card__subtitle" [attr.title]="model.fileName">
@@ -118,9 +85,7 @@
                   >
                     <span class="viewer-ingesting-card__bar-fill"></span>
                   </div>
-                  <div class="viewer-ingesting-card__hint">
-                    Analyzing geometry and extracting bill of materials…
-                  </div>
+                  <div class="viewer-ingesting-card__hint">Analyzing geometry and extracting bill of materials…</div>
                 </div>
               }
             </div>
@@ -146,9 +111,7 @@
                   <modus-wc-icon name="cube" decorative size="lg"></modus-wc-icon>
                 </div>
                 <h3 class="empty-state-title">No Model Loaded</h3>
-                <p class="empty-state-description">
-                  A 3D model will appear here when loaded from the project context.
-                </p>
+                <p class="empty-state-description">A 3D model will appear here when loaded from the project context.</p>
               </div>
             </div>
           }
@@ -163,7 +126,11 @@
               [pathSelectionMode]="pathSelectionMode()"
               [isMobileViewport]="isMobileViewport()"
               [shiftHeld]="shiftHeld()"
-              [showShortcuts]="viewerStateMachine.isAutoSelectionAllowed() && viewerStateMachine.isCreationMode()"
+              [showShortcuts]="
+                connectedSelectionAvailable &&
+                viewerStateMachine.isAutoSelectionAllowed() &&
+                viewerStateMachine.isCreationMode()
+              "
               (growForward)="growSelection('forward')"
               (growBackward)="growSelection('backward')"
               (pathToggle)="togglePathSelectionMode()"
@@ -176,6 +143,7 @@
             <fabui-viewer-shortcuts-overlay
               [isCompact]="isOverlayCompact()"
               [showAutoSelectionShortcuts]="viewerStateMachine.isAutoSelectionAllowed()"
+              [showConnectedSelectionShortcuts]="connectedSelectionAvailable"
             />
           }
 

@@ -21,17 +21,15 @@ import {
   ShopStructureService,
   STATUS_CONFIG,
   canOpenWorkPackageFocusView,
+  isReleasedToShopStatus,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop, WorkArea } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { findRuntimeModelKeyForWorkPackageId } from '@hcworkspace/fabui-design/shared/data-access';
 import { FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
-import {
-  ModusWcIconComponent,
-  ModusWcButtonComponent,
-} from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcIconComponent, ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
 import { WorkPackageProjectCellComponent } from './cells/work-package-project-cell.component';
-import { WorkPackageProgressCellComponent } from './cells/work-package-progress-cell.component';
 import { WorkPackageMaterialsCellComponent } from './cells/work-package-materials-cell.component';
+import { WorkPackageDepartmentStatusComponent } from '../shared/work-package-department-status.component';
 import { WorkPackageTagsCellComponent } from './cells/work-package-tags-cell.component';
 import { WorkPackageWorkshopsCellComponent } from './cells/work-package-workshops-cell.component';
 import { WorkPackageWorkAreasCellComponent } from './cells/work-package-work-areas-cell.component';
@@ -46,7 +44,7 @@ import { WorkPackageGroupsCellComponent } from './cells/work-package-groups-cell
     ModusWcIconComponent,
     ModusWcButtonComponent,
     WorkPackageProjectCellComponent,
-    WorkPackageProgressCellComponent,
+    WorkPackageDepartmentStatusComponent,
     WorkPackageMaterialsCellComponent,
     WorkPackageTagsCellComponent,
     WorkPackageWorkshopsCellComponent,
@@ -104,9 +102,7 @@ export class WorkPackagesTableComponent implements AfterViewInit {
   readonly skeletonRows = Array.from({ length: 10 }, (_, i) => i);
 
   // Bump version when column defs/layout change or saved state becomes corrupt (e.g. 0-width scroll pane).
-  readonly gridStorageKey = computed(() =>
-    this.hideProjectColumn() ? 'wp-grid-project-v9' : 'wp-grid-master-v9'
-  );
+  readonly gridStorageKey = computed(() => (this.hideProjectColumn() ? 'wp-grid-project-v11' : 'wp-grid-master-v11'));
 
   // Highlighted row for scroll-to animation
   private highlightedWpId: string | null = null;
@@ -184,13 +180,9 @@ export class WorkPackagesTableComponent implements AfterViewInit {
   private setupFloatingOverlayScrollSync(): void {
     const host = this.elRef.nativeElement as HTMLElement;
     const scrollContainer = host.closest('.table-scroll-container') as HTMLElement | null;
-    const dxScrollable = host.querySelector(
-      '.dx-datagrid-rowsview .dx-scrollable-container',
-    ) as HTMLElement | null;
+    const dxScrollable = host.querySelector('.dx-datagrid-rowsview .dx-scrollable-container') as HTMLElement | null;
 
-    this.floatingScrollTargets = [scrollContainer, dxScrollable].filter(
-      (el): el is HTMLElement => el != null,
-    );
+    this.floatingScrollTargets = [scrollContainer, dxScrollable].filter((el): el is HTMLElement => el != null);
 
     for (const el of this.floatingScrollTargets) {
       el.addEventListener('scroll', this.onFloatingScroll, { passive: true });
@@ -237,7 +229,10 @@ export class WorkPackagesTableComponent implements AfterViewInit {
   }
 
   canOpenFocusView(wp: WorkPackage): boolean {
-    return this.featureVisibility.isVisible('focus')() && canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id));
+    return (
+      this.featureVisibility.isVisible('focus')() &&
+      canOpenWorkPackageFocusView(wp, findRuntimeModelKeyForWorkPackageId(wp.id))
+    );
   }
 
   // DX event handlers
@@ -352,6 +347,10 @@ export class WorkPackagesTableComponent implements AfterViewInit {
     if (!dueDate) return false;
     const d = typeof dueDate === 'string' ? new Date(dueDate) : dueDate;
     return d < new Date();
+  }
+
+  showWorkflowStatus(wp: WorkPackage): boolean {
+    return isReleasedToShopStatus(wp.status);
   }
 
   /**

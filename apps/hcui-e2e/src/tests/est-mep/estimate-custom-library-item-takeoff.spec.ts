@@ -5,21 +5,21 @@
 // spec: specs/est-mep-estimate-custom-library-item-takeoff.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import type { IEstimateLineItem } from "../../core/configuration/types";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { EstimatePage } from "../../pages/estimate.page";
-import { generateRunId } from "../../utils/run-id";
+import { test, expect } from '../../fixtures/index';
+import type { IEstimateLineItem } from '../../core/configuration/types';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { EstimatePage } from '../../pages/estimate.page';
+import { generateRunId } from '../../utils/run-id';
 
 /**
- * HON-38417 — Count-based Custom Library item takeoff via UI (with
+ *  — Count-based Custom Library item takeoff via UI (with
  * audit-trail validation).
  *
- * Builds on HON-38344's "Items tab" infrastructure (the
+ * Builds on 's "Items tab" infrastructure (the
  * {@link LibraryTabPage} POM, the {@link LibraryTakeoffPanelPage} POM,
  * and the backend-driven `AuditTrailGridPage.verifyRowFromBackend`
  * validator) and exercises the **user-owned Custom Library** half of
- * the Item Library feature — distinct from HON-38344's vendor-curated
+ * the Item Library feature — distinct from 's vendor-curated
  * **Trade Service** path. Both scenarios route through the same
  * Items-tab catalog search surface, the same Library Takeoff side
  * panel, and the same `/components/create` orchestrator endpoint; the
@@ -27,7 +27,7 @@ import { generateRunId } from "../../utils/run-id";
  * audit-trail Source column rendering that follows from it).
  *
  * Why an API-driven setup
- *   The HON-38417 spec instructs us to "Create a Count based Custom
+ *   The  spec instructs us to "Create a Count based Custom
  *   Library via API" before the UI flow starts (Step 1). That puts
  *   list-level creation on the List Management service
  *   (`POST /contentlistmanager/contentlist/lists`) rather than driving
@@ -63,8 +63,8 @@ import { generateRunId } from "../../utils/run-id";
  *      even on mid-test failure.
  */
 
-test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", () => {
-  // Same 300 s budget as HON-38344. The Custom Library scenario adds
+test.describe('Estimate Items Tab — Custom Library count-based takeoff (UI)', () => {
+  // Same 300 s budget as . The Custom Library scenario adds
   // two extra API round-trips on setup (residual cleanup + create
   // list/item) — both well under 5 s combined on dev/stg — and one
   // extra DELETE on teardown. The dblclick orchestration's worst-case
@@ -103,12 +103,9 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
     // to correlate with the test narrative.
     if (createdLineItemId && estimateIdForCleanup) {
       try {
-        await estimatesApi.deleteLineItem(
-          estimateIdForCleanup,
-          createdLineItemId
-        );
+        await estimatesApi.deleteLineItem(estimateIdForCleanup, createdLineItemId);
       } catch (e) {
-        // `console.error` (not warn) — same rationale as HON-38344:
+        // `console.error` (not warn) — same rationale as :
         // CI log dashboards surface error-level lines prominently
         // while collapsing warnings, and stale line items on the
         // shared seed estimate are operationally meaningful (they
@@ -116,9 +113,7 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
         // validation across worker runs).
         console.error(
           `[EstimateCustomLibraryItemTakeoff] Failed to delete line item ${createdLineItemId} ` +
-            `from estimate ${estimateIdForCleanup}: ${
-              e instanceof Error ? e.message : String(e)
-            }`
+            `from estimate ${estimateIdForCleanup}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
@@ -136,9 +131,7 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
         // catches them on the next test's setup.
         console.error(
           `[EstimateCustomLibraryItemTakeoff] Failed to delete Custom Library ` +
-            `list ${createdCustomLibraryListId}: ${
-              e instanceof Error ? e.message : String(e)
-            }`
+            `list ${createdCustomLibraryListId}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
@@ -148,8 +141,9 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
     createdCustomLibraryListId = undefined;
   });
 
-  test("take off a count-based Custom Library item and verify audit-trail row", async ({
+  test('take off a count-based Custom Library item and verify audit-trail row', async ({
     page,
+    envConfig,
     sharedTakeoffEstimate,
     customLibrariesApi,
   }) => {
@@ -159,7 +153,7 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
     // assertion passes.
     estimateIdForCleanup = sharedTakeoffEstimate.estimateId;
 
-    const countQuantity = "5";
+    const countQuantity = '5';
     // Per-invocation runId so back-to-back runs (and any concurrent
     // worker, even though the suite currently pins `workers: 1`)
     // never collide on Custom Library descriptions. Sourced from the
@@ -199,7 +193,7 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
     //     four-lens prompts call out.
     //
     //     This is SETUP-DATA derivation, NOT an assertion-side
-    //     formula. The "no formulas in test code" rule (HON-38344
+    //     formula. The "no formulas in test code" rule (
     //     audit-trail design) applies specifically to EXPECTED
     //     values used in assertions — those must come from the
     //     backend's create-POST response so the test never
@@ -229,7 +223,7 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
     //     === LaborCustomDataField.LaborHours`. So 0.5 surfaces both
     //     in the Items-tab grid and in the audit-trail row.
     const catalogNumber = `CL-CAT-${runId}`;
-    const sizeString = "1/2 in";
+    const sizeString = envConfig.testData.customLibrarySizeString;
     const unitPrice = 25.5;
     // Mirror the resolver defaults so the derivation reads as
     // literally as the formula on paper. If a future change passes
@@ -246,7 +240,7 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
     // accidental empty / single-char passes, and each per-list
     // failure is logged but not thrown so a single stale list with
     // permissions issues cannot block the rest of the cleanup.
-    await customLibrariesApi.deleteResidualLists("E2E-CustomLibrary-");
+    await customLibrariesApi.deleteResidualLists('E2E-CustomLibrary-');
 
     // Step 1b — Provision the count-based Custom Library: one
     // top-level item list + one count-based item inside it, both
@@ -261,7 +255,7 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
     //   - `material`, `manufacturer`, `itemType`: catalog-metadata
     //     strings the audit-trail validator confirms render as empty
     //     cells via the null → "" rule. Populating them would not
-    //     add coverage that isn't already exercised by HON-38344's
+    //     add coverage that isn't already exercised by 's
     //     non-null catalog data.
     //   - `discountMultiplier`: keeps the 1.0 resolver default
     //     ("no discount applied"). With `netPrice` populated above
@@ -276,16 +270,13 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
     //     `necaVeryDifficult`: 0.0 defaults. The customer's labor
     //     model under test uses the primary `labor` column; the
     //     additional labor units are out of scope for this scenario.
-    const { list, item } = await customLibrariesApi.createCountBasedCustomLibrary(
-      customLibraryName,
-      {
-        catalogNumber,
-        size: sizeString,
-        unitPrice,
-        netPrice,
-        laborHours,
-      }
-    );
+    const { list, item } = await customLibrariesApi.createCountBasedCustomLibrary(customLibraryName, {
+      catalogNumber,
+      size: sizeString,
+      unitPrice,
+      netPrice,
+      laborHours,
+    });
 
     // Sanity check — the create helper already throws on missing ids
     // but the assertion message here gives a clearer narrative if
@@ -297,37 +288,33 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
     // the `createdLineItemId` discipline applied below.
     expect(
       list.id,
-      `Custom Library list creation must return a non-empty id. ` +
-        `Response: ${JSON.stringify(list)}`
+      `Custom Library list creation must return a non-empty id. ` + `Response: ${JSON.stringify(list)}`
     ).toBeTruthy();
     expect(
       item.id,
-      `Custom Library item creation must return a non-empty id. ` +
-        `Response: ${JSON.stringify(item)}`
+      `Custom Library item creation must return a non-empty id. ` + `Response: ${JSON.stringify(item)}`
     ).toBeTruthy();
     createdCustomLibraryListId = list.id;
 
     // Step 3 — Land on /all-estimates, wait for the seeded estimate
     // row, and double-click into it. Same orchestration chain
-    // HON-38253 / HON-38344 document; see the HON-38253 spec for
+    //  document; see the  spec for
     // the full resolver-cancel rationale.
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
     await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);
     await estimatePage.waitForReady();
 
     // Step 4 — Open the Items tab (catalog search) and select the
-    // **Custom Library** provider. Unlike HON-38344, this provider
+    // **Custom Library** provider. Unlike , this provider
     // is rarely the default, so the open + select branch of
     // `ensureProvider` runs every time. The method is idempotent
     // regardless.
     const itemsTab = await estimatePage.openLibraryTab();
-    await itemsTab.ensureProvider("Custom Library");
+    await itemsTab.ensureProvider('Custom Library');
 
     // Step 5 — Search for the Custom Library by description. The
     // search field is filtered against the item's `description` (and
@@ -342,10 +329,10 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
 
     // Step 6b — Register the create-POST listener BEFORE clicking
     // Takeoff so the listener catches the request the Commit click
-    // fires (HON-38228 race-prevention pattern; see HON-38253 /
-    // HON-38344 specs for the original rationale).
+    // fires ( race-prevention pattern; see  /
+    //  specs for the original rationale).
     //
-    // Same 60 s timeout as HON-38344 — the takeoff orchestrator
+    // Same 60 s timeout as  — the takeoff orchestrator
     // saga's worst-case round-trip is identical between the two
     // providers (it routes through the same effect chain once the
     // catalog details are loaded).
@@ -357,8 +344,7 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
     // real status + body in the failure message.
     const createLineItemResponse = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) &&
-        resp.request().method() === "POST",
+        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) && resp.request().method() === 'POST',
       { timeout: 60_000 }
     );
 
@@ -381,16 +367,14 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
     await takeoffPanel.clickCommit();
 
     // Unpack the response in two steps so the intent is legible at
-    // a glance (matches the HON-38253 / HON-38322 / HON-38340 /
-    // HON-38344 idiom).
+    // a glance (matches the  /
+    //  idiom).
     const createResponse = await createLineItemResponse;
     if (!createResponse.ok()) {
       // Surface the server's real error (validation message, auth
       // hint, etc.) rather than letting a downstream JSON-parse
       // exception consume the failure with a less-useful trace.
-      const body = await createResponse
-        .text()
-        .catch(() => "<unreadable body>");
+      const body = await createResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[EstimateCustomLibraryItemTakeoff] POST /estimatelineitem/v1/.../components/create ` +
           `returned ${createResponse.status()} ${createResponse.statusText()} — ${body}`
@@ -443,7 +427,7 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
     // Step 8 — Verify the audit-trail grid was updated.
     //
     // Coverage is driven by the `created` POST response shape — same
-    // backend-driven strategy as HON-38344. One per-call invariant
+    // backend-driven strategy as . One per-call invariant
     // overrides a response-derived value:
     //
     //   - `catalog: "Custom Library"` — the Source column's
@@ -454,7 +438,7 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
     //     provider scenario to share one canonical translation table,
     //     which collapses different provider keys onto the same
     //     display label. Per-spec `extraInvariants` is the cleaner
-    //     fit. (Same pattern HON-38344 uses with
+    //     fit. (Same pattern  uses with
     //     `catalog: "Trade Service"`.)
     //
     // Empirical note (no override needed) — `discountMultiplier`
@@ -475,10 +459,10 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
     //   the grid's rendering rules.
     const auditTrail = await estimatePage.openAuditTrailTab();
     await auditTrail.verifyRowFromBackend(created, {
-      extraInvariants: { catalog: "Custom Library" },
+      extraInvariants: { catalog: 'Custom Library' },
     });
 
-    // WBS stop-gap check — same rationale as HON-38344. Until
+    // WBS stop-gap check — same rationale as . Until
     // WBS-aware audit-trail verification exists as a dedicated
     // effort (subscribing the seed estimate to real trees, then
     // promoting `workBreakdown1`…`workBreakdown6` to
@@ -487,7 +471,7 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
     // The takeoff flow above never selects a WBS tag, so per the
     // user contract the cell must be empty whether or not the
     // column is present. Remove this call alongside the equivalent
-    // call in HON-38344's spec once full WBS coverage exists.
+    // call in 's spec once full WBS coverage exists.
     await auditTrail.expectWbsCellsEmpty(created, { timeout: 10_000 });
   });
 });

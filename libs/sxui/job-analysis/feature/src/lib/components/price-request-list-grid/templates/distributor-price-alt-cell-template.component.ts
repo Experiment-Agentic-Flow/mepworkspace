@@ -13,7 +13,7 @@ import { Component } from '@angular/core';
       </div>
     </div>
   `,
-  standalone: false
+  standalone: false,
 })
 export class DistributorPriceAltCellTemplateComponent {
   constructor() {}

@@ -22,7 +22,7 @@ describe('ReportFittingIssuesPopupFormComponent', () => {
       providers: [
         { provide: ENVIRONMENT_TYPE, useValue: 'dev' },
         { provide: Vendorweb3dFittingIssuesFacade, useValue: fittingIssuesFacadeMock },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       imports: [ReactiveFormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -133,7 +133,7 @@ describe('ReportFittingIssuesPopupFormComponent', () => {
         productId: 123,
         fileType: 'itm',
         fileName: 'test.itm',
-        applicationVersion: null
+        applicationVersion: null,
       };
 
       component.selectedFile = new File(['test'], 'test.pdf');
@@ -193,7 +193,7 @@ describe('ReportFittingIssuesPopupFormComponent', () => {
         productId: 123,
         fileType: 'itm',
         fileName: 'test',
-        applicationVersion: 2024
+        applicationVersion: 2024,
       };
 
       component.selectedFile = new File(['test'], 'test.pdf');

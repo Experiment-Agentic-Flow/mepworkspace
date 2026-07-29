@@ -45,7 +45,17 @@ describe('ProjectModels Actions', () => {
   });
 
   it('should create snapshotModelSuccess action with correct type', () => {
-    const response = { id: null, projectId: null, modelId: null, versionId: null, revision: 0, size: 0, name: null, path: null, partCount: 0 };
+    const response = {
+      id: null,
+      projectId: null,
+      modelId: null,
+      versionId: null,
+      revision: 0,
+      size: 0,
+      name: null,
+      path: null,
+      partCount: 0,
+    };
     const action = ProjectModelsActions.snapshotModelSuccess({ response });
     expect(action.type).toBe('[FabProjectModels] Snapshot Model Success');
   });
@@ -63,7 +73,14 @@ describe('ProjectModels Actions', () => {
   });
 
   it('should create ingestModelSuccess action with correct type', () => {
-    const response = { projectId: null, modelId: null, versionId: null, addedCount: 0, updatedCount: 0, removedCount: 0 };
+    const response = {
+      projectId: null,
+      modelId: null,
+      versionId: null,
+      addedCount: 0,
+      updatedCount: 0,
+      removedCount: 0,
+    };
     const action = ProjectModelsActions.ingestModelSuccess({ response });
     expect(action.type).toBe('[FabProjectModels] Ingest Model Success');
   });
@@ -76,5 +93,47 @@ describe('ProjectModels Actions', () => {
   it('should create resetProjectModelsMutationState action with correct type', () => {
     const action = ProjectModelsActions.resetProjectModelsMutationState();
     expect(action.type).toBe('[FabProjectModels] Reset Mutation State');
+  });
+
+  it('should create createModelSyncSignalR action with correct type', () => {
+    const action = ProjectModelsActions.createModelSyncSignalR({ projectId: 'proj-1' });
+    expect(action.type).toBe('[FabProjectModels] Create Model Sync SignalR');
+    expect(action.projectId).toBe('proj-1');
+  });
+
+  it('should create disconnectModelSyncSignalR action with correct type', () => {
+    const action = ProjectModelsActions.disconnectModelSyncSignalR({ projectId: 'proj-1' });
+    expect(action.type).toBe('[FabProjectModels] Disconnect Model Sync SignalR');
+    expect(action.projectId).toBe('proj-1');
+  });
+
+  it('should create startModelSync action with correct type', () => {
+    const action = ProjectModelsActions.startModelSync({ projectId: 'proj-1' });
+    expect(action.type).toBe('[FabProjectModels] Start Model Sync');
+    expect(action.projectId).toBe('proj-1');
+  });
+
+  it('should create startModelSyncSuccess action with correct type', () => {
+    const action = ProjectModelsActions.startModelSyncSuccess({ projectId: 'proj-1' });
+    expect(action.type).toBe('[FabProjectModels] Start Model Sync Success');
+  });
+
+  it('should create startModelSyncFailure action with correct type', () => {
+    const action = ProjectModelsActions.startModelSyncFailure({ projectId: 'proj-1', error: 'error' });
+    expect(action.type).toBe('[FabProjectModels] Start Model Sync Failure');
+    expect(action.error).toBe('error');
+  });
+
+  it('should create modelSyncCompleted action with correct type', () => {
+    const action = ProjectModelsActions.modelSyncCompleted({ projectId: 'proj-1', addedCount: 1, deletedCount: 2 });
+    expect(action.type).toBe('[FabProjectModels] Model Sync Completed');
+    expect(action.addedCount).toBe(1);
+    expect(action.deletedCount).toBe(2);
+  });
+
+  it('should create modelSyncErrored action with correct type', () => {
+    const action = ProjectModelsActions.modelSyncErrored({ projectId: 'proj-1', error: 'error' });
+    expect(action.type).toBe('[FabProjectModels] Model Sync Errored');
+    expect(action.error).toBe('error');
   });
 });

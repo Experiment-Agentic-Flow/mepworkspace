@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import type { APIRequestContext, APIResponse } from "@playwright/test";
+import type { APIRequestContext, APIResponse } from '@playwright/test';
 
 /**
  * API client for the per-estimate **LayersTree** resource hosted on the
@@ -20,14 +20,14 @@ import type { APIRequestContext, APIResponse } from "@playwright/test";
  * (`GET .../trees/LayersTree_<estimateId>`); if it 404s, the resolver's
  * `combineLatest(...) → take(1) → filter(...)` pipeline never emits and
  * the router silently cancels navigation — which is the exact failure
- * mode HON-38253 healer notes for orchestrator-API-seeded estimates.
+ * mode  healer notes for orchestrator-API-seeded estimates.
  *
  * Replicating the wizard's POST from a worker-scoped fixture closes that
  * gap so test-seeded estimates behave identically to user-created ones
  * from the takeoff routing point of view.
  *
  * Endpoint shape captured live via a one-shot Playwright MCP network
- * probe during HON-38253 (the probe spec was deleted once the wizard
+ * probe during  (the probe spec was deleted once the wizard
  * payload was captured — there is no surviving file in the workspace):
  *
  *   POST {orgApiBaseUrl}/v1/forests/{layersForestId}/trees
@@ -65,15 +65,10 @@ export class Layers {
    */
   private readonly layersForestId: string;
 
-  constructor(
-    request: APIRequestContext,
-    bearerToken: string,
-    orgApiBaseUrl: string,
-    layersForestId: string
-  ) {
+  constructor(request: APIRequestContext, bearerToken: string, orgApiBaseUrl: string, layersForestId: string) {
     this.request = request;
     this.bearerToken = bearerToken;
-    this.orgApiBaseUrl = orgApiBaseUrl.replace(/\/$/, "");
+    this.orgApiBaseUrl = orgApiBaseUrl.replace(/\/$/, '');
     this.layersForestId = layersForestId;
   }
 
@@ -81,8 +76,8 @@ export class Layers {
   private get authHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.bearerToken}`,
-      "Content-Type": "application/json",
-      Accept: "application/json",
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
     };
   }
 
@@ -90,21 +85,16 @@ export class Layers {
    * Returns a 2xx response or throws with the server body so failures
    * point at the real cause instead of a bare status code.
    */
-  private async assertOk(
-    response: APIResponse,
-    context: string
-  ): Promise<APIResponse> {
+  private async assertOk(response: APIResponse, context: string): Promise<APIResponse> {
     if (!response.ok()) {
-      const body = await response.text().catch(() => "<unreadable body>");
+      const body = await response.text().catch(() => '<unreadable body>');
       const hint =
         response.status() === 401
-          ? "\n[Hint] Bearer token has expired or the session was invalidated " +
-            "server-side. Delete .auth/ProjectOwner.json and re-run, or set " +
-            "PLAYWRIGHT_FORCE_REAUTH=1."
-          : "";
-      throw new Error(
-        `[Layers API] ${context} failed with status ${response.status()}: ${body}${hint}`
-      );
+          ? '\n[Hint] Bearer token has expired or the session was invalidated ' +
+            'server-side. Delete .auth/ProjectOwner.json and re-run, or set ' +
+            'PLAYWRIGHT_FORCE_REAUTH=1.'
+          : '';
+      throw new Error(`[Layers API] ${context} failed with status ${response.status()}: ${body}${hint}`);
     }
     return response;
   }
@@ -132,7 +122,7 @@ export class Layers {
     id: string;
     policy: {
       statements: Array<{
-        effect: "Allow";
+        effect: 'Allow';
         principal: string;
         action: string;
         resource: string;
@@ -141,16 +131,16 @@ export class Layers {
   } {
     const treeId = `LayersTree_${estimateId}`;
     return {
-      type: "MEP Estimation Layers",
+      type: 'MEP Estimation Layers',
       name: treeId,
       id: treeId,
       policy: {
         statements: [
           {
-            effect: "Allow",
+            effect: 'Allow',
             principal: `account:${tenant}`,
-            action: "*",
-            resource: "*",
+            action: '*',
+            resource: '*',
           },
         ],
       },
@@ -166,22 +156,14 @@ export class Layers {
    * `sharedTakeoffEstimate` fixture in `fixtures/index` follows that
    * probe-then-create pattern explicitly.
    */
-  async createLayersTree(
-    estimateId: string,
-    tenant: string
-  ): Promise<void> {
-    const url = `${this.orgApiBaseUrl}/v1/forests/${encodeURIComponent(
-      this.layersForestId
-    )}/trees`;
+  async createLayersTree(estimateId: string, tenant: string): Promise<void> {
+    const url = `${this.orgApiBaseUrl}/v1/forests/${encodeURIComponent(this.layersForestId)}/trees`;
     const data = Layers.buildLayersTreePayload(estimateId, tenant);
     const response = await this.request.post(url, {
       headers: this.authHeaders,
       data,
     });
-    await this.assertOk(
-      response,
-      `POST /v1/forests/${this.layersForestId}/trees (LayersTree_${estimateId})`
-    );
+    await this.assertOk(response, `POST /v1/forests/${this.layersForestId}/trees (LayersTree_${estimateId})`);
   }
 
   /**
@@ -199,9 +181,7 @@ export class Layers {
    * opaque to this client (the fixture only branches on
    * present-vs-absent), so the value type stays as a generic record.
    */
-  async getLayersTree(
-    estimateId: string
-  ): Promise<Record<string, unknown> | null> {
+  async getLayersTree(estimateId: string): Promise<Record<string, unknown> | null> {
     const url = `${this.orgApiBaseUrl}/v1/forests/${encodeURIComponent(
       this.layersForestId
     )}/trees/LayersTree_${encodeURIComponent(estimateId)}`;
@@ -209,10 +189,7 @@ export class Layers {
       headers: this.authHeaders,
     });
     if (response.status() === 404) return null;
-    await this.assertOk(
-      response,
-      `GET /v1/forests/${this.layersForestId}/trees/LayersTree_${estimateId}`
-    );
+    await this.assertOk(response, `GET /v1/forests/${this.layersForestId}/trees/LayersTree_${estimateId}`);
     // Distinguish "tree absent" (404 above) from "tree present but the
     // server returned an unreadable body". The fixture treats `null`
     // here as "create the tree", so returning null on a 2xx + bad JSON

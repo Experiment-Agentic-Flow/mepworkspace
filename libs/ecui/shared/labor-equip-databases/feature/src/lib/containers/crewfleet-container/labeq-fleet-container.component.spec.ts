@@ -1,20 +1,24 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { provideZoneChangeDetection } from '@angular/core';
-import { FormsModule } from "@angular/forms";
-import { HttpClientModule } from "@angular/common/http";
-import { StoreModule } from "@ngrx/store";
-import { Store } from "@ngrx/store";
-import { of } from "rxjs";
-import { LabEqTradeDto, LabEqCrewDto, LabEqDbsFacade } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { TranslocoTestingModule } from "@jsverse/transloco";
-import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
-import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { SnackbarService, UiCommonModule } from "@hcworkspace/ecui/ui-common";
-import { UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
-import { MockComponent } from "ng-mocks";
-import { RouterTestingModule } from "@angular/router/testing";
-import { LabEqFleetContainerComponent } from "./labeq-fleet-container.component";
+import { FormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
+import { StoreModule } from '@ngrx/store';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
+import {
+  LabEqTradeDto,
+  LabEqCrewDto,
+  LabEqDbsFacade,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { SnackbarService, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
+import { MockComponent } from 'ng-mocks';
+import { RouterTestingModule } from '@angular/router/testing';
+import { LabEqFleetContainerComponent } from './labeq-fleet-container.component';
 
 describe(LabEqFleetContainerComponent.name, () => {
   let component: LabEqFleetContainerComponent;
@@ -49,21 +53,21 @@ describe(LabEqFleetContainerComponent.name, () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
-        RouterTestingModule.withRoutes([{ path: "labor/crews/c1", component: LabEqFleetContainerComponent }]),
+        RouterTestingModule.withRoutes([{ path: 'labor/crews/c1', component: LabEqFleetContainerComponent }]),
         StoreModule.forRoot({}),
         LabEqFleetContainerComponent,
-        MockComponent(LabEqFleetContainerComponent)
+        MockComponent(LabEqFleetContainerComponent),
       ],
       providers: [
         { provide: Store },
         { provide: LabEqDbsFacade, useFactory: () => labEqDbFacadeStub },
-        { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
+        { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -74,18 +78,19 @@ describe(LabEqFleetContainerComponent.name, () => {
     fixture.detectChanges();
   });
 
-  describe("component creation", () => {
-    it("should create the component", () => { // COVERAGE_ONLY
+  describe('component creation', () => {
+    it('should create the component', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
 
-  describe("onUpdateFleet", () => {
-    it("should call updateCrew with the provided fleet when onUpdateFleet is called", () => {
+  describe('onUpdateFleet', () => {
+    it('should call updateCrew with the provided fleet when onUpdateFleet is called', () => {
       const item = <LabEqCrewDto>{
-        id: "test-1",
-        name: "test-item-name",
-        code: "item-code"
+        id: 'test-1',
+        name: 'test-item-name',
+        code: 'item-code',
       };
       component.onUpdateFleet(item);
       expect(labEqDbsFacade.updateCrew).toHaveBeenCalledWith(item);
@@ -93,42 +98,42 @@ describe(LabEqFleetContainerComponent.name, () => {
     });
   });
 
-  describe("filterPieces", () => {
-    it("should set pieces to empty array when allPieces is undefined", () => {
+  describe('filterPieces', () => {
+    it('should set pieces to empty array when allPieces is undefined', () => {
       component.allPieces = undefined;
       component.fleet = undefined;
       component.filterPieces();
       expect(component.pieces).toEqual([]);
     });
 
-    it("should set pieces to empty array when fleet is undefined but allPieces has items", () => {
+    it('should set pieces to empty array when fleet is undefined but allPieces has items', () => {
       const piece = new LabEqTradeDto();
-      piece.databaseId = "123";
+      piece.databaseId = '123';
       component.allPieces = [piece];
       component.fleet = undefined;
       component.filterPieces();
       expect(component.pieces).toEqual([]);
     });
 
-    it("should set pieces to empty array when no pieces match fleet databaseId", () => {
+    it('should set pieces to empty array when no pieces match fleet databaseId', () => {
       const fleet = new LabEqCrewDto();
-      fleet.databaseId = "123";
+      fleet.databaseId = '123';
       component.fleet = fleet;
       const piece = new LabEqTradeDto();
-      piece.databaseId = "456";
+      piece.databaseId = '456';
       component.allPieces = [piece];
       component.filterPieces();
       expect(component.pieces).toEqual([]);
     });
 
-    it("should return only matching pieces when pieces share the fleet databaseId", () => {
+    it('should return only matching pieces when pieces share the fleet databaseId', () => {
       const fleet = new LabEqCrewDto();
-      fleet.databaseId = "123";
+      fleet.databaseId = '123';
       component.fleet = fleet;
       const matchingPiece = new LabEqTradeDto();
-      matchingPiece.databaseId = "123";
+      matchingPiece.databaseId = '123';
       const nonMatchingPiece = new LabEqTradeDto();
-      nonMatchingPiece.databaseId = "456";
+      nonMatchingPiece.databaseId = '456';
       component.allPieces = [matchingPiece, nonMatchingPiece];
       component.filterPieces();
       expect(component.pieces.length).toBe(1);
@@ -136,42 +141,42 @@ describe(LabEqFleetContainerComponent.name, () => {
     });
   });
 
-  describe("fleetsLoaded", () => {
-    it("should leave fleet undefined when fleets array is empty and fleet was not set", () => {
+  describe('fleetsLoaded', () => {
+    it('should leave fleet undefined when fleets array is empty and fleet was not set', () => {
       component.fleet = undefined;
-      component.fleetsLoaded("123", []);
+      component.fleetsLoaded('123', []);
       expect(component.fleet).toBeUndefined();
     });
 
-    it("should set fleet to undefined when fleets array is empty and a fleetId is provided", () => {
+    it('should set fleet to undefined when fleets array is empty and a fleetId is provided', () => {
       component.fleet = new LabEqCrewDto();
-      component.fleet.id = "123";
-      component.fleetsLoaded("123", []);
+      component.fleet.id = '123';
+      component.fleetsLoaded('123', []);
       expect(component.fleet).toBeUndefined();
     });
 
-    it("should set fleet to the matching fleet when a fleet with the given id exists in fleets", () => {
+    it('should set fleet to the matching fleet when a fleet with the given id exists in fleets', () => {
       const fleet = new LabEqCrewDto();
-      fleet.id = "123";
-      component.fleetsLoaded("123", [fleet]);
+      fleet.id = '123';
+      component.fleetsLoaded('123', [fleet]);
       expect(component.fleet).toBe(fleet);
     });
 
-    it("should leave fleet undefined when no fleet in the array matches the given id", () => {
+    it('should leave fleet undefined when no fleet in the array matches the given id', () => {
       const fleet = new LabEqCrewDto();
-      fleet.id = "456";
-      component.fleetsLoaded("123", [fleet]);
+      fleet.id = '456';
+      component.fleetsLoaded('123', [fleet]);
       expect(component.fleet).toBeUndefined();
     });
 
-    it("should call filterPieces after updating fleet when fleetsLoaded is called", () => {
+    it('should call filterPieces after updating fleet when fleetsLoaded is called', () => {
       const fleet = new LabEqCrewDto();
-      fleet.id = "123";
-      fleet.databaseId = "db-1";
+      fleet.id = '123';
+      fleet.databaseId = 'db-1';
       const piece = new LabEqTradeDto();
-      piece.databaseId = "db-1";
+      piece.databaseId = 'db-1';
       component.allPieces = [piece];
-      component.fleetsLoaded("123", [fleet]);
+      component.fleetsLoaded('123', [fleet]);
       expect(component.pieces.length).toBe(1);
       expect(component.pieces[0]).toBe(piece);
     });

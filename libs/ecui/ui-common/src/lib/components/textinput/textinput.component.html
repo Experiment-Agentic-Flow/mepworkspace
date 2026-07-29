@@ -11,114 +11,117 @@
 <div class="row">
   <div
     class="col"
-    id="{{id}}Bar"
+    id="{{ id }}Bar"
     [style.height]="divHeight"
-    [ngClass]="[isCssMedium?'text-input-div-medium':'text-input-div', isCssNoBorder?'text-input-div-noborder':'text-input-div-flat-border']"
+    [ngClass]="[
+      isCssMedium ? 'text-input-div-medium' : 'text-input-div',
+      isCssNoBorder ? 'text-input-div-noborder' : 'text-input-div-flat-border',
+    ]"
     [style.border-bottom]="liveBorderBottom"
     [style.background-color]="liveBackgroundColor"
     [style.color]="liveColor"
     [style.width]="divWidth"
-    >
-  @if (icon) {
-    <div [ngClass]="[(isSvgIcon)?'svgsize-small':'svg-size', (isSvgAlign)?'svg-align': '']">
-      <img [src]="iconIsMaterial ? null : icon" attr.aria-label="Icon"/>
-      {{iconIsMaterial ? icon : ''}}
-    </div>
-  }
-  @if (!icon) {
-    @if (leftIcon) {
-      <div
-        class="d-flex align-items-center pl-3"
-        [ngStyle]="{'font-size': leftIconFontSize + 'px', 'height': '100%', 'color': leftIconColor}"
-        >
-        <i class="ticons ticons-{{leftIcon}}"></i>
+  >
+    @if (icon) {
+      <div [ngClass]="[isSvgIcon ? 'svgsize-small' : 'svg-size', isSvgAlign ? 'svg-align' : '']">
+        <img [src]="iconIsMaterial ? null : icon" attr.aria-label="Icon" />
+        {{ iconIsMaterial ? icon : '' }}
       </div>
     }
-    <div style="width: 6px; height: 100%;">&nbsp;</div>
-  }
-  <!-- focusout is better than blur since it can bubble up -->
-  <input
-    #input
-    [ngClass]="[(isCssMedium)?'text-input-medium':'text-input', (isCssTextInput)?'text-input-value':'', 'placeholder-text']"
-    [id]="id"
-    [(ngModel)]="textInput.ngModelValue"
-    [maxlength]="maxLength"
-    [placeholder]="placeHolder"
-    [attr.data-test-field]="dataTestField"
-    [disabled]="disabled || staticText"
-    [title]="title"
-    [readonly]="isReadOnly"
-    (contextmenu)="onContextMenu($event)"
-    (keydown)="onKeyDown($event)"
-    (keyup)="onKeyUp($event)"
-    (click)="onClick()"
-    (focus)="onFocus()"
-    (focusout)="onFocusOut()"
-    (input)="onInput()"
-    autocomplete="off"
-    [style.text-align]="textInput.textAlign"
-    [style.background-color]="liveBackgroundColor"
-    [style.color]="liveColor"
-    [style.cursor]="cursor? cursor : ''"
-    [tabindex] = "isReadOnly? '-1': '0'"
-    />
-  @if (textInput.hasError && isBubbleErrorToolTip) {
-    <div
-      id="input-bubble-error"
-      class="bubble-error"
-      [style.padding-right]="(rightIcon)? '8px' : '16px'"
-      >
-      <i
-        id="text-input-hover-error-icon"
-        class="ticons ticons-info"
-        style="color: #CE3C44; font-size: 20px;"
-        (mouseover)="textInput.hoverErrorIcon = true;"
-        (mouseout)="textInput.hoverErrorIcon = false;"
-      ></i>
-    </div>
-  }
-  @if (rightIcon) {
-    <div
-      id="{{id}}RightIcon"
-      (click)="clickRightIcon()"
-      [style.cursor]="!disabled && !staticText ? 'pointer' : ''"
-      click-on-enter-or-space
-      [tabindex]="rightIconTabIndex"
-      >
-      @if (!rightIconIsMaterial) {
-        <img
-          inline="true"
-          [src]="rightIcon"
-          [ngClass]="(isCssMedium)?'svg-size-medium':'svg-size'"
-          attr.aria-label="Icon"
-          />
-      }
-      @if (rightIconIsMaterial) {
-        <div [style.font-size]="iconSize" class="centerVertical" style="padding-right: 3px; color: #6A6976">
-          <i [ngClass]="'ticons ticons-' + rightIcon"></i>
+    @if (!icon) {
+      @if (leftIcon) {
+        <div
+          class="d-flex align-items-center pl-3"
+          [ngStyle]="{ 'font-size': leftIconFontSize + 'px', height: '100%', color: leftIconColor }"
+        >
+          <i class="ticons ticons-{{ leftIcon }}"></i>
         </div>
       }
+      <div style="width: 6px; height: 100%">&nbsp;</div>
+    }
+    <!-- focusout is better than blur since it can bubble up -->
+    <input
+      #input
+      [ngClass]="[
+        isCssMedium ? 'text-input-medium' : 'text-input',
+        isCssTextInput ? 'text-input-value' : '',
+        'placeholder-text',
+      ]"
+      [id]="id"
+      [(ngModel)]="textInput.ngModelValue"
+      [maxlength]="maxLength"
+      [placeholder]="placeHolder"
+      [attr.data-test-field]="dataTestField"
+      [disabled]="disabled || staticText"
+      [title]="title"
+      [readonly]="isReadOnly"
+      (contextmenu)="onContextMenu($event)"
+      (keydown)="onKeyDown($event)"
+      (keyup)="onKeyUp($event)"
+      (click)="onClick()"
+      (focus)="onFocus()"
+      (focusout)="onFocusOut()"
+      (input)="onInput()"
+      autocomplete="off"
+      [style.text-align]="textInput.textAlign"
+      [style.background-color]="liveBackgroundColor"
+      [style.color]="liveColor"
+      [style.cursor]="cursor ? cursor : ''"
+      [tabindex]="isReadOnly ? '-1' : '0'"
+    />
+    @if (textInput.hasError && isBubbleErrorToolTip) {
+      <div id="input-bubble-error" class="bubble-error" [style.padding-right]="rightIcon ? '8px' : '16px'">
+        <i
+          id="text-input-hover-error-icon"
+          class="ticons ticons-info"
+          style="color: #ce3c44; font-size: 20px"
+          (mouseover)="textInput.hoverErrorIcon = true"
+          (mouseout)="textInput.hoverErrorIcon = false"
+        ></i>
+      </div>
+    }
+    @if (rightIcon) {
+      <div
+        id="{{ id }}RightIcon"
+        (click)="clickRightIcon()"
+        [style.cursor]="!disabled && !staticText ? 'pointer' : ''"
+        click-on-enter-or-space
+        [tabindex]="rightIconTabIndex"
+      >
+        @if (!rightIconIsMaterial) {
+          <img
+            inline="true"
+            [src]="rightIcon"
+            [ngClass]="isCssMedium ? 'svg-size-medium' : 'svg-size'"
+            attr.aria-label="Icon"
+          />
+        }
+        @if (rightIconIsMaterial) {
+          <div [style.font-size]="iconSize" class="centerVertical" style="padding-right: 3px; color: #6a6976">
+            <i [ngClass]="'ticons ticons-' + rightIcon"></i>
+          </div>
+        }
+      </div>
+    }
+  </div>
+  @if (rightPlaceholder) {
+    <div
+      class="col-auto right-text"
+      [style.height]="divHeight"
+      [title]="rightTextTitle"
+      [style.font-size]="rightTextSize"
+      placeholder="rightPlaceholder"
+      [style.background-color]="liveBackgroundColor"
+    >
+      {{ rightPlaceholder }}
     </div>
   }
-</div>
-@if (rightPlaceholder) {
-  <div
-    class="col-auto right-text"
-    [style.height]="divHeight"
-    [title]="rightTextTitle"
-    [style.font-size]="rightTextSize"
-    placeholder="rightPlaceholder"
-    [style.background-color]="liveBackgroundColor"
-    >
-    {{rightPlaceholder}}
-  </div>
-}
 </div>
 <div class="row">
   <div class="col">
     @if (textInput.errorCode && textInput.showError == true) {
       <text-input-error
-        id="{{id}}Error"
+        id="{{ id }}Error"
         [textInput]="textInput"
         [isBubbleErrorToolTip]="isBubbleErrorToolTip"
       ></text-input-error>

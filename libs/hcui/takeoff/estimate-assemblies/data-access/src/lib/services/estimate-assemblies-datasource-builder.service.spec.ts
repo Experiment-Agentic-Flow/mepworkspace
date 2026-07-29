@@ -180,18 +180,19 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
       req.flush({});
     });
 
-    it.each([
-      ['itemDescription', 'New Description'],
-    ])('should handle updating %s field with value %p', (field, value) => {
-      const subject = setupSubject('estimate-123');
-      const store = subject.getDataSource().store() as any;
+    it.each([['itemDescription', 'New Description']])(
+      'should handle updating %s field with value %p',
+      (field, value) => {
+        const subject = setupSubject('estimate-123');
+        const store = subject.getDataSource().store() as any;
 
-      store.update({ itemId: 'item-1', sizeString: 'size-1' }, { [field]: value });
+        store.update({ itemId: 'item-1', sizeString: 'size-1' }, { [field]: value });
 
-      const req = httpController.expectOne(`${baseUrlMock}/v1/estimate-123/assemblies/properties`);
-      expect(req.request.body).toEqual({ itemId: 'item-1', [field]: value });
-      req.flush({});
-    });
+        const req = httpController.expectOne(`${baseUrlMock}/v1/estimate-123/assemblies/properties`);
+        expect(req.request.body).toEqual({ itemId: 'item-1', [field]: value });
+        req.flush({});
+      }
+    );
 
     it('should call toastService.error with the translated message on update failure', async () => {
       estimatesApiMock.selectedEstimateId = signal('estimate-123');

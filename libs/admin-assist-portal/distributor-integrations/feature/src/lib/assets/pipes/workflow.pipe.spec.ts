@@ -1,6 +1,11 @@
-import { IntegrationTypeEnum } from "@hcworkspace/admin-assist-portal/app";
-import { ActionPipe, IntegrationStatusBadgePipe, WorkflowPipe } from "./workflow.pipe";
-import { ActionEnum, IntegrationStatusEnum, TransitionStatusEnum } from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
+import { IntegrationTypeEnum } from '@hcworkspace/admin-assist-portal/app';
+import { ActionPipe, IntegrationStatusBadgePipe, WorkflowPipe } from './workflow.pipe';
+import {
+  ActionEnum,
+  IntegrationStatusEnum,
+  TransitionStatusEnum,
+  TransitionStepStatusEnum,
+} from '@hcworkspace/admin-assist-portal/distributor-integrations/data-access';
 
 describe('WorkflowPipe', () => {
   let actionPipe: ActionPipe;
@@ -33,8 +38,8 @@ describe('WorkflowPipe', () => {
     { data: TransitionStatusEnum.Discovery, result: 'Discovery' },
     { data: TransitionStatusEnum.BuildAndConfigure, result: 'Build and Configure' },
     { data: TransitionStatusEnum.TestingAndValidation, result: 'Testing and Validation' },
-    { data: TransitionStatusEnum.GoLive, result: 'Go Live' },
-    { data: TransitionStatusEnum.AddToNetwork, result: 'Add to Network' },
+    { data: TransitionStatusEnum.GoLive, result: 'Go-Live' },
+    { data: TransitionStatusEnum.AddToNetwork, result: 'Add to The Network' },
     { data: TransitionStatusEnum.TransitionToSupport, result: 'Transition to Support' },
     { data: TransitionStatusEnum.IntegrationCompleted, result: 'Integration Complete' },
     { data: IntegrationTypeEnum.Manual, result: 'Manual' },
@@ -46,11 +51,12 @@ describe('WorkflowPipe', () => {
     { data: IntegrationStatusEnum.Completed, result: 'Completed' },
     { data: undefined as unknown as TransitionStatusEnum, result: 'No status available' },
   ].forEach((testData) =>
-  it(`should convert the transition status to the right one if is: ${testData.data}`, () => {
-    const result = workflowPipe.transform(testData.data);
-    
-    expect(result).toBe(testData.result);
-  }));
+    it(`should convert the transition status to the right one if is: ${testData.data}`, () => {
+      const result = workflowPipe.transform(testData.data);
+
+      expect(result).toBe(testData.result);
+    })
+  );
 
   [
     { data: IntegrationStatusEnum.Pending, result: 'high-contrast' },
@@ -60,22 +66,78 @@ describe('WorkflowPipe', () => {
     { data: IntegrationStatusEnum.Resumed, result: 'success' },
     { data: undefined as unknown as IntegrationStatusEnum, result: 'primary' },
   ].forEach((testData) =>
-  it(`should convert the integration status to the right badge if is: ${testData.data}`, () => {
-    const result = integrationStatusBadgePipe.transform(testData.data);
-    
-    expect(result).toBe(testData.result);
-  }));
+    it(`should convert the integration status to the right badge if is: ${testData.data}`, () => {
+      const result = integrationStatusBadgePipe.transform(testData.data);
+
+      expect(result).toBe(testData.result);
+    })
+  );
 
   [
-    { data: ActionEnum.IntegrationStarted, result: 'New Integration Started' },
-    { data: ActionEnum.CommentAdded, result: 'Comment Added' },
-    { data: ActionEnum.CommentDeleted, result: 'Comment Deleted' },
-    { data: ActionEnum.CommentEdited, result: 'Comment Edited' },
-    { data: undefined as unknown as ActionEnum, result: 'No action available' },
+    { data: { action: ActionEnum.IntegrationStarted }, result: 'New Integration Started' },
+    { data: { action: ActionEnum.IntegrationCompleted }, result: 'Integration Completed' },
+    { data: { action: ActionEnum.CommentAdded }, result: 'Comment Added' },
+    { data: { action: ActionEnum.CommentDeleted }, result: 'Comment Deleted' },
+    { data: { action: ActionEnum.CommentEdited }, result: 'Comment Edited' },
+    {
+      data: {
+        action: ActionEnum.TransitionStarted,
+        transitionStatus: TransitionStatusEnum.Discovery,
+        integrationStatus: IntegrationStatusEnum.Started,
+      },
+      result: 'Discovery Started',
+    },
+    {
+      data: {
+        action: ActionEnum.TransitionCompleted,
+        transitionStatus: TransitionStatusEnum.Discovery,
+        integrationStatus: IntegrationStatusEnum.Completed,
+      },
+      result: 'Discovery Completed',
+    },
+    { data: { action: ActionEnum.TransitionResumed }, result: 'Progress Resumed' },
+    {
+      data: {
+        action: ActionEnum.TransitionPlacedOnHold,
+        transitionStatus: TransitionStatusEnum.Discovery,
+      },
+      result: 'Discovery placed on hold',
+    },
+    { data: { action: ActionEnum.TransitionPending }, result: 'Pending Action' },
+    {
+      data: {
+        action: ActionEnum.TransitionStepStarted,
+        transitionStepStatus: TransitionStepStatusEnum.ProductFileValidation,
+      },
+      result: 'Product File Validation sub step started',
+    },
+    {
+      data: {
+        action: ActionEnum.TransitionStepCompleted,
+        transitionStepStatus: TransitionStepStatusEnum.ProductFileValidation,
+      },
+      result: 'Product File Validation sub step completed',
+    },
+    {
+      data: {
+        action: ActionEnum.TransitionStepPlacedOnHold,
+        transitionStepStatus: TransitionStepStatusEnum.ProductFileValidation,
+      },
+      result: 'Product File Validation sub step placed on hold',
+    },
+    {
+      data: {
+        action: ActionEnum.TransitionStepResumed,
+        transitionStepStatus: TransitionStepStatusEnum.ProductFileValidation,
+      },
+      result: 'Product File Validation sub step resumed',
+    },
+    { data: { action: undefined as unknown as ActionEnum }, result: 'No action available' },
   ].forEach((testData) =>
-  it(`should convert the action to the right one if is: ${testData.data}`, () => {
-    const result = actionPipe.transform(testData.data);
-    
-    expect(result).toBe(testData.result);
-  }));
+    it(`should convert the action to the right one if is: ${testData.data}`, () => {
+      const result = actionPipe.transform(testData.data);
+
+      expect(result).toBe(testData.result);
+    })
+  );
 });

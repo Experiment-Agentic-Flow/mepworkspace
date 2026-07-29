@@ -4,7 +4,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { ManageAnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -42,8 +42,9 @@ import {
   DrawingTabComponent,
   FoundScaleAiNotificationComponent,
   RenameDrawingPopupComponent,
-  SearchTextPopupComponent,
 } from '@hcworkspace/shared/estimating/drawings/feature';
+import { SearchTextPopupComponent } from '@hcworkspace/shared/estimating/text-search/feature';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -56,6 +57,7 @@ import {
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import {
   AddEndpointComponent,
   AddImageComponent,
@@ -89,6 +91,7 @@ import { MeasurementSummaryComponent } from '@hcworkspace/shared/estimating/meas
 import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointCreateComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { CanvasSettings, PointTexts } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
   DxPopupTestDoubleComponent,
@@ -131,8 +134,10 @@ describe('MainGraphicalTakeoffComponent', () => {
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
   let stylesFacade: StylesFacade;
   let symbolPointsApi: SymbolPointsApi;
+  let textSearchApi: TextSearchApiService;
   let toastService: MepToastService;
 
   beforeEach(() => {
@@ -318,10 +323,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       canvasTool: signal<CanvasTool>(undefined),
       canvasTooltip: signal<CanvasTooltipInfo>(null),
       isSelectingEndpointOnDrawing: signal<boolean>(false),
-      isSearchTextVisible: signal<boolean>(false),
-      toggleSearchText: jest.fn(),
+      setPointTextHidden: jest.fn(),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
+      canvasSettings: signal({ showPointText: PointTexts.showAlways } as CanvasSettings),
+    });
 
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
       addersElevation: signal(true),
@@ -381,6 +389,10 @@ describe('MainGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(symbolPointsApi);
     symbolPointsApi.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
 
+    textSearchApi = MockService(TextSearchApiService, {
+      closeSearchText: jest.fn(),
+    });
+
     keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig, {
       cancelRun: { description: 'cancelRun' } as KeyboardShortcutData,
       copy: { description: 'copy' } as KeyboardShortcutData,
@@ -399,7 +411,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       openStyleSelector: { description: 'openStyleSelector' } as KeyboardShortcutData,
       toggleAddersAndElevations: { description: 'toggleAddersAndElevations' } as KeyboardShortcutData,
       manualRenameDrawing: { description: 'manualRenameDrawing' } as KeyboardShortcutData,
-      toggleSearchText: { description: 'toggleSearchText' } as KeyboardShortcutData,
     });
     jest
       .spyOn(keyboardShortcutConfig, 'combineKeyboardShortcuts')
@@ -497,9 +508,11 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
+        { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
         { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: SymbolPointsApi, useValue: symbolPointsApi },
+        { provide: TextSearchApiService, useValue: textSearchApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideZoneChangeDetection(),
       ],
@@ -708,7 +721,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         scaleId: 'test-scale-id',
       } as Drawing);
 
-      expect(canvasManager.cancelRun).toHaveBeenCalled();
+      // isExternal must be `false` (not `null`) so `cancelRunSuccess` handlers treat this as a
+      // definitive cancel and close the takeoff panel.
+      expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
     });
 
     it('should not cancel run when scale changed, but no scale was previously set', () => {
@@ -918,6 +933,25 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.userId).toEqual('user-id');
     });
 
+    describe('point text visibility default', () => {
+      it.each([
+        [PointTexts.showAlways, false],
+        [PointTexts.showWhenSelected, false],
+        [PointTexts.showNever, true],
+      ])(
+        'should set point text hidden to %s when canvas setting is %s on ngOnInit',
+        (showPointText, expectedHidden) => {
+          jest
+            .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+            .mockImplementation(signal({ showPointText } as CanvasSettings));
+
+          createComponent();
+
+          expect(sharedGraphicalTakeoffFacade.setPointTextHidden).toHaveBeenCalledWith(expectedHidden);
+        }
+      );
+    });
+
     describe('isScaleSet', () => {
       it('should not set isScaleSet to true if activeDrawingScale$ has no data', () => {
         createComponent();
@@ -1078,7 +1112,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('allLayers$ subscribe in ngOnInit', () => {
     it('should set value for layers', () => {
-      const layers = new Object() as LayerNode[];
+      const layers = new Object() as Layer[];
       annotationLayersApi.layers$ = of(layers);
 
       createComponent();
@@ -1088,8 +1122,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should not set value for layers when unsubscribe to observable', () => {
       createComponent();
-      const layers = [{}, {}] as LayerNode[];
-      const allLayersSubject = new Subject<LayerNode[]>();
+      const layers = [{}, {}] as Layer[];
+      const allLayersSubject = new Subject<Layer[]>();
       annotationLayersApi.layers$ = allLayersSubject.asObservable();
 
       component.ngOnInit(); // TODO: test without re-initializing
@@ -1264,7 +1298,9 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       fixture.detectChanges();
       selectedDrawingSubject.next({ id: 'new-drawing-id' } as Drawing);
-      expect(canvasManager.cancelRun).toHaveBeenCalled();
+      // isExternal must be `false` (not `null`) so `cancelRunSuccess` handlers treat this as a
+      // definitive cancel and close the takeoff panel.
+      expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
     });
 
     describe('drawing changed', () => {
@@ -1510,6 +1546,25 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent().ngOnDestroy();
 
       expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith();
+    });
+
+    it('should restore point text hidden state from canvas settings when component is destroyed', () => {
+      jest
+        .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+        .mockImplementation(signal({ showPointText: PointTexts.showNever } as CanvasSettings));
+
+      const subject = createComponent();
+      (sharedGraphicalTakeoffFacade.setPointTextHidden as jest.Mock).mockClear();
+
+      subject.ngOnDestroy();
+
+      expect(sharedGraphicalTakeoffFacade.setPointTextHidden).toHaveBeenCalledWith(true);
+    });
+
+    it('should close the search text popup when component is destroyed', () => {
+      createComponent().ngOnDestroy();
+
+      expect(textSearchApi.closeSearchText).toHaveBeenCalledWith();
     });
   });
 

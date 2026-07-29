@@ -2,7 +2,7 @@ import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
 import {
   CreateCustomItemDetailFacade,
-  CustomItemValidationService
+  CustomItemValidationService,
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { of, Subject } from 'rxjs';
@@ -14,7 +14,7 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './create-custom-item-detail.component.html',
   styleUrls: ['./create-custom-item-detail.component.scss'],
   providers: [CreateCustomItemDetailFacade],
-  standalone: false
+  standalone: false,
 })
 export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;

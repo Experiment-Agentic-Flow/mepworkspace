@@ -54,10 +54,10 @@ enum ModalOps {
  * Settings panel for Cost Libraries.
  */
 @Component({
-  selector: "cost-library-settings",
-  templateUrl: "./cost-library-settings.component.html",
-  styleUrls: ["./cost-library-settings.component.css"],
-  standalone: false
+  selector: 'cost-library-settings',
+  templateUrl: './cost-library-settings.component.html',
+  styleUrls: ['./cost-library-settings.component.css'],
+  standalone: false,
 })
 export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges, OnInit {
   @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
@@ -90,9 +90,7 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
   private updating = false;
 
   featureFlagsApi = inject(FeatureFlagsApi);
-  enableCostCenters: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.Twine_CostCenters
-  );
+  enableCostCenters: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.Twine_CostCenters);
 
   get hasCostCenters() {
     return this.library && this.library.costCenters && this.library.costCenters.length > 0;
@@ -118,7 +116,7 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
     private translation: TranslocoService,
     private titleBarService: TitleBarService,
     private readonly _snackbarService: SnackbarService,
-    private router: Router,
+    private router: Router
   ) {
     this.name.validatorKey = () => this.validateNameKey();
     this.name.validatorBlur = () => this.validateNameBlur();
@@ -139,7 +137,6 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
         }
       },
       (error) => {
-        console.log('Error getting cost libraries', error);
         if (error) {
           this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
           this.showSnackbar(
@@ -302,13 +299,13 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
   }
 
   // Snackbar stuff
-  public showSnackbar(messageId: string, messageType:SnackbarEntryMessageType, actionType: SnackbarEntryActionType, data: any) {
-    this._snackbarService.show(
-      'Cost library',
-      messageType,
-      messageId,
-      SnackbarEntryActionType.None
-    );
+  public showSnackbar(
+    messageId: string,
+    messageType: SnackbarEntryMessageType,
+    actionType: SnackbarEntryActionType,
+    data: any
+  ) {
+    this._snackbarService.show('Cost library', messageType, messageId, SnackbarEntryActionType.None);
   }
 
   // Multi-pricing
@@ -581,7 +578,11 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
         return false;
       }
       const ln = FieldUtils.toLocaleLowerCase(this.centerName.value);
-      if (this.library.costCenters.some((p) => p.id !== this.editingCenterId && FieldUtils.toLocaleLowerCase(p.name) === ln)) {
+      if (
+        this.library.costCenters.some(
+          (p) => p.id !== this.editingCenterId && FieldUtils.toLocaleLowerCase(p.name) === ln
+        )
+      ) {
         this.centerName.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
         this.showSpaceAndScrollDown(true);
         return false;

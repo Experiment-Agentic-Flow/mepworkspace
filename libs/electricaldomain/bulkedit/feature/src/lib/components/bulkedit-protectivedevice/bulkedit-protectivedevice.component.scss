@@ -10,7 +10,7 @@
   min-width: 0;
   overflow: hidden;
 
-   & > div {
+  & > div {
     width: 100%;
     min-width: 0;
     overflow: hidden;
@@ -38,13 +38,32 @@
   display: none !important;
 }
 
-:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell.dx-focused,
-:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell.dx-state-focused {
+:host
+  ::ng-deep
+  .bulkedit-grid
+  .dx-datagrid
+  .dx-datagrid-content
+  .dx-data-row
+  > td.protective-device-selector-cell.dx-focused,
+:host
+  ::ng-deep
+  .bulkedit-grid
+  .dx-datagrid
+  .dx-datagrid-content
+  .dx-data-row
+  > td.protective-device-selector-cell.dx-state-focused {
   outline: 0;
   box-shadow: none;
 }
 
-:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell .protective-device-selector {
+:host
+  ::ng-deep
+  .bulkedit-grid
+  .dx-datagrid
+  .dx-datagrid-content
+  .dx-data-row
+  > td.protective-device-selector-cell
+  .protective-device-selector {
   display: block;
   width: 100%;
   max-width: 100%;
@@ -56,15 +75,36 @@
   transition: none;
 }
 
-:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell .protective-device-selector--link {
+:host
+  ::ng-deep
+  .bulkedit-grid
+  .dx-datagrid
+  .dx-datagrid-content
+  .dx-data-row
+  > td.protective-device-selector-cell
+  .protective-device-selector--link {
   cursor: pointer;
   color: inherit;
   text-decoration: none;
 }
 
-:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell .protective-device-selector--link:hover,
-:host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row > td.protective-device-selector-cell .protective-device-selector--link:focus {
-  color: var(--primary-palette-trimble-blue, #0063A3);
+:host
+  ::ng-deep
+  .bulkedit-grid
+  .dx-datagrid
+  .dx-datagrid-content
+  .dx-data-row
+  > td.protective-device-selector-cell
+  .protective-device-selector--link:hover,
+:host
+  ::ng-deep
+  .bulkedit-grid
+  .dx-datagrid
+  .dx-datagrid-content
+  .dx-data-row
+  > td.protective-device-selector-cell
+  .protective-device-selector--link:focus {
+  color: var(--primary-palette-trimble-blue, #0063a3);
   text-decoration: underline;
   text-decoration-color: currentColor;
   text-underline-offset: 2px;
@@ -81,5 +121,14 @@
   .dx-datagrid-rowsview .dx-datagrid-table.dx-datagrid-table-fixed {
     table-layout: fixed !important;
     width: 100% !important;
+  }
+
+  .dx-header-row > td.narrow-column-header {
+    padding: 15px 8px;
+    box-sizing: border-box;
+    line-height: 18px;
+    vertical-align: middle;
+    white-space: normal;
+    word-break: break-word;
   }
 }

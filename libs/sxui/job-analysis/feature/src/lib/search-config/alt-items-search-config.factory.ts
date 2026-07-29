@@ -10,7 +10,10 @@ export class AltItemsSearchConfigFactory {
   private ALT_ITEMS_PROVIDER_KEY = 'Alt_Items-Provider-key';
   private ALT_ITEMS_PROVIDER_NAME = 'Alt_Items-Provider-name';
 
-  constructor(private adapterFactory: AltItemsAdapterFactory, private columnFactory: ColumnFactory) {}
+  constructor(
+    private adapterFactory: AltItemsAdapterFactory,
+    private columnFactory: ColumnFactory
+  ) {}
 
   getSearchConfig() {
     const config$ = forkJoin([this.columnFactory.getColumns(), of(this.ALT_ITEMS_PROVIDER_NAME)]).pipe(

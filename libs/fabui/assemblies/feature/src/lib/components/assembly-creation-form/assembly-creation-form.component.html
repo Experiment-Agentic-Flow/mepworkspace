@@ -1,0 +1,249 @@
+<div class="assembly-creation-form" *transloco="let t; prefix: 'assemblies'" data-testid="assembly-creation-form">
+  <div class="assembly-creation-form__card">
+    <div class="assembly-creation-form__row">
+      <div class="assembly-creation-form__field assembly-creation-form__field--prefix">
+        <label class="assembly-creation-form__label" for="assembly-prefix-input">{{ t('creation.prefixLabel') }}</label>
+        <fabui-modus-wc-text
+          inputId="assembly-prefix-input"
+          [value]="prefix()"
+          [maxLength]="10"
+          [required]="true"
+          [readOnly]="isEditMode()"
+          [bordered]="true"
+          [placeholder]="t('creation.prefixPlaceholder')"
+          (valueChange)="onPrefixInputChange($event)"
+          data-testid="assembly-prefix"
+        ></fabui-modus-wc-text>
+        @if (!isPrefixValid()) {
+          <div class="assembly-creation-form__error" data-testid="prefix-validation-error">
+            {{ t('creation.prefixValidationError') }}
+          </div>
+        }
+      </div>
+
+      <div class="assembly-creation-form__field assembly-creation-form__field--number">
+        <label class="assembly-creation-form__label" for="assembly-number-input">{{ t('creation.numberLabel') }}</label>
+        <fabui-modus-wc-number
+          inputId="assembly-number-input"
+          [ngModel]="number()"
+          (ngModelChange)="onNumberValueChange($event)"
+          (keydown)="onNumberKeyDown($event)"
+          [min]="1"
+          [bordered]="true"
+          [readOnly]="isEditMode()"
+          data-testid="assembly-number"
+        ></fabui-modus-wc-number>
+      </div>
+    </div>
+
+    <div class="assembly-creation-form__name-preview" data-testid="assembly-full-name-preview">
+      {{ fullNamePreview() }}
+    </div>
+
+    <div class="assembly-creation-form__field" data-testid="assembly-status-field">
+      <fabui-modus-wc-select
+        inputId="assembly-status-select"
+        [customLabel]="t('creation.statusLabel')"
+        [options]="statusOptions()"
+        [value]="status()"
+        [bordered]="true"
+        (valueChange)="onStatusValueChange($event)"
+        data-testid="assembly-status"
+      ></fabui-modus-wc-select>
+    </div>
+
+    @if (!isEditMode() && projectId()) {
+      <div class="assembly-creation-form__field assembly-creation-form__field--work-package">
+        <fabui-modus-wc-autocomplete
+          inputId="assembly-work-package-input"
+          [ngModel]="selectedWorkPackage()"
+          (ngModelChange)="selectedWorkPackage.set($event)"
+          [searchFn]="workPackageSearchFn()"
+          [customLabel]="t('creation.workPackageLabel')"
+          [placeholder]="t('creation.workPackagePlaceholder')"
+          [bordered]="true"
+          [includeClear]="true"
+          data-testid="assembly-work-package"
+        ></fabui-modus-wc-autocomplete>
+      </div>
+    }
+
+    <div class="assembly-creation-form__actions">
+      <modus-wc-button
+        [variant]="'outlined'"
+        [color]="'secondary'"
+        [size]="'md'"
+        (buttonClick)="onCancel()"
+        data-testid="assembly-cancel"
+      >
+        {{ t('creation.cancelButton') }}
+      </modus-wc-button>
+
+      <modus-wc-button
+        [variant]="'filled'"
+        [color]="'primary'"
+        [size]="'md'"
+        [disabled]="!canSubmit()"
+        (buttonClick)="onSubmit()"
+        data-testid="assembly-submit"
+      >
+        @if (!isEditMode()) {
+          <span class="assembly-creation-form__submit-plus" aria-hidden="true">+</span>
+        }
+        {{ isEditMode() ? t('creation.saveButton') : t('creation.createButton') }}
+      </modus-wc-button>
+    </div>
+  </div>
+
+  @if (!isEditMode()) {
+    <modus-wc-collapse
+      class="assembly-creation-form__section"
+      [expanded]="selectionExpanded()"
+      collapseId="assembly-selection"
+      (expandedChange)="selectionExpanded.set($event.detail.expanded)"
+    >
+      <div slot="header" class="assembly-creation-form__accordion-trigger">
+        <modus-wc-icon name="hand" decorative size="sm" class="assembly-creation-form__accordion-icon"></modus-wc-icon>
+        <span class="assembly-creation-form__accordion-label">{{ t('creation.selectionTitle') }}</span>
+        @if (effectiveSelectedCount() > 0) {
+          <modus-wc-badge color="primary" size="sm">{{ effectiveSelectedCount() }}</modus-wc-badge>
+        }
+      </div>
+
+      <div slot="content" class="assembly-creation-form__accordion-body">
+        @if (selectionLoading()) {
+          <div class="assembly-creation-form__empty-state">
+            <div class="assembly-creation-form__empty-icon-wrapper">
+              <modus-wc-icon name="sync" decorative size="lg"></modus-wc-icon>
+            </div>
+            <div class="assembly-creation-form__empty-title">{{ t('creation.selectionLoading.title') }}</div>
+            <div class="assembly-creation-form__empty-subtitle">{{ t('creation.selectionLoading.subtitle') }}</div>
+          </div>
+        } @else if (selectedParts().length === 0) {
+          <div class="assembly-creation-form__empty-state">
+            <div class="assembly-creation-form__empty-icon-wrapper">
+              <modus-wc-icon name="cursor" decorative size="lg"></modus-wc-icon>
+            </div>
+            <p class="assembly-creation-form__empty-title">{{ t('creation.selectionEmpty.title') }}</p>
+            <span class="assembly-creation-form__empty-subtitle">{{ t('creation.selectionEmpty.subtitle') }}</span>
+          </div>
+        } @else {
+          <div
+            class="assembly-creation-form__selection-stats"
+            [attr.aria-label]="t('creation.selectionSummaryAriaLabel')"
+          >
+            <div class="assembly-creation-form__selection-stat">
+              <div class="assembly-creation-form__selection-stat-value">{{ effectiveSelectedCount() }}</div>
+              <div class="assembly-creation-form__selection-stat-label">{{ t('creation.stats.parts') }}</div>
+            </div>
+            <div class="assembly-creation-form__selection-stat">
+              <div class="assembly-creation-form__selection-stat-value">{{ selectedWeightLabel() }}</div>
+              <div class="assembly-creation-form__selection-stat-label">{{ t('creation.stats.weight') }}</div>
+            </div>
+            <div class="assembly-creation-form__selection-stat">
+              <div class="assembly-creation-form__selection-stat-value">{{ selectedSizeLabel() }}</div>
+              <div class="assembly-creation-form__selection-stat-label">{{ t('creation.stats.size') }}</div>
+            </div>
+          </div>
+
+          <div class="assembly-creation-form__list-header">{{ t('creation.selectionListTitle') }}</div>
+          <div
+            class="assembly-creation-form__selection-list"
+            role="list"
+            [attr.aria-label]="t('creation.selectedPartsAriaLabel')"
+          >
+            @for (part of selectedParts(); track part.modelId + ':' + part.guid) {
+              <div class="assembly-creation-form__selection-row" role="listitem">
+                <div class="assembly-creation-form__selection-main">
+                  <div class="assembly-creation-form__selection-title">{{ part.title }}</div>
+                  <div class="assembly-creation-form__selection-meta">
+                    <span class="assembly-creation-form__selection-type">{{ part.partTypeLabel }}</span>
+                    <span class="assembly-creation-form__selection-id">{{ part.partIdLabel }}</span>
+                  </div>
+                  @if (part.rawMaterial || part.lengthLabel || part.sizeLabel) {
+                    <div class="assembly-creation-form__selection-details">
+                      @if (part.rawMaterial) {
+                        <span class="assembly-creation-form__material-pill">{{ part.rawMaterial }}</span>
+                      }
+                      @if (part.lengthLabel) {
+                        <span>{{ part.lengthLabel }}</span>
+                      } @else if (part.sizeLabel) {
+                        <span>{{ part.sizeLabel }}</span>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <button
+                  type="button"
+                  class="assembly-creation-form__remove-button"
+                  [attr.aria-label]="t('creation.removePartAriaLabel')"
+                  (click)="onRemoveSelectedPart(part)"
+                >
+                  <modus-wc-icon name="close" decorative size="xs"></modus-wc-icon>
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </modus-wc-collapse>
+
+    <modus-wc-collapse
+      class="assembly-creation-form__section"
+      [expanded]="materialsExpanded()"
+      collapseId="assembly-materials"
+      (expandedChange)="materialsExpanded.set($event.detail.expanded)"
+    >
+      <div slot="header" class="assembly-creation-form__accordion-trigger">
+        <span class="assembly-creation-form__accordion-label">{{ t('creation.materialsTitle') }}</span>
+        @if (selectedMaterials().length > 0) {
+          <modus-wc-badge color="primary" size="sm">{{ selectedMaterials().length }}</modus-wc-badge>
+        }
+      </div>
+
+      <div slot="content" class="assembly-creation-form__accordion-body">
+        @if (selectedMaterials().length === 0) {
+          <div class="assembly-creation-form__empty-state">
+            <modus-wc-icon name="category" decorative size="lg"></modus-wc-icon>
+            <p class="assembly-creation-form__empty-title">{{ t('creation.materialsEmpty.title') }}</p>
+            <span class="assembly-creation-form__empty-subtitle">{{ t('creation.materialsEmpty.subtitle') }}</span>
+          </div>
+        } @else {
+          <p class="assembly-creation-form__materials-subtitle">{{ t('creation.materialsSubtitle') }}</p>
+          <div
+            class="assembly-creation-form__materials-list"
+            role="list"
+            [attr.aria-label]="t('creation.materialsListAriaLabel')"
+          >
+            @for (material of selectedMaterials(); track material) {
+              <div class="assembly-creation-form__material-chip" role="listitem">
+                <modus-wc-chip
+                  [label]="material"
+                  size="sm"
+                  variant="outlined"
+                  [showRemove]="true"
+                  (chipRemove)="onMaterialRemoved(material)"
+                ></modus-wc-chip>
+              </div>
+            }
+          </div>
+          <button type="button" class="assembly-creation-form__add-material-btn" (click)="toggleAddPicker()">
+            <span aria-hidden="true">+</span>
+            {{ showAddPicker() ? t('creation.hideMaterials') : t('creation.addMaterial') }}
+          </button>
+          @if (showAddPicker()) {
+            <div class="assembly-creation-form__add-picker">
+              <span class="assembly-creation-form__add-picker-label">{{ t('creation.availableMaterialsLabel') }}</span>
+              <div class="assembly-creation-form__add-picker-chips">
+                @for (abbr of availableToAdd(); track abbr) {
+                  <modus-wc-chip [label]="abbr" size="sm" (click)="onAddFromCatalog(abbr)"></modus-wc-chip>
+                }
+              </div>
+            </div>
+          }
+        }
+      </div>
+    </modus-wc-collapse>
+  }
+</div>

@@ -9,7 +9,6 @@ import {
 } from './distributionboard.reducer';
 
 describe('DistributionBoard Reducer', () => {
-
   describe('unknown action', () => {
     it('should return the previous state', () => {
       const action = {} as Action;

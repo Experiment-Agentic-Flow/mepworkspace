@@ -30,13 +30,9 @@ import { StepStrategyRegistryService } from '../../services/step-strategy-regist
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 import { firstValueFrom, map, race } from 'rxjs';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import {
-  ModusWcButton,
-  ModusWcIcon,
-  ModusWcSwitch,
-  ModusWcTooltip,
-  ModusWcUtilityPanel,
-} from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon, ModusWcSwitch, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
+import { MepResizablePanelComponent } from '../resizable-panel/resizable-panel.component';
+import { FileProcessingPermissionService } from '../../services/file-processing-permission.service';
 
 interface ComparisonGridRow {
   status: ComparisonProductStatus;
@@ -53,12 +49,12 @@ interface ComparisonGridRow {
     DxDataGridModule,
     DxTooltipModule,
     LowerCasePipe,
+    MepResizablePanelComponent,
     TextOverflowDirective,
     ModusWcButton,
     ModusWcIcon,
     ModusWcSwitch,
     ModusWcTooltip,
-    ModusWcUtilityPanel,
   ],
   templateUrl: './matching-comparison-step.component.html',
   styleUrls: ['./matching-comparison-step.component.scss'],
@@ -71,6 +67,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly stepLoadingService = inject(FileProcessingStepLoadingService);
+  private readonly permissionService = inject(FileProcessingPermissionService);
 
   private readonly previousSelectedRowIndex = signal<number | null>(null);
 
@@ -79,6 +76,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   readonly statusLabels = COMPARISON_PRODUCT_STATUS_LABEL;
   protected readonly ComparisonProductStatus = ComparisonProductStatus;
   readonly pageSize = 20;
+  readonly isReadOnly = this.permissionService.isReadOnly;
 
   private readonly DEFAULT_COMPARISON_FILTER = new Set([ComparisonProductStatus.Updated, ComparisonProductStatus.New]);
   private readonly ALL_COMPARISON_STATUSES = new Set([
@@ -119,10 +117,11 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
 
   readonly isSaving = signal(false);
   readonly isFirstLoadDone = signal(false);
+  readonly totalItems = signal(0);
   private readonly fileProcessingJob = toSignal(this.fileProcessingFacade.fileProcessingJob$, { initialValue: null });
 
   readonly isContinueDisabled = computed(
-    () => this.isSaving() || this.fileProcessingJob()?.status === FileJobStatus.Completed
+    () => this.isSaving() || this.fileProcessingJob()?.status === FileJobStatus.Completed || this.isReadOnly()
   );
   readonly hasDraftSave = signal(false);
 
@@ -135,11 +134,16 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   }
 
   readonly panelOpen = signal(false);
+  readonly panelWidth = signal(576);
+
   readonly selectedRowIndex = signal<number | null>(null);
   readonly pkColumns = signal<{ caption: string; dataField: string }[]>([]);
   readonly columns = signal<{ caption: string; dataField: string }[]>([]);
   readonly dynamicColumns = signal<{ caption: string; dataField: string }[]>([]);
   readonly showChangedOnly = signal(false);
+  readonly isChangedOnlyToggleDisabled = computed(
+    () => !this.activeComparisonFilter().has(ComparisonProductStatus.Updated)
+  );
   private readonly currentPageRows = signal<ComparisonGridRow[]>([]);
   private readonly changedColumnNames = computed(
     () =>
@@ -160,31 +164,37 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
     return [...this.pkColumns(), ...this.columns().filter((col) => changed.has(col.dataField))];
   });
 
-  readonly changedRowIndexes = computed(() =>
-    this.currentPageRows().flatMap((row, index) => (row.status === ComparisonProductStatus.Updated ? [index] : []))
+  readonly navigableRowIndexes = computed(() =>
+    this.currentPageRows().flatMap((row, index) =>
+      row.status === ComparisonProductStatus.Updated || row.status === ComparisonProductStatus.New ? [index] : []
+    )
   );
-
   readonly selectedRow = signal<ComparisonGridRow | null>(null);
-  readonly panelChangeRows = computed(() =>
-    (this.selectedRow()?.attributes ?? [])
-      .filter((a) => a.changed)
+  readonly panelChangeRows = computed(() => {
+    const row = this.selectedRow();
+    if (!row) {
+      return [];
+    }
+
+    return row.attributes
+      .filter((a) => row.status === ComparisonProductStatus.New || a.changed)
       .map((a) => ({
         column: a.name,
         before: a.beforeValue,
         after: a.afterValue,
-      }))
-  );
+      }));
+  });
   private readonly currentChangedPosition = computed(() => {
     const index = this.selectedRowIndex();
     if (index === null) {
       return -1;
     }
-    return this.changedRowIndexes().indexOf(index);
+    return this.navigableRowIndexes().indexOf(index);
   });
   readonly isPrevDisabled = computed(() => this.currentChangedPosition() <= 0);
   readonly isNextDisabled = computed(() => {
     const pos = this.currentChangedPosition();
-    return pos < 0 || pos >= this.changedRowIndexes().length - 1;
+    return pos < 0 || pos >= this.navigableRowIndexes().length - 1;
   });
 
   readonly dataSource = new CustomStore({
@@ -217,6 +227,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
               this.currentPageRows.set(rows);
               this.stepLoadingService.markLoaded();
               this.isFirstLoadDone.set(true);
+              this.totalItems.set(results.products.totalItems);
 
               return {
                 data: rows,
@@ -259,6 +270,12 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
         this.dataGrid()?.instance?.refresh();
       }
     });
+
+    effect(() => {
+      if (this.isChangedOnlyToggleDisabled() && untracked(this.showChangedOnly)) {
+        this.showChangedOnly.set(false);
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -283,7 +300,10 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   }
 
   onRowClick(event: RowClickEvent<ComparisonGridRow>): void {
-    if (event.rowType === 'data' && event.data.status === ComparisonProductStatus.Updated) {
+    if (
+      event.rowType === 'data' &&
+      (event.data.status === ComparisonProductStatus.Updated || event.data.status === ComparisonProductStatus.New)
+    ) {
       this.selectedRowIndex.set(event.rowIndex);
       this.selectedRow.set(event.data);
       this.panelOpen.set(true);
@@ -298,7 +318,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
 
   onPanelNavigate(isNext: boolean): void {
     const offset = isNext ? 1 : -1;
-    const target = this.changedRowIndexes()[this.currentChangedPosition() + offset];
+    const target = this.navigableRowIndexes()[this.currentChangedPosition() + offset];
     if (target !== undefined) {
       this.selectedRowIndex.set(target);
       this.selectedRow.set(this.currentPageRows()[target]);

@@ -108,6 +108,16 @@ export const selectHasMappingChanged = createSelector(
   (fileMapping, originalFileMapping) => fileMapping !== originalFileMapping
 );
 
+export const selectOriginalPrimaryKeyTargetFields = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.originalPrimaryKeyTargetFields
+);
+
+export const selectOriginalCalculations = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.originalCalculations
+);
+
 export const selectFileProcessingJob = createSelector(
   selectFileProcessingState,
   (state: FileProcessingState) => state.fileProcessingJob
@@ -139,3 +149,29 @@ export const selectCalculationChanges = createSelector(
   selectFileProcessingState,
   (state: FileProcessingState) => state.calculationChanges
 );
+
+export const selectAddedCalculationRows = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.addedCalculationRows
+);
+
+export const selectDismissedCalculationFields = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.dismissedCalculationFields
+);
+
+export const selectHasBusinessRulesChanged = createSelector(
+  selectPrimaryKeyTargetFields,
+  selectOriginalPrimaryKeyTargetFields,
+  selectAddedCalculationRows,
+  selectDismissedCalculationFields,
+  (pkFields, originalPkFields, addedRows, dismissedFields) => {
+    const pkChanged =
+      pkFields.length !== originalPkFields.length || !pkFields.every((f) => originalPkFields.includes(f));
+    const hasAddedRows = !!addedRows.length;
+    const hasDismissedFields = !!dismissedFields.length;
+    return pkChanged || hasAddedRows || hasDismissedFields;
+  }
+);
+
+export const selectUsers = createSelector(selectFileProcessingState, (state: FileProcessingState) => state.users);

@@ -3,7 +3,5 @@ import { QuantityNames } from './quantity-names';
 
 @Injectable({ providedIn: 'root' })
 export class QuantitiesUnitTypeMapping {
-  countTypeQuantities = [
-    QuantityNames.count
-  ];
+  countTypeQuantities = [QuantityNames.count];
 }

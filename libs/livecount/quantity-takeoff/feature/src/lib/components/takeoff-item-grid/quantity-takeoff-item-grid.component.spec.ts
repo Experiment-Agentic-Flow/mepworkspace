@@ -1,6 +1,7 @@
 import { GridViewsApi } from '@hcworkspace/shared/estimating/grid-views/api';
 import {
   CustomPropertiesFacade,
+  MergePropertiesFacade,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
   ConnectFileItem,
@@ -16,6 +17,8 @@ import { signal, provideZoneChangeDetection } from '@angular/core';
 import { BehaviorSubject, EMPTY, of, Subject, take } from 'rxjs';
 import {
   ConnectFilePsetDefinition,
+  MergePropertiesDetail,
+  MergePropertiesSourceType,
   OriginType,
   PsetDefinition,
   QuantityTakeoffItem,
@@ -35,7 +38,13 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { CommonModule } from '@angular/common';
 import { clearSelectedAnnotation, CORE_CONNECT_FILE_ITEM_ATTRIBUTES } from '../../constants/constants';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { ActivePropertiesInfo, Model3D, PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import {
+  ActivePropertiesInfo,
+  Model3D,
+  PropertyInfo,
+  PropertyOrigin,
+  PropertyType,
+} from '@hcworkspace/livecount/models/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -47,6 +56,7 @@ import { QuantityTakeoffGridsCoordinatorService } from '../../services/quantity-
 import { AddTakeoffWorkflow } from '../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../services/quantity-takeoff-grids-new-row-management.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MergeTakeoffItemsButtonComponent } from '../merge-takeoff-items/merge-takeoff-items-button/merge-takeoff-items-button.component';
 
 jest.mock('jquery', () => {
   return {
@@ -64,7 +74,9 @@ let fixture: ComponentFixture<TakeoffItemGridComponent>;
 let component: TakeoffItemGridComponent;
 let gridConfig: jest.Mocked<Partial<TakeoffItemGridConfig>>;
 let translocoService: jest.Mocked<Partial<TranslocoService>>;
-let quantityTakeoffManagerFacade: jest.Mocked<Partial<QuantityTakeoffManagerFacade>>;
+let quantityTakeoffManagerFacade: jest.Mocked<Partial<QuantityTakeoffManagerFacade>> & {
+  selectedRows: jest.MockedFunction<() => ConnectFileItem[]>;
+};
 let toastService: jest.Mocked<Partial<MepToastService>>;
 let dialogService: jest.Mocked<Partial<MepDialogService>>;
 let mepGridViewsApiService: Partial<GridViewsApi>;
@@ -84,6 +96,7 @@ let canvasManager: jest.Mocked<Partial<CanvasManager>>;
 let drawingsApi: DrawingsApi;
 let featureFlagsApi: jest.Mocked<FeatureFlagsApi>;
 let customPropertiesFacade: CustomPropertiesFacade;
+let mergePropertiesFacade: MergePropertiesFacade;
 
 describe(TakeoffItemGridComponent.name, () => {
   beforeEach(async () => {
@@ -127,7 +140,6 @@ describe(TakeoffItemGridComponent.name, () => {
     quantityTakeoffManagerFacade = {
       loadTakeoffManager$: new Subject<any>(),
       takeoffManagerLoadedSuccess$: new Subject<any>(),
-      isPropertyChangesetRemoved$: new Subject<boolean>(),
       connectModelsDataProcessed$: new Subject<boolean>(),
       addTakeoffEntryResponse$: new Subject<{
         isSuccess: boolean;
@@ -135,17 +147,15 @@ describe(TakeoffItemGridComponent.name, () => {
       deleteTakeoffEntriesResponse$: new Subject<{
         isSuccess: boolean;
       }>(),
-      getPropertyCellDataToReset$: new Subject<{ fieldName: string; takeoffData: ConnectFileItem }>(),
-      isElementResetting$: new Subject<boolean>(),
-      elementResetCompleted: jest.fn(),
+      resetProperty$: new Subject<any>(),
+      resetPropertyResponse$: new Subject<{ isSuccess: boolean }>(),
       rowsSelected: jest.fn(),
       clearRowsSelection: jest.fn(),
       setCurrentGridState: jest.fn(),
       isDrawingSelected$: new Subject<boolean>(),
-      rowsSelected$: new Subject<any>(),
       clearRowsSelection$: new Subject<any>(),
       selectedRows$: new Subject<QuantityTakeoffItem[]>(),
-      selectedRows: jest.fn().mockReturnValue([]),
+      selectedRows: jest.fn((): ConnectFileItem[] => []).mockReturnValue([]),
       set3DView: jest.fn(),
       processModelUpdates: jest.fn(),
       setFieldsToProject: jest.fn(),
@@ -197,7 +207,7 @@ describe(TakeoffItemGridComponent.name, () => {
           versions: [],
         },
       ]),
-    };
+    } as any;
     modelsApi = {
       updateModels: jest.fn(),
     };
@@ -242,6 +252,13 @@ describe(TakeoffItemGridComponent.name, () => {
       saveCustomProperties: jest.fn(),
     });
 
+    mergePropertiesFacade = MockService(MergePropertiesFacade, {
+      mergedProperties: signal([]),
+      saveMergedPropertySuccess$: EMPTY,
+      saveMergedPropertyFailure$: EMPTY,
+      saveMergedProperty: jest.fn(),
+    });
+
     const quantityTakeoffGridsCoordinatorService = MockService(QuantityTakeoffGridsCoordinatorService, {
       activeAddTakeoffWorkflow$: EMPTY,
     });
@@ -250,7 +267,12 @@ describe(TakeoffItemGridComponent.name, () => {
 
     await TestBed.configureTestingModule({
       imports: [CommonModule],
-      declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent), MockDirective(MEPTemplateDirective)],
+      declarations: [
+        TakeoffItemGridComponent,
+        MockComponent(MEPGridComponent),
+        MockComponent(MergeTakeoffItemsButtonComponent),
+        MockDirective(MEPTemplateDirective),
+      ],
       providers: [
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacade },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
@@ -281,6 +303,7 @@ describe(TakeoffItemGridComponent.name, () => {
           useValue: { getFlagStatus: jest.fn().mockReturnValue(() => false) },
         },
         { provide: CustomPropertiesFacade, useFactory: () => customPropertiesFacade },
+        { provide: MergePropertiesFacade, useFactory: () => mergePropertiesFacade },
         provideMockStore({ initialState: {} }),
         provideZoneChangeDetection(),
       ],
@@ -303,7 +326,6 @@ describe(TakeoffItemGridComponent.name, () => {
 
   describe('ngOnInit', () => {
     it('should set grid edited to false', () => {
-
       component.ngOnInit();
 
       expect(mepGridViewsApiService.setGridEdited).toHaveBeenCalledWith(false);
@@ -438,6 +460,7 @@ describe(TakeoffItemGridComponent.name, () => {
               type: 5,
               modelName: 'Model 1',
               modelId: 'model1',
+              propertyOrigin: PropertyOrigin.Model3D,
             },
             {
               id: 'XDim,IfcRectangleProfile_model1',
@@ -446,6 +469,7 @@ describe(TakeoffItemGridComponent.name, () => {
               type: 0,
               modelName: 'Model 1',
               modelId: 'model1',
+              propertyOrigin: PropertyOrigin.Model3D,
             },
           ];
           const result = (component as any).convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, {
@@ -504,6 +528,7 @@ describe(TakeoffItemGridComponent.name, () => {
               type: PropertyType.StringValue,
               modelName: 'Model 1',
               modelId: 'model1',
+              propertyOrigin: PropertyOrigin.Model3D,
             },
           ]);
         });
@@ -564,6 +589,7 @@ describe(TakeoffItemGridComponent.name, () => {
               type: PropertyType.StringValue,
               modelName: 'Model 1',
               modelId: 'model1',
+              propertyOrigin: PropertyOrigin.Model3D,
             },
             {
               id: 'Width,IfcDimensions_model1',
@@ -572,6 +598,7 @@ describe(TakeoffItemGridComponent.name, () => {
               type: PropertyType.IntValue,
               modelName: 'Model 1',
               modelId: 'model1',
+              propertyOrigin: PropertyOrigin.Model3D,
             },
           ]);
         });
@@ -620,6 +647,7 @@ describe(TakeoffItemGridComponent.name, () => {
               type: 5,
               modelName: 'Model 1',
               modelId: 'model1',
+              propertyOrigin: PropertyOrigin.Model3D,
             },
             {
               id: 'XDim,IfcRectangleProfile_model1',
@@ -628,6 +656,7 @@ describe(TakeoffItemGridComponent.name, () => {
               type: 0,
               modelName: 'Model 1',
               modelId: 'model1',
+              propertyOrigin: PropertyOrigin.Model3D,
             },
           ];
           const result = (component as any).convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, model);
@@ -726,11 +755,15 @@ describe(TakeoffItemGridComponent.name, () => {
               estimateId: '1',
             };
 
-            component.gridOptions.onSelectionChanged({ currentDeselectedRowKeys: [], selectedRowsData: [row] } as any);
+            component.gridOptions.onSelectionChanged({
+              currentSelectedRowKeys: ['1'],
+              currentDeselectedRowKeys: [],
+              selectedRowsData: [row],
+            } as any);
 
             // this is just to test that the method being assigned is the component method
             expect(spy).toHaveBeenCalled();
-            expect(quantityTakeoffManagerFacade.rowsSelected).toHaveBeenCalledWith([row], null, false);
+            expect(quantityTakeoffManagerFacade.rowsSelected).toHaveBeenCalledWith([row], null);
           });
 
           it('should select the row and update the selected row data on clicking non-editable cells and enable Delete icon', (done) => {
@@ -743,10 +776,14 @@ describe(TakeoffItemGridComponent.name, () => {
               estimateId: '1',
             };
 
-            component.gridOptions.onSelectionChanged({ currentDeselectedRowKeys: [], selectedRowsData: [row] } as any);
+            component.gridOptions.onSelectionChanged({
+              currentSelectedRowKeys: ['1'],
+              currentDeselectedRowKeys: [],
+              selectedRowsData: [row],
+            } as any);
 
             expect(spy).toHaveBeenCalled();
-            expect(quantityTakeoffManagerFacade.rowsSelected).toHaveBeenCalledWith([row], null, false);
+            expect(quantityTakeoffManagerFacade.rowsSelected).toHaveBeenCalledWith([row], null);
 
             const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
             item.disableItem$.pipe(take(1)).subscribe((x) => {
@@ -756,12 +793,8 @@ describe(TakeoffItemGridComponent.name, () => {
             (quantityTakeoffManagerFacade.selectedRows$ as Subject<any>).next([row]);
           });
 
-          describe('multiselect mode', () => {
-            beforeEach(() => {
-              // isMultiselectEnabled is assigned once in the constructor, so we override it directly
-              (component as any).isMultiselectEnabled = () => true;
-              component['setUpGridOptions']();
-            });
+          describe('checkbox selection mode', () => {
+            beforeEach(() => {});
 
             it('should call itemsSelected with isSelected:true for each currentSelectedRowKey', () => {
               const coordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
@@ -1078,24 +1111,7 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         describe('createSelectionOptions', () => {
-          it('should NOT configure multiselect selection options when LC_3DQTO_Multiselect flag is disabled', () => {
-            (component as any)['isMultiselectEnabled'] = () => false;
-
-            component['setUpGridOptions']();
-
-            expect(component.gridOptions.selection).not.toEqual(
-              expect.objectContaining({
-                mode: 'multiple',
-                selectAllMode: 'allPages',
-                allowSelectAll: true,
-                showCheckBoxesMode: 'onClick',
-              })
-            );
-          });
-
-          it('should configure multiselect selection options when LC_3DQTO_Multiselect flag is enabled', () => {
-            (component as any)['isMultiselectEnabled'] = () => true;
-
+          it('should always configure checkbox selection options', () => {
             component['setUpGridOptions']();
 
             expect(component.gridOptions.selection).toEqual(
@@ -1263,6 +1279,24 @@ describe(TakeoffItemGridComponent.name, () => {
 
             expect((component.itemsGrid.dxGrid.dataSource as DataSource).reload).toHaveBeenCalledTimes(1);
             expect(endCustomLoadingSpy).toHaveBeenCalledTimes(1);
+          });
+        });
+
+        describe('mergeTakeoffItemsButton', () => {
+          it('should exist in the toolbar items', () => {
+            // Arrange / Act
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'mergeTakeoffItemsButton');
+
+            // Assert
+            expect(item).toBeDefined();
+          });
+
+          it('should have htmlTemplateRef defined', () => {
+            // Arrange / Act
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'mergeTakeoffItemsButton');
+
+            // Assert
+            expect(item.htmlTemplateRef).toBeDefined();
           });
         });
 
@@ -1601,141 +1635,55 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(selectedTakeoffIdSpy).toHaveBeenCalledWith('1');
         });
 
-        it('should begin loader on the property reset click', () => {
+        it('should begin loader when resetProperty$ emits', () => {
           const beginLoadingSpy = jest.fn();
           (component.itemsGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
             beginCustomLoading: beginLoadingSpy,
           } as any);
-          (
-            quantityTakeoffManagerFacade.getPropertyCellDataToReset$ as Subject<{
-              fieldName: string;
-              takeoffData: ConnectFileItem;
-            }>
-          ).next({
-            fieldName: 'count',
-            takeoffData: { id: 'item1', count: { value: '1' } } as ConnectFileItem,
-          });
+
+          (quantityTakeoffManagerFacade.resetProperty$ as Subject<any>).next({});
 
           expect(beginLoadingSpy).toHaveBeenCalled();
           expect(component.loaderEnabled).toBeTruthy();
         });
 
-        it('should end loader and reload the grid when the property is resetted', fakeAsync(() => {
+        it('should end loader and refresh the grid when resetPropertyResponse$ emits (success)', () => {
           const endLoadingSpy = jest.fn();
           component.itemsGrid = {
             dxGrid: {
               instance: {
                 refresh: jest.fn(),
-                instance: jest.fn().mockReturnValue({
-                  endCustomLoading: endLoadingSpy,
-                } as any),
+                instance: jest.fn().mockReturnValue({ endCustomLoading: endLoadingSpy } as any),
               },
             },
           } as any;
-          const dataSource = {
-            reload: jest.fn().mockReturnValue(Promise.resolve()),
-          } as any;
-          component.takeoffItems = dataSource;
 
-          // With combineLatest, we need both observables to emit
-          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
-          // Emit false for isElementResetting$ to simulate a regular item reset
-          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(false);
+          (quantityTakeoffManagerFacade.resetPropertyResponse$ as Subject<{ isSuccess: boolean }>).next({
+            isSuccess: true,
+          });
 
-          tick(100);
           expect(endLoadingSpy).toHaveBeenCalled();
-          expect(dataSource.reload).toHaveBeenCalledTimes(1);
           expect(component.itemsGrid.dxGrid.instance.refresh).toHaveBeenCalled();
-        }));
+        });
 
-        it('should reload grid when property changeset is removed and element is not currently resetting', fakeAsync(() => {
+        it('should end loader and refresh the grid when resetPropertyResponse$ emits (failure)', () => {
           const endLoadingSpy = jest.fn();
           component.itemsGrid = {
             dxGrid: {
               instance: {
                 refresh: jest.fn(),
-                instance: jest.fn().mockReturnValue({
-                  endCustomLoading: endLoadingSpy,
-                } as any),
+                instance: jest.fn().mockReturnValue({ endCustomLoading: endLoadingSpy } as any),
               },
             },
           } as any;
-          const dataSource = {
-            reload: jest.fn().mockReturnValue(Promise.resolve()),
-          } as any;
-          component.takeoffItems = dataSource;
 
-          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
-          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(false);
+          (quantityTakeoffManagerFacade.resetPropertyResponse$ as Subject<{ isSuccess: boolean }>).next({
+            isSuccess: false,
+          });
 
-          tick(100);
           expect(endLoadingSpy).toHaveBeenCalled();
-          expect(dataSource.reload).toHaveBeenCalledTimes(1);
           expect(component.itemsGrid.dxGrid.instance.refresh).toHaveBeenCalled();
-        }));
-
-        it('should not reload the dataSource when property changeset is not removed', fakeAsync(() => {
-          const dataSource = {
-            reload: jest.fn().mockReturnValue(Promise.resolve()),
-          } as any;
-          component.takeoffItems = dataSource;
-
-          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(false);
-          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(false);
-          tick(100);
-
-          expect(dataSource.reload).not.toHaveBeenCalled();
-        }));
-
-        it('should not reload the dataSource when element is still resetting', fakeAsync(() => {
-          const dataSource = {
-            reload: jest.fn().mockReturnValue(Promise.resolve()),
-          } as any;
-          component.takeoffItems = dataSource;
-
-          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
-          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(true);
-          tick(100);
-
-          expect(dataSource.reload).not.toHaveBeenCalled();
-        }));
-
-        it('should wait for both observables to emit before handling reset', fakeAsync(() => {
-          const endLoadingSpy = jest.fn();
-          component.itemsGrid = {
-            dxGrid: {
-              instance: {
-                refresh: jest.fn(),
-                instance: jest.fn().mockReturnValue({
-                  endCustomLoading: endLoadingSpy,
-                } as any),
-              },
-            },
-          } as any;
-          const dataSource = {
-            reload: jest.fn().mockReturnValue(Promise.resolve()),
-          } as any;
-          component.takeoffItems = dataSource;
-
-          // Emit only the first observable
-          (quantityTakeoffManagerFacade.isPropertyChangesetRemoved$ as Subject<boolean>).next(true);
-
-          tick(100);
-
-          // Nothing should happen yet
-          expect(endLoadingSpy).not.toHaveBeenCalled();
-          expect(dataSource.reload).not.toHaveBeenCalled();
-
-          // Now emit the second observable
-          (quantityTakeoffManagerFacade.isElementResetting$ as Subject<boolean>).next(false);
-
-          tick(100);
-
-          // Now the action should be performed
-          expect(endLoadingSpy).toHaveBeenCalled();
-          expect(dataSource.reload).toHaveBeenCalledTimes(1);
-          expect(component.itemsGrid.dxGrid.instance.refresh).toHaveBeenCalled();
-        }));
+        });
 
         it('should end custom loading when takeoff manager is loaded', () => {
           const endLoadingSpy = jest.fn();
@@ -1787,23 +1735,11 @@ describe(TakeoffItemGridComponent.name, () => {
 
             expect(nextSpy).toHaveBeenCalled();
           });
-        });
 
-        describe('handleItemDelete', () => {
-          it('should set deleteItem to the provided event value', () => {
-            const eventValue = true;
+          it('should clear row selection on destroy', () => {
+            fixture.destroy();
 
-            component.updateIsOnlyRemainingElement(eventValue);
-
-            expect(component.isOnlyRemainingElement).toBe(eventValue);
-          });
-
-          it('should set deleteItem to false when event value is false', () => {
-            const eventValue = false;
-
-            component.updateIsOnlyRemainingElement(eventValue);
-
-            expect(component.isOnlyRemainingElement).toBe(eventValue);
+            expect(quantityTakeoffManagerFacade.clearRowsSelection).toHaveBeenCalled();
           });
         });
 
@@ -1992,45 +1928,6 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(setFieldsToProjectSpy).toHaveBeenCalledWith(CORE_CONNECT_FILE_ITEM_ATTRIBUTES);
 
       // Verify data source is reloaded
-      expect(reloadSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should exclude rowSelector column from fieldsToProject when multiselect is disabled (single-select mode)', () => {
-      const dataSource = new DataSource({ load: () => Promise.resolve([]) });
-
-      component.itemsGrid = { dxGrid: null } as any;
-      component.itemsGrid.dxGrid = {
-        dataSource: dataSource,
-        instance: {
-          getVisibleColumns: jest.fn().mockReturnValue([]),
-        },
-      } as any;
-
-      // Set the rowSelector id on gridConfig
-      (component as any).gridConfig.rowSelector = 'rowSelectorColumn';
-
-      // isMultiselectEnabled() is already false by default (FeatureFlagsApi mock returns () => false)
-      // rowSelector is visible (isHidden: false) but must be excluded in single-select mode
-      const activeColumnsList = [
-        { id: 'itemDescription', name: 'Item Description', isHidden: false },
-        { id: 'rowSelectorColumn', name: 'Row Selector', isHidden: false }, // visible but excluded in single-select
-        { id: 'count', name: 'Count', isHidden: false },
-      ];
-
-      const setFieldsToProjectSpy = jest.spyOn(quantityTakeoffManagerFacade, 'setFieldsToProject');
-      const reloadSpy = jest.spyOn(dataSource, 'reload');
-
-      const expectedFieldsToProject = [
-        ...CORE_CONNECT_FILE_ITEM_ATTRIBUTES,
-        'itemDescription',
-        'count',
-        // 'rowSelectorColumn' must NOT appear — excluded because isMultiselectEnabled() is false
-      ];
-
-      component['initializeSubscriptions']();
-      component['activeColumnsListChange$'].next(activeColumnsList);
-
-      expect(setFieldsToProjectSpy).toHaveBeenCalledWith(expectedFieldsToProject);
       expect(reloadSpy).toHaveBeenCalledTimes(1);
     });
   });
@@ -3442,23 +3339,20 @@ describe(TakeoffItemGridComponent.name, () => {
       requestAnimationFrame(() => {
         const defaultView = spySetDefaultView.mock.calls[1][0];
         expect(defaultView.gridConfig.columns[0]).toEqual(
-          expect.objectContaining({ dataField: 'rowSelector', name: 'rowSelector', visible: true })
-        );
-        expect(defaultView.gridConfig.columns[1]).toEqual(
           expect.objectContaining({ dataField: 'productName,model1', name: 'productName,model1', visible: false })
         );
-        expect(defaultView.gridConfig.columns[2]).toEqual(
+        expect(defaultView.gridConfig.columns[1]).toEqual(
           expect.objectContaining({
             dataField: 'another3DColumn1,model1',
             name: 'another3DColumn1,model1',
             visible: true,
           })
         );
-        expect(defaultView.gridConfig.columns[3]).toEqual(
+        expect(defaultView.gridConfig.columns[2]).toEqual(
           expect.objectContaining({ dataField: 'anotherColumn', name: 'anotherColumn', visible: true })
         );
 
-        expect(defaultView.gridConfig.columns[4]).toEqual(
+        expect(defaultView.gridConfig.columns[3]).toEqual(
           expect.objectContaining({
             dataField: 'another3DColumn2,model1',
             name: 'another3DColumn2,model1',
@@ -3592,14 +3486,20 @@ describe(TakeoffItemGridComponent.name, () => {
       const activatedDate = new Date('2024-01-15T10:00:00.000Z');
       component.activeColumnsList = [
         { id: 'existingColumn' },
-        { id: 'cp-001', name: 'Wall Thickness', isCustomProperty: true, type: PropertyType.Count, activatedDate } as any,
+        {
+          id: 'cp-001',
+          name: 'Wall Thickness',
+          propertyOrigin: PropertyOrigin.Custom,
+          type: PropertyType.Count,
+          activatedDate,
+        },
       ] as PropertyInfo[];
 
       takeoffManagerLoadedSuccessSubject.next({});
 
       requestAnimationFrame(() => {
         expect(gridConfig.getCustomPropertyColumnConfig).toHaveBeenCalledWith(
-          expect.objectContaining({ id: 'cp-001', isCustomProperty: true })
+          expect.objectContaining({ id: 'cp-001', propertyOrigin: PropertyOrigin.Custom })
         );
         expect(gridConfig.getPropertiesColumnConfiguration).not.toHaveBeenCalledWith('cp-001');
         expect(component.gridOptions.columns).toHaveLength(2);
@@ -3607,6 +3507,77 @@ describe(TakeoffItemGridComponent.name, () => {
       });
     });
 
+    it('should scroll grid to far right when scrollToEndAfterColumnUpdate is true', (done) => {
+      const scrollToSpy = jest.fn();
+      component.itemsGrid = {
+        dxGrid: {
+          instance: {
+            option: jest.fn(),
+            state: jest.fn(),
+            instance: jest.fn().mockReturnValue({ endCustomLoading: jest.fn() }),
+            getScrollable: jest.fn().mockReturnValue({
+              scrollTo: scrollToSpy,
+              scrollWidth: jest.fn().mockReturnValue(2000),
+            }),
+          },
+        },
+      } as any as MEPGridComponent;
+
+      component.gridOptions = {
+        columns: [{ dataField: 'existingColumn', name: 'existingColumn' }],
+      };
+      component.activeColumnsList = [{ id: 'existingColumn' }] as PropertyInfo[];
+      component.currentGridStateInfo = {
+        columns: [{ dataField: 'existingColumn', name: 'existingColumn', visible: true }],
+      };
+      component['scrollToEndAfterColumnUpdate'] = true;
+
+      takeoffManagerLoadedSuccessSubject.next({});
+
+      // First rAF applies the state, second rAF scrolls
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          expect(scrollToSpy).toHaveBeenCalledWith({ left: 2000 });
+          expect(component['scrollToEndAfterColumnUpdate']).toBe(false);
+          done();
+        });
+      });
+    });
+
+    it('should NOT scroll grid when scrollToEndAfterColumnUpdate is false', (done) => {
+      const scrollToSpy = jest.fn();
+      component.itemsGrid = {
+        dxGrid: {
+          instance: {
+            option: jest.fn(),
+            state: jest.fn(),
+            instance: jest.fn().mockReturnValue({ endCustomLoading: jest.fn() }),
+            getScrollable: jest.fn().mockReturnValue({
+              scrollTo: scrollToSpy,
+              scrollWidth: jest.fn().mockReturnValue(2000),
+            }),
+          },
+        },
+      } as any as MEPGridComponent;
+
+      component.gridOptions = {
+        columns: [{ dataField: 'existingColumn', name: 'existingColumn' }],
+      };
+      component.activeColumnsList = [{ id: 'existingColumn' }] as PropertyInfo[];
+      component.currentGridStateInfo = {
+        columns: [{ dataField: 'existingColumn', name: 'existingColumn', visible: true }],
+      };
+      component['scrollToEndAfterColumnUpdate'] = false;
+
+      takeoffManagerLoadedSuccessSubject.next({});
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          expect(scrollToSpy).not.toHaveBeenCalled();
+          done();
+        });
+      });
+    });
   });
 
   describe('selectedView$', () => {
@@ -3902,7 +3873,6 @@ describe(TakeoffItemGridComponent.name, () => {
           });
         });
       });
-
     });
 
     describe('Merge Takeoff Items feature flag', () => {
@@ -4036,36 +4006,153 @@ describe(TakeoffItemGridComponent.name, () => {
             done();
           });
         });
-      });
 
-      it('should have button disabled by default', () => {
-        // Arrange
-        const mergeTakeoffItemsButton = component.gridOptions.toolbarOptions.items.find(
-          (item) => item.id === 'mergeTakeoffItemsButton'
-        );
+        it('should disable button when less than 2 takeoff items are selected', (done) => {
+          // Arrange
+          const mergeTakeoffItemsButton = localComponent.gridOptions.toolbarOptions.items.find(
+            (item) => item.id === 'mergeTakeoffItemsButton'
+          );
 
-        // Act
-        const disableItemObservable = mergeTakeoffItemsButton.disableItem$;
+          // Subscribe first, then emit (Subject doesn't replay)
+          mergeTakeoffItemsButton.disableItem$.pipe(take(1)).subscribe((isDisabled) => {
+            expect(isDisabled).toBe(true);
+            done();
+          });
 
-        // Assert
-        expect(disableItemObservable).toBeDefined();
-        disableItemObservable.subscribe((isDisabled) => {
-          expect(isDisabled).toBe(true);
+          // Only 1 item selected (not enough for merge)
+          (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([
+            { id: '1', parentId: null } as QuantityTakeoffItem,
+          ]);
+        });
+
+        it('should enable button when 2+ takeoff items are selected', (done) => {
+          // Arrange
+          const mergeTakeoffItemsButton = localComponent.gridOptions.toolbarOptions.items.find(
+            (item) => item.id === 'mergeTakeoffItemsButton'
+          );
+
+          // Subscribe first, then emit
+          mergeTakeoffItemsButton.disableItem$.pipe(take(1)).subscribe((isDisabled) => {
+            expect(isDisabled).toBe(false);
+            done();
+          });
+
+          // 2 items selected (enough for merge)
+          (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([
+            { id: '1', parentId: null } as QuantityTakeoffItem,
+            { id: '2', parentId: null } as QuantityTakeoffItem,
+          ]);
+        });
+
+        it('should show enabled tooltip when 2+ takeoff items are selected', (done) => {
+          // Arrange
+          const mergeTakeoffItemsButton = localComponent.gridOptions.toolbarOptions.items.find(
+            (item) => item.id === 'mergeTakeoffItemsButton'
+          );
+
+          // Subscribe first, then emit
+          mergeTakeoffItemsButton.tooltipText$.pipe(take(1)).subscribe(() => {
+            expect(translocoService.translate).toHaveBeenCalledWith(
+              'quantityTakeoffFeature.mergeTakeoff.toolbarIconEnabledTooltip'
+            );
+            done();
+          });
+
+          (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([
+            { id: '1', parentId: null } as QuantityTakeoffItem,
+            { id: '2', parentId: null } as QuantityTakeoffItem,
+          ]);
+        });
+
+        it('should show disabled tooltip when less than 2 items selected', (done) => {
+          // Arrange
+          const mergeTakeoffItemsButton = localComponent.gridOptions.toolbarOptions.items.find(
+            (item) => item.id === 'mergeTakeoffItemsButton'
+          );
+
+          // Subscribe first, then emit
+          mergeTakeoffItemsButton.tooltipText$.pipe(take(1)).subscribe(() => {
+            expect(translocoService.translate).toHaveBeenCalledWith(
+              'quantityTakeoffFeature.mergeTakeoff.toolbarIconDisabledTooltip'
+            );
+            done();
+          });
+
+          (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([
+            { id: '1', parentId: null } as QuantityTakeoffItem,
+          ]);
+        });
+
+        it('should enable button when elements are in state but 2+ items without parentId exist', (done) => {
+          // Arrange - This tests that elements in state are filtered out
+          const mergeTakeoffItemsButton = localComponent.gridOptions.toolbarOptions.items.find(
+            (item) => item.id === 'mergeTakeoffItemsButton'
+          );
+
+          // Subscribe first, then emit
+          mergeTakeoffItemsButton.disableItem$.pipe(take(1)).subscribe((isDisabled) => {
+            expect(isDisabled).toBe(false);
+            done();
+          });
+
+          // 2 items + 1 element - button should be enabled because we have 2 items
+          (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([
+            { id: '1', parentId: null } as QuantityTakeoffItem,
+            { id: '2', parentId: null } as QuantityTakeoffItem,
+            { id: 'elem1', parentId: 'some-parent' } as QuantityTakeoffItem,
+          ]);
+        });
+
+        it('should disable button when only elements are selected', (done) => {
+          // Arrange
+          const mergeTakeoffItemsButton = localComponent.gridOptions.toolbarOptions.items.find(
+            (item) => item.id === 'mergeTakeoffItemsButton'
+          );
+
+          // Subscribe first, then emit
+          mergeTakeoffItemsButton.disableItem$.pipe(take(1)).subscribe((isDisabled) => {
+            expect(isDisabled).toBe(true);
+            done();
+          });
+
+          // Only elements, no items
+          (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([
+            { id: 'elem1', parentId: 'parent1' } as QuantityTakeoffItem,
+            { id: 'elem2', parentId: 'parent2' } as QuantityTakeoffItem,
+          ]);
         });
       });
 
-      it('should have correct tooltip text', () => {
+      it('should have button disabled when no rows selected', (done) => {
         // Arrange
-        const expectedTooltip = 'quantityTakeoffFeature.mergeTakeoff.toolbarIconDisabledTooltip';
-
-        // Act
         const mergeTakeoffItemsButton = component.gridOptions.toolbarOptions.items.find(
           (item) => item.id === 'mergeTakeoffItemsButton'
         );
 
-        // Assert
-        expect(mergeTakeoffItemsButton).toBeDefined();
-        expect(translocoService.translate).toHaveBeenCalledWith(expectedTooltip);
+        // Subscribe first, then emit
+        mergeTakeoffItemsButton.disableItem$.pipe(take(1)).subscribe((isDisabled) => {
+          expect(isDisabled).toBe(true);
+          done();
+        });
+
+        (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([]);
+      });
+
+      it('should have correct disabled tooltip text when no rows selected', (done) => {
+        // Arrange
+        const mergeTakeoffItemsButton = component.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'mergeTakeoffItemsButton'
+        );
+
+        // Subscribe first, then emit
+        mergeTakeoffItemsButton.tooltipText$.pipe(take(1)).subscribe(() => {
+          expect(translocoService.translate).toHaveBeenCalledWith(
+            'quantityTakeoffFeature.mergeTakeoff.toolbarIconDisabledTooltip'
+          );
+          done();
+        });
+
+        (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next([]);
       });
     });
   });
@@ -4344,7 +4431,13 @@ describe(TakeoffItemGridComponent.name, () => {
       component.previousActiveColumnsList = [{ id: 'column1' }] as PropertyInfo[];
 
       component.onColumnConfigurationApplied([
-        { id: 'cp-001', name: 'Wall Thickness', isCustomProperty: true, type: PropertyType.Count, activatedDate } as any,
+        {
+          id: 'cp-001',
+          name: 'Wall Thickness',
+          propertyOrigin: PropertyOrigin.Custom,
+          type: PropertyType.Count,
+          activatedDate,
+        } as PropertyInfo,
       ]);
 
       saveSuccessSubject.next({ customProperties: [] });
@@ -4370,8 +4463,13 @@ describe(TakeoffItemGridComponent.name, () => {
       };
 
       component.onColumnConfigurationApplied([
-        { id: 'column1', name: 'Column 1', isCustomProperty: false } as any,
-        { id: 'cp-new', name: 'New Custom Prop', isCustomProperty: true, type: PropertyType.Count } as any,
+        { id: 'column1', name: 'Column 1', propertyOrigin: PropertyOrigin.Model3D } as any,
+        {
+          id: 'cp-new',
+          name: 'New Custom Prop',
+          propertyOrigin: PropertyOrigin.Custom,
+          type: PropertyType.Count,
+        } as any,
       ]);
 
       saveFailureSubject.next({ error: 'fail' });
@@ -4413,7 +4511,13 @@ describe(TakeoffItemGridComponent.name, () => {
 
       component.onColumnConfigurationApplied([
         { id: 'column1', activatedDate: new Date() } as PropertyInfo,
-        { id: 'cp-existing', name: 'Existing Custom Prop', isCustomProperty: true, type: PropertyType.Count, activatedDate: new Date() } as any,
+        {
+          id: 'cp-existing',
+          name: 'Existing Custom Prop',
+          propertyOrigin: PropertyOrigin.Custom,
+          type: PropertyType.Count,
+          activatedDate: new Date(),
+        } as PropertyInfo,
       ]);
 
       // All custom properties are already in gridOptions — no save needed
@@ -4423,11 +4527,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
     it('should remove newly activated properties from inactiveColumnsList to prevent duplicates on next open', () => {
       // Arrange: parent starts with 3 inactive properties (stale in-memory state from initial load)
-      component.inactiveColumnsList = [
-        { id: 'prop1' },
-        { id: 'prop2' },
-        { id: 'prop3' },
-      ] as PropertyInfo[];
+      component.inactiveColumnsList = [{ id: 'prop1' }, { id: 'prop2' }, { id: 'prop3' }] as PropertyInfo[];
 
       // previousActiveColumnsList has 1 property; updatedActive has 2 (prop2 was just activated)
       component.previousActiveColumnsList = [{ id: 'existingProp' }] as PropertyInfo[];
@@ -4446,10 +4546,7 @@ describe(TakeoffItemGridComponent.name, () => {
       component.previousActiveColumnsList = [{ id: 'existingProp' }] as PropertyInfo[];
 
       // updatedActive adds a brand-new column that was never in inactiveColumnsList
-      component.onColumnConfigurationApplied([
-        { id: 'existingProp' },
-        { id: 'brandNewProp' },
-      ] as PropertyInfo[]);
+      component.onColumnConfigurationApplied([{ id: 'existingProp' }, { id: 'brandNewProp' }] as PropertyInfo[]);
 
       expect(component.inactiveColumnsList).toEqual([{ id: 'prop1' }, { id: 'prop2' }]);
     });
@@ -4471,10 +4568,7 @@ describe(TakeoffItemGridComponent.name, () => {
       component.inactiveColumnsList = [{ id: 'prop1' }, { id: 'prop2' }, { id: 'prop3' }] as PropertyInfo[];
       component.previousActiveColumnsList = [{ id: 'existingProp' }] as PropertyInfo[];
 
-      component.onColumnConfigurationApplied([
-        { id: 'existingProp' },
-        { id: 'prop1' },
-      ] as PropertyInfo[]);
+      component.onColumnConfigurationApplied([{ id: 'existingProp' }, { id: 'prop1' }] as PropertyInfo[]);
 
       // previousInactiveColumnsList must reflect the post-activation state so
       // onManagePropertiesDialogClosed restores to the correct snapshot
@@ -4482,8 +4576,7 @@ describe(TakeoffItemGridComponent.name, () => {
     });
   });
 
-  describe('constructor subscriptions (non-multiselect)', () => {
-    let rowsSelectedSubject: Subject<{ parentId: string | null}>;
+  describe('constructor subscriptions', () => {
     let clearRowsSelectionSubject: Subject<void>;
 
     const mockItemsGridWithDeselectAll = () =>
@@ -4492,9 +4585,7 @@ describe(TakeoffItemGridComponent.name, () => {
       }) as MEPGridComponent;
 
     beforeEach(() => {
-      rowsSelectedSubject = new Subject<{ parentId: string }>();
       clearRowsSelectionSubject = new Subject<void>();
-      (quantityTakeoffManagerFacade.rowsSelected$ as any) = rowsSelectedSubject.asObservable();
       (quantityTakeoffManagerFacade.clearRowsSelection$ as any) = clearRowsSelectionSubject.asObservable();
 
       estimatesApi.selectedEstimate$ = of({ id: 'estimate-1' } as any);
@@ -4509,18 +4600,6 @@ describe(TakeoffItemGridComponent.name, () => {
       fixture = TestBed.createComponent(TakeoffItemGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-    });
-
-    it('should call deselectAll when rowsSelected$ emits a truthy parentId', () => {
-      component.itemsGrid = mockItemsGridWithDeselectAll();
-      rowsSelectedSubject.next({ parentId: 'some-parent-id' });
-      expect(component.itemsGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(1);
-    });
-
-    it('should NOT call deselectAll when rowsSelected$ emits a falsy parentId', () => {
-      component.itemsGrid = mockItemsGridWithDeselectAll();
-      rowsSelectedSubject.next({ parentId: null });
-      expect(component.itemsGrid.dxGrid.instance.deselectAll).not.toHaveBeenCalled();
     });
 
     it('should call deselectAll when clearRowsSelection$ emits', () => {
@@ -4637,12 +4716,12 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should call deleteTakeoffEntries when dialog is confirmed with item rows', async () => {
       mockDxGridInstance();
 
-      const selectedItem: ConnectFileItem = { id: 'item-1', parentId: undefined } as any;
-      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([selectedItem]);
+      const selectedItem: QuantityTakeoffItem = { id: 'item-1', parentId: undefined, itemDescription: '' } as any;
+      quantityTakeoffManagerFacade.selectedRows.mockReturnValue([selectedItem]);
 
       clickDeleteButton();
       afterClosedSubject.next(true);
-      // deleteRowFromGrid is async: await resolveSelectedRows() + await computeUpdatedParents()
+      // deleteRowFromGrid is async because computeUpdatedParents is awaited.
       await flush();
 
       expect(quantityTakeoffManagerFacade.deleteTakeoffEntries).toHaveBeenCalledWith([selectedItem], []);
@@ -4651,9 +4730,13 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should call deleteTakeoffEntries with element rows and updated parents when dialog is confirmed', async () => {
       mockDxGridInstance();
 
-      const selectedElement: ConnectFileItem = { id: 'element-1', parentId: 'parent-1' } as any;
-      const updatedParent: ConnectFileItem = { id: 'parent-1', parentId: undefined } as any;
-      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([selectedElement]);
+      const selectedElement: QuantityTakeoffItem = {
+        id: 'element-1',
+        parentId: 'parent-1',
+        itemDescription: '',
+      } as any;
+      const updatedParent: QuantityTakeoffItem = { id: 'parent-1', parentId: undefined, itemDescription: '' } as any;
+      quantityTakeoffManagerFacade.selectedRows.mockReturnValue([selectedElement]);
       const dataSourceConfig = TestBed.inject(TakeoffItemDataSourceConfig);
       (dataSourceConfig.updateParentAfterElementChange as jest.Mock).mockResolvedValue(updatedParent);
 
@@ -4670,8 +4753,8 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should show success toast, reload data source, and clear selection when delete succeeds', async () => {
       mockDxGridInstance();
 
-      const selectedItem: ConnectFileItem = { id: 'item-1', parentId: undefined } as any;
-      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([selectedItem]);
+      const selectedItem: QuantityTakeoffItem = { id: 'item-1', parentId: undefined, itemDescription: '' } as any;
+      quantityTakeoffManagerFacade.selectedRows.mockReturnValue([selectedItem]);
 
       clickDeleteButton();
       afterClosedSubject.next(true);
@@ -4691,8 +4774,8 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should show error toast and not reload when delete fails', async () => {
       mockDxGridInstance();
 
-      const selectedItem: ConnectFileItem = { id: 'item-1', parentId: undefined } as any;
-      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([selectedItem]);
+      const selectedItem: QuantityTakeoffItem = { id: 'item-1', parentId: undefined, itemDescription: '' } as any;
+      quantityTakeoffManagerFacade.selectedRows.mockReturnValue([selectedItem]);
 
       clickDeleteButton();
       afterClosedSubject.next(true);
@@ -4704,33 +4787,24 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(dataSource.reload).not.toHaveBeenCalled();
     });
 
-    it('should include parent row when isOnlyRemainingElement is true in single-select mode', async () => {
-      mockDxGridInstance();
-
-      const parentRow: ConnectFileItem = { id: 'parent-1', parentId: undefined } as any;
-      const selectedElement: ConnectFileItem = { id: 'element-1', parentId: 'parent-1' } as any;
-      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([selectedElement]);
-      (component.itemsGrid.dxGrid.instance.byKey as jest.Mock).mockResolvedValue(parentRow);
-      component.isOnlyRemainingElement = true;
-
-      clickDeleteButton();
-      afterClosedSubject.next(true);
-      // byKey() is also async so needs an extra flush
-      await flush();
-      // parentRow is prepended making it an item row; element becomes its child → excluded from elementRows
-      expect(quantityTakeoffManagerFacade.deleteTakeoffEntries).toHaveBeenCalledWith([parentRow], []);
-    });
-
     it('should partition item rows and orphan element rows correctly', async () => {
       mockDxGridInstance();
 
-      const itemRow: ConnectFileItem = { id: 'item-1', parentId: undefined } as any;
-      const elementOfItem: ConnectFileItem = { id: 'element-1', parentId: 'item-1' } as any;
-      const orphanElement: ConnectFileItem = { id: 'element-2', parentId: 'other-parent' } as any;
-      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([itemRow, elementOfItem, orphanElement]);
+      const itemRow: QuantityTakeoffItem = { id: 'item-1', parentId: undefined, itemDescription: '' } as any;
+      const elementOfItem: QuantityTakeoffItem = { id: 'element-1', parentId: 'item-1', itemDescription: '' } as any;
+      const orphanElement: QuantityTakeoffItem = {
+        id: 'element-2',
+        parentId: 'other-parent',
+        itemDescription: '',
+      } as any;
+      quantityTakeoffManagerFacade.selectedRows.mockReturnValue([itemRow, elementOfItem, orphanElement]);
 
       const dataSourceConfig = TestBed.inject(TakeoffItemDataSourceConfig);
-      const updatedParent: ConnectFileItem = { id: 'other-parent', parentId: undefined } as any;
+      const updatedParent: QuantityTakeoffItem = {
+        id: 'other-parent',
+        parentId: undefined,
+        itemDescription: '',
+      } as any;
       (dataSourceConfig.updateParentAfterElementChange as jest.Mock).mockResolvedValue(updatedParent);
 
       clickDeleteButton();
@@ -4747,7 +4821,11 @@ describe(TakeoffItemGridComponent.name, () => {
 
   describe('appendCustomProperties', () => {
     const setupComponent = (customProperties: PsetDefinition[] = []) => {
-      customPropertiesFacade.customProperties = signal(customProperties);
+      Object.defineProperty(customPropertiesFacade, 'customProperties', {
+        value: signal(customProperties),
+        writable: true,
+        configurable: true,
+      });
       estimatesApi.selectedEstimate$ = of({ id: 'estimate-123' } as any);
       gridConfig.initializeConfigurations.mockReturnValue(Promise.resolve());
       gridConfig.getDataSourceConfiguration.mockReturnValue({
@@ -4772,7 +4850,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
       const col = component.activeColumnsList.find((c) => c.id === 'cp-001');
       expect(col).toBeDefined();
-      expect(col?.isCustomProperty).toBe(true);
+      expect(col?.propertyOrigin).toBe(PropertyOrigin.Custom);
       expect(col?.name).toBe('Wall Thickness');
     });
 
@@ -4793,11 +4871,23 @@ describe(TakeoffItemGridComponent.name, () => {
     });
 
     it('should add all custom properties when multiple are returned by the facade', () => {
-      const cp1: PsetDefinition = { id: 'cp-A', propertyName: 'PropA', pSetName: '', propertyType: 1 as any, activatedDate: new Date() };
-      const cp2: PsetDefinition = { id: 'cp-B', propertyName: 'PropB', pSetName: '', propertyType: 1 as any, activatedDate: new Date() };
+      const cp1: PsetDefinition = {
+        id: 'cp-A',
+        propertyName: 'PropA',
+        pSetName: '',
+        propertyType: 1 as any,
+        activatedDate: new Date(),
+      };
+      const cp2: PsetDefinition = {
+        id: 'cp-B',
+        propertyName: 'PropB',
+        pSetName: '',
+        propertyType: 1 as any,
+        activatedDate: new Date(),
+      };
       setupComponent([cp1, cp2]);
 
-      const customCols = component.activeColumnsList.filter((c) => c.isCustomProperty);
+      const customCols = component.activeColumnsList.filter((c) => c.propertyOrigin === PropertyOrigin.Custom);
       expect(customCols.length).toBe(2);
       expect(customCols.some((c) => c.id === 'cp-A')).toBe(true);
       expect(customCols.some((c) => c.id === 'cp-B')).toBe(true);
@@ -4806,8 +4896,361 @@ describe(TakeoffItemGridComponent.name, () => {
     it('should not add any custom property columns when the facade returns an empty array', () => {
       setupComponent([]);
 
-      expect(component.activeColumnsList.filter((c) => c.isCustomProperty)).toHaveLength(0);
+      expect(component.activeColumnsList.filter((c) => c.propertyOrigin === PropertyOrigin.Custom)).toHaveLength(0);
     });
+  });
+
+  describe('appendMergedProperties', () => {
+    const setupComponent = (mergedProperties: MergePropertiesDetail[] = []) => {
+      Object.defineProperty(mergePropertiesFacade, 'mergedProperties', {
+        value: signal(mergedProperties),
+        writable: true,
+        configurable: true,
+      });
+      estimatesApi.selectedEstimate$ = of({ id: 'estimate-123' } as any);
+      gridConfig.initializeConfigurations.mockReturnValue(Promise.resolve());
+      gridConfig.getDataSourceConfiguration.mockReturnValue({
+        reload: jest.fn().mockResolvedValue(undefined),
+        items: jest.fn().mockReturnValue([]),
+      } as unknown as DataSource);
+      quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
+      fixture = TestBed.createComponent(TakeoffItemGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    };
+
+    it('should add merged property columns from the facade signal on ngOnInit', () => {
+      const mp: MergePropertiesDetail = {
+        id: 'mp-001',
+        jobId: 'job-1',
+        name: 'Combined Length',
+        isActive: true,
+        dataType: 'LengthMeasure',
+        activatedDate: new Date(),
+        sources: [],
+      };
+      setupComponent([mp]);
+
+      const col = component.activeColumnsList.find((c) => c.id === 'mp-001');
+      expect(col).toBeDefined();
+      expect(col?.propertyOrigin).toBe(PropertyOrigin.Merged);
+      expect(col?.name).toBe('Combined Length');
+    });
+
+    it('should map dataType and activatedDate from MergePropertiesDetail', () => {
+      const activatedDate = new Date('2024-06-15');
+      const mp: MergePropertiesDetail = {
+        id: 'mp-002',
+        jobId: 'job-1',
+        name: 'Merged Area',
+        isActive: true,
+        dataType: 'AreaMeasure',
+        activatedDate,
+        sources: [],
+      };
+      setupComponent([mp]);
+
+      const col = component.activeColumnsList.find((c) => c.id === 'mp-002')!;
+      expect(col.type).toBe(PropertyType.AreaMeasure);
+      expect(col.activatedDate).toBe(activatedDate);
+    });
+
+    it('should add all merged properties when multiple are returned by the facade', () => {
+      const mp1: MergePropertiesDetail = {
+        id: 'mp-A',
+        jobId: 'job-1',
+        name: 'Merged A',
+        isActive: true,
+        dataType: 'LengthMeasure',
+        activatedDate: new Date(),
+        sources: [],
+      };
+      const mp2: MergePropertiesDetail = {
+        id: 'mp-B',
+        jobId: 'job-1',
+        name: 'Merged B',
+        isActive: true,
+        dataType: 'Count',
+        activatedDate: new Date(),
+        sources: [],
+      };
+      setupComponent([mp1, mp2]);
+
+      const mergedCols = component.activeColumnsList.filter((c) => c.propertyOrigin === PropertyOrigin.Merged);
+      expect(mergedCols.length).toBe(2);
+      expect(mergedCols.some((c) => c.id === 'mp-A')).toBe(true);
+      expect(mergedCols.some((c) => c.id === 'mp-B')).toBe(true);
+    });
+
+    it('should not add any merged property columns when the facade returns an empty array', () => {
+      setupComponent([]);
+
+      expect(component.activeColumnsList.filter((c) => c.propertyOrigin === PropertyOrigin.Merged)).toHaveLength(0);
+    });
+  });
+
+  describe('onMergePropertiesRequested', () => {
+    let saveMergedPropertySuccessSubject: Subject<{ mergedProperty: MergePropertiesDetail }>;
+    let saveMergedPropertyFailureSubject: Subject<any>;
+
+    const setupComponent = () => {
+      saveMergedPropertySuccessSubject = new Subject();
+      saveMergedPropertyFailureSubject = new Subject();
+
+      Object.defineProperty(mergePropertiesFacade, 'mergedProperties', {
+        value: signal([]),
+        writable: true,
+        configurable: true,
+      });
+      Object.defineProperty(mergePropertiesFacade, 'saveMergedPropertySuccess$', {
+        value: saveMergedPropertySuccessSubject.asObservable(),
+        writable: true,
+        configurable: true,
+      });
+      Object.defineProperty(mergePropertiesFacade, 'saveMergedPropertyFailure$', {
+        value: saveMergedPropertyFailureSubject.asObservable(),
+        writable: true,
+        configurable: true,
+      });
+
+      estimatesApi.selectedEstimate$ = of({ id: 'estimate-123' } as any);
+      gridConfig.initializeConfigurations.mockReturnValue(Promise.resolve());
+      gridConfig.getDataSourceConfiguration.mockReturnValue({
+        reload: jest.fn().mockResolvedValue(undefined),
+        items: jest.fn().mockReturnValue([]),
+      } as unknown as DataSource);
+      quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
+
+      fixture = TestBed.createComponent(TakeoffItemGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    };
+
+    it('should call saveMergedProperty on the facade with correct payload', fakeAsync(() => {
+      setupComponent();
+      flush();
+      component.selectedEstimateId = 'estimate-123';
+
+      const selectedProperties: PropertyInfo[] = [
+        {
+          id: 'prop1',
+          name: 'Length 1',
+          type: PropertyType.LengthMeasure,
+          propertyOrigin: PropertyOrigin.Model3D,
+          modelId: 'model-1',
+          setName: 'Set A',
+        },
+        { id: 'prop2', name: 'Length 2', type: PropertyType.LengthMeasure, propertyOrigin: PropertyOrigin.Custom },
+      ];
+
+      component.onMergePropertiesRequested({ mergedName: 'Combined', selectedProperties });
+
+      expect(mergePropertiesFacade.saveMergedProperty).toHaveBeenCalledWith(
+        expect.objectContaining({
+          jobId: 'estimate-123',
+          name: 'Combined',
+          isActive: true,
+          dataType: 'LengthMeasure',
+        })
+      );
+    }));
+
+    it('should map Model3D properties to sources with modelId and propertySetName', fakeAsync(() => {
+      setupComponent();
+      flush();
+
+      const selectedProperties: PropertyInfo[] = [
+        {
+          id: 'prop1',
+          name: 'Length 1',
+          type: PropertyType.LengthMeasure,
+          propertyOrigin: PropertyOrigin.Model3D,
+          modelId: 'model-1',
+          setName: 'Set A',
+        },
+        {
+          id: 'prop2',
+          name: 'Length 2',
+          type: PropertyType.LengthMeasure,
+          propertyOrigin: PropertyOrigin.Model3D,
+          modelId: 'model-2',
+          setName: 'Set B',
+        },
+      ];
+
+      component.onMergePropertiesRequested({ mergedName: 'Merged', selectedProperties });
+
+      const call = (mergePropertiesFacade.saveMergedProperty as jest.Mock).mock.calls[0][0];
+      expect(call.sources[0]).toEqual(
+        expect.objectContaining({
+          modelId: 'model-1',
+          propertySetName: 'Set A',
+          propName: 'Length 1',
+          sourceType: MergePropertiesSourceType.Model3D,
+          order: 0,
+        })
+      );
+      expect(call.sources[1]).toEqual(
+        expect.objectContaining({
+          modelId: 'model-2',
+          propertySetName: 'Set B',
+          propName: 'Length 2',
+          sourceType: MergePropertiesSourceType.Model3D,
+          order: 1,
+        })
+      );
+    }));
+
+    it('should map Custom properties to sources with id', fakeAsync(() => {
+      setupComponent();
+      flush();
+
+      const selectedProperties: PropertyInfo[] = [
+        { id: 'cp-1', name: 'Custom Prop', type: PropertyType.LengthMeasure, propertyOrigin: PropertyOrigin.Custom },
+        { id: 'cp-2', name: 'Custom Prop 2', type: PropertyType.LengthMeasure, propertyOrigin: PropertyOrigin.Custom },
+      ];
+
+      component.onMergePropertiesRequested({ mergedName: 'Merged Custom', selectedProperties });
+
+      const call = (mergePropertiesFacade.saveMergedProperty as jest.Mock).mock.calls[0][0];
+      expect(call.sources[0]).toEqual(
+        expect.objectContaining({
+          id: 'cp-1',
+          propName: 'Custom Prop',
+          sourceType: MergePropertiesSourceType.CustomProperty,
+          order: 0,
+        })
+      );
+    }));
+
+    it('should map default properties (no origin) to sources with propName as id', fakeAsync(() => {
+      setupComponent();
+      flush();
+
+      const selectedProperties: PropertyInfo[] = [
+        { id: 'count', name: 'Count', type: PropertyType.Count },
+        { id: 'count2', name: 'Count 2', type: PropertyType.Count },
+      ];
+
+      component.onMergePropertiesRequested({ mergedName: 'Merged Count', selectedProperties });
+
+      const call = (mergePropertiesFacade.saveMergedProperty as jest.Mock).mock.calls[0][0];
+      expect(call.sources[0]).toEqual(
+        expect.objectContaining({
+          propName: 'count',
+          sourceType: MergePropertiesSourceType.Default,
+          order: 0,
+        })
+      );
+    }));
+
+    it('should show success toast and apply merged property to columns on save success', fakeAsync(() => {
+      setupComponent();
+      flush();
+      const toastService = TestBed.inject(MepToastService);
+      jest.spyOn(toastService, 'success');
+
+      const selectedProperties: PropertyInfo[] = [
+        {
+          id: 'prop1',
+          name: 'Length 1',
+          type: PropertyType.LengthMeasure,
+          propertyOrigin: PropertyOrigin.Model3D,
+          modelId: 'model-1',
+          setName: 'Set A',
+        },
+        { id: 'prop2', name: 'Length 2', type: PropertyType.LengthMeasure, propertyOrigin: PropertyOrigin.Custom },
+      ];
+
+      component.onMergePropertiesRequested({ mergedName: 'Combined', selectedProperties });
+
+      const savedProperty: MergePropertiesDetail = {
+        id: 'saved-mp-1',
+        jobId: 'estimate-123',
+        name: 'Combined',
+        isActive: true,
+        dataType: 'LengthMeasure',
+        activatedDate: new Date(),
+        sources: [],
+      };
+
+      saveMergedPropertySuccessSubject.next({ mergedProperty: savedProperty });
+      tick();
+
+      expect(toastService.success).toHaveBeenCalled();
+      const mergedCol = component.activeColumnsList.find((c) => c.id === 'saved-mp-1');
+      expect(mergedCol).toBeDefined();
+      expect(mergedCol?.propertyOrigin).toBe(PropertyOrigin.Merged);
+      expect(mergedCol?.name).toBe('Combined');
+      expect(component['scrollToEndAfterColumnUpdate']).toBe(true);
+    }));
+
+    it('should hide source properties when merged property is saved successfully', fakeAsync(() => {
+      setupComponent();
+      flush();
+
+      component.activeColumnsList = [
+        { id: 'prop1', name: 'Length 1', type: PropertyType.LengthMeasure },
+        { id: 'prop2', name: 'Length 2', type: PropertyType.LengthMeasure },
+      ];
+
+      const selectedProperties: PropertyInfo[] = [
+        {
+          id: 'prop1',
+          name: 'Length 1',
+          type: PropertyType.LengthMeasure,
+          propertyOrigin: PropertyOrigin.Model3D,
+          modelId: 'm1',
+          setName: 'S1',
+        },
+        { id: 'prop2', name: 'Length 2', type: PropertyType.LengthMeasure, propertyOrigin: PropertyOrigin.Custom },
+      ];
+
+      component.onMergePropertiesRequested({ mergedName: 'Merged', selectedProperties });
+
+      saveMergedPropertySuccessSubject.next({
+        mergedProperty: {
+          id: 'mp-new',
+          jobId: 'j1',
+          name: 'Merged',
+          isActive: true,
+          dataType: 'LengthMeasure',
+          activatedDate: new Date(),
+          sources: [],
+        },
+      });
+      tick();
+
+      expect(component.activeColumnsList.find((c) => c.id === 'prop1')?.isHidden).toBe(true);
+      expect(component.activeColumnsList.find((c) => c.id === 'prop2')?.isHidden).toBe(true);
+    }));
+
+    it('should show error toast on save failure', fakeAsync(() => {
+      setupComponent();
+      flush();
+      const toastService = TestBed.inject(MepToastService);
+      jest.spyOn(toastService, 'error');
+
+      const selectedProperties: PropertyInfo[] = [
+        {
+          id: 'prop1',
+          name: 'Length 1',
+          type: PropertyType.LengthMeasure,
+          propertyOrigin: PropertyOrigin.Model3D,
+          modelId: 'm1',
+          setName: 'S1',
+        },
+        { id: 'prop2', name: 'Length 2', type: PropertyType.LengthMeasure, propertyOrigin: PropertyOrigin.Custom },
+      ];
+
+      component.onMergePropertiesRequested({ mergedName: 'Failed Merge', selectedProperties });
+
+      saveMergedPropertyFailureSubject.next({});
+      tick();
+
+      expect(toastService.error).toHaveBeenCalled();
+      expect(component['scrollToEndAfterColumnUpdate']).toBe(false);
+    }));
   });
 });
 

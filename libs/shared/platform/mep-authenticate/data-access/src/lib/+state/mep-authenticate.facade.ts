@@ -41,7 +41,10 @@ export class MepAuthenticateFacade {
   validAuthentication$ = this.store.select(mepAuthenticateQuery.validAuthentication);
   tokenRefreshSuccess$: Observable<void>;
 
-  constructor(private store: Store<{ auth: MepAuthenticateState }>, private actions$: Actions) {
+  constructor(
+    private store: Store<{ auth: MepAuthenticateState }>,
+    private actions$: Actions
+  ) {
     this.tokenRefreshSuccess$ = this.actions$.pipe(
       ofType(MepAuthenticateActions.MepAuthenticateActionTypes.TokenRefreshSuccess)
     );

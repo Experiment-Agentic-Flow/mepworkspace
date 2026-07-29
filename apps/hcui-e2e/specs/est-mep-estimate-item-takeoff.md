@@ -1,7 +1,5 @@
 # EstMep - Estimate Item Takeoff (UI) Test Plan
 
-Jira: HON-38253
-
 ## Application overview
 
 HCUI's Estimate detail page (`/estimate-takeoff`) opens when a user
@@ -13,20 +11,20 @@ the **Estimate Items grid** (line items belonging to the estimate) and the
 **Audit Trail grid** (one row per takeoff event).
 
 The **Create and Takeoff Estimate Item** side panel — opened from the
-Estimate Item tab's *Create Item* button — is the only entry point this
+Estimate Item tab's _Create Item_ button — is the only entry point this
 test exercises. It exposes many input fields; this scenario drives the
 six the audit trail surfaces directly (description + count + the four
 pricing / labor inputs):
 
-| Field           | Required | Notes                                                              |
-|-----------------|----------|--------------------------------------------------------------------|
-| Description     | Yes      | Free text. First focusable control on open.                        |
-| Count           | Yes      | Numeric. DevExtreme NumberBox; `valueChangeEvent="keyup"`.         |
-| Price           | No (in-scope) | Typed into `#takeoffPricingGrid`'s `data-test-field="price"` cell. |
-| Price Unit      | No (in-scope) | Typed into the `priceQuantity` cell of the pricing grid.       |
-| Labor           | No (in-scope) | Typed into `#takeoffLaborGrid`'s `data-test-field="labor"` cell. |
-| Labor Unit      | No (in-scope) | Typed into the `laborQuantity` cell of the labor grid.         |
-| Catalog Number, Sizes, Item Type, Manufacturer, WBS | No | All other fields are intentionally left at backend defaults for this scenario. |
+| Field                                               | Required      | Notes                                                                          |
+| --------------------------------------------------- | ------------- | ------------------------------------------------------------------------------ |
+| Description                                         | Yes           | Free text. First focusable control on open.                                    |
+| Count                                               | Yes           | Numeric. DevExtreme NumberBox; `valueChangeEvent="keyup"`.                     |
+| Price                                               | No (in-scope) | Typed into `#takeoffPricingGrid`'s `data-test-field="price"` cell.             |
+| Price Unit                                          | No (in-scope) | Typed into the `priceQuantity` cell of the pricing grid.                       |
+| Labor                                               | No (in-scope) | Typed into `#takeoffLaborGrid`'s `data-test-field="labor"` cell.               |
+| Labor Unit                                          | No (in-scope) | Typed into the `laborQuantity` cell of the labor grid.                         |
+| Catalog Number, Sizes, Item Type, Manufacturer, WBS | No            | All other fields are intentionally left at backend defaults for this scenario. |
 
 The **Audit Trail** grid (`#auditTrailGrid`) renders 21 columns by default
 for the NA Electrical region. Two additional column groups exist but are
@@ -48,8 +46,9 @@ by every Estimate-detail UI scenario)
 
 **Worker-scoped fixture:** `sharedTakeoffEstimate` (in
 `src/fixtures/index.ts`) provisions the Trimble Connect project + Estimate
-+ LayersTree via the platform APIs once per worker, so the UI test starts
-from a deterministic blank Estimate.
+
+- LayersTree via the platform APIs once per worker, so the UI test starts
+  from a deterministic blank Estimate.
 
 **Pre-conditions**
 
@@ -75,20 +74,20 @@ from a deterministic blank Estimate.
    grid's `onRowDblClick` dispatches `loadAndSelectEstimate(id)`; the
    orchestration effect routes to `/estimate-takeoff` (or to
    `/takeoff-options` if the Estimate has no drawings, in which case the
-   test clicks the *Continue without drawings* button to reach
+   test clicks the _Continue without drawings_ button to reach
    `/estimate-takeoff`).
 4. Click the **Estimate Item** tab (`#estimateTakeoffCustomItem`) on the
    left sidebar.
 5. Register a `page.waitForResponse(...)` listener for
    `POST /estimatelineitem/v1/{estimateId}/components/create` **before**
-   any action that could trigger the POST — race-prevention pattern
-   from HON-38228. In this spec the POST is fired later by the
+   any action that could trigger the POST — race-prevention pattern. 
+   In this spec the POST is fired later by the
    **Commit** click (step 8), but registering the listener here, before
    the Create Item click in step 6, keeps the registration safely ahead
    of any panel auto-save / pre-commit network activity that might
    fire the POST sooner than expected.
-6. Click the **Create Item** button. The *Create and Takeoff Estimate
-   Item* side panel opens.
+6. Click the **Create Item** button. The _Create and Takeoff Estimate
+   Item_ side panel opens.
 7. Fill the panel via `CreateTakeoffItemPanelPage.fillForm`:
    - **Description**: `E2E-LineItem-<run-id>` (unique per invocation —
      `Date.now().toString(36)` + random suffix).
@@ -120,31 +119,31 @@ from a deterministic blank Estimate.
 
   Text columns:
 
-  | Column                                  | Expected value      |
-  |-----------------------------------------|---------------------|
-  | `itemDescription`                       | `E2E-LineItem-<run-id>` |
-  | `catalog`                               | `Estimate Items` (translated from `Catalog.Custom` + `!isAssembly`) |
-  | `catalogNumber`                         | `""`                |
-  | `sizeString`                            | `""`                |
-  | `componentProperties.installationType`  | `""`                |
-  | `manufacturer`                          | `""`                |
-  | `componentProperties.material`          | `""`                |
-  | `componentProperties.color`             | `""`                |
-  | `componentProperties.finish`            | `""`                |
-  | `drawingId`                             | `No drawing`        |
-  | `origin`                                | `Manual`            |
+  | Column                                 | Expected value                                                      |
+  | -------------------------------------- | ------------------------------------------------------------------- |
+  | `itemDescription`                      | `E2E-LineItem-<run-id>`                                             |
+  | `catalog`                              | `Estimate Items` (translated from `Catalog.Custom` + `!isAssembly`) |
+  | `catalogNumber`                        | `""`                                                                |
+  | `sizeString`                           | `""`                                                                |
+  | `componentProperties.installationType` | `""`                                                                |
+  | `manufacturer`                         | `""`                                                                |
+  | `componentProperties.material`         | `""`                                                                |
+  | `componentProperties.color`            | `""`                                                                |
+  | `componentProperties.finish`           | `""`                                                                |
+  | `drawingId`                            | `No drawing`                                                        |
+  | `origin`                               | `Manual`                                                            |
 
   Numeric columns (compared via `Number(...)`; empty cells are treated
   as `0` so the diff stays readable):
 
-  | Column                | Expected value | Why                                            |
-  |-----------------------|----------------|------------------------------------------------|
-  | `count`               | `5`            | Count typed in step 7.                         |
-  | `length`              | `0`            | Read-only / empty for count-based items.       |
-  | `unitPrice`           | `20`           | Price typed in step 7.                         |
-  | `priceQuantity`       | `100`          | Price Unit typed in step 7.                    |
-  | `labor`               | `2`            | Labor typed in step 7.                         |
-  | `laborQuantity`       | `50`           | Labor Unit typed in step 7.                    |
+  | Column          | Expected value | Why                                      |
+  | --------------- | -------------- | ---------------------------------------- |
+  | `count`         | `5`            | Count typed in step 7.                   |
+  | `length`        | `0`            | Read-only / empty for count-based items. |
+  | `unitPrice`     | `20`           | Price typed in step 7.                   |
+  | `priceQuantity` | `100`          | Price Unit typed in step 7.              |
+  | `labor`         | `2`            | Labor typed in step 7.                   |
+  | `laborQuantity` | `50`           | Labor Unit typed in step 7.              |
 
   Derived columns (`netPrice`, `priceTotal`, `laborTotal`,
   `discountMultiplier`) are **not** asserted here because their formulas
@@ -168,7 +167,7 @@ from a deterministic blank Estimate.
 
 - **Derived audit-trail columns** (`netPrice`, `priceTotal`,
   `laborTotal`, `discountMultiplier`) — formula varies by region and
-  locale formatting; out of scope here. See *Expected outcomes* above.
+  locale formatting; out of scope here. See _Expected outcomes_ above.
 - **WBS column verification** — values depend on the test customer's WBS
   forest and are not deterministic across environments.
 - **`metadata.createdDate` column** — hidden by default; verifying it

@@ -18,6 +18,7 @@ import { StepStrategyRegistryService } from '../../services/step-strategy-regist
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
 import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
+import { FileProcessingPermissionService } from '../../services/file-processing-permission.service';
 
 const AI_FIELD = 'AiField';
 const DEFAULT_FIELD = 'DefaultField';
@@ -47,6 +48,7 @@ describe('MappingStepComponent', () => {
   let getFileMappingFailure$: Subject<void>;
   let mockFacade: Partial<FileProcessingFacade>;
   let mockNavigationService: jest.Mocked<FileProcessingNavigationService>;
+  let mockPermissionService: { isReadOnly: jest.Mock };
 
   const mockActivatedRoute = {
     parent: {
@@ -96,6 +98,10 @@ describe('MappingStepComponent', () => {
       resetSkipGuard: jest.fn(),
     } as unknown as jest.Mocked<FileProcessingNavigationService>;
 
+    mockPermissionService = {
+      isReadOnly: jest.fn().mockReturnValue(false),
+    };
+
     await TestBed.configureTestingModule({
       imports: [MappingStepComponent],
       providers: [
@@ -106,6 +112,7 @@ describe('MappingStepComponent', () => {
         FileProcessingToastService,
         FileProcessingStepLoadingService,
         { provide: FileProcessingNavigationService, useValue: mockNavigationService },
+        { provide: FileProcessingPermissionService, useValue: mockPermissionService },
       ],
     }).compileComponents();
 
@@ -247,6 +254,10 @@ describe('MappingStepComponent', () => {
         confirmSaveFileMappingSuccess$: EMPTY,
         fileProcessingJob$: EMPTY,
         hasMappingChanged$: new BehaviorSubject<boolean>(false).asObservable(),
+        getTargetFieldsSuccess$: new Subject<void>().asObservable() as any,
+        getTargetFieldsFailure$: new Subject<void>().asObservable() as any,
+        getFileMappingSuccess$: new Subject<void>().asObservable() as any,
+        getFileMappingFailure$: new Subject<void>().asObservable() as any,
         getTargetFields: jest.fn(),
         getFileMapping: jest.fn(),
         clearFileMapping: jest.fn(),
@@ -271,6 +282,7 @@ describe('MappingStepComponent', () => {
               resetSkipGuard: jest.fn(),
             },
           },
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
         ],
       }).compileComponents();
 
@@ -355,84 +367,238 @@ describe('MappingStepComponent', () => {
       expect(component.rowDropdownItemsMap().size).toBe(0);
     });
 
-    it('should include only ignore group and default group when row has no suggested fields', () => {
+    it('should include only ignore group and default group when row has no suggested fields', async () => {
       originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
       fixture.detectChanges();
 
-      const groups = component.rowDropdownItemsMap().get('Source');
+      const groups = await component.rowDropdownItemsMap().get('Source')!.load();
 
       expect(groups).toHaveLength(2);
       expect(groups[0].items).toContainEqual(IGNORE_TARGET_FIELD);
       expect(groups[1].items).toEqual([defaultField, requiredField, { name: AI_FIELD, required: false }]);
     });
 
-    it('should include Suggested group when row has suggested fields', () => {
+    it('should include Suggested group when row has suggested fields', async () => {
       originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [aiSuggested] })] });
       fixture.detectChanges();
 
-      const groups = component.rowDropdownItemsMap().get('Source');
+      const groups = await component.rowDropdownItemsMap().get('Source')!.load();
 
       expect(groups).toHaveLength(3);
       expect(groups[1].key).toBe('Suggested');
       expect(groups[1].items).toEqual([{ ...aiSuggested, required: false }]);
     });
 
-    it('should remove ai suggested fields from the default group', () => {
+    it('should remove ai suggested fields from the default group', async () => {
       originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [aiSuggested] })] });
       fixture.detectChanges();
 
-      const remainingNames = component.rowDropdownItemsMap().get('Source')[2].items.map((i: TargetField) => i.name);
+      const groups = await component.rowDropdownItemsMap().get('Source')!.load();
+      const remainingNames = groups[2].items.map((i: TargetField) => i.name);
 
       expect(remainingNames).not.toContain(AI_FIELD);
       expect(remainingNames).toContain(DEFAULT_FIELD);
     });
 
-    it('should enrich ai suggested field with required true from defaults', () => {
+    it('should enrich ai suggested field with required true from defaults', async () => {
       const requiredSuggested: SuggestedTargetField = { name: 'RequiredField', confidence: 80 };
       originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [requiredSuggested] })] });
       fixture.detectChanges();
 
-      expect(component.rowDropdownItemsMap().get('Source')[1].items[0].required).toBe(true);
+      const groups = await component.rowDropdownItemsMap().get('Source')!.load();
+
+      expect(groups[1].items[0].required).toBe(true);
     });
 
-    it('should include ai suggested field even if not present in defaults', () => {
+    it('should include ai suggested field even if not present in defaults', async () => {
       const unknownSuggested: SuggestedTargetField = { name: 'UnknownField', confidence: 95 };
       originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [unknownSuggested] })] });
       fixture.detectChanges();
 
-      expect(component.rowDropdownItemsMap().get('Source')).toHaveLength(3);
-      const suggestedGroup = component.rowDropdownItemsMap().get('Source')[1];
-      expect(suggestedGroup.items[0].name).toBe('UnknownField');
-      expect(suggestedGroup.items[0].required).toBe(false);
+      const groups = await component.rowDropdownItemsMap().get('Source')!.load();
+
+      expect(groups).toHaveLength(3);
+      expect(groups[1].items[0].name).toBe('UnknownField');
+      expect(groups[1].items[0].required).toBe(false);
     });
 
-    it('should treat null suggestedTargetFields as empty and return 2 groups', () => {
+    it('should treat null suggestedTargetFields as empty and return 2 groups', async () => {
       originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: null as any })] });
       fixture.detectChanges();
 
-      expect(component.rowDropdownItemsMap().get('Source')).toHaveLength(2);
+      const groups = await component.rowDropdownItemsMap().get('Source')!.load();
+
+      expect(groups).toHaveLength(2);
     });
 
-    it('should compute independent groups per row', () => {
+    it('should compute independent groups per row', async () => {
       const row0 = makeRow({ sourceField: 'Row0', suggestedTargetFields: [aiSuggested] });
       const row1 = makeRow({ sourceField: 'Row1', suggestedTargetFields: [] });
       originalFileMapping$.next({ fileId: 'f1', mappings: [row0, row1] });
       fixture.detectChanges();
 
-      expect(component.rowDropdownItemsMap().get('Row0')).toHaveLength(3);
-      expect(component.rowDropdownItemsMap().get('Row1')).toHaveLength(2);
+      const groupsRow0 = await component.rowDropdownItemsMap().get('Row0')!.load();
+      const groupsRow1 = await component.rowDropdownItemsMap().get('Row1')!.load();
+
+      expect(groupsRow0).toHaveLength(3);
+      expect(groupsRow1).toHaveLength(2);
     });
 
-    it('should not recompute when fileMapping changes', () => {
+    it('should not recompute the DataSource when fileMapping changes', () => {
       originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [aiSuggested] })] });
       fileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [aiSuggested] })] });
       fixture.detectChanges();
 
-      const itemsBefore = component.rowDropdownItemsMap().get('Source');
+      const datasourceBefore = component.rowDropdownItemsMap().get('Source');
       fileMapping$.next({ fileId: 'f1', mappings: [makeRow({ targetFields: ['SomeChange'] })] });
       fixture.detectChanges();
 
-      expect(component.rowDropdownItemsMap().get('Source')).toBe(itemsBefore);
+      expect(component.rowDropdownItemsMap().get('Source')).toBe(datasourceBefore);
+    });
+
+    describe('search behavior', () => {
+      it('should return all groups when search value is empty', async () => {
+        originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [aiSuggested] })] });
+        fixture.detectChanges();
+        const dataSource = component.rowDropdownItemsMap().get('Source')!;
+
+        const groups = await dataSource.load();
+
+        expect(groups).toHaveLength(3);
+        expect(groups[0].items).toContainEqual(expect.objectContaining({ name: IGNORE_TARGET_FIELD.name }));
+      });
+
+      it('should return Ignore field prepended to matching items when search finds results', async () => {
+        originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
+        fixture.detectChanges();
+        const dataSource = component.rowDropdownItemsMap().get('Source')!;
+        dataSource.searchValue(DEFAULT_FIELD);
+
+        const groups = await dataSource.load();
+
+        const allItems = groups.flatMap((g: any) => g.items);
+        expect(allItems.some((i: any) => i.name === IGNORE_TARGET_FIELD.name)).toBe(true);
+        expect(allItems.some((i: any) => i.name === DEFAULT_FIELD)).toBe(true);
+      });
+
+      it('should return empty array and hide Ignore field when search matches nothing', async () => {
+        originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
+        fixture.detectChanges();
+        const dataSource = component.rowDropdownItemsMap().get('Source')!;
+        dataSource.searchValue('zzznomatch');
+
+        const groups = await dataSource.load();
+
+        expect(groups).toHaveLength(0);
+      });
+
+      it('should be case-insensitive when filtering items', async () => {
+        originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
+        fixture.detectChanges();
+        const dataSource = component.rowDropdownItemsMap().get('Source')!;
+        dataSource.searchValue(DEFAULT_FIELD.toUpperCase());
+
+        const groups = await dataSource.load();
+
+        expect(groups.length).toBeGreaterThan(0);
+        const allItems = groups.flatMap((g: any) => g.items);
+        expect(allItems.some((i: any) => i.name === DEFAULT_FIELD)).toBe(true);
+      });
+
+      it('should resolve a known field via byKey', async () => {
+        originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
+        fixture.detectChanges();
+        const dataSource = component.rowDropdownItemsMap().get('Source')!;
+
+        const result = await dataSource.store().byKey(DEFAULT_FIELD);
+
+        expect(result).toEqual(expect.objectContaining({ name: DEFAULT_FIELD }));
+      });
+
+      it('should return a fallback item via byKey for an unknown key', async () => {
+        originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
+        fixture.detectChanges();
+        const dataSource = component.rowDropdownItemsMap().get('Source')!;
+
+        const result = await dataSource.store().byKey('NonExistentField');
+
+        expect(result).toEqual({ name: 'NonExistentField', required: false });
+      });
+    });
+  });
+
+  describe('getTargetFieldData()', () => {
+    const defaultField: TargetField = { name: DEFAULT_FIELD, required: false };
+    const requiredField: TargetField = { name: 'RequiredField', required: true };
+    const aiSuggested: SuggestedTargetField = { name: AI_FIELD, confidence: 90 };
+
+    beforeEach(() => {
+      targetFields$.next([defaultField, requiredField, { name: AI_FIELD, required: false }]);
+    });
+
+    it('should return null when sourceField is not found in rowDropdownItemsMap', () => {
+      originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
+      fixture.detectChanges();
+
+      expect(component.getTargetFieldData('NonExistentSource', DEFAULT_FIELD)).toBeNull();
+    });
+
+    it('should return null when originalFileMapping is null', () => {
+      expect(component.getTargetFieldData('Source', DEFAULT_FIELD)).toBeNull();
+    });
+
+    it('should return the field when found in the default group', () => {
+      originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
+      fixture.detectChanges();
+
+      const result = component.getTargetFieldData('Source', DEFAULT_FIELD);
+
+      expect(result).toEqual(defaultField);
+    });
+
+    it('should return the field when found in the Suggested group', () => {
+      originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [aiSuggested] })] });
+      fixture.detectChanges();
+
+      const result = component.getTargetFieldData('Source', AI_FIELD);
+
+      expect(result).toEqual({ ...aiSuggested, required: false });
+    });
+
+    it('should return IGNORE_TARGET_FIELD when targetFieldName matches', () => {
+      originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
+      fixture.detectChanges();
+
+      const result = component.getTargetFieldData('Source', IGNORE_TARGET_FIELD.name);
+
+      expect(result).toEqual(IGNORE_TARGET_FIELD);
+    });
+
+    it('should return null when targetFieldName does not match any field in any group', () => {
+      originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [aiSuggested] })] });
+      fixture.detectChanges();
+
+      expect(component.getTargetFieldData('Source', 'NonExistentField')).toBeNull();
+    });
+
+    it('should return the required field with correct required flag', () => {
+      originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
+      fixture.detectChanges();
+
+      const result = component.getTargetFieldData('Source', 'RequiredField');
+
+      expect(result).toEqual(requiredField);
+      expect(result?.required).toBe(true);
+    });
+
+    it('should return suggested field enriched with required flag from defaults', () => {
+      const requiredSuggested: SuggestedTargetField = { name: 'RequiredField', confidence: 80 };
+      originalFileMapping$.next({ fileId: 'f1', mappings: [makeRow({ suggestedTargetFields: [requiredSuggested] })] });
+      fixture.detectChanges();
+
+      const result = component.getTargetFieldData('Source', 'RequiredField');
+
+      expect(result).toEqual({ ...requiredSuggested, required: true });
     });
   });
 
@@ -574,6 +740,19 @@ describe('MappingStepComponent', () => {
     });
   });
 
+  describe('onTagBoxClosed()', () => {
+    it('should call blur() on the event component', () => {
+      // Arrange
+      const blurSpy = jest.fn();
+
+      // Act
+      component.onTagBoxClosed({ component: { blur: blurSpy } });
+
+      // Assert
+      expect(blurSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('onTargetFieldsChanged()', () => {
     it('should not dispatch updateMappingRow when sourceField is not found', () => {
       fileMapping$.next({ fileId: 'f1', mappings: [makeRow()] });
@@ -597,7 +776,10 @@ describe('MappingStepComponent', () => {
     });
 
     it('should dispatch updateMappingRow only for the specified row', () => {
-      fileMapping$.next({ fileId: 'f1', mappings: [makeRow({ sourceField: 'Row0' }), makeRow({ sourceField: 'Row1', targetFields: ['Row1Field'] })] });
+      fileMapping$.next({
+        fileId: 'f1',
+        mappings: [makeRow({ sourceField: 'Row0' }), makeRow({ sourceField: 'Row1', targetFields: ['Row1Field'] })],
+      });
       fixture.detectChanges();
 
       component.onTargetFieldsChanged('Row0', ['OnlyForRow0']);
@@ -643,6 +825,27 @@ describe('MappingStepComponent', () => {
         0,
         expect.objectContaining({ targetFields: ['NewField'], ignored: false })
       );
+    });
+
+    it('should not dispatch updateMappingRow when value has the same content as current targetFields', () => {
+      fileMapping$.next({ fileId: 'f1', mappings: [makeRow({ targetFields: ['FieldA', 'FieldB'] })] });
+      fixture.detectChanges();
+
+      component.onTargetFieldsChanged('Source', ['FieldA', 'FieldB']);
+
+      expect(mockFacade.updateMappingRow).not.toHaveBeenCalled();
+    });
+
+    it('should not dispatch updateMappingRow when ignored row receives the same IGNORE value (spurious DX event)', () => {
+      fileMapping$.next({
+        fileId: 'f1',
+        mappings: [makeRow({ targetFields: [IGNORE_TARGET_FIELD.name], ignored: true })],
+      });
+      fixture.detectChanges();
+
+      component.onTargetFieldsChanged('Source', [IGNORE_TARGET_FIELD.name]);
+
+      expect(mockFacade.updateMappingRow).not.toHaveBeenCalled();
     });
 
     describe('origin detection', () => {
@@ -838,6 +1041,7 @@ describe('MappingStepComponent', () => {
             FileProcessingToastService,
             FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
+            { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           ],
         }).compileComponents();
 
@@ -876,6 +1080,7 @@ describe('MappingStepComponent', () => {
             FileProcessingToastService,
             FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
+            { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           ],
         }).compileComponents();
 
@@ -910,6 +1115,7 @@ describe('MappingStepComponent', () => {
             FileProcessingToastService,
             FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
+            { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           ],
         }).compileComponents();
 
@@ -942,6 +1148,7 @@ describe('MappingStepComponent', () => {
             FileProcessingToastService,
             FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
+            { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           ],
         }).compileComponents();
 
@@ -975,6 +1182,7 @@ describe('MappingStepComponent', () => {
             FileProcessingToastService,
             FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
+            { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
           ],
         }).compileComponents();
 
@@ -1128,7 +1336,7 @@ describe('MappingStepComponent', () => {
       const result = component.filteredMappingRows();
 
       expect(result).toHaveLength(2);
-      expect(result.map(r => r.sourceField)).toEqual(expect.arrayContaining(['Mapped', 'Unmapped']));
+      expect(result.map((r) => r.sourceField)).toEqual(expect.arrayContaining(['Mapped', 'Unmapped']));
     });
 
     it('should return all rows when all 3 filters are active', () => {

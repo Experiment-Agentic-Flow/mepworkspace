@@ -141,7 +141,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
       const columnConfigurations = definitions.getPropertiesColumnConfigurations(columnName, ' (ft)');
       expect(columnConfigurations.width).toEqual(85);
-      expect(columnConfigurations.dataField).toEqual(columnName +'.value');
+      expect(columnConfigurations.dataField).toEqual(columnName + '.value');
       expect(columnConfigurations.name).toEqual(columnName);
       expect(columnConfigurations.dataType).toEqual('number');
       expect(columnConfigurations.caption).toEqual('Length (ft)');
@@ -156,7 +156,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
 
     it('should set right alignment for quantitative properties (with unit suffix)', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      
+
       // Test quantitative property with unit suffix
       const quantitativeColumn = definitions.getPropertiesColumnConfigurations('NetSurfaceArea', ' (ft²)');
       expect(quantitativeColumn.alignment).toBe('right');
@@ -165,7 +165,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
 
     it('should set left alignment for descriptive properties (without unit suffix)', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      
+
       // Test descriptive property without unit suffix
       const descriptiveColumn = definitions.getPropertiesColumnConfigurations('Level', '');
       expect(descriptiveColumn.alignment).toBe('left');
@@ -549,164 +549,164 @@ describe('TakeoffItemGridColumnDefinition', () => {
   });
 
   describe('origin calculateDisplayValue', () => {
-  let columnDefinition: TakeoffItemGridColumnDefinition;
-  let translocoService: TranslocoService;
+    let columnDefinition: TakeoffItemGridColumnDefinition;
+    let translocoService: TranslocoService;
 
-  beforeEach(() => {
-    columnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
-    translocoService = TestBed.inject(TranslocoService);
-  });
+    beforeEach(() => {
+      columnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+      translocoService = TestBed.inject(TranslocoService);
+    });
 
-  const originTestCases = [
-    {
-      origin: OriginType.manual,
-      translatedValue: 'Manual',
-      expectedKey: 'quantityTakeoffFeature.origin.manual',
-      description: 'manual',
-    },
-    {
-      origin: OriginType.model3D,
-      translatedValue: '3D Model',
-      expectedKey: 'quantityTakeoffFeature.origin.model3D',
-      description: 'model3D',
-    },
-    {
-      origin: OriginType.varies,
-      translatedValue: 'Varies',
-      expectedKey: 'quantityTakeoffFeature.origin.varies',
-      description: 'varies',
-    },
-  ];
+    const originTestCases = [
+      {
+        origin: OriginType.manual,
+        translatedValue: 'Manual',
+        expectedKey: 'quantityTakeoffFeature.origin.manual',
+        description: 'manual',
+      },
+      {
+        origin: OriginType.model3D,
+        translatedValue: '3D Model',
+        expectedKey: 'quantityTakeoffFeature.origin.model3D',
+        description: 'model3D',
+      },
+      {
+        origin: OriginType.varies,
+        translatedValue: 'Varies',
+        expectedKey: 'quantityTakeoffFeature.origin.varies',
+        description: 'varies',
+      },
+    ];
 
-  originTestCases.forEach((testCase) => {
-    it(`should return translated "${testCase.description}" when origin is OriginType.${testCase.description}`, () => {
-      jest.spyOn(translocoService, 'translate').mockReturnValue(testCase.translatedValue);
+    originTestCases.forEach((testCase) => {
+      it(`should return translated "${testCase.description}" when origin is OriginType.${testCase.description}`, () => {
+        jest.spyOn(translocoService, 'translate').mockReturnValue(testCase.translatedValue);
 
+        const rowData = {
+          origin: testCase.origin,
+        };
+
+        const result = (columnDefinition.origin.calculateDisplayValue as Function)(rowData);
+
+        expect(result).toBe(testCase.translatedValue);
+        expect(translocoService.translate).toHaveBeenCalledWith(testCase.expectedKey);
+      });
+    });
+
+    it('should return undefined when origin does not match any OriginType', () => {
       const rowData = {
-        origin: testCase.origin,
+        origin: 'unknown',
       };
 
-      const result = (columnDefinition.origin.calculateDisplayValue as Function)(rowData);
+      const result = (columnDefinition.origin.calculateDisplayValue as Function)(rowData as any);
 
-      expect(result).toBe(testCase.translatedValue);
-      expect(translocoService.translate).toHaveBeenCalledWith(testCase.expectedKey);
+      expect(result).toBeUndefined();
     });
   });
 
-  it('should return undefined when origin does not match any OriginType', () => {
-    const rowData = {
-      origin: 'unknown',
-    };
-
-    const result = (columnDefinition.origin.calculateDisplayValue as Function)(rowData as any);
-
-    expect(result).toBeUndefined();
-  });
-  });
-
   describe('getPropertiesColumnConfigurations calculateDisplayValue', () => {
-  let columnDefinition: TakeoffItemGridColumnDefinition;
-  let translocoService: TranslocoService;
+    let columnDefinition: TakeoffItemGridColumnDefinition;
+    let translocoService: TranslocoService;
 
-  beforeEach(() => {
-    columnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
-    translocoService = TestBed.inject(TranslocoService);
+    beforeEach(() => {
+      columnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+      translocoService = TestBed.inject(TranslocoService);
+    });
+
+    it('should return translated "Varies" when property value equals "Varies"', () => {
+      const translatedValue = 'Varies (translated)';
+      jest.spyOn(translocoService, 'translate').mockReturnValue(translatedValue);
+
+      const columnName = 'Length,Dimensions';
+      const propertyColumn = columnDefinition.getPropertiesColumnConfigurations(columnName, ' (ft)');
+
+      const rowData = {
+        'Length,Dimensions': {
+          value: 'Varies',
+        },
+      };
+
+      const result = (propertyColumn.calculateDisplayValue as Function)(rowData);
+
+      expect(result).toBe(translatedValue);
+      expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.varies');
+    });
+
+    it('should return the actual numeric value when property value is not "Varies"', () => {
+      const columnName = 'Width,Dimensions';
+      const propertyColumn = columnDefinition.getPropertiesColumnConfigurations(columnName, ' (ft)');
+
+      const rowData = {
+        'Width,Dimensions': {
+          value: 10.5,
+        },
+      };
+
+      const result = (propertyColumn.calculateDisplayValue as Function)(rowData);
+
+      expect(result).toBe(10.5);
+    });
+
+    it('should return the actual string value when property value is not "Varies"', () => {
+      const columnName = 'Level,Identity Data';
+      const propertyColumn = columnDefinition.getPropertiesColumnConfigurations(columnName, '');
+
+      const rowData = {
+        'Level,Identity Data': {
+          value: 'First Floor',
+        },
+      };
+
+      const result = (propertyColumn.calculateDisplayValue as Function)(rowData);
+
+      expect(result).toBe('First Floor');
+    });
+
+    it('should return null when property value is null', () => {
+      const columnName = 'Height,Dimensions';
+      const propertyColumn = columnDefinition.getPropertiesColumnConfigurations(columnName, ' (ft)');
+
+      const rowData = {
+        'Height,Dimensions': {
+          value: null,
+        },
+      };
+
+      const result = (propertyColumn.calculateDisplayValue as Function)(rowData);
+
+      expect(result).toBeNull();
+    });
   });
-
-  it('should return translated "Varies" when property value equals "Varies"', () => {
-    const translatedValue = 'Varies (translated)';
-    jest.spyOn(translocoService, 'translate').mockReturnValue(translatedValue);
-    
-    const columnName = 'Length,Dimensions';
-    const propertyColumn = columnDefinition.getPropertiesColumnConfigurations(columnName, ' (ft)');
-    
-    const rowData = {
-      'Length,Dimensions': {
-        value: 'Varies',
-      },
-    };
-
-    const result = (propertyColumn.calculateDisplayValue as Function)(rowData);
-
-    expect(result).toBe(translatedValue);
-    expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.varies');
-  });
-
-  it('should return the actual numeric value when property value is not "Varies"', () => {
-    const columnName = 'Width,Dimensions';
-    const propertyColumn = columnDefinition.getPropertiesColumnConfigurations(columnName, ' (ft)');
-    
-    const rowData = {
-      'Width,Dimensions': {
-        value: 10.5,
-      },
-    };
-
-    const result = (propertyColumn.calculateDisplayValue as Function)(rowData);
-
-    expect(result).toBe(10.5);
-  });
-
-  it('should return the actual string value when property value is not "Varies"', () => {
-    const columnName = 'Level,Identity Data';
-    const propertyColumn = columnDefinition.getPropertiesColumnConfigurations(columnName, '');
-    
-    const rowData = {
-      'Level,Identity Data': {
-        value: 'First Floor',
-      },
-    };
-
-    const result = (propertyColumn.calculateDisplayValue as Function)(rowData);
-
-    expect(result).toBe('First Floor');
-  });
-
-  it('should return null when property value is null', () => {
-    const columnName = 'Height,Dimensions';
-    const propertyColumn = columnDefinition.getPropertiesColumnConfigurations(columnName, ' (ft)');
-    
-    const rowData = {
-      'Height,Dimensions': {
-        value: null,
-      },
-    };
-
-    const result = (propertyColumn.calculateDisplayValue as Function)(rowData);
-
-    expect(result).toBeNull();
-  });
-});
 
   describe('getCustomPropertyColumnConfiguration', () => {
     it('should set dataField as id + ".value"', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const column = definitions.getCustomPropertyColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
+      const column = definitions.getNon3DPropertiesColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
       expect(column.dataField).toBe('cp-001.value');
     });
 
     it('should set name as id', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const column = definitions.getCustomPropertyColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
+      const column = definitions.getNon3DPropertiesColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
       expect(column.name).toBe('cp-001');
     });
 
     it('should set caption as name + unitSuffix', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const column = definitions.getCustomPropertyColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
+      const column = definitions.getNon3DPropertiesColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
       expect(column.caption).toBe('Wall Thickness (ft)');
     });
 
     it('should set alignment: "right" and dataType: "number" when unitSuffix is non-empty', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const column = definitions.getCustomPropertyColumnConfiguration('cp-001', 'Length', ' (m)');
+      const column = definitions.getNon3DPropertiesColumnConfiguration('cp-001', 'Length', ' (m)');
       expect(column.alignment).toBe('right');
       expect(column.dataType).toBe('number');
     });
 
     it('should set alignment: "left" and dataType: "string" when unitSuffix is empty string', () => {
       const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const column = definitions.getCustomPropertyColumnConfiguration('cp-001', 'Category', '');
+      const column = definitions.getNon3DPropertiesColumnConfiguration('cp-001', 'Category', '');
       expect(column.alignment).toBe('left');
       expect(column.dataType).toBe('string');
     });
@@ -716,7 +716,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
         const translocoService = TestBed.inject(TranslocoService);
         jest.spyOn(translocoService, 'translate').mockReturnValue('Varies');
         const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-        const column = definitions.getCustomPropertyColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
+        const column = definitions.getNon3DPropertiesColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
 
         const result = (column.calculateDisplayValue as Function)({ 'cp-001': { value: 'Varies' } });
 
@@ -726,7 +726,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
 
       it('should return rowData[id]?.value for normal values', () => {
         const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-        const column = definitions.getCustomPropertyColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
+        const column = definitions.getNon3DPropertiesColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
 
         const result = (column.calculateDisplayValue as Function)({ 'cp-001': { value: 42.5 } });
 
@@ -735,7 +735,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
 
       it('should return undefined when property is absent from rowData', () => {
         const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-        const column = definitions.getCustomPropertyColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
+        const column = definitions.getNon3DPropertiesColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
 
         const result = (column.calculateDisplayValue as Function)({});
 
@@ -744,7 +744,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
 
       it('should return null when property value is null', () => {
         const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-        const column = definitions.getCustomPropertyColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
+        const column = definitions.getNon3DPropertiesColumnConfiguration('cp-001', 'Wall Thickness', ' (ft)');
 
         const result = (column.calculateDisplayValue as Function)({ 'cp-001': { value: null } });
 

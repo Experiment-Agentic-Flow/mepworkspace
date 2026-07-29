@@ -28,9 +28,7 @@
       } @else if (errorMessage() && projects().length === 0) {
         <div class="projects-toolbar-panel__error">
           <p>{{ errorMessage() }}</p>
-          <button class="projects-toolbar-panel__retry" type="button" (click)="retryRequested.emit()">
-            Retry
-          </button>
+          <button class="projects-toolbar-panel__retry" type="button" (click)="retryRequested.emit()">Retry</button>
         </div>
       } @else {
         <fabui-projects-filter-panel-content
@@ -58,6 +56,8 @@
       [showActiveState]="true"
       [buttonColor]="'tertiary'"
       [activeTool]="isOpen() ? 'filter' : null"
+      [toolBadges]="filterToolBadges()"
+      [toolTooltips]="filterToolTooltips()"
       (toolSelected)="onToolbarButtonClick($event)"
     ></fabui-toolbar>
   </div>

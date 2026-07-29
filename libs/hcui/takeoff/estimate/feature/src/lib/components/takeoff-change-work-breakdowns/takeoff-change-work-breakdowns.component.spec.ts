@@ -94,7 +94,7 @@ describe('TakeoffChangeWorkBreakdownsComponent', () => {
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
         { provide: TakeoffWbsBuilderService, useValue: takeoffWbsService },
         { provide: HcuiWbsApi, useValue: hcuiWbsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

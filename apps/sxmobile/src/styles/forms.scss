@@ -4,6 +4,7 @@ label {
   font-weight: $font-weight-bold;
 }
 
-input:focus, textarea:focus {
+input:focus,
+textarea:focus {
   touch-action: manipulation; /* Prevent zooming behavior */
 }

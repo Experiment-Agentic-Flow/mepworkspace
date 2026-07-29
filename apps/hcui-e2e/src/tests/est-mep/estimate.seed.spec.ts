@@ -8,7 +8,7 @@
  * Page-level seed for the Playwright Agents loop (planner -> generator ->
  * healer). Bootstraps the browser into the canonical "Estimate detail page,
  * Estimate Item tab" starting state every takeoff-type UI scenario operates
- * against (HON-38253 and follow-ups).
+ * against ( and follow-ups).
  *
  * What seed tests do
  * ------------------
@@ -39,11 +39,11 @@
  * not load the estimate.
  */
 
-import { test } from "../../fixtures/index";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { EstimatePage } from "../../pages/estimate.page";
+import { test } from '../../fixtures/index';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { EstimatePage } from '../../pages/estimate.page';
 
-test.describe("Estimate detail page seed", () => {
+test.describe('Estimate detail page seed', () => {
   // Sequential worst-case budget for the second test:
   //   goto()                  ≤  45 s  (15 s waitForResponse + 30 s nav)
   //   waitForEstimateRow()    ≤  90 s  (3 attempts with reload retries)
@@ -106,15 +106,10 @@ test.describe("Estimate detail page seed", () => {
    * helper already enforced the post-condition) and is deliberately
    * omitted.
    */
-  test("estimate grid shows the shared takeoff Estimate", async ({
-    page,
-    sharedTakeoffEstimate,
-  }) => {
+  test('estimate grid shows the shared takeoff Estimate', async ({ page, sharedTakeoffEstimate }) => {
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
   });
 
   /**
@@ -129,15 +124,10 @@ test.describe("Estimate detail page seed", () => {
    * `/takeoff-options` interstitial — `EstimatePage.waitForReady`
    * handles all three).
    */
-  test("lands on the Estimate Item tab of the shared takeoff Estimate", async ({
-    page,
-    sharedTakeoffEstimate,
-  }) => {
+  test('lands on the Estimate Item tab of the shared takeoff Estimate', async ({ page, sharedTakeoffEstimate }) => {
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
     await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);

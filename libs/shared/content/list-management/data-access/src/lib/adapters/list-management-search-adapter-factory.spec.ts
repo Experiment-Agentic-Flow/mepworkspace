@@ -54,12 +54,7 @@ describe('ListManagementSearchAdapterFactory', () => {
     const adapter = subject.createAdapter(listCategories, sourceFilters, searchFields);
 
     expect(adapter).toEqual(
-      new ListManagementSearchAdapter(
-        contentListManagementService,
-        listCategories,
-        sourceFilters,
-        searchFields,
-      )
+      new ListManagementSearchAdapter(contentListManagementService, listCategories, sourceFilters, searchFields)
     );
   });
 

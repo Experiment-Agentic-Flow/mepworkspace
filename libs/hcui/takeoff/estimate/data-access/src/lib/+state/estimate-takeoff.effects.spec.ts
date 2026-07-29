@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 import { NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
@@ -703,6 +703,54 @@ describe('EstimateTakeoffEffects', () => {
       expect(emits[0]).toEqual(EstimateTakeoffActions.typicalItemsLoadedSuccess());
     });
 
+    it('should preserve labor from in-memory annotated items and only add new server items not already in memory', () => {
+      const annotatedItemInMemory: EstimateLineItem = <any>{
+        id: 'annotated-item-1',
+        itemDescription: 'annotated pipe',
+        estimateId: '1',
+        annotationGroupId: 'group1',
+        labor: 5,
+        laborTotal: 50,
+        laborQuantity: 2,
+      };
+      const serverReturnedExistingItem: EstimateLineItem = <any>{
+        id: 'annotated-item-1',
+        itemDescription: 'annotated pipe',
+        estimateId: '1',
+        annotationGroupId: 'group1',
+        labor: 0,
+        laborTotal: 0,
+        laborQuantity: 0,
+      };
+      const newServerItem: EstimateLineItem = <any>{
+        id: 'new-server-item',
+        itemDescription: 'fitting',
+        estimateId: '1',
+        annotationGroupId: 'group1',
+        labor: 3,
+        laborTotal: 30,
+        laborQuantity: 1,
+      };
+      const lineItemsServerResponse = [serverReturnedExistingItem, newServerItem];
+      const annotationGroupIds = ['group1'];
+
+      const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+      selectedItemsSignalService.getSelectedItems = jest.fn().mockReturnValue([annotatedItemInMemory]);
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      estimateItemService.getItemsByAnnotationGroupIds = jest.fn().mockReturnValue(of(lineItemsServerResponse));
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.getItemsByAnnotationGroupIds$.subscribe((action) => emits.push(action));
+
+      actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds, estimateId: '1' }));
+
+      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([annotatedItemInMemory, newServerItem]);
+      expect(emits[0]).toEqual(EstimateTakeoffActions.typicalItemsLoadedSuccess());
+    });
+
     it('should dispatch estimateTakeoffError action and show error message on getItemsByAnnotationGroupIds when there is an error thrown by estimateItemService.getItemsByAnnotationGroupIds()', () => {
       const annotationGroupIds = ['annotationGroup1'];
       const estimateId = 'estimate-id-1';
@@ -777,6 +825,7 @@ describe('EstimateTakeoffEffects', () => {
 
       expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([
         <any>{ id: '12345', itemDescription: 'item1', estimateId: '1' },
+        { id: '485', itemDescription: 'item2', estimateId: '1', annotationGroupId: 'annotationGroup1' },
       ]);
       expect(emits[0]).toEqual(
         EstimateTakeoffActions.getItemsByAnnotationGroupIds({
@@ -911,6 +960,7 @@ describe('EstimateTakeoffEffects', () => {
         itemDescription: 'Old Assembly',
         catalog: Catalog.Custom,
         isAssembly: true,
+        assemblyType: AssemblyType.Count,
       };
       const childItem1: EstimateLineItem = {
         ...mockLineItem,
@@ -930,6 +980,7 @@ describe('EstimateTakeoffEffects', () => {
         itemId: 'new-item-id',
         itemDescription: 'New Assembly',
         catalog: Catalog.Assemblies,
+        assemblyType: AssemblyType.Count,
         isAssembly: true,
         children: [childItem1, childItem2],
       };
@@ -978,10 +1029,7 @@ describe('EstimateTakeoffEffects', () => {
 
       const serviceSpy = jest.spyOn(estimateItemService, 'replaceAssembly').mockReturnValue(
         of({
-          message: {
-            assemblyHeaderIds: ['assembly-id-1'],
-            newDescription: selectedReplacementAssembly.itemDescription,
-          },
+          assemblyHeaderIds: ['assembly-id-1'],
         })
       );
 
@@ -1016,12 +1064,17 @@ describe('EstimateTakeoffEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(serviceSpy).toHaveBeenCalledWith({
         estimateId: estimateId,
-        estimateLineItemId: 'assembly-id-1',
-        newDescription: 'New Assembly',
-        newItemId: 'new-item-id',
-        catalog: Catalog.Assemblies,
-        replaceAll: false,
-        components: [mappedComponent1, mappedComponent2],
+        body: {
+          lineItemId: 'assembly-id-1',
+          replaceAll: false,
+          replacementAssembly: {
+            description: 'New Assembly',
+            itemId: 'new-item-id',
+            catalog: Catalog.Assemblies,
+            assemblyType: AssemblyType.Count,
+            components: [mappedComponent1, mappedComponent2],
+          },
+        },
       });
 
       expect(toastSuccessSpy).toHaveBeenCalledTimes(1);
@@ -1036,6 +1089,7 @@ describe('EstimateTakeoffEffects', () => {
         itemId: 'old-item-id-3',
         itemDescription: 'Old Assembly 3',
         isAssembly: true,
+        assemblyType: AssemblyType.Length,
       };
       const childItem: EstimateLineItem = {
         ...mockLineItem,
@@ -1048,6 +1102,7 @@ describe('EstimateTakeoffEffects', () => {
         id: 'new-assembly-id-3',
         itemId: 'new-item-id-3',
         itemDescription: 'New Assembly 3',
+        assemblyType: AssemblyType.Length,
         isAssembly: true,
         children: [childItem],
       };

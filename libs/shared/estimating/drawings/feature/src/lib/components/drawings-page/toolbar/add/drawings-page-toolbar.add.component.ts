@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { AddDrawingsMode, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { DxPopupModule } from 'devextreme-angular';
@@ -110,6 +111,7 @@ import { RequestConnectAccessComponent } from '../../../request-connect-access/r
 export class DrawingsPageToolbarAddComponent {
   private readonly drawingsFacade = inject(DrawingsFacade);
   private readonly estimatesApi = inject(EstimatesApi);
+  private readonly textSearchApiService = inject(TextSearchApiService);
 
   protected readonly AddDrawingsMode = AddDrawingsMode;
 
@@ -124,7 +126,7 @@ export class DrawingsPageToolbarAddComponent {
     return this.drawingsFacade.uploadDrawings(files, {
       estimateId: this.estimatesApi.selectedEstimateId(),
       autoRenameDrawings: false,
-      storeFileTextData: this.drawingsFacade.isTextSearchEnabled(),
+      storeFileTextData: this.textSearchApiService.isTextSearchEnabled(),
     });
   }
 }

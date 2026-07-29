@@ -1,6 +1,6 @@
 # Graphical Custom Library Count-Based Takeoff — Drawing-Bearing Estimate
 
-**Identifier:** HON-38497 (Graphical Custom Library Takeoff)  
+**Identifier:**  (Graphical Custom Library Takeoff)  
 **Test File:** `src/tests/est-mep/graphical-custom-library-takeoff.spec.ts`  
 **Seed:** `src/tests/est-mep/drawing-seed.spec.ts`
 
@@ -9,6 +9,7 @@
 This spec exercises **user-owned Custom Library** count-based item takeoff via the **canvas annotation interface** on a drawing-bearing estimate. It combines the graphical-takeoff surface (canvas-based annotation, right-click context menu commit) with the Custom Library provider (API-provisioned, count-based catalog items).
 
 The test validates the complete workflow:
+
 1. Custom Library creation via API
 2. Canvas annotation (2 count-circle placements)
 3. Commit via orchestrator saga (202 async)
@@ -18,6 +19,7 @@ The test validates the complete workflow:
 ## Scope
 
 ### In Scope
+
 - Count-based Custom Library item provisioning via List Management API
 - Graphical-takeoff canvas interaction (count-circle annotations)
 - Orchestrator async 202 response handling
@@ -25,6 +27,7 @@ The test validates the complete workflow:
 - Line item and Custom Library cleanup via API
 
 ### Out of Scope
+
 - Length-based Custom Library items (distinct measure-type branch)
 - Custom Library UI creation (Item Library authoring surface)
 - Multi-size or multi-measure-type catalog items
@@ -34,11 +37,13 @@ The test validates the complete workflow:
 ## Prerequisites
 
 ### Environment Setup
+
 - Worker-scoped `sharedDrawingTakeoffEstimate` fixture must be available (provisioned by `drawing-seed.spec.ts` once per environment)
 - Estimate must have at least one converted drawing with a calibrated scale
 - Custom Library provisioning must be available via the List Management service (`POST /contentlistmanager/contentlist/lists`)
 
 ### Test Data
+
 - Generated per-run via `generateRunId()` to prevent collisions across concurrent workers and back-to-back runs
 - Custom Library name: `E2E-CustomLibrary-<runId>`
 - Catalog number: `CL-CAT-<runId>`
@@ -51,6 +56,7 @@ The test validates the complete workflow:
 **Objective:** Provision a fresh Custom Library list and item with realistic catalog data.
 
 **Actions:**
+
 1. Residual cleanup: `customLibrariesApi.deleteResidualLists("E2E-CustomLibrary-")`
    - Deletes every Custom Library list whose description starts with the safe prefix
    - Minimum-prefix guard (≥4 chars) prevents accidental data wipe on typo
@@ -60,6 +66,7 @@ The test validates the complete workflow:
    - Catalog data includes: size string ("1/2 in"), unit price (25.50), labor hours (0.5)
 
 **Expected Outcome:**
+
 - `list.id` and `item.id` are non-empty strings
 - Assigned to `createdCustomLibraryListId` for cleanup in `afterEach`
 
@@ -68,11 +75,13 @@ The test validates the complete workflow:
 **Objective:** Use the worker-scoped shared drawing-bearing estimate (already provisioned by `drawing-seed.spec.ts`).
 
 **Actions:**
+
 - No explicit action — the `sharedDrawingTakeoffEstimate` fixture is injected and ready
 - Contains one or more converted drawings with calibrated scales
 - Auto-routes to `/graphical-takeoff` when opened
 
 **Expected Outcome:**
+
 - Estimate ID is cached in `sharedEstimateId` for cleanup
 - Estimate is accessible and contains drawing(s)
 
@@ -81,6 +90,7 @@ The test validates the complete workflow:
 **Objective:** Navigate to the drawing-bearing estimate and access the catalog search surface.
 
 **Actions:**
+
 1. `AllEstimatesPage.goto()` → navigate to the all-estimates grid
 2. `allEstimatesPage.waitForEstimateRow(estimateName)` → wait for the seeded estimate row
 3. `allEstimatesPage.goToEstimate(estimateName)` → double-click to open
@@ -90,6 +100,7 @@ The test validates the complete workflow:
 7. `estimatePage.openLibraryTab()` → select the Items tab
 
 **Expected Outcome:**
+
 - Estimate detail page is loaded with graphical-takeoff surface
 - Items tab is visible and ready
 - Baseline row count is recorded for audit-trail delta assertion
@@ -99,12 +110,14 @@ The test validates the complete workflow:
 **Objective:** Switch the catalog search provider from its default to the Custom Library provider.
 
 **Actions:**
+
 1. `itemsTab.ensureProvider("Custom Library")`
    - Read the dropdown's current value
    - No-op if already set to "Custom Library"
    - Otherwise, click to open and select the "Custom Library" option
 
 **Expected Outcome:**
+
 - Provider dropdown shows "Custom Library"
 - Search input is scoped to user-owned Custom Library items
 
@@ -113,11 +126,13 @@ The test validates the complete workflow:
 **Objective:** Execute a catalog search for the provisioned Custom Library item.
 
 **Actions:**
+
 1. `itemsTab.search(customLibraryName)` → type the library name and click Search
    - Waits for the search spinner to disappear (search completes)
    - Results grid populates with matching items
 
 **Expected Outcome:**
+
 - Results grid shows exactly one row (the item we created in Step 1)
 - Item details visible: catalog number, size, unit price, etc.
 
@@ -126,16 +141,18 @@ The test validates the complete workflow:
 **Objective:** Select the search result and open the library takeoff side panel (which also activates canvas annotation mode).
 
 **Actions:**
+
 1. `itemsTab.selectFirstResult()` → click the first (and only) grid row
    - Enables the "Takeoff" button via the action panel's selection signal
 2. Register orchestrator listener: `page.waitForResponse(...component-line-items..., { timeout: 90_000 })`
-   - Installed BEFORE the Takeoff click (HON-38228 race-prevention pattern)
+   - Installed BEFORE the Takeoff click (race-prevention pattern)
    - Captures the orchestrator 202 response for ID extraction
 3. `itemsTab.clickTakeoff()` → click the Takeoff button
    - Opens the Library Takeoff side panel
    - Activates canvas annotation mode for the selected item
 
 **Expected Outcome:**
+
 - Library Takeoff panel is visible and ready
 - Canvas is in annotation mode
 - Orchestrator listener is armed and ready to capture the commit response
@@ -145,6 +162,7 @@ The test validates the complete workflow:
 **Objective:** Verify measure-type is "Count Based", place count-circle annotations, and commit via canvas context menu.
 
 **Actions:**
+
 1. `takeoffPanel.ensureCountBasedMeasure()`
    - Verify the measure-type dropdown is on "Count Based" (the default for this item)
    - Switch if needed (idempotent)
@@ -165,6 +183,7 @@ The test validates the complete workflow:
    - Log response body for diagnostics
 
 **Expected Outcome:**
+
 - Two count-circle annotations are placed on the canvas
 - Orchestrator returns 202 (Accepted — async saga)
 - Line item ID is extracted (either from response body or from audit trail API fallback)
@@ -175,6 +194,7 @@ The test validates the complete workflow:
 **Objective:** Confirm the new line item appears in the audit-trail grid with correct field values.
 
 **Actions:**
+
 1. **Stage 1 — Row-count delta gate:**
    - `expect.poll(auditTrail.itemDescriptionCells.count(), { timeout: 60_000 }).toBeGreaterThanOrEqual(rowCountBefore + 1)`
    - Proves the orchestrator saga landed and created a row
@@ -199,6 +219,7 @@ The test validates the complete workflow:
    - Confirms the canvas annotation was linked to the correct drawing
 
 **Expected Outcome:**
+
 - Audit-trail grid row appears within 60 s
 - All field values match the Custom Library item provisioned in Step 1
 - Drawing name is correctly recorded
@@ -209,12 +230,14 @@ The test validates the complete workflow:
 **Objective:** Clean up the created line item (runs in `afterEach` even on test failure).
 
 **Actions:**
+
 1. Guard: `if (createdLineItemId && sharedEstimateId)`
 2. `estimatesApi.deleteLineItems(sharedEstimateId, [createdLineItemId], [createdAnnotationGroupId] || [])`
    - Deletes the line item + linked annotation group in one atomic call
    - Annotation group list can be empty if not captured (idempotent)
 
 **Expected Outcome:**
+
 - Line item is deleted
 - Annotation group is deleted (if present)
 - Estimate's audit-trail no longer contains the line item row
@@ -224,12 +247,14 @@ The test validates the complete workflow:
 **Objective:** Clean up the Custom Library list and item (runs in `afterEach` even on test failure).
 
 **Actions:**
+
 1. Guard: `if (createdCustomLibraryListId)`
 2. `customLibrariesApi.deleteList(createdCustomLibraryListId)`
    - Cascades to delete all items in the list
    - No separate item deletion required
 
 **Expected Outcome:**
+
 - Custom Library list is deleted
 - All items in the list are deleted
 - Future runs start with a clean slate (residual cleanup in Step 1 will find no matches)
@@ -238,39 +263,43 @@ The test validates the complete workflow:
 
 The audit-trail row created by this test contains the following fields (populated from the Custom Library item data and canvas annotation state):
 
-| Field | Value | Source |
-|-------|-------|--------|
-| `itemDescription` | `E2E-CustomLibrary-<runId>` | Custom Library item name |
-| `catalog` | `Custom Library` | Provider dropdown selection (API raw value: `ItemLibrary`) |
-| `catalogNumber` | `CL-CAT-<runId>` | Custom Library item metadata |
-| `sizeString` | `1/2 in` | Custom Library item metadata |
-| `unitPrice` | `25.50` | Custom Library item metadata |
-| `netPrice` | `25.50` | `unitPrice * discountMultiplier / priceQuantity` (both = 1) |
-| `count` | `2` | Canvas annotation count (two left-clicks) |
-| `length` | `0` (empty cell) | Count-based items have `assemblyLength = 0` |
-| `drawingId` | `<drawingName>` | Drawing on which annotations were placed |
-| `laborHours` | `0.5` | Custom Library item metadata |
-| `laborTotal` | `1.0` | `laborHours * count` (0.5 × 2) |
-| `origin` | `Custom Library` | Provider source |
-| `discountMultiplier` | `1` | Resolver default |
+| Field                | Value                       | Source                                                      |
+| -------------------- | --------------------------- | ----------------------------------------------------------- |
+| `itemDescription`    | `E2E-CustomLibrary-<runId>` | Custom Library item name                                    |
+| `catalog`            | `Custom Library`            | Provider dropdown selection (API raw value: `ItemLibrary`)  |
+| `catalogNumber`      | `CL-CAT-<runId>`            | Custom Library item metadata                                |
+| `sizeString`         | `1/2 in`                    | Custom Library item metadata                                |
+| `unitPrice`          | `25.50`                     | Custom Library item metadata                                |
+| `netPrice`           | `25.50`                     | `unitPrice * discountMultiplier / priceQuantity` (both = 1) |
+| `count`              | `2`                         | Canvas annotation count (two left-clicks)                   |
+| `length`             | `0` (empty cell)            | Count-based items have `assemblyLength = 0`                 |
+| `drawingId`          | `<drawingName>`             | Drawing on which annotations were placed                    |
+| `laborHours`         | `0.5`                       | Custom Library item metadata                                |
+| `laborTotal`         | `1.0`                       | `laborHours * count` (0.5 × 2)                              |
+| `origin`             | `Custom Library`            | Provider source                                             |
+| `discountMultiplier` | `1`                         | Resolver default                                            |
 
 ## Error Handling
 
 ### Residual Cleanup (Step 1a)
+
 - Individual delete failures are logged but do NOT throw — allows the test to proceed even if a single stale list has permission issues
 - The prefix guard (`"E2E-CustomLibrary-"`, ≥4 chars) prevents accidental data wipe on typo
 
 ### Orchestrator Response (Step 7)
+
 - Non-202 or non-ok status throws immediately with the response body included
 - Empty or non-JSON 202 body is logged but does NOT throw (orchestrator contract allows 202 with empty body)
 - Falls back to audit-trail API ID resolution if orchestrator returns no id inline
 
 ### Audit-Trail Polling (Step 8)
+
 - Stage 1 timeout (60 s): "Audit trail did not gain a new row within 60 s after canvas commit"
 - Stage 2 timeout (60 s): "Could not find audit trail row matching catalog=Custom Library, drawingId set, count=2, length≈0"
 - Drawing name assertion timeout (15 s): "Drawing name not found in drawingId cells"
 
 ### Cleanup (Steps 9–10)
+
 - Failures are logged at error level (not warning) so CI dashboards surface them prominently
 - Each cleanup path is wrapped independently so one failure does not skip the other
 - Cleanup runs in `afterEach` so it executes even on mid-test failure
@@ -289,13 +318,13 @@ The audit-trail row created by this test contains the following fields (populate
 
 ## Related Specs
 
-- **HON-38344** — Estimate Items Tab: Custom Library count-based takeoff (non-graphical)
+- Estimate Items Tab: Custom Library count-based takeoff (non-graphical)
   - UI-driven catalog item takeoff, sync `/estimatelineitem/v1/.../components/create` endpoint
   - Reusable Custom Library provisioning pattern and residual cleanup
-- **HON-38494** — Drawing-backed Assembly Takeoff (graphical)
+- Drawing-backed Assembly Takeoff (graphical)
   - Canvas annotation, async orchestrator 202, audit-trail Two-Stage Polling pattern
   - Assembly detail expansion (not applicable to catalog items)
-- **HON-38503** — Drawing Seed (shared provision)
+- Drawing Seed (shared provision)
   - Worker-scoped `sharedDrawingTakeoffEstimate` fixture
   - Drawing upload, conversion, and calibration lifecycle
 

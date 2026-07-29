@@ -5,15 +5,15 @@
 // spec: specs/est-mep-graphical-assembly-edit-and-retakeoff.md
 // seed: src/tests/est-mep/drawing-seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { EstimatePage } from "../../pages/estimate.page";
-import { GraphicalTakeoffCanvasPage } from "../../pages/graphical-takeoff-canvas.page";
-import type { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
+import { test, expect } from '../../fixtures/index';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { EstimatePage } from '../../pages/estimate.page';
+import { GraphicalTakeoffCanvasPage } from '../../pages/graphical-takeoff-canvas.page';
+import type { AuditTrailGridPage } from '../../pages/audit-trail-grid.page';
 
 /**
  * Drawing-bearing variant of `estimate-assembly-edit-and-re-takeoff.spec.ts`
- * (HON-38421). Both the **seed takeoff** (Step 3, from the Assemblies tab)
+ *. Both the **seed takeoff** (Step 3, from the Assemblies tab)
  * and the **re-takeoff** (Step 7, from the Estimate Assemblies tab) are
  * committed via **canvas annotation** — the user places count-circle
  * annotations on the drawing canvas and right-clicks to Commit — rather than
@@ -24,7 +24,7 @@ import type { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
  *
  * Canvas interactions use `GraphicalTakeoffCanvasPage`
  * (`placeCountAnnotations` + `commitViaContextMenu`) — the same POM used by
- * `graphical-assembly-takeoff.spec.ts` (HON-38494) — so the canvas
+ * `graphical-assembly-takeoff.spec.ts` — so the canvas
  * interaction layer is not duplicated here.
  *
  * Flow:
@@ -32,7 +32,7 @@ import type { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
  *   2. Seed a count-based Trimble assembly via the Assemblies tab:
  *      canvas annotation × `seedCount` clicks → orchestrator commit.
  *   3. Edit its description from the Audit Trail's Edit toolbar button
- *      (panel-based, same as HON-38421 — the Edit modal does not use the
+ *      (panel-based, same as  — the Edit modal does not use the
  *      canvas).
  *   4. Re-take it off from the Estimate Assemblies tab:
  *      canvas annotation × `reTakeoffCount` clicks → orchestrator commit.
@@ -61,7 +61,7 @@ import type { AuditTrailGridPage } from "../../pages/audit-trail-grid.page";
  *
  * ## Why `verifyRowFromBackend` is not used for assembly parent rows
  *
- * Same two blockers as HON-38421:
+ * Same two blockers as :
  *   1. Field-rename collision: `BACKEND_TO_GRID_FIELD` maps
  *      `quantity → count`, but assembly parents carry `quantity: 0` and
  *      store the user count under `assemblyCount`.
@@ -114,18 +114,14 @@ async function assertSingleAuditRowMatches(
   await expect
     .poll(
       async () => {
-        const snapshot = await auditTrail.getCellValuesForRow(
-          description,
-          allFields
-        );
+        const snapshot = await auditTrail.getCellValuesForRow(description, allFields);
         if (snapshot === null) return null;
         const normalised: Record<string, string | number> = {};
         for (const field of textFields) {
           normalised[field] = snapshot[field];
         }
         for (const field of numericFields) {
-          normalised[field] =
-            snapshot[field] === "" ? 0 : Number(snapshot[field]);
+          normalised[field] = snapshot[field] === '' ? 0 : Number(snapshot[field]);
         }
         return normalised;
       },
@@ -154,24 +150,16 @@ async function assertRowCountsForDescription(
   await expect
     .poll(
       async () => {
-        const rows = await auditTrail.grid
-          .locator(".dx-data-row")
-          .evaluateAll((rowEls) =>
-            rowEls.map((row) => ({
-              description: (
-                row.querySelector('[data-test-field="itemDescription"]')
-                  ?.textContent ?? ""
-              ).trim(),
-              count: (
-                row.querySelector('[data-test-field="count"]')?.textContent ??
-                ""
-              ).trim(),
-            }))
-          );
+        const rows = await auditTrail.grid.locator('.dx-data-row').evaluateAll((rowEls) =>
+          rowEls.map((row) => ({
+            description: (row.querySelector('[data-test-field="itemDescription"]')?.textContent ?? '').trim(),
+            count: (row.querySelector('[data-test-field="count"]')?.textContent ?? '').trim(),
+          }))
+        );
         const matchingCounts: number[] = [];
         for (const row of rows) {
           if (row.description === description) {
-            matchingCounts.push(row.count === "" ? 0 : Number(row.count));
+            matchingCounts.push(row.count === '' ? 0 : Number(row.count));
           }
         }
         return matchingCounts.sort((a, b) => a - b);
@@ -181,11 +169,11 @@ async function assertRowCountsForDescription(
     .toEqual(sortedExpected);
 }
 
-test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
+test.describe('Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate', () => {
   // 10-minute budget: the graphical-takeoff surface loads slowly (drawing
   // conversion artefacts); two canvas annotation + orchestrator commit
   // cycles add another ~2 min worst-case. Matches the budget used by
-  // graphical-assembly-takeoff.spec.ts (HON-38494).
+  // graphical-assembly-takeoff.spec.ts.
   test.setTimeout(600_000);
 
   // IDs tracked separately (one pair per orchestrator commit) rather than
@@ -207,28 +195,22 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
   });
 
   test.afterEach(async ({ estimatesApi }) => {
-    const lineItemIds = [
-      seedLineItemId,
-      reTakeoffLineItemId,
-    ].filter((id): id is string => typeof id === "string" && id.length > 0);
-    const annotationGroupIds = [
-      seedAnnotationGroupId,
-      reTakeoffAnnotationGroupId,
-    ].filter((id): id is string => typeof id === "string" && id.length > 0);
+    const lineItemIds = [seedLineItemId, reTakeoffLineItemId].filter(
+      (id): id is string => typeof id === 'string' && id.length > 0
+    );
+    const annotationGroupIds = [seedAnnotationGroupId, reTakeoffAnnotationGroupId].filter(
+      (id): id is string => typeof id === 'string' && id.length > 0
+    );
 
     if (lineItemIds.length > 0 && estimateIdForCleanup) {
       try {
-        await estimatesApi.deleteLineItems(
-          estimateIdForCleanup,
-          lineItemIds,
-          annotationGroupIds
-        );
+        await estimatesApi.deleteLineItems(estimateIdForCleanup, lineItemIds, annotationGroupIds);
       } catch (e) {
         // Log loudly but do not rethrow — stale items must not mask the
-        // real test failure. Same rationale as HON-38421 / HON-38494.
+        // real test failure. Same rationale as .
         console.error(
           `[GraphicalAssemblyEditAndReTakeoff] afterEach cleanup failed — ` +
-            `deleteLineItems([${lineItemIds.join(", ")}]) from estimate ` +
+            `deleteLineItems([${lineItemIds.join(', ')}]) from estimate ` +
             `${estimateIdForCleanup}: ` +
             `${e instanceof Error ? e.message : String(e)}`
         );
@@ -251,21 +233,17 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     lineItemId: string | undefined;
     annotationGroupId: string | undefined;
   } {
-    const rawId =
-      body?.id ?? body?.lineItemId ?? body?.estimateLineItemId;
+    const rawId = body?.id ?? body?.lineItemId ?? body?.estimateLineItemId;
     const rawAnnotGroupId = body?.annotationGroupId;
     return {
-      lineItemId:
-        typeof rawId === "string" && rawId ? rawId : undefined,
-      annotationGroupId:
-        typeof rawAnnotGroupId === "string" && rawAnnotGroupId
-          ? rawAnnotGroupId
-          : undefined,
+      lineItemId: typeof rawId === 'string' && rawId ? rawId : undefined,
+      annotationGroupId: typeof rawAnnotGroupId === 'string' && rawAnnotGroupId ? rawAnnotGroupId : undefined,
     };
   }
 
-  test("edit a count assembly on a drawing-bearing estimate and re-take it off from Estimate Assemblies tab", async ({
+  test('edit a count assembly on a drawing-bearing estimate and re-take it off from Estimate Assemblies tab', async ({
     page,
+    envConfig,
     estimatesApi,
     sharedDrawingTakeoffEstimate,
   }) => {
@@ -286,7 +264,7 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
 
     // Verbatim catalog entry. Re-check if the Trimble Assemblies catalog
     // renames this entry — the search in Step 3 surfaces a clear failure.
-    const assemblyDescription = '1 x 15A S/P Switch (1/2" EMT)';
+    const assemblyDescription = envConfig.testData.trimbleAssemblyNameCount;
 
     // The " - Estimate Assembly" suffix flips the assembly's catalog from
     // TrimbleAssemblies → EstimateAssembly so the row appears in the
@@ -296,12 +274,8 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     // ── Step 2 — Navigate to the drawing-bearing estimate ─────────────
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedDrawingTakeoffEstimate.estimateName
-    );
-    await allEstimatesPage.goToEstimate(
-      sharedDrawingTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedDrawingTakeoffEstimate.estimateName);
+    await allEstimatesPage.goToEstimate(sharedDrawingTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);
     // The estimate has a converted drawing → resolver routes to
@@ -321,7 +295,7 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     // POST …/takeofforchestrators/takeofforchestrator/assembly-line-item
     // (async 202 orchestrator endpoint, not the sync /v2/assemblylineitem).
     //
-    // HON-38228 race-prevention: register the response listener BEFORE
+    //  race-prevention: register the response listener BEFORE
     // calling commitViaContextMenu() so we cannot miss the 202 response.
     const assembliesTab = await estimatePage.openAssembliesTab();
     await assembliesTab.ensureTrimbleAssembliesProvider();
@@ -334,11 +308,12 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     });
     await canvas.waitForReady();
 
-    const seedOrchResp = await canvas.placeCountAnnotationsAndCommit(
-      seedCount
-    );
+    // This test performs two orchestrator round-trips (seed + re-takeoff).
+    // The dev environment occasionally takes longer than the 90 s default;
+    // bump to 120 s to stay well within the 600 s test budget.
+    const seedOrchResp = await canvas.placeCountAnnotationsAndCommit(seedCount, undefined, 120_000);
     if (seedOrchResp.status() !== 202 || !seedOrchResp.ok()) {
-      const body = await seedOrchResp.text().catch(() => "<unreadable body>");
+      const body = await seedOrchResp.text().catch(() => '<unreadable body>');
       throw new Error(
         `[GraphicalAssemblyEditAndReTakeoff] Seed orchestrator returned ` +
           `${seedOrchResp.status()} ${seedOrchResp.statusText()} — ${body}`
@@ -350,12 +325,8 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     } catch {
       // Empty or non-JSON 202 body — IDs not available inline.
     }
-    console.log(
-      `[GraphicalAssemblyEditAndReTakeoff] Seed orchestrator body: ` +
-        JSON.stringify(seedOrchBody)
-    );
-    ({ lineItemId: seedLineItemId, annotationGroupId: seedAnnotationGroupId } =
-      extractOrchIds(seedOrchBody));
+    console.log(`[GraphicalAssemblyEditAndReTakeoff] Seed orchestrator body: ` + JSON.stringify(seedOrchBody));
+    ({ lineItemId: seedLineItemId, annotationGroupId: seedAnnotationGroupId } = extractOrchIds(seedOrchBody));
 
     // ── Step 4 — Verify the seeded row in the Audit Trail ─────────────
     //
@@ -363,18 +334,15 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     // in the grid, then assert count = seedCount and that a drawing is
     // linked (drawingId ≠ "No drawing"). We don't assert `origin` here:
     // graphical commits may render a different origin label than the
-    // panel-based "Manual" used in HON-38421.
+    // panel-based "Manual" used in .
     let auditTrail = await estimatePage.openAuditTrailTab();
     await expect
-      .poll(
-        async () => auditTrail.rowByDescription(assemblyDescription).count(),
-        {
-          timeout: 60_000,
-          message:
-            `[GraphicalAssemblyEditAndReTakeoff] Seed audit-trail row for ` +
-            `"${assemblyDescription}" never appeared within 60 s.`,
-        }
-      )
+      .poll(async () => auditTrail.rowByDescription(assemblyDescription).count(), {
+        timeout: 60_000,
+        message:
+          `[GraphicalAssemblyEditAndReTakeoff] Seed audit-trail row for ` +
+          `"${assemblyDescription}" never appeared within 60 s.`,
+      })
       .toBeGreaterThan(0);
 
     // Stable-subset numeric check (count + length).
@@ -388,16 +356,13 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     await expect
       .poll(
         async () => {
-          const snap = await auditTrail.getCellValuesForRow(
-            assemblyDescription,
-            ["drawingId"]
-          );
-          return snap?.drawingId ?? "";
+          const snap = await auditTrail.getCellValuesForRow(assemblyDescription, ['drawingId']);
+          return snap?.drawingId ?? '';
         },
         {
           timeout: 30_000,
           message:
-            "[GraphicalAssemblyEditAndReTakeoff] Seed row drawingId should " +
+            '[GraphicalAssemblyEditAndReTakeoff] Seed row drawingId should ' +
             "not be 'No drawing' after a canvas annotation commit.",
         }
       )
@@ -407,33 +372,23 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     // was empty — same fallback as graphical-assembly-takeoff.spec.ts.
     if (!seedLineItemId) {
       console.log(
-        `[GraphicalAssemblyEditAndReTakeoff] Seed orchestrator returned no ` +
-          `id — resolving from audit trail API...`
+        `[GraphicalAssemblyEditAndReTakeoff] Seed orchestrator returned no ` + `id — resolving from audit trail API...`
       );
       const auditItems = await estimatesApi.getAuditTrailItems(estimateId);
       for (const item of auditItems) {
         const it = item as Record<string, unknown>;
-        const desc =
-          typeof it.itemDescription === "string"
-            ? it.itemDescription.trim()
-            : "";
-        const assemblyCount =
-          typeof it.assemblyCount === "number" ? it.assemblyCount : -1;
-        const drawingId =
-          typeof it.drawingId === "string" ? it.drawingId : "";
+        const desc = typeof it.itemDescription === 'string' ? it.itemDescription.trim() : '';
+        const assemblyCount = typeof it.assemblyCount === 'number' ? it.assemblyCount : -1;
+        const drawingId = typeof it.drawingId === 'string' ? it.drawingId : '';
         if (
           desc === assemblyDescription &&
           assemblyCount === seedCount &&
-          drawingId !== "" &&
-          typeof it.id === "string" &&
+          drawingId !== '' &&
+          typeof it.id === 'string' &&
           it.id
         ) {
           seedLineItemId = it.id;
-          if (
-            !seedAnnotationGroupId &&
-            typeof it.annotationGroupId === "string" &&
-            it.annotationGroupId
-          ) {
+          if (!seedAnnotationGroupId && typeof it.annotationGroupId === 'string' && it.annotationGroupId) {
             seedAnnotationGroupId = it.annotationGroupId;
           }
           break;
@@ -441,8 +396,8 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
       }
       console.log(
         `[GraphicalAssemblyEditAndReTakeoff] Resolved seed line item id: ` +
-          `"${seedLineItemId ?? "NOT FOUND"}" ` +
-          `(annotationGroupId="${seedAnnotationGroupId ?? "n/a"}")`
+          `"${seedLineItemId ?? 'NOT FOUND'}" ` +
+          `(annotationGroupId="${seedAnnotationGroupId ?? 'n/a'}")`
       );
     }
 
@@ -468,21 +423,18 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     // microtask batch as the triggering action — eliminates the
     // UI/network race condition where the 202/200 response could arrive
     // before Playwright's internal listener was registered
-    // (HON-38228 / HON-38499 race-prevention).
+    // ( race-prevention).
     const [editRawResponse] = await Promise.all([
       page.waitForResponse(
         (resp) =>
-          /\/estimatelineitem\/v2\/assemblylineitem\/update(?:\?|$)/.test(
-            resp.url()
-          ) && resp.request().method() === "POST",
+          /\/estimatelineitem\/v2\/assemblylineitem\/update(?:\?|$)/.test(resp.url()) &&
+          resp.request().method() === 'POST',
         { timeout: 60_000 }
       ),
       editPanel.clickCommit(),
     ]);
     if (!editRawResponse.ok()) {
-      const body = await editRawResponse
-        .text()
-        .catch(() => "<unreadable body>");
+      const body = await editRawResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[GraphicalAssemblyEditAndReTakeoff] Edit POST returned ` +
           `${editRawResponse.status()} ${editRawResponse.statusText()} — ${body}`
@@ -493,8 +445,8 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     if (seedLineItemId) {
       expect(
         editAck.id,
-        "Edit POST must echo the SAME id as the seed — " +
-          "`updateAssemblyTakeoff` is an in-place mutation, not delete + recreate."
+        'Edit POST must echo the SAME id as the seed — ' +
+          '`updateAssemblyTakeoff` is an in-place mutation, not delete + recreate.'
       ).toBe(seedLineItemId);
     } else {
       // Seed id could not be resolved from the orchestrator body or API;
@@ -511,10 +463,7 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     // seedCount — edit was description-only.
     auditTrail = await estimatePage.openAuditTrailTab();
     await expect
-      .poll(
-        async () => auditTrail.rowByDescription(editedDescription).count(),
-        { timeout: 60_000 }
-      )
+      .poll(async () => auditTrail.rowByDescription(editedDescription).count(), { timeout: 60_000 })
       .toBeGreaterThan(0);
     await assertSingleAuditRowMatches(auditTrail, editedDescription, {
       text: {},
@@ -527,8 +476,7 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     // Assemblies tab ALSO enters the canvas into "Draw new" annotation
     // mode. `clickTakeoff()` calls `panel.expectVisible()` internally,
     // which provides enough time for the canvas tool to activate.
-    const estimateAssembliesTab =
-      await estimatePage.openEstimateAssembliesTab();
+    const estimateAssembliesTab = await estimatePage.openEstimateAssembliesTab();
     await estimateAssembliesTab.selectRowByDescription(editedDescription);
     await estimateAssembliesTab.clickTakeoff();
 
@@ -558,13 +506,9 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     await canvas.waitForReady();
     await canvas.waitForCountTool();
 
-    const reTakeoffOrchResp = await canvas.placeCountAnnotationsAndCommit(
-      reTakeoffCount
-    );
+    const reTakeoffOrchResp = await canvas.placeCountAnnotationsAndCommit(reTakeoffCount, undefined, 120_000);
     if (reTakeoffOrchResp.status() !== 202 || !reTakeoffOrchResp.ok()) {
-      const body = await reTakeoffOrchResp
-        .text()
-        .catch(() => "<unreadable body>");
+      const body = await reTakeoffOrchResp.text().catch(() => '<unreadable body>');
       throw new Error(
         `[GraphicalAssemblyEditAndReTakeoff] Re-takeoff orchestrator returned ` +
           `${reTakeoffOrchResp.status()} ${reTakeoffOrchResp.statusText()} — ${body}`
@@ -572,21 +516,15 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     }
     let reTakeoffOrchBody: Record<string, unknown> = {};
     try {
-      reTakeoffOrchBody = (await reTakeoffOrchResp.json()) as Record<
-        string,
-        unknown
-      >;
+      reTakeoffOrchBody = (await reTakeoffOrchResp.json()) as Record<string, unknown>;
     } catch {
       // Empty or non-JSON 202 body.
     }
     console.log(
-      `[GraphicalAssemblyEditAndReTakeoff] Re-takeoff orchestrator body: ` +
-        JSON.stringify(reTakeoffOrchBody)
+      `[GraphicalAssemblyEditAndReTakeoff] Re-takeoff orchestrator body: ` + JSON.stringify(reTakeoffOrchBody)
     );
-    ({
-      lineItemId: reTakeoffLineItemId,
-      annotationGroupId: reTakeoffAnnotationGroupId,
-    } = extractOrchIds(reTakeoffOrchBody));
+    ({ lineItemId: reTakeoffLineItemId, annotationGroupId: reTakeoffAnnotationGroupId } =
+      extractOrchIds(reTakeoffOrchBody));
 
     // ── Step 6 verify (user) / Step 8 — Two-row audit trail ───────────
     //
@@ -596,20 +534,14 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     // order-independent — sort ascending on both sides.
     auditTrail = await estimatePage.openAuditTrailTab();
     await expect
-      .poll(
-        async () => auditTrail.rowByDescription(editedDescription).count(),
-        {
-          timeout: 60_000,
-          message:
-            `[GraphicalAssemblyEditAndReTakeoff] Expected 2 audit-trail rows ` +
-            `for "${editedDescription}" but never reached that count within 60 s.`,
-        }
-      )
+      .poll(async () => auditTrail.rowByDescription(editedDescription).count(), {
+        timeout: 60_000,
+        message:
+          `[GraphicalAssemblyEditAndReTakeoff] Expected 2 audit-trail rows ` +
+          `for "${editedDescription}" but never reached that count within 60 s.`,
+      })
       .toBe(2);
-    await assertRowCountsForDescription(auditTrail, editedDescription, [
-      seedCount,
-      reTakeoffCount,
-    ]);
+    await assertRowCountsForDescription(auditTrail, editedDescription, [seedCount, reTakeoffCount]);
 
     // Canvas annotation links the re-takeoff row to the drawing — verify
     // that drawingId is not the sentinel "No drawing" value (same check
@@ -617,40 +549,29 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     await expect
       .poll(
         async () => {
-          const rows = await auditTrail.grid
-            .locator(".dx-data-row")
-            .evaluateAll((rowEls) =>
-              rowEls.map((row) => ({
-                description: (
-                  row.querySelector('[data-test-field="itemDescription"]')
-                    ?.textContent ?? ""
-                ).trim(),
-                drawingId: (
-                  row.querySelector('[data-test-field="drawingId"]')
-                    ?.textContent ?? ""
-                ).trim(),
-                count: (
-                  row.querySelector('[data-test-field="count"]')?.textContent ??
-                  ""
-                ).trim(),
-              }))
-            );
+          const rows = await auditTrail.grid.locator('.dx-data-row').evaluateAll((rowEls) =>
+            rowEls.map((row) => ({
+              description: (row.querySelector('[data-test-field="itemDescription"]')?.textContent ?? '').trim(),
+              drawingId: (row.querySelector('[data-test-field="drawingId"]')?.textContent ?? '').trim(),
+              count: (row.querySelector('[data-test-field="count"]')?.textContent ?? '').trim(),
+            }))
+          );
           // Find the re-takeoff row ONLY when the expected count is present.
           for (const row of rows) {
             if (
               row.description === editedDescription &&
-              (row.count === "" ? 0 : Number(row.count)) === reTakeoffCount
+              (row.count === '' ? 0 : Number(row.count)) === reTakeoffCount
             ) {
               return row.drawingId;
             }
           }
-          return "";
+          return '';
         },
         {
           timeout: 30_000,
           message:
-            "[GraphicalAssemblyEditAndReTakeoff] Re-takeoff row drawingId " +
-            "must be present and linked to a drawing.",
+            '[GraphicalAssemblyEditAndReTakeoff] Re-takeoff row drawingId ' +
+            'must be present and linked to a drawing.',
         }
       )
       .toMatch(/^(?!$)(?!No drawing$).+/);
@@ -665,28 +586,19 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
       const auditItems = await estimatesApi.getAuditTrailItems(estimateId);
       for (const item of auditItems) {
         const it = item as Record<string, unknown>;
-        const desc =
-          typeof it.itemDescription === "string"
-            ? it.itemDescription.trim()
-            : "";
-        const assemblyCount =
-          typeof it.assemblyCount === "number" ? it.assemblyCount : -1;
-        const drawingId =
-          typeof it.drawingId === "string" ? it.drawingId : "";
+        const desc = typeof it.itemDescription === 'string' ? it.itemDescription.trim() : '';
+        const assemblyCount = typeof it.assemblyCount === 'number' ? it.assemblyCount : -1;
+        const drawingId = typeof it.drawingId === 'string' ? it.drawingId : '';
         if (
           desc === editedDescription &&
           assemblyCount === reTakeoffCount &&
-          drawingId !== "" &&
-          typeof it.id === "string" &&
+          drawingId !== '' &&
+          typeof it.id === 'string' &&
           it.id &&
           it.id !== seedLineItemId
         ) {
           reTakeoffLineItemId = it.id;
-          if (
-            !reTakeoffAnnotationGroupId &&
-            typeof it.annotationGroupId === "string" &&
-            it.annotationGroupId
-          ) {
+          if (!reTakeoffAnnotationGroupId && typeof it.annotationGroupId === 'string' && it.annotationGroupId) {
             reTakeoffAnnotationGroupId = it.annotationGroupId;
           }
           break;
@@ -694,8 +606,8 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
       }
       console.log(
         `[GraphicalAssemblyEditAndReTakeoff] Resolved re-takeoff line item id: ` +
-          `"${reTakeoffLineItemId ?? "NOT FOUND"}" ` +
-          `(annotationGroupId="${reTakeoffAnnotationGroupId ?? "n/a"}")`
+          `"${reTakeoffLineItemId ?? 'NOT FOUND'}" ` +
+          `(annotationGroupId="${reTakeoffAnnotationGroupId ?? 'n/a'}")`
       );
     }
 
@@ -704,21 +616,15 @@ test.describe("Assembly Edit + Re-Takeoff — Drawing-Bearing Estimate", () => {
     // Explicit delete within the test body makes the intent visible as a
     // named step. Clearing the variables afterwards makes the afterEach
     // safety net a no-op on the happy path.
-    const lineItemIds = [
-      seedLineItemId,
-      reTakeoffLineItemId,
-    ].filter((id): id is string => typeof id === "string" && id.length > 0);
-    const annotationGroupIds = [
-      seedAnnotationGroupId,
-      reTakeoffAnnotationGroupId,
-    ].filter((id): id is string => typeof id === "string" && id.length > 0);
+    const lineItemIds = [seedLineItemId, reTakeoffLineItemId].filter(
+      (id): id is string => typeof id === 'string' && id.length > 0
+    );
+    const annotationGroupIds = [seedAnnotationGroupId, reTakeoffAnnotationGroupId].filter(
+      (id): id is string => typeof id === 'string' && id.length > 0
+    );
 
     if (lineItemIds.length > 0) {
-      await estimatesApi.deleteLineItems(
-        estimateId,
-        lineItemIds,
-        annotationGroupIds
-      );
+      await estimatesApi.deleteLineItems(estimateId, lineItemIds, annotationGroupIds);
     }
     seedLineItemId = undefined;
     seedAnnotationGroupId = undefined;

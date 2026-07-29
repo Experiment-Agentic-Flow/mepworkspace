@@ -46,9 +46,7 @@ const NAVBAR_ARIA_TO_SLUG: ReadonlyMap<string, string> = new Map([
  * pick one winner per legacy name, so this lets us steer specific buttons (identified by
  * `data-cy`) to a different Modus CSS slug regardless of which legacy name they ship with.
  */
-const VIEWER_DATACY_OVERRIDES: ReadonlyMap<string, string> = new Map([
-  ['orbit', 'atom'],
-]);
+const VIEWER_DATACY_OVERRIDES: ReadonlyMap<string, string> = new Map([['orbit', 'atom']]);
 
 /**
  * Force the underlying `modus-wc-icon` `name` to a different Modus icon-font glyph, keyed by
@@ -60,6 +58,7 @@ const VIEWER_DATACY_OVERRIDES: ReadonlyMap<string, string> = new Map([
  */
 const VIEWER_DATACY_FORCE_NAME: ReadonlyMap<string, string> = new Map([
   ['pan', 'hand'],
+  ['orbit', 'object_rotate'],
 ]);
 
 /**
@@ -179,7 +178,7 @@ export class IconModeService implements OnDestroy {
         }
       },
     },
-    { injector: this.injector },
+    { injector: this.injector }
   );
 
   constructor(@Inject(DOCUMENT) document: Document) {
@@ -232,7 +231,9 @@ export class IconModeService implements OnDestroy {
       link.addEventListener('error', () => {
         if (isDevMode()) {
           // eslint-disable-next-line no-console -- diagnostic when assets aren't served
-          console.error(`[fabui-design icon mode] Failed to load ${href}; check apps/fabui-design/project.json assets.`);
+          console.error(
+            `[fabui-design icon mode] Failed to load ${href}; check apps/fabui-design/project.json assets.`
+          );
         }
       });
       this.doc.head.appendChild(link);
@@ -372,11 +373,7 @@ export class IconModeService implements OnDestroy {
     root.querySelectorAll('modus-wc-icon').forEach((el) => visit(el as HTMLElement));
   }
 
-  private applyHost(
-    host: HTMLElement,
-    mode: IconSetMode,
-    map: ReadonlyMap<string, string>,
-  ): void {
+  private applyHost(host: HTMLElement, mode: IconSetMode, map: ReadonlyMap<string, string>): void {
     const doc = this.doc;
     /**
      * Walk up to the nearest `[data-cy]` ancestor — the 3D viewer toolbar tags every button
@@ -437,7 +434,7 @@ export class IconModeService implements OnDestroy {
         this.warnedSlugs.add(newSlug);
         // eslint-disable-next-line no-console -- diagnostic when modus-icons-css isn't loaded for this slug
         console.warn(
-          `[fabui-design icon mode] Could not resolve --modus-icon-${newSlug}; check that @trimble-oss/modus-icons-css is loaded.`,
+          `[fabui-design icon mode] Could not resolve --modus-icon-${newSlug}; check that @trimble-oss/modus-icons-css is loaded.`
         );
       }
       clearReplacement();

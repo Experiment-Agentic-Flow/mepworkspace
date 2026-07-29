@@ -1,5 +1,5 @@
-import type { APIRequestContext, APIResponse } from "@playwright/test";
-import type { IProject, ICreateProjectRequest } from "../../core/configuration/types";
+import type { APIRequestContext, APIResponse } from '@playwright/test';
+import type { IProject, ICreateProjectRequest } from '../../core/configuration/types';
 
 /**
  * API client for the Projects resource.
@@ -16,24 +16,20 @@ export class Projects {
   private readonly apiBaseUrl: string;
 
   /** Versioned path prefix for all Projects API endpoints. */
-  private readonly projectsPath = "/tc/api/2.0/projects";
+  private readonly projectsPath = '/tc/api/2.0/projects';
 
-  constructor(
-    request: APIRequestContext,
-    bearerToken: string,
-    apiBaseUrl: string
-  ) {
+  constructor(request: APIRequestContext, bearerToken: string, apiBaseUrl: string) {
     this.request = request;
     this.bearerToken = bearerToken;
     // Strip trailing slash so path concatenation is consistent.
-    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, "");
+    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, '');
   }
 
   /** Common headers added to every request. */
   private get authHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.bearerToken}`,
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     };
   }
 
@@ -43,15 +39,13 @@ export class Projects {
    */
   private async assertOk(response: APIResponse, context: string): Promise<APIResponse> {
     if (!response.ok()) {
-      const body = await response.text().catch(() => "<unreadable body>");
+      const body = await response.text().catch(() => '<unreadable body>');
       const hint =
         response.status() === 401
-          ? "\n[Hint] Bearer token has expired or the session was invalidated server-side. " +
-            "Delete .auth/ProjectOwner.json and re-run, or set PLAYWRIGHT_FORCE_REAUTH=1."
-          : "";
-      throw new Error(
-        `[Projects API] ${context} failed with status ${response.status()}: ${body}${hint}`
-      );
+          ? '\n[Hint] Bearer token has expired or the session was invalidated server-side. ' +
+            'Delete .auth/ProjectOwner.json and re-run, or set PLAYWRIGHT_FORCE_REAUTH=1.'
+          : '';
+      throw new Error(`[Projects API] ${context} failed with status ${response.status()}: ${body}${hint}`);
     }
     return response;
   }
@@ -93,12 +87,41 @@ export class Projects {
    * @returns The project resource.
    */
   async getProject(id: string): Promise<IProject> {
-    const response = await this.request.get(
-      `${this.apiBaseUrl}${this.projectsPath}/${encodeURIComponent(id)}`,
-      { headers: this.authHeaders }
-    );
+    const response = await this.request.get(`${this.apiBaseUrl}${this.projectsPath}/${encodeURIComponent(id)}`, {
+      headers: this.authHeaders,
+    });
     await this.assertOk(response, `GET ${this.projectsPath}/${id}`);
     return (await response.json()) as IProject;
+  }
+
+  /**
+   * Returns every TC project visible to the authenticated user.
+   *
+   * The Trimble Connect API may return either a plain array `[...]` or a
+   * paginated envelope (`{ projects:[...] }` / `{ data:[...] }` / `{ items:[...] }`).
+   * All known shapes are handled; an unexpected shape logs a warning and
+   * returns an empty array so callers in best-effort cleanup paths do not abort.
+   */
+  async listProjects(): Promise<IProject[]> {
+    const url = `${this.apiBaseUrl}${this.projectsPath}`;
+    const response = await this.request.get(url, { headers: this.authHeaders });
+    if (!response.ok()) {
+      console.warn(
+        `[Projects API] listProjects: GET ${this.projectsPath} returned ${response.status()} — skipping project sweep.`
+      );
+      return [];
+    }
+    const parsed = (await response.json()) as unknown;
+    if (Array.isArray(parsed)) return parsed as IProject[];
+    if (parsed && typeof parsed === 'object') {
+      const env = parsed as Record<string, unknown>;
+      const inner = env['projects'] ?? env['data'] ?? env['items'];
+      if (Array.isArray(inner)) return inner as IProject[];
+    }
+    console.warn(
+      `[Projects API] listProjects: unexpected response shape (typeof=${typeof parsed}). Returning empty list.`
+    );
+    return [];
   }
 
   /**
@@ -107,10 +130,9 @@ export class Projects {
    * @param id - The server-assigned project identifier.
    */
   async deleteProject(id: string): Promise<void> {
-    const response = await this.request.delete(
-      `${this.apiBaseUrl}${this.projectsPath}/${encodeURIComponent(id)}`,
-      { headers: this.authHeaders }
-    );
+    const response = await this.request.delete(`${this.apiBaseUrl}${this.projectsPath}/${encodeURIComponent(id)}`, {
+      headers: this.authHeaders,
+    });
     await this.assertOk(response, `DELETE ${this.projectsPath}/${id}`);
   }
 }

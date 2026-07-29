@@ -14,11 +14,12 @@ export const environment: IEnvironment = {
   redirectUrl: 'http://localhost:4200/login',
   region: 'NA',
   // eslint-disable-next-line @typescript-eslint/naming-convention
-  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI-preprod&response_type=code&redirect_uri=',
+  tpaasUrl:
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI-preprod&response_type=code&redirect_uri=',
   type: 'dev',
   features: {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
-    isProjectAddressVisible: false
-  }
+    isProjectAddressVisible: false,
+  },
 };

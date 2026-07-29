@@ -12,7 +12,7 @@ describe('ProjectsBreadcrumbResolver', () => {
 
   beforeEach(() => {
     translocoService = MockService(TranslocoService, {
-      selectTranslate: jest.fn().mockReturnValue(of('Projects'))
+      selectTranslate: jest.fn().mockReturnValue(of('Projects')),
     });
 
     TestBed.configureTestingModule({

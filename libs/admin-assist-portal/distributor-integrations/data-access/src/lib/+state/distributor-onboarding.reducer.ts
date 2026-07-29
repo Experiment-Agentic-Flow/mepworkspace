@@ -1,7 +1,7 @@
-import { Activity } from "../models/responses/activity.model";
-import { IntegrationDetails } from "../models/responses/integration-details.model";
-import { Integration } from "../models/responses/integration.model";
-import * as DistributorOnboardingActions from "./distributor-onboarding.actions";
+import { Activity } from '../models/responses/activity.model';
+import { IntegrationDetails } from '../models/responses/integration-details.model';
+import { Integration } from '../models/responses/integration.model';
+import * as DistributorOnboardingActions from './distributor-onboarding.actions';
 
 export interface DistributorOnboardingState {
   integrations: Array<Integration> | null;
@@ -12,7 +12,7 @@ export interface DistributorOnboardingState {
 export const distributorOnboardingInitialState: DistributorOnboardingState = {
   integrations: null,
   integrationDetails: null,
-  activities: null
+  activities: null,
 };
 
 export function distributorOnboardingReducer(
@@ -23,55 +23,72 @@ export function distributorOnboardingReducer(
     case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadIntegrations:
       return {
         ...state,
-        integrations: null
+        integrations: null,
       };
 
     case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadIntegrationsSuccess:
       return {
         ...state,
-        integrations: action.integrations
+        integrations: action.integrations,
       };
 
     case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadIntegrationsFailure:
       return {
         ...state,
-        integrations: null
+        integrations: null,
       };
 
     case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadIntegrationDetails:
       return {
         ...state,
-        integrationDetails: null
+        integrationDetails: null,
       };
 
     case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadIntegrationDetailsSuccess:
       return {
         ...state,
-        integrationDetails: action.integrationDetails
+        integrationDetails: action.integrationDetails,
+        integrations: state.integrations?.map((integration) =>
+          integration.integrationId === action.integrationDetails.integrationId
+            ? {
+                ...integration,
+                currentTransitionStatus: action.integrationDetails.currentTransitionStatus,
+                status: action.integrationDetails.status,
+              }
+            : integration
+        ),
       };
 
     case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadIntegrationDetailsFailure:
       return {
         ...state,
-        integrationDetails: null
+        integrationDetails: null,
       };
 
     case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadActivities:
       return {
         ...state,
-        activities: null
+        activities: null,
       };
 
     case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadActivitiesSuccess:
       return {
         ...state,
-        activities: action.activities
+        activities: action.activities,
       };
 
     case DistributorOnboardingActions.DistributorOnboardingActionTypes.LoadActivitiesFailure:
       return {
         ...state,
-        activities: null
+        activities: null,
+      };
+
+    case DistributorOnboardingActions.DistributorOnboardingActionTypes.ClearCache:
+      return {
+        ...state,
+        integrationDetails: null,
+        activities: null,
+        integrations: null,
       };
 
     default:

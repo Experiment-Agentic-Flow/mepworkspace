@@ -4,7 +4,7 @@ import { Component, EventEmitter, input, Output } from '@angular/core';
   selector: 'mep-sanitized-items-notification',
   templateUrl: './sanitized-items-notification.component.html',
   styleUrls: ['./sanitized-items-notification.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SanitizedItemsNotificationComponent {
   numberOfSanitizedItems = input(0);

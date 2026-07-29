@@ -102,8 +102,17 @@ export type BOMCategory =
   | 'Other';
 
 export type BOMItemStatus =
-  | 'pending' | 'validated' | 'approved' | 'fabricated' | 'shipped' | 'installed'
-  | 'Draft' | 'Ready' | 'In Progress' | 'At Risk' | 'Complete' | 'Hold';
+  | 'pending'
+  | 'validated'
+  | 'approved'
+  | 'fabricated'
+  | 'shipped'
+  | 'installed'
+  | 'Draft'
+  | 'Ready for Fab'
+  | 'Released to Shop'
+  | 'In Progress'
+  | 'Completed';
 
 export interface XYZPosition {
   x: number;

@@ -90,7 +90,16 @@
     "warningMessage": "At least one property must be selected"
   },
   "mergeTakeoff": {
-    "toolbarIconDisabledTooltip": "Sélectionnez au moins deux éléments de métré à fusionner"
+    "toolbarIconEnabledTooltip": "Fusionner les éléments de métré",
+    "toolbarIconDisabledTooltip": "Sélectionnez au moins deux éléments de métré à fusionner",
+    "mergeTakeoffHeader": "Fusionner les éléments de métré",
+    "mergeInto": "Fusionner dans",
+    "description": "Fusionnez les éléments de métré sélectionnés dans un élément existant ou créez-en un nouveau.",
+    "existingItem": "Élément existant",
+    "selectAnItem": "Sélectionner un élément",
+    "customItem": "Élément personnalisé",
+    "cancel": "Annuler",
+    "merge": "Fusionner"
   },
   "deleteTakeoff": {
     "deleteEnabled": "Supprimer les composantes ou éléments",
@@ -134,5 +143,9 @@
   "customProperties": {
     "saveSuccessful": "Propriétés personnalisées enregistrées avec succès",
     "saveFailed": "Échec de l'enregistrement des propriétés personnalisées"
+  },
+  "mergeProperties": {
+    "saveSuccessful": "La propriété fusionnée a été ajoutée avec succès",
+    "saveFailed": "Échec de l'ajout de la propriété fusionnée"
   }
 }

@@ -1,6 +1,16 @@
 ---
 agent: 'agent'
-tools: ['search/codebase', 'nx-mcp-server/*', 'read/readFile', 'edit/createFile', 'search/textSearch', 'search/fileSearch', 'search/listDirectory', 'execute']
+tools:
+  [
+    'search/codebase',
+    'nx-mcp-server/*',
+    'read/readFile',
+    'edit/createFile',
+    'search/textSearch',
+    'search/fileSearch',
+    'search/listDirectory',
+    'execute',
+  ]
 description: 'Generate code snippets and templates for the MEP Workspace monorepo'
 argument-hint: 'component | service | test'
 ---
@@ -41,7 +51,7 @@ import { Observable } from 'rxjs';
 export class {Name}Facade {
   // Selectors
   public readonly state$: Observable<{Name}State> = this.store.select({Name}Selectors.getState);
-  
+
   constructor(private store: Store) {}
 
   // Action dispatchers
@@ -67,9 +77,7 @@ export class MyComponent {
 
   // Can be used in constructor or lifecycle hooks with explicit DestroyRef
   ngOnInit(): void {
-    this.someObservable$.pipe(
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe(data => {
+    this.someObservable$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data) => {
       // Handle data
     });
   }
@@ -78,28 +86,60 @@ export class MyComponent {
 
 ## Testing Pattern for Components
 
+> Canonical conventions: `.github/skills/unit-testing/SKILL.md`. Key rules applied below:
+> mocks are uninitialized `let` at describe scope; `jest.resetAllMocks()` is the first
+> statement in `beforeEach`; mocks are (re)created via `MockService` with minimal defaults;
+> `EMPTY` for observables that only need to satisfy a subscription; a deferred
+> `createComponent()` lets each test configure mocks before init; children are mocked via
+> `ng-mocks`; DOM is queried via `data-testid`, child components via `By.directive`.
+
 ```ts
 // Use for creating component test files
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { MockService } from 'ng-mocks';
+import { EMPTY } from 'rxjs';
 import { {ComponentName}Component } from './{component-name}.component';
-import { provideMockStore } from '@ngrx/store/testing';
+import { {Dependency}Service } from './{dependency}.service';
 
 describe('{ComponentName}Component', () => {
   let component: {ComponentName}Component;
   let fixture: ComponentFixture<{ComponentName}Component>;
+  let {dependency}ServiceMock: {Dependency}Service;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [{ComponentName}Component],
-      providers: [provideMockStore({ initialState: {} })],
-    }).compileComponents();
-    
+  // Deferred creation so each test can configure mocks before the component initializes.
+  const createComponent = (): void => {
     fixture = TestBed.createComponent({ComponentName}Component);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  };
+
+  beforeEach(async () => {
+    jest.resetAllMocks();
+    // Minimal defaults only — never values that an expect(...) asserts against.
+    {dependency}ServiceMock = MockService({Dependency}Service, { data$: EMPTY });
+
+    await TestBed.configureTestingModule({
+      imports: [{ComponentName}Component],
+      providers: [{ provide: {Dependency}Service, useValue: {dependency}ServiceMock }],
+    }).compileComponents();
   });
 
-  it('should create', () => {
+  it('should create when initialized', () => {
+    // Arrange & Act
+    createComponent();
+
+    // Assert
     expect(component).toBeTruthy();
   });
+
+  it('should render the title when a value is provided', () => {
+    // Arrange
+    createComponent();
+
+    // Assert
+    const el = fixture.debugElement.query(By.css('[data-testid="title"]'));
+    expect(el.nativeElement.textContent).toContain('expected');
+  });
 });
+```

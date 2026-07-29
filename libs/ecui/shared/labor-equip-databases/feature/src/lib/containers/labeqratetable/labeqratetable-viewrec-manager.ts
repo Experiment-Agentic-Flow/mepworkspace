@@ -1,7 +1,21 @@
-import { Subject, Subscription } from "rxjs";
-import { AddSubtractZero, CssStyleOverride, GroupRowFactory, UndoableViewRecManager, ViewRecManager, ViewState } from "@hcworkspace/ecui/ui-common";
-import { ViewRec, ViewRecParent, ViewGroupRec, ViewRow } from "@hcworkspace/ecui/ui-common";
-import { UndoRedoStack, FormatValue, FieldPath, TrackableChange, TrackableChangeDeleteRecord, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
+import { Subject } from 'rxjs';
+import {
+  AddSubtractZero,
+  CssStyleOverride,
+  GroupRowFactory,
+  UndoableViewRecManager,
+  ViewRecManager,
+  ViewState,
+} from '@hcworkspace/ecui/ui-common';
+import { ViewRec, ViewRecParent, ViewRow } from '@hcworkspace/ecui/ui-common';
+import {
+  UndoRedoStack,
+  FormatValue,
+  FieldPath,
+  TrackableChange,
+  TrackableChangeDeleteRecord,
+  TrackableChangeUpdate,
+} from '@hcworkspace/ecui/utils-common';
 import {
   DataType,
   ChangeType,
@@ -9,11 +23,18 @@ import {
   UndoableChangeField,
   UndoableChangeAddRecord,
   UndoableChangeDeleteRecord,
-  ValueToText
+  ValueToText,
 } from '@hcworkspace/ecui/utils-common-model';
-import { TranslocoService } from "@jsverse/transloco";
-import { LabEqRateTableMemberDto, LabEqTradeDto, MemberBaseRate } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { LabEqRateTable, LabEqRateTableMemberRow, LabEqTypeId } from "./lab-eq-rate-table";
+import { TranslocoService } from '@jsverse/transloco';
+import {
+  LabEqRateTableMemberDto,
+  LabEqTradeDto,
+  MemberBaseRate,
+  MemberUserRate,
+  LabEqUserRateColumnType,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqRateTable, LabEqRateTableMemberRow, LabEqTypeId } from './lab-eq-rate-table';
+import { ShowCustomColumnType } from './show-custom-column-type';
 
 export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
   public fieldValueGetter: (dataItem: object, fieldName: string) => any;
@@ -37,7 +58,11 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
   public orderOverride: (dataItem: object, fieldName: string, dataType: DataType, value: any) => number;
   public viewGroupRecFactory: GroupRowFactory;
   public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;
-  public batchChangeEnd: (type: ChangeType, method: ChangeMethod, completed?: (count: number, changeType: ChangeType) => void) => void;
+  public batchChangeEnd: (
+    type: ChangeType,
+    method: ChangeMethod,
+    completed?: (count: number, changeType: ChangeType) => void
+  ) => void;
   public viewGroupRecTotalsComplete: (dataItem: object, row: ViewRow) => void;
   public viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;
   public viewRowCreate: (record: object, index: number, allRecords: object[]) => ViewRow;
@@ -50,7 +75,10 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
   public totalingFieldNames: string[] = [];
   public totalsBarAdditionalFieldNames: string[] = [];
 
-  public updateRateTableMember : (row: LabEqRateTableMemberRow | LabEqRateTableMemberRow[]) => void;
+  public updateRateTableMember: (row: LabEqRateTableMemberRow | LabEqRateTableMemberRow[]) => void;
+
+  // Synced from LabEqRateTableComponent whenever the radio-button changes
+  public showCustomColumnType: ShowCustomColumnType = ShowCustomColumnType.Percent;
 
   public trackableChangeHappenedSubject = new Subject<TrackableChange>();
   // Subject is derived from Observable, so why convert it to latter?
@@ -64,17 +92,27 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
     public undoRedoStack: UndoRedoStack
   ) {
     this.inActiveEstimateItemStyle = new CssStyleOverride();
-    this.inActiveEstimateItemStyle.fontStyle = "italic";
+    this.inActiveEstimateItemStyle.fontStyle = 'italic';
 
-    this.fieldValueCopier = (dataItemDst: LabEqRateTableMemberRow, dataItemSrc: LabEqRateTableMemberRow, fieldName: string) => dataItemDst.copyFieldValue(dataItemSrc, fieldName);
-    this.fieldValueSetter = (dataItem: LabEqRateTableMemberRow, fieldName: string, value: any) => dataItem.setFieldValue(fieldName, value);
+    this.fieldValueCopier = (
+      dataItemDst: LabEqRateTableMemberRow,
+      dataItemSrc: LabEqRateTableMemberRow,
+      fieldName: string
+    ) => dataItemDst.copyFieldValue(dataItemSrc, fieldName);
+    this.fieldValueSetter = (dataItem: LabEqRateTableMemberRow, fieldName: string, value: any) =>
+      dataItem.setFieldValue(fieldName, value);
     this.fieldValueGetter = (dataItem: LabEqRateTableMemberRow, fieldName: string) => dataItem.getFieldValue(fieldName);
-    this.fieldChangeCheckerAllowed = (dataItem: LabEqRateTableMemberRow, fieldName: string, changeMethod: ChangeMethod) => dataItem.fieldChangeAllowed(fieldName, changeMethod);
+    this.fieldChangeCheckerAllowed = (
+      dataItem: LabEqRateTableMemberRow,
+      fieldName: string,
+      changeMethod: ChangeMethod
+    ) => dataItem.fieldChangeAllowed(fieldName, changeMethod);
     this.recordDeleteCheckerAllowed = (dataItem: LabEqRateTableMemberRow, changeMethod: ChangeMethod) => false;
     this.fieldChangeCheckerRequiresRetotal = (dataItem: LabEqRateTableMemberRow, fieldName: string) => false;
     this.batchChangeBegin = (type, method) => this.doBatchChangeBegin(type, method);
     this.batchChangeEnd = (type, method, completed) => this.doBatchChangeEnd(type, method, completed);
-    this.fieldValueFormatter = (dataItem, value, fieldName, dataType, formatString, valueToTextMap) => this.formatFieldValue(dataItem, value, fieldName, dataType, formatString, valueToTextMap);
+    this.fieldValueFormatter = (dataItem, value, fieldName, dataType, formatString, valueToTextMap) =>
+      this.formatFieldValue(dataItem, value, fieldName, dataType, formatString, valueToTextMap);
     this.fieldValueStyler = (row, value, fieldName, dataType) => this.styleFieldValue(row, value, fieldName, dataType);
   }
 
@@ -84,7 +122,11 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
     }
   }
 
-  private doBatchChangeEnd(type: ChangeType, method: ChangeMethod, completed?: (count: number, changeType: ChangeType) => void): void {
+  private doBatchChangeEnd(
+    type: ChangeType,
+    method: ChangeMethod,
+    completed?: (count: number, changeType: ChangeType) => void
+  ): void {
     if (method != ChangeMethod.Undo && method != ChangeMethod.Redo) {
       this.undoRedoStack.endBlock();
     }
@@ -95,17 +137,19 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
   }
 
   static isTotalRateColumnFieldName(fieldName: string): boolean {
-    return fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("memberBaseRates") + "[") &&
-      fieldName.endsWith("]." + FieldPath.nameof<MemberBaseRate>("totalRate"));
+    return (
+      fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>('memberBaseRates') + '[') &&
+      fieldName.endsWith('].' + FieldPath.nameof<MemberBaseRate>('totalRate'))
+    );
   }
 
   private styleFieldValue(row: ViewRow, value: any, fieldName: string, dataType: DataType): CssStyleOverride {
     let style: CssStyleOverride = undefined;
     if (LabEqRateTableViewRecManager.isTotalRateColumnFieldName(fieldName)) {
       style = new CssStyleOverride();
-      style.borderLeftWidth = "thick";
+      style.borderLeftWidth = 'thick';
       // can't get border left width working, lets try bold for a temprary solution
-      style.fontWeight = "700";
+      style.fontWeight = '700';
     }
 
     return style;
@@ -124,27 +168,39 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
     const row = dataItem as LabEqRateTableMemberRow;
     const labEqRateTable = this.viewRecParent as LabEqRateTable;
 
-    if (fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("memberUserRates"))) {
-      let indexOfOpenBracket = fieldName.indexOf("[");
-      let indexOfCloseBracket = fieldName.indexOf("]");
+    if (fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>('memberUserRates'))) {
+      const indexOfOpenBracket = fieldName.indexOf('[');
+      const indexOfCloseBracket = fieldName.indexOf(']');
       if (indexOfOpenBracket > 0 && indexOfCloseBracket > indexOfOpenBracket) {
-        let indexTextValue = fieldName.substring(indexOfOpenBracket + 1, indexOfCloseBracket);
-        let indexValue = parseInt(indexTextValue);
-        let userRateColumn = labEqRateTable.userRateColumns[indexValue];
-        // if (userRateColumn && userRateColumn.valueType == LabEqUserRateColumnType.Percent) {
-        //     formatString = "P";
-        // }
+        const indexValue = parseInt(fieldName.substring(indexOfOpenBracket + 1, indexOfCloseBracket));
+        const userRateColumn = labEqRateTable?.userRateColumns?.[indexValue];
+
+        if (userRateColumn?.valueType === LabEqUserRateColumnType.Percent) {
+          const effectivePercent =
+            userRateColumn.value != null && userRateColumn.value !== 0 ? userRateColumn.value : value;
+
+          if (this.showCustomColumnType === ShowCustomColumnType.Amount) {
+            // Display the calculated dollar amount even though the bound field is `value`.
+            // FormatValue.format uses the `value` argument directly for numeric types; fieldName is not re-read.
+            const memberUserRate: MemberUserRate = row?.memberUserRates?.[indexValue];
+            const amount = memberUserRate?.amount ?? 0;
+            return FormatValue.format(dataItem, amount, fieldName, dataType, 'C2');
+          } else {
+            // Use the column's format string directly (e.g., 'P2:Z-' includes % and blanks zeros natively)
+            return FormatValue.format(dataItem, effectivePercent, fieldName, dataType, formatString);
+          }
+        }
       }
     }
 
-    // basic formatting
+    // Default formatting for non-percent user rate columns and all other columns
     text = FormatValue.format(dataItem, value, fieldName, dataType, formatString);
 
     return text;
   }
 
   public get orderFieldName(): string {
-    return "";
+    return '';
   }
 
   public resolveToRecsAndField(
@@ -169,7 +225,7 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
     fieldName: string,
     newValue: any,
     changeMethod: ChangeMethod,
-    isSettingsChanged?: boolean,
+    isSettingsChanged?: boolean
   ): boolean {
     let trackableChangeUpdate: TrackableChangeUpdate;
     let saveChanges = true;
@@ -183,7 +239,7 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
       this.updateRateTableMember(entity);
     } else {
       if (isSettingsChanged) {
-        let memberRow = entity.labEqRateTable.memberRows.find(member=> !member.isNewItem);
+        let memberRow = entity.labEqRateTable.memberRows.find((member) => !member.isNewItem);
         if (memberRow) {
           this.updateRateTableMember(memberRow);
         }
@@ -210,7 +266,7 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
 
     const changedFieldNames: string[] = [];
     const fieldNamesFromChanges = FieldPath.getPropertyPathsFromObject(trackableChangeUpdate.toValues);
-    fieldNamesFromChanges.forEach(elem => changedFieldNames.push(elem));
+    fieldNamesFromChanges.forEach((elem) => changedFieldNames.push(elem));
 
     changedFieldNames.push(fieldName);
 
@@ -255,7 +311,6 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
 
     return true;
   }
-
 
   public doUndoRedoFieldChange(uc: UndoableChangeField, isRedo: boolean, uiContext: object): boolean {
     // const labEqRateTable = this.viewRecParent as LabEqRateTable;
@@ -314,7 +369,7 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
   }
 
   public applyUiContext(uiContext: { components: { component: any; data: any }[] }) {
-  /* add when needed
+    /* add when needed
     if (uiContext && uiContext.components.length > 0) {
       const component0 = uiContext.components[0];
       if (component0.component instanceof LabEqRateTableComponent) {

@@ -3,6 +3,8 @@ import {
   formatDate,
   formatDateCompact,
   formatDateShortMonth,
+  formatFilterCountAriaLabel,
+  formatFilterCountDisplay,
   generateInitials,
   getProjectAddress,
   isPastDue,
@@ -259,6 +261,28 @@ describe('isPastDue', () => {
 
   it('should return false for a future Date object', () => {
     expect(isPastDue(new Date('2099-01-01'))).toBe(false);
+  });
+});
+
+describe('formatFilterCountDisplay', () => {
+  it('should return filtered/total when total is greater than zero', () => {
+    expect(formatFilterCountDisplay(15, 15)).toBe('15/15');
+    expect(formatFilterCountDisplay(3, 10)).toBe('3/10');
+  });
+
+  it('should return filtered only when total is zero', () => {
+    expect(formatFilterCountDisplay(0, 0)).toBe('0');
+    expect(formatFilterCountDisplay(5, 0)).toBe('5');
+  });
+});
+
+describe('formatFilterCountAriaLabel', () => {
+  it('should return full showing phrase when total is greater than zero', () => {
+    expect(formatFilterCountAriaLabel(15, 15, 'work packages')).toBe('Showing 15 of 15 work packages');
+  });
+
+  it('should return filtered entity label when total is zero', () => {
+    expect(formatFilterCountAriaLabel(0, 0, 'work packages')).toBe('0 work packages');
   });
 });
 

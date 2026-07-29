@@ -23,6 +23,11 @@ import {
 import { createAction, props } from '@ngrx/store';
 import { AddMatchesRequest } from '../services/autocount.service';
 
+export const saveStyleAndLayerId = createAction(
+  '[Autocount] Save Style and Layer Id',
+  (payload: { searchId: string; styleId: string; layerId: string }) => payload
+);
+
 export const toggleListingResults = createAction('[Autocount] Toggle Auto Count Results List');
 export const closeContext = createAction('[Autocount] Close Context');
 export const resetContext = createAction('[Autocount] Reset Context');
@@ -239,28 +244,25 @@ export const runAIForSelectedDrawingsV2 = createAction(
   }) => payload
 );
 
-export const runAIForSelectedDrawingsSuccess = createAction(
-  '[AutoCount] Run AI For Selected Drawings Success',
-  (payload: { drawings: AIDetectionStatus[] }) => payload
-);
+export const runAIForSelectedDrawingsSuccess = createAction('[AutoCount] Run AI For Selected Drawings Success');
 
 export const runAIForSelectedDrawingsFailure = createAction(
   '[AutoCount] Run AI For Selected Drawings Failure',
   (payload: { error: any }) => payload
 );
 
-export const loadDoneAIDetectionsForEstimate = createAction(
-  '[AutoCount] Load Done AI Detections For Estimate',
+export const loadAiDetectionsForEstimate = createAction(
+  '[AutoCount] Load AI Detections For Estimate',
   (estimateId: string) => ({ estimateId })
 );
 
-export const loadDoneAIDetectionsForEstimateSuccess = createAction(
-  '[AutoCount] Load Done AI Detections For Estimate Success',
-  (payload: { drawings: AIDetectionStatus[] }) => payload
+export const loadAiDetectionsForEstimateSuccess = createAction(
+  '[AutoCount] Load AI Detections For Estimate Success',
+  (payload: { aiDetections: AIDetectionStatus }) => payload
 );
 
-export const loadDoneAIDetectionsForEstimateFailure = createAction(
-  '[AutoCount] Load Done AI Detections For Estimate Failure',
+export const loadAiDetectionsForEstimateFailure = createAction(
+  '[AutoCount] Load AI Detections For Estimate Failure',
   (payload: { error: any }) => payload
 );
 

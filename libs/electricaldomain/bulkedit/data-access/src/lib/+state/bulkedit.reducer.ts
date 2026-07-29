@@ -1,9 +1,24 @@
 import { EntityAdapter, EntityState, createEntityAdapter } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as BulkEditActions from './bulkedit.actions';
-import { ApplyResponseForMultipleCables, ApplyResponseForMultipleLoads, ApplyResponseForMultipleProtectiveDevices, BulkEditCableRowOptions, BulkEditEntity, BulkEditExtraInfo, BulkEditLoadRowOptions, BulkEditProtectiveDeviceRowOptions, CustomColumn, DisplayableDeviceCombination, DisplayableViewCable, DisplayableViewLoad } from './bulkedit.models';
+import {
+  ApplyResponseForMultipleCables,
+  ApplyResponseForMultipleLoads,
+  ApplyResponseForMultipleProtectiveDevices,
+  ApplyResponseForMultipleBoards,
+  BulkEditCableRowOptions,
+  BulkEditEntity,
+  BulkEditExtraInfo,
+  BulkEditLoadRowOptions,
+  BulkEditDistributionBoardRowOptions,
+  BulkEditProtectiveDeviceRowOptions,
+  CustomColumn,
+  DisplayableDeviceCombination,
+  DisplayableViewCable,
+  DisplayableViewLoad,
+  DisplayableViewDistributionBoard,
+} from './bulkedit.models';
 import { Regulation } from '@hcworkspace/electricaldomain/common/data-access';
-import { DisplayableDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
@@ -12,7 +27,7 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   loaded: boolean; // has the BulkEdit list been loaded
   error?: string | null; // last known error (if any)
   waitForFilter?: boolean; // whether we're waiting for the filter to be provided
-  waitForExtraInfo?: boolean; // whether we're waiting for the extra info to be provided  
+  waitForExtraInfo?: boolean; // whether we're waiting for the extra info to be provided
   bulkCables: DisplayableViewCable[];
   bulkCablesLoaded: boolean;
   bulkCablesError?: string | null;
@@ -47,7 +62,7 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
    *
    * The deduplication (using !state.modifiedCableIds.includes(id)) ensures a cable is only tracked once,
    * even if it was just edited individually before a batch update.
-   * 
+   *
    * Note: for more informaiton please see BulkEditCableComponent -> onRowUpdating
    */
   modifiedCableIds: string[];
@@ -65,9 +80,15 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   bulkLoadsError?: string | null;
 
   // Bulk Distribution Boards
-  bulkDistributionBoards: DisplayableDistributionBoard[];
+  batchUpdatingDistributionBoards: boolean;
+  batchApplyingDistributionBoards: boolean;
+  bulkDistributionBoards: DisplayableViewDistributionBoard[];
   bulkDistributionBoardsLoaded: boolean;
   bulkDistributionBoardsError?: string | null;
+  batchApplyDistributionBoardsError?: string | null;
+  batchApplyDistributionBoardsResponse?: ApplyResponseForMultipleBoards | null;
+  modifiedDistributionBoardIds: string[];
+  distributionBoardRowOptions: { [distributionBoardId: string]: BulkEditDistributionBoardRowOptions };
 
   // Per-row cached load options, keyed by load ID
   loadRowOptions: { [loadId: string]: BulkEditLoadRowOptions };
@@ -89,7 +110,7 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
 
   extraColumns?: CustomColumn[] | undefined;
 
-  extraColumnsValues?: Record<string,Record<string, any>>;
+  extraColumnsValues?: Record<string, Record<string, any>>;
 }
 
 export interface BulkEditPartialState {
@@ -133,6 +154,12 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   regulation: null,
   bulkDistributionBoards: [],
   bulkDistributionBoardsLoaded: false,
+  batchUpdatingDistributionBoards: false,
+  batchApplyingDistributionBoards: false,
+  batchApplyDistributionBoardsError: null,
+  batchApplyDistributionBoardsResponse: null,
+  modifiedDistributionBoardIds: [],
+  distributionBoardRowOptions: {},
 });
 
 const reducer = createReducer(
@@ -147,7 +174,7 @@ const reducer = createReducer(
   on(BulkEditActions.getBulkCables, (state) => ({
     ...state,
     bulkCablesLoaded: false,
-    bulkCablesError: null
+    bulkCablesError: null,
   })),
   on(BulkEditActions.getBulkCablesSuccess, (state, { cables }) => ({
     ...state,
@@ -158,7 +185,7 @@ const reducer = createReducer(
   on(BulkEditActions.getBulkCablesFailure, (state, { error }) => ({
     ...state,
     bulkCablesLoaded: true,
-    bulkCablesError: error
+    bulkCablesError: error,
   })),
 
   // Row options with current state
@@ -205,21 +232,18 @@ const reducer = createReducer(
   // Update a single cable row in the bulkCables array after a cell edit
   on(BulkEditActions.updateBulkCableRow, (state, { cableId, changes }) => ({
     ...state,
-    bulkCables: state.bulkCables.map((cable) =>
-      cable.id === cableId ? { ...cable, ...changes } : cable
-    ),
+    bulkCables: state.bulkCables.map((cable) => (cable.id === cableId ? { ...cable, ...changes } : cable)),
     modifiedCableIds: state.modifiedCableIds.includes(cableId)
       ? state.modifiedCableIds // already tracked
       : [...state.modifiedCableIds, cableId],
   })),
-
 
   // Batch update
   on(BulkEditActions.batchUpdateCables, (state, { cables }) => {
     const batchIds = cables
       .map((c) => c.id)
       .filter((id): id is string => id != null && !state.modifiedCableIds.includes(id));
-  
+
     return {
       ...state,
       batchUpdating: true,
@@ -293,7 +317,7 @@ const reducer = createReducer(
   })),
   on(BulkEditActions.waitForFilterCompleted, (state) => ({
     ...state,
-    waitForFilter: false,  
+    waitForFilter: false,
     loaded: true,
   })),
 
@@ -322,19 +346,19 @@ const reducer = createReducer(
     bulkProtectiveDevices: response.devices,
     regulation: response.regulation,
     bulkProtectiveDevicesLoaded: true,
-    modifiedProtectiveDeviceKeys: []
+    modifiedProtectiveDeviceKeys: [],
   })),
   on(BulkEditActions.getBulkProtectiveDevicesFailure, (state, { error }) => ({
     ...state,
     bulkProtectiveDevicesLoaded: true,
-    bulkProtectiveDevicesError: error
+    bulkProtectiveDevicesError: error,
   })),
-  
+
   on(BulkEditActions.updateBulkProtectiveDeviceRow, (state, { targetRows, changes }) => ({
     ...state,
     // Using a Set keeps lookup O(1) during the map pass.
     bulkProtectiveDevices: (() => {
-      const targetSet = new Set(targetRows.map(row => `${row.ownerId}|${row.locationId}`));
+      const targetSet = new Set(targetRows.map((row) => `${row.ownerId}|${row.locationId}`));
       return state.bulkProtectiveDevices.map((device) => {
         const key = `${device.ownerId}|${device.locationId}`;
         return targetSet.has(key) ? { ...device, ...changes } : device;
@@ -342,7 +366,9 @@ const reducer = createReducer(
     })(),
     modifiedProtectiveDeviceKeys: [
       ...state.modifiedProtectiveDeviceKeys,
-      ...targetRows.map(row => `${row.ownerId}|${row.locationId}`).filter(key => !state.modifiedProtectiveDeviceKeys.includes(key))
+      ...targetRows
+        .map((row) => `${row.ownerId}|${row.locationId}`)
+        .filter((key) => !state.modifiedProtectiveDeviceKeys.includes(key)),
     ],
   })),
 
@@ -350,16 +376,16 @@ const reducer = createReducer(
     const modifiedKey = `${ownerId}|${locationId}`;
     const updatedDevices = state.bulkProtectiveDevices.map((device) =>
       device.ownerId?.toString() === ownerId && device.locationId === locationId
-        ? 
-          { 
-            ...device, ...deviceCombinationEntity.currentState,
+        ? {
+            ...device,
+            ...deviceCombinationEntity.currentState,
             hasRcd: deviceCombinationEntity.options?.ocpd?.hasRcd,
             hasAfdd: deviceCombinationEntity.options?.ocpd?.hasAfdd,
             error: null,
           } // update with new state from server
         : device
     );
-    
+
     return {
       ...state,
       bulkProtectiveDevices: updatedDevices,
@@ -374,7 +400,7 @@ const reducer = createReducer(
     ...state,
     bulkChangingDevices: false,
   })),
-  
+
   on(BulkEditActions.batchUpdateProtectiveDevices, (state, { devices }) => {
     const batchKeys = devices
       .map((d) => `${d.ownerId}|${d.locationId}`)
@@ -389,14 +415,14 @@ const reducer = createReducer(
   on(BulkEditActions.batchUpdateProtectiveDevicesSuccess, (state, { response }) => {
     const updatedDevices = state.bulkProtectiveDevices.map((device) => {
       const result = response.results.find(
-        r => r.currentState?.ownerId === device.ownerId && r.currentState?.locationId === device.locationId
+        (r) => r.currentState?.ownerId === device.ownerId && r.currentState?.locationId === device.locationId
       );
       if (!result?.currentState) {
         return device;
       }
       return {
         ...result.currentState,
-        rcdOptions:  result.currentState.rcdOptions  ?? device.rcdOptions,
+        rcdOptions: result.currentState.rcdOptions ?? device.rcdOptions,
         ocpdOptions: result.currentState.ocpdOptions ?? device.ocpdOptions,
         afddOptions: result.currentState.afddOptions ?? device.afddOptions,
       };
@@ -408,10 +434,10 @@ const reducer = createReducer(
       bulkProtectiveDevices: updatedDevices,
     };
   }),
-  on(BulkEditActions.batchUpdateProtectiveDevicesFailure, (state, {error}) => ({
+  on(BulkEditActions.batchUpdateProtectiveDevicesFailure, (state, { error }) => ({
     ...state,
     batchUpdatingProtectiveDevices: false,
-    batchUpdateProtectiveDevicesError: error
+    batchUpdateProtectiveDevicesError: error,
   })),
 
   on(BulkEditActions.batchApplyProtectiveDevices, (state) => ({
@@ -495,9 +521,7 @@ const reducer = createReducer(
 
   on(BulkEditActions.updateBulkLoadRow, (state, { loadId, changes }) => ({
     ...state,
-    bulkLoads: state.bulkLoads.map((load) =>
-      load.id === loadId ? applyLoadRowChanges(load, changes) : load
-    ),
+    bulkLoads: state.bulkLoads.map((load) => (load.id === loadId ? applyLoadRowChanges(load, changes) : load)),
     modifiedLoadIds: state.modifiedLoadIds.includes(loadId)
       ? state.modifiedLoadIds // already tracked
       : [...state.modifiedLoadIds, loadId],
@@ -577,10 +601,11 @@ const reducer = createReducer(
     };
   }),
 
-  // Batch calculate current success: update loading.current and unlock
-  on(BulkEditActions.batchCalculateCurrentSuccess, (state, { response }) => {
+  // Batch calculate current success: update loading.current, displayableTruePower, and unlock
+  on(BulkEditActions.batchCalculateCurrentSuccess, (state, { response, requestItems }) => {
     const updatedLoads = state.bulkLoads.map((load) => {
       const result = response.results.find((r) => r.loadId === load.id);
+      const pendingItem = requestItems.find((item) => item.loadId === load.id);
       if (result) {
         return {
           ...load,
@@ -592,6 +617,13 @@ const reducer = createReducer(
             ...load.displayableLoading,
             currentIsCalculated: true,
           },
+          ...(pendingItem != null && {
+            displayableTruePower: {
+              ...load.displayableTruePower,
+              calculatedTruePowerValue: pendingItem.truePower,
+              calculatedTruePowerDisplayValue: pendingItem.truePower,
+            },
+          }),
         } as DisplayableViewLoad;
       }
       return load;
@@ -646,6 +678,7 @@ const reducer = createReducer(
     ...state,
     bulkDistributionBoards: distributionBoards,
     bulkDistributionBoardsLoaded: true,
+    modifiedDistributionBoardIds: [],
   })),
   on(BulkEditActions.getBulkDistributionBoardsFailure, (state, { error }) => ({
     ...state,
@@ -653,33 +686,147 @@ const reducer = createReducer(
     bulkDistributionBoardsError: error,
   })),
 
+  on(BulkEditActions.getRowBulkDistributionOptionsWithCurrentState, (state, { distributionBoardId }) => ({
+    ...state,
+    distributionBoardRowOptions: {
+      ...state.distributionBoardRowOptions,
+      [distributionBoardId]: {
+        distributionBoardId,
+        stateHash: state.distributionBoardRowOptions[distributionBoardId]?.stateHash ?? null,
+        options: state.distributionBoardRowOptions[distributionBoardId]?.options ?? null,
+        loading: true,
+        error: null,
+      },
+    },
+  })),
+  on(
+    BulkEditActions.getRowBulkDistributionOptionsWithCurrentStateSuccess,
+    (state, { distributionBoardId, stateHash, options }) => ({
+      ...state,
+      distributionBoardRowOptions: {
+        ...state.distributionBoardRowOptions,
+        [distributionBoardId]: {
+          distributionBoardId,
+          stateHash,
+          options,
+          loading: false,
+          error: null,
+        },
+      },
+    })
+  ),
+  on(BulkEditActions.getRowBulkDistributionOptionsWithCurrentStateFailure, (state, { distributionBoardId, error }) => ({
+    ...state,
+    distributionBoardRowOptions: {
+      ...state.distributionBoardRowOptions,
+      [distributionBoardId]: {
+        ...state.distributionBoardRowOptions[distributionBoardId],
+        loading: false,
+        error,
+      },
+    },
+  })),
+
+  on(BulkEditActions.updateBulkDistributionBoardRow, (state, { distributionBoardId, changes }) => ({
+    ...state,
+    bulkDistributionBoards: state.bulkDistributionBoards.map((distributionBoard) =>
+      distributionBoard.id === distributionBoardId ? { ...distributionBoard, ...changes } : distributionBoard
+    ),
+    modifiedDistributionBoardIds: state.modifiedDistributionBoardIds.includes(distributionBoardId)
+      ? state.modifiedDistributionBoardIds
+      : [...state.modifiedDistributionBoardIds, distributionBoardId],
+  })),
+
   on(BulkEditActions.updateExtraColumns, (state, { Columns }) => ({
     ...state,
     extraColumns: Columns,
-
   })),
   on(BulkEditActions.updateExtraColumnsValues, (state, { values }) => ({
     ...state,
     extraColumnsValues: values,
-
   })),
+  on(BulkEditActions.batchUpdateDistributionBoards, (state, { distributionBoards }) => {
+    const batchIds = distributionBoards
+      .map((distributionBoard) => distributionBoard.id)
+      .filter((id): id is string => id != null && !state.modifiedDistributionBoardIds.includes(id));
+
+    return {
+      ...state,
+      batchUpdatingDistributionBoards: true,
+      batchUpdateError: null,
+      modifiedDistributionBoardIds: [...state.modifiedDistributionBoardIds, ...batchIds],
+    };
+  }),
+
+  on(BulkEditActions.batchUpdateDistributionBoardsSuccess, (state, { response }) => {
+    const updatedDistributionBoards = state.bulkDistributionBoards.map((db) => {
+      const result = response.results.find((r) => r.boardId === db.id);
+      if (result?.currentState) {
+        return result.currentState;
+      }
+      return db;
+    });
+
+    // Invalidate loadRowOptions for all loads that were updated,
+    // because the server may have coerced dependent fields
+    const updatedDistributionBoardOptions = { ...state.distributionBoardRowOptions };
+    for (const result of response.results) {
+      if (updatedDistributionBoardOptions[result.boardId]) {
+        updatedDistributionBoardOptions[result.boardId] = {
+          distributionBoardId: result.boardId,
+          stateHash: null,
+          options: null,
+          loading: false,
+          error: null,
+        };
+      }
+    }
+
+    return {
+      ...state,
+      batchUpdatingDistributionBoards: false,
+      batchUpdateError: null,
+      bulkDistributionBoards: updatedDistributionBoards,
+      distributionBoardRowOptions: updatedDistributionBoardOptions,
+    };
+  }),
+
+  on(BulkEditActions.batchUpdateDistributionBoardsFailure, (state, { error }) => ({
+    ...state,
+    batchUpdatingDistributionBoards: false,
+    batchUpdateError: error,
+  })),
+  on(BulkEditActions.batchApplyDistributionBoards, (state) => ({
+    ...state,
+    batchApplyingDistributionBoards: true,
+    batchApplyDistributionBoardsError: null,
+    batchApplyDistributionBoardsResponse: null,
+  })),
+  on(BulkEditActions.batchApplyDistributionBoardsSuccess, (state, { response }) => ({
+    ...state,
+    batchApplyingDistributionBoards: false,
+    batchApplyDistributionBoardsResponse: response,
+    modifiedDistributionBoardIds: [],
+  })),
+  on(BulkEditActions.batchApplyDistributionBoardsFailure, (state, { error }) => ({
+    ...state,
+    batchApplyingDistributionBoards: false,
+    batchApplyDistributionBoardsError: error,
+  }))
 );
 
 export function bulkEditReducer(state: BulkEditState | undefined, action: Action) {
   return reducer(state, action);
 }
 
-function applyLoadRowChanges(
-  load: DisplayableViewLoad,
-  changes: Record<string, any>
-): DisplayableViewLoad {
+function applyLoadRowChanges(load: DisplayableViewLoad, changes: Record<string, any>): DisplayableViewLoad {
   let updated = { ...load };
 
   // Direct top-level fields (name, description, etc.)
 
   // Destructuring with rest syntax: extract the 'truePower', 'currentIsCalculated', and 'designCurrent' properties from 'changes'
   // into their own variables, and collect ALL remaining properties into 'topLevel' (e.g. name, description).
-  const { truePower, currentIsCalculated, designCurrent,  ...topLevel } = changes;
+  const { truePower, currentIsCalculated, designCurrent, ...topLevel } = changes;
 
   // Spread-merge: create a new object starting with all properties of 'updated' (the load),
   // then overwrite any matching properties with those from 'topLevel'.

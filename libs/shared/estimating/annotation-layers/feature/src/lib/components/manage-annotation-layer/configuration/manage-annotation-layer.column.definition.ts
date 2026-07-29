@@ -16,21 +16,21 @@ export class ManageAnnotationLayersGridColumnDefinition implements OnDestroy {
 
   get name(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'nodeName',
+      dataField: 'name',
       cssClass: 'read-only-cell',
       allowSorting: false,
       width: '60%',
       caption: this.translocoService.translate('layersFeature.manageLayer.name'),
       calculateCellValue: (rowData) =>
-        rowData.nodeName === 'Default'
+        rowData.name === 'Default'
           ? this.translocoService.translate('layersFeature.manageLayer.defaultLayer')
-          : rowData.nodeName,
+          : rowData.name,
     });
   }
 
   get defaultStyle(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'metadata.styleReferenceId',
+      dataField: 'styleId',
       cssClass: 'read-only-cell',
       allowSorting: false,
       allowEditing: false,
@@ -40,7 +40,10 @@ export class ManageAnnotationLayersGridColumnDefinition implements OnDestroy {
     });
   }
 
-  constructor(private translocoService: TranslocoService, private stateService: StateService) {
+  constructor(
+    private translocoService: TranslocoService,
+    private stateService: StateService
+  ) {
     this.stateService.jobStyles$.pipe(takeUntil(this.unsubscribe)).subscribe((styles) => (this.styles = styles));
     this.initStore();
   }

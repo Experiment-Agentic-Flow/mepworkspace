@@ -8,7 +8,7 @@ import {
   DxTooltipModule,
 } from 'devextreme-angular';
 import { CellPreparedEvent, RowCollapsedEvent, RowExpandedEvent } from 'devextreme/ui/data_grid';
-import { ValueChangedEvent } from 'devextreme/ui/select_box';
+import { CustomItemCreatingEvent, ValueChangedEvent } from 'devextreme/ui/select_box';
 import { ValueChangedEvent as TagBoxValueChangedEvent } from 'devextreme/ui/tag_box';
 import dxTooltip from 'devextreme/ui/tooltip';
 import {
@@ -22,13 +22,17 @@ import {
   FileJob,
   FileJobStepName,
   FileMetadata,
+  User,
+  UNASSIGNED_USER_ID,
+  UNASSIGNED_LABEL,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileJobStatusIconPipe } from '../../pipes/file-job-status-icon.pipe';
 import { FileJobStatusClassPipe } from '../../pipes/file-job-status-class.pipe';
 import { FileJobStatusVariantPipe } from '../../pipes/file-job-status-variant.pipe';
 import { FileJobStatusLabelPipe } from '../../pipes/file-job-status-label.pipe';
+import { FileJobStatusTooltipPipe } from '../../pipes/file-job-status-tooltip.pipe';
 import { FileStatusPopupContentComponent } from '../file-status-popup-content/file-status-popup-content.component';
-import { ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcIcon, ModusWcTooltip, ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'mep-file-processing-dashboard-grid',
@@ -41,9 +45,11 @@ import { ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-ang
     FileJobStatusClassPipe,
     FileJobStatusVariantPipe,
     FileJobStatusLabelPipe,
+    FileJobStatusTooltipPipe,
     FileStatusPopupContentComponent,
     ModusWcIcon,
     ModusWcTooltip,
+    ModusWcButton,
   ],
   templateUrl: './file-processing-dashboard-grid.component.html',
   styleUrls: ['./file-processing-dashboard-grid.component.scss'],
@@ -52,11 +58,13 @@ export class FileProcessingDashboardGridComponent {
   readonly fileJobStatusLabel = FILE_JOB_STATUS_LABEL;
   readonly fileJobStatusIcon = FILE_JOB_STATUS_ICON;
   readonly FileJobStatus = FileJobStatus;
+  readonly unassignedLabel = UNASSIGNED_LABEL;
 
   readonly fileJobPriorityIcon = FILE_JOB_PRIORITY_ICON;
   readonly FileJobPriority = FileJobPriority;
   readonly priorities = Object.values(FileJobPriority);
   readonly priorityDropDownOptions = { width: 130, maxHeight: 175 };
+  readonly assigneeDropDownOptions = { minWidth: 260, maxHeight: 392 };
 
   readonly priorityReadOnlyStatuses = new Set([
     FileJobStatus.Completed,
@@ -67,6 +75,8 @@ export class FileProcessingDashboardGridComponent {
   readonly countryOptions = COUNTRIES;
 
   readonly files = input<FileJob[]>([]);
+  readonly users = input<User[]>([]);
+  readonly assigneeOptions = computed(() => [null as User | null, ...this.users()]);
   readonly metadataChange = output<{ fileId: string; changes: Partial<FileMetadata> }>();
   readonly downloadFile = output<string>();
 
@@ -121,6 +131,47 @@ export class FileProcessingDashboardGridComponent {
     this.metadataChange.emit({ fileId: file.fileId, changes: { priority: e.value } });
   }
 
+  onAssigneeChange(file: FileJob, e: ValueChangedEvent): void {
+    if (!e.event) {
+      return;
+    }
+
+    const prevId = e.previousValue?.userId ?? null;
+    const nextId = e.value?.userId ?? null;
+    if (prevId === nextId) {
+      return;
+    }
+    this.metadataChange.emit({
+      fileId: file.fileId,
+      changes: { assignedToUserId: nextId ?? UNASSIGNED_USER_ID },
+    });
+  }
+
+  getUserDisplayName(user: User | string | null): string {
+    if (typeof user === 'string') {
+      return user;
+    }
+    return user ? `${user.firstName} ${user.lastName}` : UNASSIGNED_LABEL;
+  }
+
+  getUserByName(fullName: string | null): User | null {
+    if (!fullName) {
+      return null;
+    }
+    return this.users().find((u) => `${u.firstName} ${u.lastName}` === fullName) ?? null;
+  }
+
+  getAssigneeValue(cellValue: string): User | string | null {
+    if (!cellValue) {
+      return null;
+    }
+    return this.getUserByName(cellValue) ?? cellValue;
+  }
+
+  onAssigneeCustomItemCreating(e: CustomItemCreatingEvent): void {
+    e.customItem = null;
+  }
+
   getCountryLabels(vals: Array<{ country: string; shortCountry: string }>): string {
     return vals.map((v) => v.country).join(', ');
   }
@@ -161,7 +212,7 @@ export class FileProcessingDashboardGridComponent {
   }
 
   isOpenDisabled(file: FileJob): boolean {
-    if (file.status === FileJobStatus.Completed) {
+    if (file.status === FileJobStatus.Completed || file.status === FileJobStatus.Failed) {
       return false;
     }
 

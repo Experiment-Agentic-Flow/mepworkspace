@@ -2,9 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { expect, type Locator, type Page } from "@playwright/test";
-import { BasePage } from "./base.page";
-import { AssemblyTakeoffPanelPage } from "./assembly-takeoff-panel.page";
+import { expect, type Locator, type Page } from '@playwright/test';
+import { BasePage } from './base.page';
+import { AssemblyTakeoffPanelPage } from './assembly-takeoff-panel.page';
 
 /**
  * Page Object Model for the **Assemblies** tab content within the Estimate
@@ -59,7 +59,7 @@ import { AssemblyTakeoffPanelPage } from "./assembly-takeoff-panel.page";
  *                                `components/takeoff-search/`
  *                                `takeoff-search.component.ts`)
  *
- *  - Drilldown / category-tree (HON-38420):
+ *  - Drilldown / category-tree:
  *    - Filter-panel host:        `#filter-panel-view`
  *    - DevExtreme TreeList host: `#categoryTreeList`
  *    - Rows:                     `.dx-treelist-rowsview .dx-row`
@@ -182,7 +182,7 @@ export class AssembliesTabPage extends BasePage {
    *
    * Why first-row only
    *   The walker / search path always selects the first row (per
-   *   HON-38340 contract), so the test only ever needs to read this
+   *    contract), so the test only ever needs to read this
    *   ONE row's takeoff type. A generic "any row" reader would be
    *   trivial to add later (parameterise `data-test-row`) but is
    *   YAGNI for the current scenarios.
@@ -205,14 +205,14 @@ export class AssembliesTabPage extends BasePage {
    * `filterCategoriesSupported = true` (Trimble Assemblies does). Hosts
    * the {@link drilldownTree} child.
    *
-   * Used by HON-38420 (drilldown navigation) — HON-38340's search path
+   * Used by  (drilldown navigation) — 's search path
    * does not interact with this surface.
    */
   readonly filterPanel: Locator;
 
   /**
    * DevExtreme `<dx-tree-list>` host for the category drilldown
-   * (HON-38420). NOT a Material accordion or mat-tree — verified
+   *. NOT a Material accordion or mat-tree — verified
    * against `libs/shared/content/unified-search/ui/src/lib/`
    * `default-components/search-filter-tree/`
    * `search-filter-tree.component.html:7-24`.
@@ -230,20 +230,16 @@ export class AssembliesTabPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.container = page.locator("#assembliesTakeoffContainer");
-    this.searchComponent = this.container.locator("#assemblyTakeoffSearch");
+    this.container = page.locator('#assembliesTakeoffContainer');
+    this.searchComponent = this.container.locator('#assemblyTakeoffSearch');
 
-    this.providerDropdown = this.searchComponent.locator(
-      "ng-select#content-sources"
-    );
-    this.searchInput = this.searchComponent.locator("#contentSearchInput");
-    this.searchButton = this.searchComponent.locator("#btnSearch");
-    this.searchSpinner = this.searchComponent.locator(
-      '#searchSpinner [data-test="mep-spinner-background"]'
-    );
-    this.resultsPanel = this.searchComponent.locator("#results-panel-view");
-    this.resultRows = this.resultsPanel.locator(".dx-data-row");
-    this.takeoffButton = this.searchComponent.locator("#buttonAddItem");
+    this.providerDropdown = this.searchComponent.locator('ng-select#content-sources');
+    this.searchInput = this.searchComponent.locator('#contentSearchInput');
+    this.searchButton = this.searchComponent.locator('#btnSearch');
+    this.searchSpinner = this.searchComponent.locator('#searchSpinner [data-test="mep-spinner-background"]');
+    this.resultsPanel = this.searchComponent.locator('#results-panel-view');
+    this.resultRows = this.resultsPanel.locator('.dx-data-row');
+    this.takeoffButton = this.searchComponent.locator('#buttonAddItem');
     // `mep-grid-cell` stamps BOTH `data-test-row` and `data-test-field`
     // on the SAME `<div>` (see
     // `libs/shared/user-interface/mep-grid/src/lib/components/`
@@ -252,18 +248,18 @@ export class AssembliesTabPage extends BasePage {
     // therefore combine them into a single attribute-selector chain
     // rather than two stacked `.locator(...)` calls (which are
     // descendant-of and would never resolve siblings on the same
-    // element). The first probe run (HON-38420 run 7) failed exactly
+    // element). The first probe run ( run 7) failed exactly
     // here — that fix is in place now.
     //
     // We anchor on the results-panel-scoped `#resultsGrid` (the DX
     // grid host inside `#results-panel-view`) so the locator is
     // unambiguous against any sibling grids the page renders.
     this.firstResultTakeoffTypeCell = this.resultsPanel
-      .locator("#resultsGrid")
+      .locator('#resultsGrid')
       .locator('[data-test-row="0"][data-test-field="assemblyType"]');
 
-    this.filterPanel = this.searchComponent.locator("#filter-panel-view");
-    this.drilldownTree = this.searchComponent.locator("#categoryTreeList");
+    this.filterPanel = this.searchComponent.locator('#filter-panel-view');
+    this.drilldownTree = this.searchComponent.locator('#categoryTreeList');
     // Scope to `.dx-treelist-rowsview` so we never pick up DevExtreme's
     // header rows — the rowsview is the visible data area. We further
     // pin to `.dx-data-row` because the rowsview ALSO renders
@@ -276,11 +272,9 @@ export class AssembliesTabPage extends BasePage {
     // more REAL rows appeared. `.dx-data-row` (without
     // `.dx-freespace-row`) is the canonical "actual data" filter.
     // Verified empirically on the assemblies catalog (probe run on
-    // HON-38420 showed 9 data rows × 1 freespace row × 2 = 18 total
+    //  showed 9 data rows × 1 freespace row × 2 = 18 total
     // `.dx-row` matches before any expansion).
-    this.drilldownRows = this.drilldownTree.locator(
-      ".dx-treelist-rowsview .dx-data-row"
-    );
+    this.drilldownRows = this.drilldownTree.locator('.dx-treelist-rowsview .dx-data-row');
   }
 
   /**
@@ -291,8 +285,7 @@ export class AssembliesTabPage extends BasePage {
    */
   async goto(): Promise<void> {
     throw new Error(
-      "AssembliesTabPage is not reachable via direct navigation. " +
-        "Open via EstimatePage.openAssembliesTab()."
+      'AssembliesTabPage is not reachable via direct navigation. ' + 'Open via EstimatePage.openAssembliesTab().'
     );
   }
 
@@ -315,7 +308,7 @@ export class AssembliesTabPage extends BasePage {
    * to be enabled is a tighter gate against that race.
    */
   async expectVisible(): Promise<void> {
-    await this.searchInput.waitFor({ state: "visible" });
+    await this.searchInput.waitFor({ state: 'visible' });
     await expect(this.searchButton).toBeEnabled({ timeout: 30_000 });
   }
 
@@ -368,7 +361,7 @@ export class AssembliesTabPage extends BasePage {
     // The Trimble Assemblies translated provider name for en-US / en-GB.
     // See `libs/shared/estimating/content-provider/topaz-assemblies/`
     // `feature/src/lib/assets/i18n/{en-US,en-GB}.json`.
-    const trimbleProviderName = "Trimble Assemblies";
+    const trimbleProviderName = 'Trimble Assemblies';
 
     // Read the current selection by inspecting the dropdown's value
     // container. ng-select renders the active value inside `.ng-value`,
@@ -386,14 +379,9 @@ export class AssembliesTabPage extends BasePage {
     //     surface — wrapping `innerText()` in `.catch(() => "")` would
     //     silently conflate the two and force a no-op re-select every
     //     run.
-    const activeValueText = this.providerDropdown.locator(
-      ".ng-value-container .ng-value"
-    );
+    const activeValueText = this.providerDropdown.locator('.ng-value-container .ng-value');
     const activeValueCount = await activeValueText.count();
-    const currentText =
-      activeValueCount > 0
-        ? (await activeValueText.first().innerText()).trim()
-        : "";
+    const currentText = activeValueCount > 0 ? (await activeValueText.first().innerText()).trim() : '';
 
     if (currentText === trimbleProviderName) {
       return;
@@ -427,17 +415,15 @@ export class AssembliesTabPage extends BasePage {
     // ng-select dropdown is open at a time during this step. If a
     // future co-existing listbox ever appears Playwright's
     // strict-mode will fail loudly and we can disambiguate then.
-    await this.providerDropdown.locator(".ng-select-container").click();
-    const option = this.page
-      .getByRole("listbox")
-      .getByText(trimbleProviderName, { exact: true });
+    await this.providerDropdown.locator('.ng-select-container').click();
+    const option = this.page.getByRole('listbox').getByText(trimbleProviderName, { exact: true });
     await expect(option, {
       message:
-        "Trimble Assemblies provider option not found in #content-sources " +
+        'Trimble Assemblies provider option not found in #content-sources ' +
         "dropdown. The estimate's region/industry pairing may not include " +
-        "the Topaz assemblies provider (only US/CA Electrical, UK " +
-        "Mechanical, and UK Electrical receive it — see " +
-        "`assemblies-takeoff-search-config-factory.service.ts`). " +
+        'the Topaz assemblies provider (only US/CA Electrical, UK ' +
+        'Mechanical, and UK Electrical receive it — see ' +
+        '`assemblies-takeoff-search-config-factory.service.ts`). ' +
         "Confirm the seeded estimate's industry is Electrical and " +
         "the user's customer region matches.",
     }).toBeVisible({ timeout: 10_000 });
@@ -482,7 +468,7 @@ export class AssembliesTabPage extends BasePage {
    * Why `pressSequentially` and not `fill`
    *   The `<input id="contentSearchInput">` is a plain HTML input, so
    *   `fill` would work for the value-write itself — but the assembly
-   *   description in HON-38340 contains a `"` (double-quote)
+   *   description in  contains a `"` (double-quote)
    *   character, and `fill` is more vulnerable to input-event-debounce
    *   races than `pressSequentially` on inputs that re-evaluate
    *   placeholder / clear-button state on every keystroke. We use
@@ -506,7 +492,7 @@ export class AssembliesTabPage extends BasePage {
     await this.searchInput.click();
     // Select-all so a previous search term (in case the input retained
     // a value across panel re-renders) does not get appended to.
-    await this.searchInput.press("Control+a");
+    await this.searchInput.press('Control+a');
     await this.searchInput.pressSequentially(term);
     await this.searchButton.click();
 
@@ -537,10 +523,8 @@ export class AssembliesTabPage extends BasePage {
     // the next line during which an unhandledRejection log entry can
     // appear in CI when the worker is shutting down — low-impact,
     // but cost-free to avoid.
-    await this.searchSpinner
-      .waitFor({ state: "visible", timeout: 2_000 })
-      .catch(() => undefined);
-    await this.searchSpinner.waitFor({ state: "hidden", timeout: 30_000 });
+    await this.searchSpinner.waitFor({ state: 'visible', timeout: 2_000 }).catch(() => undefined);
+    await this.searchSpinner.waitFor({ state: 'hidden', timeout: 30_000 });
   }
 
   /**
@@ -549,8 +533,8 @@ export class AssembliesTabPage extends BasePage {
    *
    * Why this exists alongside {@link selectFirstResult}
    *   `selectFirstResult` is the right tool when the test doesn't care
-   *   which row it picks (HON-38340's drilldown scenario). When a test
-   *   needs a SPECIFIC assembly (e.g. the HON-38421 seed flow needs
+   *   which row it picks ('s drilldown scenario). When a test
+   *   needs a SPECIFIC assembly (e.g. the  seed flow needs
    *   `1 x 15A S/P Switch (1/2" EMT)` exactly), relying on first-result
    *   is fragile — a future catalog update that inserts another match
    *   above the target row would silently shift the test onto the wrong
@@ -587,9 +571,7 @@ export class AssembliesTabPage extends BasePage {
     // detach before clicking, so the click is not swallowed by an
     // in-flight render. Scoped to `this.resultsPanel` so the wait
     // does not see another grid's overlay on the same page.
-    await expect(
-      this.resultsPanel.locator(".dx-loadpanel").first()
-    ).not.toBeVisible({ timeout: 15_000 });
+    await expect(this.resultsPanel.locator('.dx-loadpanel').first()).not.toBeVisible({ timeout: 15_000 });
 
     // Pin the action chain to the single match guaranteed by the
     // `toHaveCount(1)` assertion above. `.scrollIntoViewIfNeeded()`
@@ -629,34 +611,32 @@ export class AssembliesTabPage extends BasePage {
    *
    * When to use {@link selectResultByDescription} instead
    *   First-result is the deterministic choice when the test doesn't
-   *   care WHICH row it picks (e.g. HON-38340's drilldown probe). If
+   *   care WHICH row it picks (e.g. 's drilldown probe). If
    *   you need a specific assembly, prefer
    *   `selectResultByDescription` so a catalog reorder fails the test
    *   loudly instead of silently switching the seed.
    *
    * Strict-mode handling
    *   `.first()` keeps the locator strict-mode safe; we never need to
-   *   target a row past the first because HON-38340 specifies the
+   *   target a row past the first because  specifies the
    *   "first result" as the deterministic choice.
    */
   async selectFirstResult(): Promise<void> {
     const firstRow = this.resultRows.first();
     await expect(firstRow, {
       message:
-        "No assembly search results were rendered. Check the search " +
-        "term matches a Trimble assembly indexed for the test " +
+        'No assembly search results were rendered. Check the search ' +
+        'term matches a Trimble assembly indexed for the test ' +
         "customer's region. The Trimble Assemblies catalog is " +
-        "license-scoped — if the user lacks the catalog license " +
-        "the provider returns zero results without an error.",
+        'license-scoped — if the user lacks the catalog license ' +
+        'the provider returns zero results without an error.',
     }).toBeVisible({ timeout: 15_000 });
 
     // DevExtreme grid resiliency: wait for the LoadPanel overlay to
     // detach before clicking, so the click is not swallowed by the
     // in-flight render. Scoped to `this.resultsPanel` so the wait
     // does not see another grid's overlay on the same page.
-    await expect(
-      this.resultsPanel.locator(".dx-loadpanel").first()
-    ).not.toBeVisible({ timeout: 15_000 });
+    await expect(this.resultsPanel.locator('.dx-loadpanel').first()).not.toBeVisible({ timeout: 15_000 });
 
     await firstRow.scrollIntoViewIfNeeded();
     await firstRow.click();
@@ -714,10 +694,10 @@ export class AssembliesTabPage extends BasePage {
     await expect(this.firstResultTakeoffTypeCell, {
       message:
         "Could not read the first row's Takeoff Type cell. The " +
-        "results grid may not have populated yet, the provider may " +
-        "have changed its column set, or `data-test-field=\"assemblyType\"` " +
-        "may no longer be stamped on the cell (see " +
-        "`mep-grid-cell.component.ts` for the attribute binding).",
+        'results grid may not have populated yet, the provider may ' +
+        'have changed its column set, or `data-test-field="assemblyType"` ' +
+        'may no longer be stamped on the cell (see ' +
+        '`mep-grid-cell.component.ts` for the attribute binding).',
     }).toBeVisible({ timeout: 15_000 });
     return (await this.firstResultTakeoffTypeCell.innerText()).trim();
   }
@@ -738,11 +718,11 @@ export class AssembliesTabPage extends BasePage {
     await expect(this.drilldownRows.first(), {
       message:
         "Drilldown tree did not render any rows. The active provider's " +
-        "filter adapter (`loadFilterCategories`) may have returned zero " +
-        "categories, or the provider is not configured to expose filter " +
-        "categories (`filterCategoriesSupported`). Confirm the seeded " +
+        'filter adapter (`loadFilterCategories`) may have returned zero ' +
+        'categories, or the provider is not configured to expose filter ' +
+        'categories (`filterCategoriesSupported`). Confirm the seeded ' +
         "estimate's region/industry pairing exposes the Trimble " +
-        "Assemblies provider with category filtering enabled.",
+        'Assemblies provider with category filtering enabled.',
     }).toBeVisible({ timeout: 20_000 });
   }
 
@@ -818,7 +798,7 @@ export class AssembliesTabPage extends BasePage {
       // pattern that DevExtreme TreeList implements) rather than the
       // `.dx-treelist-collapsed` / `.dx-treelist-expanded` icon
       // CSS classes. The icon classes proved unreliable on this
-      // catalog: empirical probing on HON-38420 showed the icon
+      // catalog: empirical probing on  showed the icon
       // classes do not always reflect the row's actual state (the
       // explanation is that DevExtreme renders BOTH icon elements
       // and toggles visibility rather than class, so an icon-class
@@ -827,7 +807,7 @@ export class AssembliesTabPage extends BasePage {
       //   - "false"    → container, currently collapsed
       //   - "true"     → container, currently expanded
       //   - null       → leaf (not expandable)
-      const ariaExpanded = await currentRow.getAttribute("aria-expanded");
+      const ariaExpanded = await currentRow.getAttribute('aria-expanded');
 
       if (ariaExpanded === null) {
         // LEAF. Click to fire `filterSearch` → `pagedSearch$`.
@@ -838,30 +818,28 @@ export class AssembliesTabPage extends BasePage {
         // for the results grid to surface at least one data row. The
         // overlay-visible probe is best-effort because cached results
         // can resolve synchronously and never flash the spinner.
-        await this.searchSpinner
-          .waitFor({ state: "visible", timeout: 2_000 })
-          .catch(() => undefined);
+        await this.searchSpinner.waitFor({ state: 'visible', timeout: 2_000 }).catch(() => undefined);
         await this.searchSpinner.waitFor({
-          state: "hidden",
+          state: 'hidden',
           timeout: 30_000,
         });
         await expect(this.resultRows.first(), {
           message:
-            "Drilldown leaf click did not populate the results grid. " +
+            'Drilldown leaf click did not populate the results grid. ' +
             "The leaf may have zero assemblies for the seeded estimate's " +
-            "region/license combination, or the `filterSearch` action " +
-            "failed upstream. Inspect the network tab for the paged " +
-            "search request that fires from `SearchEffects.pagedSearch$`.",
+            'region/license combination, or the `filterSearch` action ' +
+            'failed upstream. Inspect the network tab for the paged ' +
+            'search request that fires from `SearchEffects.pagedSearch$`.',
         }).toBeVisible({ timeout: 30_000 });
         return;
       }
 
-      if (ariaExpanded === "false") {
+      if (ariaExpanded === 'false') {
         // CONTAINER, COLLAPSED — click to expand.
         //
         // We do NOT poll for total row count growth here. DevExtreme
         // TreeList runs in VIRTUALIZED scrolling mode in this app
-        // (verified empirically — see the HON-38420 probe run):
+        // (verified empirically — see the  probe run):
         // when a container expands and the new children push siblings
         // below the viewport, those siblings are unmounted from the
         // DOM by the virtualizer. The total `.dx-data-row` count can
@@ -870,24 +848,21 @@ export class AssembliesTabPage extends BasePage {
         // sibling rows out of view). The authoritative success
         // signal is the parent's own `aria-expanded` flipping
         // false → true.
-        const parentLevel = await currentRow.getAttribute("aria-level");
+        const parentLevel = await currentRow.getAttribute('aria-level');
         await currentRow.scrollIntoViewIfNeeded();
         await currentRow.click();
         await expect
-          .poll(
-            async () => currentRow.getAttribute("aria-expanded"),
-            {
-              timeout: 15_000,
-              message:
-                "Container click did not flip `aria-expanded` from " +
-                "false → true. The lazy-load effect " +
-                "(SearchFilterEffects.beginLoadChildrenForCategory$) " +
-                "may have failed silently, or the category genuinely " +
-                "has no children. The walker treats either as fatal " +
-                "because there is no first-child to advance into.",
-            }
-          )
-          .toBe("true");
+          .poll(async () => currentRow.getAttribute('aria-expanded'), {
+            timeout: 15_000,
+            message:
+              'Container click did not flip `aria-expanded` from ' +
+              'false → true. The lazy-load effect ' +
+              '(SearchFilterEffects.beginLoadChildrenForCategory$) ' +
+              'may have failed silently, or the category genuinely ' +
+              'has no children. The walker treats either as fatal ' +
+              'because there is no first-child to advance into.',
+          })
+          .toBe('true');
         // Wait for the parent's first child to materialise at
         // aria-level = parentLevel + 1.
         //
@@ -908,7 +883,7 @@ export class AssembliesTabPage extends BasePage {
         // than counting rows globally
         //   Virtualization (DevExtreme TreeList in this app
         //   renders in virtual scrolling mode — verified
-        //   empirically on the HON-38420 probe run) makes
+        //   empirically on the  probe run) makes
         //   "total row count" an unreliable signal: expanding a
         //   container can ADD or REMOVE rows from the DOM
         //   depending on viewport size and scroll position.
@@ -917,25 +892,20 @@ export class AssembliesTabPage extends BasePage {
         //   virtualizer unmounts, the row directly after the
         //   parent in DOM order is the parent's first child
         //   once the lazy-load completes.
-        const expectedChildLevel =
-          parentLevel !== null ? String(Number(parentLevel) + 1) : null;
+        const expectedChildLevel = parentLevel !== null ? String(Number(parentLevel) + 1) : null;
         if (expectedChildLevel !== null) {
           await expect
-            .poll(
-              async () =>
-                this.drilldownRows.nth(cursor + 1).getAttribute("aria-level"),
-              {
-                timeout: 10_000,
-                message:
-                  `Container at cursor=${cursor} (aria-level=${parentLevel}) ` +
-                  `expanded but its first child never appeared at ` +
-                  `aria-level=${expectedChildLevel}. The lazy-load effect ` +
-                  `(SearchFilterEffects.beginLoadChildrenForCategory$) ` +
-                  `may have failed or the category genuinely has no ` +
-                  `children. Inspect the network tab for the filter ` +
-                  `adapter's child-categories request.`,
-              }
-            )
+            .poll(async () => this.drilldownRows.nth(cursor + 1).getAttribute('aria-level'), {
+              timeout: 10_000,
+              message:
+                `Container at cursor=${cursor} (aria-level=${parentLevel}) ` +
+                `expanded but its first child never appeared at ` +
+                `aria-level=${expectedChildLevel}. The lazy-load effect ` +
+                `(SearchFilterEffects.beginLoadChildrenForCategory$) ` +
+                `may have failed or the category genuinely has no ` +
+                `children. Inspect the network tab for the filter ` +
+                `adapter's child-categories request.`,
+            })
             .toBe(expectedChildLevel);
         }
       }
@@ -959,26 +929,21 @@ export class AssembliesTabPage extends BasePage {
       // without the preceding click and `aria-expanded` flip wait.
       // Cheap when children are already present (poll returns on
       // first attempt) and load-bearing when they aren't.
-      if (ariaExpanded === "true") {
-        const parentLevel = await currentRow.getAttribute("aria-level");
-        const expectedChildLevel =
-          parentLevel !== null ? String(Number(parentLevel) + 1) : null;
+      if (ariaExpanded === 'true') {
+        const parentLevel = await currentRow.getAttribute('aria-level');
+        const expectedChildLevel = parentLevel !== null ? String(Number(parentLevel) + 1) : null;
         if (expectedChildLevel !== null) {
           await expect
-            .poll(
-              async () =>
-                this.drilldownRows.nth(cursor + 1).getAttribute("aria-level"),
-              {
-                timeout: 10_000,
-                message:
-                  `Already-expanded container at cursor=${cursor} ` +
-                  `(aria-level=${parentLevel}) advanced without its ` +
-                  `first child appearing at aria-level=` +
-                  `${expectedChildLevel}. The lazy-load effect may still ` +
-                  `be in flight; check the network tab for the filter ` +
-                  `adapter's child-categories request.`,
-              }
-            )
+            .poll(async () => this.drilldownRows.nth(cursor + 1).getAttribute('aria-level'), {
+              timeout: 10_000,
+              message:
+                `Already-expanded container at cursor=${cursor} ` +
+                `(aria-level=${parentLevel}) advanced without its ` +
+                `first child appearing at aria-level=` +
+                `${expectedChildLevel}. The lazy-load effect may still ` +
+                `be in flight; check the network tab for the filter ` +
+                `adapter's child-categories request.`,
+            })
             .toBe(expectedChildLevel);
         }
       }

@@ -1,15 +1,23 @@
-import { CommandState } from "@hcworkspace/ecui/ui-common";
+import { CommandState } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetRowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { SpreadsheetClipboard, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
-import { ViewState, SnackbarService } from "@hcworkspace/ecui/ui-common";
-import { UndoRedoStack } from "@hcworkspace/ecui/utils-common";
-import { TranslocoService } from "@jsverse/transloco";
-import { RowCellCommands } from "./row-cell-commands";
+import { ViewState, SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { TranslocoService } from '@jsverse/transloco';
+import { RowCellCommands } from './row-cell-commands';
 
 export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandExecuter {
   rowCellCommands: RowCellCommands;
-  constructor(commandPrefix: string, commandNames: Object, public viewState: ViewState, public clipboard: SpreadsheetClipboard, public undoRedoStack: UndoRedoStack,
-    public snackbarService: SnackbarService, public translation: TranslocoService, public userAppSettingManager: UserAppSettingManager) {
+  constructor(
+    commandPrefix: string,
+    commandNames: Object,
+    public viewState: ViewState,
+    public clipboard: SpreadsheetClipboard,
+    public undoRedoStack: UndoRedoStack,
+    public snackbarService: SnackbarService,
+    public translation: TranslocoService,
+    public userAppSettingManager: UserAppSettingManager
+  ) {
     super(commandPrefix, commandNames);
     this.rowCellCommands = new RowCellCommands(viewState, clipboard, undoRedoStack, snackbarService, translation);
   }
@@ -17,13 +25,13 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
   queryUndo(state: CommandState, arg?: any): boolean {
     const allow = this.undoRedoStack.canUndo;
     if (state) {
-      state.isDisabled = ! allow;
+      state.isDisabled = !allow;
     }
     return allow;
   }
 
   executeUndo(arg?: any): boolean {
-    if (! this.queryUndo(undefined)) {
+    if (!this.queryUndo(undefined)) {
       return false;
     }
 
@@ -33,14 +41,14 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
   queryRedo(state: CommandState, arg?: any): boolean {
     const allow = this.undoRedoStack.canRedo;
     if (state) {
-      state.isDisabled = ! allow;
+      state.isDisabled = !allow;
     }
 
     return allow;
   }
 
   executeRedo(arg?: any): boolean {
-    if (! this.queryRedo(undefined)) {
+    if (!this.queryRedo(undefined)) {
       return false;
     }
 
@@ -64,7 +72,6 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
   }
   executePrintView() {}
   executeExportView() {}
-
 
   public executeExpandAllRows(arg?: any): boolean {
     return this.rowCellCommands.doExecuteExpandCollapseAllRows(false);

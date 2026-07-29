@@ -16,10 +16,7 @@ import {
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
-import {
-  SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
-} from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
@@ -45,7 +42,6 @@ import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { environment } from '../environments/environment';
 import {
-  FABUI_DESIGN_3D_VIEWER_REMOTE_URL,
   FEATURE_VISIBILITY_ENV_TYPE,
   FABUI_DESIGN_CORSA_API_URI,
   FeatureVisibilityService,
@@ -66,7 +62,6 @@ import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
-import { LoginOrchestrationStateService } from './module-services/login-orchestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import {
@@ -75,6 +70,13 @@ import {
   initialAssemblyState,
   AssemblyEffects,
 } from '@hcworkspace/fabui-design/shared/data-access';
+import {
+  VIEWER_3D_FEATURE_KEY,
+  viewer3DReducer,
+  Viewer3DEffects,
+  Viewer3DDataAccessConfig,
+} from '@hcworkspace/fabui/viewer3D/data-access';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 // No-op Transloco loader. fabui-design does not ship translations of its own;
 // Transloco is only retained to satisfy shared libraries that use the
@@ -114,6 +116,11 @@ function initIconMode(iconMode: IconModeService): () => void {
     StoreModule.forRoot(reducers, { metaReducers }),
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, { initialState: projectsInitialState }),
     StoreModule.forFeature(ASSEMBLY_FEATURE_KEY, assemblyReducer, { initialState: initialAssemblyState }),
+    // fab-3d-viewer MF integration, shared with fabui via
+    // @hcworkspace/fabui/viewer3D/data-access. Slice + effects registered
+    // directly (NOT via FabuiViewer3DDataAccessModule) so this app does not
+    // inherit that module's fabui-specific HTTP interceptor.
+    StoreModule.forFeature(VIEWER_3D_FEATURE_KEY, viewer3DReducer),
     FabuiDataAccessModule,
     EffectsModule.forRoot([
       MepAuthenticateEffects,
@@ -123,6 +130,7 @@ function initIconMode(iconMode: IconModeService): () => void {
       ProjectsEffects,
       AssemblyEffects,
     ]),
+    EffectsModule.forFeature([Viewer3DEffects]),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     StoreRouterConnectingModule.forRoot(),
     StoreDevtoolsModule.instrument({ maxAge: 25, logOnly: false }),
@@ -148,7 +156,17 @@ function initIconMode(iconMode: IconModeService): () => void {
     { provide: ENVIRONMENT_REGION, useFactory: () => environment.region },
     { provide: FEATURE_VISIBILITY_ENV_TYPE, useValue: environment.type },
     { provide: FABUI_DESIGN_CORSA_API_URI, useValue: environment.corsaURI },
-    { provide: FABUI_DESIGN_3D_VIEWER_REMOTE_URL, useValue: environment.fab3dViewerRemoteUrl ?? 'http://localhost:4202' },
+    {
+      // Config for the shared fab-3d-viewer MF integration. The remote entry
+      // derives from the same deployment the iframe mode points at (that host
+      // serves mf-manifest.json at its root); localhost fallback matches
+      // `nx serve fab-3d-viewer` in trimble-web-apps.
+      provide: Viewer3DDataAccessConfig,
+      useValue: {
+        corsaApiUrl: environment.corsaURI,
+        remoteEntry: `${environment.fab3dViewerRemoteUrl ?? 'http://localhost:4800'}/mf-manifest.json`,
+      } satisfies Viewer3DDataAccessConfig,
+    },
     { provide: HTTP_INTERCEPTORS, useClass: CorsaBearerInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: HttpInterceptService, multi: true },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
@@ -156,7 +174,10 @@ function initIconMode(iconMode: IconModeService): () => void {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
+    {
+      provide: LOGIN_ORCHESTRATION_SKU,
+      useValue: 'corsaSku',
+    },
     { provide: ProjectsConfig, useValue: projectsConfig },
     provideTransloco({
       config: {

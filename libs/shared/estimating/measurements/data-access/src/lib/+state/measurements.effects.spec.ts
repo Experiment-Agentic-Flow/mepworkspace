@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { DrawingInfo, MeasurementReportRequest } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -99,8 +99,8 @@ describe('MeasurementsEffects', () => {
         } as Drawing,
       ]);
       annotationLayersApi.layers$ = of([
-        { id: 'layer-id-1', nodeName: 'layer-name-1' } as LayerNode,
-        { id: 'layer-id-2', nodeName: 'layer-name-2' } as LayerNode,
+        { id: 'layer-id-1', name: 'layer-name-1' } as Layer,
+        { id: 'layer-id-2', name: 'layer-name-2' } as Layer,
       ]);
       const expectedMeasurementReportRequest = {
         estimateId: 'selected-estimate-id',
@@ -158,8 +158,8 @@ describe('MeasurementsEffects', () => {
         } as Drawing,
       ]);
       annotationLayersApi.layers$ = of([
-        { id: 'layer-id-1', nodeName: 'layer-name-1' } as LayerNode,
-        { id: 'layer-id-2', nodeName: 'layer-name-2' } as LayerNode,
+        { id: 'layer-id-1', name: 'layer-name-1' } as Layer,
+        { id: 'layer-id-2', name: 'layer-name-2' } as Layer,
       ]);
       const expectedMeasurementReportRequest = {
         estimateId: 'selected-estimate-id',
@@ -203,16 +203,14 @@ describe('MeasurementsEffects', () => {
     });
 
     it('should include numberText in drawing name if present', () => {
-      const layers: LayerNode[] = [
-        { id: 'layer1', nodeName: 'Layer 1' } as LayerNode
-      ];
+      const layers: Layer[] = [{ id: 'layer1', name: 'Layer 1' } as Layer];
       const allActiveDrawings: Drawing[] = [
         {
           id: 'drawing1',
           name: 'Test Drawing',
           numberText: 'X-999',
-          scale: { drawingUoM: { name: 'Feet' } } as Scale
-        } as Drawing
+          scale: { drawingUoM: { name: 'Feet' } } as Scale,
+        } as Drawing,
       ];
       const estimateId = 'estimate-1';
       const result = (effects as any).buildMeasurementReportRequestObject(layers, allActiveDrawings, estimateId);
@@ -221,27 +219,25 @@ describe('MeasurementsEffects', () => {
     });
 
     it('should use only drawing name if numberText is missing or empty', () => {
-      const layers: LayerNode[] = [
-        { id: 'layer1', nodeName: 'Layer 1' } as LayerNode
-      ];
+      const layers: Layer[] = [{ id: 'layer1', name: 'Layer 1' } as Layer];
       const allActiveDrawings: Drawing[] = [
         {
           id: 'drawing2',
           name: 'No Number Drawing',
           numberText: '',
-          scale: { drawingUoM: { name: 'Metric' } } as Scale
+          scale: { drawingUoM: { name: 'Metric' } } as Scale,
         } as Drawing,
         {
           id: 'drawing3',
           name: 'Null Number Drawing',
           numberText: null,
-          scale: { drawingUoM: { name: 'Metric' } } as Scale
+          scale: { drawingUoM: { name: 'Metric' } } as Scale,
         } as Drawing,
         {
           id: 'drawing4',
           name: 'Undefined Number Drawing',
-          scale: { drawingUoM: { name: 'Metric' } } as Scale
-        } as Drawing
+          scale: { drawingUoM: { name: 'Metric' } } as Scale,
+        } as Drawing,
       ];
       const estimateId = 'estimate-2';
       const result = (effects as any).buildMeasurementReportRequestObject(layers, allActiveDrawings, estimateId);

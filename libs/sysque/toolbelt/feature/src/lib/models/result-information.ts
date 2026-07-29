@@ -11,10 +11,10 @@ export class ResultInformation {
   Discipline!: Discipline;
   FittingId!: number;
   FittingIdNumber!: string;
-  sizes?:any;
+  sizes?: any;
 }
 
-export  enum Discipline {
+export enum Discipline {
   None,
   PlumbingPiping,
   Electrical,

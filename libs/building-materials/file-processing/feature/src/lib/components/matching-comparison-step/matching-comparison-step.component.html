@@ -1,19 +1,21 @@
 <div class="matching-comparison-step-container">
   <div class="grid-toolbar">
     <p class="comparison-summary-title">Comparison summary</p>
-    <label class="changed-only-toggle">
+    <label class="changed-only-toggle" [class.disabled]="isChangedOnlyToggleDisabled()">
       <modus-wc-switch
         [value]="showChangedOnly()"
+        [disabled]="isChangedOnlyToggleDisabled()"
         (inputChange)="showChangedOnly.set(!showChangedOnly())"
       ></modus-wc-switch>
       Changed columns only
     </label>
   </div>
-  <div class="matching-comparison-step-grid">
+  <div class="main-grid-container">
     <dx-data-grid
       #dataGrid
       class="bm-grid file-processing-step-grid"
       [dataSource]="dataSource"
+      [height]="'calc(100vh - 220px)'"
       [repaintChangesOnly]="true"
       [showBorders]="false"
       [showColumnLines]="false"
@@ -89,102 +91,123 @@
       </div>
 
       <dxo-data-grid-paging [pageSize]="pageSize" />
-      <dxo-data-grid-pager [showNavigationButtons]="true" [visible]="true" />
+      <dxo-data-grid-pager [showNavigationButtons]="true" [visible]="!!totalItems()" />
     </dx-data-grid>
   </div>
 
-  <modus-wc-utility-panel [expanded]="panelOpen()" push-content="false">
-    <div slot="header" class="panel-header">
-      @let row = selectedRow();
-      <span [class]="'panel-status ' + (row?.status ?? '' | lowercase)">
-        {{ statusLabels[row?.status ?? ''] ?? row?.status }}
-        @if (row?.status === ComparisonProductStatus.Updated) {
-          <span class="panel-changes-count">({{ row?.changesCount }})</span>
-        }
-      </span>
-      <button class="panel-close-btn" (click)="onPanelClose()">
-        <modus-wc-icon name="close" custom-class="close-icon" decorative></modus-wc-icon>
-      </button>
-    </div>
+  @if (panelOpen()) {
+    <mep-resizable-panel [width]="panelWidth()" (widthChange)="panelWidth.set($event)">
+      <div class="panel-container">
+        <div class="panel-header">
+          @let row = selectedRow();
+          <span [class]="'panel-status ' + (row?.status ?? '' | lowercase)">
+            {{ statusLabels[row?.status ?? ''] ?? row?.status }}
+            @if (row?.status === ComparisonProductStatus.Updated) {
+              <span class="panel-changes-count">({{ row?.changesCount }})</span>
+            }
+          </span>
+          <button class="panel-close-btn" (click)="onPanelClose()">
+            <modus-wc-icon name="close" custom-class="close-icon" decorative></modus-wc-icon>
+          </button>
+        </div>
 
-    <div slot="body" class="panel-body">
-      <div class="panel-nav">
-        <modus-wc-button
-          color="tertiary"
-          shape="rectangle"
-          size="md"
-          type="button"
-          variant="outlined"
-          [disabled]="isPrevDisabled()"
-          (buttonClick)="onPanelNavigate(false)"
-          ><modus-wc-icon name="arrow_back" size="xs"></modus-wc-icon>Prev</modus-wc-button
-        >
-        <modus-wc-button
-          color="tertiary"
-          shape="rectangle"
-          size="md"
-          type="button"
-          variant="outlined"
-          [disabled]="isNextDisabled()"
-          (buttonClick)="onPanelNavigate(true)"
-          >Next <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon
-        ></modus-wc-button>
+        <div class="panel-body">
+          <div class="panel-nav">
+            <modus-wc-button
+              color="tertiary"
+              shape="rectangle"
+              size="md"
+              type="button"
+              variant="outlined"
+              [disabled]="isPrevDisabled()"
+              (buttonClick)="onPanelNavigate(false)"
+              ><modus-wc-icon name="arrow_back" size="xs"></modus-wc-icon>Prev</modus-wc-button
+            >
+            <modus-wc-button
+              color="tertiary"
+              shape="rectangle"
+              size="md"
+              type="button"
+              variant="outlined"
+              [disabled]="isNextDisabled()"
+              (buttonClick)="onPanelNavigate(true)"
+              >Next <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon
+            ></modus-wc-button>
+          </div>
+
+          <dx-data-grid
+            #panelGrid
+            class="bm-grid panel-changes-grid"
+            [dataSource]="panelChangeRows()"
+            [showBorders]="false"
+            [showColumnLines]="false"
+            [showRowLines]="true"
+            [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
+          >
+            <dxo-data-grid-sorting mode="none" />
+            <dxi-data-grid-column
+              caption="Column"
+              dataField="column"
+              cellTemplate="columnCellTemplate"
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
+              caption="Before"
+              dataField="before"
+              cellTemplate="beforeCellTemplate"
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
+              caption="After"
+              dataField="after"
+              cellTemplate="afterCellTemplate"
+            ></dxi-data-grid-column>
+
+            <div *dxTemplate="let cell of 'columnCellTemplate'">
+              @if (!!cell.value) {
+                <modus-wc-tooltip [content]="cell.value" position="bottom" [disabled]="!columnOverflow.isOverflowing()">
+                  <span class="value-tag column-tag"
+                    ><span class="value-tag-text" mepTextOverflow #columnOverflow="textOverflow">{{
+                      cell.value
+                    }}</span></span
+                  >
+                </modus-wc-tooltip>
+              } @else {
+                <span class="value-tag column-tag"><span class="value-tag-text">-</span></span>
+              }
+            </div>
+
+            <div *dxTemplate="let cell of 'beforeCellTemplate'" class="before-cell">
+              @if (!!cell.value) {
+                <modus-wc-tooltip [content]="cell.value" position="bottom" [disabled]="!beforeOverflow.isOverflowing()">
+                  <span class="value-tag before-tag"
+                    ><span class="value-tag-text" mepTextOverflow #beforeOverflow="textOverflow">{{
+                      cell.value
+                    }}</span></span
+                  >
+                </modus-wc-tooltip>
+              } @else {
+                <span class="value-tag"><span class="value-tag-text">-</span></span>
+              }
+              <modus-wc-icon name="arrow_next" size="xs" class="ml-auto" custom-class="arrow-icon"></modus-wc-icon>
+            </div>
+
+            <div *dxTemplate="let cell of 'afterCellTemplate'">
+              @if (!!cell.value) {
+                <modus-wc-tooltip [content]="cell.value" position="bottom" [disabled]="!afterOverflow.isOverflowing()">
+                  <span class="value-tag after-tag"
+                    ><span class="value-tag-text" mepTextOverflow #afterOverflow="textOverflow">{{
+                      cell.value
+                    }}</span></span
+                  >
+                </modus-wc-tooltip>
+              } @else {
+                <span class="value-tag"><span class="value-tag-text">-</span></span>
+              }
+            </div>
+
+            <dxo-data-grid-paging [enabled]="false" />
+          </dx-data-grid>
+        </div>
       </div>
-
-      <dx-data-grid
-        class="bm-grid panel-changes-grid"
-        [dataSource]="panelChangeRows()"
-        [showBorders]="false"
-        [showColumnLines]="false"
-        [showRowLines]="true"
-        [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
-      >
-        <dxo-data-grid-sorting mode="none" />
-        <dxi-data-grid-column caption="Column" dataField="column" [width]="130"></dxi-data-grid-column>
-        <dxi-data-grid-column
-          caption="Before"
-          dataField="before"
-          [width]="200"
-          cellTemplate="beforeCellTemplate"
-        ></dxi-data-grid-column>
-        <dxi-data-grid-column
-          caption="After"
-          dataField="after"
-          [width]="200"
-          cellTemplate="afterCellTemplate"
-        ></dxi-data-grid-column>
-
-        <div *dxTemplate="let cell of 'beforeCellTemplate'" class="before-cell">
-          @if (cell.value !== null && cell.value !== undefined && cell.value !== '') {
-            <modus-wc-tooltip [content]="cell.value" position="bottom" [disabled]="!beforeOverflow.isOverflowing()">
-              <span class="value-tag before-tag"
-                ><span class="value-tag-text" mepTextOverflow #beforeOverflow="textOverflow">{{
-                  cell.value
-                }}</span></span
-              >
-            </modus-wc-tooltip>
-          } @else {
-            <span class="value-tag"><span class="value-tag-text">-</span></span>
-          }
-          <modus-wc-icon name="arrow_next" size="xs" class="ml-auto" custom-class="arrow-icon"></modus-wc-icon>
-        </div>
-
-        <div *dxTemplate="let cell of 'afterCellTemplate'">
-          @if (cell.value !== null && cell.value !== undefined && cell.value !== '') {
-            <modus-wc-tooltip [content]="cell.value" position="bottom" [disabled]="!afterOverflow.isOverflowing()">
-              <span class="value-tag after-tag"
-                ><span class="value-tag-text" mepTextOverflow #afterOverflow="textOverflow">{{
-                  cell.value
-                }}</span></span
-              >
-            </modus-wc-tooltip>
-          } @else {
-            <span class="value-tag"><span class="value-tag-text">-</span></span>
-          }
-        </div>
-
-        <dxo-data-grid-paging [enabled]="false" />
-      </dx-data-grid>
-    </div>
-  </modus-wc-utility-panel>
+    </mep-resizable-panel>
+  }
 </div>

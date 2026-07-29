@@ -1,7 +1,7 @@
-import { WbsItem } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
-import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
-import { TextInputComponent } from "@hcworkspace/ecui/ui-common";
-import { AutoCompleteComponent } from "@hcworkspace/ecui/ui-common";
+import { WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { TextInputComponent } from '@hcworkspace/ecui/ui-common';
+import { AutoCompleteComponent } from '@hcworkspace/ecui/ui-common';
 
 export class EditingWbsRow {
   static errorId = '';
@@ -66,15 +66,20 @@ export class EditingWbsRow {
   }
 
   get wbsHasError(): boolean {
-    return this.codeLogic.hasError || this.nameLogic.hasError || this.unitLogic.hasError || this.keyQuantityTypeLogic.hasError;
+    return (
+      this.codeLogic.hasError ||
+      this.nameLogic.hasError ||
+      this.unitLogic.hasError ||
+      this.keyQuantityTypeLogic.hasError
+    );
   }
 
   applyChanges() {
     let wbsItem = this.wbs;
     wbsItem.code = this.code;
     wbsItem.name = this.name;
-    wbsItem.unit = this.unit ?? "";
-    wbsItem.keyQuantityType = this.keyQuantityType ?? "";
+    wbsItem.unit = this.unit ?? '';
+    wbsItem.keyQuantityType = this.keyQuantityType ?? '';
     wbsItem.rootWorkBreakDownTypeId = wbsItem.wbsType?.rootWorkBreakDownTypeId;
 
     if (this.editingWbsRowParent) {

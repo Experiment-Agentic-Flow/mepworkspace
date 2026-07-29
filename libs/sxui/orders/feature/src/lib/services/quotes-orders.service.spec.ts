@@ -1,9 +1,9 @@
-import { EMPTY, of } from "rxjs";
-import { QuotesOrdersService } from "./quotes-orders.service";
-import { TestBed, fakeAsync, tick } from "@angular/core/testing";
-import { HttpClientTestingModule } from "@angular/common/http/testing";
-import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
-import { OrderStatusEnum, OrderSummaryResponse, ProcurementPage } from "@hcworkspace/sxui/orders/model";
+import { EMPTY, of } from 'rxjs';
+import { QuotesOrdersService } from './quotes-orders.service';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrderStatusEnum, OrderSummaryResponse, ProcurementPage } from '@hcworkspace/sxui/orders/model';
 
 describe('QuoteOrdersService', () => {
   let service: QuotesOrdersService;
@@ -13,7 +13,7 @@ describe('QuoteOrdersService', () => {
   const ordersFacadeStub = {
     orderSummaries$: EMPTY,
     loadOrderSummaries: () => {},
-    refreshOrderSummaries: () => {}
+    refreshOrderSummaries: () => {},
   };
 
   beforeEach(() => {
@@ -29,7 +29,7 @@ describe('QuoteOrdersService', () => {
       lastModifiedDate: new Date(),
       totalCost: 1,
       totalQuantity: 1,
-      status: { value: OrderStatusEnum.Draft }
+      status: { value: OrderStatusEnum.Draft },
     } as OrderSummaryResponse;
 
     mockOrderSummary2 = {
@@ -44,7 +44,7 @@ describe('QuoteOrdersService', () => {
       lastModifiedDate: new Date(),
       totalCost: 2,
       totalQuantity: 2,
-      status: { value: OrderStatusEnum.Draft }
+      status: { value: OrderStatusEnum.Draft },
     } as OrderSummaryResponse;
 
     mockOrderSummaries = {
@@ -53,15 +53,12 @@ describe('QuoteOrdersService', () => {
       totalPages: 1,
       totalItems: 2,
       pageNumber: 1,
-      pageSize: 2
+      pageSize: 2,
     } as ProcurementPage<OrderSummaryResponse>;
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        QuotesOrdersService,
-        { provide: OrdersFacade, useFactory: () => ordersFacadeStub }
-      ]
+      providers: [QuotesOrdersService, { provide: OrdersFacade, useFactory: () => ordersFacadeStub }],
     });
 
     service = TestBed.inject(QuotesOrdersService);
@@ -71,7 +68,7 @@ describe('QuoteOrdersService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should get orders/quotes from server, only one page', fakeAsync(() =>{
+  it('should get orders/quotes from server, only one page', fakeAsync(() => {
     const ordersFacade = TestBed.inject(OrdersFacade);
     ordersFacade.orderSummaries$ = of(mockOrderSummaries);
 
@@ -79,7 +76,7 @@ describe('QuoteOrdersService', () => {
     spyOn(ordersFacade, 'loadOrderSummaries');
 
     let result = undefined;
-    service.loadQuotesAndOrders().then((response) => result = response);
+    service.loadQuotesAndOrders().then((response) => (result = response));
 
     tick(100);
 
@@ -87,7 +84,7 @@ describe('QuoteOrdersService', () => {
     expect(ordersFacade.loadOrderSummaries).toHaveBeenCalled();
   }));
 
-  it('should get orders/quotes from server, multiple pages', fakeAsync(() =>{
+  it('should get orders/quotes from server, multiple pages', fakeAsync(() => {
     const ordersFacade = TestBed.inject(OrdersFacade);
     mockOrderSummaries.totalPages = 2;
     ordersFacade.orderSummaries$ = of(mockOrderSummaries);
@@ -96,7 +93,7 @@ describe('QuoteOrdersService', () => {
     spyOn(ordersFacade, 'loadOrderSummaries');
 
     let result = undefined;
-    service.loadQuotesAndOrders().then((response) => result = response);
+    service.loadQuotesAndOrders().then((response) => (result = response));
 
     tick(100);
 

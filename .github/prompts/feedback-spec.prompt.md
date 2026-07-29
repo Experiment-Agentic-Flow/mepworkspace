@@ -18,20 +18,26 @@ Feedback is appended to the Spec document's YAML frontmatter and logged to `docs
 
 **`--accuracy` levels**:
 
-| Level | When to use |
-|-------|-------------|
-| `accurate` | The spec was correct and complete — implementation matched the plan closely |
+| Level                | When to use                                                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `accurate`           | The spec was correct and complete — implementation matched the plan closely                                                           |
 | `partially-accurate` | The spec was mostly right but required adjustments during implementation (use `--section` and `--comments` to describe what diverged) |
-| `inaccurate` | The spec was wrong or incomplete enough to cause significant rework |
+| `inaccurate`         | The spec was wrong or incomplete enough to cause significant rework                                                                   |
 
-**`--section <N>` (optional)**: Pin the feedback to the spec section that was inaccurate. Valid values: `1`–`9` (1 = Overview, 2 = Background, 3 = Requirements, 4 = Technical Architecture, 5 = Security Analysis, 6 = Implementation Plan, 7 = Testing Strategy, 8 = Risk Assessment, 9 = Rollout).
+**`--section <N>` (optional)**: Pin the feedback to the spec section that was inaccurate. Valid values by spec type:
+
+**Story/Task/Bug** — `1`=Implementation Plan, `2`=Open Questions, `3`=Risks, `4`=Acceptance Criteria, `5`=Security Notes
+**Epic** — `1`=Overview, `2`=Milestones, `3`=Dependencies, `4`=Child Tickets, `5`=Security & Risk
+**Spike** — `1`=Objective, `2`=Experiment Plan, `3`=Backend Dependencies, `4`=Success Criteria, `5`=Repro Steps, `6`=Follow-up Stories
+
+Omit if the inaccuracy spans multiple sections or is unclear.
 
 **Examples**:
 
 ```bash
 /feedback-spec HON-37116 --accuracy accurate
-/feedback-spec HON-37116 --accuracy partially-accurate --section 6 --comments "Step 3 of the implementation plan referenced a method that doesn't exist; had to create it"
-/feedback-spec HON-37116 --accuracy inaccurate --comments "The facade selector names in section 4 were all wrong"
+/feedback-spec HON-37116 --accuracy partially-accurate --section 1 --comments "Step 3 of the implementation plan referenced a method that doesn't exist; had to create it"
+/feedback-spec HON-37116 --accuracy inaccurate --comments "The facade selector names in the implementation plan were all wrong"
 ```
 
 ## Workflow
@@ -41,18 +47,21 @@ Feedback is appended to the Spec document's YAML frontmatter and logged to `docs
 2. **Read existing frontmatter**: Extract current values of `issueType`, `qualityScore`, `qualityBucket`, `status`, and any existing `implementationFeedback` array if present.
 
 3. **Append to Spec frontmatter**: Add or extend the `implementationFeedback` array in the YAML frontmatter block. Do NOT overwrite existing entries — append a new entry:
+
    ```yaml
    implementationFeedback:
-     - submittedAt: {ISO-8601 timestamp}
+     - submittedAt: { ISO-8601 timestamp }
        accuracy: accurate | partially-accurate | inaccurate
-       section: {section-number | null}
-       comments: {user-provided notes | null}
+       section: { section-number | null }
+       comments: { user-provided notes | null }
    ```
+
    If `implementationFeedback` does not exist yet, create it as a new array with this entry.
 
 4. **Append to metrics log**: Add a row to `docs/specs/METRICS.md` (create with standard header if it does not exist — see `/accept-spec` for the header format):
 
    **Row to append**:
+
    ```
    | {date} | {JIRA_KEY} | {issueType | unknown} | feedback | {accuracy-level} | {section-number | —} | {qualityScore | N/A} | {comments | —} | {workflowId from spec frontmatter | legacy} |
    ```
@@ -61,11 +70,11 @@ Feedback is appended to the Spec document's YAML frontmatter and logged to `docs
 
 5. **Surface actionable guidance** based on accuracy level:
 
-   | Accuracy | Suggested action |
-   |----------|-----------------|
-   | `accurate` | No action needed. Signal recorded for harness health tracking. |
-   | `partially-accurate` | Consider filing a follow-up ticket or updating the spec's section `{N}` with the corrected information before the next developer uses it. |
-   | `inaccurate` | Consider re-running `/create-specs {KEY}` or manually correcting the spec before any further work. Run `/review-harness-health` if this pattern recurs across multiple tickets. |
+   | Accuracy             | Suggested action                                                                                                                                                                |
+   | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `accurate`           | No action needed. Signal recorded for harness health tracking.                                                                                                                  |
+   | `partially-accurate` | Consider filing a follow-up ticket or updating the spec's section `{N}` with the corrected information before the next developer uses it.                                       |
+   | `inaccurate`         | Consider re-running `/create-specs {KEY}` or manually correcting the spec before any further work. Run `/review-harness-health` if this pattern recurs across multiple tickets. |
 
 6. **Confirm to user**:
    ```
@@ -79,6 +88,6 @@ Feedback is appended to the Spec document's YAML frontmatter and logged to `docs
 
 - If spec file not found: report the expected path and stop.
 - If `--accuracy` is not provided or is not one of the valid levels: stop and list valid options.
-- If `--section` is provided but is not a number between 1 and 9: stop and explain valid values.
+- If `--section` is provided but is out of range for the spec type: stop and explain valid values.
 - If `docs/specs/METRICS.md` cannot be written: report and stop; do NOT silently skip the metrics entry.
 - Do NOT modify any part of the spec file other than the `implementationFeedback` frontmatter field.

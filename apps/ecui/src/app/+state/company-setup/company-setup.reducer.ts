@@ -4,19 +4,16 @@ import { ImportStatus } from '../../models/import-status.enum';
 
 export const COMPANY_SETUP_FEATURE_KEY = 'companySetup';
 
-
 export interface CompanySetupState {
   costLibraryImportStatus: ImportStatus;
   unitsImportStatus: ImportStatus;
   importCompleted: boolean;
-  showSpinner: boolean;
 }
 
 export const initialCompanySetupState: CompanySetupState = {
   costLibraryImportStatus: ImportStatus.NONE,
   unitsImportStatus: ImportStatus.NONE,
   importCompleted: false,
-  showSpinner: false
 };
 
 export const companySetupReducer = createReducer(
@@ -24,20 +21,18 @@ export const companySetupReducer = createReducer(
   on(CompanySetupActions.importInProgress, (state) => ({
     ...state,
     costLibraryImportStatus: ImportStatus.IN_PROGRESS,
+    unitsImportStatus: ImportStatus.IN_PROGRESS,
     importCompleted: false,
-    showSpinner: true
   })),
   on(CompanySetupActions.pollCostLibraryStatus, (state) => ({
     ...state,
     costLibraryImportStatus: ImportStatus.IN_PROGRESS,
     importCompleted: false,
-    showSpinner: true
   })),
   on(CompanySetupActions.pollUnitsStatus, (state) => ({
     ...state,
     unitsImportStatus: ImportStatus.IN_PROGRESS,
     importCompleted: false,
-    showSpinner: true
   })),
   on(CompanySetupActions.costLibraryImportCompleted, (state) => {
     const bothCompleted = state.unitsImportStatus === ImportStatus.COMPLETED;
@@ -45,7 +40,6 @@ export const companySetupReducer = createReducer(
       ...state,
       costLibraryImportStatus: ImportStatus.COMPLETED,
       importCompleted: bothCompleted,
-      showSpinner: !bothCompleted
     };
   }),
   on(CompanySetupActions.unitsImportCompleted, (state) => {
@@ -54,7 +48,6 @@ export const companySetupReducer = createReducer(
       ...state,
       unitsImportStatus: ImportStatus.COMPLETED,
       importCompleted: bothCompleted,
-      showSpinner: !bothCompleted
     };
   }),
   on(CompanySetupActions.importCompleted, (state) => ({
@@ -62,6 +55,5 @@ export const companySetupReducer = createReducer(
     costLibraryImportStatus: ImportStatus.COMPLETED,
     unitsImportStatus: ImportStatus.COMPLETED,
     importCompleted: true,
-    showSpinner: false
-  })),
+  }))
 );

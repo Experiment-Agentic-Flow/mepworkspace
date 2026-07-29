@@ -46,7 +46,7 @@ describe('OrdersEffects', () => {
       city: 'city-test',
       country: 'country-test',
       stateProvince: 'state-test',
-      postalCode: 'postal-code-test'
+      postalCode: 'postal-code-test',
     } as CivicAddress;
 
     mockOrder = {
@@ -80,7 +80,7 @@ describe('OrdersEffects', () => {
       lastModifiedDate: new Date(),
       totalCost: 1,
       totalQuantity: 1,
-      status: { value: OrderStatusEnum.Draft }
+      status: { value: OrderStatusEnum.Draft },
     } as OrderSummaryResponse;
 
     mockOrderSummary2 = {
@@ -95,7 +95,7 @@ describe('OrdersEffects', () => {
       lastModifiedDate: new Date(),
       totalCost: 2,
       totalQuantity: 2,
-      status: { value: OrderStatusEnum.Draft }
+      status: { value: OrderStatusEnum.Draft },
     } as OrderSummaryResponse;
 
     mockOrderSummaries = {
@@ -104,14 +104,14 @@ describe('OrdersEffects', () => {
       totalPages: 1,
       totalItems: 2,
       pageNumber: 1,
-      pageSize: 2
+      pageSize: 2,
     } as ProcurementPage<OrderSummaryResponse>;
 
     mockOrderLine = {
       bomLineId: 'bom-line-id-1',
       catalogNumber: 'catalog-number-1',
       componentId: 'component-id-1',
-      catalog: "catalog-1",
+      catalog: 'catalog-1',
       componentName: 'component-name-1',
       id: 'id-1',
       manufacturerName: 'manufacturer-name-1',
@@ -123,36 +123,33 @@ describe('OrdersEffects', () => {
         unitPrice: 10,
         uomQuantity: 1,
         quantity: 10,
-        totalPrice: 100
-      }
+        totalPrice: 100,
+      },
     } as OrderLineResponse;
 
     mockOrderLineResponse = {
-      items: [ mockOrderLine ],
+      items: [mockOrderLine],
       itemCount: 2,
       totalItems: 2,
       totalPages: 1,
-      pageNumber: 1
+      pageNumber: 1,
     } as Paginated<OrderLineResponse>;
 
     mocksSessionToken = {
       uuid: 'uuid-test',
       name: 'name-test',
-      email: 'email-test'
+      email: 'email-test',
     } as SessionToken;
 
     mockCreateOrderResponse = {
-      orderIds: [
-        'orderId-1',
-        'orderId-2'
-      ]
+      orderIds: ['orderId-1', 'orderId-2'],
     } as CreateOrderResponse;
 
     batchResponseMock = {
       requestCount: 1,
       missingCount: 0,
       itemCount: 1,
-      items: []
+      items: [],
     } as BatchResponse;
 
     const orderServiceStub = MockService(OrderService, {
@@ -163,15 +160,15 @@ describe('OrdersEffects', () => {
       calculateOrderLineTotalPrice: () => EMPTY,
       deleteOrder: () => EMPTY,
       updateOrder: () => EMPTY,
-      sendOrder: () => EMPTY
+      sendOrder: () => EMPTY,
     });
 
     const syncOrderServiceStub = MockService(SyncOrderService, {
-      syncOrder: () => EMPTY
+      syncOrder: () => EMPTY,
     });
 
     const stateServiceStub = MockService(StateService, {
-      sessionToken$: EMPTY
+      sessionToken$: EMPTY,
     });
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -196,7 +193,10 @@ describe('OrdersEffects', () => {
         { provide: SyncOrderService, useFactory: () => syncOrderServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: ContentProcurementSignalrReceiverService, useFactory: () => MockService(ContentProcurementSignalrReceiverService)},
+        {
+          provide: ContentProcurementSignalrReceiverService,
+          useFactory: () => MockService(ContentProcurementSignalrReceiverService),
+        },
         { provide: OrdersFacade, useFactory: () => ordersFacade },
         provideMockActions(() => actions$),
       ],
@@ -225,8 +225,8 @@ describe('OrdersEffects', () => {
               currency: 'USD',
               unitPrice: 10,
               uomQuantity: 1,
-              quantity: 10
-            }
+              quantity: 10,
+            },
           },
         ],
       };
@@ -267,8 +267,8 @@ describe('OrdersEffects', () => {
               currency: 'USD',
               unitPrice: 10,
               uomQuantity: 1,
-              quantity: 10
-            }
+              quantity: 10,
+            },
           },
         ],
       };
@@ -325,7 +325,7 @@ describe('OrdersEffects', () => {
       actions$.next(
         OrdersActions.syncOrder({
           order: mockOrder,
-          orderLines: [mockOrderLine]
+          orderLines: [mockOrderLine],
         })
       );
 
@@ -337,9 +337,9 @@ describe('OrdersEffects', () => {
       const error = {
         error: {
           errors: {
-            'error': ["Sync order failed because 'Identifier' is incorrect"]
-          }
-        }
+            error: ["Sync order failed because 'Identifier' is incorrect"],
+          },
+        },
       } as any;
 
       spyOn(syncOrderService, 'syncOrder').and.returnValue(throwError(error));
@@ -352,11 +352,13 @@ describe('OrdersEffects', () => {
       actions$.next(
         OrdersActions.syncOrder({
           order: mockOrder,
-          orderLines: [mockOrderLine]
+          orderLines: [mockOrderLine],
         })
       );
 
-      expect(emits[0]).toEqual(OrdersActions.syncOrderFailure({ reason: "Sync order failed because 'Catalog Number' is incorrect" }));
+      expect(emits[0]).toEqual(
+        OrdersActions.syncOrderFailure({ reason: "Sync order failed because 'Catalog Number' is incorrect" })
+      );
     });
   });
 
@@ -383,10 +385,10 @@ describe('OrdersEffects', () => {
         status: 204,
         statusText: 'No Content',
         ok: true,
-        type: HttpEventType.Response
+        type: HttpEventType.Response,
       } as HttpResponse<Object>;
       signalRService.signalRConnected$ = of(true);
-      
+
       spyOn(orderService, 'deleteOrder').withArgs('1').and.returnValue(of(response));
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
@@ -408,7 +410,7 @@ describe('OrdersEffects', () => {
         status: 401,
         statusText: 'Unauthorized',
         ok: false,
-        type: HttpEventType.Response
+        type: HttpEventType.Response,
       } as HttpResponse<Object>;
       signalRService.signalRConnected$ = of(true);
 
@@ -453,7 +455,7 @@ describe('OrdersEffects', () => {
         status: 204,
         statusText: 'No Content',
         ok: true,
-        type: HttpEventType.Response
+        type: HttpEventType.Response,
       };
 
       orderService.deleteOrderLine = jasmine.createSpy('deleteOrderLine').and.returnValue(of(response));
@@ -479,7 +481,7 @@ describe('OrdersEffects', () => {
         statusText: 'Unauthorized',
         ok: false,
         type: HttpEventType.Response,
-        body: 'error'
+        body: 'error',
       };
 
       orderService.deleteOrderLine = jasmine.createSpy('deleteOrderLine').and.returnValue(of(response));
@@ -495,7 +497,7 @@ describe('OrdersEffects', () => {
       );
 
       expect(orderService.deleteOrderLine).toHaveBeenCalledTimes(1);
-      expect(emits[0]).toEqual(OrdersActions.deleteOrderLineFailure({errorMessage: "error" }));
+      expect(emits[0]).toEqual(OrdersActions.deleteOrderLineFailure({ errorMessage: 'error' }));
     });
 
     it('should return an action when delete order line throws error', () => {
@@ -538,14 +540,14 @@ describe('OrdersEffects', () => {
         itemCount: 2,
         totalItems: 2,
         totalPages: 1,
-        pageNumber: 1
+        pageNumber: 1,
       } as Paginated<OrderLineResponse>;
 
       const response = {
         status: 204,
         statusText: 'No Content',
         ok: true,
-        type: HttpEventType.Response
+        type: HttpEventType.Response,
       } as HttpResponse<Object>;
 
       const orderService = TestBed.inject(OrderService);
@@ -574,19 +576,19 @@ describe('OrdersEffects', () => {
         items: [
           {
             id: '1',
-          }
+          },
         ],
         itemCount: 1,
         totalItems: 1,
         totalPages: 1,
-        pageNumber: 1
+        pageNumber: 1,
       } as Paginated<OrderLineResponse>;
 
       const response = {
         status: 400,
         statusText: 'Bad Request',
         ok: false,
-        type: HttpEventType.Response
+        type: HttpEventType.Response,
       } as HttpResponse<Object>;
 
       const orderService = TestBed.inject(OrderService);
@@ -615,12 +617,12 @@ describe('OrdersEffects', () => {
         items: [
           {
             id: '1',
-          }
+          },
         ],
         itemCount: 1,
         totalItems: 1,
         totalPages: 1,
-        pageNumber: 1
+        pageNumber: 1,
       } as Paginated<OrderLineResponse>;
 
       const orderService = TestBed.inject(OrderService);
@@ -722,7 +724,7 @@ describe('OrdersEffects', () => {
         OrdersActions.loadOrder({
           orderId: '1',
           pageNumber: 1,
-          pageSize: 100
+          pageSize: 100,
         })
       );
 
@@ -746,7 +748,7 @@ describe('OrdersEffects', () => {
         OrdersActions.loadOrder({
           orderId: '1',
           pageNumber: 1,
-          pageSize: 100
+          pageSize: 100,
         })
       );
 
@@ -765,7 +767,7 @@ describe('OrdersEffects', () => {
         OrdersActions.loadOrder({
           orderId: '1',
           pageNumber: 1,
-          pageSize: 100
+          pageSize: 100,
         })
       );
 
@@ -782,7 +784,7 @@ describe('OrdersEffects', () => {
       const emits = [];
       effects.loadOrderSummaries$.subscribe((result) => emits.push(result));
 
-      actions$.next(OrdersActions.loadOrderSummaries({ projectId: '1', pageNumber:1, pageSize:1 }));
+      actions$.next(OrdersActions.loadOrderSummaries({ projectId: '1', pageNumber: 1, pageSize: 1 }));
 
       expect(emits[0]).toEqual(OrdersActions.loadOrderSummariesSuccess({ orderSummaries: mockOrderSummaries }));
     });
@@ -795,7 +797,7 @@ describe('OrdersEffects', () => {
       const emits = [];
       effects.loadOrderSummaries$.subscribe((result) => emits.push(result));
 
-      actions$.next(OrdersActions.loadOrderSummaries({ projectId: '1', pageNumber:1, pageSize:1 }));
+      actions$.next(OrdersActions.loadOrderSummaries({ projectId: '1', pageNumber: 1, pageSize: 1 }));
 
       expect(emits[0]).toEqual(OrdersActions.loadOrderSummariesFailure());
     });
@@ -822,7 +824,7 @@ describe('OrdersEffects', () => {
           catalogNumber: 'catalog-number-1',
           componentId: 'component-id-1',
           componentName: 'componentName-1',
-          catalog: "catalog-1",
+          catalog: 'catalog-1',
           id: 'item-id-1',
           manufacturerName: 'manufacturer-1',
           orderId: 'order-id-1',
@@ -832,15 +834,15 @@ describe('OrdersEffects', () => {
             unitPrice: 10,
             uomQuantity: 1,
             quantity: 10,
-            totalPrice: 100
-          }
+            totalPrice: 100,
+          },
         },
         {
           bomLineId: 'bom-line-id-2',
           catalogNumber: 'catalog-number-2',
           componentId: 'component-id-1',
           componentName: 'componentName-2',
-          catalog: "catalog-2",
+          catalog: 'catalog-2',
           id: 'item-id-2',
           manufacturerName: 'manufacturer-2',
           orderId: 'order-id-1',
@@ -850,18 +852,20 @@ describe('OrdersEffects', () => {
             unitPrice: 10,
             uomQuantity: 1,
             quantity: 10,
-            totalPrice: 100
-          }
+            totalPrice: 100,
+          },
         },
       ] as OrderLineResponse[];
       ordersFacade.orderLines$ = of({ items: orderLines } as Paginated<OrderLineResponse>);
 
-      const response: Observable<CalculateTotalPriceResponse> = new Observable<CalculateTotalPriceResponse>((subscriber) => {
-        const totalPriceResponse = new CalculateTotalPriceResponse();
-        Object.assign(totalPriceResponse, { totalPrice: 20 });
-        subscriber.next(totalPriceResponse);
-        subscriber.complete();
-      });
+      const response: Observable<CalculateTotalPriceResponse> = new Observable<CalculateTotalPriceResponse>(
+        (subscriber) => {
+          const totalPriceResponse = new CalculateTotalPriceResponse();
+          Object.assign(totalPriceResponse, { totalPrice: 20 });
+          subscriber.next(totalPriceResponse);
+          subscriber.complete();
+        }
+      );
       const orderService = TestBed.inject(OrderService);
       spyOn(orderService, 'calculateOrderLineTotalPrice').and.returnValue(response);
       const effects = TestBed.inject(OrdersEffects);
@@ -888,7 +892,7 @@ describe('OrdersEffects', () => {
           catalogNumber: 'catalog-number-1',
           componentId: 'component-id-1',
           componentName: 'componentName-1',
-          catalog: "catalog-1",
+          catalog: 'catalog-1',
           id: 'item-id-1',
           manufacturerName: 'manufacturerName-1',
           orderId: 'order-id-1',
@@ -898,15 +902,15 @@ describe('OrdersEffects', () => {
             currency: 'USD',
             unitPrice: 10,
             uomQuantity: 1,
-            quantity: 10
-          }
+            quantity: 10,
+          },
         },
         {
           bomLineId: 'bom-line-id-2',
           catalogNumber: 'catalog-number-1',
           componentId: 'component-id-1',
           componentName: 'componentName-1',
-          catalog: "catalog-1",
+          catalog: 'catalog-1',
           id: 'item-id-2',
           manufacturerName: 'manufacturerName-1',
           orderId: 'order-id-1',
@@ -916,8 +920,8 @@ describe('OrdersEffects', () => {
             unitPrice: 10,
             uomQuantity: 1,
             quantity: 10,
-            totalPrice: 100
-          }
+            totalPrice: 100,
+          },
         },
       ] as OrderLineResponse[];
       ordersFacade.orderLines$ = of({ items: orderLines } as Paginated<OrderLineResponse>);
@@ -940,25 +944,29 @@ describe('OrdersEffects', () => {
 
   describe('setResolutionSuccess$', () => {
     it('should update the order line when the setOrderLinesResolution action was called', () => {
-      const orderLineIds =  mockOrderLineResponse.items.map(x => x.id);
+      const orderLineIds = mockOrderLineResponse.items.map((x) => x.id);
       const effects = TestBed.inject(OrdersEffects);
 
       const emits = [];
 
       effects.setResolutionSuccess$.subscribe((result) => emits.push(result));
-      actions$.next(OrdersActions.setOrderLinesResolution({ linesIds: orderLineIds, resolution: ResolutionEnum.Accepted }));
+      actions$.next(
+        OrdersActions.setOrderLinesResolution({ linesIds: orderLineIds, resolution: ResolutionEnum.Accepted })
+      );
 
       expect(emits[0]).toEqual(OrdersActions.saveOrderLines({ orderLineIds: orderLineIds }));
     });
 
     it('should update the order line when the setOrderLineResolution action was called', () => {
-      const orderLineIds =  mockOrderLineResponse.items.map(x => x.id);
+      const orderLineIds = mockOrderLineResponse.items.map((x) => x.id);
       const effects = TestBed.inject(OrdersEffects);
 
       const emits = [];
 
       effects.setResolutionSuccess$.subscribe((result) => emits.push(result));
-      actions$.next(OrdersActions.setOrderLineResolution({ lineId: orderLineIds[0], resolution: ResolutionEnum.Declined }));
+      actions$.next(
+        OrdersActions.setOrderLineResolution({ lineId: orderLineIds[0], resolution: ResolutionEnum.Declined })
+      );
 
       expect(emits[0]).toEqual(OrdersActions.saveOrderLines({ orderLineIds: orderLineIds }));
     });
@@ -973,7 +981,7 @@ describe('OrdersEffects', () => {
       ordersFacade.order$ = new BehaviorSubject(mockOrder).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(mockOrderLineResponse).asObservable();
 
-      const orderLineIds =  mockOrderLineResponse.items.map(x => x.id);
+      const orderLineIds = mockOrderLineResponse.items.map((x) => x.id);
 
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
@@ -994,7 +1002,7 @@ describe('OrdersEffects', () => {
       ordersFacade.order$ = new BehaviorSubject(mockOrder).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(mockOrderLineResponse).asObservable();
 
-      const orderLineIds = mockOrderLineResponse.items.map(x => x.id);
+      const orderLineIds = mockOrderLineResponse.items.map((x) => x.id);
 
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
@@ -1013,7 +1021,7 @@ describe('OrdersEffects', () => {
       ordersFacade.order$ = new BehaviorSubject(mockOrder).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(mockOrderLineResponse).asObservable();
 
-      const orderLineIds = mockOrderLineResponse.items.map(x => x.id);
+      const orderLineIds = mockOrderLineResponse.items.map((x) => x.id);
 
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];

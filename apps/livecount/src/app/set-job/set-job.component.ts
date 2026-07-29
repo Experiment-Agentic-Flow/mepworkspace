@@ -4,10 +4,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { LiveCountMessageApi } from '@hcworkspace/livecount/message/api';
 import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
+import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { firstValueFrom, of } from 'rxjs';
 import { catchError, debounceTime, filter, take, withLatestFrom } from 'rxjs/operators';
@@ -21,6 +22,7 @@ import { catchError, debounceTime, filter, take, withLatestFrom } from 'rxjs/ope
 export class SetJobComponent {
   constructor(
     private activatedRoute: ActivatedRoute,
+    private authenticateApi: AuthenticateApi,
     private customerFacade: CustomerFacade,
     private estimateDataService: EstimateDataService,
     private licenseFacade: LicenseFacade,
@@ -80,18 +82,30 @@ export class SetJobComponent {
         withLatestFrom(this.customerFacade.customer$),
         take(1)
       )
-      .subscribe(([customers, alreadySelectedCustomer]) => {
-        const customerToSelect = customers.find((customer) => customer.accountId === customerToSelectId);
-        if (!customerToSelect) {
+      .subscribe(async ([customers, alreadySelectedCustomer]) => {
+        const customersToSelect = customers.filter((customer) => customer.accountId === customerToSelectId);
+        if (customersToSelect.length < 1) {
           return;
         }
 
-        const reselected = this.tryReselectCustomer(customerToSelect, alreadySelectedCustomer);
+        const reselected = this.tryReselectCustomer(customersToSelect[0], alreadySelectedCustomer);
         if (reselected) {
           return;
         }
 
-        this.licenseFacade.newCustomerSelection(customerToSelect);
+        const sessionToken = this.authenticateApi.sessionToken();
+        const customerAlreadyCheckedOut = sessionToken?.customerId === customerToSelectId;
+        if (customerAlreadyCheckedOut) {
+          const license = await this.licenseFacade.getLicenseById(sessionToken.licenseId);
+          const validCustomer = license && customersToSelect.find((customer) => customer.sku === license.productSku);
+          if (validCustomer) {
+            this.customerFacade.setCustomer(validCustomer);
+            this.licenseFacade.setLicense(license);
+            return;
+          }
+        }
+
+        this.licenseFacade.newCustomerSelection(customersToSelect[0]);
       });
   }
 

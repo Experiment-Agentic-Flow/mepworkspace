@@ -7,7 +7,7 @@ disable-model-invocation: false
 handoffs:
   - label: Fix Issues
     agent: agent
-    prompt: "Fix the issues identified in the review above."
+    prompt: 'Fix the issues identified in the review above.'
     send: false
 ---
 
@@ -25,7 +25,7 @@ Operates over: single file | staged diff | Bitbucket Pull Request (via eTools MC
 
 ## Inputs/Outputs
 
-- Inputs: PR metadata, file diffs, comments. 
+- Inputs: PR metadata, file diffs, comments.
 - Outputs: Markdown review report, patch diff, risk score.
 
 ## Core Workflow
@@ -50,6 +50,7 @@ Operates over: single file | staged diff | Bitbucket Pull Request (via eTools MC
 **Scope**: File-based analysis and review reporting only.
 
 **Prohibited**:
+
 - ❌ Do NOT post Jira comments
 - ❌ Do NOT invoke any Jira MCP tools
 - ❌ Do NOT update Jira fields or status
@@ -113,9 +114,10 @@ Architecture: no ui→feature/data-access; no data-access→feature/ui; no cross
 Angular: standalone, @if/@for/@defer, required inputs, `inject()` usage where suitable.
 Signals: `signal()` local state, `computed()` for derivations, `effect()` minimal & idempotent.
 RxJS: no nested subscribes; managed lifecycles (`takeUntilDestroyed()`); avoid redundant multicasting.
+NgRx: actions use `createAction`/`createActionGroup`; reducers are pure functions (no side effects); selectors use `createSelector` (memoized); entity adapter used for collections.
 Performance: track functions in @for; apply @defer to non-critical content; precompute heavy values.
-Security: sanitized HTML only; no secrets; safe URL binding.
-Testing: specs for new services/components/effects; edge cases covered; reducers/effects tests updated.
+Security: sanitized HTML only; no secrets; safe URL binding; new auth-required routes have `canActivate: [authGuard]`.
+Testing: specs for new services/components/effects; edge cases covered; reducers/effects tests updated; new services have a spec using `HttpClientTestingModule` with `httpMock.verify()` in `afterEach`.
 
 ## Constraints
 
@@ -133,13 +135,13 @@ Risk scoring: prioritizes review attention and merge readiness.
 
 ## Examples
 
-| Command              | Purpose        | Outcome                                                        |
-| -------------------- | -------------- | -------------------------------------------------------------- |
-| /review               | Full review    | Uses diff already in context, analyzes, outputs structured report   |
-| /review performance  | Perf audit     | Highlights list rendering, heavy template logic, missing track |
-| /review security     | Security scan  | Flags unsafe patterns, potential secrets, sanitization issues  |
-| /review architecture | Layering check | Detects forbidden imports & coupling                           |
-| /commit              | Commit message | Generates structured conventional commit summary               |
+| Command              | Purpose        | Outcome                                                           |
+| -------------------- | -------------- | ----------------------------------------------------------------- |
+| /review              | Full review    | Uses diff already in context, analyzes, outputs structured report |
+| /review performance  | Perf audit     | Highlights list rendering, heavy template logic, missing track    |
+| /review security     | Security scan  | Flags unsafe patterns, potential secrets, sanitization issues     |
+| /review architecture | Layering check | Detects forbidden imports & coupling                              |
+| /commit              | Commit message | Generates structured conventional commit summary                  |
 
 ---
 

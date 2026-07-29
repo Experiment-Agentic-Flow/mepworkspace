@@ -1,17 +1,15 @@
-# EstMep - Estimate Assembly Takeoff (UI) Test Plan
-
-Jira: HON-38340
+# EstMep - Assembly Length and Count Takeoff (UI) Test Plan
 
 ## Application overview
 
 This test plan extends the count-based and length-based Estimate **Item**
 takeoff scenarios documented in
-[`est-mep-estimate-item-takeoff.md`](./est-mep-estimate-item-takeoff.md) (HON-38253)
+[`est-mep-estimate-item-takeoff.md`](./est-mep-estimate-item-takeoff.md)
 and
 [`est-mep-estimate-item-takeoff-length.md`](./est-mep-estimate-item-takeoff-length.md)
-(HON-38322) to cover the **Estimate Assembly** takeoff workflow. Where the
-HON-38253 / HON-38322 scenarios create a single custom item via the
-**Estimate Item** tab (`#estimateTakeoffCustomItem`), HON-38340 takes off
+to cover the **Estimate Assembly** takeoff workflow. Where the
+scenarios create a single custom item via the
+**Estimate Item** tab (`#estimateTakeoffCustomItem`), takes off
 a multi-component **Assembly** via the **Assemblies** tab
 (`#assembliesTakeoff`).
 
@@ -51,7 +49,7 @@ UI surface used by this test:
     `#assemblyTakeoffPanel`.
 
 - **Audit Trail grid** (`#auditTrailGrid`) — same surface and locator
-  strategy as HON-38253 / HON-38322.
+  strategy.
 
 ### Backend flow
 
@@ -125,13 +123,12 @@ test starts from a deterministic blank Estimate.
 **Steps**
 
 1. Navigate to `/all-estimates` and wait for the seeded Estimate's row
-   to surface (same `waitForEstimateRow` polling as HON-38253 /
-   HON-38322).
+   to surface (same `waitForEstimateRow` polling).
 2. Locate the seeded Estimate's row by its unique `<estimate name>`
    and double-click via `BasePage.resilientDblClickRow`. The
    orchestration effect routes to `/estimate-takeoff` (or to
    `/takeoff-options` if the Estimate has no drawings, in which case
-   the test clicks *Continue without drawings* to reach
+   the test clicks _Continue without drawings_ to reach
    `/estimate-takeoff`).
 3. Click the **Assemblies** tab (`#assembliesTakeoff`).
 4. Verify (and if necessary explicitly select) **Trimble Assemblies**
@@ -143,14 +140,14 @@ test starts from a deterministic blank Estimate.
    keeps the test deterministic if either of those facts changes.
 5. Register a `page.waitForResponse(...)` listener for
    `POST /estimatelineitem/v2/assemblylineitem` **before** the
-   subsequent Commit click — HON-38228 race-prevention pattern. The
+   subsequent Commit click — race-prevention pattern. The
    listener is registered at this point (rather than just before
    Commit) so its predicate is in place ahead of any panel-side
    network activity. Match on URL + method only; assert
    `response.ok()` AFTER `await` resolves so a 4xx surfaces the real
    server payload instead of timing out.
 6. Type the assembly name into the search input
-   (`#contentSearchInput`). HON-38340 uses
+   (`#contentSearchInput`). uses
    `1 1/2" PVC in Slab - 3 #1 THHN Copper`.
 7. Click **Search** (`#btnSearch`) and wait for the results panel's
    spinner overlay to retract. The `mepSpinner` directive keeps the
@@ -159,9 +156,11 @@ test starts from a deterministic blank Estimate.
    child toggles `display: block ↔ none`. The POM therefore waits on
    `#searchSpinner [data-test="mep-spinner-background"]` to be hidden,
    not on the host itself.
-8. Click the first result row in `#results-panel-view` to select it,
-   then wait for the **Takeoff** button (`#buttonAddItem`) to become
-   enabled.
+8. Select the result row via `selectResultByDescription('1 1/2" PVC in Slab - 3 #1 THHN Copper')`
+   in `#results-panel-view` and wait for the **Takeoff** button (`#buttonAddItem`)
+   to become enabled. Using `selectResultByDescription` (not `selectFirstResult`)
+   means a catalog reorder fails the test loudly rather than silently switching
+   the seed assembly.
 9. Click **Takeoff**. The `<mep-assembly-takeoff-panel>` opens with
    its length and count inputs both visible (the assembly is a
    length+count category, so `isMeasureTypeVisible="false"` and both
@@ -169,12 +168,11 @@ test starts from a deterministic blank Estimate.
 10. Fill **Length** (`[data-test-input="length"]`) with `10`.
 11. Fill **Count** (`[data-test-input="count"]`) with `5`.
 12. Click **Commit** (`#submitButton` scoped to
-    `#assemblyTakeoffPanel`). Capture the response: the JSON body is
-    an `EstimateLineItem` whose `id` is the parent assembly line-item
-    id and whose `children` array carries the per-component line
-    items. Stash both the parent id AND the child ids so the
-    `afterEach` cleanup can bulk-delete every line item the commit
-    created.
+    `#assemblyTakeoffPanel`). Capture the response: the v1 endpoint
+    returns `{ header: EstimateLineItem, components: EstimateLineItem[] }`,
+    normalised by `runAssemblyTakeoffFlow` to a flat `IEstimateLineItem`
+    shape. The parent id and all child ids are stashed via
+    `lineItemCleanup.stashIds` for deterministic teardown.
 13. Confirm the panel auto-closes (`#assemblyTakeoffPanel` becomes
     hidden) so subsequent navigation does not race against stale DOM.
 14. Switch to the **Audit Trail** tab.
@@ -190,12 +188,12 @@ test starts from a deterministic blank Estimate.
 
 - That parent row's cells reflect the typed Length and Count:
 
-  | Column   | Expected value          | Why                                                            |
-  |----------|-------------------------|----------------------------------------------------------------|
-  | `length` | `10`                    | Length typed in step 10.                                       |
-  | `count`  | `5`                     | Count typed in step 11.                                        |
-  | `origin` | `Manual`                | Same as HON-38253 / HON-38322 — no graphical takeoff.          |
-  | `drawingId` | `No drawing`         | No drawing linked.                                             |
+  | Column      | Expected value | Why                                                   |
+  | ----------- | -------------- | ----------------------------------------------------- |
+  | `length`    | `10`           | Length typed in step 10.                              |
+  | `count`     | `5`            | Count typed in step 11.                               |
+  | `origin`    | `Manual`       | No graphical takeoff. |
+  | `drawingId` | `No drawing`   | No drawing linked.                                    |
 
   The `catalog` column is **not** asserted. Its value is set from the
   provider's `providerKey` (`Assemblies` for the Trimble provider) and
@@ -215,28 +213,34 @@ test starts from a deterministic blank Estimate.
   previous-run cleanup failure cannot mask a missing new row.
 
   Verifying the per-component child rows in the Estimate Items grid
-  is out of scope for HON-38340 (see *Non-goals* below) — the child
+  is out of scope for (see _Non-goals_ below) — the child
   explosion shape is library-dependent and a follow-up ticket can
   cover it once the chosen library assembly's child set is treated
   as stable.
 
 - Derived columns (`netPrice`, `priceTotal`, `laborTotal`,
   `discountMultiplier`) are **not** asserted — same rationale as
-  HON-38253 / HON-38322 (formula shifts between regions / locale
+  (formula shifts between regions / locale
   formatting). The Assembly takeoff panel exposes its own Price /
   Labor section that contributes to those derived fields; this
   scenario verifies only the length / count inputs that produced
   the takeoff.
 
-**Cleanup (afterEach)**
+**Cleanup (happy path)**
 
-- Bulk-DELETE every line item the commit created (parent + children)
-  via `estimatesApi.deleteLineItems(estimateId, ids)`. The takeoff
-  orchestrator's `/delete` saga handles cascade for already-deleted
-  ids, so passing the full set is safe even if the parent's delete
-  cascades to its children server-side. Always runs, even if the
-  test failed mid-way. Cleanup failures are logged but do not fail
-  the test result.
+- `lineItemCleanup.deleteAll(estimatesApi)` is called at the end of
+  the test body. This bulk-DELETEs every line item the commit created
+  (parent + children) and proves the delete API is reachable from the
+  test run.
+
+**Cleanup (failure path)**
+
+- The `lineItemCleanup` fixture's own teardown drains any remaining
+  stashed ids automatically when the test does not reach `deleteAll`.
+  The takeoff orchestrator's `/delete` saga handles cascade for
+  already-deleted ids, so passing the full set is safe. Cleanup
+  failures are logged via `console.error` but do not fail the test
+  result.
 
 **Cleanup (worker teardown)**
 
@@ -250,12 +254,12 @@ test starts from a deterministic blank Estimate.
   length/count). The audit-trail tab does not list child component
   line items at all — they surface only in the regular Estimate
   Items grid under the parent assembly. Verifying them is out of
-  scope for HON-38340; a follow-up ticket can cover it once the
+  scope for it; a follow-up ticket can cover it once the
   chosen library assembly's child set is treated as stable.
 - **Derived audit-trail columns** (`netPrice`, `priceTotal`,
   `laborTotal`, `discountMultiplier`) — formula varies by region /
-  locale; same rationale as HON-38253 / HON-38322.
-- **Pricing / labor inputs on the assembly panel** — HON-38340's
+  locale; same rationale.
+- **Pricing / labor inputs on the assembly panel** — 
   ticket scope is the length+count takeoff; the panel exposes a
   Price / Labor section but it is left at backend defaults for
   this scenario.
@@ -265,7 +269,7 @@ test starts from a deterministic blank Estimate.
   `createAssemblyLineItemAnnotations` saga (different POST URL)
   and is out of scope here.
 - **Editing an existing assembly takeoff** — covered by
-  `editAssembly` (different POST URL) and not part of HON-38340.
+  `editAssembly` (different POST URL) and not part of it.
 - **WBS column verification** — values depend on the test
   customer's WBS forest and are not deterministic across
   environments.

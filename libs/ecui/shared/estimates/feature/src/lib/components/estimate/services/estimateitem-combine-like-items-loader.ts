@@ -1,49 +1,49 @@
 import { Estimate } from '../../../data/estimate';
 import { EstimateItem } from '../../../data/estimate-item';
 import { CostItem } from '../../../data/cost-item';
-import { DataType, FieldInfo} from '@hcworkspace/ecui/utils-common-model';
+import { DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { CombineLikeItemsInfo } from '@hcworkspace/ecui/ui-common';
-import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 
 export class EstimateItemCombineLikeItemsLoader {
   static loadCombineLikeItemsInfo(estimate: Estimate, combineLikeItemsInfo: CombineLikeItemsInfo) {
-    const prefixTemplate: string = "[2x]";
-    const prefixedFieldName = EstimateItem.nameof("description");
+    const prefixTemplate: string = '[2x]';
+    const prefixedFieldName = EstimateItem.nameof('description');
     const likeItemCriteriaFieldInfos = [
-      new FieldInfo(EstimateItem.nameof("description"), "Description", DataType.String),
-      new FieldInfo(EstimateItem.nameof("takeoffUnit"), "Unit", DataType.String),
+      new FieldInfo(EstimateItem.nameof('description'), 'Description', DataType.String),
+      new FieldInfo(EstimateItem.nameof('takeoffUnit'), 'Unit', DataType.String),
     ];
 
     const copyIfIdenticalFieldNames: string[] = [];
 
     const copyIfIdenticalEstimateItemFieldNames: (keyof EstimateItem)[] = [
-      EstimateItem.nameof("code"),
-      EstimateItem.nameof("keyQuantityType"),
-      EstimateItem.nameof("partNumber"),
-      EstimateItem.nameof("priceCode"),
-      EstimateItem.nameof("imageName"),
-      EstimateItem.nameof("formulaId"),
+      EstimateItem.nameof('code'),
+      EstimateItem.nameof('keyQuantityType'),
+      EstimateItem.nameof('partNumber'),
+      EstimateItem.nameof('priceCode'),
+      EstimateItem.nameof('imageName'),
+      EstimateItem.nameof('formulaId'),
     ];
 
     const copyIfIdenticalCostItemLaborEquipmentFieldNames: (keyof CostItem)[] = [
-      CostItem.nameof("code"), // crew/fleet
-      CostItem.nameof("rate"),
-      CostItem.nameof("rateAdjusted")
+      CostItem.nameof('code'), // crew/fleet
+      CostItem.nameof('rate'),
+      CostItem.nameof('rateAdjusted'),
     ];
 
     const copyIfIdenticalCostItemMaterialFieldNames: (keyof CostItem)[] = [
-      CostItem.nameof("conversion"),
-      CostItem.nameof("quantity"),
-      CostItem.nameof("unit"),
-      CostItem.nameof("quantityAdjusted"),
-      CostItem.nameof("rate"),
-      CostItem.nameof("rateAdjusted")
+      CostItem.nameof('conversion'),
+      CostItem.nameof('quantity'),
+      CostItem.nameof('unit'),
+      CostItem.nameof('quantityAdjusted'),
+      CostItem.nameof('rate'),
+      CostItem.nameof('rateAdjusted'),
     ];
 
     // for all cost types
     const copyIfIdenticalCostItemFieldNames: (keyof CostItem)[] = [
-      CostItem.nameof("quantityAdjustment"),
-      CostItem.nameof("costAdjustment")
+      CostItem.nameof('quantityAdjustment'),
+      CostItem.nameof('costAdjustment'),
     ];
 
     copyIfIdenticalEstimateItemFieldNames.forEach((fieldName) => {
@@ -103,7 +103,11 @@ export class EstimateItemCombineLikeItemsLoader {
       // add material unit to the criteria fields
       if (materialCostTypes?.length) {
         materialCostTypes.forEach((materialCostType) => {
-          const fieldInfo = new FieldInfo(EstimateItem.composeCostItemFieldName(materialCostType, CostItem.nameof("unit")), "unit", DataType.String);
+          const fieldInfo = new FieldInfo(
+            EstimateItem.composeCostItemFieldName(materialCostType, CostItem.nameof('unit')),
+            'unit',
+            DataType.String
+          );
           likeItemCriteriaFieldInfos.push(fieldInfo);
 
           copyIfIdenticalCostItemMaterialFieldNames.forEach((fieldName) => {

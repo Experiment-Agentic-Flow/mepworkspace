@@ -12,7 +12,7 @@
     "size": "Dimensions",
     "placeHolder": "Sélectionner la taille",
     "sizePlaceholder": "Saisir la taille",
-    "sizeOneLabel" :"Première dimension",
+    "sizeOneLabel": "Première dimension",
     "sizeTwoLabel": "Deuxième dimenstion",
     "sizeThreeLabel": "Troisième dimension",
     "sizeInvalidFormatError": "Format non valide, valeurs de taille précédentes requises"

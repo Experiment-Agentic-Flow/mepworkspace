@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TakeoffCalculatorMessageKey } from "../components/takeoff-calculator/takeoff-calculator-message-key";
+import { TakeoffCalculatorMessageKey } from '../components/takeoff-calculator/takeoff-calculator-message-key';
 import { TakeoffCalculatorService } from './takeoff-calculator.service';
 
 describe('TakeoffCalculatorService', () => {
@@ -34,7 +34,8 @@ describe('TakeoffCalculatorService', () => {
   });
 
   describe('service creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(service).toBeTruthy();
     });
   });
@@ -75,7 +76,7 @@ describe('TakeoffCalculatorService', () => {
 
   describe('storageEventListener', () => {
     it('should call back storageEventListener with takeoffQuantity result key and value', () => {
-      const expectedData = { key: TakeoffCalculatorMessageKey.Add, value: { id: '1' }};
+      const expectedData = { key: TakeoffCalculatorMessageKey.Add, value: { id: '1' } };
       let changes1: any;
 
       service.changes$.subscribe((changes) => {

@@ -1,10 +1,24 @@
-import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { ShopKanbanService, ShopSessionService, CheckpointService } from '@hcworkspace/fabui-design/shop-floor/data-access';
+import {
+  ShopKanbanService,
+  ShopSessionService,
+  CheckpointService,
+} from '@hcworkspace/fabui-design/shop-floor/data-access';
 import { WpFocusContextService } from '@hcworkspace/fabui-design/shared/data-access';
-import { WorkPackage } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackage, WorkPackagesService } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
   ModusWcButtonComponent,
   ModusWcIconComponent,
@@ -13,7 +27,7 @@ import {
 } from '@hcworkspace/fabui-design/ui-components';
 import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { extractModusValue, FeatureVisibilityService } from '@hcworkspace/fabui-design/shared/util';
-import { ShopKanbanTile } from '@hcworkspace/fabui-design/shop-floor/data-access';
+import { ShopKanbanTile, ShopKanbanColumn } from '@hcworkspace/fabui-design/shop-floor/data-access';
 
 @Component({
   selector: 'fabui-shop-floor',
@@ -36,6 +50,7 @@ export class ShopFloorComponent implements OnInit, OnDestroy {
   readonly kanban = inject(ShopKanbanService);
   readonly checkpointService = inject(CheckpointService);
   private readonly wpFocusContext = inject(WpFocusContextService);
+  private readonly workPackagesService = inject(WorkPackagesService);
   private readonly router = inject(Router);
   private readonly toast = inject(MepToastService);
   private readonly featureVisibility = inject(FeatureVisibilityService);
@@ -43,9 +58,9 @@ export class ShopFloorComponent implements OnInit, OnDestroy {
   readonly showShopFloorFocusView = this.featureVisibility.isVisible('shopFloorFocusView');
   readonly showShopFloorFiltersPanel = this.featureVisibility.isVisible('shopFloorFiltersPanel');
 
-  readonly checkpoints = computed(() =>
-    this.checkpointService.sortedCheckpoints().map((entry) => ({ value: entry.id, label: entry.name }))
-  );
+  readonly checkpoints = computed(() => this.kanban.checkpointOptions());
+
+  readonly departmentOptions = computed(() => this.kanban.departmentOptions());
 
   readonly doneWindowOptions = [
     { value: 'today', label: 'Today' },
@@ -93,7 +108,34 @@ export class ShopFloorComponent implements OnInit, OnDestroy {
 
   readonly activeCheckpointLabel = computed(() => {
     const checkpointId = this.session.currentFilters().checkpointId;
+    if (checkpointId === 'all') return 'All checkpoints';
     return this.checkpoints().find((entry) => entry.value === checkpointId)?.label ?? checkpointId;
+  });
+
+  readonly activeWorkAreaLabel = computed(() => {
+    const workAreaSlug = this.session.currentFilters().workAreaSlug;
+    if (workAreaSlug === 'all') return 'All work areas';
+    return this.kanban.workAreaOptions().find((entry) => entry.value === workAreaSlug)?.label ?? workAreaSlug;
+  });
+
+  readonly activeWorkshopLabel = computed(() => {
+    const workshopSlug = this.session.currentFilters().workshopSlug;
+    if (workshopSlug === 'all') return null;
+    return this.kanban.workshopOptions().find((entry) => entry.value === workshopSlug)?.label ?? workshopSlug;
+  });
+
+  readonly boardContextTitle = computed(() => {
+    const parts: string[] = [];
+    const workshop = this.activeWorkshopLabel();
+    if (workshop) {
+      parts.push(workshop);
+    }
+    parts.push(this.activeWorkAreaLabel());
+    const checkpoint = this.activeCheckpointLabel();
+    if (checkpoint !== 'All checkpoints') {
+      parts.push(checkpoint);
+    }
+    return parts.join(' · ');
   });
 
   toggleMoreFilters(): void {
@@ -135,7 +177,7 @@ export class ShopFloorComponent implements OnInit, OnDestroy {
   }
 
   onDirectFilterChange(
-    field: 'workshopSlug' | 'workAreaSlug' | 'checkpointId' | 'doneWindow',
+    field: 'workshopSlug' | 'workAreaSlug' | 'checkpointId' | 'doneWindow' | 'department',
     value: string
   ): void {
     this.session.updateFilters({ [field]: value });
@@ -147,7 +189,7 @@ export class ShopFloorComponent implements OnInit, OnDestroy {
 
   onFiltersChanged(
     event: CustomEvent<string> | Event,
-    field: 'workshopSlug' | 'workAreaSlug' | 'checkpointId' | 'doneWindow'
+    field: 'workshopSlug' | 'workAreaSlug' | 'checkpointId' | 'doneWindow' | 'department'
   ): void {
     const value = extractModusValue(event);
     this.session.updateFilters({ [field]: value });
@@ -159,9 +201,17 @@ export class ShopFloorComponent implements OnInit, OnDestroy {
 
   onOpenWorkPackage(workPackage: WorkPackage): void {
     if (!this.showShopFloorFocusView()) return;
+    const project = this.workPackagesService.getProjectById(workPackage.projectId);
     this.wpFocusContext.navigateWorkPackageToFocusPage(
       workPackage,
-      { id: workPackage.projectId },
+      {
+        id: workPackage.projectId,
+        name: project?.name,
+        trimbleConnect: project?.trimbleConnectProjectId
+          ? { projectId: project.trimbleConnectProjectId, projectName: project.trimbleConnectProjectName }
+          : undefined,
+        trimbleConnectProjectName: project?.trimbleConnectProjectName,
+      },
       this.router,
       this.toast,
       { commands: ['/shop'], focusPath: '/shop-focus' }
@@ -178,6 +228,14 @@ export class ShopFloorComponent implements OnInit, OnDestroy {
     if (columnId === 'InProgress') return tile.inProgressAssemblies;
     if (columnId === 'Done') return tile.doneAssemblies;
     return tile.queuedAssemblies + tile.inProgressAssemblies + tile.doneAssemblies;
+  }
+
+  columnDisplayLabel(column: ShopKanbanColumn): string {
+    const workAreaSlug = this.session.currentFilters().workAreaSlug;
+    if (workAreaSlug === 'all') {
+      return column.label;
+    }
+    return `${this.activeWorkAreaLabel()} — ${column.label}`;
   }
 
   isDateUrgent(date: Date | undefined): boolean {

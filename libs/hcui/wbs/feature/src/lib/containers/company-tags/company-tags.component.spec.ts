@@ -2,7 +2,7 @@ import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { CompanyTagsComponent } from './company-tags.component';
 import { CompanyTagsGridConfig } from './configuration/company-tags-grid-config';
 import { MockService } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, provideZoneChangeDetection } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, provideZoneChangeDetection, signal } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WbsTagsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -15,13 +15,16 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CommonModule } from '@angular/common';
 import { WbsTagsService } from '../../services/wbs-tags.service';
 import DataSource from 'devextreme/data/data_source';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('CompanyTagsComponent', () => {
   @Component({
     selector: 'mep-wbs-tags-grid',
     standalone: true,
   })
-  class CompanyTagsGridComponentStub {}
+  class CompanyTagsGridComponentStub {
+    refreshDataSource = jest.fn();
+  }
 
   beforeEach(() => {
     const gridConfigStub = MockService(CompanyTagsGridConfig, {
@@ -42,7 +45,9 @@ describe('CompanyTagsComponent', () => {
       tagCreatedFailure$: of(false),
       tagDeletedSuccess$: of(false),
       tagDeletedFailure$: of(false),
+      tagReorderedSuccess$: of(false),
       bulkUpdateNodes() {},
+      reorderTag() {},
     };
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -68,6 +73,10 @@ describe('CompanyTagsComponent', () => {
       getTagDeletedFailure() {},
       getTagCreatedSuccess() {},
       getTagCreatedFailure() {},
+    };
+
+    const featureFlagsApiStub: Partial<FeatureFlagsApi> = {
+      getFlagStatus: jest.fn().mockReturnValue(signal(false)),
     };
 
     TestBed.configureTestingModule({
@@ -106,7 +115,8 @@ describe('CompanyTagsComponent', () => {
         },
         { provide: MepToastService, useFactory: () => toastService },
         { provide: WbsTagsService, useFactory: () => wbsTagsServiceStub },
-        provideZoneChangeDetection()
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(CompanyTagsComponent, {
@@ -497,5 +507,72 @@ describe('CompanyTagsComponent', () => {
 
       expect(expected).toEqual(new Error('Failure'));
     }));
+  });
+
+  describe('reorderEnabled', () => {
+    it('should reflect the TruEst_WbsTagOrdering feature flag status', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.reorderEnabled()).toBe(true);
+      expect(featureFlagsApi.getFlagStatus).toHaveBeenCalledWith('TruEst_WbsTagOrdering');
+    });
+  });
+
+  describe('onRowMoved', () => {
+    function setup() {
+      const wbsFacade = TestBed.inject(WbsFacade);
+      wbsFacade.selectedCategory$ = of({
+        id: 't1',
+        name: 'category1',
+        treeName: 'wbsCategory1',
+        forestId: 'f1',
+        industry: Industry.Electrical,
+      });
+      const reorderTagSpy = jest.spyOn(wbsFacade, 'reorderTag');
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      return { component, reorderTagSpy };
+    }
+
+    it('should delegate to WbsFacade.reorderTag() with the moved item id and its new neighbors', () => {
+      const { component, reorderTagSpy } = setup();
+
+      component.onRowMoved({ itemToMove: { id: 'c' }, lowerBoundKey: 'a', upperBoundKey: 'b' } as any);
+
+      expect(reorderTagSpy).toHaveBeenCalledWith('c', 'a', 'b', 'f1', 't1');
+    });
+
+    it('should pass through null boundary keys unchanged', () => {
+      const { component, reorderTagSpy } = setup();
+
+      component.onRowMoved({ itemToMove: { id: 'b' }, lowerBoundKey: null, upperBoundKey: 'a' } as any);
+
+      expect(reorderTagSpy).toHaveBeenCalledWith('b', null, 'a', 'f1', 't1');
+    });
+  });
+
+  describe('tagReorderedSuccess$', () => {
+    it('should refresh the grid data source once a reorder is persisted', () => {
+      const wbsFacade = TestBed.inject(WbsFacade);
+      const tagReorderedSuccessSubject = new BehaviorSubject(null);
+      wbsFacade.tagReorderedSuccess$ = tagReorderedSuccessSubject.asObservable();
+
+      const fixture = TestBed.createComponent(CompanyTagsComponent);
+      fixture.detectChanges();
+
+      const wbsTagsGrid: CompanyTagsGridComponentStub = (fixture.componentInstance as any).wbsTagsGrid;
+
+      tagReorderedSuccessSubject.next(<any>{ id: 'a' });
+
+      expect(wbsTagsGrid.refreshDataSource).toHaveBeenCalled();
+    });
   });
 });

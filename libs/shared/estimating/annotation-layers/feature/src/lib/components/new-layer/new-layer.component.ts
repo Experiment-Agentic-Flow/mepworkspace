@@ -1,7 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -10,12 +10,12 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-new-layer',
   templateUrl: './new-layer.component.html',
   styleUrls: ['./new-layer.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class NewLayerComponent implements OnInit {
-  @Input() layer: LayerNode;
+  @Input() layer: Layer;
   createLayerForm: FormGroup;
-  activeLayers$: Observable<LayerNode[]>;
+  activeLayers$: Observable<Layer[]>;
   submitted = false;
   styles$: Observable<Style[]>;
 
@@ -29,8 +29,8 @@ export class NewLayerComponent implements OnInit {
 
   ngOnInit(): void {
     this.createLayerForm = this.formBuilder.group({
-      name: [this.layer?.nodeName ?? '', [Validators.required]],
-      layerDefaultStyle: [this.layer?.metadata?.styleReferenceId ?? null],
+      name: [this.layer?.name ?? '', [Validators.required]],
+      layerDefaultStyle: [this.layer?.styleId ?? null],
     });
     this.activeLayers$ = this.layersFacade.activeLayers$;
     this.styles$ = this.stateService.jobStyles$;

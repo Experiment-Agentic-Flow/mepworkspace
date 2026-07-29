@@ -77,7 +77,7 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(EstimateActions.loadAndSelectEstimateSuccess, EstimateActions.selectEstimate),
       mergeMap(() => [
-        LayersActions.initializeEstimateTree(),
+        LayersActions.loadLayerNodes(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),
         SchedulesActions.deleteAllSchedules(),
       ])
@@ -138,14 +138,10 @@ export class OrchestrationEffects {
   handleJobAfterProjectCreation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LivecountProjectsActions.createProjectForJobSuccess),
-      withLatestFrom(
-        this.livecountJobsFacade.pendingJobToSave$,
-        this.livecountJobsFacade.pendingJobOperation$
-      ),
+      withLatestFrom(this.livecountJobsFacade.pendingJobToSave$, this.livecountJobsFacade.pendingJobOperation$),
       filter(
         ([_, pendingJobToSave, operation]) =>
-          !!pendingJobToSave &&
-          (operation === PendingJobOperation.Create || operation === PendingJobOperation.Update)
+          !!pendingJobToSave && (operation === PendingJobOperation.Create || operation === PendingJobOperation.Update)
       ),
       mergeMap(([action, pendingJobToSave, operation]) => {
         const updatedJob = { ...pendingJobToSave, projectId: action.payload.id };
@@ -183,7 +179,7 @@ export class OrchestrationEffects {
         const routePath = model3DAccess ? ROUTE_PATHS.MODELS : ROUTE_PATHS.DRAWINGS;
         this.router.navigate([routePath], { state: { waitForResolver: false } });
         return [
-          LayersActions.initializeEstimateTree(), 
+          LayersActions.loadLayerNodes(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
           SchedulesActions.deleteAllSchedules(),
         ];

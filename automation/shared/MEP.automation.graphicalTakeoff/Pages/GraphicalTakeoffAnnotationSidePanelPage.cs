@@ -31,7 +31,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     //private By _byAnnotationStateBadge = By.XPath("//span[contains(@class, 'annotation-badge')]");
     private By _byAnnotationStateBadge = By.CssSelector(".annotation-type .annotation-badge");
     private By _byAnnotationType = By.CssSelector(".annotation-type > span:first-child");
-    private By _byAreaQuantity = By.ClassName("annotation-detail-value");
+    private By _byAreaPerimeterQuantity = By.ClassName("annotation-detail-value");
     private By _byCanvasCreateJobStyleDialog = By.Id("create-style-title-popup-id");
     private By _byColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box\"]");
     private By _byDuplicateStyleNameWarning = By.Id("duplicate-name-error-message-id");
@@ -231,7 +231,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public string ReturnTextAnnotationType() => ActionsHelper.ReturnText(_byAnnotationType);
 
-    public string ReturnTextAreaQuantity() => ActionsHelper.ReturnText(_byAreaQuantity, 1);
+    public string ReturnTextAreaQuantity() => ActionsHelper.ReturnText(_byAreaPerimeterQuantity, 1);
 
     public string ReturnTextDuplicateStyleNameWarning() => ActionsHelper.ReturnText(_byDuplicateStyleNameWarning);
 
@@ -257,7 +257,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public string ReturnTextOutlineColorValue() => ActionsHelper.ReturnAttributeValue(_byOutlineColor, "value");
 
-    public string ReturnTextPerimeterQuantity() => ActionsHelper.ReturnText(_byAreaQuantity, 2);
+    public string ReturnTextPerimeterQuantity() => ActionsHelper.ReturnText(_byAreaPerimeterQuantity, 2);
 
     public string ReturnTextPointBackgroundColorValue() => ActionsHelper.ReturnAttributeValue(_byPointTextBackgroundColor, "value");
 
@@ -412,7 +412,13 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       ActionsHelper.Clear(_byCanvasCreateStylePopup);
       ActionsHelper.SendKeys(_byCanvasCreateStylePopup, name);
-    } 
+    }
+
+    public void WaitForExpectedElementTextByIndex(string elementText, int index) => WaitHelper.WaitUntilElementAtIndexWithEqualTextIsVisible(_byAreaPerimeterQuantity, elementText, index, Times.TWO_MINUTES);
+
+    public void WaitForExpectedAreaText(string areaText) => WaitHelper.WaitUntilInnerTextToBePresentInElementIndex(_byAreaPerimeterQuantity, areaText, 10000, 1);
+
+    public void WaitForExpectedPerimeterText(string perimeterText) => WaitHelper.WaitUntilInnerTextToBePresentInElementIndex(_byAreaPerimeterQuantity, perimeterText, 10000, 2);
 
     #endregion Wait Methods
   }

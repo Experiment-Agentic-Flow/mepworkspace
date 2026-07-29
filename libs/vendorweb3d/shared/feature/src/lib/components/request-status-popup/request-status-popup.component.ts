@@ -71,7 +71,7 @@ export class RequestStatusPopupComponent implements OnInit, OnDestroy {
     this.reportIssuesLoading$ = this.store.select(getReportIssuesLoading);
     this.fittingIssuesFacade.loadReportIssues();
     this.fittingIssuesFacade.reportIssues$.pipe(takeUntil(this.unsubscribe$)).subscribe((reportIssues) => {
-      this.reportIssues = reportIssues.items; 
+      this.reportIssues = reportIssues.items;
     });
   }
 

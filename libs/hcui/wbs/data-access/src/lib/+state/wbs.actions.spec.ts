@@ -113,10 +113,30 @@ describe('Wbs Actions', () => {
     );
   });
 
+  it('should return bulkUpdateNodes action with isReorder set', () => {
+    const action = fromWbs.bulkUpdateNodes({ nodes: [], forestId: 'forestId', treeId: 'testTree', isReorder: true });
+    expect(action.type).toBe('[Wbs] Bulk Update Nodes');
+    expect(action.isReorder).toBe(true);
+  });
+
   it('should return bulkUpdateNodesSuccess action', () => {
     expect(fromWbs.bulkUpdateNodesSuccess({ nodes: [], defaultDeletedNodes: [], forestId: '', treeId: '' }).type).toBe(
       '[Wbs] Bulk Update Nodes Success'
     );
+  });
+
+  it('should return reorderTag action', () => {
+    const action = fromWbs.reorderTag({
+      itemToMoveId: 'a',
+      lowerBoundKey: 'b',
+      upperBoundKey: null,
+      forestId: 'forestId',
+      treeId: 'testTree',
+    });
+    expect(action.type).toBe('[Wbs] Reorder Tag');
+    expect(action.itemToMoveId).toBe('a');
+    expect(action.lowerBoundKey).toBe('b');
+    expect(action.upperBoundKey).toBe(null);
   });
 
   it('should return bulkUpdateDefaultNodes action', () => {

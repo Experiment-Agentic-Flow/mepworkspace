@@ -1,7 +1,12 @@
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as DistributorManagementActions from './distributor-management.actions';
-import { ContactResponse, ErpVendorResponse, Paginated, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
+import {
+  ContactResponse,
+  ErpVendorResponse,
+  Paginated,
+  RelationshipResponse,
+} from '@hcworkspace/shared/content/distributor/management/model';
 
 export const DISTRIBUTOR_MANAGEMENT_FEATURE_KEY = 'distributorManagement';
 
@@ -20,14 +25,14 @@ export const initialState: MyDistributorsState = {
   relationships: undefined,
   erpVendors: undefined,
   contacts: undefined,
-  selectedRelationship: undefined
+  selectedRelationship: undefined,
 };
 
 const reducer = createReducer(
   initialState,
   on(DistributorManagementActions.loadRelationships, (state) => ({
     ...state,
-    relationships: undefined
+    relationships: undefined,
   })),
   on(DistributorManagementActions.loadRelationshipsSuccess, (state, action) => ({
     ...state,
@@ -36,19 +41,22 @@ const reducer = createReducer(
   on(DistributorManagementActions.loadErpVendors, (state) => ({ ...state, erpVendors: undefined })),
   on(DistributorManagementActions.loadErpVendorsSuccess, (state, action) => ({
     ...state,
-    erpVendors: action.erpVendors
+    erpVendors: action.erpVendors,
   })),
   on(DistributorManagementActions.loadContacts, (state) => ({
     ...state,
-    contacts: undefined
+    contacts: undefined,
   })),
   on(DistributorManagementActions.loadContactsSuccess, (state, action) => ({
     ...state,
-    contacts: action.contacts
+    contacts: action.contacts,
   })),
   on(DistributorManagementActions.deleteRelationshipSuccess, (state, action) => ({
     ...state,
-    relationships: { ...state.relationships, items: state.relationships.items.filter((relationship) => relationship.id !== action.relationshipId) },
+    relationships: {
+      ...state.relationships,
+      items: state.relationships.items.filter((relationship) => relationship.id !== action.relationshipId),
+    },
   })),
   on(DistributorManagementActions.deleteContactSuccess, (state, action) => ({
     ...state,
@@ -56,16 +64,16 @@ const reducer = createReducer(
       ...state.contacts,
       items: state.contacts?.items.filter((contact) => contact.id !== action.contactId),
       itemCount: state.contacts?.itemCount - 1,
-      totalItems: state.contacts?.totalItems - 1
+      totalItems: state.contacts?.totalItems - 1,
     },
   })),
   on(DistributorManagementActions.updateRelationshipSuccess, (state) => ({
     ...state,
-    selectedRelationship: undefined
+    selectedRelationship: undefined,
   })),
   on(DistributorManagementActions.selectedRelationship, (state, action) => ({
     ...state,
-    selectedRelationship: action.selectedRelationship
+    selectedRelationship: action.selectedRelationship,
   }))
 );
 

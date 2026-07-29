@@ -10,9 +10,7 @@ import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-
 import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 import { HcuiMcaaFeatureModule } from '@hcworkspace/hcui/mcaa/feature';
-import {
-  HcuiProjectsFeatureModule,
-} from '@hcworkspace/hcui/projects/feature';
+import { HcuiProjectsFeatureModule } from '@hcworkspace/hcui/projects/feature';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
 import { HcuiSharedUtilBreadcrumbsModule } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { StateService as TakeoffCustomItemsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
@@ -36,19 +34,14 @@ import {
 import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-import {
-  SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
-} from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import {
-  StateService as DistributorManagementFeatureStateServiceInterface,
-  SharedContentDistributorManagementFeatureModule,
-} from '@hcworkspace/shared/content/distributor/management/feature';
+import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
+import { DISTRIBUTOR_MANAGEMENT_CONFIG } from '@hcworkspace/shared/content/distributor/management/feature';
 import {
   SharedContentDistributorPricingFeatureModule,
   StateService as SharedContentPricingStateServiceInterface,
@@ -74,6 +67,7 @@ import { SharedEstimatingContentProviderTrimbleLibraryDataAccessModule } from '@
 import { SharedEstimatingContentProviderTrimbleLibraryFeatureModule } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
 import { SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
+import { TRIMBLE_SEARCH_PROVIDER_CONFIGS } from '@hcworkspace/shared/estimating/content/item-library/feature';
 import {
   CustomAssembliesApiService,
   SharedAssembliesDataAccessModule,
@@ -100,14 +94,8 @@ import {
 } from '@hcworkspace/shared/estimating/grid-views/data-access';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 
-import {
-  StateService as FavoriteListsFeatureStateServiceInterface,
-  SharedEstimatingFavoriteListsFeatureModule,
-} from '@hcworkspace/shared/estimating/content/favorites/feature';
-import {
-  StateService as ItemLibraryFeatureStateServiceInterface,
-  SharedEstimatingItemLibraryFeatureModule,
-} from '@hcworkspace/shared/estimating/content/item-library/feature';
+import { SharedEstimatingFavoriteListsFeatureModule } from '@hcworkspace/shared/estimating/content/favorites/feature';
+import { SharedEstimatingItemLibraryFeatureModule } from '@hcworkspace/shared/estimating/content/item-library/feature';
 import { SharedEstimatingItemLibraryUtilModule } from '@hcworkspace/shared/estimating/content/item-library/util';
 import { DrawingsNavigationService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
@@ -150,7 +138,6 @@ import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/data-access';
 import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
@@ -193,11 +180,6 @@ import { scalesConfig } from './module-configs/scales.config';
 import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimating-drawings.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
-import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
-import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
-import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
-import { ItemLibraryFeatureStateService } from './module-services/item-library-feature-state.service';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
@@ -223,6 +205,30 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
+import { forkJoin, of, switchMap } from 'rxjs';
+import { TrimbleContentExplorerSearchConfigFactory } from './services/factories/trimble-content-explorer-search-config.factory';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
+import {
+  TopazComponentContentProvider,
+  TrimbleLibraryAssembliesContentProvider,
+  WorkbenchAssembliesContentProvider,
+} from '@hcworkspace/hcui/content-providers/feature';
+import {
+  ItemLibraryContentProvider,
+  ItemLibrarySearchConfigFactory,
+} from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import {
+  FAVORITE_LIST_ASSEMBLY_PROVIDERS,
+  FAVORITE_LIST_COMPONENT_PROVIDERS,
+  FAVORITE_LIST_SEARCH_CONFIGS,
+} from '@hcworkspace/shared/estimating/content/favorites/feature';
+import { TrimbleLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
+import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
+import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
+import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 
 const providers: EnvironmentProviders | Provider = [
   {
@@ -230,8 +236,22 @@ const providers: EnvironmentProviders | Provider = [
     useFactory: () => env.environment.type,
   },
   {
+    provide: DISTRIBUTOR_MANAGEMENT_CONFIG,
+    useFactory: () => ({
+      showRelationsAdditionalColumns$: of(env.environment.features.showRelationsAdditionalColumns),
+      requestSupplierFromAddress: env.environment.requestSupplierFromAddress,
+      requestSupplierFromName: env.environment.requestSupplierFromName,
+      requestSupplierToAddress: env.environment.requestSupplierToAddress,
+      requestSupplierToName: env.environment.requestSupplierToName,
+    }),
+  },
+  {
     provide: ENVIRONMENT_REGION,
     useFactory: () => env.environment.region,
+  },
+  {
+    provide: TRIMBLE_SEARCH_PROVIDER_CONFIGS,
+    useFactory: () => inject(TrimbleContentExplorerSearchConfigFactory).getSearchConfigs(),
   },
   {
     provide: TERMS_CONFIG_COMMON_TAG,
@@ -273,7 +293,6 @@ const providers: EnvironmentProviders | Provider = [
   { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
   { provide: HcuiTakeoffLibraryFeatureStateService, useExisting: TakeoffLibraryStateService },
   { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
-  { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
   { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
   { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
   { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
@@ -311,8 +330,11 @@ const providers: EnvironmentProviders | Provider = [
     return {
       feature_addersElevation: featureFlagsApi.getFlagStatus('TruEst_LC_AddersElevation'),
       feature_areaTool: featureFlagsApi.getFlagStatus('TruEst_LC_AreaAnnotation'),
+      feature_debugPanel: featureFlagsApi.getFlagStatus('LC_DebugTools'),
       feature_mergeSplit: featureFlagsApi.getFlagStatus('TruEst_LC_MergeSplitAnnotations'),
       feature_multiPage: featureFlagsApi.getFlagStatus('TruEst_LC_MultiPageRuns'),
+      feature_ai_auto_count: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoCountAI'),
+      feature_ai_auto_count_toggle: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoCountAIToggle'),
       feature_ai_takeoff_receptacles: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles'),
       feature_ai_takeoff_all: computed(
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffAll')()
@@ -356,16 +378,16 @@ const providers: EnvironmentProviders | Provider = [
     useExisting: ProjectsSharedFeatureStateService,
   },
   {
-    provide: DistributorManagementFeatureStateServiceInterface,
-    useExisting: DistributorManagementFeatureStateService,
-  },
-  {
     provide: ViewsDataAccessStateServiceInterface,
     useExisting: ViewsDataAccessStateService,
   },
   {
     provide: NAVIGATION_STATE_SERVICE,
     useExisting: NavigationStateService,
+  },
+  {
+    provide: LOGIN_ORCHESTRATION_SKU,
+    useValue: 'estimationmepSku',
   },
   {
     provide: EstimatesConfig,
@@ -383,7 +405,6 @@ const providers: EnvironmentProviders | Provider = [
     provide: MepEmailConfig,
     useValue: mepEmailConfig,
   },
-  { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
   OrchestrationFacade,
   MenuConfigFactory,
   { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
@@ -401,12 +422,53 @@ const providers: EnvironmentProviders | Provider = [
   },
   { provide: TakeoffRecommendedFeatureStateServiceInterface, useExisting: TakeoffRecommendedFeatureStateService },
   { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
-  { provide: FavoriteListsFeatureStateServiceInterface, useExisting: FavoriteListsFeatureStateService },
   {
     provide: SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface,
     useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
   },
-  { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
+  {
+    provide: FAVORITE_LIST_ASSEMBLY_PROVIDERS,
+    useFactory: (
+      trimbleLibraryAssembliesContentProvider: TrimbleLibraryAssembliesContentProvider,
+      workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider
+    ) => of([trimbleLibraryAssembliesContentProvider, workbenchAssembliesContentProvider]),
+    deps: [TrimbleLibraryAssembliesContentProvider, WorkbenchAssembliesContentProvider],
+  },
+  {
+    provide: FAVORITE_LIST_COMPONENT_PROVIDERS,
+    useFactory: (
+      topazComponentContentProvider: TopazComponentContentProvider,
+      itemLibraryProvider: ItemLibraryContentProvider
+    ) => of([topazComponentContentProvider, itemLibraryProvider]),
+    deps: [TopazComponentContentProvider, ItemLibraryContentProvider],
+  },
+  {
+    provide: FAVORITE_LIST_SEARCH_CONFIGS,
+    useFactory: () => {
+      const trimbleFactory = inject(TrimbleLibrarySearchConfigFactory);
+      const topazAssembliesFactory = inject(TopazAssembliesSearchConfigFactory);
+      const workbenchFactory = inject(WorkbenchAssembliesSearchConfigFactory);
+      const itemLibraryFactory = inject(ItemLibrarySearchConfigFactory);
+      const featureFlagsApi = inject(FeatureFlagsApi);
+      return (region: Region) =>
+        featureFlagsApi.isUkLicenseFlag$.pipe(
+          switchMap((isUKLicense) => {
+            const configs = isUKLicense
+              ? [
+                  trimbleFactory.getSearchConfig(TopazComponentProvider.UK, LaborUnits.TrimbleLabor, region),
+                  topazAssembliesFactory.getSearchConfig(TopazAssembliesProvider.UK),
+                ]
+              : [
+                  trimbleFactory.getSearchConfig(TopazComponentProvider.NA, LaborUnits.TrimbleLabor, region),
+                  topazAssembliesFactory.getSearchConfig(TopazAssembliesProvider.NA),
+                ];
+            configs.push(workbenchFactory.getSearchConfig());
+            configs.push(itemLibraryFactory.getSearchConfig(region));
+            return forkJoin(configs);
+          })
+        );
+    },
+  },
   provideDrawingsConfig(() => {
     // Presence of `delegateScaleChangeHandling` is used as a boolean flag by DrawingsConfigService.
     // Provide a no-op to indicate delegation is configured without dispatching actions.

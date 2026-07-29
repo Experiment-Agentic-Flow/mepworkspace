@@ -13,14 +13,27 @@ import { CustomPropertiesEffects } from './+state/custom-properties/custom-prope
 import { CustomPropertiesFacade } from './+state/custom-properties/custom-properties.facade';
 import { CUSTOM_PROPERTIES_FEATURE_KEY } from './+state/custom-properties/custom-properties.selectors';
 import { customPropertiesReducer } from './+state/custom-properties/custom-properties.reducer';
+import { MergePropertiesEffects } from './+state/merge-properties/merge-properties.effects';
+import { MergePropertiesFacade } from './+state/merge-properties/merge-properties.facade';
+import {
+  mergePropertiesReducer,
+  MERGE_PROPERTIES_FEATURE_KEY,
+} from './+state/merge-properties/merge-properties.reducer';
 
 @NgModule({
   imports: [
     CommonModule,
     StoreModule.forFeature(QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY, quantityTakeoffManagerReducer),
     StoreModule.forFeature(CUSTOM_PROPERTIES_FEATURE_KEY, customPropertiesReducer),
-    EffectsModule.forFeature([QuantityTakeoffManagerEffects, CustomPropertiesEffects]),
+    StoreModule.forFeature(MERGE_PROPERTIES_FEATURE_KEY, mergePropertiesReducer),
+    EffectsModule.forFeature([QuantityTakeoffManagerEffects, CustomPropertiesEffects, MergePropertiesEffects]),
   ],
-  providers: [QuantityTakeoffManagerFacade, CustomPropertiesFacade, QuantityTakeoffOPFSService, { provide: QuantityTakeoffApi, useExisting: QuantityTakeoffApiService }],
+  providers: [
+    QuantityTakeoffManagerFacade,
+    CustomPropertiesFacade,
+    MergePropertiesFacade,
+    QuantityTakeoffOPFSService,
+    { provide: QuantityTakeoffApi, useExisting: QuantityTakeoffApiService },
+  ],
 })
 export class QuantityTakeoffDataAccessModule {}

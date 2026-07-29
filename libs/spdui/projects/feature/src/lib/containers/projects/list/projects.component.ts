@@ -16,7 +16,7 @@ import { combineLatest } from 'rxjs/operators';
   selector: 'mep-spdui-projects',
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ProjectsComponent implements OnInit {
   @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;

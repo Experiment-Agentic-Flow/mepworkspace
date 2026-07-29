@@ -1,6 +1,7 @@
 import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { TranslocoService } from '@jsverse/transloco';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { SidePanelComponent } from './side-panel.component';
@@ -69,9 +70,17 @@ describe('SidePanelComponent', () => {
     jest.clearAllMocks();
     localStorage.clear();
 
+    const translocoServiceMock = {
+      instant: jest.fn((key: string) => key),
+      get: jest.fn(() => Promise.resolve({})),
+    };
+
     await TestBed.configureTestingModule({
       imports: [SidePanelComponent],
-      providers: [{ provide: Router, useValue: routerMock }],
+      providers: [
+        { provide: Router, useValue: routerMock },
+        { provide: TranslocoService, useValue: translocoServiceMock },
+      ],
     })
       .overrideComponent(SidePanelComponent, {
         set: {

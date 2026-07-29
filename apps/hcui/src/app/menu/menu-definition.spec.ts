@@ -81,7 +81,6 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuDesignations');
   });
 
-
   it(`should provide the drawings menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
@@ -344,8 +343,7 @@ describe('Service: MenuDefinition', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'DEV_TruEst_Quotes') {
           return signal(true);
-        }
-        else return signal(false);
+        } else return signal(false);
       });
 
       const definitions = TestBed.inject(MenuDefinition);
@@ -366,8 +364,7 @@ describe('Service: MenuDefinition', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'TruEst_CostAllocation') {
           return signal(true);
-        }
-        else return signal(false);
+        } else return signal(false);
       });
 
       const definitions = TestBed.inject(MenuDefinition);
@@ -389,8 +386,7 @@ describe('Service: MenuDefinition', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'TruEst_BidBreakdown') {
           return signal(true);
-        }
-        else return signal(false);
+        } else return signal(false);
       });
 
       const definitions = TestBed.inject(MenuDefinition);
@@ -418,7 +414,7 @@ describe('Service: MenuDefinition', () => {
       expect(data.link).toEqual('/estimate-closeout');
       expect(data.icon).toEqual('icon-closeout.svg');
       expect(data.items.length).toEqual(5);
-      expect(data.items.every(item => item.id !== 'menuBidBreakdown')).toBeTruthy();
+      expect(data.items.every((item) => item.id !== 'menuBidBreakdown')).toBeTruthy();
       expect(data.id).toEqual('menuCloseout');
     });
   });
@@ -504,7 +500,7 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuEstimateWBS');
   });
 
-   it(`should provide the cost-allocation menu item`, () => {
+  it(`should provide the cost-allocation menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
       return <any>'caption';

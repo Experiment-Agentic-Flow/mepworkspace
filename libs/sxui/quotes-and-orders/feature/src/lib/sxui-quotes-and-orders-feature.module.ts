@@ -4,7 +4,17 @@ import { QuotesAndOrdersListGridComponent } from './components/quotes-and-orders
 import { Route, RouterModule } from '@angular/router';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { DxButtonModule, DxDataGridModule, DxDrawerModule, DxDropDownButtonModule, DxTextAreaModule, DxTextBoxModule, DxToolbarModule, DxPopupModule, DxNumberBoxModule } from 'devextreme-angular';
+import {
+  DxButtonModule,
+  DxDataGridModule,
+  DxDrawerModule,
+  DxDropDownButtonModule,
+  DxTextAreaModule,
+  DxTextBoxModule,
+  DxToolbarModule,
+  DxPopupModule,
+  DxNumberBoxModule,
+} from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { QuotesAndOrdersStatusCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-status-cell-template.component';
@@ -19,7 +29,7 @@ import { QuotesAndOrdersDetailsCustomCellTemplateComponent } from './components/
 import { QuotesAndOrdersDetailsHeaderCustomCellTemplateComponent } from './components/quotes-and-orders-details/templates/quotes-and-orders-details-header-custom-cell-template';
 import { QuotesAndOrdersDetailsDateCellTemplateComponent } from './components/quotes-and-orders-details/templates/quotes-and-orders-details-date-cell-template.component';
 import { QuotesAndOrdersDetailsGroupHeaderCustomCellTemplateComponent } from './components/quotes-and-orders-details/templates/quotes-and-orders-details-group-header-cell-template.component';
-import { SharedUserInterfaceMepAppliedResultFilterModule} from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
+import { SharedUserInterfaceMepAppliedResultFilterModule } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 export const QuoteAndOrdersFeatureRoute: Route[] = [
@@ -52,7 +62,7 @@ export const QuoteAndOrdersFeatureRoute: Route[] = [
     DxNumberBoxModule,
     FormsModule,
     SharedUserInterfaceMepAppliedResultFilterModule,
-    SharedUserInterfaceMepGridModule
+    SharedUserInterfaceMepGridModule,
   ],
   declarations: [
     QuotesAndOrdersListGridComponent,
@@ -65,7 +75,7 @@ export const QuoteAndOrdersFeatureRoute: Route[] = [
     QuotesAndOrdersDetailsCustomCellTemplateComponent,
     QuotesAndOrdersDetailsHeaderCustomCellTemplateComponent,
     QuotesAndOrdersDetailsDateCellTemplateComponent,
-    QuotesAndOrdersDetailsGroupHeaderCustomCellTemplateComponent
+    QuotesAndOrdersDetailsGroupHeaderCustomCellTemplateComponent,
   ],
   providers: [
     {

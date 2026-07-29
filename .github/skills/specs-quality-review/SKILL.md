@@ -10,6 +10,7 @@ Single source of truth for Spec document validation. Any agent evaluating a `doc
 ## Detection — When to Apply This Skill
 
 Apply this skill (instead of the standard code-diff review) when:
+
 - Input is a file path matching `docs/specs/*/SPEC-*.md`, **or**
 - The invoking prompt explicitly states "validate spec quality" or "spec quality review"
 
@@ -22,6 +23,7 @@ The standard PR risk-scoring formula and PR review template do **NOT** apply in 
 ### Critical Gates — each failure deducts 20 points
 
 <!-- 4 critical gates — output template uses {x}/4 -->
+
 - [ ] Header block present (ticket key, goal, complexity, link to BRIEF) and all required sections present: Implementation Plan, Risks, Acceptance Criteria, Security Notes (Open Questions optional; Overview and Requirements must NOT be restated — they live in the BRIEF)
 - [ ] No unresolved `{placeholder}` syntax anywhere in the document
 - [ ] At least 2 concrete file paths with real library/module references (no invented paths) in the Implementation Plan
@@ -30,6 +32,7 @@ The standard PR risk-scoring formula and PR review template do **NOT** apply in 
 ### Important Gates — each failure deducts 8 points
 
 <!-- 7 important gates — output template uses {x}/7 -->
+
 - [ ] Acceptance criteria are testable (not vague or subjective) and cover all Functional Requirements
 - [ ] Implementation Plan phases contain anchor links into `CONTEXT-{JIRA_KEY}.md` (e.g., `[see details](CONTEXT-{KEY}.md#data-layer-changes)`)
 - [ ] If backend services required: Implementation Plan references `CONTEXT-{JIRA_KEY}.md#api-contracts` or `#backend-service-dependencies`
@@ -40,11 +43,13 @@ The standard PR risk-scoring formula and PR review template do **NOT** apply in 
 
 ### Optional Gates — informational only, no score impact
 
-<!-- 4 optional gates — output template uses {x}/4 -->
+<!-- 5 optional gates — output template uses {x}/5 -->
+
 - [ ] Open Questions section present and numbered (when genuine unknowns exist)
 - [ ] CONTEXT anchor links resolve to headings that exist in the Technical Context file
 - [ ] Epic or Spike-specific sections present when `issueType` is Epic or Spike
 - [ ] Security Notes table includes a "Status" column value (Covered / Guard required / Review needed) for each row
+- [ ] For Bug/Regression Bug: Acceptance Criteria includes a criterion confirming the specific regression scenario no longer reproduces
 
 ## Scoring Formula
 
@@ -57,11 +62,11 @@ qualityScore = 100
 
 ## Quality Bucket Thresholds
 
-| Score Range | `qualityBucket` | Orchestrator Action |
-|-------------|-----------------|---------------------|
-| 70 – 100    | `proceed`        | Continue to COMPLETE |
-| 40 – 69     | `iterate`        | Return to Specs Writer for revision (max 2 cycles) |
-| 0 – 39      | `abort`          | Hard stop — requires human review |
+| Score Range | `qualityBucket` | Orchestrator Action                                |
+| ----------- | --------------- | -------------------------------------------------- |
+| 70 – 100    | `proceed`       | Continue to COMPLETE                               |
+| 40 – 69     | `iterate`       | Return to Specs Writer for revision (max 2 cycles) |
+| 0 – 39      | `abort`         | Hard stop — requires human review                  |
 
 ## Required Output Format
 
@@ -79,15 +84,18 @@ qualityScore = 100
 
 **Critical Gates**: {x}/4 passed  
 **Important Gates**: {x}/7 passed  
-**Optional Gates**: {x}/4 passed (informational)
+**Optional Gates**: {x}/5 passed (informational)
 
 #### Failed Critical Gates
+
 - {gate name}: {specific issue found}
 
 #### Failed Important Gates
+
 - {gate name}: {specific issue found}
 
 #### Passed Gates
+
 - {gate name} ✅
 
 ### Findings

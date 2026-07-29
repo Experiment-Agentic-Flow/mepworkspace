@@ -208,7 +208,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
     jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => spyResults.Selector.getObjectGroup);
 
-    Config.showPointText = true;
+    decoration.showPointText = 'always';
   });
 
   /**

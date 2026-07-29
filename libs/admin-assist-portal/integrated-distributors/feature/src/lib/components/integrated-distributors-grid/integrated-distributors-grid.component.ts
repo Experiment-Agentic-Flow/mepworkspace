@@ -1,18 +1,18 @@
-import { Component, EventEmitter, OnDestroy, OnInit, ViewChild } from "@angular/core";
-import { IntegratedDistributorsGridConfig } from "./configuration/integrated-distributors-grid-config";
-import { IntegratedDistributorsGridColumnDefinition } from "./configuration/integrated-distributors-grid-column-definition";
-import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from "@hcworkspace/shared/user-interface/mep-grid";
-import { ColumnChooserConfigModel, SectionModel } from "@hcworkspace/admin-assist-portal/shared/feature";
-import { Subject, takeUntil } from "rxjs";
-import { StateService } from "../../application-services/state.service";
-import { IntegratedDistributorsTranslocoLoadService } from "../../services/integrated-distributors-transloco-load.service";
+import { Component, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { IntegratedDistributorsGridConfig } from './configuration/integrated-distributors-grid-config';
+import { IntegratedDistributorsGridColumnDefinition } from './configuration/integrated-distributors-grid-column-definition';
+import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ColumnChooserConfigModel, SectionModel } from '@hcworkspace/admin-assist-portal/shared/model';
+import { Subject, takeUntil } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { IntegratedDistributorsTranslocoLoadService } from '../../services/integrated-distributors-transloco-load.service';
 import { IntegratedDistributor } from '@hcworkspace/admin-assist-portal/app';
-import { dxDataGridColumn } from "devextreme/ui/data_grid";
+import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@jsverse/transloco';
 import saveAs from 'file-saver';
 import { Workbook } from 'exceljs';
 import { exportDataGrid } from 'devextreme/excel_exporter';
-import { formatDate } from "@angular/common";
+import { formatDate } from '@angular/common';
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
 
@@ -21,7 +21,7 @@ type excelExporterType = { exportDataGrid };
   templateUrl: './integrated-distributors-grid.component.html',
   styleUrls: ['./integrated-distributors-grid.component.scss'],
   providers: [IntegratedDistributorsGridConfig, IntegratedDistributorsGridColumnDefinition],
-  standalone: false
+  standalone: false,
 })
 export class IntegratedDistributorsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -52,10 +52,12 @@ export class IntegratedDistributorsGridComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.integratedDistributorsTranslocoLoadService.isTranslationLoaded$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.setupGridOptions();
-      this.setupDataSource();
-    });
+    this.integratedDistributorsTranslocoLoadService.isTranslationLoaded$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.setupGridOptions();
+        this.setupDataSource();
+      });
   }
 
   ngOnDestroy(): void {
@@ -68,13 +70,15 @@ export class IntegratedDistributorsGridComponent implements OnInit, OnDestroy {
   }
 
   setupDataSource() {
-    this.stateService.integratedDistributorsResults$.pipe(takeUntil(this.unsubscribe$)).subscribe((data: IntegratedDistributor[]) => {
-      this.allIntegratedDistributors = data;
-      this.totalItems = data.length;
-      this.currentPage = 1;
-      this.totalPages = Math.ceil(this.totalItems / this.currentPageSize);
-      this.updateGridDataSource();
-    });
+    this.stateService.integratedDistributorsResults$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((data: IntegratedDistributor[]) => {
+        this.allIntegratedDistributors = data;
+        this.totalItems = data.length;
+        this.currentPage = 1;
+        this.totalPages = Math.ceil(this.totalItems / this.currentPageSize);
+        this.updateGridDataSource();
+      });
   }
 
   updateGridDataSource() {
@@ -95,21 +99,23 @@ export class IntegratedDistributorsGridComponent implements OnInit, OnDestroy {
     let storeKey = this.gridOptions.stateStoring.storageKey;
     const stateStore = JSON.parse(localStorage.getItem(storeKey));
 
-    if(stateStore) {
-      const columns = this.mepGrid.gridOptions.columns.map((gridColumn: dxDataGridColumn) => {
-        const stateColumn = stateStore.columns?.find((stateColumn: dxDataGridColumn) => stateColumn.name === gridColumn.name && !stateColumn.fixed);
+    if (stateStore) {
+      const columns = this.mepGrid.gridOptions.columns
+        .map((gridColumn: dxDataGridColumn) => {
+          const stateColumn = stateStore.columns?.find(
+            (stateColumn: dxDataGridColumn) => stateColumn.name === gridColumn.name && !stateColumn.fixed
+          );
 
           return {
             ...gridColumn,
             visible: stateColumn?.visible,
-            visibleIndex: stateColumn?.visibleIndex
+            visibleIndex: stateColumn?.visibleIndex,
           };
-        }).filter((column) => !!column) as dxDataGridColumn[];
+        })
+        .filter((column) => !!column) as dxDataGridColumn[];
 
       const sectionTitle = this.translocoService.translate(`${this.translationBaseSelector}.columnChooserSectionTitle`);
-      const sections = [
-        { id: '1', title: sectionTitle }
-      ] as SectionModel[];
+      const sections = [{ id: '1', title: sectionTitle }] as SectionModel[];
 
       const columnChooserConfig = {
         mepGrid: this.mepGrid,
@@ -126,14 +132,14 @@ export class IntegratedDistributorsGridComponent implements OnInit, OnDestroy {
     const worksheet = workbook.addWorksheet();
 
     const visibleColumns = this.mepGrid.dxGrid.instance.getVisibleColumns();
-    worksheet.addRow(visibleColumns.map(col => col.caption));
+    worksheet.addRow(visibleColumns.map((col) => col.caption));
 
     this.allIntegratedDistributors.forEach((dataItem) => {
-      const rowValues = visibleColumns.map(col => {
+      const rowValues = visibleColumns.map((col) => {
         const fakeGridCell = {
           value: dataItem[col.dataField],
           data: dataItem,
-          column: col
+          column: col,
         };
 
         return this.gridConfig.getCustomCellDisplayValue(fakeGridCell);
@@ -149,7 +155,7 @@ export class IntegratedDistributorsGridComponent implements OnInit, OnDestroy {
           excelCell.value = {
             text: cellValue,
             hyperlink: cellValue,
-            tooltip: cellValue
+            tooltip: cellValue,
           };
         }
       });

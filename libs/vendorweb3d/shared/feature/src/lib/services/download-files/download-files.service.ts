@@ -50,7 +50,7 @@ export class DownloadFilesService {
     private readonly downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private readonly popupControlService: PopupControlService,
     private readonly challengeService: ChallengeService
-  ) { }
+  ) {}
 
   async initDownloadFiles(
     productDetailsFile: ProductDetailsFile[],
@@ -133,9 +133,9 @@ export class DownloadFilesService {
 
       if (error instanceof DOMException) {
         if (error.name === 'NotFoundError') {
-            message = 'The selected directory is not accessible or no longer exists';
+          message = 'The selected directory is not accessible or no longer exists';
         } else if (error.name === 'AbortError') {
-            message = 'Directory selection has been canceled';
+          message = 'Directory selection has been canceled';
         }
       }
 
@@ -160,7 +160,7 @@ export class DownloadFilesService {
   }
 
   isDownloadInProgress(): boolean {
-    return Object.values(this.downloadScreenState).some(state => state?.isDownloading);
+    return Object.values(this.downloadScreenState).some((state) => state?.isDownloading);
   }
 
   checkDownloadingProgress(screenType: DownloadScreenType): void {
@@ -288,11 +288,7 @@ export class DownloadFilesService {
   ): Promise<void> {
     const downloadScreenState = this.downloadScreenState[screenType];
 
-    if (
-      downloadScreenState.replaceExistingFiles ||
-      downloadScreenState.skipExistingFiles ||
-      totalCount === 0
-    ) {
+    if (downloadScreenState.replaceExistingFiles || downloadScreenState.skipExistingFiles || totalCount === 0) {
       return;
     }
 

@@ -12,7 +12,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
       multi: true,
     },
   ],
-  standalone: false
+  standalone: false,
 })
 export class ItemCatalogNumberComponent implements ControlValueAccessor {
   @Input() catalogNumber: string;

@@ -9,9 +9,12 @@ const getError = createSelector(getProjectModelsState, (state) => state.error);
 const getSnapshotSuccess = createSelector(getProjectModelsState, (state) => state.snapshotSuccess);
 const getIngestSuccess = createSelector(getProjectModelsState, (state) => state.ingestSuccess);
 const getPagination = createSelector(getProjectModelsState, (state) => state.pagination);
+const getModelSyncState = createSelector(getProjectModelsState, (state) => state.modelSyncState);
+const getModelSyncAddedCount = createSelector(getProjectModelsState, (state) => state.modelSyncAddedCount);
+const getModelSyncDeletedCount = createSelector(getProjectModelsState, (state) => state.modelSyncDeletedCount);
+const getModelSyncError = createSelector(getProjectModelsState, (state) => state.modelSyncError);
 
-const selectModelById = (id: string) =>
-  createSelector(getModels, (models) => models.find((m) => m.id === id));
+const selectModelById = (id: string) => createSelector(getModels, (models) => models.find((m) => m.id === id));
 
 const selectModelsByProject = (projectId: string) =>
   createSelector(getModels, (models) => models.filter((m) => m.projectId === projectId));
@@ -27,6 +30,10 @@ export const projectModelsQuery = {
   getSnapshotSuccess,
   getIngestSuccess,
   getPagination,
+  getModelSyncState,
+  getModelSyncAddedCount,
+  getModelSyncDeletedCount,
+  getModelSyncError,
   selectModelById,
   selectModelsByProject,
   selectIngestedModels,

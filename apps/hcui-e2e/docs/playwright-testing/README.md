@@ -11,22 +11,22 @@ When adding or reviewing a `.spec.ts`, POM, fixture, or API client under
 
 ## Quick reference
 
-| Topic | Path |
-|-------|------|
-| Playwright config | `apps/hcui-e2e/playwright.config.ts` |
-| Global setup | `apps/hcui-e2e/src/core/configuration/global-setup.ts` |
-| Auth worker fixture | `loggedInContext` in `apps/hcui-e2e/src/fixtures/index.ts` |
-| Storage state file | `apps/hcui-e2e/.auth/ProjectOwner.json` (gitignored) |
-| Resolved env | `apps/hcui-e2e/.auth/resolved-config.json` (gitignored) |
-| Env JSONs | `apps/hcui-e2e/config/environments/{Dev,Stg,Local}Env.json` |
-| Active env switch | `apps/hcui-e2e/config/app-execution-env.json` |
-| Fixtures (custom) | `apps/hcui-e2e/src/fixtures/index.ts` |
-| Fixtures (auth/env) | `apps/hcui-e2e/src/core/configuration/fixtures.ts` |
-| POMs | `apps/hcui-e2e/src/pages/*.page.ts` |
-| API clients | `apps/hcui-e2e/src/apis/<resource>/<resource>.ts` |
-| Spec files | `apps/hcui-e2e/src/tests/est-mep/*.spec.ts` |
-| Seed files | `apps/hcui-e2e/src/tests/est-mep/*.seed.spec.ts` |
-| Types | `apps/hcui-e2e/src/core/configuration/types.ts` |
+| Topic               | Path                                                        |
+| ------------------- | ----------------------------------------------------------- |
+| Playwright config   | `apps/hcui-e2e/playwright.config.ts`                        |
+| Global setup        | `apps/hcui-e2e/src/core/configuration/global-setup.ts`      |
+| Auth worker fixture | `loggedInContext` in `apps/hcui-e2e/src/fixtures/index.ts`  |
+| Storage state file  | `apps/hcui-e2e/.auth/ProjectOwner.json` (gitignored)        |
+| Resolved env        | `apps/hcui-e2e/.auth/resolved-config.json` (gitignored)     |
+| Env JSONs           | `apps/hcui-e2e/config/environments/{Dev,Stg,Local}Env.json` |
+| Active env switch   | `apps/hcui-e2e/config/app-execution-env.json`               |
+| Fixtures (custom)   | `apps/hcui-e2e/src/fixtures/index.ts`                       |
+| Fixtures (auth/env) | `apps/hcui-e2e/src/core/configuration/fixtures.ts`          |
+| POMs                | `apps/hcui-e2e/src/pages/*.page.ts`                         |
+| API clients         | `apps/hcui-e2e/src/apis/<resource>/<resource>.ts`           |
+| Spec files          | `apps/hcui-e2e/src/tests/est-mep/*.spec.ts`                 |
+| Seed files          | `apps/hcui-e2e/src/tests/est-mep/*.seed.spec.ts`            |
+| Types               | `apps/hcui-e2e/src/core/configuration/types.ts`             |
 
 ## How to run
 
@@ -57,6 +57,7 @@ via the `envConfig` worker fixture in `src/core/configuration/fixtures.ts` —
 **never re-resolve credentials inside a test**.
 
 When adding a new API base URL:
+
 1. Add the literal key to both `dev-env.json` and `stg-env.json`.
 2. Add the matching field to `IEnvironmentConfiguration` in
    `src/core/configuration/types.ts`.
@@ -109,7 +110,7 @@ Specs always import `test` and `expect` from `src/fixtures/index.ts`, never
 directly from `@playwright/test`:
 
 ```ts
-import { test, expect } from "../../fixtures/index";
+import { test, expect } from '../../fixtures/index';
 ```
 
 Per-test API client fixtures
@@ -169,14 +170,14 @@ in the client itself, not in the test — see
 
 ### 6. Naming conventions
 
-| File | Pattern | Example |
-|------|---------|---------|
-| Feature seed | `<feature>.seed.spec.ts` | `estimate.seed.spec.ts`, `create-project.seed.spec.ts`, `create-estimate.seed.spec.ts` |
-| API-only test | `<feature>.spec.ts` (uses `projectsApi` etc.) | `project.spec.ts` |
-| UI test | `<feature>.spec.ts` | `create-project.spec.ts` |
-| POM | `<page-kebab>.page.ts` | `projects.page.ts` |
-| API client | `<resource>/<resource>.ts` | `projects/projects.ts` |
-| Type | added to `core/configuration/types.ts` | `IProject`, `IEstimate` |
+| File          | Pattern                                       | Example                                                                                |
+| ------------- | --------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Feature seed  | `<feature>.seed.spec.ts`                      | `estimate.seed.spec.ts`, `create-project.seed.spec.ts`, `create-estimate.seed.spec.ts` |
+| API-only test | `<feature>.spec.ts` (uses `projectsApi` etc.) | `project.spec.ts`                                                                      |
+| UI test       | `<feature>.spec.ts`                           | `create-project.spec.ts`                                                               |
+| POM           | `<page-kebab>.page.ts`                        | `projects.page.ts`                                                                     |
+| API client    | `<resource>/<resource>.ts`                    | `projects/projects.ts`                                                                 |
+| Type          | added to `core/configuration/types.ts`        | `IProject`, `IEstimate`                                                                |
 
 Seed files bootstrap a canonical "starting state" for a UI scenario
 family — e.g. `estimate.seed.spec.ts` lands the user on
@@ -195,8 +196,8 @@ The big ones (full code samples in [assertions.md](assertions.md)):
   function (DevExtreme cell innerText, JSON parsed from a network
   response), wrap the read in `expect.poll(async () => …).toBe(value)`.
   Each cell gets its own poll so partial hydration doesn't fail the
-  whole snapshot — pattern from the HON-38228 review.
-- **`waitForResponse` BEFORE the click**: register the listener, *then*
+  whole snapshot — pattern from the review.
+- **`waitForResponse` BEFORE the click**: register the listener, _then_
   click — never the other way around (race-prevention pattern):
 
   ```ts
@@ -213,7 +214,7 @@ The big ones (full code samples in [assertions.md](assertions.md)):
   (spinner overlay swallows clicks, virtual rows are not yet
   materialised, NgRx-gated route resolvers cancel on first emission).
   Always go through `BasePage.resilientDblClickRow(row, urlPattern,
-  label)` for any grid row that triggers a navigation. See
+label)` for any grid row that triggers a navigation. See
   [assertions.md §10](assertions.md) and
   `all-estimates.page.ts::goToEstimate` for the reference call site.
 - **Never `page.waitForTimeout()`**. Use locator readiness, network
@@ -245,10 +246,10 @@ Copy this checklist and tick off as you go:
 Skeleton for a new spec:
 
 ```ts
-import { test, expect } from "../../fixtures/index";
-import { MyPage } from "../../pages/my-page.page";
+import { test, expect } from '../../fixtures/index';
+import { MyPage } from '../../pages/my-page.page';
 
-test.describe("My feature (UI)", () => {
+test.describe('My feature (UI)', () => {
   let createdId: string | undefined;
 
   test.afterEach(async ({ projectsApi }) => {
@@ -258,16 +259,13 @@ test.describe("My feature (UI)", () => {
     }
   });
 
-  test("does the thing", async ({ page }) => {
+  test('does the thing', async ({ page }) => {
     const myPage = new MyPage(page);
     await myPage.goto();
     await myPage.waitForReady();
 
     const post = page.waitForResponse(
-      (r) =>
-        r.url().includes("/tc/api/2.0/projects") &&
-        r.request().method() === "POST" &&
-        r.ok()
+      (r) => r.url().includes('/tc/api/2.0/projects') && r.request().method() === 'POST' && r.ok()
     );
     await myPage.clickPrimary();
     const body = (await (await post).json()) as { id: string };
@@ -298,7 +296,7 @@ test.describe("My feature (UI)", () => {
   `expect.poll` so the assertion retries through grid hydration.
 - Raw `await row.dblclick()` on a DevExtreme grid that triggers
   navigation. Use `BasePage.resilientDblClickRow(row, urlPattern,
-  label)` instead — it primes the row, paces the gesture past the
+label)` instead — it primes the row, paces the gesture past the
   spinner overlay, and surfaces a diagnostic-rich error if the
   expected route never lands. See [assertions.md §10](assertions.md).
 - Committing `.auth/`, `test-results/`, `dist/playwright-report/`,

@@ -2,7 +2,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { StoreModule } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
@@ -13,7 +13,7 @@ describe('SplitWindowButtonComponent', () => {
   let component: SplitWindowButtonComponent;
   let fixture: ComponentFixture<SplitWindowButtonComponent>;
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
-  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let textSearchApiService: TextSearchApiService;
 
   beforeEach(() => {
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade, {
@@ -21,20 +21,20 @@ describe('SplitWindowButtonComponent', () => {
     });
     spyOnAllFunctions(splitWindowDrawingFacade);
 
-    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+    textSearchApiService = MockService(TextSearchApiService, {
       isSearchTextVisible: signal(false),
       clearTextSearchHighlights: jest.fn(),
       toggleSearchText: jest.fn(),
     });
-    spyOnAllFunctions(sharedGraphicalTakeoffApi);
+    spyOnAllFunctions(textSearchApiService);
 
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
       declarations: [SplitWindowButtonComponent],
       providers: [
         { provide: SplitWindowDrawingFacade, useFactory: () => splitWindowDrawingFacade },
-        { provide: SharedGraphicalTakeoffApi, useFactory: () => sharedGraphicalTakeoffApi },
-        provideZoneChangeDetection()
+        { provide: TextSearchApiService, useFactory: () => textSearchApiService },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
     TestBed.runInInjectionContext(takeUntilDestroyed);
@@ -101,26 +101,26 @@ describe('SplitWindowButtonComponent', () => {
     });
 
     it('should close search text and clear highlights before combining when search is visible', () => {
-      sharedGraphicalTakeoffApi.isSearchTextVisible = signal(true);
+      textSearchApiService.isSearchTextVisible = signal(true);
       initComponent();
       component.isPrimaryDrawingDetached = true;
 
       component.combinePrimaryDrawingWindow();
 
-      expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).toHaveBeenCalledTimes(1);
-      expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+      expect(textSearchApiService.clearTextSearchHighlights).toHaveBeenCalledTimes(1);
+      expect(textSearchApiService.toggleSearchText).toHaveBeenCalledTimes(1);
       expect(splitWindowDrawingFacade.combineWindowDrawing).toHaveBeenCalledTimes(1);
     });
 
     it('should not call clearTextSearchHighlights or toggleSearchText when search is not visible', () => {
-      sharedGraphicalTakeoffApi.isSearchTextVisible = signal(false);
+      textSearchApiService.isSearchTextVisible = signal(false);
       initComponent();
       component.isPrimaryDrawingDetached = true;
 
       component.combinePrimaryDrawingWindow();
 
-      expect(sharedGraphicalTakeoffApi.clearTextSearchHighlights).not.toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+      expect(textSearchApiService.clearTextSearchHighlights).not.toHaveBeenCalled();
+      expect(textSearchApiService.toggleSearchText).not.toHaveBeenCalled();
       expect(splitWindowDrawingFacade.combineWindowDrawing).toHaveBeenCalledTimes(1);
     });
   });

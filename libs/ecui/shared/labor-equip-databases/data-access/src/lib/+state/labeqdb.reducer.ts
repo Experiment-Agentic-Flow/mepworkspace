@@ -39,9 +39,9 @@ export const initialLabEqDbState: LabEqDbsState = {
   deletedCrewId: undefined,
   /**BlendedRateTable */
   blendedRateTable: [],
-  blendedRateTablesLoaded:false,
-  createdBlendedRateTable:undefined,
-  createdBlendedRateTableId:undefined,
+  blendedRateTablesLoaded: false,
+  createdBlendedRateTable: undefined,
+  createdBlendedRateTableId: undefined,
   errorOnBlendedRateTable: undefined,
   updatedBlendedRateTable: undefined,
   updatedBlendedRateTableError: undefined,
@@ -57,6 +57,8 @@ export const initialLabEqDbState: LabEqDbsState = {
   updatedRateTableColumnFields: undefined,
   updatedRateTableError: undefined,
   deletedRateTableId: undefined,
+  pendingColumnOps: 0,
+  columnOperationFailedInBatch: false,
 
   /** RATETABLEMEMBERS */
   rateTableMembersList: [],
@@ -72,7 +74,7 @@ export const initialLabEqDbState: LabEqDbsState = {
 const labEqDbReducer = createReducer(
   initialLabEqDbState,
   on(LabEqActions.LoadLabEqDbs, (state: LabEqDbsState, action) => ({
-    ...initialLabEqDbState
+    ...initialLabEqDbState,
   })),
 
   on(LabEqActions.LabEqDbsLoaded, (state: LabEqDbsState, action) => ({
@@ -92,14 +94,14 @@ const labEqDbReducer = createReducer(
     ...state,
     laborDatabases: [...state.laborDatabases, action.payload],
     createdDb: action.payload,
-    createdDbId: action.payload.id
+    createdDbId: action.payload.id,
   })),
 
   on(LabEqActions.LabEqDbDeleted, (state: LabEqDbsState, action) => {
     const updatedList = state.laborDatabases.filter((d) => d.id !== action.id);
     return {
       ...state,
-      laborDatabases: updatedList
+      laborDatabases: updatedList,
     };
   }),
 
@@ -107,7 +109,7 @@ const labEqDbReducer = createReducer(
     const updatedList = state.laborDatabases.filter((d) => d.id !== action.payload.id);
     return {
       ...state,
-      laborDatabases: [...updatedList, action.payload]
+      laborDatabases: [...updatedList, action.payload],
     };
   }),
 
@@ -125,7 +127,7 @@ const labEqDbReducer = createReducer(
     ...state,
     trades: action.payload,
     loadedTrades: true,
-    deletedTradeId: undefined
+    deletedTradeId: undefined,
   })),
 
   on(LabEqActions.TradesLoadError, (state: LabEqDbsState, action) => ({
@@ -139,14 +141,14 @@ const labEqDbReducer = createReducer(
     ...state,
     trades: [...state.trades, action.payload],
     createdTrade: action.payload,
-    createdTradeId: action.payload.id
+    createdTradeId: action.payload.id,
   })),
   on(LabEqActions.TradeDeleted, (state: LabEqDbsState, action) => {
     const updatedList = state.trades.filter((d) => d.id !== action.id);
     return {
       ...state,
       trades: updatedList,
-      deletedTradeId: action.id
+      deletedTradeId: action.id,
     };
   }),
 
@@ -154,7 +156,7 @@ const labEqDbReducer = createReducer(
     const updatedList = state.trades.filter((d) => d.id !== action.payload.id);
     return {
       ...state,
-      trades: [...updatedList, action.payload]
+      trades: [...updatedList, action.payload],
     };
   }),
 
@@ -181,14 +183,14 @@ const labEqDbReducer = createReducer(
     ...state,
     crewList: [...state.crewList, action.payload],
     createdCrew: action.payload,
-    createdCrewId: action.payload.id
+    createdCrewId: action.payload.id,
   })),
 
   on(LabEqActions.CrewDeleted, (state: LabEqDbsState, action) => {
     const updatedList = state.crewList.filter((d) => d.id !== action.id);
     return {
       ...state,
-      crewList: updatedList
+      crewList: updatedList,
     };
   }),
 
@@ -196,7 +198,7 @@ const labEqDbReducer = createReducer(
     const updatedList = state.crewList.filter((d) => d.id !== action.payload.id);
     return {
       ...state,
-      crewList: [...updatedList, action.payload]
+      crewList: [...updatedList, action.payload],
     };
   }),
 
@@ -223,14 +225,14 @@ const labEqDbReducer = createReducer(
     ...state,
     blendedRateTable: [...state.blendedRateTable, action.payload],
     createdBlendedRateTable: action.payload,
-    createdBlendedRateTableId: action.payload.id
+    createdBlendedRateTableId: action.payload.id,
   })),
 
   on(LabEqActions.BlendedRateTableDeleted, (state: LabEqDbsState, action) => {
     const updatedList = state.blendedRateTable.filter((d) => d.id !== action.id);
     return {
       ...state,
-      blendedRateTable: updatedList
+      blendedRateTable: updatedList,
     };
   }),
 
@@ -238,7 +240,7 @@ const labEqDbReducer = createReducer(
     const updatedList = state.blendedRateTable.filter((d) => d.id !== action.payload.id);
     return {
       ...state,
-      blendedRateTable: [...updatedList, action.payload]
+      blendedRateTable: [...updatedList, action.payload],
     };
   }),
 
@@ -246,14 +248,14 @@ const labEqDbReducer = createReducer(
   on(LabEqActions.LoadRateTables, (state: LabEqDbsState, action) => ({
     ...state,
     rateTablesLoaded: false,
-    updatedRateTableColumnFields: undefined
+    updatedRateTableColumnFields: undefined,
   })),
 
   on(LabEqActions.RateTablesLoaded, (state: LabEqDbsState, action) => ({
     ...state,
     rateTablesList: action.payload,
     rateTablesLoaded: true,
-    updatedRateTableColumnFields: undefined
+    updatedRateTableColumnFields: undefined,
   })),
 
   on(LabEqActions.RateTablesLoadError, (state: LabEqDbsState, action) => ({
@@ -272,14 +274,14 @@ const labEqDbReducer = createReducer(
     ...state,
     rateTablesList: [...state.rateTablesList, action.payload],
     createdRateTable: action.payload,
-    createdRateTableId: action.payload.id
+    createdRateTableId: action.payload.id,
   })),
 
   on(LabEqActions.RateTableDeleted, (state: LabEqDbsState, action) => {
     const updatedList = state.rateTablesList.filter((d) => d.id !== action.id);
     return {
       ...state,
-      rateTablesList: updatedList
+      rateTablesList: updatedList,
     };
   }),
 
@@ -288,7 +290,7 @@ const labEqDbReducer = createReducer(
     return {
       ...state,
       rateTablesList: [...updatedList, action.payload],
-      updatedRateTableColumnFields: action.payload
+      updatedRateTableColumnFields: action.payload,
     };
   }),
 
@@ -298,7 +300,7 @@ const labEqDbReducer = createReducer(
       ...state,
       rateTableMembersLoaded: false,
       updatedRateTable: undefined,
-      updatedRateTableColumnFields: undefined
+      updatedRateTableColumnFields: undefined,
     };
   }),
 
@@ -316,7 +318,7 @@ const labEqDbReducer = createReducer(
       rateTableMembersList: [],
       errorOnRateTableMembersLoad: action.error,
       rateTableMembersLoaded: false,
-    }
+    };
   }),
 
   on(LabEqActions.RateTableMemberCreated, (state: LabEqDbsState, action) => {
@@ -324,8 +326,8 @@ const labEqDbReducer = createReducer(
       ...state,
       rateTableMembersList: [...state.rateTableMembersList, action.payload],
       createdRateTableMembers: action.payload,
-      createdRateTableMembersId: action.payload.id
-    }
+      createdRateTableMembersId: action.payload.id,
+    };
   }),
 
   on(LabEqActions.RateTableMembersDeleted, (state: LabEqDbsState, action) => {
@@ -333,19 +335,54 @@ const labEqDbReducer = createReducer(
 
     return {
       ...state,
-      rateTableMembersList: updatedList
+      rateTableMembersList: updatedList,
     };
   }),
 
   on(LabEqActions.RateTableMemberUpdated, (state: LabEqDbsState, action) => {
     // const updatedList = state.rateTableMembersList.filter((d) => d.id !== action.payload.id);
-    const updatedList = state.rateTableMembersList.filter((d) => !action.payload.find(p=> p.id == d.id));
+    const updatedList = state.rateTableMembersList.filter((d) => !action.payload.find((p) => p.id == d.id));
 
     return {
       ...state,
-      rateTableMembersList: [...updatedList, ...action.payload]
+      rateTableMembersList: [...updatedList, ...action.payload],
     };
   }),
+
+  on(
+    LabEqActions.BaseRateColumnAdd,
+    LabEqActions.BaseRateColumnRemove,
+    LabEqActions.UserRateColumnAdd,
+    LabEqActions.UserRateColumnRemove,
+    (state: LabEqDbsState) => ({
+      ...state,
+      pendingColumnOps: state.pendingColumnOps + 1,
+      columnOperationFailedInBatch: state.pendingColumnOps === 0 ? false : state.columnOperationFailedInBatch,
+    })
+  ),
+
+  on(
+    LabEqActions.BaseRateColumnAdded,
+    LabEqActions.BaseRateColumnRemoved,
+    LabEqActions.UserRateColumnAdded,
+    LabEqActions.UserRateColumnRemoved,
+    (state: LabEqDbsState) => ({
+      ...state,
+      pendingColumnOps: Math.max(0, state.pendingColumnOps - 1),
+    })
+  ),
+
+  on(
+    LabEqActions.BaseRateColumnAddError,
+    LabEqActions.BaseRateColumnRemoveError,
+    LabEqActions.UserRateColumnAddError,
+    LabEqActions.UserRateColumnRemoveError,
+    (state: LabEqDbsState) => ({
+      ...state,
+      pendingColumnOps: Math.max(0, state.pendingColumnOps - 1),
+      columnOperationFailedInBatch: true,
+    })
+  ),
 
   on(
     LabEqActions.BaseRateColumnAdded,
@@ -358,12 +395,11 @@ const labEqDbReducer = createReducer(
         ...state,
         rateTablesList: [...updatedList, action.payload],
         updatedRateTable: action.payload,
-        rateTableMembersLoaded: false
+        rateTableMembersLoaded: false,
       };
     }
   )
 );
-
 
 export function reducer(state: LabEqDbsState | undefined, action: Action) {
   return labEqDbReducer(state, action);

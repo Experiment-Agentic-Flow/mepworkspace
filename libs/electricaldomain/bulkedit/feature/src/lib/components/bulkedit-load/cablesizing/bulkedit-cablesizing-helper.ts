@@ -1,4 +1,4 @@
-import { BulkEditColumnOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditColumnOptions, DisplayableMaxCableSize } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import CustomStore from 'devextreme/data/custom_store';
 import { Observable } from 'rxjs';
 import { createLookupCustomStore, createLookupFilterExpression, mapSelectionOptions } from '../../common/helper';
@@ -53,13 +53,33 @@ export function setupMaxCableSizeEditorOptions(
     event.editorOptions = {
       ...event.editorOptions,
       dataSource: createMaxCableSizeCustomStore(
-        rowId, currentValue, currentDisplayText,
-        getRowOptionsSignal, rowOptions$, extractMaxCableSizeOpts
+        rowId,
+        currentValue,
+        currentDisplayText,
+        getRowOptionsSignal,
+        rowOptions$,
+        extractMaxCableSizeOpts
       ),
       searchEnabled,
       placeholder: currentDisplayText || '',
     };
   }
+}
+
+/**
+ * Derives the display text for the max cable size from the displayable model.
+ *
+ * - Not connected to cable → blank
+ * - Connected but fixed size → fixedCableSize value
+ * - Connected and auto → maxCableSizeDisplayValue
+ *
+ * @param model The displayable max cable size model from the backend
+ * @return The display text for the cell, or empty string if not connected
+ */
+export function getMaxCableSizeDisplayText(model: DisplayableMaxCableSize | null | undefined): string {
+  if (!model || !(model.isConnectedToCable ?? false)) return '';
+  if (!(model.isAutoCableSize ?? true)) return model.fixedCableSizeDisplayValue ?? '';
+  return model.maxCableSizeDisplayValue ?? '';
 }
 
 /**
@@ -74,8 +94,28 @@ function resolveMaxCableSizeDisplayText(rowData: any): string {
 }
 
 /**
+ * Returns true when the max cable size cell should be editable
+ * (connected to a cable AND using auto sizing).
+ *
+ * @param model The displayable max cable size model from the backend
+ * @return Whether the max cable size cell is editable
+ */
+export function isMaxCableSizeEditable(model: DisplayableMaxCableSize | null | undefined): boolean {
+  if (!model) return false;
+  return (model.isConnectedToCable ?? false) && (model.isAutoCableSize ?? true);
+}
+
+/**
  * Creates a DevExtreme CustomStore for the max cable size dropdown.
  * Falls back to a stub item while the API call is in-flight.
+ *
+ * @param rowId The row identifier (loadId)
+ * @param currentValue The current max cable size value for the row
+ * @param currentDisplayText The current display text shown in the dropdown
+ * @param getRowOptionsSignal A function returning the row options signal value (cached data)
+ * @param rowOptions$ An observable of all row options keyed by row ID (async data)
+ * @param extractMaxCableSizeOpts A function that extracts the maxCableSize availableOptions from a row's cached data
+ * @return A DevExtreme CustomStore configured for the max cable size dropdown
  */
 function createMaxCableSizeCustomStore(
   rowId: string,
@@ -86,7 +126,9 @@ function createMaxCableSizeCustomStore(
   extractMaxCableSizeOpts: (rowOpt: any) => any | undefined
 ): CustomStore {
   return createLookupCustomStore<number | null>(
-    rowId, currentValue, currentDisplayText,
+    rowId,
+    currentValue,
+    currentDisplayText,
     getRowOptionsSignal,
     rowOptions$,
     extractMaxCableSizeOpts,

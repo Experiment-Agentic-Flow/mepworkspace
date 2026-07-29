@@ -19,9 +19,22 @@
   "_estimatesApiBaseUrl_note": "Intentionally points to the dev platform-services backend — no separate local endpoint exists. Hosts /estimatedata, /estimatelineitem, /takeofforchestrators. See libs/shared/platform/tokens.ts > platformServicesNaTokenFactory for resolution. DO NOT change to a production URL.",
   "LayersApiBaseUrl": "https://org-api.us-east-1.stage.connect.trimble.com",
   "_layersApiBaseUrl_note": "Intentionally points to the US-East-1 stage Trimble Connect Organisation API — no separate local endpoint exists. Used by the test framework to provision LayersTree documents for API-seeded estimates. If the local test user is in a different region, change this to the matching org-api host (e.g. eu-west-1, ap-southeast-1).",
+  "TopazComponentDiscoveryBaseUrl": "https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3",
+  "_topazComponentDiscoveryBaseUrl_note": "Topaz Component Discovery API used to resolve Trade Service catalog items by catalog number. Same host for dev, stg, and local — the staging Trimble Cloud origin. DO NOT change to a production URL.",
   "SharedDrawingTakeoffProjectId": "",
   "SharedDrawingTakeoffEstimateId": "",
-  "_sharedDrawingTakeoff_note": "IDs of the persistent drawing-bearing estimate reused by every graphical-takeoff test (HON-38503). Local runs typically reuse the dev seed (this env JSON's EstimatesApiBaseUrl points at dev anyway), so paste the same ids that dev-env.json carries once they are populated.",
+  "_sharedDrawingTakeoff_note": "IDs of the persistent drawing-bearing estimate reused by every graphical-takeoff test. Local runs typically reuse the dev seed (this env JSON's EstimatesApiBaseUrl points at dev anyway), so paste the same ids that dev-env.json carries once they are populated.",
+  "testData": {
+    "tradeServiceCountCatalogNumber": "TP7102",
+    "tradeServiceReplaceCatalogNumber": "TP7152",
+    "tradeServiceLengthCatalogNumber": "THHN-2-RED-STR-AL-1000R",
+    "trimbleAssemblyNameCount": "1 x 15A S/P Switch (1/2\" EMT)",
+    "trimbleAssemblyNameLengthAndCount": "1 1/2\" PVC in Slab - 3 #1 THHN Copper",
+    "trimbleAssemblyNameDuct": "12 x 3\" EB Duct Bank",
+    "trimbleAssemblyNameCanvas": "30A 250/600V Non-Fusible Safety Switch NEMA 1",
+    "customLibrarySizeString": "1/2 in",
+    "trimbleRecommendationsRootName": "Trimble Recommendations - Electrical"
+  },
   "Users": {
     "UserList": [
       {
@@ -31,6 +44,54 @@
         "RegionIndustryId": "ProjectOwner",
         "UserAccountType": "automation",
         "UserName": "E2E:TestUserUserName"
+      },
+      {
+        "CompanyName": "USPro",
+        "CredentialsKey": "E2E:TestUserPasswordUSPro",
+        "Password": "",
+        "RegionIndustryId": "USPro",
+        "UserAccountType": "automation",
+        "UserName": "E2E:TestUserNameUSPro"
+      },
+      {
+        "CompanyName": "USMech",
+        "CredentialsKey": "E2E:TestUserPasswordUSMech",
+        "Password": "",
+        "RegionIndustryId": "USMech",
+        "UserAccountType": "automation",
+        "UserName": "E2E:TestUserUserNameUSMech"
+      },
+      {
+        "CompanyName": "USElec",
+        "CredentialsKey": "E2E:TestUserPasswordUSElec",
+        "Password": "",
+        "RegionIndustryId": "USElec",
+        "UserAccountType": "automation",
+        "UserName": "E2E:TestUserUserNameUSElec"
+      },
+      {
+        "CompanyName": "UKElec",
+        "CredentialsKey": "E2E:TestUserPasswordUKElec",
+        "Password": "",
+        "RegionIndustryId": "UKElec",
+        "UserAccountType": "automation",
+        "UserName": "E2E:TestUserUserNameUKElec"
+      },
+      {
+        "CompanyName": "SXUSElec",
+        "CredentialsKey": "E2E:TestUserPasswordSXUSElec",
+        "Password": "",
+        "RegionIndustryId": "SXUSElec",
+        "UserAccountType": "automation",
+        "UserName": "E2E:TestUserUserNameSXUSElec"
+      },
+      {
+        "CompanyName": "SXUKElec",
+        "CredentialsKey": "E2E:TestUserPasswordSXUKElec",
+        "Password": "",
+        "RegionIndustryId": "SXUKElec",
+        "UserAccountType": "automation",
+        "UserName": "E2E:TestUserUserNameSXUKElec"
       }
     ]
   }

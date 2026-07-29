@@ -1,8 +1,8 @@
-import { TranslocoService } from "@jsverse/transloco";
-import { CommandState, FindCommandNames, ViewSelection } from "@hcworkspace/ecui/ui-common";
-import { UndoRedoStack } from "@hcworkspace/ecui/utils-common";
+import { TranslocoService } from '@jsverse/transloco';
+import { CommandState, FindCommandNames, ViewSelection } from '@hcworkspace/ecui/ui-common';
+import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
-import { ToolbarItem } from "./toolbar-item";
+import { ToolbarItem } from './toolbar-item';
 
 export class ToolbarHelper {
   protected readonly toolbarItems: ToolbarItem[];
@@ -12,19 +12,22 @@ export class ToolbarHelper {
   findTextInputPlaceHolder: string;
 
   get items() {
-    return this.toolbarItems.filter(it => it.visible)
+    return this.toolbarItems.filter((it) => it.visible);
   }
   set items(elems: ToolbarItem[]) {
-    this.toolbarItems.clear(); elems.forEach(elem => this.toolbarItems.push(elem));
+    this.toolbarItems.clear();
+    elems.forEach((elem) => this.toolbarItems.push(elem));
   }
 
-  constructor(public translation: TranslocoService, items: ToolbarItem[] = []) {
-
+  constructor(
+    public translation: TranslocoService,
+    items: ToolbarItem[] = []
+  ) {
     this.toolbarItems = items;
 
     this.findItem = new ToolbarItem('find', 'search', FindCommandNames.ToggleFind);
     this.findItem.toolTip = ToolbarHelper.commandToToolTip(this.translation, this.findItem.cmdName);
-    this.findTextInputPlaceHolder = this.translation.translate("commands.placeholders.find.FindTextInput");
+    this.findTextInputPlaceHolder = this.translation.translate('commands.placeholders.find.FindTextInput');
 
     this.findItems = [
       new ToolbarItem('findNext', 'chevron_down', FindCommandNames.FindNext),
@@ -32,18 +35,17 @@ export class ToolbarHelper {
       new ToolbarItem('matchCase', 'matchcase.svg', FindCommandNames.MatchCase, true),
       new ToolbarItem('matchWholeWord', 'matchwholeword.svg', FindCommandNames.MatchWholeWord, true),
     ];
-
   }
 
   changeView(viewSupportsClipboard: boolean) {
-    ['delete', 'cut', 'copy', 'paste'].forEach(id => this.getItem(id).visible = viewSupportsClipboard);
+    ['delete', 'cut', 'copy', 'paste'].forEach((id) => (this.getItem(id).visible = viewSupportsClipboard));
   }
 
-  updateTooltips(selection: ViewSelection, clipboard: SpreadsheetClipboard, undoRedoStack: UndoRedoStack) {
+  updateTooltips(selection?: ViewSelection, clipboard?: SpreadsheetClipboard, undoRedoStack?: UndoRedoStack) {
     this.findItem.toolTip = ToolbarHelper.commandToToolTip(this.translation, this.findItem.cmdName);
-    this.findTextInputPlaceHolder = this.translation.translate("commands.placeholders.find.FindTextInput");
+    this.findTextInputPlaceHolder = this.translation.translate('commands.placeholders.find.FindTextInput');
 
-    this.toolbarItems.forEach(item => {
+    this.toolbarItems.forEach((item) => {
       if (item.isSeparator()) {
         return;
       }
@@ -57,13 +59,21 @@ export class ToolbarHelper {
 
     if (selection) {
       const selectionCommands = ['cut', 'copy'];
-      selectionCommands.forEach(id => {
+      selectionCommands.forEach((id) => {
         const item = this.getItem(id);
         if (item) {
           if (selection.isSingleCell || selection.isBlockSelection) {
-            item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName, (selection.isSingleCell ? "Cell" : "Cells"));
+            item.toolTip = ToolbarHelper.commandToToolTip(
+              this.translation,
+              item.cmdName,
+              selection.isSingleCell ? 'Cell' : 'Cells'
+            );
           } else if (selection.isRowSelection) {
-            item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName, (selection.isSingleRowSelection ? "Row" : "Rows"));
+            item.toolTip = ToolbarHelper.commandToToolTip(
+              this.translation,
+              item.cmdName,
+              selection.isSingleRowSelection ? 'Row' : 'Rows'
+            );
           }
         }
       });
@@ -71,38 +81,42 @@ export class ToolbarHelper {
 
     if (undoRedoStack) {
       const undoRedoCommands = ['undo', 'redo'];
-      undoRedoCommands.forEach(id => {
-        const redo = id == "redo";
+      undoRedoCommands.forEach((id) => {
+        const redo = id == 'redo';
         const item = this.getItem(id);
         if (item) {
           const tip = redo ? undoRedoStack.nextRedoActionToolTip : undoRedoStack.nextUndoActionToolTip;
-          item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName) + " " + tip;
+          item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName) + ' ' + tip;
         }
       });
     }
 
-    if (clipboard && ! clipboard.isEmpty) {
-      let id = "paste";
-      let cmdName = "spreadsheetRowCell.ClipboardPaste";
+    if (clipboard && !clipboard.isEmpty) {
+      let id = 'paste';
+      let cmdName = 'spreadsheetRowCell.ClipboardPaste';
       const item = this.getItem(id);
       if (item) {
         if (clipboard.containsRowData) {
           const clipRows = clipboard.getRows();
-          item.toolTip = ToolbarHelper.commandToToolTip(this.translation, cmdName, (clipRows.length == 1 ? "Row" : "Rows"));
+          item.toolTip = ToolbarHelper.commandToToolTip(
+            this.translation,
+            cmdName,
+            clipRows.length == 1 ? 'Row' : 'Rows'
+          );
         } else if (clipboard.containsCellData || clipboard.containsRawText) {
           const clipCells = clipboard.getCells();
-          item.toolTip = ToolbarHelper.commandToToolTip(this.translation, cmdName, "Cell");
+          item.toolTip = ToolbarHelper.commandToToolTip(this.translation, cmdName, 'Cell');
         }
       }
     }
   }
 
   public getItem(id: string) {
-    return this.toolbarItems.find(it => it.id === id);
+    return this.toolbarItems.find((it) => it.id === id);
   }
 
   private getItemByCmdName(cmdName: string) {
-    return this.toolbarItems.find(it => it.cmdName === cmdName);
+    return this.toolbarItems.find((it) => it.cmdName === cmdName);
   }
 
   updateFromCommandState(cmdName: string, cmdState: CommandState) {
@@ -130,15 +144,15 @@ export class ToolbarHelper {
   }*/
 
   static commandToLabel(translation: TranslocoService, cmdName: string, extra?: string): string {
-    let tkey = "commands.labels." + cmdName;
+    let tkey = 'commands.labels.' + cmdName;
     if (extra) {
-      tkey += "." + extra;
+      tkey += '.' + extra;
     }
 
     let translated = translation.translate(tkey);
     let found = translated && translated != tkey;
-    if ( ! found && extra) {
-      tkey = "commands.labels." + cmdName;
+    if (!found && extra) {
+      tkey = 'commands.labels.' + cmdName;
       translated = translation.translate(tkey);
     }
 
@@ -146,20 +160,20 @@ export class ToolbarHelper {
   }
 
   static commandToToolTip(translation: TranslocoService, cmdName: string, extra?: string): string {
-    let tkey = "commands.labels." + cmdName;
+    let tkey = 'commands.labels.' + cmdName;
     if (extra) {
-      tkey += "." + extra;
+      tkey += '.' + extra;
     }
 
     let translated = translation.translate(tkey);
     let found = translated && translated != tkey;
-    if ( ! found && extra) {
-      tkey = "commands.labels." + cmdName;
+    if (!found && extra) {
+      tkey = 'commands.labels.' + cmdName;
       translated = translation.translate(tkey);
     }
 
     found = translated && translated != tkey;
-    if ( ! found) {
+    if (!found) {
       translated = this.commandToLabel(translation, cmdName, extra);
     }
 
@@ -167,15 +181,14 @@ export class ToolbarHelper {
   }
 
   static updateRowOverrides(translation: TranslocoService, state: CommandState, single: boolean) {
-    const extra = single ? "Row" : "Rows";
+    const extra = single ? 'Row' : 'Rows';
     state.toolTipOverride = ToolbarHelper.commandToToolTip(translation, state.cmdName, extra);
     state.menuLabelOverride = ToolbarHelper.commandToLabel(translation, state.cmdName, extra);
   }
 
   static updateCellOverrides(translation: TranslocoService, state: CommandState, single: boolean) {
-    const extra = single ? "Cell" : "Cells";
+    const extra = single ? 'Cell' : 'Cells';
     state.toolTipOverride = ToolbarHelper.commandToToolTip(translation, state.cmdName, extra);
     state.menuLabelOverride = ToolbarHelper.commandToLabel(translation, state.cmdName, extra);
   }
-
 }

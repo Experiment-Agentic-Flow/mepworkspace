@@ -21,7 +21,7 @@ import { PaginatedRequestHandler } from '@hcworkspace/ecui/utils-common';
 // In your service
 getItems(id: string): Observable<Item[]> {
   return PaginatedRequestHandler.fetchAllPages({
-    fetchPage: (pageNumber, pageSize) => 
+    fetchPage: (pageNumber, pageSize) =>
       this.client.get<PageResponse<Item>>(
         `${this.apiUrl}?id=${id}&page=${pageNumber}&size=${pageSize}`
       )
@@ -34,7 +34,7 @@ getItems(id: string): Observable<Item[]> {
 ```typescript
 getItems(id: string): Observable<Item[]> {
   return PaginatedRequestHandler.fetchAllPages({
-    fetchPage: (pageNumber, pageSize) => 
+    fetchPage: (pageNumber, pageSize) =>
       this.client.get<PageResponse<Item>>(
         `${this.apiUrl}?id=${id}&page=${pageNumber}&size=${pageSize}`
       ),
@@ -47,12 +47,12 @@ getItems(id: string): Observable<Item[]> {
 
 ## Configuration Options
 
-| Option             | Type                                                          | Default | Description                                      |
-|--------------------|---------------------------------------------------------------|---------|--------------------------------------------------|
-| `fetchPage`        | `(pageNumber: number, pageSize: number) => Observable<PageResponse<T>>` | Required | Function to fetch a single page of data         |
-| `initialPageSize`  | `number`                                                      | 10      | Page size for the initial request                |
-| `bulkPageSize`     | `number`                                                      | 500     | Page size for subsequent bulk requests           |
-| `concurrencyLimit` | `number`                                                      | 5       | Maximum number of concurrent HTTP requests       |
+| Option             | Type                                                                    | Default  | Description                                |
+| ------------------ | ----------------------------------------------------------------------- | -------- | ------------------------------------------ |
+| `fetchPage`        | `(pageNumber: number, pageSize: number) => Observable<PageResponse<T>>` | Required | Function to fetch a single page of data    |
+| `initialPageSize`  | `number`                                                                | 10       | Page size for the initial request          |
+| `bulkPageSize`     | `number`                                                                | 500      | Page size for subsequent bulk requests     |
+| `concurrencyLimit` | `number`                                                                | 5        | Maximum number of concurrent HTTP requests |
 
 ## How It Works
 
@@ -66,6 +66,7 @@ getItems(id: string): Observable<Item[]> {
 ### Example Scenario
 
 For 1200 items with default settings:
+
 - Initial request: page 1 with size 10 (discovers 1200 total items)
 - Calculates 3 pages needed (1200 ÷ 500 = 2.4 → 3 pages)
 - Fetches pages 1, 2, 3 with size 500 (5 concurrent max)
@@ -104,5 +105,6 @@ interface PageResponse<T> {
 ## Examples in Codebase
 
 See these services for real-world usage:
+
 - `EstimateItemService.getByEstimateId()`
 - `EstimateItemHistoryService.getItemsHistory()`

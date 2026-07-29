@@ -100,7 +100,9 @@ modus-wc-navbar {
   cursor: pointer;
   user-select: none;
   z-index: calc(var(--fab-z-navbar, 1002) + 1);
-  transition: opacity 150ms ease, box-shadow 150ms ease;
+  transition:
+    opacity 150ms ease,
+    box-shadow 150ms ease;
 
   &:hover {
     opacity: 0.88;
@@ -178,7 +180,8 @@ modus-wc-side-navigation {
   // invisible against the near-white page. Use base-200 for a subtle but visible hover tint.
   // Applies to active/selected items too - upstream `:hover` would otherwise paint white over
   // the active primary-pale pill (higher specificity than the active rule), making it look blank.
-  ::ng-deep modus-wc-menu-item
+  ::ng-deep
+    modus-wc-menu-item
     .modus-wc-menu-item:not(.modus-wc-menu-item-disabled):not(:has(.modus-wc-menu-dropdown)):hover {
     background-color: var(--modus-wc-color-base-200);
   }
@@ -194,11 +197,7 @@ modus-wc-side-navigation {
     justify-content: center;
   }
 
-  &:not(.is-expanded)
-    ::ng-deep
-    modus-wc-menu-item
-    .modus-wc-menu-item-content
-    [slot='start-icon'] {
+  &:not(.is-expanded) ::ng-deep modus-wc-menu-item .modus-wc-menu-item-content [slot='start-icon'] {
     padding-inline-end: 0;
   }
 
@@ -248,6 +247,7 @@ modus-wc-side-navigation.is-mobile {
 .main-content {
   flex: 1;
   min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
@@ -277,12 +277,7 @@ modus-wc-side-navigation.is-mobile {
 .route-loading-stripe {
   width: 100%;
   height: 3px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--modus-wc-color-primary, #0063a3) 45%,
-    transparent 100%
-  );
+  background: linear-gradient(90deg, transparent 0%, var(--modus-wc-color-primary, #0063a3) 45%, transparent 100%);
   animation: route-loading-pulse 900ms ease-in-out infinite;
 }
 

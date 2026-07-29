@@ -40,7 +40,7 @@ describe('SearchEffects', () => {
     const mockSearchFacade = {};
     actions$ = new ReplaySubject(1);
 
-   const serviceStub: SearchServiceModel = {
+    const serviceStub: SearchServiceModel = {
       getTree: jest.fn(),
       getItems: jest.fn(),
       getFilters: jest.fn(),
@@ -86,11 +86,11 @@ describe('SearchEffects', () => {
   describe('initEffect$', () => {
     it('should dispatch updateProjectsState with the restored state', () => {
       const currentState = {
-        ...initialState
+        ...initialState,
       };
 
       const restoredState = {
-        ...initialState
+        ...initialState,
       };
 
       jest.spyOn(effects['stateRestoreService'], 'restoreState').mockReturnValue(restoredState);
@@ -112,7 +112,7 @@ describe('SearchEffects', () => {
       let result;
       effects.loadTreeData$.subscribe((action) => (result = action));
 
-      actions$.next(SearchActions.loadTreeData({ isBasicTreeStructure : false }));
+      actions$.next(SearchActions.loadTreeData({ isBasicTreeStructure: false }));
 
       expect(service.getTree).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SearchActions.loadTreeDataSuccess({ nodes: MOCK_TREE_DATA_RESPONSE }));
@@ -124,7 +124,7 @@ describe('SearchEffects', () => {
       let result;
       effects.loadTreeData$.subscribe((action) => (result = action));
 
-      actions$.next(SearchActions.loadTreeData({ isBasicTreeStructure : false }));
+      actions$.next(SearchActions.loadTreeData({ isBasicTreeStructure: false }));
 
       expect(service.getTree).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SearchActions.loadTreeDataSuccess({ nodes: MOCK_TREE_DATA_RESPONSE }));
@@ -135,7 +135,7 @@ describe('SearchEffects', () => {
       let result;
       effects.loadTreeData$.subscribe((action) => (result = action));
 
-      actions$.next(SearchActions.loadTreeData({ isBasicTreeStructure : false }));
+      actions$.next(SearchActions.loadTreeData({ isBasicTreeStructure: false }));
 
       expect(service.getTree).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SearchActions.loadTreeDataFailure({ errorMessage: 'error' }));
@@ -146,7 +146,7 @@ describe('SearchEffects', () => {
       let result;
       effects.loadTreeData$.subscribe((action) => (result = action));
 
-      actions$.next(SearchActions.loadTreeData({ isBasicTreeStructure : false }));
+      actions$.next(SearchActions.loadTreeData({ isBasicTreeStructure: false }));
 
       expect(service.getTree).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SearchActions.loadTreeDataSuccess({ nodes: [] }));
@@ -248,51 +248,43 @@ describe('SearchEffects', () => {
       const mockResponse = { items: mockSuggestions };
       (service.getItems as jest.Mock).mockReturnValue(of(mockResponse));
       let result;
-      effects.loadProductSuggestions$.subscribe(action => (result = action));
+      effects.loadProductSuggestions$.subscribe((action) => (result = action));
       actions$.next(SearchActions.loadProductSuggestions({ searchWords: 'test', filters: [] }));
 
       expect(service.getItems).toHaveBeenCalledWith('test', 10, 1, []);
-      expect(result).toEqual(
-        SearchActions.loadProductSuggestionsSuccess({ suggestions: mockSuggestions })
-      );
+      expect(result).toEqual(SearchActions.loadProductSuggestionsSuccess({ suggestions: mockSuggestions }));
     });
 
     it('should dispatch loadProductSuggestionsSuccess with empty array if items is empty', () => {
       const mockResponse = { items: [] };
       (service.getItems as jest.Mock).mockReturnValue(of(mockResponse));
       let result: any;
-      effects.loadProductSuggestions$.subscribe(action => (result = action));
+      effects.loadProductSuggestions$.subscribe((action) => (result = action));
       actions$.next(SearchActions.loadProductSuggestions({ searchWords: 'test', filters: [] }));
 
       expect(service.getItems).toHaveBeenCalledWith('test', 10, 1, []);
-      expect(result).toEqual(
-        SearchActions.loadProductSuggestionsSuccess({ suggestions: [] })
-      );
+      expect(result).toEqual(SearchActions.loadProductSuggestionsSuccess({ suggestions: [] }));
     });
 
     it('should dispatch loadProductSuggestionsSuccess with empty array if items is undefined', () => {
       const mockResponse = {};
       (service.getItems as jest.Mock).mockReturnValue(of(mockResponse));
       let result: any;
-      effects.loadProductSuggestions$.subscribe(action => (result = action));
+      effects.loadProductSuggestions$.subscribe((action) => (result = action));
       actions$.next(SearchActions.loadProductSuggestions({ searchWords: 'test', filters: [] }));
 
       expect(service.getItems).toHaveBeenCalledWith('test', 10, 1, []);
-      expect(result).toEqual(
-        SearchActions.loadProductSuggestionsSuccess({ suggestions: [] })
-      );
+      expect(result).toEqual(SearchActions.loadProductSuggestionsSuccess({ suggestions: [] }));
     });
 
     it('should dispatch loadProductSuggestionsFailure if service throws', () => {
       (service.getItems as jest.Mock).mockReturnValue(throwError(() => 'error'));
       let result: any;
-      effects.loadProductSuggestions$.subscribe(action => (result = action));
+      effects.loadProductSuggestions$.subscribe((action) => (result = action));
       actions$.next(SearchActions.loadProductSuggestions({ searchWords: 'test', filters: [] }));
 
       expect(service.getItems).toHaveBeenCalledWith('test', 10, 1, []);
-      expect(result).toEqual(
-        SearchActions.loadProductSuggestionsFailure({ errorMessage: 'error' })
-      );
+      expect(result).toEqual(SearchActions.loadProductSuggestionsFailure({ errorMessage: 'error' }));
     });
   });
 });

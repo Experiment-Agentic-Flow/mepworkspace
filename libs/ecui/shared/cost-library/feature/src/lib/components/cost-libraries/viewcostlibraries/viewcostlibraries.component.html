@@ -1,12 +1,19 @@
 <div class="d-flex flex-row flex-wrap m-4 side-scrollbar" *transloco="let tl; read: 'libraries.costLibraries.view'">
   @if (costLibraryCollection) {
-    @for (lib of costLibraryCollection; track lib) {
+    @for (lib of costLibraryCollection; track lib.id) {
       <div id="cost-library-tile-view-card" class="cost-library-card mr-3">
-        <div id="cost-library-card-default-image" class="cost-library-card-image" (click)="costLibraryNavigation(lib)"
-          (keyup)="onTabCostLibraryNavigation($event, lib)" tabindex="0">
+        <div
+          id="cost-library-card-default-image"
+          class="cost-library-card-image"
+          (click)="costLibraryNavigation(lib)"
+          (keyup)="onTabCostLibraryNavigation($event, lib)"
+          tabindex="0"
+        >
           <div id="toggleTile">
-            <div id="status-indicator" [ngClass]="(lib.isOnline)? 'triangle-topright-green' : 'triangle-topright-grey'">
-            </div>
+            <div
+              id="status-indicator"
+              [ngClass]="lib.isOnline ? 'triangle-topright-green' : 'triangle-topright-grey'"
+            ></div>
             @if (lib.isOnline) {
               <i id="online-icon" class="ticons ticons-check white-icon"></i>
             }
@@ -21,16 +28,20 @@
             <div id="cost-library-card-name" class="cost-library-name useEllipses" data-placement="top">
               <span>{{ lib.name }}</span>
             </div>
-            <div id="new-cost-libraries-card-owner-info" class="cost-library-owner-info useEllipses" data-placement="top">
-              <span>{{'owner' | transloco }}: {{ lib.createdBy }}</span>
+            <div
+              id="new-cost-libraries-card-owner-info"
+              class="cost-library-owner-info useEllipses"
+              data-placement="top"
+            >
+              <span>{{ 'owner' | transloco }}: {{ lib.createdBy }}</span>
             </div>
             <div id="new-cost-libraries-card-date-info" class="cost-library-date-info useEllipses">
-              <span>{{'lastModified' | transloco }}: {{ lib.lastModified | formatDate }}</span>
+              <span>{{ 'lastModified' | transloco }}: {{ lib.lastModified | formatDate }}</span>
             </div>
           </div>
         </div>
         @if (!lib.isDefault) {
-          <div style="margin-left: 227px; margin-top: -28px;">
+          <div style="margin-left: 227px; margin-top: -28px">
             <more-menu id="cost-library-more-menu" [items]="getMoreItems(lib)" (onItem)="moreClicked($event, lib)">
             </more-menu>
           </div>
@@ -40,6 +51,11 @@
   }
 </div>
 
-<bs-confirm-modal #costLibraryDeleteConfirmModal [id]="'costLibraryDeleteConfirmModal'" (okClicked)="confirmOk()"
-  (cancelClicked)="confirmCancel()" [isBubbleErrorToolTip]="true">
+<bs-confirm-modal
+  #costLibraryDeleteConfirmModal
+  [id]="'costLibraryDeleteConfirmModal'"
+  (okClicked)="confirmOk()"
+  (cancelClicked)="confirmCancel()"
+  [isBubbleErrorToolTip]="true"
+>
 </bs-confirm-modal>

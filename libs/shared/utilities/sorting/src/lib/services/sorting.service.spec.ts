@@ -243,4 +243,44 @@ describe('SortingService', () => {
       });
     });
   });
+
+  describe('sortByNumericProperty', () => {
+    it('sorts items with a numeric value ascending', () => {
+      const items = [
+        { id: '1', priority: 2, label: 'zzz' },
+        { id: '2', priority: 1, label: 'aaa' },
+      ];
+
+      const result = SortingService.sortByNumericProperty(items, 'priority', 'label');
+
+      expect(result.map((item) => item.id)).toEqual(['2', '1']);
+    });
+
+    it('places items without a numeric value after items with a numeric value', () => {
+      const items = [
+        { id: '1', priority: null, label: 'aaa' },
+        { id: '2', priority: 1, label: 'zzz' },
+      ];
+
+      const result = SortingService.sortByNumericProperty(items, 'priority', 'label');
+
+      expect(result.map((item) => item.id)).toEqual(['2', '1']);
+    });
+
+    it('natural-sorts items without a numeric value by the fallback property', () => {
+      const items = [
+        { id: '1', priority: null, label: 'tree 11' },
+        { id: '2', priority: null, label: '1 tree' },
+        { id: '3', priority: null, label: 'tree 20' },
+      ];
+
+      const result = SortingService.sortByNumericProperty(items, 'priority', 'label');
+
+      expect(result.map((item) => item.id)).toEqual(['2', '1', '3']);
+    });
+
+    it('returns an empty array when given no items', () => {
+      expect(SortingService.sortByNumericProperty([], 'priority', 'label')).toEqual([]);
+    });
+  });
 });

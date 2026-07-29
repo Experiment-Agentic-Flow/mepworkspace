@@ -5,7 +5,7 @@ import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -261,7 +261,7 @@ describe('LiveCountMessageHandler', () => {
 
       describe('setOrCreateActiveLayer', () => {
         it('should do nothing if the layer name from LayersFacade.layers$ is null or undefined', () => {
-          layersFacade.layers$ = of([{ nodeName: null } as LayerNode]);
+          layersFacade.layers$ = of([{ name: null } as Layer]);
 
           livecountMessageHandler.handle({
             action: LiveCountMessageName.addTakeoff,
@@ -297,7 +297,7 @@ describe('LiveCountMessageHandler', () => {
         it('should set the layer as active if is found by name', () => {
           const layerName = 'layerName';
           const layerId = 'layerId';
-          layersFacade.layers$ = of([{ id: layerId, nodeName: layerName } as LayerNode]);
+          layersFacade.layers$ = of([{ id: layerId, name: layerName } as Layer]);
           stylesFacade.activeStyleId$ = of('styleId');
 
           livecountMessageHandler.handle({
@@ -318,9 +318,7 @@ describe('LiveCountMessageHandler', () => {
         it('should set active style if it is set on layer', () => {
           const layerName = 'layerName';
           const layerId = 'layerId';
-          layersFacade.layers$ = of([
-            { id: layerId, nodeName: layerName, metadata: { styleReferenceId: 'styleId' } } as LayerNode,
-          ]);
+          layersFacade.layers$ = of([{ id: layerId, name: layerName, styleId: 'styleId' } as Layer]);
           stylesFacade.activeStyleId$ = of('styleId');
 
           livecountMessageHandler.handle({
@@ -349,7 +347,7 @@ describe('LiveCountMessageHandler', () => {
               if (index === 1) {
                 observer.next([]);
               } else {
-                observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
+                observer.next([{ name: layerName, id: layerId } as Layer]);
               }
             });
 
@@ -380,9 +378,7 @@ describe('LiveCountMessageHandler', () => {
               if (index === 1) {
                 observer.next([]);
               } else {
-                observer.next([
-                  { nodeName: layerName, id: layerId, metadata: { styleReferenceId: styleId } } as LayerNode,
-                ]);
+                observer.next([{ name: layerName, id: layerId, styleId: styleId } as Layer]);
               }
             });
             stylesFacade.jobStyles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
@@ -414,7 +410,7 @@ describe('LiveCountMessageHandler', () => {
               if (index === 1) {
                 observer.next([]);
               } else {
-                observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
+                observer.next([{ name: layerName, id: layerId } as Layer]);
               }
             });
             stylesFacade.companyStyles$ = of([]);
@@ -446,7 +442,7 @@ describe('LiveCountMessageHandler', () => {
               if (index === 1) {
                 observer.next([]);
               } else {
-                observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
+                observer.next([{ name: layerName, id: layerId } as Layer]);
               }
             });
             stylesFacade.jobStyles$ = of([]);

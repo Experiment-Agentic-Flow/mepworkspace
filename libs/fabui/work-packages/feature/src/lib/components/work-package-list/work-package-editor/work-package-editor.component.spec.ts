@@ -223,11 +223,22 @@ describe('WorkPackageEditorComponent', () => {
     expect(draft.tags).toEqual(['t1', 't2']);
   });
 
-  it('should not update draft in effect when workPackage is null', () => {
+  it('should reset draft to {} in effect when workPackage is null', () => {
     const subject = createSubject();
     (subject as any).workPackage = signal(null);
     TestBed.flushEffects();
     expect((subject as any).draft()).toEqual({});
+  });
+
+  it('should reset isDirty and emit dirtyChange(false) when workPackage changes to null', () => {
+    const subject = createSubject();
+    subject.markDirty();
+    expect(subject.isDirty()).toBe(true);
+    const spy = jest.spyOn(subject.dirtyChange, 'emit');
+    (subject as any).workPackage = signal(null);
+    TestBed.flushEffects();
+    expect(subject.isDirty()).toBe(false);
+    expect(spy).toHaveBeenCalledWith(false);
   });
 
   it('statusIsReady should be false by default', () => {
@@ -258,5 +269,73 @@ describe('WorkPackageEditorComponent', () => {
     (subject as any).workPackage = signal({ id: 'wp-1', status: 'Ready', tags: [] });
     TestBed.flushEffects();
     expect(subject.statusIsReady()).toBe(true);
+  });
+
+  describe('isDirty and dirtyChange', () => {
+    it('should be false initially', () => {
+      const subject = createSubject();
+      expect(subject.isDirty()).toBe(false);
+    });
+
+    it('should become true and emit dirtyChange(true) when markDirty is called', () => {
+      const subject = createSubject();
+      const spy = jest.spyOn(subject.dirtyChange, 'emit');
+      subject.markDirty();
+      expect(subject.isDirty()).toBe(true);
+      expect(spy).toHaveBeenCalledWith(true);
+    });
+
+    it('should only emit dirtyChange once when markDirty is called multiple times', () => {
+      const subject = createSubject();
+      const spy = jest.spyOn(subject.dirtyChange, 'emit');
+      subject.markDirty();
+      subject.markDirty();
+      subject.markDirty();
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toHaveBeenCalledWith(true);
+    });
+
+    it('should not set isDirty when onProjectChange is called', () => {
+      const subject = createSubject();
+      subject.onProjectChange({ projectId: 'proj-1', project: null });
+      expect(subject.isDirty()).toBe(false);
+    });
+
+    it('should not set isDirty when onDetailsChange is called', () => {
+      const subject = createSubject();
+      subject.onDetailsChange({ prefix: 'WP' });
+      expect(subject.isDirty()).toBe(false);
+    });
+
+    it('should not set isDirty when onDatesChange is called', () => {
+      const subject = createSubject();
+      subject.onDatesChange({ dueDate: '2025-01-01', vdcDueDate: null, fabricationStartDate: null });
+      expect(subject.isDirty()).toBe(false);
+    });
+
+    it('should not set isDirty when onTagsChange is called', () => {
+      const subject = createSubject();
+      subject.onTagsChange({ tags: ['tag1'] });
+      expect(subject.isDirty()).toBe(false);
+    });
+
+    it('should reset isDirty and emit dirtyChange(false) when the workPackage input changes', () => {
+      const subject = createSubject();
+      subject.markDirty();
+      expect(subject.isDirty()).toBe(true);
+      const spy = jest.spyOn(subject.dirtyChange, 'emit');
+      (subject as any).workPackage = signal({ id: 'wp-new', tags: [] });
+      TestBed.flushEffects();
+      expect(subject.isDirty()).toBe(false);
+      expect(spy).toHaveBeenCalledWith(false);
+    });
+
+    it('should not emit dirtyChange when workPackage changes and isDirty is already false', () => {
+      const subject = createSubject();
+      const spy = jest.spyOn(subject.dirtyChange, 'emit');
+      (subject as any).workPackage = signal({ id: 'wp-new', tags: [] });
+      TestBed.flushEffects();
+      expect(spy).not.toHaveBeenCalled();
+    });
   });
 });

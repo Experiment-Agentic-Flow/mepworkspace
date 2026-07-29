@@ -1,6 +1,10 @@
-import { CrewMember, LabEqRateTableMemberDto, LabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { TextInputLogic, TextInputLogicMode } from "@hcworkspace/ecui/ui-common";
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
+import {
+  CrewMember,
+  LabEqRateTableMemberDto,
+  LabEqTradeDto,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 
 // this is a view  model for rows in the labeq crew member rows
 export class LabEqCrewMemberRow {
@@ -10,31 +14,37 @@ export class LabEqCrewMemberRow {
   public memberRate: number = 0;
   public totalMembersRate: number = 0;
 
-
   public totalCrewMembers: Number = 0;
   public totalCompositeRate: Number = 0;
   public totalCrewRate: Number = 0;
 
   quantityLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
 
-  constructor(public member: CrewMember, public trades: LabEqTradeDto[], public rateTableMembers?: LabEqRateTableMemberDto[], public selectedBaseRate?: string) {
+  constructor(
+    public member: CrewMember,
+    public trades: LabEqTradeDto[],
+    public rateTableMembers?: LabEqRateTableMemberDto[],
+    public selectedBaseRate?: string
+  ) {
     this.id = FieldUtils.createGuidString();
 
     let trade = this.tradeById(member.tradeId);
     this._code = trade.code;
     this._name = trade.name;
-    this.member = {...member};
+    this.member = { ...member };
 
     if (this.rateTableMembers && trade && this.selectedBaseRate) {
-      let rateTableMember = this.rateTableMembers.find(rtm => rtm.tradeId === member.tradeId);
-      let memberBaseRate = rateTableMember?.memberBaseRates?.find(mb => mb.baseRateColumnId === this.selectedBaseRate);
+      let rateTableMember = this.rateTableMembers.find((rtm) => rtm.tradeId === member.tradeId);
+      let memberBaseRate = rateTableMember?.memberBaseRates?.find(
+        (mb) => mb.baseRateColumnId === this.selectedBaseRate
+      );
       this.memberRate = memberBaseRate?.totalRate;
       this.totalMembersRate = member.quantity * this.memberRate;
     }
   }
 
-  private tradeById(id: string): { id: string, code: string, name: string } {
-    return this.trades.find(t => t.id == id) ?? {id: id, code: "", name: ""};
+  private tradeById(id: string): { id: string; code: string; name: string } {
+    return this.trades.find((t) => t.id == id) ?? { id: id, code: '', name: '' };
   }
 
   // private tradeByCode(code: string): { id: string, code: string, name: string } {
@@ -42,7 +52,7 @@ export class LabEqCrewMemberRow {
   // }
 
   get code(): string {
-    return this._code ?? "";
+    return this._code ?? '';
   }
   // set code(value: string) {
   //   const trade = this.tradeByCode(value);
@@ -55,7 +65,7 @@ export class LabEqCrewMemberRow {
     return this.member.quantity;
   }
   set quantity(value: number) {
-    this.member = {...this.member};
+    this.member = { ...this.member };
     this.member.quantity = value;
   }
 
@@ -65,5 +75,4 @@ export class LabEqCrewMemberRow {
   get tradeId(): string {
     return this.member.tradeId;
   }
-
 }

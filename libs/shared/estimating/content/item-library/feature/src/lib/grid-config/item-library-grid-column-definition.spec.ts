@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { ItemLibraryGridColumnDefinition } from './item-library-grid-column-definition';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { WritableSignal, signal } from '@angular/core';
 import { MockService } from 'ng-mocks';
 import { LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
+import { provideTranslocoLocale, TranslocoLocaleService } from '@jsverse/transloco-locale';
 
 describe('ItemLibraryGridColumnDefinition', () => {
   let subject: ItemLibraryGridColumnDefinition;
@@ -33,6 +34,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
           provide: FeatureFlagsApi,
           useValue: mockFeatureFlagsApi,
         },
+        provideTranslocoLocale(),
       ],
     });
 
@@ -265,6 +267,11 @@ describe('ItemLibraryGridColumnDefinition', () => {
               min: 0,
               message: 'itemLibrary.columns.netPrice.minRangeError',
             },
+            {
+              type: 'custom',
+              reevaluate: true,
+              validationCallback: expect.any(Function),
+            },
           ],
         })
       );
@@ -287,6 +294,79 @@ describe('ItemLibraryGridColumnDefinition', () => {
 
     it('should not hide the column', () => {
       expect(column.allowHiding).toBeFalsy();
+    });
+  });
+
+  describe('net price Range validation', () => {
+    it('should reject net price values above the derived discount multiplier cap', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+
+      jest.spyOn(translocoLocaleService, 'localizeNumber').mockReturnValue('40.00' as any);
+      const translateSpy = jest.spyOn(translocoService, 'translate').mockImplementation((key, params) => {
+        if (key === 'itemLibrary.columns.netPrice.netPriceDiscountMultiplierRange') {
+          return `max=${(params as any)?.maxNetPrice}` as any;
+        }
+        return key as any;
+      });
+
+      const column = subject.getNAColumns().find((col) => col.dataField === 'itemProps.netPrice');
+      const validationRule = column.validationRules[1];
+      const rule = { message: '' };
+
+      const isValid = validationRule.validationCallback({
+        value: 41,
+        data: { itemProps: { unitPrice: 4 } },
+        rule,
+      });
+
+      expect(isValid).toBe(false);
+      expect(translateSpy).toHaveBeenCalledWith('itemLibrary.columns.netPrice.netPriceDiscountMultiplierRange', {
+        maxNetPrice: '40.00',
+      });
+      expect(rule.message).toBe('max=40.00');
+    });
+
+    it('should accept net price values within the derived discount multiplier cap', () => {
+      const column = subject.getNAColumns().find((col) => col.dataField === 'itemProps.netPrice');
+      const validationRule = column.validationRules[1];
+      const rule = { message: '' };
+
+      const isValid = validationRule.validationCallback({
+        value: 39,
+        data: { itemProps: { unitPrice: 4 } },
+        rule,
+      });
+
+      expect(isValid).toBe(true);
+    });
+
+    it('should skip the discount multiplier range validation when unit price is zero', () => {
+      const column = subject.getNAColumns().find((col) => col.dataField === 'itemProps.netPrice');
+      const validationRule = column.validationRules[1];
+      const rule = { message: '' };
+
+      const isValid = validationRule.validationCallback({
+        value: 41,
+        data: { itemProps: { unitPrice: 0 } },
+        rule,
+      });
+
+      expect(isValid).toBe(true);
+    });
+
+    it('should skip the discount multiplier range validation when unit price is undefined', () => {
+      const column = subject.getNAColumns().find((col) => col.dataField === 'itemProps.netPrice');
+      const validationRule = column.validationRules[1];
+      const rule = { message: '' };
+
+      const isValid = validationRule.validationCallback({
+        value: 41,
+        data: { itemProps: {} },
+        rule,
+      });
+
+      expect(isValid).toBe(true);
     });
   });
 
@@ -718,7 +798,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
           expect(upcColumn).toEqual(
             expect.objectContaining({
               validationRules: [
-                { type: 'stringLength', max:20, message: 'itemLibrary.columns.priceCodeMaxLengthError' },
+                { type: 'stringLength', max: 20, message: 'itemLibrary.columns.priceCodeMaxLengthError' },
               ],
             })
           );

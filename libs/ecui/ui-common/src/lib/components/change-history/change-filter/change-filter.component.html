@@ -1,34 +1,45 @@
-<div class="centerVertical row align-items-center" style="height: 40px; border-bottom: 1px solid #eaeaef;" *transloco="let tl">
-    <div class="col-auto mr-3 cursor-pointer" tabindex="0" click-on-enter-or-space (click)="toggleSortDirection(true)">
-        <i class="ticons ticons-sort_ascending sort-icon" [ngClass]="group.ascending === true ? 'sort-selected' :''" 
-            title="{{tl('sortingPanel.ascendingIconTooltip')}}">
-        </i>
-    </div>
-    <div class="col-auto mr-3 cursor-pointer" tabindex="0" click-on-enter-or-space (click)="toggleSortDirection(false)">
-        <i class="ticons ticons-sort_decending sort-icon" [ngClass]="group.ascending === false ? 'sort-selected' :''"
-            title="{{tl('sortingPanel.descendingIconTooltip')}}">
-        </i>
-    </div>
-    <div class="col">
-        <auto-complete
-            [id]="group.id + '-combo'"
-            [rightIconIsMaterial]="true"
-            [rightIcon]="'arrow_drop_down'"
-            iconSize="24px"
-            inputDivHeight="30px"
-            width="270px"
-            menuWidth="100%"
-            [overrideCss]="true"
-            [includeMagicLabel]="false"
-            [isBubbleErrorToolTip]="true"
-            [escapeKeyReverts]="true"
-            [maxLength]="121"
-            placeHolder="{{tl('changeHistory.filterByField')}}"
-            [textInput]="filterLogic"
-            [searchProvider]="filterProvider"
-            [items]="group.filters"
-            (suggestionSelected)="onFilterSelected($event)"
-            (editingComplete)="onSuggestionEntered(group.id + '-combo')">
-        </auto-complete>
-    </div>
+<div
+  class="centerVertical row align-items-center"
+  style="height: 40px; border-bottom: 1px solid #eaeaef"
+  *transloco="let tl"
+>
+  <div class="col-auto mr-3 cursor-pointer" tabindex="0" click-on-enter-or-space (click)="toggleSortDirection(true)">
+    <i
+      class="ticons ticons-sort_ascending sort-icon"
+      [ngClass]="group.ascending === true ? 'sort-selected' : ''"
+      title="{{ tl('sortingPanel.ascendingIconTooltip') }}"
+    >
+    </i>
+  </div>
+  <div class="col-auto mr-3 cursor-pointer" tabindex="0" click-on-enter-or-space (click)="toggleSortDirection(false)">
+    <i
+      class="ticons ticons-sort_decending sort-icon"
+      [ngClass]="group.ascending === false ? 'sort-selected' : ''"
+      title="{{ tl('sortingPanel.descendingIconTooltip') }}"
+    >
+    </i>
+  </div>
+  <div class="col">
+    <auto-complete
+      [id]="group.id + '-combo'"
+      [rightIconIsMaterial]="true"
+      [rightIcon]="'arrow_drop_down'"
+      iconSize="24px"
+      inputDivHeight="30px"
+      width="270px"
+      menuWidth="100%"
+      [overrideCss]="true"
+      [includeMagicLabel]="false"
+      [isBubbleErrorToolTip]="true"
+      [escapeKeyReverts]="true"
+      [maxLength]="121"
+      placeHolder="{{ tl('changeHistory.filterByField') }}"
+      [textInput]="filterLogic"
+      [searchProvider]="filterProvider"
+      [items]="group.filters"
+      (suggestionSelected)="onFilterSelected($event)"
+      (editingComplete)="onSuggestionEntered(group.id + '-combo')"
+    >
+    </auto-complete>
+  </div>
 </div>

@@ -20,14 +20,8 @@
     max-height: 450px;
   }
 
-  //Applied when multi-select is enabled — add a blue left border to the checkbox/select column.
+  // Add a blue left border to the checkbox selection column.
   .dx-command-select {
-    border-left: 2px solid #217cbb;
-  }
-
-  //Applied when multi-select is disabled — add a blue left border to the static row-selector cell.
-  //Remove the code below when LC_3DQTO_Multiselect is no longer supported.
-  .row-selector.read-only-cell {
     border-left: 2px solid #217cbb;
   }
 

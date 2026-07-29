@@ -1,15 +1,13 @@
 # EstMep - Custom Library Item Takeoff (UI) Test Plan
 
-Jira: HON-38417
-
 ## Application overview
 
 HCUI's Estimate detail page (`/estimate-takeoff`) opens when a user
 double-clicks an Estimate row from the All Estimates grid
 (`/all-estimates`) or from a project's Estimates list. The page exposes
-a left sidebar of takeoff sources; HON-38417 enters via the **Items**
+a left sidebar of takeoff sources; It enters via the **Items**
 tab (`#estimateTakeoffSearch`) — the same catalog-search surface
-HON-38344 exercises against the "Trade Service" provider. See
+exercises against the "Trade Service" provider. See
 `est-mep-estimate-trade-service-item-takeoff.md` for the full sidebar
 inventory, the "library" vs "Items" i18n note, and the Library Takeoff
 side panel control table — those are unchanged here.
@@ -24,11 +22,11 @@ lists, and items via the Item Library page. The two providers share
 the same Item Library backend (`/contentlistmanager`), distinguished
 only by the `categories` filter on each list:
 
-| Provider name (UI)  | Internal codename / category constant       | Notes |
-|---------------------|---------------------------------------------|-------|
-| Trade Service       | `topazComponent` / Topaz Component provider | Vendor catalog (HON-38344). |
-| Trimble Library     | `TrimbleContentExplorer` / `TRIMBLE_LIBRARY` category | Vendor-curated user-readable catalog. Out of scope. |
-| Custom Library      | `ItemLibrary` provider key / `Estimating:ItemLibrary` category | User-owned. **This scenario.** |
+| Provider name (UI) | Internal codename / category constant                          | Notes                                               |
+| ------------------ | -------------------------------------------------------------- | --------------------------------------------------- |
+| Trade Service      | `topazComponent` / Topaz Component provider                    | Vendor catalog.                         |
+| Trimble Library    | `TrimbleContentExplorer` / `TRIMBLE_LIBRARY` category          | Vendor-curated user-readable catalog. Out of scope. |
+| Custom Library     | `ItemLibrary` provider key / `Estimating:ItemLibrary` category | User-owned. **This scenario.**                      |
 
 The "Custom Library" provider name comes from
 `libs/shared/estimating/content-provider/item-library/feature/src/lib/`
@@ -53,7 +51,7 @@ Custom Library (category: Estimating:ItemLibrary)
     └── Item (POST /contentlist/lists/{listId}/items)
 ```
 
-For HON-38417 we work at the **list-level** (Interpretation B,
+We work at the **list-level** (Interpretation B,
 confirmed by the spec author): a fresh top-level item list is created
 via API, exactly one count-based item is added inside it, and both are
 cleaned up in `afterEach`. The shared `sharedTakeoffEstimate` worker
@@ -66,8 +64,7 @@ fixture handles the parent Estimate / Project / LayersTree.
 Two backend resources are provisioned before the UI flow starts:
 
 1. **The Estimate** — `sharedTakeoffEstimate` (worker-scoped) seeds a
-   Trimble Connect project + Estimate + LayersTree exactly as in
-   HON-38253 / HON-38344. No change here.
+   Trimble Connect project + Estimate + LayersTree. No change here.
 
 2. **The Custom Library** — `customLibrariesApi` (per-test) creates
    one item list and one count-based item inside it:
@@ -118,7 +115,7 @@ single-char calls so a typo cannot wipe every list the user owns.
 
 ### Takeoff (UI → backend)
 
-The takeoff flow itself mirrors HON-38344 step-for-step: the user
+The takeoff flow itself mirrors step-for-step: the user
 selects a result row in the Items tab, clicks Takeoff, the Library
 Takeoff side panel opens, count is typed, Commit is clicked, and the
 orchestrator's `GenerateLineItemOrchestratorEffects` /
@@ -126,7 +123,7 @@ orchestrator's `GenerateLineItemOrchestratorEffects` /
 **`POST /estimatelineitem/v1/{estimateId}/components/create`** with
 the Item Library payload.
 
-The only material difference from HON-38344 is the source provider —
+The only material difference is the source provider —
 `Catalog.ItemLibrary` instead of `Catalog.TopazComponent` — which
 flows through the response's `catalog` field and surfaces in the
 audit-trail Source column as the en-US string `"Custom Library"`.
@@ -169,7 +166,7 @@ test. Cleanup deletes the list (cascading to the item) in `afterEach`.
    to surface.
 3. Double-click the seeded Estimate's row to reach
    `/estimate-takeoff` (same resilient dblclick + resolver gate that
-   HON-38253 / HON-38344 document).
+   document).
 4. Click the **Items** tab (`#estimateTakeoffSearch`).
 5. Select **"Custom Library"** in the provider dropdown via
    `LibraryTabPage.ensureProvider("Custom Library")`. The dropdown
@@ -184,7 +181,7 @@ test. Cleanup deletes the list (cascading to the item) in `afterEach`.
 8. Click **Takeoff** (`#buttonAddItem`).
 9. Register a `page.waitForResponse(...)` listener for
    `POST /estimatelineitem/v1/{estimateId}/components/create` **before**
-   the Commit click — HON-38228 race-prevention pattern.
+   the Commit click — race-prevention pattern.
 10. On the library takeoff panel (`#libraryTakeoffPanel`):
     - Verify the measure-type dropdown is on **"Count Based"** (the
       default for the count-based item we created). Use
@@ -203,15 +200,14 @@ test. Cleanup deletes the list (cascading to the item) in `afterEach`.
 - A new audit-trail row exists whose `itemDescription` cell equals
   the description returned by the POST.
 - `AuditTrailGridPage.verifyRowFromBackend(created, { extraInvariants:
-  { catalog: "Custom Library" } })` matches every column the
+{ catalog: "Custom Library" } })` matches every column the
   validator covers. The `catalog` invariant pins the Source column
   to its UI-translated value (the raw `created.catalog` comes back
   as `"ItemLibrary"`; the translation lives in en-US.json and is not
   derivable from the response alone).
 - `AuditTrailGridPage.expectWbsCellsEmpty(created)` confirms every
   WBS column rendered for this row is empty (we never selected a
-  WBS tag on the takeoff panel). This mirrors the WBS stop-gap on
-  HON-38344 and will be removed alongside it when full WBS coverage
+  WBS tag on the takeoff panel). This mirrors the WBS stop-gap and will be removed alongside it when full WBS coverage
   lands.
 
 **Cleanup (afterEach)**
@@ -224,7 +220,7 @@ test. Cleanup deletes the list (cascading to the item) in `afterEach`.
   service cascades the delete to the item we added in step 1, so we
   do not need to delete the item separately.
 - Both cleanup blocks log failures at **error** level (matches the
-  HON-38344 pattern) so CI dashboards surface stale resources
+  pattern) so CI dashboards surface stale resources
   prominently. Each cleanup runs in its own try/catch so a failure
   in one path does not skip the other.
 
@@ -235,13 +231,13 @@ test. Cleanup deletes the list (cascading to the item) in `afterEach`.
 
 ## Non-goals for this test
 
-- **Length-based Custom Library items.** Same shape as HON-38417 but
+- **Length-based Custom Library items.** Same shape but
   with `measureType: "length"` and a length quantity. A follow-up
   ticket can add this once the count-based variant is stable; the
   `CustomLibraries` API client already exposes the symmetry via a
   private `createCustomLibraryWithItem(name, "length")` helper.
 - **Folders / hierarchical Custom Libraries.** The List Management
-  API supports nested lists via `parentId`, but every HON-38417
+  API supports nested lists via `parentId`, but every 
   scenario lives at the top level (`parentId: null`). Hierarchical
   flows are a separate ticket.
 - **Multi-item Custom Libraries.** Step 6 of the spec selects "the
@@ -254,8 +250,8 @@ test. Cleanup deletes the list (cascading to the item) in `afterEach`.
 - **WBS-aware audit-trail verification.** WBS columns are checked
   for emptiness via `expectWbsCellsEmpty`, but full WBS coverage
   (subscribing the seed estimate to real trees and asserting
-  populated values) is out of scope for HON-38417; tracked
-  separately. See *Expected outcomes* above and the WBS block in
+  populated values) is out of scope; tracked
+  separately. See _Expected outcomes_ above and the WBS block in
   `audit-trail-fields.ts`. NOTE: catalog-supplied columns
   (`catalogNumber`, `componentProperties.*`, pricing / labor) ARE
   verified via the backend-driven `verifyRowFromBackend` —
@@ -269,16 +265,16 @@ test. Cleanup deletes the list (cascading to the item) in `afterEach`.
 
 ## Notes for reviewers
 
-- This PR is **stacked on `feature/HON-38344`** (recommended branching
+- This PR is **stacked on `feature/`** (recommended branching
   strategy for this ticket). The diff against `develop` therefore
-  includes the HON-38344 work; the diff against `feature/HON-38344`
-  is the HON-38417-only delta (Custom Library API client, fixture,
+  includes the work; the diff against `feature/`
+  is the only delta (Custom Library API client, fixture,
   POM rename, new spec doc + spec). Reviewers should diff against
-  `feature/HON-38344` for the focused review.
+  `feature/` for the focused review.
 - `LibraryTabPage.ensureTradeServiceProvider()` was renamed to
-  `ensureProvider(name)` so HON-38344 and HON-38417 share one
+  `ensureProvider(name)` so share one
   parameterised method instead of duplicating the open + select
-  flow per provider. The HON-38344 spec was updated to the new
+  flow per provider. The spec was updated to the new
   signature in this PR.
 - No new env-config field is required for the List Management
   service — it is hosted on the same MEP Platform Services origin

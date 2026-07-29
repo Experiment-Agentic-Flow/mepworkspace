@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'mep-status-cell-template',
@@ -11,16 +11,17 @@ import { Component } from "@angular/core";
     >
       <modus-wc-badge
         *ngIf="cell.data.integrationStatus"
-        id="statusBadge" 
-        [color]="cell.data.integrationStatus | integrationStatusBadge" 
-        size="md" 
-        variant="outlined">
-          {{ cell.data.integrationStatus }}
+        id="statusBadge"
+        [color]="cell.data.integrationStatus | integrationStatusBadge"
+        size="md"
+        variant="outlined"
+      >
+        {{ cell.data.integrationStatus | workflow }}
       </modus-wc-badge>
     </div>
   `,
   styles: [],
-  standalone: false
+  standalone: false,
 })
 export class StatusCellTemplateComponent {
   constructor() {}

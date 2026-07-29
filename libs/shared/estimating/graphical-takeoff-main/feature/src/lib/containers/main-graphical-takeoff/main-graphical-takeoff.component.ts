@@ -15,7 +15,7 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -59,10 +59,13 @@ import {
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { PointTexts } from '@hcworkspace/shared/estimating/user-company-settings/model';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -149,8 +152,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
   isMetric = defaultKnownLength.uom.isMetric;
   isCalibratePaneVisible = false;
 
-  layers: LayerNode[];
-  annotationLayers: LayerNode[] = [];
+  layers: Layer[];
+  annotationLayers: Layer[] = [];
 
   readonly isCreateStylePopupVisible$ = this.stylesFacade.activePopupType$.pipe(
     map((activePopupType) => activePopupType === PopupType.CreateStyleDialog)
@@ -289,7 +292,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stylesFacade: StylesFacade,
     private symbolPointsApi: SymbolPointsApi,
-    private translocoService: TranslocoService
+    private textSearchApi: TextSearchApiService,
+    private translocoService: TranslocoService,
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi
   ) {
     effect(() => {
       const context = this.symbolPointsApi.activeContext();
@@ -362,6 +367,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
 
     this.defaultUserSettings = this.getDefaultUserSettings();
 
+    this.syncPointTextHiddenWithCanvasSettings();
+
     this.drawingViewsApi.loadViewsForEstimate(this.selectedEstimateId);
   }
 
@@ -405,7 +412,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
         }
 
         if (shouldCancelRun) {
-          this.canvasManager.cancelRun(null);
+          // Pass `false` (not external) so that `handleCancelRunSuccess` in the takeoff container
+          // treats this the same as an explicit user cancel and closes the takeoff panel.
+          this.canvasManager.cancelRun(false);
         }
 
         if (drawingChanged) {
@@ -574,9 +583,16 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
     };
   }
 
+  private syncPointTextHiddenWithCanvasSettings() {
+    const showPointText = this.sharedUserCompanySettingsApi.canvasSettings()?.showPointText;
+    this.sharedGraphicalTakeoffFacade.setPointTextHidden(showPointText === PointTexts.showNever);
+  }
+
   ngOnDestroy(): void {
+    this.syncPointTextHiddenWithCanvasSettings();
     this.unsubscribe.next();
     this.sharedGraphicalTakeoffApi.closeRightCanvasPanel();
+    this.textSearchApi.closeSearchText();
   }
 
   cancelRun() {

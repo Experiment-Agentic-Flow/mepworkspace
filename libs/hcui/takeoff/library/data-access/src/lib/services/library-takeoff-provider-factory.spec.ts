@@ -1,8 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import {
-  TrimbleLibraryContentProvider,
-} from '@hcworkspace/hcui/content-providers/feature';
+import { TrimbleLibraryContentProvider } from '@hcworkspace/hcui/content-providers/feature';
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';

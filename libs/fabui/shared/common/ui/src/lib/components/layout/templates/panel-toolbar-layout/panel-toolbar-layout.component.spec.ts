@@ -1,19 +1,24 @@
 jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
-  const { Component, EventEmitter, HostBinding, HostListener, Input, Output } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  const { Component, EventEmitter, HostBinding, HostListener, Input, Output } =
+    jest.requireActual<typeof import('@angular/core')>('@angular/core');
 
   @Component({ selector: 'modus-wc-button', standalone: true, template: '<ng-content></ng-content>' })
   class ModusWcButton {
     @Input() @HostBinding('attr.color') color?: string;
     @Input() @HostBinding('attr.variant') variant?: string;
     @Input() customClass = '';
-    @HostBinding('class') get hostClass() { return this.customClass; }
+    @HostBinding('class') get hostClass() {
+      return this.customClass;
+    }
     @Input() disabled = false;
     @Input() fullWidth = false;
     @Input() pressed = false;
     @Input() shape?: string;
     @Input() size?: string;
     @Input() type?: string;
-    @HostListener('click') _onClick() { this.buttonClick.emit(); }
+    @HostListener('click') _onClick() {
+      this.buttonClick.emit();
+    }
     @Output() buttonClick = new EventEmitter<void>();
   }
 
@@ -60,10 +65,7 @@ class ResizeObserverMock {
   }
 
   emit(width: number, height: number): void {
-    this.callback(
-      [{ contentRect: { width, height } } as ResizeObserverEntry],
-      this as unknown as ResizeObserver
-    );
+    this.callback([{ contentRect: { width, height } } as ResizeObserverEntry], this as unknown as ResizeObserver);
   }
 
   static emitLatest(width: number, height: number): void {
@@ -114,8 +116,7 @@ describe('FabuiPanelToolbarLayoutComponent', () => {
     ResizeObserverMock.instances = [];
     global.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver;
 
-    TestBed.configureTestingModule({
-    });
+    TestBed.configureTestingModule({});
     TestBed.overrideComponent(FabuiPanelToolbarLayoutComponent, {
       set: {
         imports: [
@@ -268,6 +269,44 @@ describe('FabuiPanelToolbarLayoutComponent', () => {
 
       // Assert
       expect(emitted).toEqual([{ id: 'info' }]);
+    });
+  });
+
+  describe('toolBadges and toolTooltips passthrough', () => {
+    it('should default toolBadges to an empty record', () => {
+      const fixture = createComponent();
+      emitHostSize(fixture, breakpointSize('xl'), breakpointSize('xl'));
+
+      expect(fixture.componentInstance.toolBadges()).toEqual({});
+    });
+
+    it('should default toolTooltips to an empty record', () => {
+      const fixture = createComponent();
+      emitHostSize(fixture, breakpointSize('xl'), breakpointSize('xl'));
+
+      expect(fixture.componentInstance.toolTooltips()).toEqual({});
+    });
+
+    it('should expose toolBadges input for passthrough to fabui-toolbar', () => {
+      const fixture = createComponent();
+      emitHostSize(fixture, breakpointSize('xl'), breakpointSize('xl'));
+      const badges: Partial<Record<ToolbarToolId, number>> = { filter: 3 };
+
+      fixture.componentRef.setInput('toolBadges', badges);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.toolBadges()).toEqual(badges);
+    });
+
+    it('should expose toolTooltips input for passthrough to fabui-toolbar', () => {
+      const fixture = createComponent();
+      emitHostSize(fixture, breakpointSize('xl'), breakpointSize('xl'));
+      const tooltips: Partial<Record<ToolbarToolId, string>> = { filter: '2 filter(s) active' };
+
+      fixture.componentRef.setInput('toolTooltips', tooltips);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.toolTooltips()).toEqual(tooltips);
     });
   });
 });

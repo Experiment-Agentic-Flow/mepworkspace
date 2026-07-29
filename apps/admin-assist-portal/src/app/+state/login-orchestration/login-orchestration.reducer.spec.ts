@@ -1,6 +1,10 @@
-import { UserProfile } from "../../models/user-profile.model";
-import { LoadUserProfileFailure, LoadUserProfileSuccess } from "./login-orchestration.actions";
-import { loginOrchestrationInitialState, loginOrchestrationReducer, LoginOrchestrationState } from "./login-orchestration.reducer";
+import { UserProfile } from '../../models/user-profile.model';
+import { LoadUserProfileFailure, LoadUserProfileSuccess } from './login-orchestration.actions';
+import {
+  loginOrchestrationInitialState,
+  loginOrchestrationReducer,
+  LoginOrchestrationState,
+} from './login-orchestration.reducer';
 
 describe('LoginOrchestrationReducer', () => {
   let mockUserProfile = {
@@ -8,7 +12,7 @@ describe('LoginOrchestrationReducer', () => {
     emailAddress: 'test@example.com',
     firstName: 'Test',
     lastName: 'User',
-    userRoleTypes: ['Admin']
+    userRoleTypes: ['Admin'],
   } as UserProfile;
 
   class FakeState implements LoginOrchestrationState {
@@ -38,7 +42,7 @@ describe('LoginOrchestrationReducer', () => {
 
     const action = new LoadUserProfileFailure(null);
     const newState = loginOrchestrationReducer(fake, action);
-    
+
     expect(newState.userProfile).toEqual(null);
   });
 });

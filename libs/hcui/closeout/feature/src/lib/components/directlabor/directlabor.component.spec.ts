@@ -66,7 +66,7 @@ describe('DirectlaborComponent', () => {
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacade },
         { provide: AptrinsicService, useValue: mockAptrinsic },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

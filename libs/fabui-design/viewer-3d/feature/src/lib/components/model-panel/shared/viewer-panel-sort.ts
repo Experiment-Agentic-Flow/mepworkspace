@@ -33,12 +33,11 @@ export const VIEWER_ASSEMBLY_SORT_DIMENSION_OPTIONS: ViewerSortOption[] = [
 
 /** WP lifecycle order for Status sort — ascending walks this list top-to-bottom. */
 const WP_STATUS_RANK: Record<string, number> = {
-  Complete: 0,
+  Completed: 0,
   'In Progress': 1,
-  Ready: 2,
-  Draft: 3,
-  'At Risk': 4,
-  Hold: 5,
+  'Released to Shop': 2,
+  'Ready for Fab': 3,
+  Draft: 4,
 };
 
 const ASSEMBLY_STATUS_ORDER = Object.values(AssemblyStatusType);
@@ -153,8 +152,7 @@ export function sortAssembliesForViewer(
         break;
       case 'status':
         cmpAsc =
-          assemblyStatusRank(a.fabDataAssembly?.assemblyStatus) -
-          assemblyStatusRank(b.fabDataAssembly?.assemblyStatus);
+          assemblyStatusRank(a.fabDataAssembly?.assemblyStatus) - assemblyStatusRank(b.fabDataAssembly?.assemblyStatus);
         if (cmpAsc === 0) cmpAsc = compareStrings(a.name ?? '', b.name ?? '');
         break;
       case 'material':

@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core'
+import { Injectable } from '@angular/core';
 
-@Injectable({ providedIn: "root" })
+@Injectable({ providedIn: 'root' })
 export class CommandInfo {
   entries: CommandInfoEntry[] = [];
 
@@ -15,7 +15,7 @@ export class CommandInfo {
       return command.menuLabel;
     }
 
-    return "";
+    return '';
   }
 
   getButtonLabel(commandName: string): string {
@@ -24,7 +24,7 @@ export class CommandInfo {
       return command.buttonLabel;
     }
 
-    return "";
+    return '';
   }
 
   getTooltip(commandName: string): string {
@@ -34,7 +34,7 @@ export class CommandInfo {
       return command.tooltip;
     }
 
-    return "";
+    return '';
   }
 }
 
@@ -44,4 +44,3 @@ class CommandInfoEntry {
   buttonLabel: string;
   tooltip: string;
 }
-

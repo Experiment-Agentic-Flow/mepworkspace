@@ -51,8 +51,10 @@ describe('FinallaborcalculatorComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [FinallaborcalculatorComponent, MockComponent(FinallabordetailComponent)],
-      providers: [provideTranslocoLocale(), { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        provideZoneChangeDetection()
+      providers: [
+        provideTranslocoLocale(),
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 

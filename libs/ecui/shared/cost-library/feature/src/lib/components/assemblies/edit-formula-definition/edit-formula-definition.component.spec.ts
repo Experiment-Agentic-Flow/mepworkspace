@@ -6,7 +6,16 @@ import { FormulaMetaData, Variable } from '@hcworkspace/ecui/shared/formulas/mod
 import { AssembliesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { UnitOfMeasureAndMetadata, UnitRepository, UnitType } from '@hcworkspace/ecui/shared/units/data-access';
-import { AutoCompleteComponent, InputLabelComponent, KeyboardEventKey, SuggestionSelection, TextInputComponent, TextInputErrorComponent, TextInputLogic, UnitSearchType } from '@hcworkspace/ecui/ui-common';
+import {
+  AutoCompleteComponent,
+  InputLabelComponent,
+  KeyboardEventKey,
+  SuggestionSelection,
+  TextInputComponent,
+  TextInputErrorComponent,
+  TextInputLogic,
+  UnitSearchType,
+} from '@hcworkspace/ecui/ui-common';
 import { UnitBase, UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { CompiledFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
@@ -42,13 +51,13 @@ describe('EditFormulaDefinitionComponent', () => {
   unit.unitTypeId = '2';
   units.uom.push(unit);
   const unitsFromUnitRepository = units.uom.map(
-    dto => new UnitWithCode(dto.code, UnitBase.createUnitBase(dto, units.unitType))
+    (dto) => new UnitWithCode(dto.code, UnitBase.createUnitBase(dto, units.unitType))
   );
 
   const unitRepositoryStub = <any>{
     getUnits: () => {
       return of(unitsFromUnitRepository);
-    }
+    },
   };
 
   const assembliesFacadeStub = <any>{
@@ -59,19 +68,19 @@ describe('EditFormulaDefinitionComponent', () => {
     },
     get updatedAssembly$() {
       return of(undefined);
-    }
+    },
   };
 
   const formulaEngineManagerStub = <any>{
     validateFormula(formula: any) {
       return of([new CompiledFormulaResult()]);
-    }
+    },
   };
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [EditFormulaDefinitionComponent],
       imports: [
+        EditFormulaDefinitionComponent,
         AutoCompleteComponent,
         TextInputErrorComponent,
         InputLabelComponent,
@@ -81,17 +90,17 @@ describe('EditFormulaDefinitionComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       providers: [
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: FormulaEngineManager, useFactory: () => formulaEngineManagerStub },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
   });
 
@@ -104,7 +113,8 @@ describe('EditFormulaDefinitionComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create the component', () => { // COVERAGE_ONLY
+    it('should create the component', () => {
+      // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
@@ -216,7 +226,20 @@ describe('EditFormulaDefinitionComponent', () => {
       component.formulaDefinitionLogic.setInitialValue('hello violet');
       component.onDefinitionFocusOut();
 
-      expect(component.onChanges.emit).toHaveBeenCalledWith(expect.objectContaining({ formulaDefinition: 'hello violet' }));
+      expect(component.onChanges.emit).toHaveBeenCalledWith(
+        expect.objectContaining({ formulaDefinition: 'hello violet' })
+      );
+    });
+
+    it('should emit an empty definition and skip caret logic when there is no element', () => {
+      component.formulaDefinitionLogic = new TextInputLogic(); // no value -> newDefinition is ""
+      component.formulaDefinition = 'x'; // different, so `changed` is true
+      component.definitionElement = undefined as any; // the `if (this.definitionElement)` guard is false
+      const spy = jest.spyOn(component.onChanges, 'emit');
+
+      component.onDefinitionFocusOut();
+
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ formulaDefinition: '' }));
     });
   });
 
@@ -308,11 +331,67 @@ describe('EditFormulaDefinitionComponent', () => {
   });
 
   describe('onDefinitionKeydown', () => {
-    it('should return true for handled keydown events', () => { // COVERAGE_ONLY
+    it('should return true for handled keydown events', () => {
+      // COVERAGE_ONLY
       component.formulaDefinitionLogic.setInitialValue('test');
-      expect(component.onDefinitionKeydown({key: "A"} as KeyboardEvent)).toBeTruthy();
-      expect(component.onDefinitionKeydown({key: KeyboardEventKey.ArrowLeft} as KeyboardEvent)).toBeTruthy();
+      expect(component.onDefinitionKeydown({ key: 'A' } as KeyboardEvent)).toBeTruthy();
+      expect(component.onDefinitionKeydown({ key: KeyboardEventKey.ArrowLeft } as KeyboardEvent)).toBeTruthy();
+    });
 
+    it('should extract/replace the variable and reposition the caret on a non-digit key', () => {
+      jest.useFakeTimers();
+      component.definitionElement = {} as HTMLInputElement;
+      jest.spyOn(component, 'getCaretPosition').mockReturnValue({ start: 3, end: 3 });
+      const extractSpy = jest.spyOn(component, 'extractAndReplaceVariable').mockReturnValue(5);
+      const setCaretSpy = jest.spyOn(component as any, 'setCaretPosition').mockImplementation(() => undefined);
+
+      component.onDefinitionKeydown({ key: 'A' } as KeyboardEvent);
+      jest.runAllTimers();
+
+      expect(extractSpy).toHaveBeenCalled();
+      expect(setCaretSpy).toHaveBeenCalledWith(component.definitionElement, 5, 5);
+      jest.useRealTimers();
+    });
+
+    it('should not reposition the caret when no variable is replaced', () => {
+      jest.useFakeTimers();
+      component.definitionElement = {} as HTMLInputElement;
+      jest.spyOn(component, 'getCaretPosition').mockReturnValue({ start: 3, end: 3 });
+      jest.spyOn(component, 'extractAndReplaceVariable').mockReturnValue(-1); // newPos < 0 -> inner setTimeout skipped
+      const setCaretSpy = jest.spyOn(component as any, 'setCaretPosition').mockImplementation(() => undefined);
+
+      component.onDefinitionKeydown({ key: 'A' } as KeyboardEvent);
+      jest.runAllTimers();
+
+      expect(setCaretSpy).not.toHaveBeenCalled();
+      jest.useRealTimers();
+    });
+  });
+
+  describe('set_definitionRowCount', () => {
+    it('should store a truthy row count as its string form', () => {
+      component.set_definitionRowCount = 7;
+      expect(component.definitionRowCount).toBe('7');
+    });
+
+    it('should ignore a falsy row count', () => {
+      component.definitionRowCount = '5';
+      component.set_definitionRowCount = 0;
+      expect(component.definitionRowCount).toBe('5');
+    });
+  });
+
+  describe('onDefinitionFocusOut with caret at end of definition', () => {
+    it('should extract/replace the trailing variable when the caret is at the end', () => {
+      component.formulaDefinitionLogic.setInitialValue('abc');
+      component.formulaDefinition = 'different';
+      component.definitionElement = {} as HTMLInputElement;
+      jest.spyOn(component, 'getCaretPosition').mockReturnValue({ start: 3, end: 3 });
+      const extractSpy = jest.spyOn(component, 'extractAndReplaceVariable').mockReturnValue(3);
+
+      component.onDefinitionFocusOut();
+
+      expect(extractSpy).toHaveBeenCalled();
     });
   });
 
@@ -338,9 +417,13 @@ describe('EditFormulaDefinitionComponent', () => {
       input.selectionStart = undefined;
       input.selectionEnd = undefined;
 
-      expect(component.getCaretPosition(input)).toEqual({start: 0, end: 0});
-      component.setCaretPosition(input,1,2);
+      expect(component.getCaretPosition(input)).toEqual({ start: 0, end: 0 });
+      component.setCaretPosition(input, 1, 2);
       expect(input.selectionStart).toEqual(0);
+    });
+
+    it('should fall back to 0 when selectionStart is null', () => {
+      expect(component.getCaretPosition({ selectionStart: null } as any)).toEqual({ start: 0, end: 0 });
     });
   });
 
@@ -377,6 +460,12 @@ describe('EditFormulaDefinitionComponent', () => {
       component.setVariables = [variable1];
       expect(component.variables.length).toEqual(1);
       expect(component.variables[0].name).toEqual('Var 1');
+    });
+  });
+
+  describe('onFocusUnit', () => {
+    it('should not throw', () => {
+      expect(() => component.onFocusUnit()).not.toThrow();
     });
   });
 

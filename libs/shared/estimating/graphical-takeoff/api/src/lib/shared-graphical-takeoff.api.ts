@@ -1,5 +1,9 @@
 import { Signal } from '@angular/core';
-import { AnnotationGroup, AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  CountTakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import {
@@ -235,7 +239,7 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract drawAndSaveSearchResults(resultsToDraw: ResultsToDraw): void;
 
-   /**
+  /**
    * Draws the search results on the canvas but not save them to the service.
    * @param resultsToDraw - The results to be drawn on the canvas.
    */
@@ -299,6 +303,8 @@ export abstract class SharedGraphicalTakeoffApi {
 
   abstract cancelAllSelectionRectangles(): void;
 
+  abstract selectionRectangleComplete(listName: string, itemId?: string): void;
+
   abstract updateSelectionRectangleStatus(
     status: SelectionRectangleStatus,
     rectangleId: string,
@@ -329,52 +335,10 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract cancelCreateEndpointOnDrawing(): void;
 
   /**
-   * The value indicating if the search text popup is visible.
-   */
-  abstract isSearchTextVisible: Signal<boolean>;
-
-  /**
-   * Toggles the visibility of the search text popup.
-   */
-  abstract toggleSearchText(): void;
-
-  /**
-   * The OCR search result highlights to render on the canvas.
-   * Each entry corresponds to one matching OCR element in the current drawing.
-   */
-  abstract readonly textSearchHighlights: Signal<TextSearchHighlight[]>;
-
-  /**
-   * The zero-based index of the currently active (orange) highlight within `textSearchHighlights`.
-   * -1 means no active highlight.
-   */
-  abstract readonly activeTextHighlightIndex: Signal<number>;
-
-  /**
-   * Applies OCR search result highlights on the canvas for the current drawing.
-   * All highlights are rendered in yellow; the one at `activeIndex` is rendered in orange.
-   *
-   * @param highlights - The bounding-box regions to highlight.
-   * @param activeIndex - Zero-based index of the active highlight (-1 for none).
-   */
-  abstract highlightTextSearchResults(highlights: TextSearchHighlight[], activeIndex: number): void;
-
-  /**
-   * Removes all OCR search highlights from the canvas.
-   */
-  abstract clearTextSearchHighlights(): void;
-
-  /**
    * Resolves a workspace label from pattern coordinates.
    * Returns undefined when no workspace contains the point.
    */
   abstract getWorkspaceLabelByPatternCoords(patternX: number, patternY: number): string | undefined;
-
-  /**
-   * Closes the search text popup if visible, clears all OCR highlights.
-   * No-op if search text is not visible.
-   */
-  abstract closeSearchText(): void;
 
   /**
    * Removes the overlay image from the canvas, if it exists.
@@ -384,17 +348,7 @@ export abstract class SharedGraphicalTakeoffApi {
   /**
    * Completes the auto takeoff process by dispatching clearTakeoffInProgress.
    */
-  abstract completeAutoTakeoff(): void
-}
-
-/**
- * Represents the screen coordinates of a single OCR text match to be highlighted on the canvas.
- */
-export interface TextSearchHighlight {
-  /** [x1, y1, x2, y2, x3, y3, x4, y4] bounding box of the matched OCR element. */
-  boundingBox: [number, number, number, number, number, number, number, number];
-  /** Page number within the drawing on which the element appears. */
-  pageNumber: number;
+  abstract completeAutoTakeoff(): void;
 }
 
 /**

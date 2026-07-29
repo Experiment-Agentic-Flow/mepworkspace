@@ -18,7 +18,7 @@ describe('SharedUserInterfaceMepToolbarModule', () => {
   });
   it('should provide a transloco scope provider that loads the feature translations', () => {
     const translocoScopes = TestBed.inject<any>(TRANSLOCO_SCOPE);
-    expect(translocoScopes[0].scope).toEqual("mepToolbar");
+    expect(translocoScopes[0].scope).toEqual('mepToolbar');
     expect(translocoScopes[0].loader).toBeDefined();
   });
 });

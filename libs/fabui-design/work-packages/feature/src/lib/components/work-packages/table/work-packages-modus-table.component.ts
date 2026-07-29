@@ -16,20 +16,33 @@ import {
   ModusWcIconComponent,
   ModusWcLoaderComponent,
 } from '@hcworkspace/fabui-design/ui-components';
-import { formatDate as formatDateHelper, isPastDue as isPastDueHelper } from '@hcworkspace/fabui-design/shared/util';
+import {
+  formatDate as formatDateHelper,
+  isPastDue as isPastDueHelper,
+  DropdownDismissDirective,
+} from '@hcworkspace/fabui-design/shared/util';
 import {
   WorkPackage,
   WorkPackageStatus,
   STATUS_CONFIG,
   MATERIAL_COLORS,
   Material,
+  isReleasedToShopStatus,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop, WorkArea, ShopStructureService } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackageDepartmentStatusComponent } from '../shared/work-package-department-status.component';
 
 @Component({
   selector: 'fabui-work-packages-modus-table',
   standalone: true,
-  imports: [CommonModule, ModusWcCheckboxComponent, ModusWcIconComponent, ModusWcLoaderComponent],
+  imports: [
+    CommonModule,
+    ModusWcCheckboxComponent,
+    ModusWcIconComponent,
+    ModusWcLoaderComponent,
+    WorkPackageDepartmentStatusComponent,
+    DropdownDismissDirective,
+  ],
   templateUrl: './work-packages-modus-table.component.html',
   styleUrls: ['./work-packages-modus-table.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -134,10 +147,6 @@ export class WorkPackagesModusTableComponent {
         case 'dueDate':
           aVal = a.dueDate ? new Date(a.dueDate).getTime() : 0;
           bVal = b.dueDate ? new Date(b.dueDate).getTime() : 0;
-          break;
-        case 'progress':
-          aVal = a.totalItems ? a.completedItems / a.totalItems : 0;
-          bVal = b.totalItems ? b.completedItems / b.totalItems : 0;
           break;
         default:
           return 0;
@@ -254,8 +263,7 @@ export class WorkPackagesModusTableComponent {
     }
   }
 
-  @HostListener('document:click')
-  onDocumentClick(): void {
+  onStatusDropdownDismissed(): void {
     this.activeStatusDropdown.set(null);
   }
 
@@ -280,9 +288,8 @@ export class WorkPackagesModusTableComponent {
     return MATERIAL_COLORS[material as Material] || '#6b7280';
   }
 
-  getProgress(wp: WorkPackage): number {
-    if (!wp.totalItems) return 0;
-    return Math.round((wp.completedItems / wp.totalItems) * 100);
+  showWorkflowStatus(wp: WorkPackage): boolean {
+    return isReleasedToShopStatus(wp.status);
   }
 
   formatDate = formatDateHelper;

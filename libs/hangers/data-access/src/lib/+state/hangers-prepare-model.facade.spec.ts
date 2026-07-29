@@ -21,11 +21,7 @@ describe('HangersPrepareModelFacade', () => {
     jest.useFakeTimers({ legacyFakeTimers: true });
 
     TestBed.configureTestingModule({
-      providers: [
-        HangersPrepareModelFacade,
-        provideMockStore(),
-        { provide: Actions, useValue: EMPTY }
-      ],
+      providers: [HangersPrepareModelFacade, provideMockStore(), { provide: Actions, useValue: EMPTY }],
     });
 
     facade = TestBed.inject(HangersPrepareModelFacade);
@@ -64,20 +60,20 @@ describe('HangersPrepareModelFacade', () => {
     it('should dispatch PrepareDistributionFailure action with correct parameters', () => {
       const spy = jest.spyOn(store, 'dispatch');
       const issues: Issue[] = [{ id: 'test', issueType: 'Error', affectedEntities: [] }];
-      const issueDefinitions: IssueDefinition[] = [{
-        id: 'test',
-        name: 'Test',
-        longName: 'Test Long',
-        description: 'Test Description',
-        tags: [],
-        definitions: []
-      }];
+      const issueDefinitions: IssueDefinition[] = [
+        {
+          id: 'test',
+          name: 'Test',
+          longName: 'Test Long',
+          description: 'Test Description',
+          tags: [],
+          definitions: [],
+        },
+      ];
 
       facade.dispatchPrepareDistributionFailure(issues, issueDefinitions);
 
-      expect(spy).toHaveBeenCalledWith(
-        prepareActions.PrepareDistributionFailure({ issues, issueDefinitions })
-      );
+      expect(spy).toHaveBeenCalledWith(prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }));
     });
   });
 
@@ -118,9 +114,7 @@ describe('HangersPrepareModelFacade', () => {
 
       facade.dispatchPollUploadModelStatusProgress(status);
 
-      expect(spy).toHaveBeenCalledWith(
-        prepareActions.PollUploadModelStatusProgress({ status })
-      );
+      expect(spy).toHaveBeenCalledWith(prepareActions.PollUploadModelStatusProgress({ status }));
     });
   });
 
@@ -131,9 +125,7 @@ describe('HangersPrepareModelFacade', () => {
 
       facade.dispatchStartDistribution(sessionId);
 
-      expect(spy).toHaveBeenCalledWith(
-        startActions.StartDistribution({ sessionId })
-      );
+      expect(spy).toHaveBeenCalledWith(startActions.StartDistribution({ sessionId }));
     });
   });
 

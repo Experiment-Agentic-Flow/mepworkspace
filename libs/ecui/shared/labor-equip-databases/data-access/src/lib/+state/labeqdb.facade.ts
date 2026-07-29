@@ -2,7 +2,18 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { LabEqDbsPartialState } from './lab-eq-dbs-partial-state.interface';
 import { LabEqDbsQuery } from './labeqdb.selectors';
-import { DuplicateLabEqDb, RestoreLabEqDb, ClearLabEqDbUpdateError, LabEqDbHardDelete, ClearRestoredLabEqDb, ClearDeletedLabEqDb, ClearLabEqDb, ClearDuplicatedLabEqDb, ClearCreatedLabEqDb, ClearUpdatedLabEqDb } from './labeqdb.actions';
+import {
+  DuplicateLabEqDb,
+  RestoreLabEqDb,
+  ClearLabEqDbUpdateError,
+  LabEqDbHardDelete,
+  ClearRestoredLabEqDb,
+  ClearDeletedLabEqDb,
+  ClearLabEqDb,
+  ClearDuplicatedLabEqDb,
+  ClearCreatedLabEqDb,
+  ClearUpdatedLabEqDb,
+} from './labeqdb.actions';
 import { LabEqDbDto, LabEqType } from '../models/dto/lab-eq-db-dto';
 import * as LabEqActions from './labeqdb.actions';
 import { LabEqTradeDto } from '../models/dto/lab-eq-trade-dto';
@@ -63,6 +74,8 @@ export class LabEqDbsFacade {
   rateTableError$ = this.store.pipe(select(LabEqDbsQuery.getRateTableError));
   getCreatedRateTable$ = this.store.pipe(select(LabEqDbsQuery.getCreatedRateTable));
   createdRateTableId$ = this.store.pipe(select(LabEqDbsQuery.getRateTableCreatedId));
+  pendingColumnOps$ = this.store.pipe(select(LabEqDbsQuery.getPendingColumnOps));
+  columnOperationsFailed$ = this.store.pipe(select(LabEqDbsQuery.getColumnOperationsFailed));
   getUpdatedRateTable$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedRateTable));
   getUpdatedRateTableSettings$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedRateTableSettings));
   updateRateTableError$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedRateTableError));
@@ -79,7 +92,7 @@ export class LabEqDbsFacade {
   updateRateTableMemberError$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedRateTableMemberError));
   deletedRateTableMembers$ = this.store.pipe(select(LabEqDbsQuery.getDeletedRateTableMembers));
 
-  constructor(private store: Store<LabEqDbsPartialState>) { }
+  constructor(private store: Store<LabEqDbsPartialState>) {}
 
   loadAllLabEqDbs() {
     this.store.dispatch(LabEqActions.LoadLabEqDbs());
@@ -95,19 +108,19 @@ export class LabEqDbsFacade {
 
   // Reducer needs dto to merge updated w/ existing ones
   updateLabEqDb(dto: LabEqDbDto) {
-    this.store.dispatch(LabEqActions.LabEqDbUpdate({ payload: dto}));
+    this.store.dispatch(LabEqActions.LabEqDbUpdate({ payload: dto }));
   }
 
   deleteLabEqDb(id: string) {
-    this.store.dispatch(LabEqActions.LabEqDbDelete({ id }))
+    this.store.dispatch(LabEqActions.LabEqDbDelete({ id }));
   }
 
   //Trades
   loadAllTrades(databaseId: string) {
-    this.store.dispatch(LabEqActions.LoadTrades({payload: databaseId}));
+    this.store.dispatch(LabEqActions.LoadTrades({ payload: databaseId }));
   }
   createTrade(Trade: LabEqTradeDto) {
-    this.store.dispatch(LabEqActions.CreateTrade({payload:Trade}));
+    this.store.dispatch(LabEqActions.CreateTrade({ payload: Trade }));
   }
 
   updateTrade(dto: LabEqTradeDto) {
@@ -115,7 +128,7 @@ export class LabEqDbsFacade {
   }
 
   deleteTrade(id: string) {
-    this.store.dispatch(LabEqActions.TradeDelete({ id }))
+    this.store.dispatch(LabEqActions.TradeDelete({ id }));
   }
 
   duplicateLabEqDb(id: string) {
@@ -159,7 +172,7 @@ export class LabEqDbsFacade {
   }
 
   loadAllCrews(databaseId: string) {
-    this.store.dispatch(LabEqActions.LoadCrews({payload: databaseId}));
+    this.store.dispatch(LabEqActions.LoadCrews({ payload: databaseId }));
   }
 
   createCrew(LabEqCrew: LabEqCrewDto) {
@@ -176,7 +189,7 @@ export class LabEqDbsFacade {
 
   //BlendedRateTable
   loadBlendedRateTable(databaseId: string) {
-    this.store.dispatch(LabEqActions.LoadBlendedRateTable({ payload: databaseId}));
+    this.store.dispatch(LabEqActions.LoadBlendedRateTable({ payload: databaseId }));
   }
 
   createBlendedRateTable(blendedRateTable: LabEqBlendedRateTableDto) {
@@ -193,7 +206,7 @@ export class LabEqDbsFacade {
 
   //RateTables
   loadAllRateTables(databaseId: string) {
-    this.store.dispatch(LabEqActions.LoadRateTables({payload: databaseId}));
+    this.store.dispatch(LabEqActions.LoadRateTables({ payload: databaseId }));
   }
 
   setSelectedRateTableId(id: string) {
@@ -212,10 +225,9 @@ export class LabEqDbsFacade {
     this.store.dispatch(LabEqActions.RateTableDelete({ id }));
   }
 
-
   //RateTableMembers
   loadAllRateTableMembers(rateTableId: string) {
-    this.store.dispatch(LabEqActions.LoadRateTableMembers({payload: rateTableId}));
+    this.store.dispatch(LabEqActions.LoadRateTableMembers({ payload: rateTableId }));
   }
 
   createRateTableMembers(LabEqRateTableMember: LabEqRateTableMemberDto) {
@@ -227,7 +239,7 @@ export class LabEqDbsFacade {
   }
 
   deleteRateTableMembersById(ids: string[]) {
-    this.store.dispatch(LabEqActions.RateTableMembersDelete({ids}));
+    this.store.dispatch(LabEqActions.RateTableMembersDelete({ ids }));
   }
 
   // BaseRateColumn

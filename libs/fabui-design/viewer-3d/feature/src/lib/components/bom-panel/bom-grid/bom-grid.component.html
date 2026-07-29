@@ -1,71 +1,119 @@
 <!-- BOM Grid Component -->
 <div class="bom-grid-container">
-  <!-- Toolbar -->
-  <div class="bom-toolbar">
-    <!-- Search Input (always visible) -->
-    <div class="search-row">
-      <modus-wc-text-input
-        class="search-input"
-        placeholder="Search by part #, name, material..."
-        [value]="searchTerm()"
-        (inputChange)="onSearchChange($event)"
-        [includeSearch]="true"
-        [includeClear]="true"
-        size="sm"
-      >
-      </modus-wc-text-input>
-
-      <!-- Quick action buttons -->
-      <div class="quick-actions">
-        <!-- Column Chooser Button -->
-        <modus-wc-button
-          variant="borderless"
-          color="primary"
-          size="sm"
-          shape="square"
-          [attr.aria-label]="'Show/Hide Columns'"
-          (buttonClick)="toggleColumnChooser()"
-        >
-          <modus-wc-icon name="columns" decorative size="sm"></modus-wc-icon>
-        </modus-wc-button>
-
-        <!-- Export Button -->
-        <modus-wc-button
-          variant="borderless"
-          color="primary"
-          size="sm"
-          shape="square"
-          [attr.aria-label]="'Export to CSV'"
-          (buttonClick)="exportToCSV()"
-        >
-          <modus-wc-icon name="download" decorative size="sm"></modus-wc-icon>
-        </modus-wc-button>
-      </div>
-    </div>
-
-    @if (showLinkTo3DToggle()) {
-      <!-- Options Row -->
-      <div class="options-row">
-        <!-- Link to 3D Toggle -->
-        <div class="option-group">
-          <div class="link-to-3d-content" (mouseenter)="onLinkTo3DMouseEnter()" (mouseleave)="onLinkTo3DMouseLeave()">
-            <modus-wc-tooltip
-              #linkTo3DTooltip
-              content="When on, the BOM shows only items in the 3D model, respects the viewer filter panel, and selection syncs between BOM and viewer. When off, all BOM items are shown unfiltered with no 3D interaction."
-              position="right"
-              [forceOpen]="linkTo3DTooltipVisible()"
+  @if (isProjectDetailsLayout()) {
+    <!-- Project details: filter panel like Work Packages -->
+    <div class="filter-toolbar">
+      <div class="filter-toolbar-main">
+        <div class="filter-toolbar-leading">
+          <div class="search-input-wrapper">
+            <modus-wc-text-input
+              placeholder="Search by part #, name, material..."
+              [value]="searchTerm()"
+              (inputChange)="onSearchChange($event)"
+              [includeSearch]="true"
+              [includeClear]="true"
+              size="md"
             >
-              <div class="link-to-3d-content">
-                <modus-wc-input-label label-text="Link to 3D" size="md"></modus-wc-input-label>
-                <modus-wc-switch size="sm" [value]="autoSelectEnabled()" (inputChange)="onAutoSelectToggle()">
-                </modus-wc-switch>
-              </div>
-            </modus-wc-tooltip>
+            </modus-wc-text-input>
           </div>
         </div>
+
+        <div class="filter-toolbar-trailing">
+          <span
+            class="count-text"
+            [attr.aria-label]="formatFilterCountAriaLabel(filteredItemCount(), totalItemCount(), 'items')"
+          >
+            {{ formatFilterCountDisplay(filteredItemCount(), totalItemCount()) }}
+          </span>
+
+          <modus-wc-button
+            variant="borderless"
+            color="primary"
+            size="sm"
+            shape="square"
+            ariaLabel="Show/Hide Columns"
+            title="Show/Hide Columns"
+            (buttonClick)="toggleColumnChooser()"
+          >
+            <modus-wc-icon [name]="columnChooserIconName()" decorative size="sm"></modus-wc-icon>
+          </modus-wc-button>
+
+          <modus-wc-button
+            variant="borderless"
+            color="primary"
+            size="sm"
+            shape="square"
+            ariaLabel="Export to CSV"
+            title="Export to CSV"
+            (buttonClick)="exportToCSV()"
+          >
+            <modus-wc-icon name="download" decorative size="sm"></modus-wc-icon>
+          </modus-wc-button>
+        </div>
       </div>
-    }
-  </div>
+    </div>
+  } @else {
+    <!-- Viewer / focus / pop-out: original compact toolbar -->
+    <div class="bom-toolbar">
+      <div class="search-row">
+        <modus-wc-text-input
+          class="search-input"
+          placeholder="Search by part #, name, material..."
+          [value]="searchTerm()"
+          (inputChange)="onSearchChange($event)"
+          [includeSearch]="true"
+          [includeClear]="true"
+          size="sm"
+        >
+        </modus-wc-text-input>
+
+        <div class="quick-actions">
+          <modus-wc-button
+            variant="borderless"
+            color="primary"
+            size="sm"
+            shape="square"
+            [attr.aria-label]="'Show/Hide Columns'"
+            (buttonClick)="toggleColumnChooser()"
+          >
+            <modus-wc-icon name="columns" decorative size="sm"></modus-wc-icon>
+          </modus-wc-button>
+
+          <modus-wc-button
+            variant="borderless"
+            color="primary"
+            size="sm"
+            shape="square"
+            [attr.aria-label]="'Export to CSV'"
+            (buttonClick)="exportToCSV()"
+          >
+            <modus-wc-icon name="download" decorative size="sm"></modus-wc-icon>
+          </modus-wc-button>
+        </div>
+      </div>
+
+      @if (showLinkTo3DToggle()) {
+        <div class="options-row">
+          <div class="option-group">
+            <div class="link-to-3d-content" (mouseenter)="onLinkTo3DMouseEnter()" (mouseleave)="onLinkTo3DMouseLeave()">
+              <modus-wc-tooltip
+                #linkTo3DTooltip
+                content="When on, the BOM shows only items in the 3D model, respects the viewer filter panel, and selection syncs between BOM and viewer. When off, all BOM items are shown unfiltered with no 3D interaction."
+                position="right"
+                [forceOpen]="linkTo3DTooltipVisible()"
+              >
+                <div class="link-to-3d-content">
+                  <modus-wc-input-label label-text="Link to 3D" size="md"></modus-wc-input-label>
+                  <modus-wc-switch size="sm" [value]="autoSelectEnabled()" (inputChange)="onAutoSelectToggle()">
+                  </modus-wc-switch>
+                </div>
+              </modus-wc-tooltip>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
 
   <!-- Active Filters Chips -->
   @if (hasActiveFilters()) {
@@ -114,52 +162,54 @@
   }
 
   <!-- Summary Bar -->
-  <div class="summary-bar">
-    <div class="summary-item">
-      <span class="summary-value">{{ summary().totalItems | number }}</span>
-      <span class="summary-label">Items</span>
-    </div>
-    <div class="summary-divider"></div>
-    <div class="summary-item">
-      <span class="summary-value">{{ summary().totalQuantity | number }}</span>
-      <span class="summary-label">Total Qty</span>
-    </div>
-    <div class="summary-divider"></div>
-    <div class="summary-item">
-      <span class="summary-value">{{ formatWeight(summary().totalWeight) }}</span>
-      <span class="summary-label">Total Weight</span>
-    </div>
-
-    @if (selectedItems().length > 0) {
+  @if (!isProjectDetailsLayout()) {
+    <div class="summary-bar">
+      <div class="summary-item">
+        <span class="summary-value">{{ summary().totalItems | number }}</span>
+        <span class="summary-label">Items</span>
+      </div>
       <div class="summary-divider"></div>
-      <div class="summary-item selected">
-        <span class="summary-value">{{ selectedItems().length }}</span>
-        <span class="summary-label">Selected</span>
+      <div class="summary-item">
+        <span class="summary-value">{{ summary().totalQuantity | number }}</span>
+        <span class="summary-label">Total Qty</span>
       </div>
-      <div class="selected-actions">
-        <modus-wc-button
-          variant="borderless"
-          color="primary"
-          size="sm"
-          title="Create Assembly from Selected"
-          (buttonClick)="createAssembly()"
-        >
-          <modus-wc-icon name="add_circle" size="sm"></modus-wc-icon>
-          <span>Create Assembly</span>
-        </modus-wc-button>
-        <modus-wc-button
-          variant="borderless"
-          color="primary"
-          size="sm"
-          title="Create Work Package from Selected"
-          (buttonClick)="createWorkPackage()"
-        >
-          <modus-wc-icon name="folder_new" size="sm"></modus-wc-icon>
-          <span>Create Work Package</span>
-        </modus-wc-button>
+      <div class="summary-divider"></div>
+      <div class="summary-item">
+        <span class="summary-value">{{ formatWeight(summary().totalWeight) }}</span>
+        <span class="summary-label">Total Weight</span>
       </div>
-    }
-  </div>
+
+      @if (selectedItems().length > 0) {
+        <div class="summary-divider"></div>
+        <div class="summary-item selected">
+          <span class="summary-value">{{ selectedItems().length }}</span>
+          <span class="summary-label">Selected</span>
+        </div>
+        <div class="selected-actions">
+          <modus-wc-button
+            variant="borderless"
+            color="primary"
+            size="sm"
+            title="Create Assembly from Selected"
+            (buttonClick)="createAssembly()"
+          >
+            <modus-wc-icon name="add_circle" size="sm"></modus-wc-icon>
+            <span>Create Assembly</span>
+          </modus-wc-button>
+          <modus-wc-button
+            variant="borderless"
+            color="primary"
+            size="sm"
+            title="Create Work Package from Selected"
+            (buttonClick)="createWorkPackage()"
+          >
+            <modus-wc-icon name="folder_new" size="sm"></modus-wc-icon>
+            <span>Create Work Package</span>
+          </modus-wc-button>
+        </div>
+      }
+    </div>
+  }
 
   <!-- Data Grid -->
   <div class="grid-wrapper">
@@ -180,6 +230,7 @@
       (onRowClick)="onRowClick($event)"
       (onSelectionChanged)="onSelectionChanged($event)"
       (onRowPrepared)="onRowPrepared($event)"
+      (onCellPrepared)="onCellPrepared($event)"
       (onOptionChanged)="onGridOptionChanged($event)"
       (onContentReady)="onContentReady($event)"
     >
@@ -237,7 +288,11 @@
 
       <!-- Summary -->
       <dxo-data-grid-summary>
-        <dxi-data-grid-total-item column="quantity" summaryType="sum" displayFormat="Qty: {0}"></dxi-data-grid-total-item>
+        <dxi-data-grid-total-item
+          column="quantity"
+          summaryType="sum"
+          displayFormat="Qty: {0}"
+        ></dxi-data-grid-total-item>
         <dxi-data-grid-total-item
           column="totalWeight"
           summaryType="sum"
@@ -298,7 +353,14 @@
       >
       </dxi-data-grid-column>
 
-      <dxi-data-grid-column dataField="quantity" caption="Qty" dataType="number" [width]="80" [minWidth]="70" alignment="right">
+      <dxi-data-grid-column
+        dataField="quantity"
+        caption="Qty"
+        dataType="number"
+        [width]="80"
+        [minWidth]="70"
+        alignment="left"
+      >
       </dxi-data-grid-column>
 
       <dxi-data-grid-column dataField="size" caption="Size" [width]="100" [minWidth]="75"> </dxi-data-grid-column>
@@ -309,7 +371,7 @@
         dataType="number"
         [width]="110"
         [minWidth]="100"
-        alignment="right"
+        alignment="left"
         cellTemplate="lengthTemplate"
       >
       </dxi-data-grid-column>
@@ -355,7 +417,7 @@
         dataType="number"
         [width]="120"
         [minWidth]="115"
-        alignment="right"
+        alignment="left"
         cellTemplate="totalWeightTemplate"
       >
       </dxi-data-grid-column>
@@ -372,7 +434,13 @@
       >
       </dxi-data-grid-column>
 
-      <dxi-data-grid-column dataField="spoolName" caption="Assembly" [width]="130" [minWidth]="120" [allowGrouping]="true">
+      <dxi-data-grid-column
+        dataField="spoolName"
+        caption="Assembly"
+        [width]="130"
+        [minWidth]="120"
+        [allowGrouping]="true"
+      >
       </dxi-data-grid-column>
 
       <dxi-data-grid-column
@@ -415,9 +483,16 @@
       >
       </dxi-data-grid-column>
 
-      <dxi-data-grid-column dataField="upcCode" caption="UPC Code" [width]="140" [minWidth]="120" [visible]="false"> </dxi-data-grid-column>
+      <dxi-data-grid-column dataField="upcCode" caption="UPC Code" [width]="140" [minWidth]="120" [visible]="false">
+      </dxi-data-grid-column>
 
-      <dxi-data-grid-column dataField="alpriserCode" caption="Alpriser Code" [width]="140" [minWidth]="120" [visible]="false">
+      <dxi-data-grid-column
+        dataField="alpriserCode"
+        caption="Alpriser Code"
+        [width]="140"
+        [minWidth]="120"
+        [visible]="false"
+      >
       </dxi-data-grid-column>
 
       <dxi-data-grid-column
@@ -463,7 +538,14 @@
       >
       </dxi-data-grid-column>
 
-      <dxi-data-grid-column dataField="zone" caption="Zone" [width]="80" [minWidth]="70" [visible]="false" [allowGrouping]="true">
+      <dxi-data-grid-column
+        dataField="zone"
+        caption="Zone"
+        [width]="80"
+        [minWidth]="70"
+        [visible]="false"
+        [allowGrouping]="true"
+      >
       </dxi-data-grid-column>
 
       <dxi-data-grid-column

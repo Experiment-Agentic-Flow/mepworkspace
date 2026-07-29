@@ -9,7 +9,7 @@ import {
   Supplier,
   WorkBreakDown,
   Paginated,
-  BatchResponse
+  BatchResponse,
 } from '@hcworkspace/sxui/procurement-projects/model';
 import * as SxuiProjectsActions from './projects.actions';
 import { reducer, SxuiProjectsState } from './projects.reducer';
@@ -21,19 +21,19 @@ describe('Projects Reducer', () => {
       {
         id: 'erpProjectId-1',
         name: 'erpProjectName-1',
-        erpJobCode: 'erpProjectCode-1'
+        erpJobCode: 'erpProjectCode-1',
       },
       {
         id: 'erpProjectId-2',
         name: 'erpProjectName-2',
-        erpJobCode: 'erpProjectCode-2'
-      }
-  ] as ErpProjectResponse[],
+        erpJobCode: 'erpProjectCode-2',
+      },
+    ] as ErpProjectResponse[],
     pageNumber: 1,
     pageSize: 2,
     totalItems: 2,
-    totalPages: 1
-  } as Paginated<ErpProjectResponse>
+    totalPages: 1,
+  } as Paginated<ErpProjectResponse>;
 
   const mockBomLine = {
     id: 'id',
@@ -45,48 +45,46 @@ describe('Projects Reducer', () => {
         id: 'orderLine-id',
         isDeleted: false,
         orderId: 'order-id',
-        quantity: 1
-      } as OrderLineModel
+        quantity: 1,
+      } as OrderLineModel,
     ] as OrderLineModel[],
     pricing: {
       uomQuantity: 1,
       sourcePrice: 10,
       supplierPrice: 1000,
-      unitPrice: 1000
+      unitPrice: 1000,
     } as Pricing,
     product: {
       description: 'description',
       manufacturerName: 'manufacturer-name',
       type: 'type',
-      size: 'size'
+      size: 'size',
     } as Product,
     quantity: 20,
     references: [
       {
         source: 'source',
-        identifier: 'identifier'
-      } as CrossReference
+        identifier: 'identifier',
+      } as CrossReference,
     ] as CrossReference[],
     supplier: {
       id: 'supplier-id',
       name: 'supplier-name',
-      accountNumber: 'account-number'
+      accountNumber: 'account-number',
     } as Supplier,
     workBreakdown: {
       phase: 'phase',
-      costCode: 'costCode'
-    } as WorkBreakDown
-  } as BomLineResponse
+      costCode: 'costCode',
+    } as WorkBreakDown,
+  } as BomLineResponse;
 
   const mockBomLines = {
     itemCount: 1,
-    items: [
-      mockBomLine
-  ] as BomLineResponse[],
+    items: [mockBomLine] as BomLineResponse[],
     pageNumber: 1,
     pageSize: 1,
     totalItems: 1,
-    totalPages: 1
+    totalPages: 1,
   } as Paginated<BomLineResponse>;
 
   const mockBom1 = {
@@ -98,18 +96,16 @@ describe('Projects Reducer', () => {
     createdBy: 'John',
     lastUpdatedDate: new Date(),
     projectId: 'id',
-    projectName: undefined
+    projectName: undefined,
   } as BomModel;
 
   const mockBoms = {
     itemCount: 1,
-    items: [
-      mockBom1,
-  ] as BomModel[],
+    items: [mockBom1] as BomModel[],
     pageNumber: 1,
     pageSize: 1,
     totalItems: 1,
-    totalPages: 1
+    totalPages: 1,
   } as Paginated<BomModel>;
 
   const mockBomLinesBatch = {
@@ -119,18 +115,18 @@ describe('Projects Reducer', () => {
     items: [
       {
         identifier: mockBomLine.id,
-        item: mockBomLine
-      }
-    ]
+        item: mockBomLine,
+      },
+    ],
   } as BatchResponse<BomLineResponse>;
 
-  const emptyBoms = {...mockBoms, items: []}
+  const emptyBoms = { ...mockBoms, items: [] };
 
   describe('load boms ', () => {
     it('Should set bomList on loadBomsSuccess action', () => {
       const initialState = {
         boms: undefined,
-        projects: [{ id: 'id', projectName: 'test' }]
+        projects: [{ id: 'id', projectName: 'test' }],
       };
       const bomsResponse = mockBoms;
       const action = SxuiProjectsActions.loadBomsSuccess({ boms: bomsResponse });
@@ -145,7 +141,7 @@ describe('Projects Reducer', () => {
     it('Should set boms and the projectName for each bom on loadBomsSuccess action', () => {
       const initialState = {
         boms: mockBoms,
-        projects: [{ id: 'id', projectName: 'test' }]
+        projects: [{ id: 'id', projectName: 'test' }],
       };
       const bomsResponse = mockBoms;
       const action = SxuiProjectsActions.loadBomsSuccess({ boms: bomsResponse });
@@ -160,7 +156,7 @@ describe('Projects Reducer', () => {
     it('should assign empty list of boms when loadBoms return undefined', () => {
       const initialState = {
         boms: undefined,
-        projects: [{ id: 'id', projectName: 'test' }]
+        projects: [{ id: 'id', projectName: 'test' }],
       };
 
       const action = SxuiProjectsActions.loadBomsSuccess({ boms: undefined });
@@ -207,7 +203,7 @@ describe('Projects Reducer', () => {
         selectedBom: undefined,
       };
 
-      const selectedBom = { name: 'selected-bom'} as any;
+      const selectedBom = { name: 'selected-bom' } as any;
       const action = SxuiProjectsActions.bomSelected(selectedBom);
       const result = reducer(initialState as any, action);
 
@@ -246,7 +242,7 @@ describe('Projects Reducer', () => {
   describe('Bom unloaded ', () => {
     it('Should set the selected bom to be null', () => {
       const initialState = {
-        selectedBom: { name: 'selected-bom'} as any,
+        selectedBom: { name: 'selected-bom' } as any,
       };
 
       const action = SxuiProjectsActions.bomUnloaded();
@@ -263,7 +259,7 @@ describe('Projects Reducer', () => {
 
       const initialState = {
         boms: bomsResponse,
-        selectedBom: selectedBom
+        selectedBom: selectedBom,
       };
 
       const action = SxuiProjectsActions.loadErpRegistrationsSuccess();
@@ -316,7 +312,7 @@ describe('Projects Reducer', () => {
 
       const result = reducer(
         <SxuiProjectsState>{
-          bomLines: mockBomLines
+          bomLines: mockBomLines,
         },
         action
       );
@@ -353,14 +349,14 @@ describe('Projects Reducer', () => {
             {
               id: 'id-1',
               catalog: '123',
-              quantity: 1
-            } as BomLineResponse
-        ] as BomLineResponse[],
+              quantity: 1,
+            } as BomLineResponse,
+          ] as BomLineResponse[],
           pageNumber: 1,
           pageSize: 1,
           totalItems: 1,
-          totalPages: 1
-        } as Paginated<BomLineResponse>
+          totalPages: 1,
+        } as Paginated<BomLineResponse>,
       };
 
       const action = SxuiProjectsActions.loadBomLinesBatchSuccess({ batchResponse: mockBomLinesBatch });
@@ -383,14 +379,14 @@ describe('Projects Reducer', () => {
             {
               id: 'id',
               catalog: '123',
-              quantity: 1
-            } as BomLineResponse
-        ] as BomLineResponse[],
+              quantity: 1,
+            } as BomLineResponse,
+          ] as BomLineResponse[],
           pageNumber: 1,
           pageSize: 1,
           totalItems: 1,
-          totalPages: 1
-        } as Paginated<BomLineResponse>
+          totalPages: 1,
+        } as Paginated<BomLineResponse>,
       };
 
       const action = SxuiProjectsActions.loadBomLinesBatchSuccess({ batchResponse: mockBomLinesBatch });
@@ -410,7 +406,7 @@ describe('Projects Reducer', () => {
 
       const result = reducer(
         <SxuiProjectsState>{
-          bomLines: mockBomLines
+          bomLines: mockBomLines,
         },
         action
       );
@@ -434,13 +430,13 @@ describe('Projects Reducer', () => {
   describe('Bom Import Started', () => {
     it('Should set the bomImportStarted flag when the action was triggered', () => {
       const initialState = {
-        bomImportStarted: false
+        bomImportStarted: false,
       };
 
       const action = SxuiProjectsActions.bomImportStarted({ bomImportStarted: true });
       const result = reducer(initialState as any, action);
 
       expect(result.bomImportStarted).toEqual(true);
+    });
   });
-});
 });

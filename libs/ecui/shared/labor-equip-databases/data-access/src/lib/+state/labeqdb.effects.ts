@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { catchError, map, mapTo, mergeMap, switchMap } from 'rxjs/operators';
+import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
 import { LabEqDbDto } from '../models/dto/lab-eq-db-dto';
 import { DatabaseService } from '../services/databases.service';
 import { CrewService } from '../services/crew.service';
@@ -17,7 +17,6 @@ import { LabEqRateTableMemberDto } from '../models/dto/lab-eq-rate-table-member-
 
 @Injectable()
 export class LabEqDbsEffects {
-
   loadLabEqDbs$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LabEqActions.LoadLabEqDbs),
@@ -114,20 +113,21 @@ export class LabEqDbsEffects {
     )
   );
 
-  updateTrade$ = createEffect(()=>
+  updateTrade$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LabEqActions.TradeUpdate),
-      switchMap((_action)=>{
+      switchMap((_action) => {
         return this.tradeService.updateTrade<LabEqTradeDto>(_action.payload).pipe(
-          map((data)=>{
-            return LabEqActions.TradeUpdated({payload: data});
+          map((data) => {
+            return LabEqActions.TradeUpdated({ payload: data });
           }),
-          catchError((error)=>{
+          catchError((error) => {
             return of(LabEqActions.TradeUpdateError(error));
           })
-        )
+        );
       })
-    ));
+    )
+  );
 
   deleteTrade$ = createEffect(() =>
     this.actions$.pipe(
@@ -142,7 +142,8 @@ export class LabEqDbsEffects {
           })
         );
       })
-    ));
+    )
+  );
 
   loadLabEqCrew$ = createEffect(() =>
     this.actions$.pipe(
@@ -407,13 +408,13 @@ export class LabEqDbsEffects {
   addBaseRateColumn$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LabEqActions.BaseRateColumnAdd),
-      switchMap((_action) => {
+      concatMap((_action) => {
         return this.rateTableService.addBaseRate(_action.rateTableId, _action.payload).pipe(
           map((data) => {
             return LabEqActions.BaseRateColumnAdded({ payload: data });
           }),
           catchError((error) => {
-            return of(LabEqActions.BaseRateColumnAddError(error));
+            return of(LabEqActions.BaseRateColumnAddError({ error }));
           })
         );
       })
@@ -423,13 +424,13 @@ export class LabEqDbsEffects {
   removeBaseRateColumn$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LabEqActions.BaseRateColumnRemove),
-      switchMap((_action) => {
+      concatMap((_action) => {
         return this.rateTableService.removeBaseRate(_action.rateTableId, _action.payload).pipe(
           map((data) => {
             return LabEqActions.BaseRateColumnRemoved({ payload: data });
           }),
           catchError((error) => {
-            return of(LabEqActions.BaseRateColumnRemoveError(error));
+            return of(LabEqActions.BaseRateColumnRemoveError({ error }));
           })
         );
       })
@@ -440,13 +441,13 @@ export class LabEqDbsEffects {
   addUserRateColumn$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LabEqActions.UserRateColumnAdd),
-      switchMap((_action) => {
+      concatMap((_action) => {
         return this.rateTableService.addUserRate(_action.rateTableId, _action.payload).pipe(
           map((data) => {
             return LabEqActions.UserRateColumnAdded({ payload: data });
           }),
           catchError((error) => {
-            return of(LabEqActions.UserRateColumnAddError(error));
+            return of(LabEqActions.UserRateColumnAddError({ error }));
           })
         );
       })
@@ -456,13 +457,13 @@ export class LabEqDbsEffects {
   removeUserRateColumn$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LabEqActions.UserRateColumnRemove),
-      switchMap((_action) => {
+      concatMap((_action) => {
         return this.rateTableService.removeUserRate(_action.rateTableId, _action.payload).pipe(
           map((data) => {
             return LabEqActions.UserRateColumnRemoved({ payload: data });
           }),
           catchError((error) => {
-            return of(LabEqActions.UserRateColumnRemoveError(error));
+            return of(LabEqActions.UserRateColumnRemoveError({ error }));
           })
         );
       })
@@ -476,5 +477,5 @@ export class LabEqDbsEffects {
     private crewService: CrewService,
     private blendedRateTableService: BlendedRateTableService,
     private rateTableService: RateTableService
-  ) { }
+  ) {}
 }

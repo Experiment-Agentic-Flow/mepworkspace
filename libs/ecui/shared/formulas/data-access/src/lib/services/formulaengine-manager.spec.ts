@@ -1,5 +1,11 @@
 import { FormulaEngineManager } from './formulaengine-manager';
-import { Formula, Variable, VariableValue, FormulaMetaData, FormulaTools } from '@hcworkspace/ecui/shared/formulas/model';
+import {
+  Formula,
+  Variable,
+  VariableValue,
+  FormulaMetaData,
+  FormulaTools,
+} from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitBase, UnitDto, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { of } from 'rxjs';
@@ -44,7 +50,10 @@ describe('FormulaEngineManager', () => {
 
     formula.variables = [variable1, variable2];
 
-    variableValues = [new VariableValue(variable1.name, 5, variable1.unit), new VariableValue(variable2.name, 8, variable2.unit)];
+    variableValues = [
+      new VariableValue(variable1.name, 5, variable1.unit),
+      new VariableValue(variable2.name, 8, variable2.unit),
+    ];
   });
 
   afterEach(() => {
@@ -53,7 +62,8 @@ describe('FormulaEngineManager', () => {
   });
 
   describe('component creation', () => {
-    it('should be created', () => { // COVERAGE_ONLY
+    it('should be created', () => {
+      // COVERAGE_ONLY
       expect(formulaEngineManager).toBeTruthy();
     });
   });
@@ -128,7 +138,7 @@ describe('FormulaEngineManager', () => {
 
   describe('transformForEval', () => {
     it('should replace all variable names with generated identifiers when transforming for evaluation', () => {
-      const map = FormulaEngineManager.createVariableNameMap(formula.variables.map(v => v.name));
+      const map = FormulaEngineManager.createVariableNameMap(formula.variables.map((v) => v.name));
 
       const formulaTransformed = FormulaEngineManager.transformForEval(formula, formula.variables, map);
 
@@ -141,7 +151,7 @@ describe('FormulaEngineManager', () => {
     });
 
     it('should fall back to the formula variables when the variables param is undefined', () => {
-      const map = FormulaEngineManager.createVariableNameMap(formula.variables.map(v => v.name));
+      const map = FormulaEngineManager.createVariableNameMap(formula.variables.map((v) => v.name));
 
       const result = FormulaEngineManager.transformForEval(formula, undefined, map);
 
@@ -150,7 +160,7 @@ describe('FormulaEngineManager', () => {
     });
 
     it('should treat undefined formula definition as empty string and return without crashing when formulaDefinition is not set', () => {
-      const map = FormulaEngineManager.createVariableNameMap(formula.variables.map(v => v.name));
+      const map = FormulaEngineManager.createVariableNameMap(formula.variables.map((v) => v.name));
       formula.formulaDefinition = undefined;
 
       const result = FormulaEngineManager.transformForEval(formula, formula.variables, map);
@@ -159,7 +169,7 @@ describe('FormulaEngineManager', () => {
     });
 
     it('should return the formula unchanged without throwing when FormulaTools.replaceStrings raises an error', () => {
-      const map = FormulaEngineManager.createVariableNameMap(formula.variables.map(v => v.name));
+      const map = FormulaEngineManager.createVariableNameMap(formula.variables.map((v) => v.name));
       jest.spyOn(FormulaTools, 'replaceStrings').mockImplementation(() => {
         throw new Error('error');
       });
@@ -176,7 +186,9 @@ describe('FormulaEngineManager', () => {
       formula.formulaDefinition = 'null.foo';
       formula.variables = [];
 
-      const result = FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, [], (code: string) => units.find(u => u.code === code));
+      const result = FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, [], (code: string) =>
+        units.find((u) => u.code === code)
+      );
 
       expect(result.errors.length).toBe(1);
       expect(result.errors[0].message).toBeDefined();
@@ -189,7 +201,12 @@ describe('FormulaEngineManager', () => {
       ];
       FormulaEngineManager.unitTesting = true;
 
-      const result = FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(u => u.code === code));
+      const result = FormulaEngineManager.evaluateFormulaLocally(
+        formula,
+        formula.variables,
+        variableValues,
+        (code: string) => units.find((u) => u.code === code)
+      );
 
       expect(result.errors.length).toBe(0);
       expect(result.resultVariableValue).toBeDefined();
@@ -200,7 +217,12 @@ describe('FormulaEngineManager', () => {
       const units = [new UnitWithCode('ft', new UnitBase('feet', 'Length', 'Length', 1, 1))];
       formula.formulaDefinition = ' ';
 
-      const result = FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(u => u.code === code));
+      const result = FormulaEngineManager.evaluateFormulaLocally(
+        formula,
+        formula.variables,
+        variableValues,
+        (code: string) => units.find((u) => u.code === code)
+      );
 
       expect(result.errors.length).toBe(0);
       expect(result.resultVariableValue.value).toBe(0);
@@ -211,7 +233,9 @@ describe('FormulaEngineManager', () => {
       const units = [new UnitWithCode('ft', new UnitBase('feet', 'Length', 'Length', 1, 1))];
       FormulaEngineManager.unitTesting = true;
 
-      const result = FormulaEngineManager.evaluateFormulaLocally(formula, undefined, variableValues, (code: string) => units.find(u => u.code === code));
+      const result = FormulaEngineManager.evaluateFormulaLocally(formula, undefined, variableValues, (code: string) =>
+        units.find((u) => u.code === code)
+      );
 
       expect(result).toBeDefined();
       expect(result.errors.length).toBe(0);
@@ -222,7 +246,33 @@ describe('FormulaEngineManager', () => {
       formula.formulaDefinition = 'Length of Wall 1';
       formula.variables = [variable1];
 
-      const result = FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(u => u.code === code));
+      const result = FormulaEngineManager.evaluateFormulaLocally(
+        formula,
+        formula.variables,
+        variableValues,
+        (code: string) => units.find((u) => u.code === code)
+      );
+
+      expect(result.errors.length).toBe(0);
+      expect(result.resultVariableValue.unit).toBe(formula.unit);
+      expect(result.resultVariableValue.value).toBe(5);
+    });
+
+    it('should treat missing variable value as 0', () => {
+      const units = [new UnitWithCode('ft', new UnitBase('feet', 'Length', 'Length', 1, 1))];
+      let variable3 = new Variable();
+      variable3.name = 'Length of Wall 3';
+      variable3.unit = 'ft';
+
+      formula.formulaDefinition = 'Length of Wall 1 + Length of Wall 3';
+      formula.variables = [variable1, variable3];
+
+      const result = FormulaEngineManager.evaluateFormulaLocally(
+        formula,
+        formula.variables,
+        variableValues,
+        (code: string) => units.find((u) => u.code === code)
+      );
 
       expect(result.errors.length).toBe(0);
       expect(result.resultVariableValue.unit).toBe(formula.unit);
@@ -233,7 +283,12 @@ describe('FormulaEngineManager', () => {
       const units = [new UnitWithCode('ft', new UnitBase('feet', 'Length', 'Length', 1, 1))];
       formula.formulaDefinition = '{';
 
-      const result = FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(u => u.code === code));
+      const result = FormulaEngineManager.evaluateFormulaLocally(
+        formula,
+        formula.variables,
+        variableValues,
+        (code: string) => units.find((u) => u.code === code)
+      );
 
       expect(result.errors.length).toBe(1);
     });
@@ -254,7 +309,9 @@ describe('FormulaEngineManager', () => {
 
       const spy = jest.spyOn(FormulaEngineManager, 'createVariableNameMap');
 
-      FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(u => u.code === code));
+      FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) =>
+        units.find((u) => u.code === code)
+      );
 
       expect(spy).toHaveBeenCalledTimes(0);
     });
@@ -274,7 +331,9 @@ describe('FormulaEngineManager', () => {
 
       const spy = jest.spyOn(FormulaEngineManager, 'createVariableNameMap');
 
-      FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(u => u.code === code));
+      FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) =>
+        units.find((u) => u.code === code)
+      );
 
       expect(spy).toHaveBeenCalledTimes(1);
     });
@@ -291,17 +350,22 @@ describe('FormulaEngineManager', () => {
 
       const spy = jest.spyOn(FormulaEngineManager, 'createVariableNameMap');
 
-      FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.find(u => u.code === code));
+      FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) =>
+        units.find((u) => u.code === code)
+      );
 
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('general', () => {
-    it('coverage', () => { // COVERAGE_ONLY
+    it('coverage', () => {
+      // COVERAGE_ONLY
       const mockFeSvc = <any>{
-        validateFormula: () => of({}), validateFormulas: () => of({}),
-        evaluateFormula: () => of({}), evaluateFormulas: () => of([])
+        validateFormula: () => of({}),
+        validateFormulas: () => of({}),
+        evaluateFormula: () => of({}),
+        evaluateFormulas: () => of([]),
       };
       formulaEngineManager = new FormulaEngineManager(undefined, mockFeSvc);
 
@@ -312,7 +376,9 @@ describe('FormulaEngineManager', () => {
       formula.formulaMetaData = new FormulaMetaData();
       formula.formulaMetaData.errors = ['error'];
       expect(formulaEngineManager.evaluateFormula(formula, variableValues, undefined)).toBeDefined();
-      expect(formulaEngineManager.evaluateFormulas([formula], [variable1, variable2], variableValues, undefined)).toBeDefined();
+      expect(
+        formulaEngineManager.evaluateFormulas([formula], [variable1, variable2], variableValues, undefined)
+      ).toBeDefined();
 
       // else paths/catches
       formulaEngineManager.emptyFormulaEvaluateResult(undefined);

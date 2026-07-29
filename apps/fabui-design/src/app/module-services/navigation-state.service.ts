@@ -34,7 +34,9 @@ export class NavigationStateService implements StateService {
     ]).pipe(
       // Only rebuild when feature flags or visibility flags actually change.
       distinctUntilChanged((prev, curr) => {
-        return JSON.stringify(prev[1]) === JSON.stringify(curr[1]) && JSON.stringify(prev[2]) === JSON.stringify(curr[2]);
+        return (
+          JSON.stringify(prev[1]) === JSON.stringify(curr[1]) && JSON.stringify(prev[2]) === JSON.stringify(curr[2])
+        );
       }),
       map(() => {
         return this.filterMenuByVisibility(this.defaultMenu());
@@ -79,6 +81,14 @@ export class NavigationStateService implements StateService {
           items: [],
           dataProductId: 'workPackages',
         },
+        {
+          id: 'workshopOverview',
+          text: 'Shop Overview',
+          link: '/workshop-overview',
+          icon: 'factory',
+          items: [],
+          dataProductId: 'workshopOverview',
+        },
       ],
       menuBottom: [
         {
@@ -99,6 +109,7 @@ export class NavigationStateService implements StateService {
     settings: 'settingsPage',
     uiComponentsDemo: 'uiComponentsDemo',
     workPackages: 'workPackagesPage',
+    workshopOverview: 'workshopOverview',
   };
 
   private filterMenuByVisibility(menu: MenuOptions): MenuOptions {

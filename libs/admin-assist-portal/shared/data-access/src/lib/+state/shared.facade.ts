@@ -1,11 +1,11 @@
-import { Injectable } from "@angular/core";
-import { OnCancel, OnSubmit, ResetModal, SharedActionTypes, ShowModal } from "./shared.actions";
-import { SharedState } from "./shared.reducer";
-import { Store } from "@ngrx/store";
-import { sharedQuery } from "./shared.selector";
-import { InfoModal } from "../models/info-modal.model";
-import { Actions, ofType } from "@ngrx/effects";
-import { Observable } from "rxjs";
+import { Injectable } from '@angular/core';
+import { OnCancel, OnSubmit, ResetModal, SharedActionTypes, ShowModal } from './shared.actions';
+import { SharedState } from './shared.reducer';
+import { Store } from '@ngrx/store';
+import { sharedQuery } from './shared.selector';
+import { InfoModal } from '@hcworkspace/admin-assist-portal/shared/model';
+import { Actions, ofType } from '@ngrx/effects';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -15,7 +15,10 @@ export class SharedFacade {
   onSubmit$ = this.actions$.pipe(ofType(SharedActionTypes.OnSubmit)) as Observable<void>;
   onCancel$ = this.actions$.pipe(ofType(SharedActionTypes.OnCancel)) as Observable<void>;
 
-  constructor(private store: Store<{ state: SharedState }>, private actions$: Actions) {}
+  constructor(
+    private store: Store<{ state: SharedState }>,
+    private actions$: Actions
+  ) {}
 
   showModal(infoModal: InfoModal) {
     this.store.dispatch(new ShowModal(infoModal));

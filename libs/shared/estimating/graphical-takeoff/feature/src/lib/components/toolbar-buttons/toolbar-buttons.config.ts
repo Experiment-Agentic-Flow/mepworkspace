@@ -6,6 +6,7 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import {
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
@@ -34,6 +35,7 @@ export class ToolbarButtonsConfig {
     private measurementsApi: MeasurementsApi,
     private measurementsFeatures: MeasurementsFeatures,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private textSearchApiService: TextSearchApiService,
     private stateService: StateService,
     private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
     private translocoService: TranslocoService,
@@ -57,6 +59,10 @@ export class ToolbarButtonsConfig {
 
   private readonly isScaleNotSetOrIso$ = this.drawingsApi.activeDrawingScale$.pipe(
     map((scale) => !scale || scale.scaleType === ScaleType.NoScale)
+  );
+
+  private readonly autoCountHighlighted$ = toObservable(
+    computed(() => this.sharedGraphicalTakeoffFacade.rightCanvasPanelData()?.id === 'autoCount')
   );
 
   readonly rectangularWorkspace: ToolbarButtonData = {
@@ -220,13 +226,22 @@ export class ToolbarButtonsConfig {
 
   readonly autoCount: ToolbarButtonData = {
     onClick: () => {
-      this.autocountApi.toggleListingResults();
+      const activeContextType = this.autocountApi.activeContext().type;
+
+      if (
+        activeContextType === AutocountContextType.None ||
+        activeContextType === AutocountContextType.NotifyingAutomatedFound ||
+        activeContextType === AutocountContextType.ReviewingInGrid ||
+        activeContextType === AutocountContextType.ReviewingOnDrawing ||
+        activeContextType === AutocountContextType.AddingMissedSymbols
+      ) {
+        this.autocountApi.toggleListingResults();
+        return;
+      }
+
+      this.sharedGraphicalTakeoffFacade.toggleRightCanvasPanel();
     },
-    isActive$: this.autocountApi.activeContext$.pipe(
-      map((context) => {
-        return context.type === AutocountContextType.ListingResults;
-      })
-    ),
+    isActive$: this.autoCountHighlighted$,
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
     tooltipText$: of(this.translocoService.translate(this.translatePath('autoCount'))),
     icon$: of({ svgSrc: this.assetPath('autoCount.svg') }),
@@ -498,19 +513,18 @@ export class ToolbarButtonsConfig {
 
   readonly pointText: ToolbarButtonData = {
     onClick: () => {
-      const pointText = this.sharedGraphicalTakeoffFacade.pointText();
-      this.sharedGraphicalTakeoffFacade.setPointText(!pointText);
+      this.sharedGraphicalTakeoffFacade.togglePointText();
     },
-    isActive$: this.sharedGraphicalTakeoffFacade.pointText$.pipe(map((isPointTextActive) => isPointTextActive)),
+    isActive$: this.sharedGraphicalTakeoffFacade.isPointTextHidden$.pipe(map((isHidden) => !isHidden)),
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
-    tooltipText$: this.sharedGraphicalTakeoffFacade.pointText$.pipe(
-      map((isPointTextActive) => {
-        return this.translocoService.translate(
-          isPointTextActive
-            ? 'sharedGraphicalTakeoffFeature.canvas.hidePointText'
-            : 'sharedGraphicalTakeoffFeature.canvas.showPointText'
-        );
-      })
+    tooltipText$: this.sharedGraphicalTakeoffFacade.isPointTextHidden$.pipe(
+      map((isHidden) =>
+        this.translocoService.translate(
+          isHidden
+            ? 'sharedGraphicalTakeoffFeature.canvas.showPointText'
+            : 'sharedGraphicalTakeoffFeature.canvas.hidePointText'
+        )
+      )
     ),
     icon$: of({ svgSrc: this.assetPath('pointText.svg') }),
     id: 'canvasToolPointText',
@@ -520,9 +534,9 @@ export class ToolbarButtonsConfig {
 
   readonly searchText: ToolbarButtonData = {
     onClick: () => {
-      this.sharedGraphicalTakeoffFacade.toggleSearchText();
+      this.textSearchApiService.toggleSearchText();
     },
-    isActive$: toObservable(this.sharedGraphicalTakeoffFacade.isSearchTextVisible),
+    isActive$: toObservable(this.textSearchApiService.isSearchTextVisible),
     isDisabled$: of(false),
     tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.searchText')),
     keyboardShortcut: {

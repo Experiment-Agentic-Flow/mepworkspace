@@ -5,30 +5,30 @@
 // spec: specs/est-mep-estimate-trade-service-item-takeoff-length.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import type { IEstimateLineItem } from "../../core/configuration/types";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { EstimatePage } from "../../pages/estimate.page";
+import { test, expect } from '../../fixtures/index';
+import type { IEstimateLineItem } from '../../core/configuration/types';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { EstimatePage } from '../../pages/estimate.page';
 
 /**
- * HON-38343 — Length-based Trade Service item takeoff via UI (with
+ *  — Length-based Trade Service item takeoff via UI (with
  * audit-trail validation).
  *
- * Builds on the takeoff infrastructure introduced in HON-38253 / HON-38322
+ * Builds on the takeoff infrastructure introduced in 
  * (the `sharedTakeoffEstimate` worker-scoped estimate, `EstimatePage`,
  * `AllEstimatesPage`, `AuditTrailGridPage`) and the catalog-search path
- * introduced in HON-38344 (`LibraryTabPage`, `LibraryTakeoffPanelPage`).
+ * introduced in  (`LibraryTabPage`, `LibraryTakeoffPanelPage`).
  *
  * This spec exercises the **length-based catalog search** path of the
  * takeoff flow — distinct from the **count-based catalog search** path
- * covered by `estimate-trade-service-item-takeoff.spec.ts` (HON-38344)
+ * covered by `estimate-trade-service-item-takeoff.spec.ts`
  * and the **custom item create** path covered by
- * `estimate-item-takeoff.spec.ts` (HON-38253) /
- * `estimate-item-takeoff-length.spec.ts` (HON-38322).
+ * `estimate-item-takeoff.spec.ts` /
+ * `estimate-item-takeoff-length.spec.ts`.
  *
  * The item `THHN-2-RED-STR-AL-1000R` is an Aluminum Building Wire in
  * the Trade Service catalog. Unlike the count-based `TP7102` used in
- * HON-38344, this item defaults to "Length Based" in the measure-type
+ * , this item defaults to "Length Based" in the measure-type
  * dropdown. The test verifies:
  *   - The measure-type dropdown defaults to (or is set to) "Length Based".
  *   - The length quantity is entered and committed.
@@ -67,7 +67,7 @@ import { EstimatePage } from "../../pages/estimate.page";
  *   8. (Cleanup) Delete the created line item via API in `afterEach`.
  */
 
-test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", () => {
+test.describe('Estimate Items Tab — Trade Service length-based takeoff (UI)', () => {
   // Same 300 s budget as the sibling takeoff specs. The catalog-search
   // path has slightly different costs than the custom-item path:
   // it adds the provider-config network round-trip + the Topaz search
@@ -95,10 +95,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
   test.afterEach(async ({ estimatesApi }) => {
     if (createdLineItemId && estimateIdForCleanup) {
       try {
-        await estimatesApi.deleteLineItem(
-          estimateIdForCleanup,
-          createdLineItemId
-        );
+        await estimatesApi.deleteLineItem(estimateIdForCleanup, createdLineItemId);
       } catch (e) {
         // `console.error` rather than `console.warn`: CI log dashboards
         // (Bitbucket Pipelines, Jenkins console-log filters, etc.)
@@ -111,14 +108,12 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
         // Logging at error level makes them visible in the same triage
         // pass developers use for genuine test failures. Matches the
         // pattern now in place on every sibling takeoff spec —
-        // `estimate-trade-service-item-takeoff.spec.ts` (HON-38344),
+        // `estimate-trade-service-item-takeoff.spec.ts`,
         // `estimate-item-takeoff.spec.ts`, and
         // `estimate-assembly-takeoff.spec.ts`.
         console.error(
           `[EstimateTradeServiceItemTakeoffLength] Failed to delete line item ${createdLineItemId} ` +
-            `from estimate ${estimateIdForCleanup}: ${
-              e instanceof Error ? e.message : String(e)
-            }`
+            `from estimate ${estimateIdForCleanup}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
@@ -126,8 +121,9 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
     estimateIdForCleanup = undefined;
   });
 
-  test("take off a length-based Trade Service item and verify audit-trail row", async ({
+  test('take off a length-based Trade Service item and verify audit-trail row', async ({
     page,
+    envConfig,
     sharedTakeoffEstimate,
   }) => {
     // Assigned BEFORE any UI step so `afterEach` can still delete the
@@ -136,28 +132,26 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
     // assertion passes (see the dedicated comment near that line).
     estimateIdForCleanup = sharedTakeoffEstimate.estimateId;
 
-    // HON-38343's catalog search target. THHN-2-RED-STR-AL-1000R is a
+    // 's catalog search target. THHN-2-RED-STR-AL-1000R is a
     // length-based Trade Service item (Aluminum Building Wire) —
     // searching by catalog number returns results whose
     // itemDescription is supplied by the catalog, not by the test.
     // We capture that description from the create POST response
     // (below) and use it to match the audit-trail row.
-    const searchTerm = "THHN-2-RED-STR-AL-1000R";
+    const searchTerm = envConfig.testData.tradeServiceLengthCatalogNumber;
     // Numeric constant so fillLength(String(lengthQuantity)) and
     // extraInvariants: { length: lengthQuantity } share a single
     // source of truth — no Number("...") conversion needed.
     const lengthQuantity = 10;
 
     // Step 2 — Land on /all-estimates, wait for the seeded estimate
-    // row, and double-click into it. Same orchestration chain HON-38253
+    // row, and double-click into it. Same orchestration chain 
     // documents in depth; see `estimate-item-takeoff.spec.ts` for the
     // full resolver-cancel rationale and the
     // /all-estimates-vs-/projects choice.
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
     await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);
@@ -169,7 +163,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
     // users, but `ensureProvider` is idempotent so it's safe to call
     // even when the default is already correct.
     const itemsTab = await estimatePage.openLibraryTab();
-    await itemsTab.ensureProvider("Trade Service");
+    await itemsTab.ensureProvider('Trade Service');
 
     // Step 4 — Search for "THHN-2-RED-STR-AL-1000R" and click Search.
     // The POM also waits for the search spinner overlay to retract
@@ -182,7 +176,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
 
     // Step 5b/6 — Register the create-POST listener BEFORE clicking
     // Takeoff so the listener catches the request the Commit click
-    // fires (HON-38228 race-prevention pattern; see HON-38253 spec
+    // fires ( race-prevention pattern; see  spec
     // for the original rationale).
     //
     // Note: the Takeoff click itself only fires a GET against the
@@ -197,7 +191,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
     // (content-details GET → generateLineItem → createLineItem) but
     // does NOT dispatch WBS suggestion actions, so it settles faster
     // than the assembly path (which uses 60 s). Matches the timeout
-    // used by the sibling count-based spec (HON-38344).
+    // used by the sibling count-based spec.
     //
     // The predicate matches on URL + method only, NOT on status —
     // including `resp.status() >= 200 && < 300` would mean a 4xx
@@ -207,8 +201,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
     // (!createResponse.ok())` block below).
     const createLineItemResponse = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) &&
-        resp.request().method() === "POST",
+        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) && resp.request().method() === 'POST',
       { timeout: 30_000 }
     );
 
@@ -231,16 +224,14 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
     await takeoffPanel.clickCommit();
 
     // Unpack the response in two steps so the intent is legible at a
-    // glance (matches the HON-38253 / HON-38322 / HON-38340 / HON-38344
+    // glance (matches the 
     // idiom).
     const createResponse = await createLineItemResponse;
     if (!createResponse.ok()) {
       // Surface the server's real error (validation message, auth
       // hint, etc.) rather than letting a downstream JSON-parse
       // exception consume the failure with a less-useful trace.
-      const body = await createResponse
-        .text()
-        .catch(() => "<unreadable body>");
+      const body = await createResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[EstimateTradeServiceItemTakeoffLength] POST /estimatelineitem/v1/.../components/create ` +
           `returned ${createResponse.status()} ${createResponse.statusText()} — ${body}`
@@ -282,7 +273,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
     // The panel auto-closes once the create succeeds — confirm before
     // moving on so the audit-trail poll is not racing the takeoff
     // panel's animation. (This is a stability gate, not a functional
-    // assertion — the only functional verification HON-38343 needs
+    // assertion — the only functional verification  needs
     // is the audit-trail grid.)
     // 15 s: panel closes synchronously on the success signal from the
     // saga; shorter than the Playwright default (30 s) because no
@@ -311,7 +302,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
     const auditTrail = await estimatePage.openAuditTrailTab();
     await auditTrail.verifyRowFromBackend(created, {
       extraInvariants: {
-        catalog: "Trade Service",
+        catalog: 'Trade Service',
         // For length-based items the grid renders the entered quantity
         // in the "length" column (not "count"). The shared
         // BACKEND_TO_GRID_FIELD mapping routes `quantity → count` and
@@ -321,7 +312,7 @@ test.describe("Estimate Items Tab — Trade Service length-based takeoff (UI)", 
         //
         // count: 0 — the backend returns count: 0 (not null) for
         // length-based components; verified against the POST response
-        // shape during HON-38343 acceptance testing. extraInvariants
+        // shape during  acceptance testing. extraInvariants
         // entries bypass the null-skip gate in verifyRowFromBackend
         // (they go directly into expectedNumericCells — line 783 of
         // audit-trail-grid.page.ts), so 0 is an active assertion.

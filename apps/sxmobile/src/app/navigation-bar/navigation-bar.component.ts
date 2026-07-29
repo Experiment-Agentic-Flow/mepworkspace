@@ -5,10 +5,10 @@ import { combineLatest, Subject, takeUntil } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 
 @Component({
-    selector: 'mep-navigation-bar',
-    templateUrl: './navigation-bar.component.html',
-    styleUrl: './navigation-bar.component.scss',
-    standalone: false
+  selector: 'mep-navigation-bar',
+  templateUrl: './navigation-bar.component.html',
+  styleUrl: './navigation-bar.component.scss',
+  standalone: false,
 })
 export class NavigationBarComponent {
   selectedProjectId: string;
@@ -18,7 +18,7 @@ export class NavigationBarComponent {
   get isQuickListRoute(): boolean {
     return this.router.url === `/quick-list/${this.selectedProjectId}`;
   }
-  
+
   get isRequisitionsRoute(): boolean {
     return this.router.url.includes('requisitions');
   }

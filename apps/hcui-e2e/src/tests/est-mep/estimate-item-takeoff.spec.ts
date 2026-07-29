@@ -5,14 +5,14 @@
 // spec: specs/est-mep-estimate-item-takeoff.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import type { IEstimateLineItem } from "../../core/configuration/types";
-import { AllEstimatesPage } from "../../pages/all-estimates.page";
-import { EstimatePage } from "../../pages/estimate.page";
-import { generateRunId } from "../../utils/run-id";
+import { test, expect } from '../../fixtures/index';
+import type { IEstimateLineItem } from '../../core/configuration/types';
+import { AllEstimatesPage } from '../../pages/all-estimates.page';
+import { EstimatePage } from '../../pages/estimate.page';
+import { generateRunId } from '../../utils/run-id';
 
 /**
- * HON-38253 — Estimate Item Takeoff via UI (with audit-trail validation).
+ *  — Estimate Item Takeoff via UI (with audit-trail validation).
  *
  * Step 1 (Create Estimate via API) is handled by the worker-scoped
  * `sharedTakeoffEstimate` fixture so subsequent takeoff-type tests can
@@ -33,7 +33,7 @@ import { generateRunId } from "../../utils/run-id";
  *      the assertion block below for the full rationale).
  */
 
-test.describe("Estimate Item Takeoff (UI)", () => {
+test.describe('Estimate Item Takeoff (UI)', () => {
   // The takeoff workflow is one Commit cycle plus audit-trail hydration.
   // When this test is the first to use the worker-scoped
   // `sharedTakeoffEstimate` fixture in a worker, it also pays the ~60 s
@@ -66,10 +66,7 @@ test.describe("Estimate Item Takeoff (UI)", () => {
   test.afterEach(async ({ estimatesApi }) => {
     if (createdLineItemId && estimateIdForCleanup) {
       try {
-        await estimatesApi.deleteLineItem(
-          estimateIdForCleanup,
-          createdLineItemId
-        );
+        await estimatesApi.deleteLineItem(estimateIdForCleanup, createdLineItemId);
       } catch (e) {
         // Surface the failure so a stale line item doesn't silently
         // accumulate, but don't fail the test result on cleanup alone.
@@ -85,9 +82,7 @@ test.describe("Estimate Item Takeoff (UI)", () => {
         // `estimate-assembly-takeoff.spec.ts` (suite-wide convention).
         console.error(
           `[EstimateItemTakeoff] Failed to delete line item ${createdLineItemId} ` +
-            `from estimate ${estimateIdForCleanup}: ${
-              e instanceof Error ? e.message : String(e)
-            }`
+            `from estimate ${estimateIdForCleanup}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
@@ -95,10 +90,7 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     estimateIdForCleanup = undefined;
   });
 
-  test("create line item and verify audit-trail row", async ({
-    page,
-    sharedTakeoffEstimate,
-  }) => {
+  test('create line item and verify audit-trail row', async ({ page, sharedTakeoffEstimate }) => {
     // Assigned BEFORE any UI step so `afterEach` can still delete the
     // line item if the test throws during navigation (e.g. the
     // /estimate-takeoff resolver cancels, or the dblclick retries are
@@ -108,15 +100,15 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     estimateIdForCleanup = sharedTakeoffEstimate.estimateId;
 
     const description = `E2E-LineItem-${generateRunId()}`;
-    const initialCount = "5";
+    const initialCount = '5';
     // Pricing / labor inputs — mirror the length-based scenario
     // (`EstimateItemTakeoffLength.spec.ts`) so the count and length tests
     // exercise the same panel surface area. Values are arbitrary but
     // deterministic; the audit-trail assertion below echoes them back.
-    const price = "20";
-    const priceUnit = "100";
-    const labor = "2";
-    const laborUnit = "50";
+    const price = '20';
+    const priceUnit = '100';
+    const labor = '2';
+    const laborUnit = '50';
 
     // Step 2 — Land on `/all-estimates` (the post-login home), wait for
     // the API-seeded estimate row to surface, and double-click it. The
@@ -136,9 +128,7 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     //   completes silently and Angular cancels the navigation.
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    await allEstimatesPage.waitForEstimateRow(
-      sharedTakeoffEstimate.estimateName
-    );
+    await allEstimatesPage.waitForEstimateRow(sharedTakeoffEstimate.estimateName);
     await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);
@@ -148,7 +138,7 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     // Step 3 — Click Create Item, fill description + count + price +
     // price unit + labor + labor unit, Commit. Capture the line-item
     // create POST BEFORE clicking Commit so the listener is registered
-    // before the request fires (same race-prevention pattern HON-38228
+    // before the request fires (same race-prevention pattern 
     // introduced for project creation).
     //
     // The predicate intentionally matches on URL + method only, NOT on
@@ -161,8 +151,7 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     // surfaces the real status + body in the failure message.
     const createLineItemResponse = page.waitForResponse(
       (resp) =>
-        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) &&
-        resp.request().method() === "POST",
+        /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) && resp.request().method() === 'POST',
       { timeout: 30_000 }
     );
 
@@ -187,7 +176,7 @@ test.describe("Estimate Item Takeoff (UI)", () => {
       // (validation message, auth hint, etc.) rather than a downstream
       // JSON-parse exception when the next line tries to read an
       // error-shaped payload as an `IEstimateLineItem`.
-      const body = await createResponse.text().catch(() => "<unreadable body>");
+      const body = await createResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[EstimateItemTakeoff] POST /estimatelineitem/v1/.../components/create returned ` +
           `${createResponse.status()} ${createResponse.statusText()} — ${body}`
@@ -196,7 +185,7 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     const created = (await createResponse.json()) as IEstimateLineItem;
     expect(
       created.id,
-      "POST /estimatelineitem/v1/{estimateId}/components/create must return a line item id for cleanup"
+      'POST /estimatelineitem/v1/{estimateId}/components/create must return a line item id for cleanup'
     ).toBeTruthy();
     // `createdLineItemId` is assigned ONLY after the id-truthy assertion
     // passes — that way the `afterEach` cleanup guard
@@ -209,7 +198,7 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     // The panel auto-closes once the create succeeds — confirm before
     // moving on so the takeoff button isn't hidden behind a stale panel.
     // (This is a stability gate, not a functional assertion — the only
-    //  functional verification HON-38253 needs is the audit-trail grid.)
+    //  functional verification  needs is the audit-trail grid.)
     await expect(createPanel.panel).toBeHidden({ timeout: 15_000 });
 
     // Step 4 — Verify the audit-trail grid was updated. The Create-Item
@@ -254,10 +243,7 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     // path is rare enough that the simpler two-stage structure is
     // worth keeping.
     await expect
-      .poll(
-        async () => auditTrail.rowByDescription(description).count(),
-        { timeout: 30_000 }
-      )
+      .poll(async () => auditTrail.rowByDescription(description).count(), { timeout: 30_000 })
       .toBeGreaterThan(0);
 
     // Text cells — strings the audit-trail template renders verbatim for
@@ -273,16 +259,16 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     // surface immediately in the other test.
     const expectedTextCells: Readonly<Record<string, string>> = {
       itemDescription: description,
-      catalog: "Estimate Items",
-      catalogNumber: "",
-      sizeString: "",
-      "componentProperties.installationType": "",
-      manufacturer: "",
-      "componentProperties.material": "",
-      "componentProperties.color": "",
-      "componentProperties.finish": "",
-      drawingId: "No drawing",
-      origin: "Manual",
+      catalog: 'Estimate Items',
+      catalogNumber: '',
+      sizeString: '',
+      'componentProperties.installationType': '',
+      manufacturer: '',
+      'componentProperties.material': '',
+      'componentProperties.color': '',
+      'componentProperties.finish': '',
+      drawingId: 'No drawing',
+      origin: 'Manual',
     };
 
     // Numeric cells (compared via `Number(...)` so we are resilient to
@@ -335,10 +321,7 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     await expect
       .poll(
         async () => {
-          const snapshot = await auditTrail.getCellValuesForRow(
-            description,
-            allFields
-          );
+          const snapshot = await auditTrail.getCellValuesForRow(description, allFields);
           if (snapshot === null) return null;
           const normalized: Record<string, string | number> = {};
           for (const field of textFields) {
@@ -349,8 +332,7 @@ test.describe("Estimate Item Takeoff (UI)", () => {
             // an empty cell on the count-based row (e.g. the read-only
             // `length` cell) means "no value", which we treat as
             // numeric zero so the diff stays readable.
-            normalized[field] =
-              snapshot[field] === "" ? 0 : Number(snapshot[field]);
+            normalized[field] = snapshot[field] === '' ? 0 : Number(snapshot[field]);
           }
           return normalized;
         },

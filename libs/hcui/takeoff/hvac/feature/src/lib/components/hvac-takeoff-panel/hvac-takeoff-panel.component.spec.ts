@@ -46,7 +46,7 @@ describe('HvacTakeoffPanelComponent', () => {
       providers: [
         { provide: HvacTakeoffFacade, useFactory: () => hvacTakeoffFacade },
         { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

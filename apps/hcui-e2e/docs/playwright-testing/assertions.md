@@ -36,24 +36,19 @@ gets its own poll so partial hydration doesn't fail the whole snapshot.
 
 ```ts
 // Each cell retries through the modal's bind-and-render cycle.
-await expect.poll(async () => editModal.nameInput.inputValue())
-  .toBe(form.name);
-await expect.poll(async () => editModal.descriptionInput.inputValue())
-  .toBe(form.description);
+await expect.poll(async () => editModal.nameInput.inputValue()).toBe(form.name);
+await expect.poll(async () => editModal.descriptionInput.inputValue()).toBe(form.description);
 
 // Audit trail row count.
-await expect.poll(
-  async () => auditTrail.rowByDescription(description).count(),
-  { timeout: 30_000 }
-).toBeGreaterThan(0);
+await expect.poll(async () => auditTrail.rowByDescription(description).count(), { timeout: 30_000 }).toBeGreaterThan(0);
 
 // Audit trail cell text.
-await expect.poll(
-  async () => {
-    const cell = await auditTrail.cellOnRow(description, "itemDescription");
+await expect
+  .poll(async () => {
+    const cell = await auditTrail.cellOnRow(description, 'itemDescription');
     return (await cell.innerText()).trim();
-  }
-).toBe(description);
+  })
+  .toBe(description);
 ```
 
 ## 3. `waitForResponse` BEFORE the action
@@ -66,10 +61,7 @@ request that already happened.
 ```ts
 // Correct ordering.
 const postResponse = page.waitForResponse(
-  (r) =>
-    r.url().includes("/tc/api/2.0/projects") &&
-    r.request().method() === "POST" &&
-    r.ok(),
+  (r) => r.url().includes('/tc/api/2.0/projects') && r.request().method() === 'POST' && r.ok(),
   { timeout: 30_000 }
 );
 await createModal.clickCreate();
@@ -77,7 +69,7 @@ const created = (await (await postResponse).json()) as IProject;
 
 // Wrong — race condition.
 await createModal.clickCreate();
-const postResponse = await page.waitForResponse(/* … */);    // may hang
+const postResponse = await page.waitForResponse(/* … */); // may hang
 ```
 
 Two valid patterns exist in this suite for where the status check
@@ -88,10 +80,7 @@ lives. Pick by failure ergonomics, not by habit.
 
 ```ts
 const postResponse = page.waitForResponse(
-  (r) =>
-    r.url().includes("/tc/api/2.0/projects") &&
-    r.request().method() === "POST" &&
-    r.ok(),
+  (r) => r.url().includes('/tc/api/2.0/projects') && r.request().method() === 'POST' && r.ok(),
   { timeout: 30_000 }
 );
 await createModal.clickCreate();
@@ -112,19 +101,16 @@ e.g. the takeoff-orchestrator create):
 // the test emits a generic 30 s timeout instead of the actual HTTP
 // error.
 const createLineItemResponse = page.waitForResponse(
-  (r) =>
-    /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(r.url()) &&
-    r.request().method() === "POST",
+  (r) => /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(r.url()) && r.request().method() === 'POST',
   { timeout: 60_000 }
 );
 await takeoffPanel.clickCommit();
 
 const response = await createLineItemResponse;
 if (!response.ok()) {
-  const body = await response.text().catch(() => "<unreadable body>");
+  const body = await response.text().catch(() => '<unreadable body>');
   throw new Error(
-    `POST /estimatelineitem/.../components/create returned ` +
-      `${response.status()} ${response.statusText()} — ${body}`
+    `POST /estimatelineitem/.../components/create returned ` + `${response.status()} ${response.statusText()} — ${body}`
   );
 }
 ```
@@ -166,7 +152,7 @@ test.afterEach(async ({ projectsApi }) => {
   }
 });
 
-test("…", async ({ page }) => {
+test('…', async ({ page }) => {
   const post = page.waitForResponse(/* … */);
   await modal.clickCreate();
   const created = (await (await post).json()) as IProject;
@@ -225,7 +211,7 @@ const row = projectsPage.projectByName(name);
 let visible = false;
 for (let attempt = 1; attempt <= 6 && !visible; attempt++) {
   try {
-    await row.waitFor({ state: "visible", timeout: 15_000 });
+    await row.waitFor({ state: 'visible', timeout: 15_000 });
     visible = true;
   } catch {
     if (attempt < 6) await projectsPage.goto();
@@ -245,19 +231,18 @@ the local-typed string:
 
 ```ts
 const expectedServerStart = formatIsoDateAsMmDdYyyy(created.startDate);
-await expect.poll(async () => editModal.startDateInput.inputValue())
-  .toBe(expectedServerStart);
+await expect.poll(async () => editModal.startDateInput.inputValue()).toBe(expectedServerStart);
 ```
 
 The `formatIsoDateAsMmDdYyyy` helper is in `create-project.spec.ts`.
 
 ## 8. Skip vs. fixme vs. fail
 
-| Situation | Use |
-|-----------|-----|
-| Test is logically irrelevant in this run (e.g. browser-specific) | `test.skip(condition, reason)` |
-| Test is implemented but blocked on an external bug; should pass once fixed | `test.fixme(true, "reason")` |
-| Test is currently expected to fail; want to know when it starts passing | `test.fail()` |
+| Situation                                                                  | Use                            |
+| -------------------------------------------------------------------------- | ------------------------------ |
+| Test is logically irrelevant in this run (e.g. browser-specific)           | `test.skip(condition, reason)` |
+| Test is implemented but blocked on an external bug; should pass once fixed | `test.fixme(true, "reason")`   |
+| Test is currently expected to fail; want to know when it starts passing    | `test.fail()`                  |
 
 `test.fixme` is the right call when shipping a partial implementation
 behind a documented blocker — a passing run with a fixme'd test
@@ -337,14 +322,13 @@ insufficient, and surface the new variant here.
 ## 11. Audit-trail row verification — `verifyRowFromBackend`
 
 Section 2 above shows the legacy pattern: a `expect.poll` per cell
-against `AuditTrailGridPage.getCellValuesForRow`. As of HON-38344,
-audit-trail verification has a dedicated, data-driven validator that
+against `AuditTrailGridPage.getCellValuesForRow`. Audit-trail verification has a dedicated, data-driven validator that
 should be the default for any new spec:
 
 ```ts
 const auditTrail = await estimatePage.openAuditTrailTab();
 await auditTrail.verifyRowFromBackend(created, {
-  extraInvariants: { catalog: "Trade Service" },
+  extraInvariants: { catalog: 'Trade Service' },
 });
 
 // Optional, follow-up assertion when the spec also needs the WBS
@@ -362,7 +346,7 @@ the single entry point for row-level audit-trail assertions.
 - **Coverage is driven by `BACKEND_TO_GRID_FIELD`** in
   `src/pages/audit-trail-fields.ts` — the single source of truth for
   which backend fields the validator compares against which grid
-  columns (~20 columns by default for HON-38344). To extend coverage,
+  columns (~20 columns by default). To extend coverage,
   edit that map; do NOT add per-spec inline field lists.
 - **Cardinality guard.** Asserts exactly one matching row exists.
   Catches the "regression that takes off the same item twice"

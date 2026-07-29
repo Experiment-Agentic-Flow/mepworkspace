@@ -7,6 +7,7 @@ import {
 import * as AssemblyTakeoffSelectors from './assembly-takeoff.selectors';
 import { cloneDeep } from 'lodash';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { SpecializedItemContentType } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 describe('Assembly Takeoff Selectors', () => {
   let storeState: AssemblyTakeoffPartialState;
@@ -298,16 +299,6 @@ describe('Assembly Takeoff Selectors', () => {
     });
   });
 
-  describe('getAssemblyNumberOfRuns', () => {
-    it('should return the assembly number of runs', () => {
-      featureState.numberOfRuns = 4;
-
-      const result = AssemblyTakeoffSelectors.getAssemblyNumberOfRuns(storeState);
-
-      expect(result).toEqual(4);
-    });
-  });
-
   describe('getSpecializedAssemblyDescription', () => {
     it('should return the specialized assembly description', () => {
       featureState.specializedAssemblyDescription = 'My specialized description';
@@ -356,34 +347,77 @@ describe('Assembly Takeoff Selectors', () => {
       expect(result).toBeUndefined();
     });
 
-    it('should return selected list item when selectedStageItem is a list', () => {
-      const listItem = { id: 'list-1', contentType: 'List', category: AssemblyCategory.SpecializedWiring } as any;
-      featureState.selectedStageItem = listItem;
-
-      const result = AssemblyTakeoffSelectors.getSelectedSpecializedListItem(storeState);
-
-      expect(result).toEqual(listItem);
-    });
-
-    it('should return undefined when selectedStageItem is not a list', () => {
-      const itemNotList = { id: 'item-1', contentType: 'Item', category: AssemblyCategory.SpecializedWiring } as any;
-      featureState.selectedStageItem = itemNotList;
-
-      const result = AssemblyTakeoffSelectors.getSelectedSpecializedListItem(storeState);
-
-      expect(result).toBeUndefined();
-    });
-
-    it('should return only accessories items without listId', () => {
+    it('should return accessories items with Item contentType', () => {
       featureState.specializedItems = [
-        { id: 'acc-1', category: AssemblyCategory.SpecializedAccessories, listId: undefined },
-        { id: 'acc-2', category: AssemblyCategory.SpecializedAccessories, listId: 'parent-1' },
-        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring },
+        {
+          id: 'acc-1',
+          category: AssemblyCategory.SpecializedAccessories,
+          contentType: SpecializedItemContentType.Item,
+        },
+        {
+          id: 'acc-2',
+          category: AssemblyCategory.SpecializedAccessories,
+          contentType: SpecializedItemContentType.Assembly,
+        },
+        {
+          id: 'acc-3',
+          category: AssemblyCategory.SpecializedAccessories,
+          contentType: SpecializedItemContentType.List,
+        },
+        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring, contentType: SpecializedItemContentType.Item },
       ] as any;
 
       const result = AssemblyTakeoffSelectors.getSpecializedAccessoriesItems(storeState);
 
-      expect(result).toEqual([{ id: 'acc-1', category: AssemblyCategory.SpecializedAccessories, listId: undefined }]);
+      expect(result).toEqual([
+        {
+          id: 'acc-1',
+          category: AssemblyCategory.SpecializedAccessories,
+          contentType: SpecializedItemContentType.Item,
+        },
+        {
+          id: 'acc-2',
+          category: AssemblyCategory.SpecializedAccessories,
+          contentType: SpecializedItemContentType.Assembly,
+        },
+      ]);
+    });
+
+    it('should exclude accessories items with List contentType', () => {
+      featureState.specializedItems = [
+        {
+          id: 'acc-list',
+          category: AssemblyCategory.SpecializedAccessories,
+          contentType: SpecializedItemContentType.List,
+        },
+      ] as any;
+
+      const result = AssemblyTakeoffSelectors.getSpecializedAccessoriesItems(storeState);
+
+      expect(result).toEqual([]);
+    });
+
+    it('should exclude items from other categories even when contentType is Item or Assembly', () => {
+      featureState.specializedItems = [
+        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring, contentType: SpecializedItemContentType.Item },
+        {
+          id: 'wire-2',
+          category: AssemblyCategory.SpecializedWiring,
+          contentType: SpecializedItemContentType.Assembly,
+        },
+      ] as any;
+
+      const result = AssemblyTakeoffSelectors.getSpecializedAccessoriesItems(storeState);
+
+      expect(result).toEqual([]);
+    });
+
+    it('should return empty array when specializedItems is empty', () => {
+      featureState.specializedItems = [];
+
+      const result = AssemblyTakeoffSelectors.getSpecializedAccessoriesItems(storeState);
+
+      expect(result).toEqual([]);
     });
 
     it('should return only wiring items matching selected list id', () => {
@@ -410,6 +444,23 @@ describe('Assembly Takeoff Selectors', () => {
 
       expect(result).toEqual([]);
     });
+
+    it('should keep wiring items for selected item listId when selected stage item is not a list', () => {
+      featureState.selectedStageItem = {
+        id: 'item-1',
+        contentType: 'Item',
+        category: AssemblyCategory.SpecializedWiring,
+        listId: 'list-1',
+      } as any;
+      featureState.specializedItems = [
+        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring, listId: 'list-1' },
+        { id: 'wire-2', category: AssemblyCategory.SpecializedWiring, listId: 'list-2' },
+      ] as any;
+
+      const result = AssemblyTakeoffSelectors.getSpecializedWiringItems(storeState);
+
+      expect(result).toEqual([{ id: 'wire-1', category: AssemblyCategory.SpecializedWiring, listId: 'list-1' }]);
+    });
   });
 
   describe('getAssemblyKey', () => {
@@ -432,76 +483,37 @@ describe('Assembly Takeoff Selectors', () => {
     });
   });
 
-  describe('getSelectedStageHeaderKey', () => {
-    it('should return the selected stage header key', () => {
-      featureState.selectedStageHeaderKey = 'header-key-1';
-
-      const result = AssemblyTakeoffSelectors.getSelectedStageHeaderKey(storeState);
-
-      expect(result).toEqual('header-key-1');
-    });
-
-    it('should return undefined when no stage header key is selected', () => {
-      featureState.selectedStageHeaderKey = undefined;
-
-      const result = AssemblyTakeoffSelectors.getSelectedStageHeaderKey(storeState);
-
-      expect(result).toBeUndefined();
-    });
-  });
-
   describe('getSelectedStageHeader', () => {
-    it('should return undefined when selectedStageHeaderKey is undefined', () => {
+    it('should return undefined when selectedStageHeader is undefined', () => {
       featureState.stageHeaders = {};
-      featureState.selectedStageHeaderKey = undefined;
+      featureState.selectedStageHeader = undefined;
 
       const result = AssemblyTakeoffSelectors.getSelectedStageHeader(storeState);
 
       expect(result).toBeUndefined();
     });
 
-    it('should return the matching stage header when selectedStageHeaderKey is set', () => {
+    it('should return the matching stage header when selectedStageHeader is set', () => {
       const header = {
         headerKey: 'key-1',
         assemblyHeaderId: 'assembly-1',
         description: 'Test header',
         count: 2,
         length: 5,
-        runsToFill: 1,
+        numberOfRuns: 1,
         category: AssemblyCategory.SpecializedAccessories,
         assemblyType: AssemblyType.LengthAndCount,
         totalPrice: 100,
         totalLabor: 50,
         isEditing: false,
+        metadata: {
+          createdDate: new Date(),
+        },
       };
       featureState.stageHeaders = {
         [AssemblyCategory.SpecializedAccessories]: [header as any],
       };
-      featureState.selectedStageHeaderKey = 'key-1';
-
-      const result = AssemblyTakeoffSelectors.getSelectedStageHeader(storeState);
-
-      expect(result).toEqual(header);
-    });
-
-    it('should return undefined when no header matches selectedStageHeaderKey', () => {
-      featureState.stageHeaders = {
-        [AssemblyCategory.SpecializedAccessories]: [{ headerKey: 'other-key' } as any],
-      };
-      featureState.selectedStageHeaderKey = 'non-existent-key';
-
-      const result = AssemblyTakeoffSelectors.getSelectedStageHeader(storeState);
-
-      expect(result).toBeUndefined();
-    });
-
-    it('should search across multiple categories to find the matching header', () => {
-      const header = { headerKey: 'key-wiring', category: AssemblyCategory.SpecializedWiring } as any;
-      featureState.stageHeaders = {
-        [AssemblyCategory.SpecializedAccessories]: [{ headerKey: 'key-acc' } as any],
-        [AssemblyCategory.SpecializedWiring]: [header],
-      };
-      featureState.selectedStageHeaderKey = 'key-wiring';
+      featureState.selectedStageHeader = header as any;
 
       const result = AssemblyTakeoffSelectors.getSelectedStageHeader(storeState);
 
@@ -529,6 +541,42 @@ describe('Assembly Takeoff Selectors', () => {
       const result = AssemblyTakeoffSelectors.getSelectedStageItem(storeState);
 
       expect(result).toEqual(item);
+    });
+  });
+
+  describe('isBaseAssemblyCreated', () => {
+    it('should return false when no base assembly stage headers exist', () => {
+      featureState.stageHeaders = {};
+
+      const result = AssemblyTakeoffSelectors.isBaseAssemblyCreated(storeState);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return true when base assembly stage headers exist', () => {
+      const header = {
+        headerKey: 'key-1',
+        assemblyHeaderId: 'assembly-1',
+        description: 'Test header',
+        count: 2,
+        length: 5,
+        numberOfRuns: 1,
+        category: AssemblyCategory.SpecializedBase,
+        assemblyType: AssemblyType.LengthAndCount,
+        totalPrice: 100,
+        totalLabor: 50,
+        isEditing: false,
+        metadata: {
+          createdDate: new Date(),
+        },
+      };
+      featureState.stageHeaders = {
+        [AssemblyCategory.SpecializedBase]: [header as any],
+      };
+
+      const result = AssemblyTakeoffSelectors.isBaseAssemblyCreated(storeState);
+
+      expect(result).toBe(true);
     });
   });
 });

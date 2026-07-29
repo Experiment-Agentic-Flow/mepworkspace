@@ -11,15 +11,9 @@ import { Expanded } from './expanded';
 import { TestCollectionField } from './test-collection-field';
 import { CostTypeIconUtils } from './cost-type-icon-utils';
 import { ItemRowContainerComponent } from '../ItemRowContainer/ItemRowContainerComponent';
-import {
-  LibraryData as LibraryDataVM
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
-import {
-  CostLibraryItemService,
-  Item,
-  Cost as CostItem
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryItemService, Item, Cost as CostItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { ItemRow, ItemRowCollections } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { of, throwError } from 'rxjs';
@@ -33,18 +27,24 @@ import {
   MoreKeys,
   UiCommonModule,
   SnackbarEntryMessageType,
-  SearchState
+  SearchState,
+  BsComboBoxComponent,
 } from '@hcworkspace/ecui/ui-common';
-import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
+import {
+  ItemFormItemRowComponent,
+  ItemFormGrandRowComponent,
+  ItemFormCostRowComponent,
+} from '@hcworkspace/ecui/shared/components';
 import { Router } from '@angular/router';
 import { TrackableChangeUpdate, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { By } from '@angular/platform-browser';
 
 describe('ItemsContainerComponent', () => {
   let comp: ItemsContainerComponent;
   let fixture: ComponentFixture<ItemsContainerComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const costLibraryServiceStub = <any>{
       delete: () => {},
       update(id, patch) {
@@ -55,13 +55,13 @@ describe('ItemsContainerComponent', () => {
       },
       downloadImage(id) {
         return of('');
-      }
+      },
     };
 
     const routerStub = <any>{
       navigate() {},
       get queryParams() {
-        return of({ costlibraries: undefined })
+        return of({ costlibraries: undefined });
       },
     };
 
@@ -71,7 +71,7 @@ describe('ItemsContainerComponent', () => {
         ItemRowContainerComponent,
         ItemFormItemRowComponent,
         ItemFormGrandRowComponent,
-        ItemFormCostRowComponent
+        ItemFormCostRowComponent,
       ],
       imports: [
         FormsModule,
@@ -80,23 +80,22 @@ describe('ItemsContainerComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
         HttpClientModule,
         ScrollingModule,
         UiCommonModule,
         UtilsCommonModule,
-        RouterTestingModule
+        RouterTestingModule,
       ],
       providers: [
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
         { provide: CostLibraryItemService, useFactory: () => costLibraryServiceStub },
         { provide: Router, useFactory: () => routerStub },
-        provideZoneChangeDetection()
-      ]
-    })
-      .compileComponents();;
+        provideZoneChangeDetection(),
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -257,8 +256,18 @@ describe('ItemsContainerComponent', () => {
       const wbsHierarchies: WbsHierarchy[] = [wbsHierarchy];
 
       const collection: ItemRowCollections = {
-        wbsTypes, wbsHierarchies: wbsHierarchies, costCenters, systemCostTypes: null, keyQuantityTypes: null, labEqDbs: null, labEqCrews: null, labEqLaborRateTables: null, labEqEquipmentRateTables: null, formulas: null, units: null,
-        labEqFleets: []
+        wbsTypes,
+        wbsHierarchies: wbsHierarchies,
+        costCenters,
+        systemCostTypes: null,
+        keyQuantityTypes: null,
+        labEqDbs: null,
+        labEqCrews: null,
+        labEqLaborRateTables: null,
+        labEqEquipmentRateTables: null,
+        formulas: null,
+        units: null,
+        labEqFleets: [],
       };
       let itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
 
@@ -343,7 +352,8 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('deleteItemRow', () => {
-    it('should validate error on delete item row', () => { // COVERAGE_ONLY
+    it('should validate error on delete item row', () => {
+      // COVERAGE_ONLY
       const i = new Item();
       i.code = 'code';
       const item = new ItemRow(i, undefined, undefined);
@@ -459,7 +469,20 @@ describe('ItemsContainerComponent', () => {
       wbsHierarchy.wbsTypes = wbsTypes;
       const wbsHierarchies: WbsHierarchy[] = [wbsHierarchy];
 
-      const collection: ItemRowCollections = { wbsTypes, wbsHierarchies: wbsHierarchies, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
+      const collection: ItemRowCollections = {
+        wbsTypes,
+        wbsHierarchies: wbsHierarchies,
+        costCenters,
+        systemCostTypes: [],
+        keyQuantityTypes: [],
+        labEqDbs: [],
+        labEqCrews: [],
+        labEqFleets: [],
+        labEqLaborRateTables: [],
+        labEqEquipmentRateTables: [],
+        formulas: [],
+        units: [],
+      };
 
       for (let i = 1; i < 4; i++) {
         const itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
@@ -621,7 +644,7 @@ describe('ItemsContainerComponent', () => {
         labEqEquipmentRateTables: null,
         formulas: null,
         units: null,
-        labEqFleets: []
+        labEqFleets: [],
       };
 
       comp.itemRows = new Array();
@@ -644,7 +667,8 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('costCenterRenamed', () => {
-    it('on Renaming Cost Center', () => { // COVERAGE_ONLY
+    it('on Renaming Cost Center', () => {
+      // COVERAGE_ONLY
       const costCenter = new CostCenter();
       costCenter.id = '1';
       costCenter.name = 'cc3';
@@ -691,7 +715,20 @@ describe('ItemsContainerComponent', () => {
       wbsHierarchy.wbsTypes = wbsTypes;
       const wbsHierarchies: WbsHierarchy[] = [wbsHierarchy];
 
-      const collection: ItemRowCollections = { wbsTypes, wbsHierarchies: wbsHierarchies, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
+      const collection: ItemRowCollections = {
+        wbsTypes,
+        wbsHierarchies: wbsHierarchies,
+        costCenters,
+        systemCostTypes: [],
+        keyQuantityTypes: [],
+        labEqDbs: [],
+        labEqCrews: [],
+        labEqFleets: [],
+        labEqLaborRateTables: [],
+        labEqEquipmentRateTables: [],
+        formulas: [],
+        units: [],
+      };
       comp.itemRows = new Array<ItemRow>();
       const itemRow = new ItemRow(item, collection, jobCostCategoryWbsItems);
       comp.itemRows.push(itemRow);
@@ -762,7 +799,20 @@ describe('ItemsContainerComponent', () => {
         jobCostCategoryWbsItems.push(wbs);
       }
 
-      const collection: ItemRowCollections = { wbsTypes, wbsHierarchies: wbsHierarchies, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
+      const collection: ItemRowCollections = {
+        wbsTypes,
+        wbsHierarchies: wbsHierarchies,
+        costCenters,
+        systemCostTypes: [],
+        keyQuantityTypes: [],
+        labEqDbs: [],
+        labEqCrews: [],
+        labEqFleets: [],
+        labEqLaborRateTables: [],
+        labEqEquipmentRateTables: [],
+        formulas: [],
+        units: [],
+      };
       comp.itemRows = new Array();
       for (let i = 1; i < 4; i++) {
         const itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
@@ -780,7 +830,8 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('costCenterSwitched', () => {
-    it('On Switching Cost Center', () => { // COVERAGE_ONLY
+    it('On Switching Cost Center', () => {
+      // COVERAGE_ONLY
       const costCenter = new CostCenter();
       costCenter.id = '1';
       costCenter.name = 'cc';
@@ -824,7 +875,20 @@ describe('ItemsContainerComponent', () => {
       wbsHierarchy.wbsTypes = wbsTypes;
       const wbsHierarchies: WbsHierarchy[] = [wbsHierarchy];
 
-      const collection: ItemRowCollections = { wbsTypes, wbsHierarchies: wbsHierarchies, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
+      const collection: ItemRowCollections = {
+        wbsTypes,
+        wbsHierarchies: wbsHierarchies,
+        costCenters,
+        systemCostTypes: [],
+        keyQuantityTypes: [],
+        labEqDbs: [],
+        labEqCrews: [],
+        labEqFleets: [],
+        labEqLaborRateTables: [],
+        labEqEquipmentRateTables: [],
+        formulas: [],
+        units: [],
+      };
 
       comp.itemRows = new Array<ItemRow>();
       const itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
@@ -867,7 +931,10 @@ describe('ItemsContainerComponent', () => {
       item.libraryId = 'L1';
       const service = TestBed.inject(CostLibraryItemService);
       const itemServiceRestoreSpy = jest.spyOn(service, 'restore').mockReturnValue(of(true) as any);
-      comp.showSnackbar('show', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: item });
+      comp.showSnackbar('show', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, {
+        action: MoreKeys.Delete,
+        item: item,
+      });
       expect(spy).toHaveBeenCalled();
 
       jest.spyOn(comp.fieldChanged, 'emit');
@@ -882,7 +949,8 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('onSnackbarUndo', () => {
-    it('should validate error on duplicating item', () => { // COVERAGE_ONLY
+    it('should validate error on duplicating item', () => {
+      // COVERAGE_ONLY
       const snackBar = TestBed.inject(SnackbarService);
       jest.spyOn(snackBar, 'show');
       const item = new Item();
@@ -1052,13 +1120,33 @@ describe('ItemsContainerComponent', () => {
     });
   });
 
-
   describe('onBrowseByWbsChanged', () => {
     it('should emit browseByWbsHierarchyChanged and update browseByWbsHierarchyId when browse by wbs hierarchy changes', () => {
       const emitSpy = jest.spyOn(comp.browseByWbsHierarchyChanged, 'emit');
       comp.onBrowseByWbsChanged('wbs-1');
       expect(emitSpy).toHaveBeenCalledWith('wbs-1');
       expect(comp.browseByWbsHierarchyId).toBe('wbs-1');
+    });
+
+    it('should call onBrowseByWbsChanged, emit browseByWbsHierarchyChanged, and update browseByWbsHierarchyId when bs-combo-box#organize-by-wbs-items fires onItem', () => {
+      const wbsHierarchy = WbsHierarchy.createSimpleHierarchy('wbs1', 2);
+      comp.wbsHierarchiesAndNone = [wbsHierarchy, comp.wbsItemsBrowser.createNoneWbsHierarchy()];
+      fixture.detectChanges();
+
+      const onBrowseByWbsChangedSpy = jest.spyOn(comp, 'onBrowseByWbsChanged');
+      const emitSpy = jest.spyOn(comp.browseByWbsHierarchyChanged, 'emit');
+
+      const comboDebugEl = fixture.debugElement.query(By.css('#organize-by-wbs-items'));
+      const comboInstance = comboDebugEl.componentInstance as BsComboBoxComponent;
+      comboInstance.onItem.emit('wbs1');
+
+      expect(onBrowseByWbsChangedSpy).toHaveBeenCalledWith('wbs1');
+      expect(emitSpy).toHaveBeenCalledWith('wbs1');
+      expect(comp.browseByWbsHierarchyId).toBe('wbs1');
+      expect(comp.browseByWbsHierarchy).toBe(wbsHierarchy);
+      expect(comp.showingSearchResults).toBe(false);
+      expect(comp.displayedWbsItems.length).toBeGreaterThan(0);
+      expect(comp.leafWbsHierarchyId).toBe(wbsHierarchy.wbsTypes.last().id);
     });
   });
 
@@ -1078,7 +1166,7 @@ describe('ItemsContainerComponent', () => {
     it('should set selectedWbsItem and filter item rows when wbs item is selected', () => {
       const item = new Item();
 
-      comp.library.items = [ item ];
+      comp.library.items = [item];
       item.id = '1';
 
       const selectedWbsItem = new BrowserListWbsItem();
@@ -1144,7 +1232,7 @@ describe('ItemsContainerComponent', () => {
     xit('should browseByWbsChanged', () => {
       const item = new Item();
 
-      comp.library.items = [ item ];
+      comp.library.items = [item];
       item.id = '1';
 
       comp.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy('simple', 2)];
@@ -1175,12 +1263,12 @@ describe('ItemsContainerComponent', () => {
       expect(comp.itemListResultsLabel).toBe('');
       expect(comp.wbsListResultsLabel).toBe('');
 
-      comp.library.items = [ item ];
-      comp.itemRows = [ itemRow ];
+      comp.library.items = [item];
+      comp.itemRows = [itemRow];
       comp.formatListLabels();
       expect(comp.itemListCountLabel).toBe('itemsOrAssembliesBrowser.itemCountAllOfLabel');
 
-      comp.library.items = [ item ];
+      comp.library.items = [item];
       comp.itemRows = [];
       comp.formatListLabels();
       expect(comp.itemListCountLabel).toBe('itemsOrAssembliesBrowser.itemCountOfLabel');
@@ -1216,7 +1304,7 @@ describe('ItemsContainerComponent', () => {
       comp.initializeEmptyState();
       expect(comp.emptyStateData.title).toBe('itemsContainer.noItemsTitle');
 
-      comp.library.items = [ item ];
+      comp.library.items = [item];
       comp.initializeEmptyState();
       expect(comp.emptyStateData.title).toBe('itemsOrAssembliesBrowser.noItemsSelected');
 
@@ -1228,7 +1316,7 @@ describe('ItemsContainerComponent', () => {
       comp.initializeEmptyState();
       expect(comp.emptyStateData.title).toBe('itemsOrAssembliesBrowser.noItemsMatchSearch');
 
-      comp.itemRows = [ itemRow ];
+      comp.itemRows = [itemRow];
       comp.initializeEmptyState();
       expect(comp.emptyStateData.title).toBe('');
     });
@@ -1287,8 +1375,8 @@ describe('ItemsContainerComponent', () => {
 
       const utils = new CostTypeIconUtils(ct);
 
-      let costItems: CostItem[] = [{costType: ct[0]} as CostItem, {costType: ct[4]} as CostItem];
-      let icons = utils.iconsFromCostItemsByCode({ Labor: costItems[0], Other: costItems[1]});
+      let costItems: CostItem[] = [{ costType: ct[0] } as CostItem, { costType: ct[4] } as CostItem];
+      let icons = utils.iconsFromCostItemsByCode({ Labor: costItems[0], Other: costItems[1] });
       expect(icons[0]).toBe(ct[0].iconName);
       expect(icons[1]).toBe('');
       expect(icons[2]).toBe('');
@@ -1302,7 +1390,7 @@ describe('ItemsContainerComponent', () => {
       expect(icons[3]).toBe('');
       expect(icons[4]).toBe(ct[4].iconName);
 
-      const itemRow = { item: { costItemsByCode: { Labor: costItems[0], Other: costItems[1]}}} as unknown as ItemRow;
+      const itemRow = { item: { costItemsByCode: { Labor: costItems[0], Other: costItems[1] } } } as unknown as ItemRow;
 
       comp.costTypeIconUtil = utils;
       comp.setupCostTypesIcons(itemRow);
@@ -1316,8 +1404,7 @@ describe('ItemsContainerComponent', () => {
 
       comp.setupCostTypesText(itemRow);
       const names = itemRow.costTypesText;
-      expect(names).toBe(ct[0].name + ',' + ct[4].name );
+      expect(names).toBe(ct[0].name + ',' + ct[4].name);
     });
   });
-
 });

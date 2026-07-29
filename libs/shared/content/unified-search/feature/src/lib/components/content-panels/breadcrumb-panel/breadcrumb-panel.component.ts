@@ -12,7 +12,7 @@ import { Subject } from 'rxjs';
   templateUrl: './breadcrumb-panel.component.html',
   styleUrls: ['./breadcrumb-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class BreadcrumbPanelComponent extends ContentPanelBase<IBreadcrumbPanelComponent> implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject<void>();

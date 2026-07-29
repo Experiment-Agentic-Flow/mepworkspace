@@ -1,14 +1,14 @@
-import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Project, ProjectPriority } from '@hcworkspace/fabui/projects/models';
-import { ProjectsFilterState } from '@hcworkspace/fabui/projects/models';
 import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
+import { Project, ProjectsFilterState } from '@hcworkspace/fabui/projects/models';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { EMPTY, of } from 'rxjs';
 import enGB from '../../../assets/i18n/en-GB.json';
 import enUS from '../../../assets/i18n/en-US.json';
 import { ProjectsFilterPanelContentComponent } from './projects-filter-panel-content.component';
+import { PICKLIST_SECTION_CONFIG, UNIQUE_SECTION_CONFIG } from './projects-filter-panel-content.config';
 
 // Extended type for test data that may include extra optional fields
 type TestFilterState = ProjectsFilterState & {
@@ -337,22 +337,181 @@ describe('ProjectsFilterPanelContentComponent', () => {
     });
 
     it('should cascade due date range to other section counts', () => {
-      component.onDueDateChanged({
-        dateFrom: '2026-03-01',
-        dateTo: '2026-03-31',
-      });
-      fixture.detectChanges();
+      const statusConfig = PICKLIST_SECTION_CONFIG.find((section) => section.id === 'status');
+      expect(statusConfig).toBeDefined();
 
-      const config = component.filterConfig();
-      const statusSection = config.sections.find((s) => s.id === 'status');
+      const originalSetting = statusConfig!.showZeroCountOptions;
+      statusConfig!.showZeroCountOptions = true;
 
-      const activeOption = statusSection?.options.find((opt) => opt.value === 'active');
-      const onHoldOption = statusSection?.options.find((opt) => opt.value === 'on-hold');
-      const completedOption = statusSection?.options.find((opt) => opt.value === 'completed');
+      try {
+        component.onDueDateChanged({
+          dateFrom: '2026-03-01',
+          dateTo: '2026-03-31',
+        });
+        fixture.detectChanges();
 
-      expect(activeOption?.count).toBe(1);
-      expect(onHoldOption?.count).toBe(0);
-      expect(completedOption?.count).toBe(0);
+        const config = component.filterConfig();
+        const statusSection = config.sections.find((s) => s.id === 'status');
+
+        const activeOption = statusSection?.options.find((opt) => opt.value === 'active');
+        const onHoldOption = statusSection?.options.find((opt) => opt.value === 'on-hold');
+        const completedOption = statusSection?.options.find((opt) => opt.value === 'completed');
+
+        expect(activeOption?.count).toBe(1);
+        expect(onHoldOption?.count).toBe(0);
+        expect(completedOption?.count).toBe(0);
+      } finally {
+        statusConfig!.showZeroCountOptions = originalSetting;
+      }
+    });
+
+    it('should hide zero-count picklist options when section disables zero-count visibility', () => {
+      const statusConfig = PICKLIST_SECTION_CONFIG.find((section) => section.id === 'status');
+      expect(statusConfig).toBeDefined();
+
+      const originalSetting = statusConfig!.showZeroCountOptions;
+      statusConfig!.showZeroCountOptions = false;
+
+      try {
+        component.onDueDateChanged({
+          dateFrom: '2026-03-01',
+          dateTo: '2026-03-31',
+        });
+        fixture.detectChanges();
+
+        const config = component.filterConfig();
+        const statusSection = config.sections.find((section) => section.id === 'status');
+        expect(statusSection).toBeDefined();
+        expect(statusSection?.options.map((option) => option.value)).toEqual(['active']);
+      } finally {
+        statusConfig!.showZeroCountOptions = originalSetting;
+      }
+    });
+
+    it('should keep status accordion visible when hide-zero is enabled and picklist value casing differs', () => {
+      const statusConfig = PICKLIST_SECTION_CONFIG.find((section) => section.id === 'status');
+      expect(statusConfig).toBeDefined();
+
+      const originalSetting = statusConfig!.showZeroCountOptions;
+      statusConfig!.showZeroCountOptions = false;
+
+      try {
+        component.statusPicklist.set([
+          { value: 'Active', label: 'Active' },
+          { value: 'On-Hold', label: 'On Hold' },
+          { value: 'Completed', label: 'Completed' },
+        ]);
+        fixture.detectChanges();
+
+        const config = component.filterConfig();
+        const statusSection = config.sections.find((section) => section.id === 'status');
+
+        expect(statusSection).toBeDefined();
+        expect(statusSection?.options.map((option) => option.value)).toEqual(['Active', 'On-Hold', 'Completed']);
+        expect(statusSection?.options.every((option) => (option.count ?? 0) > 0)).toBe(true);
+      } finally {
+        statusConfig!.showZeroCountOptions = originalSetting;
+      }
+    });
+
+    it('should keep status accordion visible when hide-zero is enabled and delimiters differ', () => {
+      const statusConfig = PICKLIST_SECTION_CONFIG.find((section) => section.id === 'status');
+      expect(statusConfig).toBeDefined();
+
+      const originalSetting = statusConfig!.showZeroCountOptions;
+      statusConfig!.showZeroCountOptions = false;
+
+      try {
+        component.statusPicklist.set([
+          { value: 'active', label: 'Active' },
+          { value: 'on hold', label: 'On Hold' },
+          { value: 'completed', label: 'Completed' },
+        ]);
+        fixture.detectChanges();
+
+        const config = component.filterConfig();
+        const statusSection = config.sections.find((section) => section.id === 'status');
+
+        expect(statusSection).toBeDefined();
+        expect(statusSection?.options.map((option) => option.value)).toEqual(['active', 'on hold', 'completed']);
+        expect(statusSection?.options.every((option) => (option.count ?? 0) > 0)).toBe(true);
+      } finally {
+        statusConfig!.showZeroCountOptions = originalSetting;
+      }
+    });
+
+    it('should keep zero-count picklist options when section enables zero-count visibility', () => {
+      const statusConfig = PICKLIST_SECTION_CONFIG.find((section) => section.id === 'status');
+      expect(statusConfig).toBeDefined();
+
+      const originalSetting = statusConfig!.showZeroCountOptions;
+      statusConfig!.showZeroCountOptions = true;
+
+      try {
+        component.onDueDateChanged({
+          dateFrom: '2026-03-01',
+          dateTo: '2026-03-31',
+        });
+        fixture.detectChanges();
+
+        const config = component.filterConfig();
+        const statusSection = config.sections.find((section) => section.id === 'status');
+        expect(statusSection).toBeDefined();
+        expect(statusSection?.options.map((option) => option.value)).toEqual(['active', 'on-hold', 'completed']);
+      } finally {
+        statusConfig!.showZeroCountOptions = originalSetting;
+      }
+    });
+
+    it('should hide zero-count unique options when section disables zero-count visibility', () => {
+      const tagsConfig = UNIQUE_SECTION_CONFIG.find((section) => section.id === 'tags');
+      expect(tagsConfig).toBeDefined();
+
+      const originalSetting = tagsConfig!.showZeroCountOptions;
+      tagsConfig!.showZeroCountOptions = false;
+
+      mockProjectsService.getProjectGrouping = jest.fn(() =>
+        of({
+          data: [
+            { groupKey: [{ field: 'tags', value: 'urgent' }], itemCount: 2 },
+            { groupKey: [{ field: 'tags', value: 'stale' }], itemCount: 0 },
+          ],
+        })
+      );
+
+      try {
+        component.onSectionExpandedChanged({ sectionId: 'tags', expanded: true });
+        fixture.detectChanges();
+
+        const config = component.filterConfig();
+        const tagsSection = config.sections.find((section) => section.id === 'tags');
+        expect(tagsSection).toBeDefined();
+        expect(tagsSection?.options.map((option) => option.value)).toEqual(['urgent']);
+      } finally {
+        tagsConfig!.showZeroCountOptions = originalSetting;
+      }
+    });
+
+    it('should hide picklist accordion when zero-count options are excluded and no options remain', () => {
+      const statusConfig = PICKLIST_SECTION_CONFIG.find((section) => section.id === 'status');
+      expect(statusConfig).toBeDefined();
+
+      const originalSetting = statusConfig!.showZeroCountOptions;
+      statusConfig!.showZeroCountOptions = false;
+
+      try {
+        component.onDueDateChanged({
+          dateFrom: '2026-05-01',
+          dateTo: '2026-05-31',
+        });
+        fixture.detectChanges();
+
+        const config = component.filterConfig();
+        const statusSection = config.sections.find((section) => section.id === 'status');
+        expect(statusSection).toBeUndefined();
+      } finally {
+        statusConfig!.showZeroCountOptions = originalSetting;
+      }
     });
 
     it('should only show options with matching projects', () => {
@@ -503,11 +662,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
 
       expect(emitSpy).toHaveBeenCalledTimes(1);
       const emittedState = emitSpy.mock.calls[0][0];
-      expect(emittedState.selectedStatus).toEqual([
-        'active',
-        'on-hold',
-        'completed',
-      ]);
+      expect(emittedState.selectedStatus).toEqual(['active', 'on-hold', 'completed']);
     });
 
     it('should deselect all options in a section', () => {

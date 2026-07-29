@@ -19,20 +19,19 @@ import { SystemStateManager } from '../../../../../utils/src/lib/system-state-ma
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { AddToSystemReturnCodes } from '../../models/add-to-system-return-codes';
 
-
 describe('ResultContainerFacade', () => {
   let store: MockStore;
   let facade: ResultContainerFacade;
-  let stateManager = <SystemStateManager><unknown>{
+  let stateManager = <SystemStateManager>(<unknown>{
     getAddFittingModeState: jest.fn(),
-    saveChanges: jest.fn()
-  };
-  let localStorageService = <LocalStorageService><unknown>{
+    saveChanges: jest.fn(),
+  });
+  let localStorageService = <LocalStorageService>(<unknown>{
     localStorageUpdate$: of('test'),
     getStorage: jest.fn().mockReturnValue('testValue'),
-    updateDispatchLocalStorage: jest.fn()
-  }
-  
+    updateDispatchLocalStorage: jest.fn(),
+  });
+
   let addFittingTabFacade = {
     notifySelectorChange: {
       next: jest.fn().mockReturnValue('treeView'),
@@ -41,9 +40,9 @@ describe('ResultContainerFacade', () => {
     },
   };
   let messageService: ReceiveMessageHandler;
-  let messageHandler = <DotNetRequestMessageService><unknown>{
-    sendRequestAsync: jest.fn()
-  };
+  let messageHandler = <DotNetRequestMessageService>(<unknown>{
+    sendRequestAsync: jest.fn(),
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -53,7 +52,7 @@ describe('ResultContainerFacade', () => {
           provide: ReceiveMessageHandler,
           useValue: {
             registerController: jest.fn(() => new AddToSystemReceiveController(localStorageService)),
-          }
+          },
         },
         provideMockStore(),
         { provide: ADD_FITTING_TAB_FACADE_TOKEN, useValue: addFittingTabFacade },
@@ -62,7 +61,7 @@ describe('ResultContainerFacade', () => {
         { provide: SystemStateManager, useValue: stateManager },
       ],
     });
-    
+
     messageService = TestBed.inject(ReceiveMessageHandler);
     stateManager = TestBed.inject(SystemStateManager);
     store = TestBed.inject(MockStore);
@@ -75,10 +74,7 @@ describe('ResultContainerFacade', () => {
   });
 
   it('should select selectTreeViewResultInformation when selectTreeVewResult is called', (done) => {
-    const resultInformation = [
-      {
-      },
-    ];
+    const resultInformation = [{}];
     store.select = jest.fn().mockReturnValue(of(resultInformation));
 
     facade.selectTreeVewResult().subscribe((result) => {
@@ -143,7 +139,8 @@ describe('ResultContainerFacade', () => {
   });
 
   it('should get localStorageUpdate$ when getLocalStorageUpdate is called', (done) => {
-    const localStorageUpdate = 'test'; facade.getLocalStorageUpdate().subscribe((result) => {
+    const localStorageUpdate = 'test';
+    facade.getLocalStorageUpdate().subscribe((result) => {
       expect(result).toEqual(localStorageUpdate);
       done();
     });
@@ -151,7 +148,8 @@ describe('ResultContainerFacade', () => {
 
   it('should get a localStorage item when getLocalStorageItem is called', () => {
     const key = 'testKey';
-    const value = 'testValue'; const result = facade.getLocalStorageItem(key);
+    const value = 'testValue';
+    const result = facade.getLocalStorageItem(key);
     expect(result).toEqual(value);
   });
 
@@ -176,7 +174,7 @@ describe('ResultContainerFacade', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicenseValid: false
+      isLicenseValid: false,
     };
     jest.spyOn(stateManager, 'getAddFittingModeState').mockReturnValue(expectedState);
 
@@ -194,7 +192,7 @@ describe('ResultContainerFacade', () => {
 
     expect(localStorageService.updateDispatchLocalStorage).toHaveBeenCalledWith(key, value);
   });
- 
+
   it('should call messageHandler.sendRequestAsync with correct parameters', () => {
     const itemInfo: ResultInformation = {
       ManufacturerResult: '',
@@ -204,13 +202,15 @@ describe('ResultContainerFacade', () => {
       Path: '',
       Discipline: Discipline.None,
       FittingId: 0,
-      FittingIdNumber: ''
-    }; 
+      FittingIdNumber: '',
+    };
     const selectedSystem = 'system1';
     const selectedCategory = 'category1';
     const isCustomContent = 'custom1';
 
-    const spy = jest.spyOn(messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(AddToSystemReturnCodes.AlreadyExist));
+    const spy = jest
+      .spyOn(messageHandler, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve(AddToSystemReturnCodes.AlreadyExist));
 
     facade.addToSystem(itemInfo, selectedSystem, selectedCategory, isCustomContent);
 

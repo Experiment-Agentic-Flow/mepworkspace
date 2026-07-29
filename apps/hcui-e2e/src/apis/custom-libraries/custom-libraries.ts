@@ -2,14 +2,14 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import type { APIRequestContext, APIResponse } from "@playwright/test";
-import { randomUUID } from "crypto";
+import type { APIRequestContext, APIResponse } from '@playwright/test';
+import { randomUUID } from 'crypto';
 import type {
   ICreateCustomLibraryItemRequest,
   ICreateCustomLibraryListRequest,
   ICustomLibraryItem,
   ICustomLibraryList,
-} from "../../core/configuration/types";
+} from '../../core/configuration/types';
 
 /**
  * Partial `itemProps` overrides accepted by {@link CustomLibraries.addItem}
@@ -24,7 +24,7 @@ import type {
  * resolver-default block.
  */
 export type CustomLibraryItemPropsOverrides = Partial<
-  Omit<ICreateCustomLibraryItemRequest["itemProps"], "measureType">
+  Omit<ICreateCustomLibraryItemRequest['itemProps'], 'measureType'>
 >;
 
 /**
@@ -42,11 +42,11 @@ export type CustomLibraryItemPropsOverrides = Partial<
  *   factory: () => `${serviceHostOverrideURI || platformServicesURI}/contentlistmanager`
  *   ```
  *
- * No new env-config field is needed for HON-38417 — the fixture reuses
+ * No new env-config field is needed for  — the fixture reuses
  * `estimatesApiBaseUrl` and this client appends the `/contentlistmanager`
  * path on every call.
  *
- * Endpoints exercised (HON-38417 baseline; not the full set):
+ * Endpoints exercised ( baseline; not the full set):
  *   - `POST   /contentlist/lists`                                — create list
  *   - `POST   /contentlist/lists/{listId}/items`                 — add item
  *   - `GET    /contentlist/lists?categories=...`                 — list lists
@@ -81,7 +81,7 @@ export class CustomLibraries {
    * asymmetry is deliberate: paths follow the sibling client; protocol
    * constants are exposed statically.
    */
-  private readonly listManagementPath = "/contentlistmanager";
+  private readonly listManagementPath = '/contentlistmanager';
 
   /**
    * Category constant for user-owned Custom Library lists. Verified against
@@ -95,7 +95,7 @@ export class CustomLibraries {
    * `listManagementPath`) because it is a protocol invariant — see the
    * note on `listManagementPath` above for the full asymmetry rationale.
    */
-  static readonly CUSTOM_LIBRARY_CATEGORY = "Estimating:ItemLibrary";
+  static readonly CUSTOM_LIBRARY_CATEGORY = 'Estimating:ItemLibrary';
 
   /**
    * `source` value stamped on items so the audit-trail Source column
@@ -107,18 +107,14 @@ export class CustomLibraries {
    * Exposed as `static readonly` for the same protocol-invariant reason as
    * `CUSTOM_LIBRARY_CATEGORY` — see the `listManagementPath` block above.
    */
-  static readonly ITEM_SOURCE = "ItemLibrary";
+  static readonly ITEM_SOURCE = 'ItemLibrary';
 
-  constructor(
-    request: APIRequestContext,
-    bearerToken: string,
-    apiBaseUrl: string
-  ) {
+  constructor(request: APIRequestContext, bearerToken: string, apiBaseUrl: string) {
     this.request = request;
     this.bearerToken = bearerToken;
     // Strip trailing slash so path concatenation is consistent with
     // sibling API clients (Projects / Estimates).
-    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, "");
+    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, '');
   }
 
   /**
@@ -129,8 +125,8 @@ export class CustomLibraries {
   private get authHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.bearerToken}`,
-      "Content-Type": "application/json",
-      "x-application": "mep",
+      'Content-Type': 'application/json',
+      'x-application': 'mep',
     };
   }
 
@@ -141,8 +137,8 @@ export class CustomLibraries {
   private get deleteHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.bearerToken}`,
-      "x-application": "mep",
-      Accept: "application/json, text/plain, */*",
+      'x-application': 'mep',
+      Accept: 'application/json, text/plain, */*',
     };
   }
 
@@ -162,20 +158,15 @@ export class CustomLibraries {
    * message and surfaces the 401 hint so a stale bearer triggers the
    * `PLAYWRIGHT_FORCE_REAUTH=1` reflex rather than a head-scratch.
    */
-  private async assertOk(
-    response: APIResponse,
-    context: string
-  ): Promise<APIResponse> {
+  private async assertOk(response: APIResponse, context: string): Promise<APIResponse> {
     if (!response.ok()) {
-      const body = await response.text().catch(() => "<unreadable body>");
+      const body = await response.text().catch(() => '<unreadable body>');
       const hint =
         response.status() === 401
-          ? "\n[Hint] Bearer token has expired or the session was invalidated server-side. " +
-            "Delete .auth/ProjectOwner.json and re-run, or set PLAYWRIGHT_FORCE_REAUTH=1."
-          : "";
-      throw new Error(
-        `[CustomLibraries API] ${context} failed with status ${response.status()}: ${body}${hint}`
-      );
+          ? '\n[Hint] Bearer token has expired or the session was invalidated server-side. ' +
+            'Delete .auth/ProjectOwner.json and re-run, or set PLAYWRIGHT_FORCE_REAUTH=1.'
+          : '';
+      throw new Error(`[CustomLibraries API] ${context} failed with status ${response.status()}: ${body}${hint}`);
     }
     return response;
   }
@@ -196,14 +187,14 @@ export class CustomLibraries {
       description,
       parentId: null,
     };
-    const response = await this.request.post(this.url("/contentlist/lists"), {
+    const response = await this.request.post(this.url('/contentlist/lists'), {
       headers: this.authHeaders,
       data: body,
     });
-    await this.assertOk(response, "POST /contentlist/lists");
+    await this.assertOk(response, 'POST /contentlist/lists');
 
     const created = (await response.json()) as ICustomLibraryList;
-    if (!created || typeof created.id !== "string" || created.id.length === 0) {
+    if (!created || typeof created.id !== 'string' || created.id.length === 0) {
       throw new Error(
         `[CustomLibraries API] POST /contentlist/lists succeeded but returned no id. ` +
           `Response body: ${JSON.stringify(created)}`
@@ -252,13 +243,11 @@ export class CustomLibraries {
   async addItem(
     listId: string,
     description: string,
-    measureType: "count" | "length",
+    measureType: 'count' | 'length',
     itemPropsOverrides?: CustomLibraryItemPropsOverrides
   ): Promise<ICustomLibraryItem> {
     if (!listId) {
-      throw new Error(
-        "[CustomLibraries API] addItem requires a non-empty listId."
-      );
+      throw new Error('[CustomLibraries API] addItem requires a non-empty listId.');
     }
     // Mirror `ItemLibraryListItemResolver.resolveNewItem()` exactly so
     // an override-free call produces the same payload a UI-created item
@@ -266,11 +255,11 @@ export class CustomLibraries {
     // backend rejects shape changes (missing keys etc.) and a future
     // contributor needs to know what's safe to drop.
     const defaultItemProps = {
-      catalogNumber: "",
-      material: "",
-      manufacturer: "",
-      itemType: "",
-      size: "",
+      catalogNumber: '',
+      material: '',
+      manufacturer: '',
+      itemType: '',
+      size: '',
       unitPrice: 0.0,
       discountMultiplier: 1.0,
       netPrice: 0.0,
@@ -290,7 +279,7 @@ export class CustomLibraries {
       // blank `sourceIdentifier` with `'Source Identifier' must not be
       // empty.` (HTTP 400) even though the TypeScript ContentListItem
       // model marks the field optional. Empirically discovered on the
-      // first HON-38417 run: see the JSDoc on
+      // first  run: see the JSDoc on
       // `ICreateCustomLibraryItemRequest.sourceIdentifier` for the
       // rationale on why a fresh UUID is safe (the takeoff flow uses
       // `item.id`, not `sourceIdentifier`, for non-favorites results).
@@ -307,20 +296,15 @@ export class CustomLibraries {
         measureType,
       },
     };
-    const url = this.url(
-      `/contentlist/lists/${encodeURIComponent(listId)}/items`
-    );
+    const url = this.url(`/contentlist/lists/${encodeURIComponent(listId)}/items`);
     const response = await this.request.post(url, {
       headers: this.authHeaders,
       data: body,
     });
-    await this.assertOk(
-      response,
-      `POST /contentlist/lists/${listId}/items`
-    );
+    await this.assertOk(response, `POST /contentlist/lists/${listId}/items`);
 
     const created = (await response.json()) as ICustomLibraryItem;
-    if (!created || typeof created.id !== "string" || created.id.length === 0) {
+    if (!created || typeof created.id !== 'string' || created.id.length === 0) {
       throw new Error(
         `[CustomLibraries API] POST /contentlist/lists/${listId}/items succeeded ` +
           `but returned no item id. Response body: ${JSON.stringify(created)}`
@@ -337,7 +321,7 @@ export class CustomLibraries {
    * afterwards.
    *
    * Why list-name == item-name
-   *   The HON-38417 UI flow searches by description: Step 5 enters the
+   *   The  UI flow searches by description: Step 5 enters the
    *   created Custom Library name into the Items-tab search, the Custom
    *   Library provider returns the matching list's items, and Step 6
    *   selects "the first result". Naming the item the same as the list
@@ -361,7 +345,7 @@ export class CustomLibraries {
     list: ICustomLibraryList;
     item: ICustomLibraryItem;
   }> {
-    return this.createCustomLibraryWithItem(name, "count", itemPropsOverrides);
+    return this.createCustomLibraryWithItem(name, 'count', itemPropsOverrides);
   }
 
   /**
@@ -392,7 +376,7 @@ export class CustomLibraries {
     list: ICustomLibraryList;
     item: ICustomLibraryItem;
   }> {
-    return this.createCustomLibraryWithItem(name, "length", itemPropsOverrides);
+    return this.createCustomLibraryWithItem(name, 'length', itemPropsOverrides);
   }
 
   /**
@@ -408,7 +392,7 @@ export class CustomLibraries {
    *   named public wrapper (e.g. `createAreaBasedCustomLibrary`) with a
    *   matching `deleteResidualLists` prefix. Do NOT call this method
    *   directly from test code.
-   *   Prefix isolation rule (Shwetha Devarajan, HON-38418 review): each
+   *   Prefix isolation rule (Shwetha Devarajan,  review): each
    *   wrapper's `deleteResidualLists` prefix MUST NOT be a `startsWith`-
    *   prefix of any other wrapper's prefix — in either direction. This
    *   prevents cross-spec residual cleanup collisions when multiple specs
@@ -419,17 +403,12 @@ export class CustomLibraries {
    */
   private async createCustomLibraryWithItem(
     name: string,
-    measureType: "count" | "length",
+    measureType: 'count' | 'length',
     itemPropsOverrides?: CustomLibraryItemPropsOverrides
   ): Promise<{ list: ICustomLibraryList; item: ICustomLibraryItem }> {
     const list = await this.createList(name);
     try {
-      const item = await this.addItem(
-        list.id,
-        name,
-        measureType,
-        itemPropsOverrides
-      );
+      const item = await this.addItem(list.id, name, measureType, itemPropsOverrides);
       return { list, item };
     } catch (e) {
       // Best-effort cleanup of the orphan list so a failed add-item
@@ -439,11 +418,7 @@ export class CustomLibraries {
       } catch (cleanupErr) {
         console.error(
           `[CustomLibraries API] Failed to clean up orphan list ${list.id} after ` +
-            `addItem failure: ${
-              cleanupErr instanceof Error
-                ? cleanupErr.message
-                : String(cleanupErr)
-            }`
+            `addItem failure: ${cleanupErr instanceof Error ? cleanupErr.message : String(cleanupErr)}`
         );
       }
       throw e;
@@ -461,17 +436,14 @@ export class CustomLibraries {
    */
   async listLists(): Promise<readonly ICustomLibraryList[]> {
     const params = new URLSearchParams();
-    params.append("categories", CustomLibraries.CUSTOM_LIBRARY_CATEGORY);
+    params.append('categories', CustomLibraries.CUSTOM_LIBRARY_CATEGORY);
     const url = this.url(`/contentlist/lists?${params.toString()}`);
     const response = await this.request.get(url, { headers: this.authHeaders });
-    await this.assertOk(
-      response,
-      "GET /contentlist/lists?categories=Estimating:ItemLibrary"
-    );
+    await this.assertOk(response, 'GET /contentlist/lists?categories=Estimating:ItemLibrary');
     const parsed = (await response.json()) as unknown;
     if (!Array.isArray(parsed)) {
       throw new Error(
-        "[CustomLibraries API] GET /contentlist/lists returned a non-array body " +
+        '[CustomLibraries API] GET /contentlist/lists returned a non-array body ' +
           `(typeof=${typeof parsed}). The endpoint contract may have changed.`
       );
     }
@@ -491,13 +463,9 @@ export class CustomLibraries {
    */
   async deleteList(listId: string): Promise<void> {
     if (!listId) {
-      throw new Error(
-        "[CustomLibraries API] deleteList requires a non-empty listId."
-      );
+      throw new Error('[CustomLibraries API] deleteList requires a non-empty listId.');
     }
-    const url = this.url(
-      `/contentlist/lists/${encodeURIComponent(listId)}`
-    );
+    const url = this.url(`/contentlist/lists/${encodeURIComponent(listId)}`);
     const response = await this.request.delete(url, {
       headers: this.deleteHeaders,
     });
@@ -506,7 +474,7 @@ export class CustomLibraries {
 
   /**
    * Delete every Custom Library list whose `description` starts with the
-   * supplied prefix. Used at the top of each HON-38417 test to clean up
+   * supplied prefix. Used at the top of each  test to clean up
    * residual lists from prior failed runs that did not reach the
    * `afterEach` cleanup.
    *
@@ -533,9 +501,7 @@ export class CustomLibraries {
       );
     }
     const all = await this.listLists();
-    const residuals = all.filter(
-      (l) => typeof l.description === "string" && l.description.startsWith(namePrefix)
-    );
+    const residuals = all.filter((l) => typeof l.description === 'string' && l.description.startsWith(namePrefix));
     if (residuals.length === 0) {
       console.log(
         `[CustomLibraries API] No residual Custom Library lists matched prefix ` +
@@ -553,9 +519,7 @@ export class CustomLibraries {
         failed++;
         console.error(
           `[CustomLibraries API] Failed to delete residual list id="${list.id}" ` +
-            `description="${list.description}": ${
-              e instanceof Error ? e.message : String(e)
-            }`
+            `description="${list.description}": ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
