@@ -62,7 +62,7 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
 
   private doNotTriggerSelectionChange = signal(false);
   private isGridInitialized = signal(false);
-  private parentIsSelected = signal(false);
+  private isParentSelected = signal(false);
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -104,7 +104,7 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
           return;
         }
 
-        this.parentIsSelected.set(currentParentSelection.isSelected);
+        this.isParentSelected.set(currentParentSelection.isSelected);
 
         if (currentParentSelection.isSelected) {
           this.elementGrid.dxGrid.instance.selectAll();
@@ -255,8 +255,8 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
     const allChildrenSelected = e.selectedRowKeys.length === totalCount && totalCount > 0;
 
     // Compare against local state (facade may already be updated by rowsSelected above)
-    if (allChildrenSelected !== this.parentIsSelected()) {
-      this.parentIsSelected.set(allChildrenSelected);
+    if (allChildrenSelected !== this.isParentSelected()) {
+      this.isParentSelected.set(allChildrenSelected);
       this.parentSelected.emit({
         itemId: this.parentId,
         isSelected: allChildrenSelected,
@@ -287,9 +287,9 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
     const parentRowSelected = selectedRows.some((row) => row.id === this.parentId);
 
     // Select all if parent is selected (local state or facade fallback for first expand)
-    if (this.parentIsSelected() || parentRowSelected) {
-      if (!this.parentIsSelected() && parentRowSelected) {
-        this.parentIsSelected.set(true);
+    if (this.isParentSelected() || parentRowSelected) {
+      if (!this.isParentSelected() && parentRowSelected) {
+        this.isParentSelected.set(true);
       }
       this.elementGrid.dxGrid.instance.selectAll();
       return;
@@ -360,7 +360,6 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
   }
 
   ngOnDestroy() {
-    this.isGridInitialized.set(false);
     this.unsubscribe$.next();
   }
 }

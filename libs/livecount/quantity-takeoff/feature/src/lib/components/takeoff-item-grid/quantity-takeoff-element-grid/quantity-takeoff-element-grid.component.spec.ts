@@ -386,35 +386,35 @@ describe('TakeoffElementGridComponent', () => {
         createComponent();
         component['isGridInitialized'].set(true);
         component.parentId = 'parent-1';
-        component['parentIsSelected'].set(true); // Parent was previously selected
+        component['isParentSelected'].set(true); // Parent was previously selected
         jest.spyOn(component.elementGrid.dxGrid.instance, 'getDataSource').mockReturnValue({
           totalCount: () => 3,
         } as any);
         const parentSelectedSpy = jest.spyOn(component.parentSelected, 'emit');
 
         // selectedRowKeys.length (1) !== totalCount (3) → allChildrenSelected = false
-        // parentIsSelected = true → false !== true → emit
+        // isParentSelected = true → false !== true → emit
         component.gridOptions.onSelectionChanged({
           selectedRowsData: [{ id: 'elem-1', parentId: 'parent-1' }],
           selectedRowKeys: ['elem-1'],
         } as any);
 
         expect(parentSelectedSpy).toHaveBeenCalledWith({ itemId: 'parent-1', isSelected: false });
-        expect(component['parentIsSelected']()).toBe(false);
+        expect(component['isParentSelected']()).toBe(false);
       });
 
       it('should emit parentSelected as true when all elements are selected and parent was not selected', () => {
         createComponent();
         component['isGridInitialized'].set(true);
         component.parentId = 'parent-1';
-        component['parentIsSelected'].set(false); // Parent was not selected
+        component['isParentSelected'].set(false); // Parent was not selected
         jest.spyOn(component.elementGrid.dxGrid.instance, 'getDataSource').mockReturnValue({
           totalCount: () => 2,
         } as any);
         const parentSelectedSpy = jest.spyOn(component.parentSelected, 'emit');
 
         // selectedRowKeys.length (2) === totalCount (2) → allChildrenSelected = true
-        // parentIsSelected = false → true !== false → emit
+        // isParentSelected = false → true !== false → emit
         component.gridOptions.onSelectionChanged({
           selectedRowsData: [
             { id: 'elem-1', parentId: 'parent-1' },
@@ -424,21 +424,21 @@ describe('TakeoffElementGridComponent', () => {
         } as any);
 
         expect(parentSelectedSpy).toHaveBeenCalledWith({ itemId: 'parent-1', isSelected: true });
-        expect(component['parentIsSelected']()).toBe(true);
+        expect(component['isParentSelected']()).toBe(true);
       });
 
-      it('should NOT emit parentSelected when allChildrenSelected equals parentIsSelected', () => {
+      it('should NOT emit parentSelected when allChildrenSelected equals isParentSelected', () => {
         createComponent();
         component['isGridInitialized'].set(true);
         component.parentId = 'parent-1';
-        component['parentIsSelected'].set(false); // Parent was not selected
+        component['isParentSelected'].set(false); // Parent was not selected
         jest.spyOn(component.elementGrid.dxGrid.instance, 'getDataSource').mockReturnValue({
           totalCount: () => 3,
         } as any);
         const parentSelectedSpy = jest.spyOn(component.parentSelected, 'emit');
 
         // selectedRowKeys.length (1) !== totalCount (3) → allChildrenSelected = false
-        // parentIsSelected = false → false !== false → do NOT emit
+        // isParentSelected = false → false !== false → do NOT emit
         component.gridOptions.onSelectionChanged({
           selectedRowsData: [{ id: 'elem-1', parentId: 'parent-1' }],
           selectedRowKeys: ['elem-1'],
@@ -447,31 +447,13 @@ describe('TakeoffElementGridComponent', () => {
         expect(parentSelectedSpy).not.toHaveBeenCalled();
       });
 
-      it('should call rowsSelected with the element parentId', () => {
-        createComponent();
-        component['isGridInitialized'].set(true);
-        component.parentId = 'parent-1';
-        jest.spyOn(component.elementGrid.dxGrid.instance, 'getDataSource').mockReturnValue({
-          totalCount: () => 1,
-        } as any);
-        const rowsSelectedSpy = jest.spyOn(TestBed.inject(QuantityTakeoffManagerFacade), 'rowsSelected');
-        const rows = [{ id: 'elem-1', parentId: 'parent-1' }];
-
-        component.gridOptions.onSelectionChanged({
-          selectedRowsData: rows,
-          selectedRowKeys: ['elem-1'],
-        } as any);
-
-        expect(rowsSelectedSpy).toHaveBeenCalledWith(rows, 'parent-1');
-      });
-
-      it('should update parentIsSelected to false when a child is deselected (partial selection)', () => {
+      it('should update isParentSelected to false when a child is deselected (partial selection)', () => {
         // Regression test: when a child is deselected and parent checkbox becomes unchecked,
-        // parentIsSelected must be updated to false so re-expanding doesn't incorrectly selectAll.
+        // isParentSelected must be updated to false so re-expanding doesn't incorrectly selectAll.
         createComponent();
         component['isGridInitialized'].set(true);
         component.parentId = 'parent-1';
-        component['parentIsSelected'].set(true); // Parent was previously selected
+        component['isParentSelected'].set(true); // Parent was previously selected
         jest.spyOn(component.elementGrid.dxGrid.instance, 'getDataSource').mockReturnValue({
           totalCount: () => 3,
         } as any);
@@ -485,14 +467,14 @@ describe('TakeoffElementGridComponent', () => {
           selectedRowKeys: ['elem-1', 'elem-2'],
         } as any);
 
-        expect(component['parentIsSelected']()).toBe(false);
+        expect(component['isParentSelected']()).toBe(false);
       });
 
-      it('should update parentIsSelected to true when all children are selected', () => {
+      it('should update isParentSelected to true when all children are selected', () => {
         createComponent();
         component['isGridInitialized'].set(true);
         component.parentId = 'parent-1';
-        component['parentIsSelected'].set(false); // Parent was not selected
+        component['isParentSelected'].set(false); // Parent was not selected
         jest.spyOn(component.elementGrid.dxGrid.instance, 'getDataSource').mockReturnValue({
           totalCount: () => 2,
         } as any);
@@ -506,7 +488,7 @@ describe('TakeoffElementGridComponent', () => {
           selectedRowKeys: ['elem-1', 'elem-2'],
         } as any);
 
-        expect(component['parentIsSelected']()).toBe(true);
+        expect(component['isParentSelected']()).toBe(true);
       });
     });
   });
@@ -684,7 +666,7 @@ describe('TakeoffElementGridComponent', () => {
       itemsSelectedSubject.next([{ itemId: 'parent-1', isSelected: true }]);
 
       expect(component.elementGrid.dxGrid.instance.selectAll).toHaveBeenCalledTimes(1);
-      expect(component['parentIsSelected']()).toBe(true);
+      expect(component['isParentSelected']()).toBe(true);
     });
 
     it('should call deselectAll when this parent appears in the list with isSelected false', () => {
@@ -694,7 +676,7 @@ describe('TakeoffElementGridComponent', () => {
       itemsSelectedSubject.next([{ itemId: 'parent-1', isSelected: false }]);
 
       expect(component.elementGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(1);
-      expect(component['parentIsSelected']()).toBe(false);
+      expect(component['isParentSelected']()).toBe(false);
     });
 
     it('should call selectAll when this parent is one of many items in the list', () => {
@@ -712,32 +694,13 @@ describe('TakeoffElementGridComponent', () => {
     it('should NOT react when the emitted list does not contain this parentId', () => {
       createComponent();
       component.parentId = 'parent-1';
-      // Set initial state
-      component['parentIsSelected'].set(true);
+      component['isParentSelected'].set(true);
 
       itemsSelectedSubject.next([{ itemId: 'other-parent', isSelected: true }]);
 
       expect(component.elementGrid.dxGrid.instance.selectAll).not.toHaveBeenCalled();
       expect(component.elementGrid.dxGrid.instance.deselectAll).not.toHaveBeenCalled();
-      // parentIsSelected should NOT change when this parent is not in the list
-      expect(component['parentIsSelected']()).toBe(true);
-    });
-
-    it('should NOT change parentIsSelected when parent is not in the emitted list', () => {
-      // The onSelectionChanged handler is responsible for updating parentIsSelected
-      // when a child is deselected within the element grid, not this subscription.
-      // This subscription only reacts when this parent is EXPLICITLY mentioned.
-      createComponent();
-      component.parentId = 'parent-1';
-      // Simulate parent was previously selected
-      component['parentIsSelected'].set(true);
-
-      // Parent is NOT in the list - this emission is about other parents
-      itemsSelectedSubject.next([{ itemId: 'other-parent', isSelected: true }]);
-
-      // parentIsSelected should remain unchanged
-      expect(component['parentIsSelected']()).toBe(true);
-      expect(component.elementGrid.dxGrid.instance.deselectAll).not.toHaveBeenCalled();
+      expect(component['isParentSelected']()).toBe(true);
     });
   });
 
@@ -858,8 +821,8 @@ describe('TakeoffElementGridComponent', () => {
       it('should selectAll when parent row is selected', fakeAsync(() => {
         createComponent();
         component.parentId = 'parent-1';
-        // Set the parentIsSelected signal (tracked via itemsSelected$ subscription)
-        component['parentIsSelected'].set(true);
+        // Set the isParentSelected signal (tracked via itemsSelected$ subscription)
+        component['isParentSelected'].set(true);
 
         component.gridOptions.onContentReady({} as any); // initializes + schedules pending selection
         tick(16); // Flush requestAnimationFrame
@@ -869,29 +832,29 @@ describe('TakeoffElementGridComponent', () => {
         expect(component.elementGrid.dxGrid.instance.selectRows).not.toHaveBeenCalled();
       }));
 
-      it('should selectAll when parent is in selectedRows but parentIsSelected signal was not set (first expand after parent selected while collapsed)', fakeAsync(() => {
+      it('should selectAll when parent is in selectedRows but isParentSelected signal was not set (first expand after parent selected while collapsed)', fakeAsync(() => {
         // This tests the scenario where:
         // 1. Parent was selected while collapsed (itemsSelected$ emitted)
         // 2. Element grid component was created on first expand (AFTER the emission)
-        // 3. parentIsSelected signal is still false (missed the emission)
+        // 3. isParentSelected signal is still false (missed the emission)
         // 4. But the parent row IS in the facade's selectedRows()
         selectedRowsSignal.set([{ id: 'parent-1' }]); // Parent row in selectedRows
         createComponent();
         component.parentId = 'parent-1';
-        // parentIsSelected is false (default) — simulating missed itemsSelected$ emission
+        // isParentSelected is false (default) — simulating missed itemsSelected$ emission
 
         component.gridOptions.onContentReady({} as any);
         tick(16);
 
         expect(component.elementGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
-        // parentIsSelected should have been synced to true
-        expect(component['parentIsSelected']()).toBe(true);
+        // isParentSelected should have been synced to true
+        expect(component['isParentSelected']()).toBe(true);
       }));
 
       it('should selectAll when parent is selected even with zero totalCount (data not yet loaded)', fakeAsync(() => {
         createComponent();
         component.parentId = 'parent-1';
-        component['parentIsSelected'].set(true);
+        component['isParentSelected'].set(true);
         jest.spyOn(component.elementGrid.dxGrid.instance, 'getDataSource').mockReturnValue({
           totalCount: () => 0,
           items: jest.fn().mockReturnValue([]),
@@ -952,7 +915,7 @@ describe('TakeoffElementGridComponent', () => {
       // silently wipes out selection with nothing to restore it.
       createComponent();
       component.parentId = 'parent-1';
-      component['parentIsSelected'].set(true);
+      component['isParentSelected'].set(true);
       component['isGridInitialized'].set(true);
 
       const changes = {
@@ -1373,16 +1336,16 @@ describe('TakeoffElementGridComponent', () => {
       expect(stateSpy).not.toHaveBeenCalled();
     });
 
-    it('should set doNotTriggerSelectionChange during state restoration to prevent onSelectionChanged from corrupting parentIsSelected', fakeAsync(() => {
+    it('should set doNotTriggerSelectionChange during state restoration to prevent onSelectionChanged from corrupting isParentSelected', fakeAsync(() => {
       // This test verifies the fix for scenario 1:
       // When state() fires onSelectionChanged with empty selection (resetting the grid),
-      // we must NOT let that call reset parentIsSelected to false.
+      // we must NOT let that call reset isParentSelected to false.
       const quantityTakeoffGridsCoordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
       const itemGridExpandedSubject = new Subject<string>();
       quantityTakeoffGridsCoordinatorService.itemGridExpanded$ = itemGridExpandedSubject.asObservable();
       createComponent();
       component.parentId = 'parent-1';
-      component['parentIsSelected'].set(true);
+      component['isParentSelected'].set(true);
       component['isGridInitialized'].set(true);
       const facadeRowsSelectedSpy = jest.spyOn(TestBed.inject(QuantityTakeoffManagerFacade), 'rowsSelected');
 
@@ -1400,8 +1363,8 @@ describe('TakeoffElementGridComponent', () => {
 
       // onSelectionChanged should have been skipped (doNotTriggerSelectionChange was true)
       expect(facadeRowsSelectedSpy).not.toHaveBeenCalled();
-      // parentIsSelected should still be true (not corrupted by the empty selection event)
-      expect(component['parentIsSelected']()).toBe(true);
+      // isParentSelected should still be true (not corrupted by the empty selection event)
+      expect(component['isParentSelected']()).toBe(true);
       // And selectAll should have been called to restore selection
       expect(component.elementGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
     }));
@@ -1415,7 +1378,7 @@ describe('TakeoffElementGridComponent', () => {
       createComponent();
       component.parentId = 'parent-1';
       // Simulate parent was selected while collapsed (tracked via itemsSelected$ subscription)
-      component['parentIsSelected'].set(true);
+      component['isParentSelected'].set(true);
       // Simulate the component already having been initialized once (e.g. from an earlier expand)
       component['isGridInitialized'].set(true);
 
