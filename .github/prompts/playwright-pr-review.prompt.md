@@ -25,18 +25,18 @@ Perform a comprehensive architectural review of a Playwright automation Pull Req
 
 The Gatekeeper performs a two-phase analysis: static hygiene checks (same rules as the local auditor) **plus** a full architectural compliance audit cross-referenced against the entire existing codebase.
 
-| Dimension | What Is Evaluated |
-|---|---|
-| 🏗️ Page Object Model | Are raw locators inside `test()` bodies? Is a Page Object missing for a tested screen? |
-| 🔁 Code Reuse / DRY | Does duplicated logic (≥ 5 consecutive identical statements) already exist in a Page Object, fixture, or helper? |
-| 🧪 Test Isolation | Are browser contexts, cookies, `localStorage`, and API-created data properly cleaned up? |
-| 🎯 Selector Quality | Do all selectors use `getByRole()`, `getByLabel()`, `getByText()`, or `getByTestId()`? |
-| ⏳ Async Hygiene | Are all Playwright actions and `expect()` calls properly `await`ed? |
-| 🔒 Secret Exposure | Are credentials or tokens hardcoded anywhere in the diff? Are new env vars documented in `.env.example`? |
-| ✅ Assertion Quality | Are assertions meaningful? Do they validate business outcomes? Is there ≥ 1 per test? |
-| ⚙️ CI/CD Stability | Are there `waitForTimeout()` calls, `networkidle` waits, or test ordering dependencies? |
-| 🎲 Flakiness Patterns | Are there time-dependent assertions, non-deterministic counts, or unguaranteed `nth(0)` assertions? |
-| 🔧 Config Compliance | Does `playwright.config.ts` have retries, screenshot/video/trace settings, and correct `fullyParallel` alignment? |
+| Dimension             | What Is Evaluated                                                                                                 |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 🏗️ Page Object Model  | Are raw locators inside `test()` bodies? Is a Page Object missing for a tested screen?                            |
+| 🔁 Code Reuse / DRY   | Does duplicated logic (≥ 5 consecutive identical statements) already exist in a Page Object, fixture, or helper?  |
+| 🧪 Test Isolation     | Are browser contexts, cookies, `localStorage`, and API-created data properly cleaned up?                          |
+| 🎯 Selector Quality   | Do all selectors use `getByRole()`, `getByLabel()`, `getByText()`, or `getByTestId()`?                            |
+| ⏳ Async Hygiene      | Are all Playwright actions and `expect()` calls properly `await`ed?                                               |
+| 🔒 Secret Exposure    | Are credentials or tokens hardcoded anywhere in the diff? Are new env vars documented in `.env.example`?          |
+| ✅ Assertion Quality  | Are assertions meaningful? Do they validate business outcomes? Is there ≥ 1 per test?                             |
+| ⚙️ CI/CD Stability    | Are there `waitForTimeout()` calls, `networkidle` waits, or test ordering dependencies?                           |
+| 🎲 Flakiness Patterns | Are there time-dependent assertions, non-deterministic counts, or unguaranteed `nth(0)` assertions?               |
+| 🔧 Config Compliance  | Does `playwright.config.ts` have retries, screenshot/video/trace settings, and correct `fullyParallel` alignment? |
 
 ---
 
@@ -73,11 +73,11 @@ The Gatekeeper performs a two-phase analysis: static hygiene checks (same rules 
 
 ## Verdict Definitions
 
-| Verdict | Condition | Reviewer Action |
-|---|---|---|
-| ✅ **APPROVED** | Zero 🔴 Blocking and zero 🟠 High findings | Reviewer may approve and merge |
+| Verdict                          | Condition                                       | Reviewer Action                           |
+| -------------------------------- | ----------------------------------------------- | ----------------------------------------- |
+| ✅ **APPROVED**                  | Zero 🔴 Blocking and zero 🟠 High findings      | Reviewer may approve and merge            |
 | 🔄 **APPROVED WITH SUGGESTIONS** | Zero 🔴 Blocking; only 🟡 Medium or 💡 findings | Reviewer may approve; suggestions tracked |
-| 🚫 **CHANGES REQUIRED** | One or more 🔴 Blocking or 🟠 High findings | Author must fix and request re-review |
+| 🚫 **CHANGES REQUIRED**          | One or more 🔴 Blocking or 🟠 High findings     | Author must fix and request re-review     |
 
 ---
 
@@ -85,14 +85,14 @@ The Gatekeeper performs a two-phase analysis: static hygiene checks (same rules 
 
 Any of the following in any file in the PR **automatically produces a 🚫 CHANGES REQUIRED verdict**:
 
-| Condition | Reason |
-|---|---|
-| `test.only()`, `it.only()`, or `describe.only()` | Silently skips the entire test suite in CI |
-| Hardcoded credential, token, or password string | Security violation — must not reach version control |
-| Missing `await` on a Playwright action | Silent false-positive — test passes without executing |
-| A `test()` block with zero `expect()` calls | Test provides no validation signal whatsoever |
-| `debugger` statement | Pauses V8 execution — CI runner hangs indefinitely |
-| `page.pause()` | Opens interactive mode — CI runner hangs indefinitely |
+| Condition                                        | Reason                                                |
+| ------------------------------------------------ | ----------------------------------------------------- |
+| `test.only()`, `it.only()`, or `describe.only()` | Silently skips the entire test suite in CI            |
+| Hardcoded credential, token, or password string  | Security violation — must not reach version control   |
+| Missing `await` on a Playwright action           | Silent false-positive — test passes without executing |
+| A `test()` block with zero `expect()` calls      | Test provides no validation signal whatsoever         |
+| `debugger` statement                             | Pauses V8 execution — CI runner hangs indefinitely    |
+| `page.pause()`                                   | Opens interactive mode — CI runner hangs indefinitely |
 
 ---
 
@@ -149,13 +149,13 @@ Use this alongside the automated report as a peer reviewer:
 
 The Gatekeeper cross-references every new interaction pattern against the existing framework inventory. Common patterns and their existing solutions:
 
-| New Pattern Found | Check For Existing Solution |
-|---|---|
+| New Pattern Found                                     | Check For Existing Solution                                                |
+| ----------------------------------------------------- | -------------------------------------------------------------------------- |
 | `goto('/login')` + fill email + fill password + click | `fixtures/auth.fixture.ts` — `authenticatedPage` or `loggedInPage` fixture |
-| Repeated `page.goto('/some-route')` in `beforeEach` | Existing Page Object `goto()` method or navigation helper |
-| `request.post('/api/...')` with repeated payload | API helper in `api/` or test data factory |
-| Same URL constant in ≥ 3 tests | Route constant in `constants/routes.ts` or equivalent |
-| Same assertion block in ≥ 3 tests | Page Object assertion helper method |
+| Repeated `page.goto('/some-route')` in `beforeEach`   | Existing Page Object `goto()` method or navigation helper                  |
+| `request.post('/api/...')` with repeated payload      | API helper in `api/` or test data factory                                  |
+| Same URL constant in ≥ 3 tests                        | Route constant in `constants/routes.ts` or equivalent                      |
+| Same assertion block in ≥ 3 tests                     | Page Object assertion helper method                                        |
 
 When a duplication is found, the report cites the **exact existing file and line** — never a generic suggestion.
 
@@ -163,13 +163,13 @@ When a duplication is found, the report cites the **exact existing file and line
 
 ## Selector Standards (enforced by the Gatekeeper)
 
-| ❌ Prohibited | ✅ Required Alternative |
-|---|---|
-| `xpath=/html/body/div[1]/form/button` | `getByRole('button', { name: 'Submit' })` |
-| `div.wrapper > div.row > span.text` | `getByText('Expected Label', { exact: true })` |
-| `li:nth-child(3)` | `getByRole('listitem', { name: 'Third Item' })` |
-| `page.locator('button').nth(2)` | `getByRole('button', { name: 'Specific Action' })` |
-| `.primary-btn`, `#auto_id_1234` | `getByTestId('descriptive-test-id')` |
+| ❌ Prohibited                         | ✅ Required Alternative                            |
+| ------------------------------------- | -------------------------------------------------- |
+| `xpath=/html/body/div[1]/form/button` | `getByRole('button', { name: 'Submit' })`          |
+| `div.wrapper > div.row > span.text`   | `getByText('Expected Label', { exact: true })`     |
+| `li:nth-child(3)`                     | `getByRole('listitem', { name: 'Third Item' })`    |
+| `page.locator('button').nth(2)`       | `getByRole('button', { name: 'Specific Action' })` |
+| `.primary-btn`, `#auto_id_1234`       | `getByTestId('descriptive-test-id')`               |
 
 ---
 
@@ -177,12 +177,12 @@ When a duplication is found, the report cites the **exact existing file and line
 
 The Gatekeeper produces a score (1–10) per dimension and an overall score:
 
-| Overall Score | Risk Level | Recommended Action |
-|---|---|---|
-| 9–10 | 🟢 Low | Approve and merge |
-| 7–8 | 🟡 Minor | Approve with suggestions tracked |
-| 5–6 | 🟠 Moderate | Fix High-priority items before merge |
-| < 5 | 🔴 High | Significant rework required — do not merge |
+| Overall Score | Risk Level  | Recommended Action                         |
+| ------------- | ----------- | ------------------------------------------ |
+| 9–10          | 🟢 Low      | Approve and merge                          |
+| 7–8           | 🟡 Minor    | Approve with suggestions tracked           |
+| 5–6           | 🟠 Moderate | Fix High-priority items before merge       |
+| < 5           | 🔴 High     | Significant rework required — do not merge |
 
 ---
 
@@ -190,21 +190,21 @@ The Gatekeeper produces a score (1–10) per dimension and an overall score:
 
 This PR review is a **superset** of the local audit:
 
-| Capability | `/playwright-review` | `/playwright-pr-review` |
-|---|---|---|
-| Debug artifact detection | ✅ | ✅ |
-| Async hygiene | ✅ | ✅ |
-| Secret exposure | ✅ | ✅ |
-| Selector robustness | ✅ | ✅ |
-| Test isolation | ✅ | ✅ |
-| Code duplication (within diff) | ✅ | ✅ |
-| Code duplication (vs. full codebase) | ❌ | ✅ |
-| Page Object Model compliance | ❌ | ✅ |
-| Fixture usage audit | ❌ | ✅ |
-| Assertion quality audit | ❌ | ✅ |
-| CI/CD stability audit | ❌ | ✅ |
-| Compliance score per dimension | ❌ | ✅ |
-| Merge verdict | ❌ | ✅ |
+| Capability                           | `/playwright-review` | `/playwright-pr-review` |
+| ------------------------------------ | -------------------- | ----------------------- |
+| Debug artifact detection             | ✅                   | ✅                      |
+| Async hygiene                        | ✅                   | ✅                      |
+| Secret exposure                      | ✅                   | ✅                      |
+| Selector robustness                  | ✅                   | ✅                      |
+| Test isolation                       | ✅                   | ✅                      |
+| Code duplication (within diff)       | ✅                   | ✅                      |
+| Code duplication (vs. full codebase) | ❌                   | ✅                      |
+| Page Object Model compliance         | ❌                   | ✅                      |
+| Fixture usage audit                  | ❌                   | ✅                      |
+| Assertion quality audit              | ❌                   | ✅                      |
+| CI/CD stability audit                | ❌                   | ✅                      |
+| Compliance score per dimension       | ❌                   | ✅                      |
+| Merge verdict                        | ❌                   | ✅                      |
 
 **Best practice**: Authors should run `/playwright-review` before opening a PR so that the Gatekeeper can focus on architectural concerns, not basic hygiene.
 

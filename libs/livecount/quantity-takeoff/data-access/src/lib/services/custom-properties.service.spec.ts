@@ -530,29 +530,31 @@ describe('CustomPropertiesService', () => {
 
   describe('patchCustomPropertyData', () => {
     it('should get existing PSet and update with new property value', async () => {
-  // Arrange
-  const getPSetResponse = {
-    data: { v: 3, schemaV: 1, props: { 'cp-001': 'old-value' } },
-  };
-  const updatePSetResponse = { data: {} };
-  psetServiceClient.getPSet = jest.fn().mockResolvedValue(getPSetResponse);
-  psetServiceClient.updatePSet = jest.fn().mockResolvedValue(updatePSetResponse);
+      // Arrange
+      const getPSetResponse = {
+        data: { v: 3, schemaV: 1, props: { 'cp-001': 'old-value' } },
+      };
+      const updatePSetResponse = { data: {} };
+      psetServiceClient.getPSet = jest.fn().mockResolvedValue(getPSetResponse);
+      psetServiceClient.updatePSet = jest.fn().mockResolvedValue(updatePSetResponse);
 
-  // Act
-  const result = await firstValueFrom(
-    service.patchCustomPropertyData('elem-001', 'cp-001', 'new-value')
-  );
+      // Act
+      const result = await firstValueFrom(service.patchCustomPropertyData('elem-001', 'cp-001', 'new-value'));
 
-  // Assert
-  expect(result).toBe(true);
-  expect(psetServiceClient.getPSet).toHaveBeenCalledWith(
-    'frn:object:elem-001', 'lib:project-123', 'def:estimate-456'
-  );
-  expect(psetServiceClient.updatePSet).toHaveBeenCalledWith(
-    'frn:object:elem-001', 'lib:project-123', 'def:estimate-456',
-    { v: 3, props: { 'cp-001': 'new-value' } }
-  );
-});
+      // Assert
+      expect(result).toBe(true);
+      expect(psetServiceClient.getPSet).toHaveBeenCalledWith(
+        'frn:object:elem-001',
+        'lib:project-123',
+        'def:estimate-456'
+      );
+      expect(psetServiceClient.updatePSet).toHaveBeenCalledWith(
+        'frn:object:elem-001',
+        'lib:project-123',
+        'def:estimate-456',
+        { v: 3, props: { 'cp-001': 'new-value' } }
+      );
+    });
 
     it('should preserve existing properties when updating a single property', (done) => {
       // Arrange
@@ -580,7 +582,9 @@ describe('CustomPropertiesService', () => {
       service.patchCustomPropertyData('elem-001', 'cp-001', 'value').subscribe((result) => {
         expect(result).toBe(true);
         expect(psetServiceClient.updatePSet).toHaveBeenCalledWith(
-          'frn:object:elem-001', 'lib:project-123', 'def:estimate-456',
+          'frn:object:elem-001',
+          'lib:project-123',
+          'def:estimate-456',
           { props: { 'cp-001': 'value' } }
         );
         done();
@@ -614,7 +618,9 @@ describe('CustomPropertiesService', () => {
       service.patchCustomPropertyData('elem-001', 'cp-001', null).subscribe((result) => {
         expect(result).toBe(true);
         expect(psetServiceClient.updatePSet).toHaveBeenCalledWith(
-          'frn:object:elem-001', 'lib:project-123', 'def:estimate-456',
+          'frn:object:elem-001',
+          'lib:project-123',
+          'def:estimate-456',
           { v: 5, props: { 'cp-002': 'Steel' } }
         );
         done();

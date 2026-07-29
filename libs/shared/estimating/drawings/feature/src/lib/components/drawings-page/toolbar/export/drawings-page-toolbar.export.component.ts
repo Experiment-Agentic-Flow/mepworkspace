@@ -26,9 +26,7 @@ export class DrawingsPageToolbarExportComponent {
   private readonly drawingsExportService = inject(DrawingsExportService);
 
   private readonly allActiveDrawings = computed(() => {
-    return this.drawingsFacade
-      .allActiveDrawings()
-      .filter((drawing) => Boolean(drawing.id)); //
+    return this.drawingsFacade.allActiveDrawings().filter((drawing) => Boolean(drawing.id)); //
   });
 
   readonly isDisabled = computed(() => this.allActiveDrawings().length < 1);

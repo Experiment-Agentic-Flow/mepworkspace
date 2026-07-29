@@ -380,8 +380,7 @@ describe('TakeoffElementGridComponent', () => {
     });
 
     describe('checkbox selection mode', () => {
-      beforeEach(() => {
-      });
+      beforeEach(() => {});
 
       it('should emit parentSelected when not all elements are selected and parent was previously selected', () => {
         createComponent();
@@ -621,7 +620,6 @@ describe('TakeoffElementGridComponent', () => {
 
       expect(component.elementGrid.dxGrid.instance.deselectAll).not.toHaveBeenCalled();
     });
-
   });
 
   describe('itemsSelected$', () => {
@@ -781,8 +779,7 @@ describe('TakeoffElementGridComponent', () => {
     });
 
     describe('checkbox selection with selected parent row', () => {
-      beforeEach(() => {
-      });
+      beforeEach(() => {});
 
       it('should select all element keys when parent row is selected and not all elements are selected', () => {
         selectedRowsSignal.set([

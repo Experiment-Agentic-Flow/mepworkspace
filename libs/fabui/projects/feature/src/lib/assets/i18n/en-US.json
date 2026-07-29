@@ -401,7 +401,7 @@
     "sortDescending": "Sort descending",
     "loadedOfTotal": "Loaded {{ loaded }} of {{ total }} projects"
   },
-    "viewer3d": {
+  "viewer3d": {
     "assembliesPanel": {
       "ariaLabel": "Assemblies panel",
       "title": "Assemblies",

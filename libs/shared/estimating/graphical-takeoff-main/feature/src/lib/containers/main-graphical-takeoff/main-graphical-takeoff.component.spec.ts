@@ -938,15 +938,18 @@ describe('MainGraphicalTakeoffComponent', () => {
         [PointTexts.showAlways, false],
         [PointTexts.showWhenSelected, false],
         [PointTexts.showNever, true],
-      ])('should set point text hidden to %s when canvas setting is %s on ngOnInit', (showPointText, expectedHidden) => {
-        jest
-          .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
-          .mockImplementation(signal({ showPointText } as CanvasSettings));
+      ])(
+        'should set point text hidden to %s when canvas setting is %s on ngOnInit',
+        (showPointText, expectedHidden) => {
+          jest
+            .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+            .mockImplementation(signal({ showPointText } as CanvasSettings));
 
-        createComponent();
+          createComponent();
 
-        expect(sharedGraphicalTakeoffFacade.setPointTextHidden).toHaveBeenCalledWith(expectedHidden);
-      });
+          expect(sharedGraphicalTakeoffFacade.setPointTextHidden).toHaveBeenCalledWith(expectedHidden);
+        }
+      );
     });
 
     describe('isScaleSet', () => {

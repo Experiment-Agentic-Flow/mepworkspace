@@ -33,7 +33,10 @@ class MockResponse {
   readonly headers: { get: (name: string) => string | null };
   private readonly _stream: ReadableStream<Uint8Array>;
 
-  constructor(body?: BodyInit | ReadableStream<Uint8Array> | null, init: { status?: number; headers?: Record<string, string> } = {}) {
+  constructor(
+    body?: BodyInit | ReadableStream<Uint8Array> | null,
+    init: { status?: number; headers?: Record<string, string> } = {}
+  ) {
     this.status = init.status ?? 200;
     this.ok = this.status >= 200 && this.status < 300;
     const headersMap = new Map(Object.entries(init.headers ?? {}).map(([key, value]) => [key.toLowerCase(), value]));
@@ -656,7 +659,7 @@ describe('Data Processor Worker', () => {
           uploadedAt: '',
         },
         versions: [],
-        newestAvailableVersion: null
+        newestAvailableVersion: null,
       },
     ];
 
@@ -746,7 +749,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
-          newestAvailableVersion: null
+          newestAvailableVersion: null,
         },
         {
           id: 'model2',
@@ -764,7 +767,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
-          newestAvailableVersion: null
+          newestAvailableVersion: null,
         },
       ];
 
@@ -1027,7 +1030,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
-          newestAvailableVersion: null
+          newestAvailableVersion: null,
         },
       ];
 
@@ -1096,7 +1099,7 @@ describe('Data Processor Worker', () => {
               uploadedAt: '',
             },
             versions: [],
-            newestAvailableVersion: null
+            newestAvailableVersion: null,
           },
         ],
         isMetricJob: false,
@@ -1145,7 +1148,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
-          newestAvailableVersion: null
+          newestAvailableVersion: null,
         },
       ];
 
@@ -1271,7 +1274,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
-          newestAvailableVersion: null
+          newestAvailableVersion: null,
         },
       ];
 
@@ -1381,7 +1384,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
-          newestAvailableVersion: null
+          newestAvailableVersion: null,
         },
       ];
 
@@ -1650,7 +1653,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
-          newestAvailableVersion: null
+          newestAvailableVersion: null,
         },
       ];
 
@@ -2057,7 +2060,7 @@ describe('Data Processor Worker', () => {
             uploadedAt: '',
           },
           versions: [],
-          newestAvailableVersion: null
+          newestAvailableVersion: null,
         },
       ];
 
@@ -2167,7 +2170,6 @@ describe('Data Processor Worker', () => {
         })
       );
     });
-
 
     it('should skip reprocessing when metadata checksums match (fast path)', async () => {
       // Empty supporting data so in-place processing cannot alter checksum inputs between runs.

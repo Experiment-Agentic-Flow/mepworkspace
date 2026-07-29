@@ -122,8 +122,19 @@ const ASSEMBLY_COLORS: string[] = [
 
 /** Deduplicated Corsa material abbreviations from the standard catalog (duct + pipe + hangers). */
 const CORSA_CATALOG_ABBREVIATIONS: readonly string[] = [
-  'Aluminum', 'Black', 'Carbon', 'Cast', 'Copper', 'Copper (ACR)',
-  'Ductile', 'Galvanized', 'Hanger', 'PEX', 'PVC', 'PVS', 'Stainless',
+  'Aluminum',
+  'Black',
+  'Carbon',
+  'Cast',
+  'Copper',
+  'Copper (ACR)',
+  'Ductile',
+  'Galvanized',
+  'Hanger',
+  'PEX',
+  'PVC',
+  'PVS',
+  'Stainless',
 ];
 
 @Component({
@@ -164,12 +175,16 @@ export class AssemblyCreationFormComponent {
   readonly mode: InputSignal<'create' | 'edit'> = input<'create' | 'edit'>('create');
   readonly projectId: InputSignal<string> = input<string>('');
   readonly existingAssembly: InputSignal<IAssembly | null> = input<IAssembly | null>(null);
-  readonly creationDefaults: InputSignal<IAssemblyCreationDefaults | null> = input<IAssemblyCreationDefaults | null>(null);
+  readonly creationDefaults: InputSignal<IAssemblyCreationDefaults | null> = input<IAssemblyCreationDefaults | null>(
+    null
+  );
   readonly selectedCount: InputSignal<number> = input<number>(0);
   readonly selectedParts: InputSignal<IAssemblySelectedPart[]> = input<IAssemblySelectedPart[]>([]);
   readonly selectionLoading: InputSignal<boolean> = input<boolean>(false);
 
-  readonly submitted: OutputEmitterRef<ICreateAssemblyRequest | IPatchAssemblyRequest> = output<ICreateAssemblyRequest | IPatchAssemblyRequest>();
+  readonly submitted: OutputEmitterRef<ICreateAssemblyRequest | IPatchAssemblyRequest> = output<
+    ICreateAssemblyRequest | IPatchAssemblyRequest
+  >();
   readonly cancelled: OutputEmitterRef<void> = output<void>();
   readonly prefixChanged: OutputEmitterRef<string> = output<string>();
   readonly selectedPartRemoved: OutputEmitterRef<{ modelId: string; guid: string }> = output<{
@@ -196,8 +211,12 @@ export class AssemblyCreationFormComponent {
 
   readonly paddedNumber = computed(() => String(this.number()).padStart(3, '0'));
   readonly fullNamePreview = computed(() => `${this.prefix()}-${this.paddedNumber()}`);
-  readonly canCreate = computed(() => this.effectiveSelectedCount() > 0 && this.prefix().length > 0 && this.number() > 0);
-  readonly isPrefixValid = computed(() => this.prefix().length > 0 && this.prefix().length <= 10 && !this.prefix().includes('-'));
+  readonly canCreate = computed(
+    () => this.effectiveSelectedCount() > 0 && this.prefix().length > 0 && this.number() > 0
+  );
+  readonly isPrefixValid = computed(
+    () => this.prefix().length > 0 && this.prefix().length <= 10 && !this.prefix().includes('-')
+  );
   readonly canSubmit = computed(() => this.canCreate() && this.isPrefixValid());
   readonly selectedMaterials = computed<string[]>(() => {
     const removed = this.removedMaterials();
@@ -335,7 +354,19 @@ export class AssemblyCreationFormComponent {
   }
 
   onNumberKeyDown(event: KeyboardEvent): void {
-    const navigationKeys = ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+    const navigationKeys = [
+      'Backspace',
+      'Delete',
+      'Tab',
+      'Escape',
+      'Enter',
+      'ArrowLeft',
+      'ArrowRight',
+      'ArrowUp',
+      'ArrowDown',
+      'Home',
+      'End',
+    ];
     const isDigit = /^\d$/.test(event.key);
     const isModifierCombo = event.ctrlKey || event.metaKey;
     if (!isDigit && !navigationKeys.includes(event.key) && !isModifierCombo) {
@@ -418,7 +449,7 @@ export class AssemblyCreationFormComponent {
     const key = this.projectId() || '__default__';
     const existingIndex = AssemblyCreationFormComponent.projectColorIndices.get(key);
     const seedIndex = this.number() > 0 ? this.number() - 1 : 0;
-    const colorIndex = existingIndex ?? (seedIndex % ASSEMBLY_COLORS.length);
+    const colorIndex = existingIndex ?? seedIndex % ASSEMBLY_COLORS.length;
     AssemblyCreationFormComponent.projectColorIndices.set(key, (colorIndex + 1) % ASSEMBLY_COLORS.length);
     return ASSEMBLY_COLORS[colorIndex];
   }

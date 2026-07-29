@@ -29,10 +29,10 @@ import {
   readConnectLicenseId,
   readUserApplicationSettings,
   readTokenExpiry,
-} from "../auth/token-helper";
-import { authFileForUser } from "../auth/constants";
-import { loginToSite } from "../auth/login-helper";
-import { provisionDrawingEstimateDirectly } from "../utils/provision-drawing-directly";
+} from '../auth/token-helper';
+import { authFileForUser } from '../auth/constants';
+import { loginToSite } from '../auth/login-helper';
+import { provisionDrawingEstimateDirectly } from '../utils/provision-drawing-directly';
 import {
   saveDrawingEstimateIds,
   resolveActiveEnvPath,
@@ -437,7 +437,7 @@ export type AppWorkerFixtures = {
  * Declared here, alongside the fixture implementation, to keep the
  * option declaration and its default co-located.
  */
-declare module "@playwright/test" {
+declare module '@playwright/test' {
   interface PlaywrightWorkerOptions {
     /**
      * The `RegionIndustryId` of the logon account for this Playwright project.
@@ -459,7 +459,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
   //   use: { accountId: 'USElec' }
   // Omitting it falls back to 'ProjectOwner' so the default project
   // (EstMep-ProjectOwner) requires no change.
-  accountId: ["ProjectOwner", { scope: "worker", option: true }],
+  accountId: ['ProjectOwner', { scope: 'worker', option: true }],
 
   // ── Session file path ─────────────────────────────────────────────────────
   // Derived from accountId so every fixture that reads the bearer token or
@@ -468,7 +468,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     async ({ accountId }, use) => {
       await use(authFileForUser(accountId));
     },
-    { scope: "worker" },
+    { scope: 'worker' },
   ],
 
   _interTestUiRecovery: [
@@ -890,11 +890,8 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
 
   estimatesApi: async ({ request, envConfig, authFilePath }, use) => {
     const token = extractBearerToken(authFilePath);
-    const apiBaseUrl =
-      envConfig.estimatesApiBaseUrl ??
-      envConfig.projectsApiBaseUrl ??
-      envConfig.baseUrl;
-    assertNonProdHost(apiBaseUrl, "estimatesApi");
+    const apiBaseUrl = envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+    assertNonProdHost(apiBaseUrl, 'estimatesApi');
     const api = new Estimates(request, token, apiBaseUrl);
     await use(api);
   },
@@ -1368,10 +1365,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
 
       const token = extractBearerToken(authFilePath);
       const userId = extractUserId(authFilePath);
-      const estimatesApiBaseUrl =
-        envConfig.estimatesApiBaseUrl ??
-        envConfig.projectsApiBaseUrl ??
-        envConfig.baseUrl;
+      const estimatesApiBaseUrl = envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
       const apiBaseUrl = estimatesApiBaseUrl;
 
       assertNonProdHost(apiBaseUrl, 'sharedDrawingTakeoffEstimate (estimates)');

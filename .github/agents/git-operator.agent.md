@@ -65,24 +65,29 @@ Operates over: Git repository, Ticket ID, Files to commit.
      - `auto-push` — stage, commit and push automatically (enabled via `--push` flag)
      - `local-only` — create branch and commit locally; do not push (alternative mode, not default)
    - Use available git helpers (`git_create_branch`, `git_checkout`) or shell commands:
+
    ```bash
    git checkout origin/develop -b feature/{JIRA_KEY}
    ```
 
    - If the branch already exists remotely, check it out and rebase/merge latest from `develop` depending on repo policy (do NOT force-push).
+
 4. Commit & Push:
    - Stage only the files from the provided `files` list (no others).
+
    ```bash
    git add <file1> <file2> ...
    git commit -m "feat({JIRA_KEY}): {specTitle}"
    ```
 
    - Respect `pushPolicy` (default: `confirm` — present the branch and commit to the user and wait for explicit push confirmation):
+
    ```bash
    git push --set-upstream origin <branch>
    ```
 
    - If `local-only`, skip `git push` and report the local branch name and commit hash.
+
 5. Output:
    - Return the branch name and commit hash (short SHA).
    - Attempt to construct a branch URL using the repo's remote origin URL. Example templates:

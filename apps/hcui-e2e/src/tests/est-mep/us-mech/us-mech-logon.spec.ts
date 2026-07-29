@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { test, expect } from "../../../fixtures/index";
-import { AllEstimatesPage } from "../../../pages/all-estimates.page";
+import { test, expect } from '../../../fixtures/index';
+import { AllEstimatesPage } from '../../../pages/all-estimates.page';
 
 /**
  * Verifies that the USMech account can authenticate and reach the
@@ -14,7 +14,7 @@ import { AllEstimatesPage } from "../../../pages/all-estimates.page";
  * `loggedInContext` worker fixture performs the full Cognito login for
  * that account before this test body executes.
  */
-test("USMech user can log in and reach All Estimates", async ({ page }) => {
+test('USMech user can log in and reach All Estimates', async ({ page }) => {
   const allEstimatesPage = new AllEstimatesPage(page);
 
   await allEstimatesPage.goto();
