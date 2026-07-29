@@ -116,7 +116,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     return false;
   });
   readonly showBackButton = computed(() => this.currentStep() !== ProcessingStep.Mapping);
-  readonly showStatusButtons = computed(() => this.currentStep() === ProcessingStep.Mapping);    
+  readonly showStatusButtons = computed(() => this.currentStep() === ProcessingStep.Mapping);
   readonly isStepCompleted = this.stepStateService.isStepCompleted;
   readonly isComparisonStep = computed(() => this.currentStep() === ProcessingStep.MatchingComparison);
   readonly isBusinessRulesStep = computed(() => this.currentStep() === ProcessingStep.BusinessRules);

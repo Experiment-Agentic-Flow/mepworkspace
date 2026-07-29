@@ -8,7 +8,7 @@ import { featureScopeName } from '../transloco.scope';
 
 describe('FavoriteListItemsGridColumnDefinition', () => {
   beforeEach(waitForAsync(() => {
-    const featureFlagsApi = MockService(FeatureFlagsApi,{
+    const featureFlagsApi = MockService(FeatureFlagsApi, {
       isUkLicenseFlag$: of(false),
     });
 

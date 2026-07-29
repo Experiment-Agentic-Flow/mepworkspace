@@ -433,7 +433,7 @@ export class OPFSService {
         fileHandle,
         elements,
         `elements for parent ${parentId} in estimate ${estimateId}`,
-        compress 
+        compress
       );
     } catch (err) {
       console.error(`Failed to write elements data for parent ${parentId} in estimate ${estimateId}:`, err);
@@ -454,7 +454,7 @@ export class OPFSService {
     fileHandle: FileSystemFileHandle,
     data: unknown,
     errorContext: string,
-    compress = true,
+    compress = true
   ): Promise<boolean> {
     try {
       const writableStream = await fileHandle.createWritable();

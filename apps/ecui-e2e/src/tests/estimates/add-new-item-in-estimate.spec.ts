@@ -5,14 +5,11 @@
 // spec: specs/estimates/add-new-item-in-estimate.md
 // seed: src/tests/estimates/create-estimate.seed.spec.ts
 
-import { test, expect } from "../../fixtures/index";
-import { EstimatesPage } from "../../pages/estimates.page";
-import { EstimateSpreadsheetPage } from "../../pages/estimate-spreadsheet.page";
-import { isUuid } from "../../utils/uuid";
-import {
-  clearPendingEstimateCleanup,
-  registerPendingEstimateCleanup,
-} from "../../utils/save-runtime-ids";
+import { test, expect } from '../../fixtures/index';
+import { EstimatesPage } from '../../pages/estimates.page';
+import { EstimateSpreadsheetPage } from '../../pages/estimate-spreadsheet.page';
+import { isUuid } from '../../utils/uuid';
+import { clearPendingEstimateCleanup, registerPendingEstimateCleanup } from '../../utils/save-runtime-ids';
 
 const ITEM_DATA = {
   code: '0012',
@@ -108,7 +105,7 @@ test.describe('Add Item to Estimate', () => {
     estimateId = null;
   });
 
-   test.afterEach(async ({ estimatesApi }) => {
+  test.afterEach(async ({ estimatesApi }) => {
     if (isUuid(estimateId)) {
       registerPendingEstimateCleanup(estimateId);
       try {
@@ -134,7 +131,7 @@ test.describe('Add Item to Estimate', () => {
       ...ADD_ESTIMATE_PAYLOAD,
     });
     estimateId = estimate.id;
-    expect(isUuid(estimateId), "Expected a valid UUID estimate ID from addEstimate").toBeTruthy();
+    expect(isUuid(estimateId), 'Expected a valid UUID estimate ID from addEstimate').toBeTruthy();
 
     // 2. Navigate directly to the estimate spreadsheet using the known ID
     await page.goto(`/estimates/${estimateId}`);

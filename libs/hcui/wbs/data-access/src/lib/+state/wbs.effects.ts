@@ -610,7 +610,7 @@ export class WbsEffects {
     }
   }
 
-   /**
+  /**
    * Computes the ONE moved tag's new `orderKey` as the midpoint (or top/bottom boundary value) between its
    * new neighbors, returning a `bulkUpdateNodes` action that persists only that single node.
    */

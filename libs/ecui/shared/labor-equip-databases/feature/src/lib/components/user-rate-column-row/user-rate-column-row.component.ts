@@ -125,7 +125,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
           this.allBaseRateAndCustomRateColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
           this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
 
-          this.allBaseRateColumnRows = this.allBaseRateColumns.map(brc => new BaseRateColumnRow(brc));
+          this.allBaseRateColumnRows = this.allBaseRateColumns.map((brc) => new BaseRateColumnRow(brc));
 
           this.updateSumToColumnName(this.userRateColumnRow.userRateColumn.sumTo);
           this.updateFieldValues(updatedRateTable);
@@ -189,7 +189,11 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
     const newName = this.userRateColumnRow.nameLogic.value.trim();
     // this.userRateColumnRow.name = newName;
     const oldValue = this.userRateColumnRow.name;
-    const dupName = this.allUserRateColumnRows.find((ucr) => ucr.userRateColumn.id !== this.userRateColumnRow.userRateColumn.id && ucr.name.toLowerCase() == newName.toLowerCase());
+    const dupName = this.allUserRateColumnRows.find(
+      (ucr) =>
+        ucr.userRateColumn.id !== this.userRateColumnRow.userRateColumn.id &&
+        ucr.name.toLowerCase() == newName.toLowerCase()
+    );
     if (oldValue !== newName) {
       if (this.rowUpdated) {
         this.rowUpdated.emit({

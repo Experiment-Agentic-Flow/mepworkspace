@@ -13,33 +13,44 @@ Validate the end-to-end flow where test data is seeded by API and the user adds 
 ## Flow
 
 1. Resolve Labor Cost Type from API before creating test data:
-  - Resolve Labor from `/costlibraries/costtypes`
-  - Use the resolved Labor cost-type code as the dynamic costs key (fallback: `Labor`)
+
+- Resolve Labor from `/costlibraries/costtypes`
+- Use the resolved Labor cost-type code as the dynamic costs key (fallback: `Labor`)
+
 2. Create active Cost Library via API (`isOnline = true` in create payload).
 3. Create Cost Library Item via one API call (no follow-up patch):
-  - Code: 1111
-  - Description: Fencing demolition, remove barbed wire, 5 strands
-  - Takeoff Unit: EA
-  - Part Number: 02
-  - Set Cost Type on the item in `costs`
-  - Set Labor Hours/Conversion: 100
-  - Set Labor Rate: 20
+
+- Code: 1111
+- Description: Fencing demolition, remove barbed wire, 5 strands
+- Takeoff Unit: EA
+- Part Number: 02
+- Set Cost Type on the item in `costs`
+- Set Labor Hours/Conversion: 100
+- Set Labor Rate: 20
+
 4. Create Estimate via API and assert returned estimate id is a valid UUID.
 5. Open the API-created estimate from the grid:
-  - Navigate to /estimates and retry (re-navigating each attempt) until the new estimate appears, then open it
-  - Wait for estimate page readiness
-  - Open Add items
+
+- Navigate to /estimates and retry (re-navigating each attempt) until the new estimate appears, then open it
+- Wait for estimate page readiness
+- Open Add items
+
 6. In Add items dialog:
-  - Select the created Cost Library
-  - Search by the item description
-  - Double-click the result to add it to the takeoff list
-  - Click Add (confirm)
+
+- Select the created Cost Library
+- Search by the item description
+- Double-click the result to add it to the takeoff list
+- Click Add (confirm)
+
 7. Verify inserted row in estimate spreadsheet by Code and Description, and validate Labor transfer values:
-  - Labor Hours/Conversion: 100
-  - Labor Rate: 20
+
+- Labor Hours/Conversion: 100
+- Labor Rate: 20
+
 8. Manual cleanup in UI:
-  - Select the inserted row
-  - Click Delete and verify the row is removed
+
+- Select the inserted row
+- Click Delete and verify the row is removed
 
 ## Cleanup
 

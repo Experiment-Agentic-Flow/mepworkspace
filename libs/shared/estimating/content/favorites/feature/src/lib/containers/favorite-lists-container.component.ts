@@ -26,7 +26,8 @@ export class FavoriteListsContainerComponent {
     private applicationSettingsApi: ApplicationSettingsApi,
     private favoriteItemsGridColumnDefinition: FavoriteItemsGridColumnDefinition,
     private authenticateApi: AuthenticateApi,
-    @Inject(FAVORITE_LIST_SEARCH_CONFIGS) private searchConfigsFactory: (region: Region) => Observable<ContentSearchProviderConfig[]>,
+    @Inject(FAVORITE_LIST_SEARCH_CONFIGS)
+    private searchConfigsFactory: (region: Region) => Observable<ContentSearchProviderConfig[]>
   ) {
     this.contentListOptions$ = toObservable(this.applicationSettingsApi.region).pipe(
       takeUntilDestroyed(),

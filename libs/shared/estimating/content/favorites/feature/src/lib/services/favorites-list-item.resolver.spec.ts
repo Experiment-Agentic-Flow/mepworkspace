@@ -52,7 +52,7 @@ describe('FavoritesListItemResolver', () => {
 
   describe('resolveSearchItem', () => {
     it('should throw an error when the specified provider was not found', () => {
-       configureTestBed([], []);
+      configureTestBed([], []);
 
       // Act
       let error: any;

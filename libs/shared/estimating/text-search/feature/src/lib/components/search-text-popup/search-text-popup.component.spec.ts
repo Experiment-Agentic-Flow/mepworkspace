@@ -104,8 +104,8 @@ describe('SearchTextPopupComponent', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
-    (textSearchFacadeMock.searchDrawing as jest.Mock).mockImplementation((drawingId: string, _fileKey: string, query: string) =>
-      of(getMockTextSearchMatches(drawingId, query))
+    (textSearchFacadeMock.searchDrawing as jest.Mock).mockImplementation(
+      (drawingId: string, _fileKey: string, query: string) => of(getMockTextSearchMatches(drawingId, query))
     );
     (textSearchFacadeMock.countAllDrawings as jest.Mock).mockReturnValue(of<FileCountResult[]>([]));
     isSearchTextVisibleSignal.set(false);
@@ -1157,11 +1157,7 @@ describe('SearchTextPopupComponent', () => {
       jest.useFakeTimers();
       const zeroCountDrawing = createMockDrawing('zero-count', 'Zero Count Drawing');
       const missingCountDrawing = createMockDrawing('missing-count', 'Missing Count Drawing');
-      allActiveDrawings$.next([
-        createMockDrawing('DWG-001', 'Current Drawing'),
-        zeroCountDrawing,
-        missingCountDrawing,
-      ]);
+      allActiveDrawings$.next([createMockDrawing('DWG-001', 'Current Drawing'), zeroCountDrawing, missingCountDrawing]);
       (textSearchFacadeMock.countAllDrawings as jest.Mock)
         .mockReturnValueOnce(
           of([
@@ -2096,7 +2092,9 @@ describe('SearchTextPopupComponent', () => {
       try {
         const sessionId = (component as any).nextAllDrawingsUiSessionId();
         (component as any).searchAborted = true;
-        (textSearchFacadeMock.countAllDrawings as jest.Mock).mockReturnValue(new Subject<FileCountResult[]>().asObservable());
+        (textSearchFacadeMock.countAllDrawings as jest.Mock).mockReturnValue(
+          new Subject<FileCountResult[]>().asObservable()
+        );
 
         (component as any).scheduleAllDrawingsAnalysisRetry('panel', sessionId, 1);
         jest.advanceTimersByTime(1000);
@@ -2132,7 +2130,9 @@ describe('SearchTextPopupComponent', () => {
       jest.useFakeTimers();
       try {
         const sessionId = (component as any).nextAllDrawingsUiSessionId();
-        (textSearchFacadeMock.countAllDrawings as jest.Mock).mockReturnValue(new Subject<FileCountResult[]>().asObservable());
+        (textSearchFacadeMock.countAllDrawings as jest.Mock).mockReturnValue(
+          new Subject<FileCountResult[]>().asObservable()
+        );
 
         (component as any).scheduleAllDrawingsAnalysisRetry('panel', sessionId, 1);
         (component as any).clearAllDrawingsAnalysisRetryTimer();

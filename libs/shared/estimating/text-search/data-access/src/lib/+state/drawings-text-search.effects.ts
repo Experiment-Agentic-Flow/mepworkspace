@@ -111,27 +111,26 @@ export class DrawingsTextSearchEffects {
       switchMap(({ drawingId, fileKey, pdfPath, query }) =>
         !this.isDrawingRescanningEnabled()
           ? of(TextSearchActions.triggerTextScanningSuccess({ drawingId, fileKey, pdfPath, query }))
-          :
-        this.estimatesApi.selectedEstimateId$.pipe(
-          take(1),
-          switchMap((estimateId) =>
-            this.drawingTextSearchService.triggerTextScanning(estimateId, fileKey, pdfPath).pipe(
-              switchMap(() =>
-                // Delay briefly to allow backend scanning to start, then retry the search
-                of(null).pipe(
-                  delay(SCANNING_RETRY_DELAY_MS),
-                  map(() => TextSearchActions.triggerTextScanningSuccess({ drawingId, fileKey, pdfPath, query }))
+          : this.estimatesApi.selectedEstimateId$.pipe(
+              take(1),
+              switchMap((estimateId) =>
+                this.drawingTextSearchService.triggerTextScanning(estimateId, fileKey, pdfPath).pipe(
+                  switchMap(() =>
+                    // Delay briefly to allow backend scanning to start, then retry the search
+                    of(null).pipe(
+                      delay(SCANNING_RETRY_DELAY_MS),
+                      map(() => TextSearchActions.triggerTextScanningSuccess({ drawingId, fileKey, pdfPath, query }))
+                    )
+                  ),
+                  catchError((error: unknown) =>
+                    from([
+                      TextSearchActions.triggerTextScanningFailure({ error }),
+                      TextSearchActions.searchDrawingFailure({ error }),
+                    ])
+                  )
                 )
-              ),
-              catchError((error: unknown) =>
-                from([
-                  TextSearchActions.triggerTextScanningFailure({ error }),
-                  TextSearchActions.searchDrawingFailure({ error }),
-                ])
               )
             )
-          )
-        )
       )
     )
   );

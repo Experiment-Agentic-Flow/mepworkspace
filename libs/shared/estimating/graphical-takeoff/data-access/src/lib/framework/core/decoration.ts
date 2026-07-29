@@ -39,7 +39,7 @@ export default class Decoration {
     private annotationObjectInfo: AnnotationObjectInfo,
     private localizationUtilities: LocalizationUtilities,
     private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {}
 
   private _sessionOverrides?: {
@@ -260,10 +260,7 @@ export default class Decoration {
           decoration.specialType === DecorationSpecialTypes.textDecoration
         ) {
           showDecoration = true;
-        } else if (
-          decoration.persist &&
-          decoration.specialType === DecorationSpecialTypes.lengthDecoration
-        ) {
+        } else if (decoration.persist && decoration.specialType === DecorationSpecialTypes.lengthDecoration) {
           showDecoration = isDimensionLine || this.showSegmentLengths === 'always';
         } else if (decoration.persist && decoration.specialType === DecorationSpecialTypes.linkDecoration) {
           showDecoration = true;
@@ -307,9 +304,9 @@ export default class Decoration {
               _this.showPointText === 'always' ||
               (_this.showPointText === 'whenSelected' && Boolean(objDecorated.visibleDecorations));
           } else if (decoration.specialType === DecorationSpecialTypes.lengthDecoration) {
-              visible = isDimensionLine
-                ? true
-                : (_this.showSegmentLengths !== 'never') &&
+            visible = isDimensionLine
+              ? true
+              : _this.showSegmentLengths !== 'never' &&
                 Boolean(_this.showSegmentLengths === 'always' || objDecorated.visibleDecorations);
           }
 

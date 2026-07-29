@@ -189,7 +189,13 @@ test.describe('@seed Shared drawing-bearing estimate seed', () => {
   // deadline for the surrounding setup/teardown steps.
   test.setTimeout(1_080_000);
 
-  test('creates the shared drawing-bearing estimate', async ({ projectsApi, estimatesApi, envConfig, page, authFilePath }) => {
+  test('creates the shared drawing-bearing estimate', async ({
+    projectsApi,
+    estimatesApi,
+    envConfig,
+    page,
+    authFilePath,
+  }) => {
     // -------------------------------------------------------------------------
     // Idempotency guard: if the env config already points at a usable
     // shared estimate, log the existing ids and exit. The operator can

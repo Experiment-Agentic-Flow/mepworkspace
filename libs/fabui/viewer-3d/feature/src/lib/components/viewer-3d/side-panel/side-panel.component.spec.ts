@@ -744,4 +744,3 @@ describe('SidePanelComponent', () => {
     expect(channel.postMessage).not.toHaveBeenCalled();
   });
 });
-
