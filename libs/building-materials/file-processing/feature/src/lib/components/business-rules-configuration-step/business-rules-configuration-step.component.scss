@@ -1,4 +1,164 @@
 @use 'trimbleThemes/theme.scss' as *;
+::ng-deep {
+  .formula-select {
+    .dx-texteditor-container {
+      display: flex;
+      align-items: center;
+    }
+
+    .dx-dropdowneditor-field-before-template-wrapper,
+    .dx-dropdowneditor-field-after-template-wrapper {
+      display: flex;
+      align-items: center;
+
+      .dx-template-wrapper {
+        display: flex;
+        align-items: center;
+      }
+    }
+
+    .dx-dropdowneditor-field-before-template-wrapper {
+      padding-left: 8px;
+      .modus-wc-icon {
+        font-size: $font-size-18;
+      }
+    }
+
+    .dx-dropdowneditor-field-after-template-wrapper {
+      justify-content: flex-end;
+      padding-right: 8px;
+    }
+
+    .dx-selectbox-container {
+      display: flex;
+      align-items: center;
+    }
+
+    .dx-texteditor-input {
+      &:focus {
+        outline: none;
+      }
+    }
+
+    &.dx-texteditor {
+      background: transparent;
+      border: 1px solid $col_neutral_gray_6;
+      box-shadow: none;
+      border-radius: 4px;
+      overflow: visible;
+
+      &.dx-state-focused {
+        border: 2px solid $col_blue_light;
+        box-shadow: none;
+      }
+    }
+
+    .dx-dropdowneditor-button {
+      display: none;
+    }
+
+    .dx-clear-button-area::before {
+      font-family: 'modus-icons-solid';
+      content: 'close';
+      font-size: $font-size-18;
+    }
+
+    &.formula-select-required {
+      &.dx-texteditor {
+        border-color: $col_red;
+        border-width: 2px;
+
+        &.dx-state-focused {
+          border-color: $col_red;
+          border-width: 2px;
+        }
+      }
+
+      .dx-dropdowneditor-field-before-template-wrapper {
+        .modus-wc-icon {
+          color: $col_red_dark;
+        }
+      }
+
+      .dx-placeholder::before {
+        color: $col_red_dark;
+        font-weight: $font-weight-bold;
+        font-size: $font-size-14;
+      }
+    }
+  }
+
+  .formula-dropdown-popup {
+    min-width: 700px;
+
+    .dx-popup-normal {
+      padding: 8px 0;
+      min-height: 122px;
+    }
+
+    .dx-list-item {
+      :hover {
+        background-color: $col_neutral_gray_0;
+      }
+    }
+
+    .modus-wc-btn.modus-wc-btn-primary.modus-wc-btn-sm.modus-wc-btn-borderless {
+      &:hover {
+        background-color: transparent;
+      }
+    }
+
+    .dx-popup-content {
+      padding: 0;
+    }
+
+    .dx-empty-message {
+      width: 100%;
+      text-align: center;
+      padding: 12px;
+    }
+
+    .dx-list-item-selected {
+      background-color: $col_blue_pale !important;
+
+      .formula-item-text {
+        color: $col_blue;
+      }
+    }
+
+    .formula-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 8px 12px;
+
+      .formula-item-text {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .formula-item-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-left: 12px;
+
+        .modus-wc-icon {
+          font-size: $font-size-18;
+        }
+      }
+    }
+
+    .dx-list-item:has(.formula-item-create-btn-wrapper) {
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px solid #e9eaf0;
+    }
+  }
+}
 
 .business-rules-configuration-step {
   .required-asterisk {

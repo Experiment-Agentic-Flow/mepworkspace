@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Inject, Injectable, OnDestroy } from '@angular/core';
 import { Observable, Subject, from, of, forkJoin, firstValueFrom } from 'rxjs';
 import { map, catchError, takeUntil, switchMap, filter, distinctUntilChanged } from 'rxjs/operators';
 
@@ -18,8 +18,8 @@ function generateUUID(): string {
 import {
   DataProcessorMessage,
   DataProcessorMessageType,
-  ProcessConnectFileDataRequest,
   ProcessConnectFileDataResponse,
+  DownloadAndProcessConnectFileDataRequest,
   ProjectFieldsRequest,
   ProjectFieldsResponse,
   InitResponse,
@@ -29,46 +29,21 @@ import {
 } from '../models/data-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
+import {
+  ElementCustomPropertyValues,
+  isQuantitativeProperty,
+  PropertyDetail,
+  PropertyResetRequest,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { CustomPropertiesFacade } from '../+state/custom-properties/custom-properties.facade';
+import { CustomPropertiesService } from './custom-properties.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { OPFSService } from './opfs.service';
 import { createDataProcessorWorker } from '../utils/data-processor-worker.util';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { QuantityTakeoffService } from './quantity-takeoff.service';
-import { ChangeSetDetails } from '../models/change-set-details';
+import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { ConnectFilePsetDefinition, ConnectFileVersion, ElementCustomPropertyValues } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { ProcessingMetadata } from '../models/processing-metadata.interface';
-import { generateChecksum, generateModelChecksums, areChecksumsEqual } from '../utils/checksum.util';
-import { CustomPropertiesService } from './custom-properties.service';
-import { CustomPropertiesFacade } from '../+state/custom-properties/custom-properties.facade';
-
-/**
- * Interface for the fresh data object used in reprocessing checks
- */
-interface FreshData {
-  psetDefinitions: ConnectFilePsetDefinition[];
-  changeSetDetails: ChangeSetDetails[];
-  manualTakeoffData: ConnectFileItem[];
-  customPropertiesData: ElementCustomPropertyValues[];
-}
-
-/**
- * Interface for checksums of various data sources
- */
-interface DataChecksums {
-  changeSetChecksum: string;
-  manualTakeoffChecksum: string;
-  modelChecksums: Record<string, string>;
-  customPropertiesChecksum: string;
-}
-
-/**
- * Interface for the result of checking if reprocessing is needed
- */
-interface ReprocessingCheckResult {
-  needsReprocessing: boolean;
-  currentChecksums: DataChecksums;
-}
 
 /**
  * Quantity Takeoff OPFS Service
@@ -92,10 +67,11 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   constructor(
     private estimatesApi: EstimatesApi,
     private opfsService: OPFSService,
-    private quantityTakeoffService: QuantityTakeoffService,
     private featureFlagsApi: FeatureFlagsApi,
-    private customPropertiesService: CustomPropertiesService,
-    private customPropertiesFacade: CustomPropertiesFacade
+    @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseUri: string,
+    private authenticateApi: AuthenticateApi,
+    private customPropertiesFacade: CustomPropertiesFacade,
+    private customPropertiesService: CustomPropertiesService
   ) {
     this.featureFlagsApi.featureFlagData$
       .pipe(
@@ -343,49 +319,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   }
 
   /**
-   * Applies a parent item's property to all its child elements
-   * This method should be called explicitly when a parent property changes that needs to be synchronized to children
-   *
-   * @param parentItemId The ID of the parent item whose property changed
-   * @param propertyName The property name to update (e.g., 'itemType')
-   * @param propertyValue The new property value
-   * @returns Promise<boolean> indicating whether the update was successful
-   */
-  async updateEstimateElementOnItemTypeChange(
-    parentItemId: string,
-    propertyName: string,
-    propertyValue: any
-  ): Promise<boolean> {
-    try {
-      // With the new structure, we only need to load elements for this specific parent
-      const childElements = await firstValueFrom(this.loadEstimateElementsByParentId(parentItemId));
-
-      if (childElements.length === 0) {
-        return true; // Nothing to do
-      }
-
-      // Filter for elements that need updating
-      const elementsToUpdate = childElements.filter((element) => element[propertyName] !== propertyValue);
-
-      // If we have elements to update, process them
-      if (elementsToUpdate.length > 0) {
-        // Update all matching elements
-        elementsToUpdate.forEach((element) => {
-          element[propertyName] = propertyValue;
-        });
-
-        // Save the updated elements directly to this parent's file
-        return await this.opfsService.saveEstimateElementsForParent(this.estimateId, parentItemId, childElements);
-      }
-
-      return true; // No elements needed updating
-    } catch (error) {
-      console.error(`Error applying parent item type to child elements:`, error);
-      return false;
-    }
-  }
-
-  /**
    * Update an estimate element (child item) in OPFS
    * @param elementId The ID of the element to update
    * @param parentId The ID of the parent item this element belongs to
@@ -540,18 +473,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   }
 
   /**
-   * Download connect models from provided model list and save them to OPFS
-   * Only downloads models that don't already exist, preserving existing connect-files
-   * @param jobModelsList Array of model objects containing connectFileId and fileDownloadUrl
-   * @returns Observable of boolean indicating whether all downloads were successful
-   */
-  downloadConnectModels(jobModelsList: Model3D[]): Observable<boolean> {
-    // Download only missing models - preserve existing connect-files
-    // The estimates directory (with processed results & metadata) is also preserved
-    return this.processModelFileDownloads(jobModelsList);
-  }
-
-  /**
    * add takeoff items or elements in OPFS based on the data provided
    * @param takeoffData Array of ConnectFileItem objects to create (can include both items and elements)
    * @returns Observable<boolean> indicating whether all creation operations were successful
@@ -574,350 +495,55 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       })
     );
   }
-  /**
-   * Cleans up the estimate directory before downloading models
-   * @param estimateId The ID of the estimate whose directory should be deleted
-   * @returns Observable indicating the cleanup operation result
-   */
-  private cleanupEstimateDirectory(): Observable<boolean> {
-    return from(this.opfsService.eraseEstimateData(this.estimateId));
-  }
 
   /**
-   * Processes the download of model files
-   * @param jobModelsList Array of models to download
-   * @returns Observable indicating overall success
-   */
-  private processModelFileDownloads(jobModelsList: Model3D[]): Observable<boolean> {
-    // Input validation - runs after directory deletion
-    if (!jobModelsList?.length) {
-      return of(true); // Success - nothing to download
-    }
-
-    // Process all models in parallel
-    const downloadTasks = jobModelsList.map((model) => this.downloadSingleModel(model));
-
-    return forkJoin(downloadTasks).pipe(
-      map((results) => {
-        const successCount = results.filter(Boolean).length;
-        const allSucceeded = successCount === jobModelsList.length;
-
-        if (!allSucceeded) {
-          console.warn(`Download partially completed: ${successCount}/${jobModelsList.length} models successful`);
-        }
-
-        return allSucceeded;
-      })
-    );
-  }
-
-  /**
-   * Downloads a single model if it doesn't already exist
-   * Supports both legacy models (null versionId) and versioned models
-   * @param model Model metadata containing connectFileId and fileDownloadUrl
-   * @returns Observable indicating download success
-   */
-  private downloadSingleModel(model: Model3D): Observable<boolean> {
-    const { connectFileId, connectVersionId, fileDownloadUrl } = model.activeVersion;
-
-    // Validate model metadata
-    if (!connectFileId || !fileDownloadUrl) {
-      console.error('Missing required model metadata', { connectFileId, fileDownloadUrl });
-      return of(false);
-    }
-
-    // First check if the model already exists
-    return from(this.opfsService.connectFileExists(connectFileId, connectVersionId)).pipe(
-      switchMap((exists) => {
-        // Skip download if model already exists
-        if (exists) {
-          return of(true);
-        }
-
-        // Download only if file doesn't exist
-        return from(this.downloadAndSaveConnectFile(connectFileId, connectVersionId, fileDownloadUrl));
-      })
-    );
-  }
-
-  /**
-   * Downloads and saves a connect file from a URL
-   * Supports both legacy flat structure and versioned structure
-   * @param connectFileId The ID of the connect file to save
-   * @param versionId The Trimble Connect version ID (null for legacy models)
-   * @param dataUrl The URL to download the connect file data from
-   * @returns Promise<boolean> indicating whether the operation was successful
-   */
-  private async downloadAndSaveConnectFile(
-    connectFileId: string,
-    versionId: string | null,
-    dataUrl: string
-  ): Promise<boolean> {
-    try {
-      // Fetch the data from the URL
-      const response = await fetch(dataUrl);
-
-      // Handle HTTP errors
-      if (!response.ok) {
-        throw new Error(`HTTP error ${response.status} when downloading ${connectFileId}`);
-      }
-
-      // Parse the JSON data
-      const modelData = await response.json();
-
-      // Save the model data directly to OPFS
-      return await this.opfsService.saveConnectFileData(connectFileId, versionId, modelData);
-    } catch (error) {
-      console.error(`Failed to download or save model ${connectFileId}:`, error);
-      return false;
-    }
-  }
-
-  /**
-   * Process connect file data for an estimate
-   * - Fetches required data from APIs
-   * - Saves data to OPFS in organized structure
-   * - Asks worker to process data directly from OPFS
-   * - Worker saves processed results directly to OPFS
+   * Downloads models and processes them entirely in the worker thread.
+   * Main thread only passes lightweight credentials (~1.2KB) — worker handles ALL I/O:
+   * fetches supporting data from APIs, downloads/caches model files, checks if reprocessing
+   * is needed, processes in-memory, and saves results to OPFS.
    *
-   * @param jobModelsList Array of model objects containing connectFileId and groupingDefinition
-   * @returns Observable<boolean> that emits true if successful, false otherwise
+   * @param jobModelsList Array of models with download URLs and processing config
+   * @returns Observable<boolean> indicating success or failure
    */
-  processConnectFilesData(jobModelsList: Model3D[]): Observable<boolean> {
-    const hasModels = jobModelsList?.length > 0;
+  downloadAndProcessInWorker(jobModelsList: Model3D[]): Observable<boolean> {
     const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
-
-    // Build array of connectFileId/versionId pairs for fetching pset definitions
-    const connectFileVersions: ConnectFileVersion[] = hasModels
-      ? jobModelsList.map((model) => ({
-          connectFileId: model.activeVersion.connectFileId,
-          versionId: model.activeVersion.connectVersionId,
-        }))
-      : [];
-
-    return from(this.opfsService.loadProcessingMetadata(this.estimateId)).pipe(
-      switchMap((existingMetadata) =>
-        this.fetchFreshData(hasModels, connectFileVersions).pipe(
-          switchMap((freshData) =>
-            this.checkIfReprocessingNeeded(existingMetadata, freshData, jobModelsList).pipe(
-              switchMap(({ needsReprocessing, currentChecksums }) => {
-                if (!needsReprocessing) {
-                  return of(true); // Fast path: skip processing
-                }
-
-                return this.cleanupAndProcess(freshData, jobModelsList, isMetricJob, currentChecksums);
-              })
-            )
-          )
-        )
-      ),
-      catchError(() => of(false))
-    );
-  }
-
-  /**
-   * Fetch fresh data from server APIs
-   * Applies error fallbacks to ensure graceful degradation
-   */
-  private fetchFreshData(hasModels: boolean, connectFileVersions: ConnectFileVersion[]): Observable<FreshData> {
-    const hasCustomProperties = hasModels && this.customPropertiesFacade.customProperties().length > 0;
+    const estimateIndustry = this.estimatesApi.selectedEstimateIndustry();
+    const customPropertyDefinitions = this.customPropertiesFacade.customProperties();
+    const hasCustomProperties = jobModelsList?.length > 0 && customPropertyDefinitions.length > 0;
 
     return forkJoin({
-      psetDefinitions: hasModels
-        ? this.quantityTakeoffService.getPsetDefinitions(connectFileVersions).pipe(catchError(() => of([])))
-        : of([]),
-      changeSetDetails: hasModels
-        ? this.quantityTakeoffService.getChangeSetsForEstimate(this.estimateId).pipe(catchError(() => of([])))
-        : of([]),
-      manualTakeoffData: this.quantityTakeoffService
-        .getManualTakeoffEntries(this.estimateId)
-        .pipe(catchError(() => of([]))),
+      accessToken: from(firstValueFrom(this.authenticateApi.accessToken$)),
       customPropertiesData: hasCustomProperties
-        ? this.customPropertiesService.getAllCustomPropertyValuesByEstimate().pipe(catchError(() => of([])))
-        : of([]),
-    });
-  }
+        ? this.customPropertiesService
+            .getAllCustomPropertyValuesByEstimate()
+            .pipe(catchError(() => of([] as ElementCustomPropertyValues[])))
+        : of([] as ElementCustomPropertyValues[]),
+    }).pipe(
+      switchMap(({ accessToken, customPropertiesData }) => {
+        const request: DownloadAndProcessConnectFileDataRequest = {
+          modelsList: jobModelsList,
+          estimateId: this.estimateId,
+          estimateIndustry,
+          isMetricJob,
+          customPropertyDefinitions,
+          customPropertiesData,
+          baseUrl: this.quantityTakeoffBaseUri,
+          accessToken,
+        };
 
-  /**
-   * Check if reprocessing is needed by comparing checksums
-   */
-  private checkIfReprocessingNeeded(
-    existingMetadata: ProcessingMetadata | null,
-    freshData: FreshData,
-    jobModelsList: Model3D[]
-  ): Observable<ReprocessingCheckResult> {
-    return from(this.calculateDataChecksums(freshData, jobModelsList)).pipe(
-      map((currentChecksums) => ({
-        needsReprocessing: this.shouldReprocess(existingMetadata, currentChecksums),
-        currentChecksums,
-      }))
-    );
-  }
-
-  /**
-   * Cleanup, save data, process with worker, and save metadata
-   */
-  private cleanupAndProcess(
-    freshData: FreshData,
-    jobModelsList: Model3D[],
-    isMetricJob: boolean,
-    currentChecksums: DataChecksums
-  ): Observable<boolean> {
-    return from(this.opfsService.cleanupEstimateDirectory(this.estimateId)).pipe(
-      switchMap((cleanupSuccess) => {
-        if (!cleanupSuccess) {
-          return of(false);
-        }
-
-        return this.saveDataToOPFS(freshData).pipe(
-          switchMap((dataSaved) => {
-            if (!dataSaved) {
-              return of(false);
-            }
-
-            return this.processDataWithWorker(jobModelsList, isMetricJob).pipe(
-              switchMap((processingSucceeded) => {
-                if (!processingSucceeded) {
-                  return of(false);
-                }
-
-                return this.saveProcessingMetadata(currentChecksums);
-              })
-            );
+        return this.sendToDataProcessor<ProcessConnectFileDataResponse>(
+          DataProcessorMessageType.DownloadAndProcessConnectFileData,
+          request
+        ).pipe(
+          map((response) => !!response?.success),
+          catchError((error) => {
+            console.error('Error during worker download-and-process:', error);
+            return of(false);
           })
         );
-      })
-    );
-  }
-
-  /**
-   * Save processing metadata after successful processing
-   */
-  private saveProcessingMetadata(currentChecksums: DataChecksums): Observable<boolean> {
-    const newMetadata: ProcessingMetadata = {
-      lastProcessedTimestamp: Date.now(),
-      changeSetChecksum: currentChecksums.changeSetChecksum,
-      manualTakeoffChecksum: currentChecksums.manualTakeoffChecksum,
-      modelChecksums: currentChecksums.modelChecksums,
-      customPropertiesChecksum: currentChecksums.customPropertiesChecksum,
-    };
-
-    return from(this.opfsService.saveProcessingMetadata(this.estimateId, newMetadata)).pipe(
-      map((metadataSaved) => {
-        if (!metadataSaved) {
-          return false;
-        }
-        return true;
-      })
-    );
-  }
-
-  /**
-   * Calculate checksums for all data sources
-   * Uses SHA-256 for cryptographically secure change detection
-   */
-  private async calculateDataChecksums(freshData: FreshData, jobModelsList: Model3D[]): Promise<DataChecksums> {
-    // Generate checksums in parallel for better performance
-    const [changeSetChecksum, manualTakeoffChecksum, customPropertiesChecksum] = await Promise.all([
-      generateChecksum(freshData.changeSetDetails),
-      generateChecksum(freshData.manualTakeoffData),
-      generateChecksum(freshData.customPropertiesData),
-    ]);
-
-    // Checksums for each model's mutable configuration only.
-    // Only properties that can change between processing runs belong here.
-    // Immutable properties (e.g. selectedItemTypes) are excluded since they
-    // cannot differ between runs and add unnecessary hashing overhead.
-    const modelConfigMap: Record<string, unknown> = {};
-    for (const model of jobModelsList) {
-      modelConfigMap[model.id] = {
-        connectFileId: model.activeVersion.connectFileId,
-        connectVersionId: model.activeVersion.connectVersionId,
-        groupingDefinition: model.groupingDefinition,
-      };
-    }
-    const modelChecksums = await generateModelChecksums(modelConfigMap);
-
-    return {
-      changeSetChecksum,
-      manualTakeoffChecksum,
-      modelChecksums,
-      customPropertiesChecksum,
-    };
-  }
-
-  /**
-   * Determine if reprocessing is needed based on metadata comparison
-   * Returns true if any data has changed or metadata doesn't exist
-   */
-  private shouldReprocess(existingMetadata: ProcessingMetadata | null, currentChecksums: DataChecksums): boolean {
-    // First-time processing: no metadata exists
-    if (!existingMetadata) {
-      return true;
-    }
-
-    // Compare all checksums at once - return true if ANY differ
-    return (
-      existingMetadata.changeSetChecksum !== currentChecksums.changeSetChecksum ||
-      existingMetadata.manualTakeoffChecksum !== currentChecksums.manualTakeoffChecksum ||
-      existingMetadata.customPropertiesChecksum !== currentChecksums.customPropertiesChecksum ||
-      !areChecksumsEqual(existingMetadata.modelChecksums, currentChecksums.modelChecksums)
-    );
-  }
-
-  /**
-   * Save fetched data to OPFS for worker access
-   * @param data Object containing psetDefinitions, changeSetDetails, and manualTakeoffData
-   * @returns Observable<boolean> indicating success or failure
-   */
-  private saveDataToOPFS(data: FreshData): Observable<boolean> {
-    return from(
-      (async () => {
-        try {
-          // Save all data in parallel for better performance
-          await Promise.all([
-            this.opfsService.saveManualTakeoffData(this.estimateId, data.manualTakeoffData),
-            this.opfsService.savePSetDefinitions(data.psetDefinitions),
-            this.opfsService.saveChangesets(this.estimateId, data.changeSetDetails),
-            this.opfsService.saveCustomPropertiesData(this.estimateId, data.customPropertiesData),
-          ]);
-          return true;
-        } catch (error) {
-          return false;
-        }
-      })()
-    );
-  }
-
-  /**
-   * Process data with the worker using data stored in OPFS
-   * @param jobModelsList Array of models with metadata
-   * @param isMetricJob Whether the job uses metric units
-   * @returns Observable<boolean> indicating success or failure
-   */
-  private processDataWithWorker(jobModelsList: Model3D[], isMetricJob: boolean): Observable<boolean> {
-    const estimateIndustry = this.estimatesApi.selectedEstimateIndustry();
-
-    // Create request with minimal required information
-    const request: ProcessConnectFileDataRequest = {
-      modelsList: jobModelsList,
-      estimateId: this.estimateId,
-      estimateIndustry,
-      isMetricJob,
-      estimateCustomProperties: this.customPropertiesFacade.customProperties(),
-    };
-
-    // Send to worker for processing
-    return this.sendToDataProcessor<ProcessConnectFileDataResponse>(
-      DataProcessorMessageType.ProcessConnectFileData,
-      request
-    ).pipe(
-      map((response) => {
-        const success = !!response?.success;
-        return success;
       }),
       catchError((error) => {
-        console.error('Error during worker processing:', error);
+        console.error('Failed to get access token for worker:', error);
         return of(false);
       })
     );
@@ -1013,6 +639,121 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     return this.loadEstimateElementsByParentId(parentId).pipe(
       map((elements) => elements.map((el) => el.model3DItemIdIndex?.idx))
     );
+  }
+
+  /**
+   * Resets cell data in OPFS after the changeset API call succeeds.
+   * Computes the restored value, persists to OPFS, and propagates to the parent for elements.
+   */
+  async resetCellDataInOPFS(propertyCellDataToReset: PropertyResetRequest): Promise<void> {
+    const fieldName = propertyCellDataToReset.fieldName;
+    const takeoffEntry = { ...propertyCellDataToReset.takeoffData };
+    const manuallyEditedValue = takeoffEntry[fieldName]?.value;
+    const originalModelValue = takeoffEntry[fieldName]?.originalValue;
+
+    takeoffEntry[fieldName] = await this.resetTakeoffPropertyValue(takeoffEntry, fieldName);
+
+    const isElement = !!takeoffEntry.parentId;
+    let resetSuccess: boolean;
+    if (isElement) {
+      resetSuccess = await this.updateEstimateElement(
+        takeoffEntry.id,
+        takeoffEntry.parentId,
+        fieldName,
+        takeoffEntry[fieldName]
+      );
+    } else {
+      resetSuccess = await this.updateEstimateItem(takeoffEntry.id, fieldName, takeoffEntry[fieldName]);
+    }
+
+    if (!resetSuccess) {
+      console.error(`Failed to reset the data for ${isElement ? 'element' : 'item'} field: ${fieldName}`);
+      return;
+    }
+
+    if (isElement) {
+      await this.updateItemAfterElementReset(takeoffEntry.parentId, fieldName, originalModelValue, manuallyEditedValue);
+    }
+  }
+
+  private async resetTakeoffPropertyValue(takeoffEntry: ConnectFileItem, fieldName: string): Promise<PropertyDetail> {
+    const propertyDetail: PropertyDetail = { ...takeoffEntry[fieldName] };
+    const quantitative = isQuantitativeProperty(propertyDetail.propertyType, fieldName);
+
+    if (quantitative) {
+      propertyDetail.value = propertyDetail.originalValue;
+    } else if (!takeoffEntry.parentId) {
+      const newParentValue = await this.resolveDescriptiveParentPropertyValueFromChildren(takeoffEntry, fieldName);
+      if (newParentValue !== undefined) {
+        propertyDetail.value = newParentValue;
+      }
+    } else {
+      propertyDetail.value = propertyDetail.originalValue;
+    }
+    propertyDetail.originalValue = null;
+    propertyDetail.isManuallyEdited = false;
+    return propertyDetail;
+  }
+
+  private async updateItemAfterElementReset(
+    parentId: string,
+    fieldName: string,
+    originalModelValue: number | string,
+    manuallyEditedValue: number | string
+  ): Promise<void> {
+    try {
+      const parentItem = await this.getEstimateItemById(parentId);
+      if (!parentItem) {
+        console.warn(`Parent item ${parentId} not found during element reset.`);
+        return;
+      }
+      await this.updateParentItemOnElementUpdate(parentItem, fieldName, originalModelValue, manuallyEditedValue);
+      await this.updateEstimateItem(parentItem.id, fieldName, parentItem[fieldName]);
+    } catch (err) {
+      console.error(`Error updating parent item ${parentId} after element reset:`, err);
+    }
+  }
+
+  private async updateParentItemOnElementUpdate(
+    parentItem: ConnectFileItem,
+    prop: string,
+    newValue: number | string,
+    prevValue: number | string
+  ): Promise<void> {
+    if (!parentItem[prop]) {
+      console.warn(`Cannot update parent item: property "${prop}" does not exist on parent`);
+      return;
+    }
+    const quantitative = isQuantitativeProperty(parentItem[prop]?.propertyType, prop);
+    if (!parentItem[prop].isManuallyEdited) {
+      if (quantitative) {
+        parentItem[prop].value = Number(parentItem[prop].value) + (Number(newValue) - Number(prevValue));
+      } else {
+        await this.updateDescriptiveProperty(parentItem, prop);
+      }
+      return;
+    }
+    if (quantitative) {
+      parentItem[prop].originalValue = Number(parentItem[prop].originalValue) + (Number(newValue) - Number(prevValue));
+    }
+  }
+
+  private async updateDescriptiveProperty(parentItem: ConnectFileItem, prop: string): Promise<void> {
+    const newParentValue = await this.resolveDescriptiveParentPropertyValueFromChildren(parentItem, prop);
+    parentItem[prop].value = newParentValue ?? '';
+  }
+
+  private async resolveDescriptiveParentPropertyValueFromChildren(
+    parentItem: ConnectFileItem,
+    prop: string
+  ): Promise<string | null | undefined> {
+    const childElements = await firstValueFrom(this.loadEstimateElementsByParentId(parentItem.id));
+    const childPropertyValues = childElements.map((child) => child[prop]?.value);
+    const uniqueValues = new Set(childPropertyValues);
+    if (uniqueValues.size > 1) {
+      return 'Varies';
+    }
+    return childPropertyValues[0] ?? null;
   }
 
   /**

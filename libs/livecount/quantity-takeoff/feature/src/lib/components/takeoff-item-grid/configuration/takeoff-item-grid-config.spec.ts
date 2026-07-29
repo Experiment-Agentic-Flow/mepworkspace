@@ -6,7 +6,10 @@ import {
   OriginType,
   OriginTypeTranslated,
   PsetDefinition,
+  MergePropertiesDetail,
+  MergePropertiesSourceType,
   getItemTypesByIndustry,
+  getPropertyTypeFromPropertyKey,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { StateService } from '../../../application-services/state.service';
@@ -18,6 +21,7 @@ import {
   QuantityTakeoffOPFSService,
   QuantityTakeoffManagerFacade,
   CustomPropertiesFacade,
+  MergePropertiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { invisibleUnicodeText } from '../../../constants/constants';
 import { AdditionalPsets, Model3D, ProductPsetProperties, PropertyType } from '@hcworkspace/livecount/models/model';
@@ -32,6 +36,7 @@ describe('TakeoffItemGridConfig', () => {
   let mockModelsApi: ModelsApi;
   let estimatesApi: EstimatesApi;
   let customPropertiesFacadeMock: CustomPropertiesFacade;
+  let mergePropertiesFacadeMock: MergePropertiesFacade;
 
   let stateServiceStub = MockService(StateService, {
     userId$: of('1'),
@@ -49,10 +54,8 @@ describe('TakeoffItemGridConfig', () => {
   });
 
   const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
-    getPropertyCellDataToReset$: of(undefined),
     show3DView$: new Subject<boolean>(),
     getFieldsToProject$: of([]),
-    isPropertyChangesetRemoved$: new Subject<boolean>(),
   });
 
   const storeMock = {
@@ -112,6 +115,10 @@ describe('TakeoffItemGridConfig', () => {
       customProperties: signal([]),
       loadCustomProperties: jest.fn(),
     });
+    mergePropertiesFacadeMock = MockService(MergePropertiesFacade, {
+      mergedProperties: signal([]),
+      loadMergedProperties: jest.fn(),
+    });
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -135,6 +142,7 @@ describe('TakeoffItemGridConfig', () => {
         { provide: ModelsApi, useValue: mockModelsApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: CustomPropertiesFacade, useFactory: () => customPropertiesFacadeMock },
+        { provide: MergePropertiesFacade, useFactory: () => mergePropertiesFacadeMock },
       ],
     });
   });
@@ -529,7 +537,16 @@ describe('TakeoffItemGridConfig', () => {
       const config = TestBed.inject(TakeoffItemGridConfig);
       const mockColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
 
-      const findPropertyInfoByColumnNameSpy = jest.spyOn(config as any, 'findPropertyInfoByColumnName');
+      config['modelsList'] = [
+        {
+          id: 'model1',
+          activeProperties: [
+            { propertyName: 'Property1', pSetName: 'Product', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Property2', pSetName: 'Product', propertyType: PropertyType.AreaMeasure },
+            { propertyName: 'Property3', pSetName: 'Product', propertyType: PropertyType.VolumeMeasure },
+          ],
+        } as Model3D,
+      ];
 
       // Test case 1: When 3D view is visible
       config.is3DViewerVisible = true;
@@ -542,20 +559,16 @@ describe('TakeoffItemGridConfig', () => {
       expect(config.getQuantityCellPropertyType(countCell)).toBe(PropertyType.Number);
 
       // Test case 3: For property columns, return the actual property type
-      findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: PropertyType.LengthMeasure });
-      const propertyCell1 = { column: { name: 'Property1,Product' } };
+      const propertyCell1 = { column: { name: 'Property1,Product_model1' } };
       expect(config.getQuantityCellPropertyType(propertyCell1)).toBe(PropertyType.LengthMeasure);
 
-      findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: PropertyType.AreaMeasure });
-      const propertyCell2 = { column: { name: 'Property2,Product' } };
+      const propertyCell2 = { column: { name: 'Property2,Product_model1' } };
       expect(config.getQuantityCellPropertyType(propertyCell2)).toBe(PropertyType.AreaMeasure);
 
-      findPropertyInfoByColumnNameSpy.mockReturnValueOnce({ propertyType: PropertyType.VolumeMeasure });
-      const propertyCell3 = { column: { name: 'Property3,Product' } };
+      const propertyCell3 = { column: { name: 'Property3,Product_model1' } };
       expect(config.getQuantityCellPropertyType(propertyCell3)).toBe(PropertyType.VolumeMeasure);
 
       // Test case 4: When property info is undefined
-      findPropertyInfoByColumnNameSpy.mockReturnValueOnce(undefined);
       const propertyCell4 = { column: { name: 'UnknownProperty' } };
       expect(config.getQuantityCellPropertyType(propertyCell4)).toBeUndefined();
     });
@@ -581,16 +594,22 @@ describe('TakeoffItemGridConfig', () => {
       const config = TestBed.inject(TakeoffItemGridConfig);
       config.is3DViewerVisible = false;
 
-      const findPropertyInfoByColumnNameSpy = jest.spyOn(config as any, 'findPropertyInfoByColumnName');
+      // Set up a model whose id and property name collide with the custom property's key,
+      // but with a conflicting property type, to prove custom property resolution wins.
+      config['modelsList'] = [
+        {
+          id: 'cp-overlap',
+          activeProperties: [{ propertyName: 'cp-overlap', pSetName: '', propertyType: PropertyType.LengthMeasure }],
+        } as Model3D,
+      ];
 
       customPropertiesFacadeMock.customProperties = signal([
         { id: 'cp-overlap', propertyName: 'Overlap', pSetName: '', propertyType: PropertyType.AreaMeasure },
       ]);
 
       const cell = { column: { name: 'cp-overlap' } };
+      // Should resolve to the custom property's type, not the conflicting model property's type
       expect(config.getQuantityCellPropertyType(cell)).toBe(PropertyType.AreaMeasure);
-      // Should NOT fall through to model property lookup
-      expect(findPropertyInfoByColumnNameSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -868,13 +887,14 @@ describe('TakeoffItemGridConfig', () => {
     });
   });
 
-  describe('findPropertyInfoByColumnName', () => {
+  describe('findPropertyInfoByColumnName (getPropertyTypeFromPropertyKey resolution)', () => {
     let config: TakeoffItemGridConfig;
+    let mockModelsInfos: Model3D[];
 
     beforeEach(() => {
       config = TestBed.inject(TakeoffItemGridConfig);
       config.selectedEstimateMeasurementSystem = MeasurementSystem.UsScale;
-      const mockModelsInfos = [
+      mockModelsInfos = [
         {
           id: 'model1',
           activeProperties: [
@@ -898,33 +918,26 @@ describe('TakeoffItemGridConfig', () => {
 
     it('resolves property from specified model when suffix is provided', () => {
       // Model-specific lookups should return properties from the correct model
-      expect((config as any).findPropertyInfoByColumnName('Length,Dims_model1').propertyType).toBe(
+      expect(getPropertyTypeFromPropertyKey('Length,Dims_model1', mockModelsInfos, [])).toBe(
         PropertyType.LengthMeasure
       );
-      expect((config as any).findPropertyInfoByColumnName('Length,Dims_model2').propertyType).toBe(
-        PropertyType.DoubleValue
-      );
-      expect((config as any).findPropertyInfoByColumnName('Area,Dims_model1').propertyType).toBe(
-        PropertyType.AreaMeasure
-      );
-      expect((config as any).findPropertyInfoByColumnName('Area,Dims_model2').propertyType).toBe(
-        PropertyType.MassMeasure
-      );
+      expect(getPropertyTypeFromPropertyKey('Length,Dims_model2', mockModelsInfos, [])).toBe(PropertyType.DoubleValue);
+      expect(getPropertyTypeFromPropertyKey('Area,Dims_model1', mockModelsInfos, [])).toBe(PropertyType.AreaMeasure);
+      expect(getPropertyTypeFromPropertyKey('Area,Dims_model2', mockModelsInfos, [])).toBe(PropertyType.MassMeasure);
     });
 
     it('returns undefined for various invalid cases', () => {
       // Case 1: When no suffix is provided
-      expect((config as any).findPropertyInfoByColumnName('Length,Dims')).toBeUndefined();
+      expect(getPropertyTypeFromPropertyKey('Length,Dims', mockModelsInfos, [])).toBeUndefined();
 
       // Case 2: When property doesn't exist in any model
-      expect((config as any).findPropertyInfoByColumnName('NonExistent,NoSuchSet')).toBeUndefined();
+      expect(getPropertyTypeFromPropertyKey('NonExistent,NoSuchSet', mockModelsInfos, [])).toBeUndefined();
 
       // Case 3: When model ID in suffix doesn't exist
-      expect((config as any).findPropertyInfoByColumnName('Length,Dims_nonexistentmodel')).toBeUndefined();
+      expect(getPropertyTypeFromPropertyKey('Length,Dims_nonexistentmodel', mockModelsInfos, [])).toBeUndefined();
 
       // Case 4: When modelsList is empty
-      config['modelsList'] = [];
-      expect((config as any).findPropertyInfoByColumnName('Length,Dims_model1')).toBeUndefined();
+      expect(getPropertyTypeFromPropertyKey('Length,Dims_model1', [], [])).toBeUndefined();
     });
   });
 
@@ -1225,6 +1238,181 @@ describe('TakeoffItemGridConfig', () => {
 
       // Assert: custom property appears regardless of overlap with 3D property names
       expect(customCol).toBeDefined();
+    });
+  });
+
+  describe('getAllApplicableColumns — merged properties', () => {
+    it('should include merged property columns after default columns', () => {
+      // Arrange
+      const mp: MergePropertiesDetail = {
+        id: 'mp-001',
+        jobId: 'job-123',
+        name: 'Combined Length',
+        isActive: true,
+        dataType: 'LengthMeasure',
+        activatedDate: new Date('2024-03-01'),
+        sources: [
+          {
+            id: 'src-1',
+            modelId: 'model-1',
+            propertySetName: 'Dims',
+            propName: 'Length',
+            sourceType: MergePropertiesSourceType.Model3D,
+            order: 0,
+          },
+        ],
+      };
+      mergePropertiesFacadeMock.mergedProperties = signal([mp]);
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      config['modelsList'] = [];
+
+      // Act
+      const columns = config.getAllApplicableColumns();
+
+      // Assert: 5 base columns + 1 merged property column
+      expect(columns.length).toBe(6);
+      expect(columns[5].name).toBe('mp-001');
+    });
+
+    it('should use mp.id as column name and mp.name as caption base for merged properties', () => {
+      // Arrange
+      const mp: MergePropertiesDetail = {
+        id: 'mp-unique-id',
+        jobId: 'job-123',
+        name: 'My Merged Prop',
+        isActive: true,
+        dataType: 'StringValue',
+        activatedDate: new Date('2024-03-01'),
+        sources: [],
+      };
+      mergePropertiesFacadeMock.mergedProperties = signal([mp]);
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      config['modelsList'] = [];
+
+      // Act
+      const columns = config.getAllApplicableColumns();
+      const mergedCol = columns.find((c) => c.name === 'mp-unique-id');
+
+      // Assert
+      expect(mergedCol).toBeDefined();
+      expect(mergedCol.dataField).toBe('mp-unique-id.value');
+      expect(mergedCol.caption).toBe('My Merged Prop');
+    });
+
+    it('should apply correct unit suffix for quantitative merged properties when metric', () => {
+      // Arrange
+      const mp: MergePropertiesDetail = {
+        id: 'mp-length',
+        jobId: 'job-123',
+        name: 'Total Length',
+        isActive: true,
+        dataType: 'LengthMeasure',
+        activatedDate: new Date('2024-03-01'),
+        sources: [],
+      };
+      mergePropertiesFacadeMock.mergedProperties = signal([mp]);
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      config['modelsList'] = [];
+      config.selectedEstimateMeasurementSystem = MeasurementSystem.MetricScale;
+
+      // Act
+      const columns = config.getAllApplicableColumns();
+      const mergedCol = columns.find((c) => c.name === 'mp-length');
+
+      // Assert
+      expect(mergedCol.caption).toBe('Total Length (m)');
+      expect(mergedCol.dataType).toBe('number');
+      expect(mergedCol.alignment).toBe('right');
+    });
+
+    it('should apply empty unit suffix for non-quantitative merged properties', () => {
+      // Arrange
+      const mp: MergePropertiesDetail = {
+        id: 'mp-string',
+        jobId: 'job-123',
+        name: 'Combined Description',
+        isActive: true,
+        dataType: 'StringValue',
+        activatedDate: new Date('2024-03-01'),
+        sources: [],
+      };
+      mergePropertiesFacadeMock.mergedProperties = signal([mp]);
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      config['modelsList'] = [];
+
+      // Act
+      const columns = config.getAllApplicableColumns();
+      const mergedCol = columns.find((c) => c.name === 'mp-string');
+
+      // Assert
+      expect(mergedCol.caption).toBe('Combined Description');
+      expect(mergedCol.dataType).toBe('string');
+      expect(mergedCol.alignment).toBe('left');
+    });
+
+    it('should sort merged property columns by activatedDate ascending', () => {
+      // Arrange — provide in reverse date order to verify sorting
+      const mpOlder: MergePropertiesDetail = {
+        id: 'mp-older',
+        jobId: 'job-123',
+        name: 'Older Merged',
+        isActive: true,
+        dataType: 'StringValue',
+        activatedDate: new Date('2024-01-01'),
+        sources: [],
+      };
+      const mpNewer: MergePropertiesDetail = {
+        id: 'mp-newer',
+        jobId: 'job-123',
+        name: 'Newer Merged',
+        isActive: true,
+        dataType: 'StringValue',
+        activatedDate: new Date('2024-06-01'),
+        sources: [],
+      };
+      mergePropertiesFacadeMock.mergedProperties = signal([mpNewer, mpOlder]);
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      config['modelsList'] = [];
+
+      // Act
+      const columns = config.getAllApplicableColumns();
+      const mergedCols = columns.filter((c) => c.name === 'mp-older' || c.name === 'mp-newer');
+
+      // Assert: older activatedDate appears first
+      expect(mergedCols[0].name).toBe('mp-older');
+      expect(mergedCols[1].name).toBe('mp-newer');
+    });
+
+    it('should sort merged property columns together with custom and 3D property columns by activatedDate', () => {
+      // Arrange — custom property is newer than merged property
+      const cp: PsetDefinition = {
+        id: 'cp-001',
+        propertyName: 'Custom Prop',
+        pSetName: '',
+        propertyType: PropertyType.StringValue,
+        activatedDate: new Date('2024-06-01'),
+      };
+      const mp: MergePropertiesDetail = {
+        id: 'mp-001',
+        jobId: 'job-123',
+        name: 'Merged Prop',
+        isActive: true,
+        dataType: 'StringValue',
+        activatedDate: new Date('2024-03-01'),
+        sources: [],
+      };
+      customPropertiesFacadeMock.customProperties = signal([cp]);
+      mergePropertiesFacadeMock.mergedProperties = signal([mp]);
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      config['modelsList'] = [];
+
+      // Act
+      const columns = config.getAllApplicableColumns();
+      const dynamicCols = columns.slice(5); // skip 5 base columns
+
+      // Assert: merged property (March) before custom property (June)
+      expect(dynamicCols[0].name).toBe('mp-001');
+      expect(dynamicCols[1].name).toBe('cp-001');
     });
   });
 });

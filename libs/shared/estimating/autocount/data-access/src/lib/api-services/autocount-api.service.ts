@@ -39,6 +39,8 @@ export class AutocountApiService implements AutocountApi {
 
   readonly reviewPanelData = this.autocountFacade.reviewPanelData;
 
+  readonly symbolLibraryEnabled = this.autocountFacade.symbolLibraryEnabled;
+
   constructor(private autocountFacade: AutocountFacade) {}
 
   toggleAddingMissedSymbols() {

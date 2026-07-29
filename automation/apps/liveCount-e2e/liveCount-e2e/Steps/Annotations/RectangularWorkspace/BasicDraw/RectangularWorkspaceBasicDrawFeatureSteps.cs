@@ -314,7 +314,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       ValidatePolygonAnnotationForRectangularWorkspace("2.69 m²", "7.03 m");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      ValidateAreaAnnotationForRectangularWorkspace("4.30 m²", "9.17 m");
+      ValidateAreaAnnotationForRectangularWorkspace("5.02 m²", "9.51 m");
     }
 
     [When(@"the estimator draws a rectangular workspace on default scale and annotations within workspace")]

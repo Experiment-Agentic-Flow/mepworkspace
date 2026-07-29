@@ -5,6 +5,7 @@
   "drawings": {
     "noDrawingsAdded": "No drawings have been added",
     "selected": "selected",
+    "hidden": "hidden",
     "deleteDrawing": "Delete drawing",
     "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
     "cannotDeleteHeader": "Unable to delete drawing",

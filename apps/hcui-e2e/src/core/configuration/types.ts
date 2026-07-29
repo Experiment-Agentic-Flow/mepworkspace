@@ -249,7 +249,7 @@ export interface IEstimateLineItem {
  * groups) from an estimate.
  *
  * Used by the line-item cleanup helper that backs the audit-trail-driven
- * Step 7 of HON-38253. Always include matching annotationGroupIdList
+ * Step 7 of . Always include matching annotationGroupIdList
  * entries (or empty arrays) so the saga can clean up annotations.
  */
 export interface IDeleteLineItemsRequest {
@@ -511,7 +511,7 @@ export interface ICreateScaleRequest {
  * Used by the seed spec to poll
  * `GET /drawings/drawing/list/{estimateId}` until the freshly-uploaded
  * drawing reaches `Complete` (`2`). `NewVersion` (`3`) is the post-edit
- * state and is not exercised by HON-38503's seed.
+ * state and is not exercised by 's seed.
  */
 export const DRAWING_STATUS_NONE = 0;
 export const DRAWING_STATUS_IN_PROGRESS = 1;
@@ -620,11 +620,11 @@ export interface IDocumentToConvert {
    * — see `add-drawings-without-connect.component.ts:46-48` and
    * `drawing-grid.component.ts:839-843`). Sending an empty string
    * `""` causes the conversion service to silently park the job
-   * (root cause of HON-38503's initial "status=None forever" hang).
+   * (root cause of 's initial "status=None forever" hang).
    */
   readonly connectFileId: string | null;
   /**
-   * `0` = No, `1` = YesImperial, `2` = YesMetric. The HON-38503 seed
+   * `0` = No, `1` = YesImperial, `2` = YesMetric. The  seed
    * uses `0` to keep conversion output deterministic (auto-detection
    * has been observed to flake on minimal placeholder PDFs).
    */
@@ -833,7 +833,7 @@ export interface IEnvironmentConfiguration {
   layersApiBaseUrl?: string;
   /**
    * Estimate id of the single, persistent graphical-takeoff estimate
-   * that all canvas-based tests share (HON-38503). It carries a
+   * that all canvas-based tests share. It carries a
    * converted drawing + calibrated scale provisioned ONCE per
    * environment by `drawing-seed.spec.ts`; every graphical takeoff
    * test then opens this same estimate, annotates, commits, and
@@ -860,6 +860,39 @@ export interface IEnvironmentConfiguration {
    * this project's Connect license at runtime.
    */
   sharedDrawingTakeoffProjectId?: string;
+  /**
+   * Search strings / catalog identifiers shared by multiple test specs.
+   * Externalised from hardcoded spec literals so environment-specific
+   * catalog data (Trade Service catalog numbers, Trimble Assembly names,
+   * Custom Library size strings, Trimble Recommendations root names) can
+   * be swapped per environment JSON without touching spec source.
+   *
+   * Every field below is REQUIRED and validated as a non-blank string at
+   * config-load time (see `ConfigurationHelper.requireTestDataString`) —
+   * a missing key, a blank value, or a wrong JSON type (e.g. a bare
+   * number) throws immediately instead of silently resolving to `""` and
+   * failing later inside an unrelated spec.
+   */
+  testData: {
+    /** Catalog number of a count-based Trade Service item, e.g. "TP7102". */
+    tradeServiceCountCatalogNumber: string;
+    /** Catalog number of a second, distinct count-based Trade Service item used as a Replace target, e.g. "TP7152". */
+    tradeServiceReplaceCatalogNumber: string;
+    /** Catalog number of a length-based Trade Service item, e.g. "THHN-2-RED-STR-AL-1000R". */
+    tradeServiceLengthCatalogNumber: string;
+    /** Description of a count-based Trimble Assembly, e.g. `1 x 15A S/P Switch (1/2" EMT)`. */
+    trimbleAssemblyNameCount: string;
+    /** Description of a length+count Trimble Assembly, e.g. `1 1/2" PVC in Slab - 3 #1 THHN Copper`. */
+    trimbleAssemblyNameLengthAndCount: string;
+    /** Description of a length-only Trimble Assembly, e.g. `12 x 3" EB Duct Bank`. */
+    trimbleAssemblyNameDuct: string;
+    /** Description of the Trimble Assembly used by the drawing-backed canvas takeoff spec, e.g. "30A 250/600V Non-Fusible Safety Switch NEMA 1". */
+    trimbleAssemblyNameCanvas: string;
+    /** Size string used by Custom Library item takeoff specs, e.g. "1/2 in". */
+    customLibrarySizeString: string;
+    /** Name of the platform-seeded Trimble Recommendations favourites root, e.g. "Trimble Recommendations - Electrical". */
+    trimbleRecommendationsRootName: string;
+  };
   users: {
     userList: ILogin[];
   };

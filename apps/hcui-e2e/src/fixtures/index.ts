@@ -29,10 +29,10 @@ import {
   readConnectLicenseId,
   readUserApplicationSettings,
   readTokenExpiry,
-} from '../auth/token-helper';
-import { AUTH_FILE } from '../auth/constants';
-import { loginToSite } from '../auth/login-helper';
-import { provisionDrawingEstimateDirectly } from '../utils/provision-drawing-directly';
+} from "../auth/token-helper";
+import { authFileForUser } from "../auth/constants";
+import { loginToSite } from "../auth/login-helper";
+import { provisionDrawingEstimateDirectly } from "../utils/provision-drawing-directly";
 import {
   saveDrawingEstimateIds,
   resolveActiveEnvPath,
@@ -81,7 +81,7 @@ const DEFAULT_TOPAZ_ASSEMBLIES_API_BASE_URL = 'https://stg-topaz.mepdevelopment.
  * origin. Environments that override it set `topazComponentDiscoveryBaseUrl`
  * in their env JSON.
  */
-const DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL = 'https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3';
+export const DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL = 'https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3';
 
 /**
  * Allowlist of non-production hostnames that the API fixtures will talk to.
@@ -146,7 +146,7 @@ export interface ISharedTakeoffEstimate {
 /**
  * Read-only handle to the single, persistent shared drawing-bearing
  * estimate that every graphical takeoff UI test in the worker reuses
- * (HON-38503). Mirrors how non-graphical takeoff tests share
+ *. Mirrors how non-graphical takeoff tests share
  * {@link ISharedTakeoffEstimate} — the estimate, project, drawing,
  * and calibrated scale persist across runs. Each test annotates,
  * commits, and deletes only its own line items + linked annotation
@@ -235,7 +235,7 @@ export type AppFixtures = {
    * it with a Trade Service line item via API. Use this helper directly in
    * tests instead of through a custom fixture.
    */
-  // TODO(HON-38725): wire up `estimateWithTakeoffItemApi` fixture when needed.
+  // TODO: wire up `estimateWithTakeoffItemApi` fixture when needed.
   /**
    * Pre-configured Custom Libraries API client (List Management service)
    * authenticated with the current session's Bearer token.
@@ -248,7 +248,7 @@ export type AppFixtures = {
    * appends the `/contentlistmanager` path internally. No separate env
    * field is required.
    *
-   * Used by HON-38417 to provision a Count- (or Length-) based Custom
+   * Used by  to provision a Count- (or Length-) based Custom
    * Library and clean up residuals from prior failed runs.
    */
   customLibrariesApi: CustomLibraries;
@@ -279,7 +279,7 @@ export type AppFixtures = {
    *   - Topaz catalog search: `envConfig.topazAssembliesApiBaseUrl`
    *     (default `https://stg-topaz.mepdevelopment.net/assembly`).
    *
-   * Used by HON-38428 to seed a favourites list with a Trimble Assembly
+   * Used by  to seed a favourites list with a Trimble Assembly
    * via API (Topaz search → resolve assemblyId → POST item) and to
    * reset / clean up favourites at test boundaries. Both hosts pass
    * through `assertNonProdHost` so the fixture cannot accidentally
@@ -372,7 +372,7 @@ export type AppWorkerFixtures = {
 
   /**
    * Worker-scoped Project + Estimate pair shared by every UI test in the
-   * worker that operates against a takeoff (HON-38253 and follow-ups).
+   * worker that operates against a takeoff ( and follow-ups).
    *
    * Created via API on first use and torn down at worker close. Per-test
    * line-item cleanup remains the test's responsibility (use the
@@ -382,7 +382,7 @@ export type AppWorkerFixtures = {
 
   /**
    * Worker-scoped read-only handle to the single, persistent shared
-   * drawing-bearing estimate (HON-38503). Every graphical takeoff UI
+   * drawing-bearing estimate. Every graphical takeoff UI
    * test in the worker reuses the same one, mirroring how
    * non-graphical tests reuse {@link sharedTakeoffEstimate}.
    *
@@ -414,7 +414,39 @@ export type AppWorkerFixtures = {
    * path and a full bootstrap-aware recovery navigation.
    */
   workerTestOutcome: IWorkerTestOutcome;
+  /**
+   * The `RegionIndustryId` of the logon account this Playwright project uses.
+   * Set via `use: { accountId: '...' }` in `playwright.config.ts`.
+   * Defaults to `"ProjectOwner"` so existing projects require no change.
+   */
+  accountId: string;
+  /**
+   * Absolute path to the saved Cognito session file for the active account
+   * (resolved from `accountId`). All fixtures that read the bearer token or
+   * session data from disk should consume this worker fixture rather than
+   * importing the static `AUTH_FILE` constant directly.
+   */
+  authFilePath: string;
 };
+
+/**
+ * Extend Playwright's built-in WorkerOptions interface so `accountId` is
+ * recognised as a valid option in `playwright.config.ts`'s per-project
+ * `use` blocks without requiring a type cast.
+ *
+ * Declared here, alongside the fixture implementation, to keep the
+ * option declaration and its default co-located.
+ */
+declare module "@playwright/test" {
+  interface PlaywrightWorkerOptions {
+    /**
+     * The `RegionIndustryId` of the logon account for this Playwright project.
+     * Maps to a `UserList` entry in the active environment JSON.
+     * Defaults to `"ProjectOwner"` when not set in the project `use` block.
+     */
+    accountId: string;
+  }
+}
 
 /**
  * Extended test with app-specific fixtures.
@@ -422,6 +454,23 @@ export type AppWorkerFixtures = {
  * instead of from `@playwright/test` directly.
  */
 export const test = base.extend<AppFixtures, AppWorkerFixtures>({
+  // ── Account identity ─────────────────────────────────────────────────────
+  // Worker-scoped Playwright option. Set per-project in playwright.config.ts:
+  //   use: { accountId: 'USElec' }
+  // Omitting it falls back to 'ProjectOwner' so the default project
+  // (EstMep-ProjectOwner) requires no change.
+  accountId: ["ProjectOwner", { scope: "worker", option: true }],
+
+  // ── Session file path ─────────────────────────────────────────────────────
+  // Derived from accountId so every fixture that reads the bearer token or
+  // storageState from disk uses the correct per-account file.
+  authFilePath: [
+    async ({ accountId }, use) => {
+      await use(authFileForUser(accountId));
+    },
+    { scope: "worker" },
+  ],
+
   _interTestUiRecovery: [
     // Lightweight auto sanitization that runs for EVERY test, regardless
     // of whether the test uses `managedPage`. Its sole job is to dismiss
@@ -496,18 +545,16 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    *      localStorage — the real bootstrap-complete signal the takeoff
    *      route resolver depends on.
    *
-   * Both paths persist storageState to AUTH_FILE so
+   * Both paths persist storageState to `authFilePath` so
    * `extractBearerToken` / `readConnectLicenseId` /
    * `readUserApplicationSettings` continue to work unchanged.
    */
   loggedInContext: [
-    async ({ browser, getLogin, envConfig }, use, workerInfo) => {
-      // AUTH_FILE is a single static path (.auth/ProjectOwner.json) and
-      // this fixture writes the resulting storageState to it (see
-      // `context.storageState({ path: AUTH_FILE })` below). With more
-      // than one worker each worker would overwrite the file at roughly
-      // the same time, and a peer worker that calls
-      // `extractBearerToken(AUTH_FILE)` from `projectsApi` /
+    async ({ browser, getLogin, envConfig, accountId, authFilePath }, use, workerInfo) => {
+      // `authFilePath` is a per-account session file (.auth/<accountId>.json).
+      // With more than one worker each worker would overwrite the file at
+      // roughly the same time, and a peer worker that calls
+      // `extractBearerToken(authFilePath)` from `projectsApi` /
       // `estimatesApi` / `sharedTakeoffEstimate` could read a partial
       // JSON document and fail with a cryptic parse error instead of a
       // structured auth failure.
@@ -517,23 +564,18 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       // to make the next person who edits the worker count fail fast
       // with a clear pointer to the refactor work, rather than ship
       // an intermittently broken suite. To scale workers:
-      //   1. Make AUTH_FILE per-worker (e.g. include
+      //   1. Make authFilePath per-worker (e.g. include
       //      workerInfo.parallelIndex in the filename).
-      //   2. Thread the resolved path through projectsApi /
-      //      estimatesApi / sharedTakeoffEstimate via a worker-scoped
-      //      `authFilePath` fixture instead of importing the global
-      //      constant directly.
-      //   3. Audit shared resource names (project/estimate prefixes,
+      //   2. Audit shared resource names (project/estimate prefixes,
       //      forest ids) for inter-worker collision the same way.
       if (workerInfo.config.workers > 1) {
         throw new Error(
           `[loggedInContext] Detected workers=${workerInfo.config.workers} in ` +
-            `playwright.config.ts but AUTH_FILE is a single shared path ` +
-            `(.auth/ProjectOwner.json). Multiple workers writing concurrently ` +
+            `playwright.config.ts but authFilePath is a single shared path ` +
+            `(${authFilePath}). Multiple workers writing concurrently ` +
             `will race storageState writes and any peer worker reading the ` +
             `bearer token from disk mid-write will see malformed JSON. Either ` +
-            `revert to workers=1 or refactor AUTH_FILE to be per-worker (see ` +
-            `the comment above this throw for the migration steps).`
+            `revert to workers=1 or make authFilePath per-worker.`
         );
       }
 
@@ -543,7 +585,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       const TOKEN_EXPIRY_BUFFER_MS = 5 * 60 * 1_000;
       const FORCE_REAUTH = process.env['PLAYWRIGHT_FORCE_REAUTH'] === '1';
 
-      const tokenExpiry = FORCE_REAUTH ? null : readTokenExpiry(AUTH_FILE);
+      const tokenExpiry = FORCE_REAUTH ? null : readTokenExpiry(authFilePath);
       const canUseCache =
         !FORCE_REAUTH && tokenExpiry !== null && tokenExpiry.getTime() - Date.now() >= TOKEN_EXPIRY_BUFFER_MS;
 
@@ -564,13 +606,17 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         );
         context = await browser.newContext({
           viewport: { width: 1920, height: 1080 },
-          storageState: AUTH_FILE,
+          storageState: authFilePath,
         });
         page = await context.newPage();
         // Navigate to the app so Angular bootstraps and the meta-reducer
         // re-hydrates. domcontentloaded is sufficient — we gate on the
         // localStorage checks below rather than networkidle.
-        await page.goto(envConfig.baseUrl, { waitUntil: 'domcontentloaded' });
+        // Use 60 s here instead of the global 30 s navigationTimeout: the
+        // initial Angular bootstrap on a cold CDN edge can exceed 30 s on
+        // a briefly-congested dev environment without indicating a real
+        // test failure.
+        await page.goto(envConfig.baseUrl, { waitUntil: 'domcontentloaded', timeout: 60_000 });
       } else {
         // ── Slow path: full Cognito UI login ──────────────────────────────
         if (FORCE_REAUTH) {
@@ -582,7 +628,23 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           viewport: { width: 1920, height: 1080 },
         });
         page = await context.newPage();
-        const login = getLogin('ProjectOwner');
+        const login = getLogin(accountId);
+
+        // Guard: if credentials are still an App Config key reference (not a
+        // resolved email address), fail immediately rather than spending 60 s
+        // waiting for a Cognito form that will never accept the placeholder
+        // string. Tests that use an account whose credentials are unavailable
+        // in the current environment should call test.skip() in a beforeAll
+        // hook (checking envConfig.users.userList) before this fixture runs.
+        const RESOLVED_CREDENTIAL_RE = /^[^@]+@[^@]+\.[^@]+$/;
+        if (!RESOLVED_CREDENTIAL_RE.test(login.userName) || !login.password) {
+          throw new Error(
+            `[loggedInContext] Credentials for account "${accountId}" are not resolved in this environment ` +
+              `(userName="${login.userName}" is not a valid email address). ` +
+              `Add a test.skip() guard in the spec file's beforeAll hook to skip tests for environments ` +
+              `where this account is not available.`
+          );
+        }
 
         await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
 
@@ -723,11 +785,12 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
           );
         });
 
-      await context.storageState({ path: AUTH_FILE });
+      await context.storageState({ path: authFilePath });
       console.log(
         canUseCache
-          ? `[loggedInContext] Session verified from cached storageState; refreshed AUTH_FILE.`
-          : `[loggedInContext] Live login complete; WBS bootstrap committed; ` + `storageState saved to "${AUTH_FILE}".`
+          ? `[loggedInContext] Session verified from cached storageState; refreshed "${authFilePath}".`
+          : `[loggedInContext] Live login complete; WBS bootstrap committed; ` +
+              `storageState saved to "${authFilePath}".`
       );
 
       await use(context);
@@ -804,7 +867,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    * subscription in `WbsNodesResolver` re-subscribes to slices that
    * the new tab never populated, so the takeoff route resolver
    * silently stalls on dblclick navigation. This is the exact bug
-   * HON-38253 fixed by introducing this fixture stack. If a future
+   *  fixed by introducing this fixture stack. If a future
    * change makes per-tab bootstrapping cheap enough (e.g. the WBS
    * chain re-fires on `ROOT_EFFECTS_INIT`), revisit this trade-off
    * — but do not regress it for "cleanliness" alone.
@@ -817,24 +880,27 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     await use(loggedInPage);
   },
 
-  projectsApi: async ({ request, envConfig }, use) => {
-    const token = extractBearerToken(AUTH_FILE);
+  projectsApi: async ({ request, envConfig, authFilePath }, use) => {
+    const token = extractBearerToken(authFilePath);
     const apiBaseUrl = envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
     assertNonProdHost(apiBaseUrl, 'projectsApi');
     const api = new Projects(request, token, apiBaseUrl);
     await use(api);
   },
 
-  estimatesApi: async ({ request, envConfig }, use) => {
-    const token = extractBearerToken(AUTH_FILE);
-    const apiBaseUrl = envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
-    assertNonProdHost(apiBaseUrl, 'estimatesApi');
+  estimatesApi: async ({ request, envConfig, authFilePath }, use) => {
+    const token = extractBearerToken(authFilePath);
+    const apiBaseUrl =
+      envConfig.estimatesApiBaseUrl ??
+      envConfig.projectsApiBaseUrl ??
+      envConfig.baseUrl;
+    assertNonProdHost(apiBaseUrl, "estimatesApi");
     const api = new Estimates(request, token, apiBaseUrl);
     await use(api);
   },
 
-  customLibrariesApi: async ({ request, envConfig }, use) => {
-    const token = extractBearerToken(AUTH_FILE);
+  customLibrariesApi: async ({ request, envConfig, authFilePath }, use) => {
+    const token = extractBearerToken(authFilePath);
     // Reuses the Platform Services origin (same host as Estimates). The
     // `CustomLibraries` client appends `/contentlistmanager` internally so
     // the fallback chain stays identical to `estimatesApi` — any env where
@@ -845,9 +911,9 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     await use(api);
   },
 
-  drawingsApi: async ({ request, envConfig }, use) => {
-    const token = extractBearerToken(AUTH_FILE);
-    const userId = extractUserId(AUTH_FILE);
+  drawingsApi: async ({ request, envConfig, authFilePath }, use) => {
+    const token = extractBearerToken(authFilePath);
+    const userId = extractUserId(authFilePath);
     // Drawings + Conversion + Scales all live on the same Platform
     // Services host as Estimates. Same fallback chain so any env where
     // estimates run, drawings run too.
@@ -857,8 +923,8 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     await use(api);
   },
 
-  favoritesApi: async ({ request, envConfig }, use) => {
-    const token = extractBearerToken(AUTH_FILE);
+  favoritesApi: async ({ request, envConfig, authFilePath }, use) => {
+    const token = extractBearerToken(authFilePath);
     // Reuses the Platform Services origin (same host as Estimates) for
     // the list-management surface; the `Favorites` client appends
     // `/contentlistmanager` internally. Same fallback chain as
@@ -888,7 +954,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     // See `libs/shared/estimating/content-provider/favorite-lists/`
     // `feature/src/lib/search-config/`
     // `favorite-lists-search-config.factory.ts:23`.
-    const userSettings = readUserApplicationSettings(AUTH_FILE);
+    const userSettings = readUserApplicationSettings(authFilePath);
     const api = new Favorites(
       request,
       token,
@@ -956,13 +1022,13 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     // ordering: Playwright awaits every destructured fixture before
     // invoking this factory, so by listing it here we guarantee the
     // worker-scoped UI login has already run to completion (and written
-    // AUTH_FILE) before we read the bearer token from disk below. The
+    // `authFilePath`) before we read the bearer token from disk below. The
     // identifier is intentionally not referenced inside the body — the
     // dependency is fully expressed by its presence in the parameter list.
-    async ({ envConfig, loggedInContext: _loggedInContext, loggedInPage }, use) => {
-      const token = extractBearerToken(AUTH_FILE);
-      const userId = extractUserId(AUTH_FILE);
-      const licenseId = readConnectLicenseId(AUTH_FILE);
+    async ({ envConfig, authFilePath, loggedInContext: _loggedInContext, loggedInPage }, use) => {
+      const token = extractBearerToken(authFilePath);
+      const userId = extractUserId(authFilePath);
+      const licenseId = readConnectLicenseId(authFilePath);
 
       const projectsApiBaseUrl = envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
       const estimatesApiBaseUrl = envConfig.estimatesApiBaseUrl ?? envConfig.baseUrl;
@@ -1007,7 +1073,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       // the orchestrator payload matches the customer's actual settings.
       // The saga silently rejects mismatched values (HTTP 202 + no event),
       // so we pull these from `applicationSettings` rather than hard-coding.
-      const userSettings = readUserApplicationSettings(AUTH_FILE);
+      const userSettings = readUserApplicationSettings(authFilePath);
       const customerForestId = `MepWbsCustomerForest_${userSettings.tenant}_${envConfig.environment}`;
       // The layers forest is keyed by the same (tenant, env) pair as the
       // WBS forest. The HCUI Create-Estimate wizard provisions one
@@ -1091,7 +1157,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             // downstream resolver/effect in HCUI parses this value and
             // silently aborts on any non-null/non-ISO format — and ISO
             // strings with milliseconds (`.943Z`) trip that path. The
-            // one-shot HON-38253 probe (since deleted) confirmed
+            // one-shot  probe (since deleted) confirmed
             // `dueDate` is the *only* remaining structural difference
             // between a wizard-created estimate and our API-seeded one
             // once status is set to "Draft", so we match the wizard
@@ -1138,7 +1204,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         // mep-spinner-background overlay. Calling `createLayersTree`
         // here matches the wizard's behaviour so test-seeded
         // estimates route into `/estimate-takeoff` identically to
-        // user-created ones. Confirmed during the one-shot HON-38253
+        // user-created ones. Confirmed during the one-shot 
         // network capture (`POST .../trees` → 201 right after the
         // orchestrator POST in the UI flow; the probe spec itself has
         // since been deleted).
@@ -1247,7 +1313,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
 
   /**
    * Worker-scoped read-only handle to the single, persistent shared
-   * drawing-bearing estimate (HON-38503).
+   * drawing-bearing estimate.
    *
    * This fixture intentionally mirrors the non-graphical pattern (one
    * estimate every test reuses + per-test line-item cleanup) rather
@@ -1271,7 +1337,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    * drawing, or scale at worker teardown. These are shared resources
    * across runs and are owned by `drawing-seed.spec.ts`.
    *
-   * Auto-provisioning (HON-38489 pattern):
+   * Auto-provisioning ( pattern):
    *   If the env config does NOT carry `SharedDrawingTakeoffEstimateId`
    *   and `SharedDrawingTakeoffProjectId`, this fixture automatically
    *   invokes `drawing-seed.spec.ts` as a one-time-per-worker
@@ -1283,11 +1349,11 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
     // `loggedInContext` is destructured purely to establish fixture
     // ordering: Playwright awaits every destructured fixture before
     // invoking this factory, so by listing it here we guarantee the
-    // worker-scoped UI login has already run (and written AUTH_FILE)
+    // worker-scoped UI login has already run (and written `authFilePath`)
     // before we read the bearer token from disk below.
     async (
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      { loggedInContext, envConfig },
+      { loggedInContext, envConfig, authFilePath },
       use
     ) => {
       // Prefer IDs from the runtime temp file (.runtime-ids.json) over the
@@ -1300,9 +1366,12 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       let estimateId = runtimeIds?.SharedDrawingTakeoffEstimateId ?? envConfig.sharedDrawingTakeoffEstimateId;
       let projectId = runtimeIds?.SharedDrawingTakeoffProjectId ?? envConfig.sharedDrawingTakeoffProjectId;
 
-      const token = extractBearerToken(AUTH_FILE);
-      const userId = extractUserId(AUTH_FILE);
-      const estimatesApiBaseUrl = envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+      const token = extractBearerToken(authFilePath);
+      const userId = extractUserId(authFilePath);
+      const estimatesApiBaseUrl =
+        envConfig.estimatesApiBaseUrl ??
+        envConfig.projectsApiBaseUrl ??
+        envConfig.baseUrl;
       const apiBaseUrl = estimatesApiBaseUrl;
 
       assertNonProdHost(apiBaseUrl, 'sharedDrawingTakeoffEstimate (estimates)');

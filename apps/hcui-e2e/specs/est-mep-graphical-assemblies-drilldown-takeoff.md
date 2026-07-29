@@ -1,7 +1,5 @@
 # EstMep - Graphical Assemblies Drilldown Takeoff (UI) Test Plan
 
-Jira: HON-38514
-
 Spec file: src/tests/est-mep/graphical-assemblies-drilldown-takeoff.spec.ts
 
 Seed dependency: src/tests/est-mep/drawing-seed.spec.ts

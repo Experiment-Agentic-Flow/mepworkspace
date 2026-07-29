@@ -12,13 +12,13 @@ import { EstimatePage } from '../../pages/estimate.page';
 import { verifyRowAgainstApi, verifyAssemblyDetailChildren } from '../../utils/audit-trail-assertions';
 
 /**
- * HON-38420 â€” Takeoff a Trimble Assemblies using Drilldowns.
+ *  â€” Takeoff a Trimble Assemblies using Drilldowns.
  *
- * Sibling of HON-38340 (`estimate-assembly-takeoff.spec.ts`). The estimate
+ * Sibling of  (`estimate-assembly-takeoff.spec.ts`). The estimate
  * fixture, the provider, the takeoff side panel, the Commit POST, and
  * the audit-trail verification are all the same â€” the differentiator is
- * **how the right-side results grid is populated**: HON-38340 types a
- * search term, HON-38420 walks the category drilldown tree on the left
+ * **how the right-side results grid is populated**:  types a
+ * search term,  walks the category drilldown tree on the left
  * of `<mep-content-search>` and lets a leaf-click fire the same
  * `pagedSearch$` effect. The Commit POST is identical
  * (`POST /estimatelineitem/v2/assemblylineitem` returning an
@@ -41,12 +41,12 @@ import { verifyRowAgainstApi, verifyAssemblyDetailChildren } from '../../utils/a
  *   dot-paths produced by `flattenApiObject`), and applies a
  *   type-aware comparison.
  *
- *   Why NOT `AuditTrailGridPage.verifyRowFromBackend` (the HON-38344
+ *   Why NOT `AuditTrailGridPage.verifyRowFromBackend` (the 
  *   develop-branch canonical pattern)
  *     The `BACKEND_TO_GRID_FIELD` map drives that validator's
  *     Expected via the renames `quantity â†’ count` and
  *     `assemblyLength â†’ length`. For non-assembly catalog items
- *     (HON-38344 Trade Service, HON-38417 Custom Library) the
+ *     ( Trade Service,  Custom Library) the
  *     create-POST response carries `quantity` and `assemblyLength`
  *     at the top level, and the rename is correct. The assembly
  *     create-POST returns `count` and `length` directly (not under
@@ -54,7 +54,7 @@ import { verifyRowAgainstApi, verifyAssemblyDetailChildren } from '../../utils/a
  *     silently SKIP the `count` and `length` audit-trail cells â€”
  *     exactly the silent-pass class this verifier was written to
  *     close. Additionally, `verifyRowFromBackend` is parent-grid-
- *     scoped and has no detail-grid analogue, while HON-38420 needs
+ *     scoped and has no detail-grid analogue, while  needs
  *     to verify the dozen-or-so children master-detail expansion
  *     reveals. The WBS contract enforcement (`expectWbsCellsEmpty`)
  *     from the canonical pattern IS preserved â€” see the call after
@@ -65,7 +65,7 @@ import { verifyRowAgainstApi, verifyAssemblyDetailChildren } from '../../utils/a
  *   3. Open the **Assemblies** tab.
  *   4. Ensure the **Trimble Assemblies** provider is selected.
  *   5. Register the create-POST listener BEFORE any UI step that
- *      could trigger a commit (HON-38228 race-prevention).
+ *      could trigger a commit ( race-prevention).
  *   6. Walk the drilldown tree to the first leaf
  *      (`drillToFirstLeaf()`); the leaf click populates the results
  *      grid via the shared `pagedSearch$` effect.
@@ -81,20 +81,20 @@ test.describe('Trimble Assemblies Drilldown Takeoff (UI)', () => {
   // Same 300 s budget as the count / length / search-assembly scenarios.
   // The drilldown walker adds at most one or two extra clicks (expand a
   // container, click a leaf) plus a single filter-search round-trip, all
-  // of which are inside the budget HON-38340 already carries.
+  // of which are inside the budget  already carries.
   test.setTimeout(300_000);
 
   /**
    * Captured from the assembly create POST so `afterEach` can delete
    * every line item the commit created. Identical lifetime / cascade
-   * rationale to HON-38340 â€” passing parent + all child ids is safe
+   * rationale to  â€” passing parent + all child ids is safe
    * even if the orchestrator's delete saga cascades server-side.
    */
   let createdLineItemIds: readonly string[] | undefined;
   /** Cached for cleanup so we don't have to re-resolve from the fixture. */
   let estimateIdForCleanup: string | undefined;
 
-  // Defensive reset â€” same belt-and-braces pattern HON-38340 uses, so a
+  // Defensive reset â€” same belt-and-braces pattern  uses, so a
   // future test that throws before assigning these vars cannot inherit
   // a stale id set from a previous run in the same worker.
   test.beforeEach(() => {
@@ -109,7 +109,7 @@ test.describe('Trimble Assemblies Drilldown Takeoff (UI)', () => {
       } catch (e) {
         // `console.error` rather than `console.warn`: CI log dashboards
         // commonly collapse warn-level lines but surface error-level
-        // lines prominently. Suite-wide convention â€” see HON-38340's
+        // lines prominently. Suite-wide convention â€” see 's
         // afterEach for the full rationale.
         console.error(
           `[TrimbleAssembliesDrilldownTakeoff] Failed to delete line items ` +
@@ -129,12 +129,12 @@ test.describe('Trimble Assemblies Drilldown Takeoff (UI)', () => {
     // Assigned BEFORE any UI step so `afterEach` can still delete the
     // line items if the test throws during navigation. `createdLineItemIds`
     // is assigned later, ONLY after the id-truthy assertion passes â€” same
-    // invariant HON-38253 / HON-38322 / HON-38340 use.
+    // invariant  use.
     estimateIdForCleanup = sharedTakeoffEstimate.estimateId;
 
     // Length is deliberately decimal (12.5) â€” exercises the dx-number-box
     // decimal handling path (locale separator + format round-trip) that
-    // HON-38340's whole-number length (10) never touches.
+    // 's whole-number length (10) never touches.
     const length = '12.5';
     const count = '8';
 
@@ -152,7 +152,7 @@ test.describe('Trimble Assemblies Drilldown Takeoff (UI)', () => {
     // delta. Worker-scoped `sharedTakeoffEstimate` could in theory
     // carry residue from a previous test in the same worker if its
     // `afterEach` cleanup failed, so delta-comparison is more robust
-    // than asserting "rows after == 1". Mirrors HON-38340.
+    // than asserting "rows after == 1". Mirrors .
     const auditTrailBefore = await estimatePage.openAuditTrailTab();
     const rowCountBefore = await auditTrailBefore.itemDescriptionCells.count();
 
@@ -164,7 +164,7 @@ test.describe('Trimble Assemblies Drilldown Takeoff (UI)', () => {
 
     // Step 5 â€” Register the commit POST listener BEFORE the drilldown
     // walk, result-selection, and Commit click â€” the three steps that
-    // could trigger the assembly create POST (HON-38228 race-prevention).
+    // could trigger the assembly create POST ( race-prevention).
     // The listener IS registered AFTER `ensureTrimbleAssembliesProvider`
     // (step 4) because provider selection does not fire any
     // `assemblylineitem` request; if a future provider-selection
@@ -177,7 +177,7 @@ test.describe('Trimble Assemblies Drilldown Takeoff (UI)', () => {
     // length/count effect BEFORE Commit â€” a lax `\bassemblylineitem\b`
     // anchor would resolve the listener with a price-labor body
     // (`{ unitPrice, unitLabor, ... }`) that lacks an `id`. Identical
-    // anchor to HON-38340.
+    // anchor to .
     //
     // Match URL + method only â€” NOT status. We assert `response.ok()`
     // AFTER the wait so a 4xx surfaces the real server payload instead
@@ -229,7 +229,7 @@ test.describe('Trimble Assemblies Drilldown Takeoff (UI)', () => {
     //
     // Fill order: length first (when enabled) so a single coalesced
     // calculate-price-labor debounced effect fires for both edits
-    // â€” HON-38340 rationale.
+    // â€”  rationale.
     const lengthEnabled = await panel.isLengthEnabled();
     const countEnabled = await panel.isCountEnabled();
     expect(
@@ -258,7 +258,7 @@ test.describe('Trimble Assemblies Drilldown Takeoff (UI)', () => {
       // Capture the body so the test fails with the server's actual
       // error rather than a downstream JSON-parse exception when the
       // next line tries to read an error-shaped payload as an
-      // `IEstimateLineItem`. Identical pattern to HON-38340.
+      // `IEstimateLineItem`. Identical pattern to .
       const body = await createResponse.text().catch(() => '<unreadable body>');
       throw new Error(
         `[TrimbleAssembliesDrilldownTakeoff] POST /estimatelineitem/v1/<estimateId>/assemblies/create returned ` +
@@ -285,7 +285,7 @@ test.describe('Trimble Assemblies Drilldown Takeoff (UI)', () => {
     // the library item's `name` (via `coreTakeoff.description` in
     // `assembly-takeoff.effects.ts`'s `generateLineItem$`), and the
     // audit-trail's description cell renders the same value verbatim.
-    // We assert truthy here rather than equality (HON-38340 asserts
+    // We assert truthy here rather than equality ( asserts
     // against the search term it typed in; we have no equivalent
     // typed-in string) â€” but we DO use this exact value as the
     // audit-trail row-lookup key further down, so any drift between
@@ -303,13 +303,13 @@ test.describe('Trimble Assemblies Drilldown Takeoff (UI)', () => {
     // POST returned inline. `IEstimateLineItem` keeps the wire shape
     // open-ended via its `[key: string]: unknown` index signature, so
     // we narrow conservatively to the fields the test reads. Same
-    // degrades-gracefully behaviour as HON-38340 â€” if the server ever
+    // degrades-gracefully behaviour as  â€” if the server ever
     // shifts the children to a separate fetch (e.g.
     // `GET /v2/assemblylineitem/records/get-assembly-contents` only),
     // `createdChildren` becomes empty and the orchestrator's cascade
     // delete covers the actual line items server-side.
     //
-    // We keep the full child object (not just `id`) because HON-38420
+    // We keep the full child object (not just `id`) because 
     // cross-checks the create POST's children against the expansion
     // GET's children further down â€” see step 9 in the spec doc.
     const createdChildren: readonly {
@@ -345,7 +345,7 @@ test.describe('Trimble Assemblies Drilldown Takeoff (UI)', () => {
 
     // Row-existence gate â€” a fast pre-check that produces a clearer
     // error if the parent row never surfaces. Uses substring match
-    // via `rowByDescription` (HON-38340 documents the rationale: cell
+    // via `rowByDescription` ( documents the rationale: cell
     // textContent can include hidden control text that bare-regex
     // exact match misses; the exact-match poll further down catches
     // any false positive from the substring gate).
@@ -356,7 +356,7 @@ test.describe('Trimble Assemblies Drilldown Takeoff (UI)', () => {
     // Row-count delta â€” at least one new row. Asserting a delta
     // (rather than just "row-by-description exists") guards against a
     // stale row left over from a previous-run cleanup failure masking
-    // a missing new row. Mirrors HON-38340.
+    // a missing new row. Mirrors .
     await expect
       .poll(async () => auditTrail.itemDescriptionCells.count(), { timeout: 30_000 })
       .toBeGreaterThanOrEqual(rowCountBefore + 1);
@@ -485,7 +485,7 @@ test.describe('Trimble Assemblies Drilldown Takeoff (UI)', () => {
     // a default tag, or a saga-injected name would NOT be caught by
     // any assertion in the spec.
     //
-    // Matches the sibling pattern HON-38344 and HON-38417 use after
+    // Matches the sibling pattern  and  use after
     // `verifyRowFromBackend` â€” same rationale, different first-step
     // validator. The 10 s timeout is generous: by this point the
     // parent verifier has polled the row to settled equality, so the

@@ -71,8 +71,10 @@ describe('AutocountReviewPanelComponent', () => {
       isAnyUncountedMatchSelected$: EMPTY,
       matchSelections$: EMPTY,
       reviewPanelData: signal(null),
+      symbolLibraryEnabled: signal(false),
     });
     spyOnAllFunctions(autocountFacade);
+    jest.spyOn(autocountFacade, 'symbolLibraryEnabled').mockReturnValue(false);
 
     drawingApi = MockService(DrawingsApi, {
       selectedDrawing: signal({ pngPath: 'drawing-url' } as Drawing),
@@ -89,7 +91,7 @@ describe('AutocountReviewPanelComponent', () => {
     });
 
     layersFacade = MockService(LayersFacade, {
-      activeLayer$: of({ id: 'layerId', nodeName: 'layerName', forestId: 'forestId', treeId: 'treeId' }),
+      activeLayer$: of({ id: 'layerId', name: 'layerName' } as Layer),
       activeLayerId: signal('layerId'),
     });
 
@@ -280,7 +282,7 @@ describe('AutocountReviewPanelComponent', () => {
         layerId: null,
         subSearches: [],
         totalCounted: 0,
-      };
+      } as SearchResult;
     });
 
     it('should set selectedAutoCountStyleId as the active style id of the drawing if it is not set on search', () => {
@@ -778,7 +780,7 @@ describe('AutocountReviewPanelComponent', () => {
 
       jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
 
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(false));
+      jest.spyOn(autocountFacade, 'symbolLibraryEnabled').mockReturnValue(false);
 
       component.onDrawAndContinue();
 
@@ -822,7 +824,7 @@ describe('AutocountReviewPanelComponent', () => {
 
       jest.spyOn(drawingApi, 'selectedDrawing').mockImplementation(signal({ pngPath: 'drawing-url' } as Drawing));
 
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(true));
+      jest.spyOn(autocountFacade, 'symbolLibraryEnabled').mockReturnValue(true);
 
       createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
 
@@ -876,7 +878,7 @@ describe('AutocountReviewPanelComponent', () => {
 
       jest.spyOn(drawingApi, 'selectedDrawing').mockImplementation(signal({ pngPath: 'drawing-url' } as Drawing));
 
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(true));
+      jest.spyOn(autocountFacade, 'symbolLibraryEnabled').mockReturnValue(true);
 
       createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
 
@@ -1057,7 +1059,7 @@ describe('AutocountReviewPanelComponent', () => {
 
       jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
 
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(false));
+      jest.spyOn(autocountFacade, 'symbolLibraryEnabled').mockReturnValue(false);
 
       createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
       component.onDrawAndContinue();
@@ -1102,7 +1104,7 @@ describe('AutocountReviewPanelComponent', () => {
 
       jest.spyOn(drawingApi, 'selectedDrawing').mockImplementation(signal({ pngPath: 'drawing-url' } as Drawing));
 
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(true));
+      jest.spyOn(autocountFacade, 'symbolLibraryEnabled').mockReturnValue(true);
 
       createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
 
@@ -1156,7 +1158,7 @@ describe('AutocountReviewPanelComponent', () => {
 
       jest.spyOn(drawingApi, 'selectedDrawing').mockImplementation(signal({ pngPath: 'drawing-url' } as Drawing));
 
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(true));
+      jest.spyOn(autocountFacade, 'symbolLibraryEnabled').mockReturnValue(true);
 
       createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
 

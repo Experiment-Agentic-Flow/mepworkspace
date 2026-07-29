@@ -16,7 +16,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 import { Store } from '@ngrx/store';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import {
   LabEqRateTableDto,
   LabEqRateTableMemberDto,
@@ -265,6 +265,22 @@ describe('LabEqRateTableComponent', () => {
       // additional coverage (else coverage)
       component.unsubscribeAndClearSubscriptions();
     });
+
+    it('should stop reacting to title bar selections after destruction', () => {
+      const selectedIdSubject = new Subject<string>();
+      const titleBarService = TestBed.inject(TitleBarService);
+      jest.spyOn(titleBarService, 'selectedId$', 'get').mockReturnValue(selectedIdSubject.asObservable());
+
+      fixture = TestBed.createComponent(LabEqRateTableComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.rateTableIsLoading = false;
+      component.ngOnDestroy();
+
+      selectedIdSubject.next('rate-table-id');
+
+      expect(component.rateTableIsLoading).toBe(false);
+    });
   });
 
   describe('spreadSheetSelectionChanged', () => {
@@ -411,44 +427,46 @@ describe('LabEqRateTableComponent', () => {
   });
 
   describe('deleteBaseRateColumnRow', () => {
-    xit('should deleteBaseRateColumnRow', () => {
-      let ur = new UserRateColumn();
-      ur.id = '123';
-      ur.name = 'name';
-      ur.sumTo = ['test id'];
-      ur.applyTo = 'ur1';
-      ur.valueType = 'Percent';
-      let userRateColumn = new UserRateColumnRow(ur);
-      component.userRateColumnRows.push(userRateColumn);
-      let rtDto = new LabEqRateTableDto();
-      rtDto.userRateColumns = [ur];
-      let baseRateColumn = new BaseRateColumn();
-      baseRateColumn.id = 'test id';
-      baseRateColumn.name = 'test id';
-      let brRow = new BaseRateColumnRow(baseRateColumn);
-      component.baseRateColumnRows.push(brRow);
-      rtDto.baseRateColumns = [baseRateColumn];
-      component.labEqRateTable = new LabEqRateTable(rtDto, '', LabEqType.Labor);
+    it('should delete the targeted column when the emitted row is a different instance with the same id', () => {
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      const removeBaseRateSpy = jest.spyOn(labEqDbsFacade, 'removeBaseRate');
+      jest.spyOn(component.translation, 'translate').mockImplementation((key: string) => {
+        if (key === 'fieldDisplayNames.labEqRateTable.baseRate') {
+          return 'Base Rate [[index]]';
+        }
+        return key;
+      });
+
       component.addBaseRateColumn();
-      component.deleteBaseRateColumnRow({ row: component.baseRateColumnRows[0] });
+      component.addBaseRateColumn();
+      const target = component.labEqRateTable.baseRateColumns[1];
+
+      component.deleteBaseRateColumnRow({ row: new BaseRateColumnRow(target) });
+
+      expect(removeBaseRateSpy).toHaveBeenCalledWith(component.labEqRateTable.id, target);
+      expect(component.baseRateColumnRows.length).toBe(1);
+      expect(component.labEqRateTable.baseRateColumns).not.toContain(target);
     });
 
-    xit('should call facade to remove base rate column', () => {
-      let labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
-      let removeBaseRateSpy = jest.spyOn(labEqDbsFacade, 'removeBaseRate');
+    it('should not remove anything when the emitted row id is not found', () => {
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      const removeBaseRateSpy = jest.spyOn(labEqDbsFacade, 'removeBaseRate');
+      jest.spyOn(component.translation, 'translate').mockImplementation((key: string) => {
+        if (key === 'fieldDisplayNames.labEqRateTable.baseRate') {
+          return 'Base Rate [[index]]';
+        }
+        return key;
+      });
 
-      // Add Base rate column
       component.addBaseRateColumn();
+      const unknown = new BaseRateColumn();
+      unknown.id = 'unknown-id';
 
-      const baseRateColumn = component.labEqRateTable.baseRateColumns[0];
-      const expectedBaseRate = new BaseRateColumn();
-      expectedBaseRate.id = baseRateColumn.id;
-      expectedBaseRate.name = baseRateColumn.name;
+      component.deleteBaseRateColumnRow({ row: new BaseRateColumnRow(unknown) });
 
-      // Delete Base rate column
-      component.deleteBaseRateColumnRow({ row: component.baseRateColumnRows[0] });
-
-      expect(removeBaseRateSpy).toHaveBeenCalledWith(component.labEqRateTable.id, expectedBaseRate);
+      expect(removeBaseRateSpy).not.toHaveBeenCalled();
+      expect(component.baseRateColumnRows.length).toBe(1);
+      expect(component.labEqRateTable.baseRateColumns.length).toBe(1);
     });
   });
 
@@ -675,30 +693,46 @@ describe('LabEqRateTableComponent', () => {
   });
 
   describe('deleteUserRateColumnRow', () => {
-    xit('should deleteUserRateColumnRow', () => {
+    it('should delete the targeted column when the emitted row is a different instance with the same id', () => {
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      const removeUserRateSpy = jest.spyOn(labEqDbsFacade, 'removeUserRate');
+      jest.spyOn(component.translation, 'translate').mockImplementation((key: string) => {
+        if (key === 'fieldDisplayNames.labEqRateTable.userRate') {
+          return 'User Rate [[index]]';
+        }
+        return key;
+      });
+
       component.addUserRateColumn();
-      component.deleteUserRateColumnRow({ row: component.userRateColumnRows[0] });
+      component.addUserRateColumn();
+      const target = component.labEqRateTable.userRateColumns[1];
+
+      component.deleteUserRateColumnRow({ row: new UserRateColumnRow(target) });
+
+      expect(removeUserRateSpy).toHaveBeenCalledWith(component.labEqRateTable.id, target);
+      expect(component.userRateColumnRows.length).toBe(1);
+      expect(component.labEqRateTable.userRateColumns).not.toContain(target);
     });
 
-    xit('should call facade to remove user rate column', () => {
-      let labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
-      let removeUserRateSpy = jest.spyOn(labEqDbsFacade, 'removeUserRate');
+    it('should not remove anything when the emitted row id is not found', () => {
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      const removeUserRateSpy = jest.spyOn(labEqDbsFacade, 'removeUserRate');
+      jest.spyOn(component.translation, 'translate').mockImplementation((key: string) => {
+        if (key === 'fieldDisplayNames.labEqRateTable.userRate') {
+          return 'User Rate [[index]]';
+        }
+        return key;
+      });
 
-      // Add User rate column
       component.addUserRateColumn();
+      const unknown = new UserRateColumn();
+      unknown.id = 'unknown-id';
 
-      const userRateColumn = component.labEqRateTable.userRateColumns[0];
-      const expectedUserRate = new UserRateColumn();
-      expectedUserRate.id = userRateColumn.id;
-      expectedUserRate.name = userRateColumn.name;
-      expectedUserRate.valueType = LabEqUserRateColumnType.Amount;
-      expectedUserRate.sumTo = [];
-      expectedUserRate.applyTo = '';
+      component.deleteUserRateColumnRow({ row: new UserRateColumnRow(unknown) });
 
-      // Delete User rate column
-      component.deleteUserRateColumnRow({ row: component.userRateColumnRows[0] });
-
-      expect(removeUserRateSpy).toHaveBeenCalledWith(component.labEqRateTable.id, expectedUserRate);
+      expect(removeUserRateSpy).not.toHaveBeenCalled();
+      expect(component.userRateColumnRows.length).toBe(1);
+      expect(component.labEqRateTable.userRateColumns.length).toBe(1);
     });
   });
 
@@ -822,6 +856,76 @@ describe('LabEqRateTableComponent', () => {
       const titleBarService = TestBed.inject(TitleBarService);
       titleBarService.selectTitleBarItem('1');
       expect(component.rateTableIsLoading).toBeTruthy();
+    });
+  });
+
+  describe('columnOperationsPending (spinner scoped to the grid, see gridDiv in the template)', () => {
+    it('should set columnOperationsPending to true while base/user rate column add/remove requests are in flight and back to false once they settle', () => {
+      // Arrange
+      const pendingColumnOpsSubject = new Subject<number>();
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      jest.spyOn(labEqDbsFacade, 'pendingColumnOps$', 'get').mockReturnValue(pendingColumnOpsSubject.asObservable());
+
+      fixture = TestBed.createComponent(LabEqRateTableComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      // Act + Assert: still no ops pending right after init
+      expect(component.columnOperationsPending).toBeFalsy();
+
+      // Act + Assert: a column add/remove request is dispatched
+      pendingColumnOpsSubject.next(1);
+      expect(component.columnOperationsPending).toBeTruthy();
+
+      // Act + Assert: a second op starts before the first settles
+      pendingColumnOpsSubject.next(2);
+      expect(component.columnOperationsPending).toBeTruthy();
+
+      // Act + Assert: both ops have settled
+      pendingColumnOpsSubject.next(0);
+      expect(component.columnOperationsPending).toBeFalsy();
+    });
+
+    it('should not block the grid when there are no pending column operations', () => {
+      // Arrange
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      jest.spyOn(labEqDbsFacade, 'pendingColumnOps$', 'get').mockReturnValue(of(0));
+
+      // Act
+      fixture = TestBed.createComponent(LabEqRateTableComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      // Assert
+      expect(component.columnOperationsPending).toBeFalsy();
+    });
+  });
+
+  describe('column operation errors', () => {
+    it('should show one generic error when a failed column operation batch settles', () => {
+      // Arrange
+      const columnOperationsFailedSubject = new Subject<boolean>();
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      const snackbarService = TestBed.inject(SnackbarService);
+      jest
+        .spyOn(labEqDbsFacade, 'columnOperationsFailed$', 'get')
+        .mockReturnValue(columnOperationsFailedSubject.asObservable());
+      const snackbarSpy = jest.spyOn(snackbarService, 'show');
+
+      component.ngOnInit();
+
+      // Act
+      columnOperationsFailedSubject.next(false);
+      columnOperationsFailedSubject.next(true);
+
+      // Assert
+      expect(snackbarSpy).toHaveBeenCalledWith(
+        'twineworkspace-estimates',
+        SnackbarEntryMessageType.Error,
+        'labEqRateTable.columnChangesSaveFailed',
+        SnackbarEntryActionType.None
+      );
+      expect(snackbarSpy).toHaveBeenCalledTimes(1);
     });
   });
 

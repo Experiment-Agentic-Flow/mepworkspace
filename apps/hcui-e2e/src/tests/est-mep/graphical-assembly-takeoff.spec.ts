@@ -2,9 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-// spec: HON-38494 — Drawing-backed assembly takeoff using the shared
+// spec:  — Drawing-backed assembly takeoff using the shared
 //       drawing-bearing estimate provisioned by drawing-seed.spec.ts
-//       (HON-38503).
+//      .
 // seed: src/tests/est-mep/drawing-seed.spec.ts
 
 import { test, expect } from '../../fixtures/index';
@@ -18,15 +18,25 @@ import { normalizeCellText, verifyAssemblyDetailChildren } from '../../utils/aud
  * The count-based Trimble Assembly to search and take off.
  * Must exist in the Topaz catalog for the user's region/industry
  * (NA Electrical on the stg tenant the seed runs against).
+ *
+ * Populated in `test.beforeAll` (not at module scope) so a missing/blank
+ * `testData` key in the active environment JSON only fails THIS spec's
+ * tests, rather than throwing while Playwright imports every matching spec
+ * file during test discovery — which can abort collection for unrelated
+ * spec files.
  */
-const SEARCH_TERM = '30A 250/600V Non-Fusible Safety Switch NEMA 1';
+let SEARCH_TERM: string;
 
-test.describe('HON-38494 — Drawing-backed Assembly Takeoff', () => {
+test.describe(' — Drawing-backed Assembly Takeoff', () => {
   // 10-minute budget: the graphical-takeoff route can take up to 60 s for
   // the drawing background to load on first entry (conversion artefacts
   // are large). Canvas annotation + commit + audit-trail poll add another
   // ~90 s worst-case. The remaining headroom covers retried navigations.
   test.setTimeout(600_000);
+
+  test.beforeAll(async ({ envConfig }) => {
+    SEARCH_TERM = envConfig.testData.trimbleAssemblyNameCanvas;
+  });
 
   let createdLineItemId: string | undefined;
   let createdAnnotationGroupId: string | undefined;
@@ -65,7 +75,7 @@ test.describe('HON-38494 — Drawing-backed Assembly Takeoff', () => {
     sharedDrawingTakeoffEstimate,
   }) => {
     // The sharedDrawingTakeoffEstimate fixture automatically provisions
-    // the drawing seed if environment IDs are missing (HON-38489 pattern).
+    // the drawing seed if environment IDs are missing ( pattern).
     // By the time we reach here, the fixture has ensured the IDs are set.
     sharedEstimateId = sharedDrawingTakeoffEstimate.estimateId;
     const projectId = sharedDrawingTakeoffEstimate.projectId;
@@ -161,7 +171,7 @@ test.describe('HON-38494 — Drawing-backed Assembly Takeoff', () => {
     // sync assembly POST in that no full IEstimateLineItem is returned inline.
     // Parent fields are asserted from known interaction values (origin, count,
     // catalog, drawingId). Children are verified dynamically against the
-    // expansion GET response — same pattern as HON-38420
+    // expansion GET response — same pattern as 
     // (TrimbleAssembliesDrilldownTakeoff.spec.ts).
     // -------------------------------------------------------------------------
     const auditTrail = await estimatePage.openAuditTrailTab();

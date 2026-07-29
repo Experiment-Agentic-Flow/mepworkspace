@@ -1,6 +1,7 @@
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import { PolygonWorkspace } from 'fabric/fabric-impl';
+import { fabricWorkspaceExtension } from './fabric.extensions.workspace';
 
 export class FabricExtensionsPolygonWorkspace {
   static initialize(force = false) {
@@ -41,6 +42,8 @@ export class FabricExtensionsPolygonWorkspace {
         ctx.fillStyle = this.stroke;
         ctx.fillText(this.label, -this.width / 2 + 5, -this.height / 2 + Number(this.fontSize) + 5);
       },
+
+      ...fabricWorkspaceExtension,
     };
 
     fabric.PolygonWorkspace = fabric.util.createClass(fabric.Polygon, extension);

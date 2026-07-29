@@ -345,6 +345,7 @@ describe('AutocountService', () => {
         drawings: [{ drawingUrl: 'drawingUrl1', pdfDrawingUrl: 'pdfDrawingUrl1' }],
         categories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
         scheduleItems: [{ key: 'schedule1', category: PatternSymbolCategory.Communications }],
+        modelVersion: 2,
       };
 
       autocountService.runAIForSelectedDrawingsV2(request).subscribe((result: any) => {

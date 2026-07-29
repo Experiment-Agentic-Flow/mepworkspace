@@ -752,29 +752,31 @@ export interface DisplayableViewDistributionBoard extends ViewDistributionBoard 
   diversityModeDisplayName?: string | null;
   diversityBreakdownByPhaseDisplayName?: string | null;
   demandThresholdDisplayName?: string | null;
+  displayableNoOfWays?: DisplayableNumericProperty | null;
+  displayableManualDiversity?: DisplayableManualDiversity | null;
 }
 
-export interface ApplyResponseForMultipleDistributionBoards {
-  // Whether the overall apply operation succeeded.
-  success: boolean;
-
+export interface ApplyResponseForMultipleBoards {
   // General messages from the apply operation.
   messages: string[];
 
   // Warnings keyed by distribution board ID.
-  warningsByDistributionBoardId: { [distributionBoardId: string]: string[] };
+  warningsByBoardId: { [distributionBoardId: string]: string[] };
 
   // Errors keyed by distribution board ID.
-  errorsByDistributionBoardId: { [distributionBoardId: string]: string[] };
+  errorsByBoardId: { [distributionBoardId: string]: string[] };
 
   // Distribution board IDs that were successfully updated.
-  updatedDistributionBoardIds: string[];
+  updatedBoardIds: string[];
 
   // Distribution board IDs that failed to update.
-  failedDistributionBoardIds: string[];
+  failedBoardIds: string[];
 
   // Event IDs to emit back to the host application.
   eventIds: string[];
+
+  // Whether the overall apply operation succeeded.
+  success: boolean;
 }
 
 export interface BatchUpdateDistributionBoardsRequest {
@@ -784,7 +786,7 @@ export interface BatchUpdateDistributionBoardsRequest {
 }
 
 export interface BatchUpdateDistributionBoardResult {
-  distributionBoardId: string;
+  boardId: string;
   currentState: DisplayableViewDistributionBoard | null;
   refusedFields: string[];
   validations: string[];
@@ -802,4 +804,24 @@ export interface ViewDistributionBoardPatch {
   diversityBreakdownByPhase?: string | null;
   demandThreshold?: number | null;
   noOfWays?: number | null;
+}
+
+export interface DisplayableDistributionBoard extends ViewDistributionBoard {
+  id?: string;
+  name?: string;
+  discriminator?: string;
+  description?: string;
+  connectionTypeDisplayName?: string;
+  diversityModeDisplayName?: string;
+}
+
+export interface DisplayableNumericProperty {
+  available?: boolean | null;
+  validation?: NumberValidation | null;
+}
+
+export interface DisplayableManualDiversity {
+  l1?: DisplayableNumericProperty | null;
+  l2?: DisplayableNumericProperty | null;
+  l3?: DisplayableNumericProperty | null;
 }

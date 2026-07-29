@@ -1,0 +1,92 @@
+{
+  "tab": {
+    "title": "Assemblies",
+    "createButton": "+ Assembly"
+  },
+  "creation": {
+    "formTitle": "Create New Assembly",
+    "editTitle": "Edit Assembly",
+    "prefixLabel": "Prefix",
+    "prefixPlaceholder": "e.g. L7A2HW",
+    "prefixValidationError": "Prefix is required, max 10 chars, and cannot contain \"-\".",
+    "numberLabel": "Number",
+    "numberPlaceholder": "001",
+    "statusLabel": "Status",
+    "domainLabel": "Domain",
+    "domainPlaceholder": "e.g. pipe",
+    "createButton": "Create & Continue",
+    "saveButton": "Save Changes",
+    "cancelButton": "Cancel",
+    "boundingBoxLabel": "Show Bounding Box",
+    "emptySelection": {
+      "message": "Select parts in the 3D viewer to create an assembly"
+    },
+    "toast": {
+      "created": "{{name}} created"
+    },
+    "workPackageLabel": "Work Package",
+    "workPackagePlaceholder": "Search or select...",
+    "selectionTitle": "Selection",
+    "selectionSummaryAriaLabel": "Selection summary",
+    "selectedPartsAriaLabel": "Selected parts",
+    "selectionLoading": {
+      "title": "Loading selected parts",
+      "subtitle": "Reading the current viewer selection"
+    },
+    "selectionEmpty": {
+      "title": "Select parts in the 3D viewer",
+      "subtitle": "Click on elements to add them to this assembly"
+    },
+    "stats": {
+      "parts": "Parts",
+      "weight": "Est. Weight",
+      "size": "Size"
+    },
+    "selectionListTitle": "Selected Elements",
+    "removePartAriaLabel": "Remove selected part",
+    "materialsTitle": "Materials",
+    "materialsSubtitle": "Corsa materials from your selection — adjust with add or remove.",
+    "materialsListAriaLabel": "Detected materials",
+    "materialsEmpty": {
+      "title": "Select parts to detect Corsa materials",
+      "subtitle": "Materials are inferred from the current selection"
+    },
+    "addMaterial": "Add material",
+    "hideMaterials": "Hide materials",
+    "availableMaterialsLabel": "AVAILABLE"
+  },
+  "list": {
+    "searchPlaceholder": "Search assemblies...",
+    "noResults": "No results found",
+    "noResultsHint": "Try a different search term",
+    "zoomToFit": "Zoom to fit",
+    "empty": {
+      "message": "No assemblies created",
+      "hint": "Select parts in the 3D viewer and create an assembly"
+    },
+    "item": {
+      "partCount": "{{count}} parts",
+      "editAction": "Edit assembly",
+      "deleteAction": "Delete assembly"
+    }
+  },
+  "settings": {
+    "cog": "Settings",
+    "colorize": "Colorize",
+    "tags": "Assembly Tags",
+    "selectionMode": "Selection Mode",
+    "selectionModeAssemblies": "Assemblies",
+    "selectionModeParts": "Parts"
+  },
+  "delete": {
+    "modalTitle": "Delete Assembly",
+    "confirmMessage": "Are you sure you want to delete {{name}}? This action cannot be undone.\nAll {{count}} parts will be returned to the unassembled state.",
+    "cancelButton": "Cancel",
+    "deleteButton": "Delete"
+  },
+  "validation": {
+    "nameTooLong": "Assembly name is too long (max 100 characters)",
+    "nameDuplicate": "An assembly named '{{name}}' already exists",
+    "noParts": "At least one part must be selected"
+  }
+}

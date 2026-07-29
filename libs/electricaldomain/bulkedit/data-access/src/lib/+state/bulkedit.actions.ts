@@ -1,14 +1,13 @@
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import { ViewDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
-import { DisplayableDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { createAction, props } from '@ngrx/store';
 import { DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import {
   ApplyResponseForMultipleCables,
   ApplyResponseForMultipleLoads,
   ApplyResponseForMultipleProtectiveDevices,
-  ApplyResponseForMultipleDistributionBoards,
+  ApplyResponseForMultipleBoards,
   BatchCalculateCurrentRequest,
   BatchCalculateCurrentResponse,
   BatchUpdateCablesResponse,
@@ -283,11 +282,11 @@ export const batchUpdateDistributionBoardsFailure = createAction(
 );
 export const batchApplyDistributionBoards = createAction(
   '[BulkEdit] Batch Apply Distribution Boards',
-  props<{ projectId: string; proposedStates: DisplayableDistributionBoard[] }>()
+  props<{ projectId: string; proposedStates: ViewDistributionBoard[] }>()
 );
 export const batchApplyDistributionBoardsSuccess = createAction(
   '[BulkEdit] Batch Apply Distribution Boards Success',
-  props<{ response: ApplyResponseForMultipleDistributionBoards }>()
+  props<{ response: ApplyResponseForMultipleBoards }>()
 );
 export const batchApplyDistributionBoardsFailure = createAction(
   '[BulkEdit] Batch Apply Distribution Boards Failure',

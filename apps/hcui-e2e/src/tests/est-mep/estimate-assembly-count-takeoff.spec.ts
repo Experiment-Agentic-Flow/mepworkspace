@@ -10,16 +10,16 @@ import { assertSingleAuditRowMatches } from '../../utils/audit-trail-assertions'
 import { runAssemblyTakeoffFlow } from '../../utils/assembly-takeoff-helpers';
 
 /**
- * HON-38342 — Count-Based Estimate Assembly Takeoff via UI
+ *  — Count-Based Estimate Assembly Takeoff via UI
  * (with audit-trail validation).
  *
- * Extends HON-38340 (length+count assembly) and HON-38341 (length-only
+ * Extends  (length+count assembly) and  (length-only
  * assembly) to cover the **count-only** assembly takeoff path. The
  * assembly under test (`1 x 15A S/P Switch (1/2" EMT)`) is a count-based
  * Trimble assembly: the length input on the takeoff panel is disabled,
  * so only count is filled before committing.
  *
- * The Commit dispatches the same saga chain as HON-38340 / HON-38341:
+ * The Commit dispatches the same saga chain as :
  * `takeoffCommitted` → `generateLineItem` → `createAssembly` →
  * `POST /estimatelineitem/v1/<estimateId>/assemblies/create`, which returns
  * `{ header: EstimateLineItem, components: [] }` whose `header.id` is the
@@ -57,11 +57,12 @@ test.describe('Estimate Assembly Count Takeoff (UI)', () => {
 
   test('take off a count-only Trimble assembly and verify audit-trail row', async ({
     page,
+    envConfig,
     sharedTakeoffEstimate,
     estimatesApi,
     lineItemCleanup,
   }) => {
-    const assemblyName = '1 x 15A S/P Switch (1/2" EMT)';
+    const assemblyName = envConfig.testData.trimbleAssemblyNameCount;
     const count = '5';
 
     const { auditTrail, rowCountBefore, parentDescription } = await runAssemblyTakeoffFlow({
@@ -102,12 +103,12 @@ test.describe('Estimate Assembly Count Takeoff (UI)', () => {
     //               assembly and the length input is disabled on the panel).
     //   - count   → 5  (typed in step 6).
     //   - origin  → "Manual" — no graphical takeoff, mirrors
-    //               HON-38253 / HON-38322 / HON-38340 / HON-38341.
+    //               .
     //   - drawingId → "No drawing" — no drawing linked.
     //
     // Derived columns (`netPrice`, `priceTotal`, `laborTotal`,
     // `discountMultiplier`) and `catalog` are NOT asserted — same
-    // rationale as HON-38340 / HON-38341 (formula shifts / template-mapping
+    // rationale as  (formula shifts / template-mapping
     // evolution between releases).
     await assertSingleAuditRowMatches(auditTrail, parentDescription, {
       text: {

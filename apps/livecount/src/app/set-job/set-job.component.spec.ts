@@ -1,10 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ActivatedRoute, ActivatedRouteSnapshot, ParamMap, Router } from '@angular/router';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { LiveCountMessageApi } from '@hcworkspace/livecount/message/api';
 import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -21,6 +23,7 @@ describe('SetJobComponent', () => {
 
   let activatedRoute_paramMap: ReplaySubject<ParamMap>;
   let activatedRoute: ActivatedRoute;
+  let authenticateApi: AuthenticateApi;
   let customerFacade: CustomerFacade;
   let estimateDataService: EstimateDataService;
   let livecountJobsFacade: LivecountJobsFacade;
@@ -35,6 +38,10 @@ describe('SetJobComponent', () => {
     activatedRoute.snapshot = new ActivatedRouteSnapshot();
     activatedRoute.snapshot.queryParams = {};
 
+    authenticateApi = MockService(AuthenticateApi, {
+      sessionToken: signal<SessionToken | null>(null),
+    });
+
     customerFacade = MockService(CustomerFacade);
     spyOnAllFunctions(customerFacade);
     customerFacade.loaded$ = NEVER;
@@ -47,6 +54,7 @@ describe('SetJobComponent', () => {
     licenseFacade = MockService(LicenseFacade);
     licenseFacade.license$ = NEVER;
     spyOnAllFunctions(licenseFacade);
+    jest.spyOn(licenseFacade, 'getLicenseById').mockResolvedValue(null);
 
     livecountJobsFacade = MockService(LivecountJobsFacade);
     spyOnAllFunctions(livecountJobsFacade);
@@ -65,6 +73,10 @@ describe('SetJobComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: activatedRoute,
+        },
+        {
+          provide: AuthenticateApi,
+          useValue: authenticateApi,
         },
         {
           provide: CustomerFacade,
@@ -258,6 +270,65 @@ describe('SetJobComponent', () => {
 
           expect(licenseFacade.sameCustomerSelection).not.toHaveBeenCalled();
           expect(licenseFacade.newCustomerSelection).toHaveBeenCalled();
+        });
+
+        it('should select customer by accountId and checked out sku when account has multiple customers', async () => {
+          const anywhereCustomer = { accountId: 'test-customer-id', sku: 'anywhere-sku' } as Customer;
+          const classicCustomer = { accountId: 'test-customer-id', sku: 'classic-sku' } as Customer;
+          customerFacade.allCustomer$ = of([anywhereCustomer, classicCustomer]);
+          customerFacade.customer$ = of(null);
+          authenticateApi.sessionToken = signal({
+            customerId: 'test-customer-id',
+            licenseId: 'checked-out-license-id',
+          } as SessionToken);
+          (licenseFacade.getLicenseById as jest.Mock).mockResolvedValue({
+            productSku: 'classic-sku',
+          } as TrimbleLicense);
+
+          initComponent();
+          await jest.runAllTimersAsync();
+
+          expect(customerFacade.setCustomer).toHaveBeenCalledWith(classicCustomer);
+          expect(licenseFacade.setLicense).toHaveBeenCalledWith({ productSku: 'classic-sku' });
+          expect(licenseFacade.newCustomerSelection).not.toHaveBeenCalled();
+        });
+
+        it('should use default account customer when account has multiple customers and checked out license is missing', async () => {
+          const anywhereCustomer = { accountId: 'test-customer-id', sku: 'anywhere-sku' } as Customer;
+          const classicCustomer = { accountId: 'test-customer-id', sku: 'classic-sku' } as Customer;
+          customerFacade.allCustomer$ = of([anywhereCustomer, classicCustomer]);
+          customerFacade.customer$ = of(null);
+          authenticateApi.sessionToken = signal({
+            customerId: 'test-customer-id',
+            licenseId: 'checked-out-license-id',
+          } as SessionToken);
+          (licenseFacade.getLicenseById as jest.Mock).mockResolvedValue(null);
+
+          initComponent();
+          await jest.runAllTimersAsync();
+
+          expect(licenseFacade.newCustomerSelection).toHaveBeenCalledWith(anywhereCustomer);
+          expect(customerFacade.setCustomer).not.toHaveBeenCalled();
+          expect(licenseFacade.setLicense).not.toHaveBeenCalled();
+        });
+
+        it('should use default account customer when checked out license is not found', async () => {
+          const anywhereCustomer = { accountId: 'test-customer-id', sku: 'anywhere-sku' } as Customer;
+          const classicCustomer = { accountId: 'test-customer-id', sku: 'classic-sku' } as Customer;
+          customerFacade.allCustomer$ = of([anywhereCustomer, classicCustomer]);
+          customerFacade.customer$ = of(null);
+          authenticateApi.sessionToken = signal({
+            customerId: 'test-customer-id',
+            licenseId: 'checked-out-license-id',
+          } as SessionToken);
+          (licenseFacade.getLicenseById as jest.Mock).mockResolvedValue(null);
+
+          initComponent();
+          await jest.runAllTimersAsync();
+
+          expect(licenseFacade.newCustomerSelection).toHaveBeenCalledWith(anywhereCustomer);
+          expect(customerFacade.setCustomer).not.toHaveBeenCalled();
+          expect(licenseFacade.setLicense).not.toHaveBeenCalled();
         });
       });
     });

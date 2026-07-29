@@ -141,6 +141,7 @@ test.describe('Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
 
   test('take off a count-based Custom Library item via canvas on the seeded drawing estimate and verify audit trail', async ({
     page,
+    envConfig,
     estimatesApi,
     customLibrariesApi,
     sharedDrawingTakeoffEstimate,
@@ -167,7 +168,7 @@ test.describe('Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
     const runId = generateRunId();
     const customLibraryName = `E2E-CustomLibrary-${runId}`;
     const catalogNumber = `CL-CAT-${runId}`;
-    const sizeString = '1/2 in';
+    const sizeString = envConfig.testData.customLibrarySizeString;
     const unitPrice = 25.5;
     const discountMultiplier = 1;
     const priceQuantity = 1;
@@ -241,7 +242,7 @@ test.describe('Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
 
     // Register the orchestrator response listener BEFORE clicking Takeoff so
     // the listener is in place before the canvas commit fires the POST
-    // (HON-38228 race-prevention pattern — the listener must be installed
+    // ( race-prevention pattern — the listener must be installed
     // before any click that could trigger the request).
     const orchestratorResponse = page.waitForResponse(
       (resp) =>

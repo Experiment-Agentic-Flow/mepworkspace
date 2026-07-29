@@ -8,21 +8,25 @@
 import { test, expect } from '../../fixtures/index';
 import type { IEstimateLineItem } from '../../core/configuration/types';
 import { AllEstimatesPage } from '../../pages/all-estimates.page';
-import { AuditTrailGridPage } from '../../pages/audit-trail-grid.page';
 import { EstimatePage } from '../../pages/estimate.page';
 import type { AssemblyTakeoffPanelPage } from '../../pages/assembly-takeoff-panel.page';
 import type { LibraryTakeoffPanelPage } from '../../pages/library-takeoff-panel.page';
 import type { FavoritesResultSource } from '../../pages/favorites-tab.page';
+import {
+  assertSingleAuditRowMatches,
+  verifyAuditTrailChildren,
+  type AuditTrailRowExpectation,
+} from '../../utils/audit-trail-assertions';
 
 /**
- * HON-38431 — Drill into the platform-seeded
+ *  — Drill into the platform-seeded
  * `Trimble Recommendations - Electrical` favourites root, take off the
  * first item that surfaces at the first-child-chain's leaf, and verify
  * the audit-trail row(s).
  *
- * Distinct from HON-38428 (`favorites-assembly-takeoff.spec.ts`), which
+ * Distinct from  (`favorites-assembly-takeoff.spec.ts`), which
  * exercises the Favourites tab against a **user-owned** favourites
- * list created via API. HON-38431:
+ * list created via API. :
  *
  *   - **Needs no API setup beyond the worker-shared estimate.** The
  *     two `Trimble Recommendations` roots are seeded by the platform
@@ -70,9 +74,9 @@ import type { FavoritesResultSource } from '../../pages/favorites-tab.page';
  * Audit-trail verification depth
  *   Stable-subset on the parent row + positional children
  *   cardinality + per-child description match. Matches the
- *   HON-38428 (`favorites-assembly-takeoff.spec.ts`) shape rather
- *   than HON-38420's dynamic `verifyRowAgainstApi` — both passes
- *   are documented in the spec plan; HON-38431 uses the stable-
+ *    (`favorites-assembly-takeoff.spec.ts`) shape rather
+ *   than 's dynamic `verifyRowAgainstApi` — both passes
+ *   are documented in the spec plan;  uses the stable-
  *   subset path because the catalog item is **discovered at
  *   runtime** (`drillToFirstLeafFromRoot` doesn't know what
  *   it'll land on) and the dynamic per-field verifier needs a
@@ -82,126 +86,12 @@ import type { FavoritesResultSource } from '../../pages/favorites-tab.page';
  *   this suite.
  *
  * Quantity values (length=10, count=5)
- *   Match HON-38420 / HON-38428 / HON-38421 / HON-38340 — the
+ *   Match  — the
  *   suite-wide "small but non-trivial" deterministic takeoff
- *   pair. Length is whole-numbered (HON-38420 explicitly
- *   exercises the decimal-precision path; HON-38431 does not
+ *   pair. Length is whole-numbered ( explicitly
+ *   exercises the decimal-precision path;  does not
  *   need to).
  */
-
-/**
- * Per-row cell expectations for the audit-trail subset check.
- * Mirrors HON-38421's split-by-type shape so the same numeric-zero
- * normalisation works against the grid's `precisionTwoCell` rendering.
- */
-interface AuditTrailRowExpectation {
-  readonly text: Readonly<Record<string, string>>;
-  readonly numeric: Readonly<Record<string, number>>;
-}
-
-/**
- * Assert that the **single** audit-trail parent row matching
- * `description` carries the expected cell values. Polls until the
- * snapshot matches within the timeout. Identical shape to HON-38421's
- * `assertSingleAuditRowMatches` — factored out here too rather than
- * shared because the two specs deliberately keep their inline
- * helpers independent (see HON-38420 / HON-38421 / HON-38428 for the
- * "don't promote until three callers agree on the contract" pattern).
- */
-async function assertSingleAuditRowMatches(
-  auditTrail: AuditTrailGridPage,
-  description: string,
-  expected: AuditTrailRowExpectation
-): Promise<void> {
-  const textFields = Object.keys(expected.text);
-  const numericFields = Object.keys(expected.numeric);
-  const allFields = [...textFields, ...numericFields];
-
-  await expect
-    .poll(
-      async () => {
-        const snapshot = await auditTrail.getCellValuesForRow(description, allFields);
-        if (snapshot === null) return null;
-        const normalised: Record<string, string | number> = {};
-        for (const field of textFields) {
-          normalised[field] = snapshot[field];
-        }
-        for (const field of numericFields) {
-          // Empty cell normalises to 0 — same contract HON-38253 /
-          // HON-38322 / HON-38340 / HON-38421 / HON-38428 use against
-          // DevExtreme's `precisionTwoCell` template.
-          normalised[field] = snapshot[field] === '' ? 0 : Number(snapshot[field]);
-        }
-        return normalised;
-      },
-      { timeout: 60_000 }
-    )
-    .toEqual({ ...expected.text, ...expected.numeric });
-}
-
-/**
- * Verify the audit-trail child rows of an assembly takeoff against
- * the create POST response's `children` array. Positional pairing
- * (description match per index), mirroring HON-38420 / HON-38428.
- *
- * The caller is responsible for asserting `apiChildren.length > 0`
- * BEFORE invoking this helper — for HON-38431 the Assembly source
- * always implies at least one child (every Trimble assembly in the
- * Recommendations catalog has components), so a zero-children
- * response is a regression. The pre-call guard fails fast with a
- * spec-specific message rather than letting the cardinality check
- * inside the helper conflate "regression" with "edge case".
- */
-async function verifyAuditTrailChildren(
-  auditTrail: AuditTrailGridPage,
-  apiResponse: IEstimateLineItem,
-  parentDescription: string
-): Promise<void> {
-  const apiChildrenRaw = Array.isArray(apiResponse.children) ? apiResponse.children : [];
-  const apiChildren = apiChildrenRaw as readonly Record<string, unknown>[];
-
-  await auditTrail.expandRowByDescription(parentDescription);
-
-  const detailSnapshot = await auditTrail.snapshotAllAssemblyDetailRows();
-
-  // Cardinality first — surfaces a structural mismatch with a clear
-  // diagnostic before any per-row comparison can mis-align by index.
-  expect(
-    detailSnapshot.length,
-    `[TrimbleRecommendationsDrilldownTakeoff] Positional cardinality mismatch ` +
-      `— the create POST returned ${apiChildren.length} children, but the ` +
-      `audit-trail detail grid rendered ${detailSnapshot.length} rows. If the ` +
-      `API is source of truth, either the grid filtered/grouped some rows (a ` +
-      `product bug) or our snapshot helper missed rows below the bottom of ` +
-      `the virtualised viewport (a harness bug — check ` +
-      `snapshotAllAssemblyDetailRows's scroll-sweep loop).`
-  ).toBe(apiChildren.length);
-
-  // Per-row description match — positional. Catches API/grid
-  // sort-order drift with a one-line diagnostic rather than the
-  // N-row blast radius the full-field verifier would produce.
-  for (let i = 0; i < apiChildren.length; i++) {
-    const child = apiChildren[i];
-    const dom = detailSnapshot[i];
-    const apiDescription = typeof child.itemDescription === 'string' ? child.itemDescription : '';
-    expect(
-      apiDescription,
-      `[TrimbleRecommendationsDrilldownTakeoff] Child at API index ${i} is ` +
-        `missing an itemDescription, which is required for the positional ` +
-        `match. Child body: ${JSON.stringify(child).slice(0, 800)}`
-    ).toBeTruthy();
-    const expectedNormalised = AuditTrailGridPage.normalizeCellText(apiDescription);
-    expect(
-      dom.itemDescription,
-      `[TrimbleRecommendationsDrilldownTakeoff:child[index=${i}]] Positional ` +
-        `description mismatch — detail grid row at index ${i} renders ` +
-        `"${dom.itemDescription}" but the create POST's child at the same ` +
-        `index has itemDescription "${expectedNormalised}". The detail grid's ` +
-        `render order has drifted from the API order — a sort-key change ` +
-        `would be the most likely cause.`
-    ).toBe(expectedNormalised);
-  }
-}
 
 test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
   // Same 300 s budget as the sibling assembly takeoff specs. The
@@ -217,7 +107,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
   let createdLineItemIds: readonly string[] | undefined;
   let estimateIdForCleanup: string | undefined;
 
-  // Defensive reset — see HON-38340 / HON-38420 / HON-38428 for the
+  // Defensive reset — see  for the
   // belt-and-braces rationale. A future test that throws before
   // assigning these vars cannot inherit a stale id set from a
   // previous test in the same worker.
@@ -234,7 +124,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
         // `console.error` rather than `console.warn` — CI dashboards
         // collapse warn lines but surface error lines. Cleanup failures
         // must be visible without failing the test result. Established
-        // suite convention; see HON-38340's afterEach for the full
+        // suite convention; see 's afterEach for the full
         // rationale.
         console.error(
           `[TrimbleRecommendationsDrilldownTakeoff] Failed to delete line ` +
@@ -249,6 +139,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
 
   test("drill into Trimble Recommendations - Electrical, take off the first leaf's first item, and verify the audit trail", async ({
     page,
+    envConfig,
     sharedTakeoffEstimate,
   }) => {
     // Assigned BEFORE any UI step so `afterEach` can still delete
@@ -272,7 +163,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
     //     Trade Service path (only one input is mounted at a time
     //     on that panel; the test detects which and fills that
     //     value).
-    const seededRootName = 'Trimble Recommendations - Electrical';
+    const seededRootName = envConfig.testData.trimbleRecommendationsRootName;
     const assemblyLength = '10';
     const assemblyCount = '5';
     const LIBRARY_FILL_LENGTH = assemblyLength;
@@ -292,7 +183,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
     // Worker-scoped `sharedTakeoffEstimate` could in theory carry
     // residue from a previous test in the same worker if its cleanup
     // failed; delta-comparison is more robust than asserting
-    // "rows after == 1". Mirrors HON-38340 / HON-38420.
+    // "rows after == 1". Mirrors .
     const auditTrailBefore = await estimatePage.openAuditTrailTab();
     const rowCountBefore = await auditTrailBefore.itemDescriptionCells.count();
 
@@ -319,13 +210,13 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
     await favoritesTab.selectFirstResult();
 
     // Step 6a — Register the source-correct commit-POST listener
-    // BEFORE the Takeoff click (HON-38228 race-prevention). The two
+    // BEFORE the Takeoff click ( race-prevention). The two
     // endpoints differ but both return an `IEstimateLineItem`-shaped
     // body so the post-await flow is unified.
     //
     // URL anchors
     //   Assembly: `/v1/<estimateId>/assemblies/create(?:\?|$)` — same
-    //     anchor as HON-38420 / HON-38421 / HON-38428. The `(?:\?|$)`
+    //     anchor as . The `(?:\?|$)`
     //     keeps the listener from matching any sibling POSTs that share
     //     the prefix.
     //   Library: `/v1/<estimateId>/components/create(?:\?|$)` — the
@@ -372,7 +263,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
       commitPanel = panel;
 
       // Probe the panel's enabled state. Branch fill exactly as
-      // HON-38420 does — covers Count-only, Length-only, and
+      //  does — covers Count-only, Length-only, and
       // Count & Length assemblies in one shape.
       const lengthEnabled = await panel.isLengthEnabled();
       const countEnabled = await panel.isCountEnabled();
@@ -391,7 +282,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
 
       // Fill length first (when enabled) so a single coalesced
       // calculate-price-labor debounced effect fires for both edits
-      // — HON-38420 / HON-38340 rationale.
+      // —  rationale.
       if (lengthEnabled) {
         await panel.fillLength(assemblyLength);
         filledLength = Number(assemblyLength);
@@ -479,7 +370,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
     // path and empty for the library path. The `Set<string>` shape
     // dedupes against a partial-failure scenario where the same id
     // appears twice (e.g. orchestrator retry that wrote the parent
-    // twice into the response). Identical pattern to HON-38421's
+    // twice into the response). Identical pattern to 's
     // `stashIdsForCleanup`.
     const childrenRaw = Array.isArray(created.children) ? (created.children as readonly Record<string, unknown>[]) : [];
     const childIds = childrenRaw
@@ -507,7 +398,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
     // Row-count delta — at least one new row. Asserting a delta
     // guards against a stale row left over from a failed
     // previous-run cleanup masking a missing new row. Mirrors
-    // HON-38340 / HON-38420.
+    // .
     await expect
       .poll(async () => auditTrail.itemDescriptionCells.count(), {
         timeout: 30_000,
@@ -537,7 +428,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
     // there's nothing to expand.
     if (resultSource === 'TrimbleAssemblies') {
       // Explicit assertion BEFORE delegating to the helper —
-      // matches HON-38428's structural fix from the four-lens
+      // matches 's structural fix from the four-lens
       // pre-push review (a zero-children Assembly takeoff is a
       // regression for the Recommendations catalog, never an
       // edge case, and silently passing on it would defeat the
@@ -552,7 +443,12 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
           `create POST response body for the empty/missing children array.`
       ).toBeGreaterThan(0);
 
-      await verifyAuditTrailChildren(auditTrail, created, assemblyDescription);
+      await verifyAuditTrailChildren(
+        auditTrail,
+        created,
+        assemblyDescription,
+        'TrimbleRecommendationsDrilldownTakeoff'
+      );
     }
   });
 });

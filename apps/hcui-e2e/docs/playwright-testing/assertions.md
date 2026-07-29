@@ -322,8 +322,7 @@ insufficient, and surface the new variant here.
 ## 11. Audit-trail row verification — `verifyRowFromBackend`
 
 Section 2 above shows the legacy pattern: a `expect.poll` per cell
-against `AuditTrailGridPage.getCellValuesForRow`. As of HON-38344,
-audit-trail verification has a dedicated, data-driven validator that
+against `AuditTrailGridPage.getCellValuesForRow`. Audit-trail verification has a dedicated, data-driven validator that
 should be the default for any new spec:
 
 ```ts
@@ -347,7 +346,7 @@ the single entry point for row-level audit-trail assertions.
 - **Coverage is driven by `BACKEND_TO_GRID_FIELD`** in
   `src/pages/audit-trail-fields.ts` — the single source of truth for
   which backend fields the validator compares against which grid
-  columns (~20 columns by default for HON-38344). To extend coverage,
+  columns (~20 columns by default). To extend coverage,
   edit that map; do NOT add per-spec inline field lists.
 - **Cardinality guard.** Asserts exactly one matching row exists.
   Catches the "regression that takes off the same item twice"

@@ -10,9 +10,9 @@ import { assertSingleAuditRowMatches } from '../../utils/audit-trail-assertions'
 import { runAssemblyTakeoffFlow } from '../../utils/assembly-takeoff-helpers';
 
 /**
- * HON-38340 — Estimate Assembly Takeoff via UI (with audit-trail validation).
+ *  — Estimate Assembly Takeoff via UI (with audit-trail validation).
  *
- * Extends HON-38253 (count-based custom item) and HON-38322 (length-based
+ * Extends  (count-based custom item) and  (length-based
  * custom item) to cover the **assembly** takeoff path: a length+count
  * Trimble assembly taken off via the Assemblies tab. The Commit dispatches
  * `takeoffCommitted` → `generateLineItem` → `createAssembly` →
@@ -44,11 +44,12 @@ test.describe('Estimate Assembly Takeoff (UI)', () => {
 
   test('take off a length+count Trimble assembly and verify audit-trail row', async ({
     page,
+    envConfig,
     sharedTakeoffEstimate,
     estimatesApi,
     lineItemCleanup,
   }) => {
-    const assemblyName = '1 1/2" PVC in Slab - 3 #1 THHN Copper';
+    const assemblyName = envConfig.testData.trimbleAssemblyNameLengthAndCount;
     const length = '10';
     const count = '5';
 

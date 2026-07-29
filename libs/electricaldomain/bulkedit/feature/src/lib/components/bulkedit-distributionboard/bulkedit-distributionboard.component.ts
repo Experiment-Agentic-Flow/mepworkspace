@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, signal, viewChild, computed } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, viewChild, computed, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BulkEditFacade } from 'libs/electricaldomain/bulkedit/data-access/src/lib/+state/bulkedit.facade';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -6,6 +6,7 @@ import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component'
 import {
   BulkEditColumnOptions,
   BulkEditGridOptions,
+  NumberValidation,
 } from 'libs/electricaldomain/bulkedit/data-access/src/lib/+state/bulkedit.models';
 import { mapExtraColumnsToGridOptions } from '../../utils/extraInfo.utils';
 import { getConnectionTypeColumn, setupConnectionTypeEditorOptions } from '../common/bulkedit-connectiontype-helper';
@@ -17,8 +18,10 @@ import {
 } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ViewDistributionBoard } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
-import { firstValueFrom } from 'rxjs';
-import { filter, skipWhile, take } from 'rxjs/operators';
+import { firstValueFrom, Observable } from 'rxjs';
+import { filter, skipWhile, take, pairwise } from 'rxjs/operators';
+import { validateNumber } from '../common/helper';
+import { noOfWays } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 
 @Component({
   selector: 'ed-bulkedit-distributionboard',
@@ -32,6 +35,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly filterProvider = inject(BulkEditFilterProviderService);
   private readonly applyService = inject(BulkEditApplyService);
+  private readonly destroyRef = inject(DestroyRef);
 
   bulkDistributionBoardsSignal = this.bulkEditFacade.bulkDistributionBoardsSignal;
   bulkDistributionBoardsLoadedSignal = this.bulkEditFacade.bulkDistributionBoardsLoadedSignal;
@@ -41,6 +45,10 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
   private extraColumnsValuesSignal = this.bulkEditFacade.extraColumnsValuesSignal;
 
   private readonly bulkEditFilterSignal = signal<string[] | undefined>(undefined);
+
+  private readonly columnStrings = {
+    noOfWays: this.translocoService.translate('bulkedit.distributionBoard.columns.noOfWays'),
+  } as const;
 
   // Track selected row keys for multi-edit propagation
   selectedRowKeys = signal<string[]>([]);
@@ -58,7 +66,8 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
         connectionType: board.connectionType,
         connectionTypeDisplay: board.connectionTypeDisplayName ?? '',
         description: board.description,
-        numberOfWays: board.noOfWays,
+        noOfWays: board.noOfWays,
+        noOfWaysValidation: board.displayableNoOfWays?.validation ?? null,
       };
     });
   });
@@ -66,12 +75,14 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
   private extraGridColumns = computed<BulkEditColumnOptions[]>(() =>
     mapExtraColumnsToGridOptions(this.extraColumnsSignal())
   );
-  private readonly multiEditColumns = ['connectionType', 'numberOfWays'];
+  private readonly multiEditColumns = ['connectionType', 'noOfWays'];
   private readonly batchUpdatingDistributionBoards$ = toObservable(
     this.bulkEditFacade.batchUpdateDistributionBoardsSignal
   );
   private readonly distributionBoardRowOptions$ = toObservable(this.bulkEditFacade.distributionBoardRowOptionsSignal);
-
+  private readonly batchApplyingDistributionBoards$ = toObservable(
+    this.bulkEditFacade.batchApplyDistributionBoardsSignal
+  );
   private readonly baseGridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
     columnFixing: {
@@ -118,22 +129,24 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
       },
       getConnectionTypeColumn(this.translocoService.translate('bulkedit.distributionBoard.columns.connectionType')),
       {
-        dataField: 'numberOfWays',
-        caption: this.translocoService.translate('bulkedit.distributionBoard.columns.numberOfWays'),
+        dataField: 'noOfWays',
+        caption: this.columnStrings.noOfWays,
         cssClass: 'column-header',
         dataType: 'number',
         validationRules: [
-          { type: 'numeric' },
-          {
-            type: 'range',
-            min: 1,
-            max: 100,
-            message: this.translocoService.translate('bulkedit.distributionBoard.validation.numberOfWaysRange'),
-          },
           {
             type: 'custom',
-            validationCallback: (options: any) => options.value == null || Number.isInteger(options.value),
-            message: this.translocoService.translate('bulkedit.common.validation.mustBeInteger'),
+            validationCallback: (options: { data: any; value: any; rule: any }) => {
+              if (!options.data?.noOfWaysValidation) return true;
+              const validation = options.data?.noOfWaysValidation as NumberValidation | null;
+              return validateNumber(
+                options.value,
+                validation,
+                this.columnStrings.noOfWays,
+                options.rule,
+                this.translocoService
+              );
+            },
           },
         ],
       },
@@ -151,7 +164,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
   constructor() {
     this.filterProvider.requestFilter('distributionBoard');
 
-    this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
+    this.filterProvider.filter$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((filter) => {
       this.bulkEditFilterSignal.set(filter?.include as string[] | undefined);
 
       if (
@@ -163,6 +176,25 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
         this.loadBulkDistributionBoards();
       }
     });
+
+    this.batchApplyingDistributionBoards$
+      .pipe(
+        pairwise(),
+        filter(([prev, curr]) => prev === true && curr === false),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => this.bulkEditGrid()?.repaint());
+
+    this.batchUpdatingDistributionBoards$
+      .pipe(
+        pairwise(),
+        filter(([prev, curr]) => prev === true && curr === false),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => this.bulkEditGrid()?.repaint());
+
+    this.repaintOnCompletion(this.batchApplyingDistributionBoards$);
+    this.repaintOnCompletion(this.batchUpdatingDistributionBoards$);
   }
 
   ngOnInit(): void {
@@ -208,7 +240,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
     // TODO
     const relevantFields = {
       connectionType: rowData['connectionType'] ?? null,
-      noOfWays: rowData['numberOfWays'] ?? null,
+      noOfWays: rowData['noOfWays'] ?? null,
     };
     return JSON.stringify(relevantFields);
   }
@@ -243,7 +275,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
       name: rowData['name'] ?? originalDistributionBoard?.name,
       description: rowData['description'] ?? originalDistributionBoard?.description,
       connectionType: rowData['connectionType'] ?? originalDistributionBoard?.connectionType,
-      noOfWays: rowData['numberOfWays'] ?? originalDistributionBoard?.noOfWays,
+      noOfWays: rowData['noOfWays'] ?? originalDistributionBoard?.noOfWays,
     };
 
     return viewDistributionBoard;
@@ -343,12 +375,12 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
 
     const newData = event.newData ?? {};
 
-    // Only connectionType and numberOfWays are currently editable for distribution boards.
-    if (!('connectionType' in newData) && !('numberOfWays' in newData)) return;
+    // Only connectionType and noOfWays are currently editable for distribution boards.
+    if (!('connectionType' in newData) && !('noOfWays' in newData)) return;
 
     const localChanges: Record<string, any> = {
-      ...('connectionType' in newData ? { connectionType: newData.connectionType } : {}),
-      ...('numberOfWays' in newData ? { numberOfWays: newData.numberOfWays } : {}),
+      // ...('connectionType' in newData ? { connectionType: newData.connectionType } : {}),
+      // ...('noOfWays' in newData ? { noOfWays: newData.noOfWays } : {}),
     };
 
     // Step 2. Determine which multi-edit column was changed
@@ -372,7 +404,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
     // Step 4. Call batch update endpoint with all affected distribution boards.
     const patch: ViewDistributionBoardPatch = {
       ...('connectionType' in newData ? { connectionType: newData.connectionType } : {}),
-      ...('numberOfWays' in newData ? { noOfWays: newData.numberOfWays } : {}),
+      ...('noOfWays' in newData ? { noOfWays: newData.noOfWays } : {}),
     };
 
     if (allPreEditViewDistributionBoards.length > 0) {
@@ -444,5 +476,15 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
 
   onValidationErrorsChanged(hasErrors: boolean): void {
     this.bulkEditFacade.setValidationErrors(hasErrors);
+  }
+
+  private repaintOnCompletion(state$: Observable<boolean>): void {
+    state$
+      .pipe(
+        pairwise(),
+        filter(([prev, curr]) => prev === true && curr === false),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => this.bulkEditGrid()?.repaint());
   }
 }

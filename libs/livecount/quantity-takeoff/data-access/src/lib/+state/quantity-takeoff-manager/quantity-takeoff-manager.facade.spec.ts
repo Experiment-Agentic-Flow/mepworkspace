@@ -8,7 +8,6 @@ import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.sele
 import { ArchitecturalItemTypes, OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
-import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
 
@@ -140,28 +139,6 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('removePropertyChangeset', () => {
-    it('should dispatch removePropertyChangeset action with removePropertyChangesetRequest', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const removePropertyChangesetRequest: ChangeSetUpdateRequest = {
-        id: '1',
-        estimateId: 'est1',
-        changeset: {
-          fieldName: 'count',
-          value: null,
-        },
-      };
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.removePropertyChangeset(removePropertyChangesetRequest);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.removePropertyChangeset({ removePropertyChangesetRequest })
-      );
-    });
-  });
-
   describe('clearDrawingSelection', () => {
     it('should dispatch clearDrawingSelected action', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -187,8 +164,8 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('downloadConnectModelsData', () => {
-    it('should dispatch downloadConnectModels action with jobModelsList', () => {
+  describe('loadQuantityTakeoffData', () => {
+    it('should dispatch loadQuantityTakeoffData action with jobModelsList', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const jobModelsList: Model3D[] = [
@@ -201,9 +178,9 @@ describe('QuantityTakeoffManagerFacade', () => {
       ];
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.downloadConnectModelsData(jobModelsList);
+      subject.loadQuantityTakeoffData(jobModelsList);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.downloadConnectModels({ jobModelsList }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.loadQuantityTakeoffData({ jobModelsList }));
     });
   });
 
@@ -311,18 +288,38 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('elementResetCompleted', () => {
-    it('should dispatch elementResetCompleted action with the provided boolean value', () => {
-      // Arrange
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+  describe('resetProperty$', () => {
+    it('should emit when resetProperty action is dispatched via actions$', (done) => {
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      const cellData = { fieldName: 'count', takeoffData: { id: '1' } } as any;
+      const action = QuantityTakeoffManagerAction.resetProperty({ propertyResetRequest: cellData });
 
-      // Act - Test with true value
-      subject.elementResetCompleted();
+      subject.resetProperty$.subscribe((emitted) => {
+        expect(emitted.type).toBe(action.type);
+        done();
+      });
 
-      // Assert
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.elementResetCompleted());
+      actions$.next(action);
+    });
+  });
+
+  describe('resetPropertyResponse$', () => {
+    it('should emit { isSuccess: true } on resetPropertySuccess', (done) => {
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.resetPropertyResponse$.subscribe((response) => {
+        expect(response).toEqual({ isSuccess: true });
+        done();
+      });
+      actions$.next(QuantityTakeoffManagerAction.resetPropertySuccess());
+    });
+
+    it('should emit { isSuccess: false } on resetPropertyFailure', (done) => {
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.resetPropertyResponse$.subscribe((response) => {
+        expect(response).toEqual({ isSuccess: false });
+        done();
+      });
+      actions$.next(QuantityTakeoffManagerAction.resetPropertyFailure({ error: new Error('fail') }));
     });
   });
 
@@ -439,7 +436,7 @@ describe('QuantityTakeoffManagerFacade', () => {
   });
 
   describe('rowsSelected', () => {
-    it('should dispatch rowsSelected action with items, parentId, and multiselectEnabled', () => {
+    it('should dispatch rowsSelected action with items and parentId', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const items: QuantityTakeoffItem[] = [
@@ -451,14 +448,11 @@ describe('QuantityTakeoffManagerFacade', () => {
         } as QuantityTakeoffItem,
       ];
       const parentId = 'parent-1';
-      const multiselectEnabled = true;
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.rowsSelected(items, parentId, multiselectEnabled);
+      subject.rowsSelected(items, parentId);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.rowsSelected({ items, parentId, multiselectEnabled })
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.rowsSelected({ items, parentId }));
     });
 
     it('should dispatch rowsSelected action with empty items array', () => {
@@ -466,10 +460,10 @@ describe('QuantityTakeoffManagerFacade', () => {
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.rowsSelected([], null, false);
+      subject.rowsSelected([], null);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.rowsSelected({ items: [], parentId: null, multiselectEnabled: false })
+        QuantityTakeoffManagerAction.rowsSelected({ items: [], parentId: null })
       );
     });
   });

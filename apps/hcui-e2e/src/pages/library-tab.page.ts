@@ -25,15 +25,15 @@ import { LibraryTakeoffPanelPage } from './library-takeoff-panel.page';
  *
  * Structural sibling
  *   This POM is structurally near-identical to `AssembliesTabPage`
- *   (landed on develop via HON-38340, PR #19653, May 2026). Both wrap
+ *   (landed on develop via , PR #19653, May 2026). Both wrap
  *   a `<mep-content-search>` instance and expose the same provider
  *   dropdown / search input / Search button / results grid / Takeoff
  *   button surface — the differences are the outer container id, the
  *   inner search-component id, and the default provider name. The
  *   shared structure makes a `ContentSearchPanelPage` base
  *   extraction a clean follow-up ticket (TODO: file refactor ticket
- *   citing HON-38340 + HON-38344 as the two existing concrete
- *   subclasses); not done in this PR to keep HON-38344's diff focused
+ *   citing  +  as the two existing concrete
+ *   subclasses); not done in this PR to keep 's diff focused
  *   on the test surface rather than a sibling-POM rework that should
  *   be reviewed independently. Until that extraction lands, the
  *   duplication is deliberate and the divergence between the two
@@ -232,8 +232,8 @@ export class LibraryTabPage extends BasePage {
    * Verify the currently-selected provider is `providerName`, and select
    * it explicitly if it is not.
    *
-   * Generalised from HON-38344's `ensureTradeServiceProvider()` to support
-   * HON-38417's "Custom Library" provider selection (and any future
+   * Generalised from 's `ensureTradeServiceProvider()` to support
+   * 's "Custom Library" provider selection (and any future
    * provider scenario). Idempotent: no-ops on the happy path, recovers
    * cleanly on the rare path.
    *
@@ -252,8 +252,8 @@ export class LibraryTabPage extends BasePage {
    *   side-step that worker-bleed risk.
    *
    * @param providerName — Exact visible text of the option in the
-   *   provider dropdown, e.g. `"Trade Service"` (HON-38344) or
-   *   `"Custom Library"` (HON-38417). The string must match the active
+   *   provider dropdown, e.g. `"Trade Service"` or
+   *   `"Custom Library"`. The string must match the active
    *   locale's transloco translation — supported test locales (en-US,
    *   en-GB) use the same English strings, so the constants embedded in
    *   specs do not need locale switching today.
@@ -405,7 +405,7 @@ export class LibraryTabPage extends BasePage {
    *   more vulnerable to input-event-debounce races than
    *   `pressSequentially` on inputs that re-evaluate placeholder /
    *   clear-button state on every keystroke. We use `pressSequentially`
-   *   for consistency with the sibling AssembliesTabPage idiom (HON-38340)
+   *   for consistency with the sibling AssembliesTabPage idiom
    *   and the Create + Takeoff panel input idiom.
    *
    * Why we also wait for the spinner overlay to retract
@@ -693,7 +693,7 @@ export class LibraryTabPage extends BasePage {
    *
    * Strict-mode handling
    *   `.first()` keeps the locator strict-mode safe; we never need to
-   *   target a row past the first because HON-38344 specifies the
+   *   target a row past the first because  specifies the
    *   "first result" as the deterministic choice.
    */
   async selectFirstResult(): Promise<void> {

@@ -1,8 +1,9 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map } from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 
 /* This effects are used dispatch actions when broadcast actions are dispatched from split window drawing module in separate window scenario
@@ -10,6 +11,8 @@ import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcas
  */
 @Injectable()
 export class SplitWindowDrawingTakeoffOrchestratorEffects {
+  private readonly notifyService = inject(EstimateItemUpdateNotificationsService);
+
   constructor(private actions$: Actions) {}
 
   /* This effect is used to dispatch commitTakeoff action from core takeoff module when broadcastCommitTakeoffFromSplitDrawing action is dispatched
@@ -39,9 +42,10 @@ export class SplitWindowDrawingTakeoffOrchestratorEffects {
   broadcastTakeoffCreated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SplitWindowBroadcastActions.broadcastTakeoffCreated),
-      map((action) => {
-        return AnnotationCommands.syncSavedAnnotationGroups(action.annotationGroups);
-      })
+      tap(() => {
+        this.notifyService.notifyEstimateItemUpdate();
+      }),
+      map((action) => AnnotationCommands.syncSavedAnnotationGroups(action.annotationGroups))
     )
   );
 }

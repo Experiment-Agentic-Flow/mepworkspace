@@ -16,12 +16,18 @@ import { GraphicalTakeoffCanvasPage } from '../../pages/graphical-takeoff-canvas
  * TP7102 is a single-result count-based catalog item in the Topaz /
  * Trade Service provider (NA Electrical). Searching by catalog number
  * gives a deterministic single result row — same item as in
- * estimate-trade-service-item-takeoff.spec.ts (HON-38344). The
+ * estimate-trade-service-item-takeoff.spec.ts. The
  * description is catalog-supplied; we do NOT know it in advance,
  * so the audit-trail scan keys on catalog, drawingId, count, and
  * length rather than description.
+ *
+ * Populated in `test.beforeAll` (not at module scope) so a missing/blank
+ * `testData` key in the active environment JSON only fails THIS spec's
+ * tests, rather than throwing while Playwright imports every matching spec
+ * file during test discovery — which can abort collection for unrelated
+ * spec files.
  */
-const SEARCH_TERM = 'TP7102';
+let SEARCH_TERM: string;
 
 test.describe('Graphical Trade Service Item Takeoff — Drawing-Bearing Estimate (UI)', () => {
   // 10-minute budget: drawing background load can take up to 60 s on
@@ -30,6 +36,10 @@ test.describe('Graphical Trade Service Item Takeoff — Drawing-Bearing Estimate
   // retried navigations, provider-dropdown settle, and catalog-search
   // network round-trips.
   test.setTimeout(600_000);
+
+  test.beforeAll(async ({ envConfig }) => {
+    SEARCH_TERM = envConfig.testData.tradeServiceCountCatalogNumber;
+  });
 
   let createdLineItemId: string | undefined;
   let createdAnnotationGroupId: string | undefined;
@@ -154,7 +164,7 @@ test.describe('Graphical Trade Service Item Takeoff — Drawing-Bearing Estimate
     await canvas.placeCountAnnotations(2);
 
     // Register the orchestrator response listener BEFORE clicking Commit
-    // (HON-38228 race-prevention pattern: the listener must be in place
+    // ( race-prevention pattern: the listener must be in place
     // before the click that triggers the POST so the response is never
     // missed even on a fast connection).
     const orchestratorResponse = page.waitForResponse(

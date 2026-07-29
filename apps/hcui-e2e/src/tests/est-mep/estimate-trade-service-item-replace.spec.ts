@@ -5,12 +5,11 @@
 // spec: specs/est-mep-estimate-trade-service-item-replace.md
 // seed: src/tests/est-mep/estimate.seed.spec.ts
 
-import { test, expect } from '../../fixtures/index';
+import { test, expect, DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL } from '../../fixtures/index';
 import { AllEstimatesPage } from '../../pages/all-estimates.page';
 import { AuditTrailGridPage } from '../../pages/audit-trail-grid.page';
 import { EstimatePage } from '../../pages/estimate.page';
-import { AUTH_FILE } from '../../auth/constants';
-import { extractBearerToken, readConnectLicenseId, readUserApplicationSettings } from '../../auth/token-helper';
+import { readConnectLicenseId, readUserApplicationSettings } from '../../auth/token-helper';
 import { EstimateWithTakeoffItem } from '../../apis/estimates/estimateWithTakeoffItem';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -60,12 +59,13 @@ test.describe('Audit trail - Trade Service Replace Item (Single instance)', asyn
     envConfig,
     sharedTakeoffEstimate,
     estimatesApi,
+    authFilePath,
   }) => {
-    const searchTerm = 'TP7102';
+    const searchTerm = envConfig.testData.tradeServiceCountCatalogNumber;
     const count = 5;
 
-    const licenseId = readConnectLicenseId(AUTH_FILE);
-    const { industry, region, tenant } = readUserApplicationSettings(AUTH_FILE);
+    const licenseId = readConnectLicenseId(authFilePath);
+    const { industry, region, tenant } = readUserApplicationSettings(authFilePath);
     const customerForestId = `MepWbsCustomerForest_${tenant}_${envConfig.environment}`;
 
     // Reuse the authenticated `estimatesApi` fixture's token instead of
@@ -75,8 +75,7 @@ test.describe('Audit trail - Trade Service Replace Item (Single instance)', asyn
       request,
       estimatesApi.token,
       envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl,
-      envConfig.topazComponentDiscoveryBaseUrl ?? envConfig.baseUrl
-
+      envConfig.topazDiscoveryApiBaseUrl ?? DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL
     );
     // We create a fresh estimate for this test rather than reusing
     // sharedTakeoffEstimate directly — only its projectId/projectName are
@@ -123,7 +122,7 @@ test.describe('Audit trail - Trade Service Replace Item (Single instance)', asyn
     // ElectricalNA catalog — using a distinct catalog number from TP7102
     // ensures verifyRowAfterReplace asserts a real component swap, not a
     // no-op replace against the same item.
-    const replaceSearchTerm = 'TP7152';
+    const replaceSearchTerm = envConfig.testData.tradeServiceReplaceCatalogNumber;
     await replacePanel.ensureProvider('Trade Service');
     await replacePanel.search(replaceSearchTerm);
 
@@ -138,7 +137,7 @@ test.describe('Audit trail - Trade Service Replace Item (Single instance)', asyn
 
     // Register the replace-POST listener BEFORE clicking Replace Item so
     // the listener is in place when the button fires the request
-    // (same HON-38228 race-prevention pattern as the initial takeoff POST).
+    // (same  race-prevention pattern as the initial takeoff POST).
     // The replace endpoint is POST /estimatelineitem/v1/{estimateId}/components/replace.
     const replaceLineItemResponse = page.waitForResponse(
       (resp) =>

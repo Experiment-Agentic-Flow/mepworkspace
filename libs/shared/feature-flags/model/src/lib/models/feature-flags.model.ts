@@ -22,7 +22,6 @@ export interface IFeatureToggle {
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
-  TruEst_Calculations_State_Machine: boolean;
   TruEst_Designations: boolean;
   DEV_TruEst_Quotes: boolean;
   TruEst_Designations_AutoCreate: boolean;
@@ -32,6 +31,7 @@ export interface IFeatureToggle {
   TruEst_CostAllocation: boolean;
   TruEst_LC_ProfilePanelUpdate: boolean;
   TruEst_LC_2DCanvas_RestoreVersion: boolean;
+  TruEst_LC_2DCanvas_EnableDrawingRescanning: boolean;
   TruEst_DesignationLinkAutocount: boolean;
 }
 
@@ -64,7 +64,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
-  TruEst_Calculations_State_Machine: boolean;
   TruEst_Typicals: boolean;
   TruEst_DEV_CreateEstimateIssue: boolean;
   TruEst_Designations: boolean;
@@ -76,6 +75,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_CostAllocation: boolean;
   TruEst_LC_ProfilePanelUpdate: boolean;
   TruEst_LC_2DCanvas_RestoreVersion: boolean;
+  TruEst_LC_2DCanvas_EnableDrawingRescanning: boolean;
   TruEst_DesignationLinkAutocount: boolean;
 }
 
@@ -107,7 +107,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_TopazPriceUpdate_Mock: false,
   TruEst_DEV_RecommendedProducts: false,
   TruEst_DEV_ShowSourceName: false,
-  TruEst_Calculations_State_Machine: false,
   TruEst_Typicals: false,
   TruEst_DEV_CreateEstimateIssue: false,
   TruEst_Designations: false,
@@ -119,5 +118,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_CostAllocation: false,
   TruEst_LC_ProfilePanelUpdate: false,
   TruEst_LC_2DCanvas_RestoreVersion: false,
+  TruEst_LC_2DCanvas_EnableDrawingRescanning: false,
   TruEst_DesignationLinkAutocount: false,
 };

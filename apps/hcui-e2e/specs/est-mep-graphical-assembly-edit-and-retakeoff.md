@@ -3,14 +3,14 @@
 ## Application overview
 
 This test plan is the **drawing-bearing variant** of
-[`est-mep-estimate-assembly-edit-and-re-takeoff.md`](./est-mep-estimate-assembly-edit-and-re-takeoff.md)
-(HON-38421). The logical flow is identical — seed a count assembly,
+[`est-mep-estimate-assembly-edit-and-re-takeoff.md`](./est-mep-estimate-assembly-edit-and-re-takeoff.md). 
+The logical flow is identical — seed a count assembly,
 edit its description, re-take it off from the **Estimate Assemblies**
 tab, verify the audit trail — with the following structural differences:
 
 1. **Fixture**: `sharedDrawingTakeoffEstimate` replaces
    `sharedTakeoffEstimate`. The estimate was provisioned by
-   `drawing-seed.spec.ts` (HON-38503) with a converted, calibrated
+   `drawing-seed.spec.ts` with a converted, calibrated
    drawing attached. Opening the estimate routes the user to the
    `/graphical-takeoff` surface rather than the standard
    `/estimate-takeoff` URL.
@@ -106,7 +106,7 @@ right-clicks to Commit — rather than filling a panel field:
 
 ### Why we MUST mutate the description in the Edit step
 
-Same rationale as HON-38421: the Estimate Assemblies tab's data source
+The Estimate Assemblies tab's data source
 filters on `catalog === Catalog.EstimateAssembly`. The
 `updateAssemblyTakeoff` orchestrator only flips the assembly's `catalog`
 from its library value (`TrimbleAssemblies`) to `EstimateAssembly` when
@@ -121,7 +121,7 @@ and the re-takeoff path could not be exercised.
 
 **Spec:** `src/tests/est-mep/graphical-assembly-edit-and-retakeoff.spec.ts`
 
-**Seed:** `src/tests/est-mep/drawing-seed.spec.ts` (HON-38503)
+**Seed:** `src/tests/est-mep/drawing-seed.spec.ts`
 
 **Worker-scoped fixture:** `sharedDrawingTakeoffEstimate` — reads
 `envConfig.sharedDrawingTakeoffEstimateId` /
@@ -265,10 +265,10 @@ seedLineItem.id` (in-place mutation, not delete + recreate).
 
 **Non-goals for this spec**
 
-- WBS / Designation / Typical edit flows — covered by HON-38421.
+- WBS / Designation / Typical edit flows.
 - Verifying the drawing tile renders on the graphical-takeoff surface —
   covered by `graphical-takeoff-foundation.spec.ts`.
 - `verifyRowFromBackend` (dynamic API-vs-grid field-by-field verifier)
-  for assembly parents — blocked by the same two issues as HON-38421
+  for assembly parents — blocked by the same two issues
   (field-rename collision on `quantity → count`, precision floor on
   rendered numerics).

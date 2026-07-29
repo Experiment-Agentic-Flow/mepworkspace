@@ -88,7 +88,6 @@ export class StageItemsComponent {
 
   constructor() {
     this.handleFormValueChanges();
-    this.resetOnAssemblyCategoryChange();
     this.syncFormControlDisabledState();
     this.resetOnStageItemChange();
     this.trackFormValidity();
@@ -131,23 +130,20 @@ export class StageItemsComponent {
   }
 
   private syncFormControlDisabledState() {
-    toObservable(this.isCountDisabled)
+    toObservable(this.assemblyFacade.assemblyType)
       .pipe(distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe((disabled) => {
-        if (disabled) {
+      .subscribe((assemblyType) => {
+        const countDisabled = assemblyType === AssemblyType.Length;
+        const lengthDisabled = assemblyType === AssemblyType.Count;
+
+        if (countDisabled) {
           this.measureForm.controls.count.reset(undefined, { emitEvent: false });
           this.measureForm.controls.count.disable({ emitEvent: false });
         } else {
           this.measureForm.controls.count.enable({ emitEvent: false });
         }
 
-        this.measureForm.updateValueAndValidity({ emitEvent: true });
-      });
-
-    toObservable(this.isLengthDisabled)
-      .pipe(distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe((disabled) => {
-        if (disabled) {
+        if (lengthDisabled) {
           this.measureForm.controls.length.reset(undefined, { emitEvent: false });
           this.measureForm.controls.length.disable({ emitEvent: false });
           this.lengthMultiplierControl.reset(undefined, { emitEvent: false });
@@ -200,14 +196,6 @@ export class StageItemsComponent {
     this.lengthAdditionControl.valueChanges
       .pipe(distinctUntilChanged(), takeUntilDestroyed())
       .subscribe((lengthAddition) => this.assemblyFacade.lengthAdditionChanged(lengthAddition));
-  }
-
-  private resetOnAssemblyCategoryChange() {
-    toObservable(this.assemblyFacade.assemblyCategory)
-      .pipe(skip(1), distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe(() => {
-        this.assemblyFacade.specializedStageItemDeselected();
-      });
   }
 
   private resetOnStageItemChange() {
