@@ -22,8 +22,8 @@ import type { Favorites } from '../apis/favorites/favorites';
  * parameter would be a silent "list not found" timeout.
  *
  * `length` / `count` mirror the panel inputs:
- *   - For a length+count assembly (HON-38428): supply both.
- *   - For a count-only assembly (HON-38426): supply `count` only.
+ *   - For a length+count assembly: supply both.
+ *   - For a count-only assembly: supply `count` only.
  *   - For a length-only assembly: supply `length` only.
  */
 export interface FavoritesAssemblyTakeoffFlowParams {
@@ -135,7 +135,7 @@ export interface FavoritesListHandle {
 
 /**
  * Shared `beforeEach` lifecycle for all Favourites-tab assembly takeoff
- * specs (HON-38428 length+count, HON-38426 count-only).
+ * specs (length+count, count-only).
  *
  * Performs the same three steps every Favourites-tab takeoff spec needs
  * before the UI flow starts:
@@ -146,7 +146,7 @@ export interface FavoritesListHandle {
  *       would otherwise leak residue into the next test. The sweep is
  *       scoped to `FAVOURITE_LIST_DESCRIPTION_PREFIX` (see Favorites.ts) so
  *       it cannot delete a concurrent sibling worker's freshly-created list
- *       — the HON-38428 review fix for the "workers > 1 in the future"
+ *       — the review fix for the "workers > 1 in the future"
  *       forecast.
  *   1b. Create a new, unique-per-run favourites list. The description MUST
  *       start with `FAVOURITE_LIST_DESCRIPTION_PREFIX` — both ends import
@@ -223,8 +223,8 @@ export async function tearDownFavoritesTestList(params: FavoritesListTeardownPar
 /**
  * Shared UI test-body flow for all Favourites-tab assembly takeoff specs.
  *
- * Encapsulates the steps shared by HON-38428 (length+count assembly) and
- * HON-38426 (count-only assembly), leaving only the post-commit assertions
+ * Encapsulates the steps shared by (length+count assembly) and
+ * (count-only assembly), leaving only the post-commit assertions
  * in each spec. Analogous to `runAssemblyTakeoffFlow` for the Assemblies tab.
  *
  * Steps performed:
@@ -242,7 +242,7 @@ export async function tearDownFavoritesTestList(params: FavoritesListTeardownPar
  *      `debounceTime(100)` — length-then-count coalesces both edits into a
  *      single recalculate round-trip.
  *   8. Register the commit POST listener immediately before `clickCommit`
- *      (HON-38228 race-prevention pattern). The `/assemblies/create` POST
+ *      (race-prevention pattern). The `/assemblies/create` POST
  *      is only dispatched by the commit click itself, so registering here
  *      preserves the full 60 s budget for the earlier UI steps.
  *   9. `clickCommit()` — capture + validate + normalise the API response.

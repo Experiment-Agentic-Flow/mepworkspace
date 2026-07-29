@@ -1,12 +1,11 @@
 # EstMep — Graphical Assembly Takeoff (UI) Test Plan
 
-> JIRA: **HON-38494** — Drawing-backed Assembly Takeoff
-> Branch: `feature/HON-38494.a`
+> Drawing-backed Assembly Takeoff
 > Spec file: `src/tests/est-mep/graphical-assembly-takeoff.spec.ts`
-> Seed dependency: `src/tests/est-mep/Drawing.seed.spec.ts` (HON-38503)
+> Seed dependency: `src/tests/est-mep/Drawing.seed.spec.ts`
 > Type: UI end-to-end scenario
 >
-> Extends the grid-based assembly takeoff (HON-38340 /
+> Extends the grid-based assembly takeoff 
 > `est-mep-estimate-assembly-takeoff.md`) to the **graphical takeoff surface**:
 > the user picks an assembly via the Assemblies tab, clicks **Takeoff**, places
 > count annotations on the canvas, right-clicks and commits, then verifies the
@@ -86,9 +85,9 @@ Cleanup (afterEach + global teardown):
       (estimateLineItemIdList + annotationGroupIdList — atomic saga)
 ```
 
-### Key API differences from grid-based takeoff (HON-38340)
+### Key API differences from grid-based takeoff
 
-|                  | Grid-based (HON-38340)                                                   | Graphical (HON-38494)                                                                    |
+|                  | Grid-based                                                    | Graphical                                                                     |
 | ---------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
 | Takeoff POST     | `POST /estimatelineitem/v2/assemblylineitem` — 200, returns line item id | `POST /takeofforchestrators/takeofforchestrator/assembly-line-item` — **202**, body `{}` |
 | ID resolution    | Directly from POST response                                              | Via `GET /audit-trail` (newest-first, scan by description + assemblyCount + drawingId)   |
@@ -101,7 +100,7 @@ Cleanup (afterEach + global teardown):
 
 ### Test: `take off a count-based assembly on the seeded drawing estimate and verify audit trail`
 
-**Suite:** `HON-38494 — Drawing-backed Assembly Takeoff`  
+**Suite:** ` — Drawing-backed Assembly Takeoff`  
 **Timeout:** 600 000 ms (10 min)
 
 #### Steps
@@ -146,8 +145,7 @@ Cleanup (afterEach + global teardown):
 ## Field Verification Strategy
 
 The dynamic verifier (`verifyRowAgainstApi`) is a verbatim copy of the
-module-scoped helper from `trimble-assemblies-drilldown-takeoff.spec.ts`
-(HON-38420). It:
+module-scoped helper from `trimble-assemblies-drilldown-takeoff.spec.ts`. It:
 
 1. Calls `getAllVisibleFieldsForGrid('detail')` to discover every
    `data-test-field` the grid currently renders.

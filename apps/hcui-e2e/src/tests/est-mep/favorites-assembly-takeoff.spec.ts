@@ -14,7 +14,7 @@ import {
 import { assertSingleAuditRowMatches, verifyAuditTrailChildren } from '../../utils/audit-trail-assertions';
 
 /**
- * HON-38428 — Take off a length+count Trimble Assembly from the
+ *  — Take off a length+count Trimble Assembly from the
  * Estimate's Favourites tab and verify the audit-trail row(s).
  *
  * Full flow (mirrors the ticket's 8-step plan):
@@ -61,10 +61,10 @@ import { assertSingleAuditRowMatches, verifyAuditTrailChildren } from '../../uti
  *     6.  Fill length=10, count=5, click Commit. Capture the create
  *         POST response (parent line item + children) BEFORE the commit
  *         dispatches by registering `page.waitForResponse(...)` first
- *         (HON-38228 race-prevention pattern).
+ *         ( race-prevention pattern).
  *     7a. Verify the audit-trail PARENT row carries length, count,
  *         origin="Manual", drawingId="No drawing", and the assembly's
- *         description. Stable-subset assertion — same shape HON-38340
+ *         description. Stable-subset assertion — same shape 
  *         uses for the Assemblies-tab flow; derived columns are skipped
  *         for the same regional-formula resilience reasons documented
  *         in `estimate-assembly-takeoff.spec.ts`.
@@ -72,9 +72,9 @@ import { assertSingleAuditRowMatches, verifyAuditTrailChildren } from '../../uti
  *         components against the create POST's `children` payload —
  *         positional cardinality and per-row description match. This
  *         is the "verify from backend, parent + children" depth the
- *         HON-38428 reviewer asked for, scaled to what
+ *          reviewer asked for, scaled to what
  *         `snapshotAllAssemblyDetailRows` exposes today on develop
- *         without pulling in HON-38420's dynamic verifier (which is
+ *         without pulling in 's dynamic verifier (which is
  *         module-scoped to its own spec and not yet a shared helper).
  *     8.  (afterEach) Delete the created line items via API, then
  *         delete ONLY the favourites list created above (not all of
@@ -85,13 +85,13 @@ import { assertSingleAuditRowMatches, verifyAuditTrailChildren } from '../../uti
  *   The first iteration of this spec used an unfiltered
  *   `deleteAllListsForCurrentUser()` modelled after the C#
  *   automation repo's `EstimationMEPTestFixture.ResetData()`. The
- *   HON-38428 review flagged the latent race: if `workers` is ever
+ *    review flagged the latent race: if `workers` is ever
  *   raised above 1 (forecast as suite execution time grows), the
  *   unfiltered sweep can delete a sibling worker's freshly-created
  *   list between create and select, producing flake that is nearly
  *   impossible to reproduce locally. The fix scopes the sweep to
  *   the suite's own run-prefix (`FAVOURITE_LIST_DESCRIPTION_PREFIX`),
- *   matching HON-38417's `deleteResidualLists(prefix)` pattern for
+ *   matching 's `deleteResidualLists(prefix)` pattern for
  *   Custom Libraries. The reset is now:
  *     - **Bearer-token-scoped** — only the current user's lists.
  *     - **Category-scoped** — only `[Estimating:Favorites, region]`.
@@ -106,8 +106,8 @@ import { assertSingleAuditRowMatches, verifyAuditTrailChildren } from '../../uti
  *   WBS / `Estimating:ItemLibrary`) are migrated, they should adopt
  *   the same shape.
  */
-test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
-  // Per-test budget. Mirrors HON-38340 / HON-38420 — the per-test
+test.describe(' — Favourites tab assembly takeoff', () => {
+  // Per-test budget. Mirrors  — the per-test
   // workflow comfortably exceeds the global 30 s default once the API
   // setup (reset + create list + Topaz search + add item) and the
   // worker's first-use `sharedTakeoffEstimate` provisioning are added
@@ -118,7 +118,7 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
   test.setTimeout(300_000);
 
   // The assembly under test. Matches the ticket screenshot and the
-  // catalog name HON-38340 already validates against the Assemblies
+  // catalog name  already validates against the Assemblies
   // tab flow, so the Topaz catalog id is known to be resolvable for
   // the test customer's region (US/CA Electrical NA).
   //
@@ -133,7 +133,7 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
     assemblyName = envConfig.testData.trimbleAssemblyNameLengthAndCount;
   });
 
-  // Length + count match HON-38340's values. Aligning these is
+  // Length + count match 's values. Aligning these is
   // intentional — if a future regression breaks the assembly takeoff
   // path in a way that depends on numeric values, both specs will
   // fail with the same expected vs actual pattern, making the
@@ -164,7 +164,7 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
     favoriteListDescription = undefined;
 
     // Steps 1a-1c (prefix-scoped reset, create list, add assembly) are
-    // shared with HON-38426 — see `setUpFavoritesTestList`'s JSDoc in
+    // shared with — see `setUpFavoritesTestList`'s JSDoc in
     // `favorites-assembly-takeoff-helpers.ts` for the full rationale.
     // `onListCreated` stashes the id as soon as the list exists so `afterEach`
     // can still clean it up if a later setup step (e.g. adding the assembly)
@@ -182,7 +182,7 @@ test.describe('HON-38428 — Favourites tab assembly takeoff', () => {
 
   test.afterEach(async ({ favoritesApi }) => {
     // Step 8 — delete the SPECIFIC favourites list this test created.
-    // Shared with HON-38426 — see `tearDownFavoritesTestList`'s JSDoc.
+    // Shared with — see `tearDownFavoritesTestList`'s JSDoc.
     await tearDownFavoritesTestList({
       favoritesApi,
       favoriteListIdForCleanup,

@@ -1,7 +1,5 @@
 # EstMep — Graphical Favorites Assembly Takeoff (Length + Count) Test Plan
 
-Jira: HON-38505
-
 ## Application overview
 
 HCUI's Estimate detail page (`/graphical-takeoff`) opens when a user
@@ -21,8 +19,8 @@ The existing coverage matrix leaves one combination untested:
 | `graphical-favorites-custom-library-takeoff.spec.ts`            | Custom Library         | Favorites     | Yes               | Count (canvas annotations)           |
 | **`graphical-favorites-assembly-takeoff-length-count.spec.ts`** | **Trimble Assemblies** | **Favorites** | **Yes**           | **Count annotations (LnC assembly)** |
 
-This scenario is the graphical equivalent of `favorites-assembly-takeoff.spec.ts`
-(HON-38428): the same Favorites tab + LnC Trimble Assembly combination, but
+This scenario is the graphical equivalent of `favorites-assembly-takeoff.spec.ts`: 
+the same Favorites tab + LnC Trimble Assembly combination, but
 taken off on a drawing-bearing estimate's canvas surface, with count-circle
 annotations placed before committing via the canvas context menu.
 
@@ -30,13 +28,12 @@ The distinguishing elements exercised are:
 
 1. `favoritesApi.addAssemblyByDescription` — provisions a LnC Trimble Assembly
    into a Favorites list via the Topaz catalog search + List Management
-   `POST /contentlistmanager/contentlist/lists/{listId}/items` (same chain as
-   HON-38428).
+   `POST /contentlistmanager/contentlist/lists/{listId}/items` (same chain).
 2. `FavoritesTabPage.clickTakeoff()` — the assembly Takeoff path that opens
    `<mep-assembly-takeoff-panel>` on a graphical-route estimate. Verified
    against `libs/hcui/takeoff/favorites/feature/src/lib/container/`
    `favorite-takeoff-search.component.ts:48-67` (the `source === "Assemblies"`
-   switch arm, same as HON-38428).
+   switch arm.
 3. Canvas count annotations — `COUNT_PLACED` (3) count points and length polylines
    (left-click on canvas) are placed before the context-menu Commit via
    `canvas.placeCountAnnotations(COUNT_PLACED)`. The canvas toolbar must
@@ -45,9 +42,9 @@ The distinguishing elements exercised are:
 4. Graphical orchestrator endpoint — `POST /takeofforchestrators/`
    `takeofforchestrator/assembly-line-item` (202 Accepted, async saga) rather
    than the synchronous `POST /estimatelineitem/v2/assemblylineitem` used by
-   the non-graphical HON-38428 path.
+   the non-graphical path.
 
-### Favorites tab structure (recap from HON-38428)
+### Favorites tab structure
 
 The Favorites tab (`#favoritesTakeoff`) renders the unified content-search
 component with `keywordSearchSupported = false` and
@@ -94,7 +91,7 @@ Two independent resource families are provisioned in `beforeEach`:
 
 `ASSEMBLY_NAME = '1 1/2" PVC in Slab - 3 #1 THHN Copper'` — a
 length+count (`LnC`) Trimble Assembly in the NA Electrical catalog. The same
-assembly used by HON-38428 and HON-38494.
+assembly.
 
 The `addAssemblyByDescription` implementation performs:
 
@@ -154,10 +151,10 @@ Commit click:
       • annotation group (linked to parent via annotationGroupId)
 ```
 
-This is the **same** orchestrator endpoint as HON-38494
+This is the **same** orchestrator endpoint.
 (`graphical-assembly-takeoff.spec.ts`), NOT the synchronous
 `POST /estimatelineitem/v2/assemblylineitem` used by the non-graphical
-HON-38428 path.
+path.
 
 Because the 202 body is always `{}` (the saga is fully async) and
 registering a `waitForResponse` listener was a prior source of
@@ -222,7 +219,7 @@ environment by `drawing-seed.spec.ts`. The drawing must have a
 
 4. **(UI)** Navigate to `/all-estimates` and wait for the
    `sharedDrawingTakeoffEstimate` Estimate row to appear
-   (`waitForEstimateRow` polling, same as HON-38428 / HON-38494).
+   (`waitForEstimateRow` polling).
 
 5. **(UI)** Double-click the Estimate's row via
    `BasePage.resilientDblClickRow`. Because the Estimate carries drawings,
@@ -259,8 +256,7 @@ environment by `drawing-seed.spec.ts`. The drawing must have a
    to become enabled.
 
 10. **(UI — Step 5)** Click **Takeoff** via `FavoritesTabPage.clickTakeoff()`.
-    The `<mep-assembly-takeoff-panel>` opens (same panel as HON-38340 /
-    HON-38428; verified at
+    The `<mep-assembly-takeoff-panel>` opens (same panel; verified at
     `libs/hcui/takeoff/favorites/feature/src/lib/container/`
     `favorite-takeoff-search.component.ts:48-67`, `source === "Assemblies"`
     arm). Assert URL still matches `/graphical-takeoff|drawings` — the
@@ -380,11 +376,10 @@ drawing, project, and estimate are shared across the entire worker session.
   returns 202 with an async saga; child rows in the audit trail master-detail
   grid may not materialise within a deterministic poll window. A follow-up
   ticket should cover full child-row parity verification (same pattern as
-  HON-38428 Step 7b) once the saga response contract is confirmed stable
+  Step 7b) once the saga response contract is confirmed stable
   for drawing-backed assembly line items.
 - **Multiple annotation sequences.** (3) count points and length polylines are placed.
-- **WBS-aware audit-trail verification.** Same stop-gap as HON-38344 /
-  HON-38417 / HON-38503.
+- **WBS-aware audit-trail verification.** Same stop-gap.
 
 ## Known constraints
 

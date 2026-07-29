@@ -101,12 +101,12 @@ async function findTargetRowIndex(
  * drawing-bearing estimate (canvas annotation flow).
  *
  * Builds on:
- *   - HON-38417's Custom Library API infrastructure (`CustomLibraries` client,
+ *   - 's Custom Library API infrastructure (`CustomLibraries` client,
  *     `createCountBasedCustomLibrary`, `deleteResidualLists`).
- *   - HON-38428's Favourites tab infrastructure (`FavoritesTabPage`,
+ *   - 's Favourites tab infrastructure (`FavoritesTabPage`,
  *     `Favorites` API client, `FAVOURITE_LIST_DESCRIPTION_PREFIX`,
  *     `deleteRunCreatedListsForCurrentUser`).
- *   - HON-38503's graphical canvas infrastructure (`GraphicalTakeoffCanvasPage`,
+ *   - 's graphical canvas infrastructure (`GraphicalTakeoffCanvasPage`,
  *     `sharedDrawingTakeoffEstimate`, Two-Stage audit-trail polling).
  *
  * The distinguishing combination: routing a Custom Library item through the
@@ -267,7 +267,7 @@ test.describe('graphical-favorites-custom-library-takeoff', () => {
     // -----------------------------------------------------------------------
     // Step 0a — Residual cleanup for Custom Library lists.
     //
-    // Same rationale as HON-38417: delete every CL list whose description
+    // Same rationale as : delete every CL list whose description
     // starts with "E2E-CustomLibrary-" so artefacts from a prior crashed run
     // cannot pollute the Favourites tab results grid. The 4-character
     // minimum-prefix guard inside `deleteResidualLists` prevents accidental
@@ -318,7 +318,7 @@ test.describe('graphical-favorites-custom-library-takeoff', () => {
       `Custom Library item creation must return a non-empty id. ` + `Response: ${JSON.stringify(clItem)}`
     ).toBeTruthy();
     // Assign AFTER truthy checks so afterEach only attempts DELETE when the
-    // POST actually returned an id — same discipline as HON-38417.
+    // POST actually returned an id — same discipline as .
     createdCustomLibraryListId = clList.id;
 
     // -----------------------------------------------------------------------
@@ -326,7 +326,7 @@ test.describe('graphical-favorites-custom-library-takeoff', () => {
     //
     // Prefix-scoped to FAVOURITE_LIST_DESCRIPTION_PREFIX ("FavouriteList-")
     // so only this suite's lists are swept. Performed in beforeEach (not
-    // afterEach) for the same self-healing rationale HON-38428 documents:
+    // afterEach) for the same self-healing rationale  documents:
     // the first test in a worker has no prior afterEach to lean on; and a
     // failed afterEach leaves residue that this reset heals on the next run.
     // -----------------------------------------------------------------------
@@ -424,7 +424,7 @@ test.describe('graphical-favorites-custom-library-takeoff', () => {
     // Step 8c — Delete the Custom Library list.
     //
     // DELETE on the list cascades to the item, so a separate item delete is
-    // not required (same pattern as HON-38417's afterEach).
+    // not required (same pattern as 's afterEach).
     // -----------------------------------------------------------------------
     if (createdCustomLibraryListId) {
       try {
@@ -521,7 +521,7 @@ test.describe('graphical-favorites-custom-library-takeoff', () => {
     await favouritesTab.selectFirstResult();
 
     // -----------------------------------------------------------------------
-    // Step 6a — Register the orchestrator response listener (HON-38228).
+    // Step 6a — Register the orchestrator response listener.
     //
     // The Promise is created BEFORE any click that could trigger the network
     // request. With `Promise.all` in Step 6g, the `waitForResponse` and
@@ -597,7 +597,7 @@ test.describe('graphical-favorites-custom-library-takeoff', () => {
     // commit action execute in the same JS microtask batch.
     // `orchestratorResponsePromise` was already created in Step 6a (the
     // listener is already registered); pairing it here in `Promise.all`
-    // with `commitViaContextMenu` satisfies the HON-38228 concurrent-guard
+    // with `commitViaContextMenu` satisfies the  concurrent-guard
     // requirement without violating the "register before trigger" invariant.
     // -----------------------------------------------------------------------
     const [orchResp] = await Promise.all([orchestratorResponsePromise, canvas.commitViaContextMenu()]);

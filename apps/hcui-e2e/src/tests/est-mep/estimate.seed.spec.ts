@@ -8,7 +8,7 @@
  * Page-level seed for the Playwright Agents loop (planner -> generator ->
  * healer). Bootstraps the browser into the canonical "Estimate detail page,
  * Estimate Item tab" starting state every takeoff-type UI scenario operates
- * against (HON-38253 and follow-ups).
+ * against ( and follow-ups).
  *
  * What seed tests do
  * ------------------

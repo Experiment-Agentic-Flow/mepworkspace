@@ -14,16 +14,16 @@ import {
 import { assertSingleAuditRowMatches, verifyAuditTrailChildren } from '../../utils/audit-trail-assertions';
 
 /**
- * HON-38426 — Take off a count-only Trimble Assembly from the
+ * Take off a count-only Trimble Assembly from the
  * Estimate's Favourites tab and verify the audit-trail row(s).
  *
- * Extends HON-38428 (`favorites-assembly-takeoff.spec.ts`) to cover
+ * Extends  (`favorites-assembly-takeoff.spec.ts`) to cover
  * the **count-only** assembly path via the Favourites tab. The
  * assembly under test (`1 x 15A S/P Switch (1/2" EMT)`) is the same
  * count-only Trimble assembly validated via the Assemblies tab in
- * HON-38342 (`estimate-assembly-count-takeoff.spec.ts`).
+ * (`estimate-assembly-count-takeoff.spec.ts`).
  *
- * The Favourites tab flow is identical to HON-38428; the only differences
+ * The Favourites tab flow is identical to ; the only differences
  * are:
  *   - The assembly added to the favourites list in Step 1c is count-only
  *     (the length input is disabled on the takeoff panel).
@@ -57,7 +57,7 @@ import { assertSingleAuditRowMatches, verifyAuditTrailChildren } from '../../uti
  *     8a. Delete line items via `lineItemCleanup` fixture.
  *     8b. Delete the favourites list via `favoritesApi.deleteList`.
  */
-test.describe('HON-38426 — Favourites tab count-only Trimble Assembly takeoff', () => {
+test.describe('Favourites tab count-only Trimble Assembly takeoff', () => {
   // 300 s covers: API setup (deleteRunCreated + createList + addAssembly)
   // + navigate-to-estimate + Favourites tab flow + 60 s audit-trail poll.
   test.setTimeout(300_000);
@@ -83,7 +83,7 @@ test.describe('HON-38426 — Favourites tab count-only Trimble Assembly takeoff'
     favoriteListDescription = undefined;
 
     // Steps 1a-1c (prefix-scoped reset, create list, add assembly) are
-    // shared with HON-38428 — see `setUpFavoritesTestList`'s JSDoc in
+    // shared with — see `setUpFavoritesTestList`'s JSDoc in
     // `favorites-assembly-takeoff-helpers.ts` for the full rationale.
     // `onListCreated` stashes the id as soon as the list exists so `afterEach`
     // can still clean it up if a later setup step (e.g. adding the assembly)
@@ -101,7 +101,7 @@ test.describe('HON-38426 — Favourites tab count-only Trimble Assembly takeoff'
 
   test.afterEach(async ({ favoritesApi }) => {
     // Step 8b — targeted delete of the favourites list created by this test.
-    // Shared with HON-38428 — see `tearDownFavoritesTestList`'s JSDoc.
+    // Shared with — see `tearDownFavoritesTestList`'s JSDoc.
     await tearDownFavoritesTestList({
       favoritesApi,
       favoriteListIdForCleanup,

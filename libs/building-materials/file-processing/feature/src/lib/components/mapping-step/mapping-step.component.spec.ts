@@ -827,6 +827,27 @@ describe('MappingStepComponent', () => {
       );
     });
 
+    it('should not dispatch updateMappingRow when value has the same content as current targetFields', () => {
+      fileMapping$.next({ fileId: 'f1', mappings: [makeRow({ targetFields: ['FieldA', 'FieldB'] })] });
+      fixture.detectChanges();
+
+      component.onTargetFieldsChanged('Source', ['FieldA', 'FieldB']);
+
+      expect(mockFacade.updateMappingRow).not.toHaveBeenCalled();
+    });
+
+    it('should not dispatch updateMappingRow when ignored row receives the same IGNORE value (spurious DX event)', () => {
+      fileMapping$.next({
+        fileId: 'f1',
+        mappings: [makeRow({ targetFields: [IGNORE_TARGET_FIELD.name], ignored: true })],
+      });
+      fixture.detectChanges();
+
+      component.onTargetFieldsChanged('Source', [IGNORE_TARGET_FIELD.name]);
+
+      expect(mockFacade.updateMappingRow).not.toHaveBeenCalled();
+    });
+
     describe('origin detection', () => {
       it('should dispatch updateMappingRow with Ai origin when new fields match original BE fields and original origin is Ai', () => {
         originalFileMapping$.next({

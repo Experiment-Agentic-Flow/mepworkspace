@@ -1,17 +1,15 @@
 # EstMep - Custom Library Length-Based Item Takeoff (UI) Test Plan
 
-Jira: HON-38418
-
 ## Application overview
 
 This test plan documents the length-based counterpart to the count-based Custom
 Library takeoff scenario covered in
 [`est-mep-estimate-custom-library-item-takeoff.md`](./est-mep-estimate-custom-library-item-takeoff.md)
-(HON-38417). The UI surface, navigation chain, provider dropdown, and
+. The UI surface, navigation chain, provider dropdown, and
 audit-trail validation strategy are identical; the only material differences
 are:
 
-| Dimension                  | Count-based (HON-38417)                        | Length-based (this scenario)                      |
+| Dimension                  | Count-based                                    | Length-based (this scenario)                      |
 | -------------------------- | ---------------------------------------------- | ------------------------------------------------- |
 | API create helper          | `createCountBasedCustomLibrary()`              | `createLengthBasedCustomLibrary()`                |
 | `itemProps.measureType`    | `"count"`                                      | `"length"`                                        |
@@ -24,7 +22,7 @@ HCUI's Estimate detail page (`/estimate-takeoff`) opens when a user
 double-clicks an Estimate row from the All Estimates grid (`/all-estimates`).
 The page exposes a left sidebar of takeoff sources; this scenario enters via
 the **Items** tab (`#estimateTakeoffSearch`) — the same catalog-search surface
-HON-38417 exercises. See `est-mep-estimate-custom-library-item-takeoff.md` for
+exercises. See `est-mep-estimate-custom-library-item-takeoff.md` for
 the full sidebar inventory, the Custom Library hierarchy notes, and the
 Library Takeoff side panel control table — those are unchanged here.
 
@@ -44,7 +42,7 @@ This is the mirror of the count-based path, where `count` is set and
 
 ### Custom Library hierarchy and the List Management service
 
-Identical to HON-38417. Data lives at
+Data lives at
 `${platformServicesUrl}/contentlistmanager`. Shape:
 
 ```
@@ -65,7 +63,7 @@ Project / LayersTree.
 Two backend resources are provisioned before the UI flow starts:
 
 1. **The Estimate** — `sharedTakeoffEstimate` (worker-scoped) seeds a Trimble
-   Connect project + Estimate + LayersTree exactly as in HON-38417.
+   Connect project + Estimate + LayersTree.
 
 2. **The Custom Library** — `customLibrariesApi` (per-test) creates one
    item list and one **length-based** item inside it:
@@ -107,7 +105,7 @@ another spec's freshly created lists.
 
 ### Takeoff (UI → backend)
 
-The takeoff flow mirrors HON-38417 step-for-step with one branch change at
+The takeoff flow mirrors step-for-step with one branch change at
 Step 7: the measure-type dropdown is switched to **"Length Based"** via
 `ensureLengthBasedMeasure()` and the length quantity is entered via
 `fillLength()`. The same
@@ -187,7 +185,7 @@ deletes the list (cascading to the item) in `afterEach`.
 6. **(Step 6 — Select + Takeoff)** Call `itemsTab.selectFirstResult()`.
    Register the `page.waitForResponse(...)` listener for
    `POST /estimatelineitem/v1/{estimateId}/components/create` **before**
-   clicking Takeoff (HON-38228 race-prevention pattern). Call
+   clicking Takeoff (race-prevention pattern). Call
    `itemsTab.clickTakeoff()`.
 
 7. **(Step 7 — Length-based panel)**
@@ -254,7 +252,7 @@ deletes the list (cascading to the item) in `afterEach`.
 
 ## Non-goals for this test
 
-- **Count-based Custom Library items.** Covered by HON-38417
+- **Count-based Custom Library items.** 
   (`estimate-custom-library-item-takeoff.spec.ts`).
 - **Folders / hierarchical Custom Libraries.** Lives at top level
   (`parentId: null`); nested flows are a separate ticket.
@@ -285,6 +283,6 @@ deletes the list (cascading to the item) in `afterEach`.
 - `ensureLengthBasedMeasure()` and `fillLength()` already exist on
   `LibraryTakeoffPanelPage` — no new POM methods are required.
 - The `verifyRowFromBackend` + `extraInvariants: { catalog: "Custom Library" }`
-  pattern is identical to HON-38417. Copy that block verbatim.
+  pattern is identical. Copy that block verbatim.
 - `generateRunId()` from `../../utils/run-id` must be called inside the test
   body (not at module scope) so each test invocation gets a fresh id.

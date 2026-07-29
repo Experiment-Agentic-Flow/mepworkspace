@@ -1,7 +1,5 @@
 # EstMep - Trade Service Item Replace (UI) Test Plan
 
-Jira: HON-38725
-
 ## Application overview
 
 HCUI's Estimate detail page (`/estimate-takeoff`) exposes the Estimate Audit Trail grid and a left sidebar of takeoff sources. This scenario exercises the audit-trail _Replace_ flow for a Trade Service line item, not the Catalog Create / Takeoff flow documented in the existing Trade Service takeoff specs.

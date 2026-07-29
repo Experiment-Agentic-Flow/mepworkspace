@@ -7,7 +7,7 @@
  * downstream conversion service's PDF parser.
  *
  * This file is NOT a build artefact — it's a developer convenience
- * to unblock first-time setup of HON-38503's seed. Not invoked from
+ * to unblock first-time setup of seed. Not invoked from
  * any test or CI flow. Run:
  *
  *     node apps/hcui-e2e/scripts/make-minimal-pdf.cjs
