@@ -544,7 +544,9 @@ export class SearchTextPopupComponent {
       }
 
       try {
-        const matches = await firstValueFrom(this.textSearchFacade.searchDrawing(drawing.id, fileKey, query, drawing.pdfPath));
+        const matches = await firstValueFrom(
+          this.textSearchFacade.searchDrawing(drawing.id, fileKey, query, drawing.pdfPath)
+        );
         const matchCount = matches.filter((match) => match.drawingId === drawing.id).length;
 
         if (matchCount > 0) {
@@ -574,9 +576,7 @@ export class SearchTextPopupComponent {
       return;
     }
 
-    const resultsByDrawingId = new Map(
-      this.allDrawingsResults().map((result) => [result.drawing.id, result] as const)
-    );
+    const resultsByDrawingId = new Map(this.allDrawingsResults().map((result) => [result.drawing.id, result] as const));
     resultsByDrawingId.set(drawing.id, { drawing, count });
 
     const orderedResults = this.allActiveDrawings()
@@ -649,5 +649,4 @@ export class SearchTextPopupComponent {
     clearTimeout(this.scanningOverlayHideTimer);
     this.scanningOverlayHideTimer = null;
   }
-
 }

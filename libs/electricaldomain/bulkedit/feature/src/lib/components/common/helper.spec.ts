@@ -12,11 +12,7 @@ describe('helper', () => {
     beforeEach(() => {
       jest.resetAllMocks();
       mockContext = {
-        defaultCalculateFilterExpression: jest.fn((value, operation, target) => [
-          'field',
-          operation ?? '=',
-          value,
-        ]),
+        defaultCalculateFilterExpression: jest.fn((value, operation, target) => ['field', operation ?? '=', value]),
       };
       subject = createNumericFilterExpression('testField').bind(mockContext);
     });
@@ -242,11 +238,7 @@ describe('helper', () => {
       jest.resetAllMocks();
       displayResolver.mockReturnValue('Display Text');
       mockContext = {
-        defaultCalculateFilterExpression: jest.fn((value, operation, target) => [
-          'field',
-          operation ?? '=',
-          value,
-        ]),
+        defaultCalculateFilterExpression: jest.fn((value, operation, target) => ['field', operation ?? '=', value]),
       };
       subject = createLookupFilterExpression(displayResolver).bind(mockContext);
     });

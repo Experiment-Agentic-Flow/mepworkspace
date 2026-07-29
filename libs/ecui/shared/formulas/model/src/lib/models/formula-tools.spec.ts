@@ -145,7 +145,7 @@ describe('FormulaTools', () => {
       expect(result.unit).toBe(unitCode);
       expect(result.formulaDefinition).toBe(UnitTypeTypeName.Number);
       expect(result.variables.length).toBe(1);
-      expect(result.variables[0].name).toBe(UnitTypeTypeName.Number);      
+      expect(result.variables[0].name).toBe(UnitTypeTypeName.Number);
       expect(result.variables[0].unit).toBe(unitCode);
     });
   });

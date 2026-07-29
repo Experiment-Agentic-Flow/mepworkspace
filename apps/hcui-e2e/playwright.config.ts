@@ -166,7 +166,7 @@ export default defineConfig({
         /est-mep[\\/].*\.seed\.spec\.ts/,
         // Exclude subdirectories reserved for dedicated-logon projects below.
         /est-mep[\\/](us-pro|us-mech|us-elec|uk-elec|sx-us-elec|sx-uk-elec)[\\/]/,
-      ],      // Override the global 30 s timeout for every EstMep test.
+      ], // Override the global 30 s timeout for every EstMep test.
       // The worker-scoped `loggedInContext` fixture performs a full
       // Cognito UI login (60–120 s) and `sharedDrawingTakeoffEstimate`
       // may additionally run auto-provisioning API calls. Both phases

@@ -28,17 +28,17 @@
  * @see config/app-execution-env.json                   environment selector
  */
 
-import * as fs from "fs";
-import * as path from "path";
-import { chromium, request as apiRequest } from "@playwright/test";
-import { ConfigurationHelper } from "./src/core/configuration/configuration-helper";
-import { RESOLVED_CONFIG_PATH } from "./src/core/configuration/fixtures";
-import { AUTH_FILE, authFileForUser } from "./src/auth/constants";
-import { extractBearerToken, readTokenExpiry } from "./src/auth/token-helper";
-import { Estimates } from "./src/apis/estimates/estimates";
-import { Projects } from "./src/apis/projects/projects";
-import { loginToSite } from "./src/auth/login-helper";
-import { AllEstimatesPage } from "./src/pages/all-estimates.page";
+import * as fs from 'fs';
+import * as path from 'path';
+import { chromium, request as apiRequest } from '@playwright/test';
+import { ConfigurationHelper } from './src/core/configuration/configuration-helper';
+import { RESOLVED_CONFIG_PATH } from './src/core/configuration/fixtures';
+import { AUTH_FILE, authFileForUser } from './src/auth/constants';
+import { extractBearerToken, readTokenExpiry } from './src/auth/token-helper';
+import { Estimates } from './src/apis/estimates/estimates';
+import { Projects } from './src/apis/projects/projects';
+import { loginToSite } from './src/auth/login-helper';
+import { AllEstimatesPage } from './src/pages/all-estimates.page';
 import {
   getOrphanProjectRegistryPath,
   readOrphanProjectIds,
@@ -82,7 +82,7 @@ export default async function globalSetup(): Promise<void> {
           `  "${l.regionIndustryId}": userName=${JSON.stringify(l.userName || '(empty)')}, ` +
           `password=${l.password ? '***' : '(empty)'}`
       )
-      .join("\n");
+      .join('\n');
 
     // ProjectOwner is required by almost all tests. A failure to resolve its
     // credentials means every worker would spin up, attempt auth, and fail
@@ -159,7 +159,7 @@ async function ensureAuthStateForUser(
   login: { regionIndustryId: string; userName: string; password: string },
   baseUrl: string,
   automationLogin: boolean,
-  forceReauth: boolean,
+  forceReauth: boolean
 ): Promise<void> {
   const authFile = authFileForUser(login.regionIndustryId);
   const label = `[global-setup][${login.regionIndustryId}]`;

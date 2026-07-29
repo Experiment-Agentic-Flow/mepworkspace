@@ -195,14 +195,12 @@ describe('CloseoutEffects', () => {
 
   describe('loadLaborBreakdown$', () => {
     it('should call getLaborBreakdown() method and dispatch loadLaborBreakdownSuccess() action when service result is valid', () => {
-      const serviceSpy = jest
-        .spyOn(closeoutService, 'getLaborBreakdown')
-        .mockReturnValue(
-          of({
-            drawingBreakdown: [{ summaryLaborHours: 3, name: 'lbs' }],
-            wbsBreakdown: [{ summaryLaborHours: 2, name: 'kg' }],
-          })
-        );
+      const serviceSpy = jest.spyOn(closeoutService, 'getLaborBreakdown').mockReturnValue(
+        of({
+          drawingBreakdown: [{ summaryLaborHours: 3, name: 'lbs' }],
+          wbsBreakdown: [{ summaryLaborHours: 2, name: 'kg' }],
+        })
+      );
 
       actions = hot('-a-|', { a: new CloseoutActions.LoadLaborBreakdown('test') });
 

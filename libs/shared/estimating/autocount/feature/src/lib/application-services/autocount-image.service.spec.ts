@@ -111,9 +111,11 @@ describe('AutocountImageService', () => {
     });
 
     it('should use the default rotation when getCroppedImageDataURLs is called without one', async () => {
-      await service.getCroppedImageDataURLs([
-        { patternWidth: 10, patternHeight: 11, patternX: 3, patternY: 4 },
-      ], searchResult.url, 5);
+      await service.getCroppedImageDataURLs(
+        [{ patternWidth: 10, patternHeight: 11, patternX: 3, patternY: 4 }],
+        searchResult.url,
+        5
+      );
 
       expect(imageService.getCroppedImageDataURLs).toHaveBeenCalledWith(
         [{ width: 10, height: 11, x: 3, y: 4 }],

@@ -70,7 +70,7 @@ export class FavoriteItemsGridColumnDefinition {
 
   constructor(
     private translocoService: TranslocoService,
-    private featureFlagsApi: FeatureFlagsApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.featureFlagsApi.isUkLicenseFlag$.pipe(take(1)).subscribe((isUkLicense) => {
       this.isUkLicense = isUkLicense;

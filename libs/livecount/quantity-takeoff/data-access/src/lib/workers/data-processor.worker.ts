@@ -24,7 +24,12 @@ import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { SegregatedConnectFileItems } from '../models/data-processor';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, DEFAULT_PRODUCT_NAME_FIELD } from '../constants/connect-file.constants';
-import { ConnectFilePsetDefinition, ConnectFileVersion, ElementCustomPropertyValues, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ConnectFilePsetDefinition,
+  ConnectFileVersion,
+  ElementCustomPropertyValues,
+  PsetDefinition,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { ProcessingMetadata } from '../models/processing-metadata.interface';
 import { resolveParentSourceFileId } from '../utils/connect-file-processor.utils';
@@ -39,7 +44,6 @@ interface DataChecksums {
   modelChecksums: Record<string, string>;
   customPropertiesChecksum: string;
 }
-
 
 /**
  * Supporting data required for the reprocessing check and in-memory processing.
@@ -571,7 +575,7 @@ async function downloadAndProcessConnectFiles(
       changeSetDetails,
       manualTakeoffData,
       customPropertiesData,
-      customPropertyDefinitions
+      customPropertyDefinitions,
     } as ConnectFileDataProcessingRequest);
 
     // Step 5: Persist results and reprocessing metadata
@@ -623,7 +627,14 @@ async function fetchSupportingData(
     opfsService.loadProcessingMetadata(estimateId),
   ]);
 
-  return { psetDefinitions, changeSetDetails, manualTakeoffData, existingMetadata, customPropertiesData, customPropertyDefinitions };
+  return {
+    psetDefinitions,
+    changeSetDetails,
+    manualTakeoffData,
+    existingMetadata,
+    customPropertiesData,
+    customPropertyDefinitions,
+  };
 }
 
 /**
@@ -763,7 +774,9 @@ async function parseModelStream(stream: ReadableStream, isGzipped: boolean): Pro
   // a ReadableStream<Uint8Array<...>> source (a known lib.dom typing inconsistency around the
   // generic Uint8Array<TArrayBuffer> introduced in TS 5.7+). Runtime behavior is unaffected.
   const decodedStream = isGzipped
-    ? (stream as ReadableStream<Uint8Array>).pipeThrough(new DecompressionStream('gzip') as unknown as ReadableWritablePair<Uint8Array, Uint8Array>)
+    ? (stream as ReadableStream<Uint8Array>).pipeThrough(
+        new DecompressionStream('gzip') as unknown as ReadableWritablePair<Uint8Array, Uint8Array>
+      )
     : stream;
   return await new Response(decodedStream).json();
 }
@@ -833,7 +846,12 @@ function buildPsetDefinitionsUrl(baseUrl: string, connectFileVersions: ConnectFi
  * Calculate data checksums in the worker using shared checksum utilities
  */
 async function calculateDataChecksums(
-  freshData: { psetDefinitions: ConnectFilePsetDefinition[]; changeSetDetails: ChangeSetDetails[]; manualTakeoffData: ConnectFileItem[], customPropertiesData: ElementCustomPropertyValues[] },
+  freshData: {
+    psetDefinitions: ConnectFilePsetDefinition[];
+    changeSetDetails: ChangeSetDetails[];
+    manualTakeoffData: ConnectFileItem[];
+    customPropertiesData: ElementCustomPropertyValues[];
+  },
   modelsList: Model3D[]
 ): Promise<DataChecksums> {
   const [changeSetChecksum, manualTakeoffChecksum, customPropertiesChecksum] = await Promise.all([
@@ -859,7 +877,10 @@ async function calculateDataChecksums(
 /**
  * Determine if reprocessing is needed by comparing existing metadata with current checksums
  */
-function shouldReprocessInWorker(existingMetadata: ProcessingMetadata | null, currentChecksums: DataChecksums): boolean {
+function shouldReprocessInWorker(
+  existingMetadata: ProcessingMetadata | null,
+  currentChecksums: DataChecksums
+): boolean {
   if (!existingMetadata) {
     return true;
   }

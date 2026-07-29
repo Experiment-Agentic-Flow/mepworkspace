@@ -141,7 +141,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
       showColumnGrouping: false,
       reorderItems: {
         isVisible: this.reorderEnabled,
-        isDisabled: signal(false)
+        isDisabled: signal(false),
       },
     });
     return toolBarOptions;

@@ -241,7 +241,6 @@ describe('WbsTagsService', () => {
     });
   });
 
-
   describe('onDeleteTag', () => {
     it('should delete a company tag', () => {
       const deletedTag: WbsNode = {

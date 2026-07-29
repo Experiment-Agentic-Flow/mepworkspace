@@ -31,7 +31,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   ],
 })
 export class CompanyTagsComponent {
-  @ViewChild("wbsTagsGrid") private wbsTagsGrid: WbsTagsGridComponent;
+  @ViewChild('wbsTagsGrid') private wbsTagsGrid: WbsTagsGridComponent;
 
   gridOptions: MEPGridOptions;
   translationScope: ProviderScope;
