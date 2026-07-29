@@ -127,9 +127,7 @@ describe('WorkPackagesEffects', () => {
 
     const firstRequest$ = new Subject<any>();
     const secondRequest$ = new Subject<any>();
-    workPackagesService.getWorkPackagesByProject
-      .mockReturnValueOnce(firstRequest$)
-      .mockReturnValueOnce(secondRequest$);
+    workPackagesService.getWorkPackagesByProject.mockReturnValueOnce(firstRequest$).mockReturnValueOnce(secondRequest$);
 
     const resultPromise = firstValueFrom(effects.getWorkPackagesByProject$);
 

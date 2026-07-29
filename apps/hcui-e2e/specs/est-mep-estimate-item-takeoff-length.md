@@ -1,11 +1,10 @@
 # EstMep - Estimate Item Takeoff — length-based (UI) Test Plan
 
-Jira: HON-38322
 
 ## Application overview
 
 This test plan extends the count-based scenario documented in
-[`est-mep-estimate-item-takeoff.md`](./est-mep-estimate-item-takeoff.md) (HON-38253)
+[`est-mep-estimate-item-takeoff.md`](./est-mep-estimate-item-takeoff.md) 
 to cover the **length-based** variant of the Estimate Item takeoff
 workflow. The HCUI Estimate detail page (`/estimate-takeoff`) renders the
 **Create and Takeoff Estimate Item** side panel with a `measureType`
@@ -25,7 +24,7 @@ Below the form, two DevExtreme grids handle pricing and labor:
   _Labor Unit_), `laborTotal`. Cell-edit mode; `labor` and
   `laborQuantity` are editable.
 
-Mirroring the count-based scenario (HON-38253), the Create + Takeoff
+Mirroring the count-based scenario, the Create + Takeoff
 panel's Commit _is_ the takeoff event — the audit-trail row is
 hydrated as part of the create transaction. The smaller **Takeoff**
 side panel (`#customItemTakeoffPanel`) exists for _additional_ takeoffs
@@ -61,7 +60,7 @@ test starts from a deterministic blank Estimate.
 
 1. Navigate to `/all-estimates` and wait for the
    `GET /estimatedata/estimateinfo/allEstimates` response (the
-   deterministic "grid has fresh data" signal — same as HON-38253).
+   deterministic "grid has fresh data" signal).
 2. Locate the seeded Estimate's row by its unique `<estimate name>` in
    the Name column.
 3. Double-click the Name cell using `BasePage.resilientDblClickRow`.
@@ -72,7 +71,7 @@ test starts from a deterministic blank Estimate.
 4. Click the **Estimate Item** tab (`#estimateTakeoffCustomItem`).
 5. Register a `page.waitForResponse(...)` listener for
    `POST /estimatelineitem/v1/{estimateId}/components/create` **before**
-   any action that could trigger the POST — HON-38228 race-prevention
+   any action that could trigger the POST race-prevention
    pattern. In this spec the POST is fired later by the **Commit**
    click (step 8), but registering the listener here, before the
    Create Item click in step 6, keeps the registration safely ahead

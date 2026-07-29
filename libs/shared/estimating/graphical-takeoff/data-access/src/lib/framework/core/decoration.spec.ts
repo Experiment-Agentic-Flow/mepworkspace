@@ -19,7 +19,12 @@ import Calculate from './calculate';
 import Decoration from './decoration';
 import { LocalizationUtilities } from './localization-utilities';
 import { ObjectUtils } from './utilities.object';
-import { CanvasSettings, PointTexts, SegmentLengths, VerticalLengths } from '@hcworkspace/shared/estimating/user-company-settings/model';
+import {
+  CanvasSettings,
+  PointTexts,
+  SegmentLengths,
+  VerticalLengths,
+} from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { signal } from '@angular/core';
@@ -147,9 +152,9 @@ describe('Decoration', () => {
       });
 
       it('should always show length decorations for dimension lines even when showSegmentLengths is never', function () {
-        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(
-          signal({ showSegmentLength: SegmentLengths.showNever } as CanvasSettings)
-        );
+        jest
+          .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+          .mockImplementation(signal({ showSegmentLength: SegmentLengths.showNever } as CanvasSettings));
 
         const dimensionLine = {
           type: AnnotationType.line,
@@ -212,7 +217,9 @@ describe('Decoration', () => {
 
           it('show adder decoration', function () {
             objWithDecorations.adder = 1;
-            jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showVerticalLength: VerticalLengths.showAlways } as CanvasSettings));
+            jest
+              .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+              .mockImplementation(signal({ showVerticalLength: VerticalLengths.showAlways } as CanvasSettings));
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.adderDecoration;
@@ -230,8 +237,9 @@ describe('Decoration', () => {
           it('show yellow arrow when linkDecoration', function () {
             objWithDecorations.adder = 1;
             objWithDecorations.text = '3';
-            jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showVerticalLength: VerticalLengths.showWhenSelected } as CanvasSettings));
-
+            jest
+              .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+              .mockImplementation(signal({ showVerticalLength: VerticalLengths.showWhenSelected } as CanvasSettings));
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.linkDecoration;
@@ -249,8 +257,9 @@ describe('Decoration', () => {
 
           it('skip adder decoration', function () {
             objWithDecorations.adder = 1;
-            jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showVerticalLength: VerticalLengths.showWhenSelected } as CanvasSettings));
-
+            jest
+              .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+              .mockImplementation(signal({ showVerticalLength: VerticalLengths.showWhenSelected } as CanvasSettings));
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.adderDecoration;
@@ -268,7 +277,9 @@ describe('Decoration', () => {
           it('hide adder decoration when showVerticalLengths is "never" even when selected', function () {
             objWithDecorations.adder = 1;
             objWithDecorations.visibleDecorations = true;
-            jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showVerticalLength: VerticalLengths.showNever } as CanvasSettings));
+            jest
+              .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+              .mockImplementation(signal({ showVerticalLength: VerticalLengths.showNever } as CanvasSettings));
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.adderDecoration;
@@ -284,7 +295,9 @@ describe('Decoration', () => {
           it('hide elevation decoration when showVerticalLengths is "never" even when selected', function () {
             objWithDecorations.elevation = 1;
             objWithDecorations.visibleDecorations = true;
-            jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showVerticalLength: VerticalLengths.showNever } as CanvasSettings));
+            jest
+              .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+              .mockImplementation(signal({ showVerticalLength: VerticalLengths.showNever } as CanvasSettings));
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.elevationDecoration;
@@ -298,7 +311,9 @@ describe('Decoration', () => {
           });
 
           it('show length decoration when showSegmentLengths is "always" even when show=false (persist override)', function () {
-            jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showSegmentLength: SegmentLengths.showAlways } as CanvasSettings));
+            jest
+              .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+              .mockImplementation(signal({ showSegmentLength: SegmentLengths.showAlways } as CanvasSettings));
             decorations[0].persist = true;
 
             objWithDecorations.decorations.length = 1;
@@ -312,7 +327,9 @@ describe('Decoration', () => {
 
           it('show length decoration when showSegmentLengths is "always" and object is selected', function () {
             objWithDecorations.counted = true;
-            jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showSegmentLength: SegmentLengths.showAlways } as CanvasSettings));
+            jest
+              .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+              .mockImplementation(signal({ showSegmentLength: SegmentLengths.showAlways } as CanvasSettings));
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.lengthDecoration;
@@ -328,7 +345,9 @@ describe('Decoration', () => {
           it('show length decoration when showSegmentLengths is "whenSelected" and object is selected', function () {
             objWithDecorations.counted = true;
             objWithDecorations.visibleDecorations = true;
-            jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showSegmentLength: SegmentLengths.showWhenSelected } as CanvasSettings));
+            jest
+              .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+              .mockImplementation(signal({ showSegmentLength: SegmentLengths.showWhenSelected } as CanvasSettings));
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.lengthDecoration;
@@ -344,7 +363,9 @@ describe('Decoration', () => {
           it('hide length decoration when showSegmentLengths is "never"', function () {
             objWithDecorations.counted = true;
             objWithDecorations.visibleDecorations = true;
-            jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showSegmentLength: SegmentLengths.showNever } as CanvasSettings));
+            jest
+              .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+              .mockImplementation(signal({ showSegmentLength: SegmentLengths.showNever } as CanvasSettings));
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.lengthDecoration;
@@ -359,7 +380,9 @@ describe('Decoration', () => {
 
           it('show elevation decoration', function () {
             objWithDecorations.elevation = 1;
-            jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showVerticalLength: VerticalLengths.showAlways } as CanvasSettings));
+            jest
+              .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+              .mockImplementation(signal({ showVerticalLength: VerticalLengths.showAlways } as CanvasSettings));
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.elevationDecoration;
@@ -376,7 +399,9 @@ describe('Decoration', () => {
 
           it('show text decoration when showPointText is "always"', function () {
             objWithDecorations.elevation = 1;
-            jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showPointText: PointTexts.showAlways } as CanvasSettings));
+            jest
+              .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+              .mockImplementation(signal({ showPointText: PointTexts.showAlways } as CanvasSettings));
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = 'textDecoration';
@@ -393,7 +418,9 @@ describe('Decoration', () => {
 
           it('hide text decoration when point text is hidden via the toolbar toggle even if showPointText is "always"', function () {
             objWithDecorations.elevation = 1;
-            jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showPointText: PointTexts.showAlways } as CanvasSettings));
+            jest
+              .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+              .mockImplementation(signal({ showPointText: PointTexts.showAlways } as CanvasSettings));
             (sharedGraphicalTakeoffFacade.isPointTextHidden as ReturnType<typeof signal<boolean>>).set(true);
 
             objWithDecorations.decorations.length = 1;
@@ -409,7 +436,9 @@ describe('Decoration', () => {
 
           it('show text decoration when showPointText is "whenSelected" and object is selected', function () {
             objWithDecorations.elevation = 1;
-            jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showPointText: PointTexts.showWhenSelected } as CanvasSettings));
+            jest
+              .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+              .mockImplementation(signal({ showPointText: PointTexts.showWhenSelected } as CanvasSettings));
             objWithDecorations.visibleDecorations = true;
 
             objWithDecorations.decorations.length = 1;
@@ -427,7 +456,9 @@ describe('Decoration', () => {
 
           it('hide text decoration when showPointText is "whenSelected" and object is not selected', function () {
             objWithDecorations.elevation = 1;
-            jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showPointText: PointTexts.showWhenSelected } as CanvasSettings));
+            jest
+              .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+              .mockImplementation(signal({ showPointText: PointTexts.showWhenSelected } as CanvasSettings));
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = 'textDecoration';
@@ -442,7 +473,9 @@ describe('Decoration', () => {
 
           it('skip elevation decoration', function () {
             objWithDecorations.elevation = 1;
-            jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showVerticalLength: VerticalLengths.showWhenSelected } as CanvasSettings));
+            jest
+              .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+              .mockImplementation(signal({ showVerticalLength: VerticalLengths.showWhenSelected } as CanvasSettings));
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.elevationDecoration;
@@ -459,7 +492,9 @@ describe('Decoration', () => {
 
           it('show cross point decoration (no flatten)', function () {
             objWithDecorations.elevation = 1;
-            jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showVerticalLength: VerticalLengths.showWhenSelected } as CanvasSettings));
+            jest
+              .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+              .mockImplementation(signal({ showVerticalLength: VerticalLengths.showWhenSelected } as CanvasSettings));
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.crossPoint;
@@ -478,7 +513,9 @@ describe('Decoration', () => {
 
           it('show cross point decoration (and flatten)', function () {
             objWithDecorations.elevation = 1;
-            jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showVerticalLength: VerticalLengths.showWhenSelected } as CanvasSettings));
+            jest
+              .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+              .mockImplementation(signal({ showVerticalLength: VerticalLengths.showWhenSelected } as CanvasSettings));
 
             objWithDecorations.decorations.length = 1;
             decorations[0].specialType = DecorationSpecialTypes.crossPoint;
@@ -533,7 +570,9 @@ describe('Decoration', () => {
 
           describe('if showing adder and elevation', function () {
             beforeEach(function () {
-              jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showVerticalLength: VerticalLengths.showAlways } as CanvasSettings));
+              jest
+                .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+                .mockImplementation(signal({ showVerticalLength: VerticalLengths.showAlways } as CanvasSettings));
               decorations[0].specialType = DecorationSpecialTypes.adderDecoration;
             });
 
@@ -560,7 +599,9 @@ describe('Decoration', () => {
           });
 
           it('should hide decoration, if not showing adder and elevation', function () {
-            jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showVerticalLength: VerticalLengths.showWhenSelected } as CanvasSettings));
+            jest
+              .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+              .mockImplementation(signal({ showVerticalLength: VerticalLengths.showWhenSelected } as CanvasSettings));
 
             objWithDecorations.showDecorations(false);
 
@@ -901,7 +942,11 @@ describe('Decoration', () => {
       jest.spyOn(decoration, 'attach');
       jest.spyOn(decoration, 'drawLengthText');
       jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(
-        signal({ showPointText: PointTexts.showAlways, showVerticalLength: VerticalLengths.showAlways, showSegmentLength: SegmentLengths.showAlways } as CanvasSettings)
+        signal({
+          showPointText: PointTexts.showAlways,
+          showVerticalLength: VerticalLengths.showAlways,
+          showSegmentLength: SegmentLengths.showAlways,
+        } as CanvasSettings)
       );
     });
 
@@ -998,7 +1043,9 @@ describe('Decoration', () => {
     describe('bindDecoration', () => {
       beforeEach(() => {
         jest.clearAllMocks();
-        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showPointText: PointTexts.showAlways } as CanvasSettings));
+        jest
+          .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+          .mockImplementation(signal({ showPointText: PointTexts.showAlways } as CanvasSettings));
       });
 
       it('should call drawAdderText decoration when adder exists', () => {
@@ -1105,7 +1152,9 @@ describe('Decoration', () => {
       });
 
       it('should attach but not call showDecorations for pointText when showPointText is "whenSelected"', () => {
-        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showPointText: PointTexts.showWhenSelected } as CanvasSettings));
+        jest
+          .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+          .mockImplementation(signal({ showPointText: PointTexts.showWhenSelected } as CanvasSettings));
 
         const annotationObject = {
           type: AnnotationType.circle,
@@ -1123,7 +1172,9 @@ describe('Decoration', () => {
       });
 
       it('should attach pointText decoration when showPointText is "never" but the toolbar toggle is showing', () => {
-        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showPointText: PointTexts.showNever } as CanvasSettings));
+        jest
+          .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+          .mockImplementation(signal({ showPointText: PointTexts.showNever } as CanvasSettings));
         const annotationObject = {
           type: AnnotationType.circle,
           id: 'aid',
@@ -1140,7 +1191,9 @@ describe('Decoration', () => {
       });
 
       it('should not attach pointText decoration when the toolbar toggle hides point text', () => {
-        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showPointText: PointTexts.showAlways } as CanvasSettings));
+        jest
+          .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+          .mockImplementation(signal({ showPointText: PointTexts.showAlways } as CanvasSettings));
         (sharedGraphicalTakeoffFacade.isPointTextHidden as ReturnType<typeof signal<boolean>>).set(true);
         const annotationObject = {
           type: AnnotationType.circle,
@@ -1242,7 +1295,9 @@ describe('Decoration', () => {
 
       describe('when showSegmentLengths is set to "always"', () => {
         beforeEach(() => {
-          jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showSegmentLength: SegmentLengths.showAlways } as CanvasSettings));
+          jest
+            .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+            .mockImplementation(signal({ showSegmentLength: SegmentLengths.showAlways } as CanvasSettings));
         });
 
         it('should set length decoration for a non-iso counted length takeoff line', () => {
@@ -1320,7 +1375,9 @@ describe('Decoration', () => {
 
       describe('when showSegmentLengths is set to "whenSelected"', () => {
         beforeEach(() => {
-          jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showSegmentLength: SegmentLengths.showWhenSelected } as CanvasSettings));
+          jest
+            .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+            .mockImplementation(signal({ showSegmentLength: SegmentLengths.showWhenSelected } as CanvasSettings));
         });
 
         it('should attach length decoration but not call showDecorations for a non-iso counted length takeoff line', () => {
@@ -1362,7 +1419,9 @@ describe('Decoration', () => {
 
       describe('when showSegmentLengths is set to "never"', () => {
         beforeEach(() => {
-          jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(signal({ showSegmentLength: SegmentLengths.showNever } as CanvasSettings));
+          jest
+            .spyOn(sharedUserCompanySettingsApi, 'canvasSettings')
+            .mockImplementation(signal({ showSegmentLength: SegmentLengths.showNever } as CanvasSettings));
         });
 
         it('should not attach length decoration for a non-iso counted length takeoff line', () => {
@@ -1417,11 +1476,9 @@ describe('Decoration', () => {
           jest.spyOn(decoration, 'setSessionOverrides');
           jest.spyOn(decoration, 'clearSessionOverrides');
 
-          decoration.bindObjectDecorationsForExport(
-            [line],
-            { drawingUoM: { abbreviation: 'ft' } } as Scale,
-            { showSegmentLengths: 'always' }
-          );
+          decoration.bindObjectDecorationsForExport([line], { drawingUoM: { abbreviation: 'ft' } } as Scale, {
+            showSegmentLengths: 'always',
+          });
 
           expect(decoration.setSessionOverrides).toHaveBeenCalledWith({ showSegmentLengths: 'always' });
           expect(decoration.drawLengthText).toHaveBeenCalled();
@@ -1437,7 +1494,11 @@ describe('Decoration', () => {
         jest.clearAllMocks();
         jest.spyOn(Decoration, 'drawElevationText').mockImplementation();
         jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(
-          signal({ showPointText: PointTexts.showAlways, showVerticalLength: VerticalLengths.showAlways, showSegmentLength: SegmentLengths.showAlways } as CanvasSettings)
+          signal({
+            showPointText: PointTexts.showAlways,
+            showVerticalLength: VerticalLengths.showAlways,
+            showSegmentLength: SegmentLengths.showAlways,
+          } as CanvasSettings)
         );
       });
 

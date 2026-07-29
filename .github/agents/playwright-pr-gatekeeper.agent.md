@@ -1,7 +1,16 @@
 ---
 name: Playwright PR Gatekeeper
 description: Review incoming automation Pull Requests for architectural isolation, assertion health, and code duplication before merge
-tools: ['vscode', 'execute', 'read/readFile', 'agent', 'search/codebase', 'etools/bitbucket_get-pull-request', 'etools/bitbucket_get-pr-diff']
+tools:
+  [
+    'vscode',
+    'execute',
+    'read/readFile',
+    'agent',
+    'search/codebase',
+    'etools/bitbucket_get-pull-request',
+    'etools/bitbucket_get-pr-diff',
+  ]
 argument-hint: '<pr-number-or-branch-name>'
 user-invocable: true
 disable-model-invocation: false
@@ -45,6 +54,7 @@ git diff origin/develop...origin/<branch-name>
 ```
 
 **If a PR number is provided** and `etools-mcp-server` is available:
+
 1. Call `etools/bitbucket_get-pull-request` — `project: MP`, `repository: mepworkspace`, `pullRequestId: <PR_ID>`
 2. Call `etools/bitbucket_get-pr-diff` — same parameters
 3. If etools MCP is unavailable, fall back to `git diff` using the source branch name and note MCP unavailability in the report header
@@ -52,6 +62,7 @@ git diff origin/develop...origin/<branch-name>
 Before filtering, check the full file list for accidentally staged `.env` files — if any `.env*` filename appears, report a 🔴 Blocking finding immediately and continue the review.
 
 Extract from the result:
+
 - All changed file paths (filter to `.spec.ts`, `.test.ts`, `.page.ts`, `.helper.ts`, `.fixture.ts`, `playwright.config.ts`)
 - Full diff content per file
 - PR title, description, and author (if available via MCP)
@@ -71,15 +82,15 @@ This step is **mandatory** — architectural violations and duplication findings
 
 Search for:
 
-| Asset Type | Search Target |
-|---|---|
-| Page Objects | `*.page.ts` files, classes extending a base `Page` class |
-| Shared Fixtures | `*.fixture.ts`, `fixtures/` directories, `test.extend(` usage |
-| Utilities & Helpers | `helpers/`, `utils/`, `support/` directories |
-| API Helpers | `api/` directories, `request.post(`, `request.get(` helpers |
-| Test Configuration | `playwright.config.ts`, custom `test` extensions |
-| Test Data | `test-data/`, `constants/`, `data/` directories |
-| Base Test Definition | Files exporting a custom `test` or `expect` object |
+| Asset Type           | Search Target                                                 |
+| -------------------- | ------------------------------------------------------------- |
+| Page Objects         | `*.page.ts` files, classes extending a base `Page` class      |
+| Shared Fixtures      | `*.fixture.ts`, `fixtures/` directories, `test.extend(` usage |
+| Utilities & Helpers  | `helpers/`, `utils/`, `support/` directories                  |
+| API Helpers          | `api/` directories, `request.post(`, `request.get(` helpers   |
+| Test Configuration   | `playwright.config.ts`, custom `test` extensions              |
+| Test Data            | `test-data/`, `constants/`, `data/` directories               |
+| Base Test Definition | Files exporting a custom `test` or `expect` object            |
 
 Record the discovered inventory — it is used in Steps 3 and 4 to identify duplication and validate framework usage.
 
@@ -87,16 +98,16 @@ Record the discovered inventory — it is used in Steps 3 and 4 to identify dupl
 
 Apply all detection functions from `.github/skills/playwright-static-analyzer/SKILL.md`:
 
-| # | Function | Focus |
-|---|---|---|
-| 1 | `DetectDebugArtifacts()` | `.only()`, `.skip()`, `test.slow()`, untagged tests, `console.log()`, `page.pause()`, `debugger` |
-| 2 | `AuditAsyncHygiene()` | Missing `await` on all Playwright actions and `expect()` calls |
-| 3 | `ScanForExposedSecrets()` | Hardcoded credentials, tokens, base URLs; new `process.env` vars not in `.env.example` |
-| 4 | `VerifySelectorRobustness()` | CSS chains, XPaths, index-based selectors vs. ARIA/text/testid selectors |
-| 5 | `CheckTestIsolation()` | Lifecycle completeness, shared mutable state, leaked contexts |
-| 6 | `InspectCodeDuplication()` | Cross-codebase duplication (≥ 5 consecutive identical statements) against inventory from Step 2 |
-| 7 | `DetectFlakinessPatterns()` | Time-dependent assertions, non-deterministic counts, `nth(0)` without order guarantee |
-| 8 | `CheckConfigCompliance()` | `playwright.config.ts` retries, screenshot/video/trace settings, `fullyParallel` alignment |
+| #   | Function                     | Focus                                                                                            |
+| --- | ---------------------------- | ------------------------------------------------------------------------------------------------ |
+| 1   | `DetectDebugArtifacts()`     | `.only()`, `.skip()`, `test.slow()`, untagged tests, `console.log()`, `page.pause()`, `debugger` |
+| 2   | `AuditAsyncHygiene()`        | Missing `await` on all Playwright actions and `expect()` calls                                   |
+| 3   | `ScanForExposedSecrets()`    | Hardcoded credentials, tokens, base URLs; new `process.env` vars not in `.env.example`           |
+| 4   | `VerifySelectorRobustness()` | CSS chains, XPaths, index-based selectors vs. ARIA/text/testid selectors                         |
+| 5   | `CheckTestIsolation()`       | Lifecycle completeness, shared mutable state, leaked contexts                                    |
+| 6   | `InspectCodeDuplication()`   | Cross-codebase duplication (≥ 5 consecutive identical statements) against inventory from Step 2  |
+| 7   | `DetectFlakinessPatterns()`  | Time-dependent assertions, non-deterministic counts, `nth(0)` without order guarantee            |
+| 8   | `CheckConfigCompliance()`    | `playwright.config.ts` retries, screenshot/video/trace settings, `fullyParallel` alignment       |
 
 > **New vs. Legacy code distinction:** For files that existed before this PR, apply 🔴 Blocking and 🟠 High findings **only to changed lines**. Pre-existing violations in unchanged lines are flagged as 💡 Suggestion with a label `(pre-existing tech debt — not introduced by this PR)`. This prevents the PR author from being penalised for issues they did not introduce.
 
@@ -150,28 +161,28 @@ For the **Overall** row, apply the same formula using the **global** totals acro
 **Per-category status emoji thresholds:**
 
 | Category Score | Status Emoji |
-|---|---|
-| 9–10 | 🟢 |
-| 7–8 | 🟡 |
-| 5–6 | 🟠 |
-| < 5 | 🔴 |
+| -------------- | ------------ |
+| 9–10           | 🟢           |
+| 7–8            | 🟡           |
+| 5–6            | 🟠           |
+| < 5            | 🔴           |
 
 **Overall score → risk level mapping:**
 
-| Overall Score | Risk Level |
-|---|---|
-| 8–10 | Low Risk |
-| 5–7 | Moderate Risk |
-| 2–4 | High Risk |
-| 0–1 | Critical Risk |
+| Overall Score | Risk Level    |
+| ------------- | ------------- |
+| 8–10          | Low Risk      |
+| 5–7           | Moderate Risk |
+| 2–4           | High Risk     |
+| 0–1           | Critical Risk |
 
 Determine the overall verdict:
 
-| Verdict | Condition |
-|---|---|
-| ✅ APPROVED | Zero 🔴 Blocking and zero 🟠 High findings |
+| Verdict                      | Condition                                                   |
+| ---------------------------- | ----------------------------------------------------------- |
+| ✅ APPROVED                  | Zero 🔴 Blocking and zero 🟠 High findings                  |
 | 🔄 APPROVED WITH SUGGESTIONS | Zero 🔴 Blocking, one or more 🟡 Medium or 💡 findings only |
-| 🚫 CHANGES REQUIRED | One or more 🔴 Blocking or 🟠 High findings |
+| 🚫 CHANGES REQUIRED          | One or more 🔴 Blocking or 🟠 High findings                 |
 
 Produce the structured **Playwright PR Gatekeeper Report** defined in the Output Format section below.
 
@@ -320,10 +331,10 @@ Produce the structured **Playwright PR Gatekeeper Report** defined in the Output
 
 ## Error Handling
 
-| Condition | Behaviour |
-|-----------|-----------|
-| Branch not found | Abort: `"Branch '[name]' not found. Run 'git fetch origin' and verify the branch name."` |
-| PR fetch fails (eTools MCP unavailable) | Fall back to git-based diff; note in report header: `"eTools MCP unavailable — diff resolved via git"` |
-| No automation files in diff | Exit: `"No Playwright automation files found in diff. Gatekeeper review not required."` |
-| Empty diff | Abort: `"Empty diff detected against target branch. Nothing to review."` |
-| Codebase search returns no results | Proceed with diff-only analysis; note in report: `"Framework inventory search returned no results — duplication analysis limited to diff scope"` |
+| Condition                               | Behaviour                                                                                                                                        |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Branch not found                        | Abort: `"Branch '[name]' not found. Run 'git fetch origin' and verify the branch name."`                                                         |
+| PR fetch fails (eTools MCP unavailable) | Fall back to git-based diff; note in report header: `"eTools MCP unavailable — diff resolved via git"`                                           |
+| No automation files in diff             | Exit: `"No Playwright automation files found in diff. Gatekeeper review not required."`                                                          |
+| Empty diff                              | Abort: `"Empty diff detected against target branch. Nothing to review."`                                                                         |
+| Codebase search returns no results      | Proceed with diff-only analysis; note in report: `"Framework inventory search returned no results — duplication analysis limited to diff scope"` |

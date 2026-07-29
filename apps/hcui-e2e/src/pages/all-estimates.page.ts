@@ -16,7 +16,7 @@ import { EstimateModalPage } from './estimate-modal.page';
  * → `loginAndCustomerSetupDone` → `navigateToHome`), which is the
  * pre-condition the `WbsNodesResolver` on `/estimate-takeoff` needs to
  * emit a value (otherwise the resolver completes silently and Angular
- * cancels the navigation — see HON-38253 healer notes).
+ * cancels the navigation — see  healer notes).
  *
  * This page is also used as the post-login assertion target in
  * global-setup.ts to confirm the Cognito authentication flow completed.

@@ -1,14 +1,12 @@
 # EstMep - Favourites Tab Count-Only Trimble Assembly Takeoff (UI) Test Plan
 
-Jira: HON-38426
-
 ## Application overview
 
-This scenario covers the same **Favourites tab** surface as HON-38428
+This scenario covers the same **Favourites tab** surface
 (`est-mep-favorites-assembly-takeoff.md`), but against a **count-only**
 Trimble Assembly instead of a length+count assembly.
 
-The UI surface, backend resources, and flow are identical to HON-38428;
+The UI surface, backend resources, and flow are identical;
 the differences are captured in the [Test scenarios](#test-scenarios)
 section.
 
@@ -22,16 +20,15 @@ side panel (`<mep-assembly-takeoff-panel>`, `#assemblyTakeoffPanel`).
 For a **count-only** assembly the panel's length input is disabled
 (`isLengthDisabled = true`). Only the count input accepts input; clicking
 **Commit** dispatches the same
-`POST /estimatelineitem/v1/<estimateId>/assemblies/create` saga as
-HON-38428.
+`POST /estimatelineitem/v1/<estimateId>/assemblies/create` saga.
 
 See `est-mep-favorites-assembly-takeoff.md` for the full surface
 description, selector rationale, and backend flow. Only the differences
 from that spec are documented here.
 
-## Key differences from HON-38428
+## Key differences
 
-| Aspect               | HON-38428 (length+count)                | HON-38426 (count-only)                |
+| Aspect               |           (length+count)                |  (count-only)                |
 | -------------------- | --------------------------------------- | ------------------------------------- |
 | Assembly             | `1 1/2" PVC in Slab - 3 #1 THHN Copper` | `1 x 15A S/P Switch (1/2" EMT)`       |
 | `testData` key       | `trimbleAssemblyNameLengthAndCount`     | `trimbleAssemblyNameCount`            |
@@ -42,7 +39,7 @@ from that spec are documented here.
 
 ## Backend flow
 
-Identical to HON-38428. See `est-mep-favorites-assembly-takeoff.md`
+See `est-mep-favorites-assembly-takeoff.md`
 § "Backend flow" for the full detail on the favourites list creation,
 pre-test reset, and Topaz catalog search flow.
 
@@ -67,17 +64,17 @@ transparently — no change to the API helper is required.
 
 **Pre-conditions**
 
-All pre-conditions from HON-38428 apply. Additionally:
+All pre-conditions apply. Additionally:
 
 - `envConfig.testData.trimbleAssemblyNameCount` is non-empty and equals
   `"1 x 15A S/P Switch (1/2\" EMT)"` — the count-only Trimble assembly
-  already validated via the Assemblies tab in HON-38342.
+  already validated via the Assemblies tab.
 
 **Steps**
 
 1. **(API setup — `beforeEach`)**
    1. Call `favoritesApi.deleteRunCreatedListsForCurrentUser()` — prefix-scoped
-      reset of run-created favourites lists (same rationale as HON-38428).
+      reset of run-created favourites lists (same rationale).
    1. Call `favoritesApi.createList("FavouriteList-<runId>")`.
    1. Call `favoritesApi.addAssemblyByDescription(list.id,
 "1 x 15A S/P Switch (1/2\" EMT)")`. The helper resolves the
@@ -101,7 +98,7 @@ All pre-conditions from HON-38428 apply. Additionally:
 
 8. Register a `page.waitForResponse` listener for
    `POST /estimatelineitem/v1/<estimateId>/assemblies/create`
-   immediately before step 9 (HON-38228 race-prevention pattern).
+   immediately before step 9 (race-prevention pattern).
 
 9. Fill **Count** (`[data-test-input="count"]`) with `5`.
    The **Length** input is disabled for this count-only assembly — do
@@ -127,7 +124,7 @@ All pre-conditions from HON-38428 apply. Additionally:
   | `origin`    | `Manual`       | No graphical takeoff performed.                                                        |
   | `drawingId` | `No drawing`   | Non-drawing estimate.                                                                  |
 
-  The `catalog` column is not asserted (same rationale as HON-38428).
+  The `catalog` column is not asserted (same rationale).
 
 - Row-count delta is asserted as `>= rowCountBefore + 1`.
 
@@ -145,7 +142,7 @@ All pre-conditions from HON-38428 apply. Additionally:
   `src/utils/audit-trail-assertions.ts`).
 
 - Derived columns (`netPrice`, `priceTotal`, `laborTotal`) are
-  not asserted (same rationale as HON-38428).
+  not asserted (same rationale).
 
 **Cleanup**
 
@@ -156,24 +153,24 @@ All pre-conditions from HON-38428 apply. Additionally:
 
 ## Non-goals for this test
 
-All non-goals from HON-38428 apply. Additionally:
+All non-goals apply. Additionally:
 
 - **Length-input interaction.** The length input is disabled for count-only
   assemblies. This test does not verify the disabled state of the input
   beyond the implicit "we did not fill it and the commit succeeded" signal
   from a correct audit-trail `length = 0` assertion.
-- **Length-enabled assembly path via Favourites tab.** Covered by HON-38428.
-- **Length+count assembly path via Favourites tab.** Covered by HON-38428.
+- **Length-enabled assembly path via Favourites tab.**.
+- **Length+count assembly path via Favourites tab.**.
 
 ## Notes for reviewers
 
-- **Same assembly as HON-38342.** `1 x 15A S/P Switch (1/2" EMT)` is the
-  count-only assembly validated via the Assemblies tab in HON-38342
+- **Same assembly.** `1 x 15A S/P Switch (1/2" EMT)` is the
+  count-only assembly validated via the Assemblies tab
   (`estimate-assembly-count-takeoff.spec.ts`). Using the same assembly
   keeps the Topaz catalog id and its components list known-good for the
   test user's region (US/CA Electrical NA) and makes the blast radius of
   a catalog-side regression immediately visible across both takeoff paths.
-- **Shared helper.** Both HON-38428 and HON-38426 use
+- **Shared helper.** use
   `runFavoritesAssemblyTakeoffFlow` from
   `src/utils/favorites-assembly-takeoff-helpers.ts`. Passing `count`
   only (omitting `length`) causes the helper to skip `panel.fillLength`

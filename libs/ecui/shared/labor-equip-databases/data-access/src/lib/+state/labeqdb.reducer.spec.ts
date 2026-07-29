@@ -549,6 +549,116 @@ describe('LabEqDbs Reducer', () => {
     });
   });
 
+  describe('pendingColumnOps', () => {
+    it('should increment when a user rate column add or remove is dispatched', () => {
+      const column = new UserRateColumn();
+      let result = reducer(initialLabEqDbState, LabEqActions.UserRateColumnAdd({ rateTableId: '1', payload: column }));
+      expect(result.pendingColumnOps).toBe(1);
+
+      result = reducer(result, LabEqActions.UserRateColumnRemove({ rateTableId: '1', payload: column }));
+      expect(result.pendingColumnOps).toBe(2);
+    });
+
+    it('should increment when a base rate column add or remove is dispatched', () => {
+      const column = new BaseRateColumn();
+      let result = reducer(initialLabEqDbState, LabEqActions.BaseRateColumnAdd({ rateTableId: '1', payload: column }));
+      expect(result.pendingColumnOps).toBe(1);
+
+      result = reducer(result, LabEqActions.BaseRateColumnRemove({ rateTableId: '1', payload: column }));
+      expect(result.pendingColumnOps).toBe(2);
+    });
+
+    it('should decrement when a user rate column operation succeeds or fails', () => {
+      const table = new LabEqRateTableDto();
+      table.id = 'RT1';
+      const state: LabEqDbsState = { ...initialLabEqDbState, pendingColumnOps: 4 };
+
+      let result = reducer(state, LabEqActions.UserRateColumnAdded({ payload: table }));
+      expect(result.pendingColumnOps).toBe(3);
+
+      result = reducer(result, LabEqActions.UserRateColumnRemoved({ payload: table }));
+      expect(result.pendingColumnOps).toBe(2);
+
+      result = reducer(
+        result,
+        LabEqActions.UserRateColumnAddError({
+          error: 'err',
+        })
+      );
+      expect(result.pendingColumnOps).toBe(1);
+
+      result = reducer(
+        result,
+        LabEqActions.UserRateColumnRemoveError({
+          error: 'err',
+        })
+      );
+      expect(result.pendingColumnOps).toBe(0);
+    });
+
+    it('should decrement when a base rate column operation succeeds or fails', () => {
+      const table = new LabEqRateTableDto();
+      table.id = 'RT1';
+      const state: LabEqDbsState = { ...initialLabEqDbState, pendingColumnOps: 4 };
+
+      let result = reducer(state, LabEqActions.BaseRateColumnAdded({ payload: table }));
+      expect(result.pendingColumnOps).toBe(3);
+
+      result = reducer(result, LabEqActions.BaseRateColumnRemoved({ payload: table }));
+      expect(result.pendingColumnOps).toBe(2);
+
+      result = reducer(
+        result,
+        LabEqActions.BaseRateColumnAddError({
+          error: 'err',
+        })
+      );
+      expect(result.pendingColumnOps).toBe(1);
+
+      result = reducer(
+        result,
+        LabEqActions.BaseRateColumnRemoveError({
+          error: 'err',
+        })
+      );
+      expect(result.pendingColumnOps).toBe(0);
+    });
+
+    it('should flag a batch when one or more column operations fail', () => {
+      let result = reducer(
+        initialLabEqDbState,
+        LabEqActions.BaseRateColumnAdd({ rateTableId: 'RT1', payload: new BaseRateColumn() })
+      );
+
+      result = reducer(
+        result,
+        LabEqActions.UserRateColumnAdd({ rateTableId: 'RT1', payload: new UserRateColumn() })
+      );
+
+      result = reducer(
+        result,
+        LabEqActions.BaseRateColumnAddError({
+          error: 'backend-error',
+        })
+      );
+
+      expect(result.columnOperationFailedInBatch).toBeTruthy();
+      expect(result.pendingColumnOps).toBe(1);
+
+      result = reducer(result, LabEqActions.UserRateColumnAdded({ payload: new LabEqRateTableDto() }));
+
+      expect(result.pendingColumnOps).toBe(0);
+      expect(result.columnOperationFailedInBatch).toBeTruthy();
+    });
+
+    it('should not decrement below zero', () => {
+      const table = new LabEqRateTableDto();
+      table.id = 'RT1';
+      const result = reducer(initialLabEqDbState, LabEqActions.UserRateColumnAdded({ payload: table }));
+      expect(result.pendingColumnOps).toBe(0);
+    });
+  });
+
   describe('general', () => {
     it('should return the initial state', () => {
       const action = {} as any;

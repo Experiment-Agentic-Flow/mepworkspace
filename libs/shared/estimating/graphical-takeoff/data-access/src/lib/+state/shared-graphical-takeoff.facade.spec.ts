@@ -1115,7 +1115,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.setPointTextHidden(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setPointTextHidden({ isPointTextHidden: true }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.setPointTextHidden({ isPointTextHidden: true })
+      );
     });
   });
 

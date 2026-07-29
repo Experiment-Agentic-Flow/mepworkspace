@@ -12,7 +12,7 @@ import { EstimatePage } from '../../pages/estimate.page';
 import { generateRunId } from '../../utils/run-id';
 
 /**
- * HON-38253 — Estimate Item Takeoff via UI (with audit-trail validation).
+ *  — Estimate Item Takeoff via UI (with audit-trail validation).
  *
  * Step 1 (Create Estimate via API) is handled by the worker-scoped
  * `sharedTakeoffEstimate` fixture so subsequent takeoff-type tests can
@@ -138,7 +138,7 @@ test.describe('Estimate Item Takeoff (UI)', () => {
     // Step 3 — Click Create Item, fill description + count + price +
     // price unit + labor + labor unit, Commit. Capture the line-item
     // create POST BEFORE clicking Commit so the listener is registered
-    // before the request fires (same race-prevention pattern HON-38228
+    // before the request fires (same race-prevention pattern 
     // introduced for project creation).
     //
     // The predicate intentionally matches on URL + method only, NOT on
@@ -198,7 +198,7 @@ test.describe('Estimate Item Takeoff (UI)', () => {
     // The panel auto-closes once the create succeeds — confirm before
     // moving on so the takeoff button isn't hidden behind a stale panel.
     // (This is a stability gate, not a functional assertion — the only
-    //  functional verification HON-38253 needs is the audit-trail grid.)
+    //  functional verification  needs is the audit-trail grid.)
     await expect(createPanel.panel).toBeHidden({ timeout: 15_000 });
 
     // Step 4 — Verify the audit-trail grid was updated. The Create-Item

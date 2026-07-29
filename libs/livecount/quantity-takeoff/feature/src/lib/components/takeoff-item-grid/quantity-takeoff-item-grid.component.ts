@@ -1736,6 +1736,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   );
 
   ngOnDestroy() {
+    this.quantityTakeoffManagerFacade.clearRowsSelection();
     this.unsubscribe$.next();
   }
 }

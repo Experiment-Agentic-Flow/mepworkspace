@@ -843,9 +843,9 @@ describe('ToolbarButtonsConfig', () => {
     });
 
     it('should be active when the autoCount panel is open and autocount is closed', async () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'rightCanvasPanelData').mockImplementation(
-        signal({ id: 'autoCount' } as any)
-      );
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'rightCanvasPanelData')
+        .mockImplementation(signal({ id: 'autoCount' } as any));
 
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(await firstValueFrom(config.autoCount.isActive$)).toBeTrue();
@@ -896,27 +896,27 @@ describe('ToolbarButtonsConfig', () => {
     });
 
     it('should not be active while defining a repeat search', async () => {
-      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
-        of({ type: AutocountContextType.DefiningRepeatSearch } as AutocountContext)
-      );
+      jest
+        .spyOn(autocountApi, 'activeContext$', 'get')
+        .mockReturnValue(of({ type: AutocountContextType.DefiningRepeatSearch } as AutocountContext));
 
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(await firstValueFrom(config.autoCount.isActive$)).toBeFalse();
     });
 
     it('should not be active while editing a search', async () => {
-      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
-        of({ type: AutocountContextType.EditingSearch } as AutocountContext)
-      );
+      jest
+        .spyOn(autocountApi, 'activeContext$', 'get')
+        .mockReturnValue(of({ type: AutocountContextType.EditingSearch } as AutocountContext));
 
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(await firstValueFrom(config.autoCount.isActive$)).toBeFalse();
     });
 
     it('should not be active when autocount is notifying automated found and the panel is closed', async () => {
-      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
-        of({ type: AutocountContextType.NotifyingAutomatedFound } as AutocountContext)
-      );
+      jest
+        .spyOn(autocountApi, 'activeContext$', 'get')
+        .mockReturnValue(of({ type: AutocountContextType.NotifyingAutomatedFound } as AutocountContext));
 
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(await firstValueFrom(config.autoCount.isActive$)).toBeFalse();

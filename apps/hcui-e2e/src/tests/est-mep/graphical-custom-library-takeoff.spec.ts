@@ -242,7 +242,7 @@ test.describe('Graphical Custom Library Count-Based Takeoff — Drawing-Bearing 
 
     // Register the orchestrator response listener BEFORE clicking Takeoff so
     // the listener is in place before the canvas commit fires the POST
-    // (HON-38228 race-prevention pattern — the listener must be installed
+    // ( race-prevention pattern — the listener must be installed
     // before any click that could trigger the request).
     const orchestratorResponse = page.waitForResponse(
       (resp) =>

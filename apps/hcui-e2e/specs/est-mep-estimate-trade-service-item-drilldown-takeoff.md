@@ -1,7 +1,5 @@
 # EstMep - Estimate Trade Service Item Drilldown Takeoff (UI) Test Plan
 
-Jira: HON-38419
-
 ## Application overview
 
 HCUI's Estimate detail page (`/estimate-takeoff`) is reached by
@@ -67,14 +65,13 @@ UI surfaces exercised by this test:
 - **Audit Trail grid** (`#auditTrailGrid`) — one row per takeoff event.
   Each cell is addressable by `[data-test-field="<column>"]` scoped
   inside `#auditTrailGrid` to avoid collision with identically-named
-  cells in the Estimate Items grid. Same surface and locator strategy
-  as HON-38253 / HON-38322 / HON-38340.
+  cells in the Estimate Items grid. Same surface and locator strategy.
 
 ### Backend flow
 
 The Commit click fires `POST /estimatelineitem/v1/{estimateId}/components/create`
 — confirmed during implementation; same endpoint as the text-search path
-(HON-38344) and the custom-item create flow (HON-38253 / HON-38322). The
+and the custom-item create flow. The
 response body carries the persisted `EstimateLineItem` whose `id` is
 captured for cleanup. The audit-trail grid records the resulting takeoff
 event as a new row.
@@ -119,8 +116,7 @@ test starts from a deterministic blank Estimate.
 
 2. Navigate to `/all-estimates` and wait for the
    `GET /estimatedata/estimateinfo/allEstimates` response
-   (deterministic "grid has fresh data" signal — same pattern as
-   HON-38253 / HON-38322 / HON-38340). Locate the seeded Estimate's
+   (deterministic "grid has fresh data" signal. Locate the seeded Estimate's
    row by its unique `<estimate name>` in the Name column. Double-click
    the Name cell using `BasePage.resilientDblClickRow`. The
    orchestration effect routes to `/estimate-takeoff` (or to
@@ -156,7 +152,7 @@ test starts from a deterministic blank Estimate.
    button (`#buttonAddItem`) to become enabled before proceeding.
 
 7. Register a `page.waitForResponse(...)` listener for the takeoff
-   create endpoint **before** clicking Takeoff — HON-38228
+   create endpoint **before** clicking Takeoff -
    race-prevention pattern. The Takeoff click itself only fires a GET
    against the catalog adapter (`getContentDetails`); the create POST
    fires when the user clicks Commit. Registering the listener here,
@@ -222,8 +218,7 @@ test starts from a deterministic blank Estimate.
   Derived columns (`netPrice`, `priceTotal`, `laborTotal`,
   `discountMultiplier`) are **not** asserted — their formulas shift
   between regions and locale formatting; verifying the count input is
-  sufficient to cover the takeoff flow (same rationale as HON-38253 /
-  HON-38322 / HON-38340).
+  sufficient to cover the takeoff flow.
 
 **Cleanup (afterEach)**
 
@@ -251,8 +246,7 @@ test starts from a deterministic blank Estimate.
   tab is out of scope.
 - **Derived audit-trail columns** (`netPrice`, `priceTotal`,
   `laborTotal`, `discountMultiplier`) — formula varies by region and
-  locale formatting; same rationale as HON-38253 / HON-38322 /
-  HON-38340.
+  locale formatting.
 - **Full WBS mapping verification** — exhaustive WBS value assertions are
   out of scope because values depend on the test customer's WBS forest and
   are not deterministic across environments. A stop-gap check that rendered

@@ -26,7 +26,11 @@ import { DrawingsPageCardVersionsComponent } from './versions/drawings-page-card
   },
   template: `
     <aside>
-      <input type="checkbox" [checked]="selectedDrawingIds().has(drawingId())" (change)="toggleDrawingSelection()" />
+      <input
+        type="checkbox"
+        [checked]="selectedDrawingIds().has(drawingId())"
+        (click)="onSelectionCheckboxClick($event)"
+      />
 
       <mep-drawings-page-card-thumbnail [drawingId]="drawingId()" />
     </aside>
@@ -60,10 +64,11 @@ export class DrawingsPageCardComponent {
 
   readonly isDigitalDrawing = computed(() => this.drawing().pngPath || this.drawing().imagePath);
 
-  toggleDrawingSelection() {
-    const drawingId = this.drawingId();
-    const selectedDrawingIds = new Set(this.selectedDrawingIds());
-    selectedDrawingIds.delete(drawingId) || selectedDrawingIds.add(drawingId);
-    this.drawingsFacade.setSelectedDrawingIds(selectedDrawingIds);
+  onSelectionCheckboxClick(ev: PointerEvent) {
+    if (ev.shiftKey) {
+      this.drawingsFacade.toggleRangeSelectionAcrossFilteredDrawings(this.drawingId());
+    } else {
+      this.drawingsFacade.toggleSelectedDrawing(this.drawingId());
+    }
   }
 }

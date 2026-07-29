@@ -518,7 +518,7 @@ describe('LegendProcessor', () => {
         expect(legendItemProcessor.generateLegendItems).toHaveBeenCalledWith(groups);
         expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
           active: true,
-          position: { top: -25, left: 100, angle: 0, scaleX: 1, scaleY: 1 },
+          position: { top: 25, left: 150, angle: 0, scaleX: 1, scaleY: 1 },
           sortItem: { property: 'quantity', direction: SORT_DIRECTION.Ascending },
         } as Legend);
       });
@@ -828,8 +828,8 @@ describe('LegendProcessor', () => {
           expect(legend.hidden).toEqual(false);
           expect(legend.counted).toEqual(true);
           expect(legend.subTargetCheck).toEqual(true);
-          expect(legend.left).toEqual(100);
-          expect(legend.top).toEqual(-25);
+          expect(legend.left).toEqual(150);
+          expect(legend.top).toEqual(25);
           expect(legend.originX).toEqual('left');
           expect(legend.originY).toEqual('top');
           expect(legend.angle).toEqual(0);
@@ -840,7 +840,7 @@ describe('LegendProcessor', () => {
 
           expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
             active: true,
-            position: { top: -25, left: 100, angle: 0, scaleX: 1, scaleY: 1 },
+            position: { top: 25, left: 150, angle: 0, scaleX: 1, scaleY: 1 },
             sortItem: { property: 'quantity', direction: SORT_DIRECTION.Ascending },
           } as Legend);
         });
@@ -968,7 +968,7 @@ describe('LegendProcessor', () => {
           );
           expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
             active: true,
-            position: { top: -25, left: 100, angle: 0, scaleX: 1, scaleY: 1 },
+            position: { top: 25, left: 150, angle: 0, scaleX: 1, scaleY: 1 },
             sortItem: { property: 'quantity', direction: SORT_DIRECTION.Ascending },
           } as Legend);
         });
@@ -1227,7 +1227,7 @@ describe('LegendProcessor', () => {
       await legendProcessor.toggleLegend(true, activeDrawing, annotationGroups, mepCanvas, getBackgroundCanvasTopLeft);
       expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
-        position: { top: -25, left: 100, angle: 0, scaleX: 1, scaleY: 1 },
+        position: { top: 25, left: 150, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
           direction: SORT_DIRECTION.Ascending,
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
@@ -1238,7 +1238,7 @@ describe('LegendProcessor', () => {
       await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing);
       expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
-        position: { top: -25, left: 100, angle: 0, scaleX: 1, scaleY: 1 },
+        position: { top: 25, left: 150, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
           direction: SORT_DIRECTION.Descending,
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
@@ -1249,7 +1249,7 @@ describe('LegendProcessor', () => {
       await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing);
       expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
-        position: { top: -25, left: 100, angle: 0, scaleX: 1, scaleY: 1 },
+        position: { top: 25, left: 150, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
           direction: SORT_DIRECTION.Ascending,
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
@@ -1267,7 +1267,7 @@ describe('LegendProcessor', () => {
       await legendProcessor.toggleLegend(true, activeDrawing, annotationGroups, mepCanvas, getBackgroundCanvasTopLeft);
       expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
-        position: { top: -25, left: 100, angle: 0, scaleX: 1, scaleY: 1 },
+        position: { top: 25, left: 150, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
           direction: SORT_DIRECTION.Ascending,
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
@@ -1278,7 +1278,7 @@ describe('LegendProcessor', () => {
       await legendProcessor.sortLegend('sortLegendEstimator_5', activeDrawing);
       expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
-        position: { top: -25, left: 100, angle: 0, scaleX: 1, scaleY: 1 },
+        position: { top: 25, left: 150, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
           direction: SORT_DIRECTION.Ascending,
           property: LEGEND_CONSTANTS.ESTIMATOR_PROPERTY,

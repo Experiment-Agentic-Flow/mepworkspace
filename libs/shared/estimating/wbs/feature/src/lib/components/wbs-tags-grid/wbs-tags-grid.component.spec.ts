@@ -549,7 +549,6 @@ describe('WbsTagsGridComponent', () => {
     });
   });
 
-
   describe('onRowMoved', () => {
     it('should forward the row-moved event emitted by mep-grid', (done) => {
       initializeComponent();

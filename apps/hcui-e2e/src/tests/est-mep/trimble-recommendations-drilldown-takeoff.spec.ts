@@ -19,14 +19,14 @@ import {
 } from '../../utils/audit-trail-assertions';
 
 /**
- * HON-38431 — Drill into the platform-seeded
+ *  — Drill into the platform-seeded
  * `Trimble Recommendations - Electrical` favourites root, take off the
  * first item that surfaces at the first-child-chain's leaf, and verify
  * the audit-trail row(s).
  *
- * Distinct from HON-38428 (`favorites-assembly-takeoff.spec.ts`), which
+ * Distinct from  (`favorites-assembly-takeoff.spec.ts`), which
  * exercises the Favourites tab against a **user-owned** favourites
- * list created via API. HON-38431:
+ * list created via API. :
  *
  *   - **Needs no API setup beyond the worker-shared estimate.** The
  *     two `Trimble Recommendations` roots are seeded by the platform
@@ -74,9 +74,9 @@ import {
  * Audit-trail verification depth
  *   Stable-subset on the parent row + positional children
  *   cardinality + per-child description match. Matches the
- *   HON-38428 (`favorites-assembly-takeoff.spec.ts`) shape rather
- *   than HON-38420's dynamic `verifyRowAgainstApi` — both passes
- *   are documented in the spec plan; HON-38431 uses the stable-
+ *    (`favorites-assembly-takeoff.spec.ts`) shape rather
+ *   than 's dynamic `verifyRowAgainstApi` — both passes
+ *   are documented in the spec plan;  uses the stable-
  *   subset path because the catalog item is **discovered at
  *   runtime** (`drillToFirstLeafFromRoot` doesn't know what
  *   it'll land on) and the dynamic per-field verifier needs a
@@ -86,10 +86,10 @@ import {
  *   this suite.
  *
  * Quantity values (length=10, count=5)
- *   Match HON-38420 / HON-38428 / HON-38421 / HON-38340 — the
+ *   Match  — the
  *   suite-wide "small but non-trivial" deterministic takeoff
- *   pair. Length is whole-numbered (HON-38420 explicitly
- *   exercises the decimal-precision path; HON-38431 does not
+ *   pair. Length is whole-numbered ( explicitly
+ *   exercises the decimal-precision path;  does not
  *   need to).
  */
 
@@ -107,7 +107,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
   let createdLineItemIds: readonly string[] | undefined;
   let estimateIdForCleanup: string | undefined;
 
-  // Defensive reset — see HON-38340 / HON-38420 / HON-38428 for the
+  // Defensive reset — see  for the
   // belt-and-braces rationale. A future test that throws before
   // assigning these vars cannot inherit a stale id set from a
   // previous test in the same worker.
@@ -124,7 +124,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
         // `console.error` rather than `console.warn` — CI dashboards
         // collapse warn lines but surface error lines. Cleanup failures
         // must be visible without failing the test result. Established
-        // suite convention; see HON-38340's afterEach for the full
+        // suite convention; see 's afterEach for the full
         // rationale.
         console.error(
           `[TrimbleRecommendationsDrilldownTakeoff] Failed to delete line ` +
@@ -183,7 +183,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
     // Worker-scoped `sharedTakeoffEstimate` could in theory carry
     // residue from a previous test in the same worker if its cleanup
     // failed; delta-comparison is more robust than asserting
-    // "rows after == 1". Mirrors HON-38340 / HON-38420.
+    // "rows after == 1". Mirrors .
     const auditTrailBefore = await estimatePage.openAuditTrailTab();
     const rowCountBefore = await auditTrailBefore.itemDescriptionCells.count();
 
@@ -210,13 +210,13 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
     await favoritesTab.selectFirstResult();
 
     // Step 6a — Register the source-correct commit-POST listener
-    // BEFORE the Takeoff click (HON-38228 race-prevention). The two
+    // BEFORE the Takeoff click ( race-prevention). The two
     // endpoints differ but both return an `IEstimateLineItem`-shaped
     // body so the post-await flow is unified.
     //
     // URL anchors
     //   Assembly: `/v1/<estimateId>/assemblies/create(?:\?|$)` — same
-    //     anchor as HON-38420 / HON-38421 / HON-38428. The `(?:\?|$)`
+    //     anchor as . The `(?:\?|$)`
     //     keeps the listener from matching any sibling POSTs that share
     //     the prefix.
     //   Library: `/v1/<estimateId>/components/create(?:\?|$)` — the
@@ -263,7 +263,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
       commitPanel = panel;
 
       // Probe the panel's enabled state. Branch fill exactly as
-      // HON-38420 does — covers Count-only, Length-only, and
+      //  does — covers Count-only, Length-only, and
       // Count & Length assemblies in one shape.
       const lengthEnabled = await panel.isLengthEnabled();
       const countEnabled = await panel.isCountEnabled();
@@ -282,7 +282,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
 
       // Fill length first (when enabled) so a single coalesced
       // calculate-price-labor debounced effect fires for both edits
-      // — HON-38420 / HON-38340 rationale.
+      // —  rationale.
       if (lengthEnabled) {
         await panel.fillLength(assemblyLength);
         filledLength = Number(assemblyLength);
@@ -370,7 +370,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
     // path and empty for the library path. The `Set<string>` shape
     // dedupes against a partial-failure scenario where the same id
     // appears twice (e.g. orchestrator retry that wrote the parent
-    // twice into the response). Identical pattern to HON-38421's
+    // twice into the response). Identical pattern to 's
     // `stashIdsForCleanup`.
     const childrenRaw = Array.isArray(created.children) ? (created.children as readonly Record<string, unknown>[]) : [];
     const childIds = childrenRaw
@@ -398,7 +398,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
     // Row-count delta — at least one new row. Asserting a delta
     // guards against a stale row left over from a failed
     // previous-run cleanup masking a missing new row. Mirrors
-    // HON-38340 / HON-38420.
+    // .
     await expect
       .poll(async () => auditTrail.itemDescriptionCells.count(), {
         timeout: 30_000,
@@ -428,7 +428,7 @@ test.describe('Trimble Recommendations Drilldown Takeoff (UI)', () => {
     // there's nothing to expand.
     if (resultSource === 'TrimbleAssemblies') {
       // Explicit assertion BEFORE delegating to the helper —
-      // matches HON-38428's structural fix from the four-lens
+      // matches 's structural fix from the four-lens
       // pre-push review (a zero-children Assembly takeoff is a
       // regression for the Recommendations catalog, never an
       // edge case, and silently passing on it would defeat the

@@ -45,7 +45,7 @@ export class ElectricalDomainAuthInterceptor implements HttpInterceptor {
     if (token) {
       const authReq = req.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
       return next.handle(authReq).pipe(
-        tap((httpEvent) => console.log("HttpEvent", httpEvent)),
+        tap((httpEvent) => console.log('HttpEvent', httpEvent)),
         retry(retryConfig),
         catchError((error: HttpErrorResponse) => {
           if (error.status === 401) {

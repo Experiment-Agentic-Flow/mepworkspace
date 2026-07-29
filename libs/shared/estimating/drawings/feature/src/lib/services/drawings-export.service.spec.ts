@@ -29,7 +29,15 @@ describe('DrawingsExportService', () => {
     order: 1,
     isConverting: false,
     createdDate: '2026-07-22T10:30:00Z',
-    scale: { id: 'scale-1', name: '1/4" = 1\'', screenLength: 1, screenLengthUoM: 'Inches', drawingLength: 48, drawingUoM: { isMetric: false, UnitOfMeasure: 'Inches', id: '1', name: 'Inches', abbreviation: 'in' }, scaleType: 0 },
+    scale: {
+      id: 'scale-1',
+      name: '1/4" = 1\'',
+      screenLength: 1,
+      screenLengthUoM: 'Inches',
+      drawingLength: 48,
+      drawingUoM: { isMetric: false, UnitOfMeasure: 'Inches', id: '1', name: 'Inches', abbreviation: 'in' },
+      scaleType: 0,
+    },
     detectedScaleName: '',
     isScaleDetectionVerified: false,
     isDigitalDrawing: true,
@@ -61,10 +69,7 @@ describe('DrawingsExportService', () => {
     });
 
     TestBed.configureTestingModule({
-      providers: [
-        DrawingsExportService,
-        { provide: TranslocoService, useValue: transloco },
-      ],
+      providers: [DrawingsExportService, { provide: TranslocoService, useValue: transloco }],
     });
 
     service = TestBed.inject(DrawingsExportService);
@@ -179,10 +184,7 @@ describe('DrawingsExportService', () => {
     it('should generate filename with job name when provided', async () => {
       await service.exportToExcel([mockDrawing], 'My Project');
 
-      expect(saveAs).toHaveBeenCalledWith(
-        expect.any(Blob),
-        'My Project - Drawings List.xlsx'
-      );
+      expect(saveAs).toHaveBeenCalledWith(expect.any(Blob), 'My Project - Drawings List.xlsx');
     });
 
     it('should call saveAs with correct MIME type', async () => {
