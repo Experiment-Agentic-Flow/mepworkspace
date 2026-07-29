@@ -96,14 +96,10 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
     this.quantityTakeoffGridsCoordinatorService.itemsSelected$
       .pipe(
         map((selectedParents) => selectedParents.find((parent) => parent.itemId === this.parentId)),
+        filter((currentParentSelection): currentParentSelection is ItemSelection => !!currentParentSelection),
         takeUntilDestroyed()
       )
       .subscribe((currentParentSelection) => {
-        // Skip if this parent isn't in the emission (let onSelectionChanged handle local changes)
-        if (currentParentSelection === undefined) {
-          return;
-        }
-
         this.isParentSelected.set(currentParentSelection.isSelected);
 
         if (currentParentSelection.isSelected) {
@@ -286,11 +282,8 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
     const selectedRows = this.quantityTakeoffManagerFacade.selectedRows();
     const parentRowSelected = selectedRows.some((row) => row.id === this.parentId);
 
-    // Select all if parent is selected (local state or facade fallback for first expand)
     if (this.isParentSelected() || parentRowSelected) {
-      if (!this.isParentSelected() && parentRowSelected) {
-        this.isParentSelected.set(true);
-      }
+      this.isParentSelected.set(true);
       this.elementGrid.dxGrid.instance.selectAll();
       return;
     }
