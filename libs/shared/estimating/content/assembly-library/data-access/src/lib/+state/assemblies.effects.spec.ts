@@ -45,6 +45,7 @@ import { ItemConverterFactoryService } from '../services/item-converter-factory.
 import { AssembliesContentSearchProviders } from '../services/assemblies-content-search-providers';
 import { assembliesQuery } from './assemblies.selectors';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 
 describe('AssembliesEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -53,6 +54,7 @@ describe('AssembliesEffects', () => {
   let trimbleContentExplorerApi: TrimbleContentExplorerApi;
   let itemConverterFactoryService: ItemConverterFactoryService;
   let assembliesContentSearchProviders: AssembliesContentSearchProviders;
+  let contentListManagementService: ContentListManagementService;
 
   const mepAuthenticateFacadeStub = <MepAuthenticateFacade>{
     sessionToken$: of({ name: 'sessionTokenName', accessToken: 'accessToken' }),
@@ -102,6 +104,7 @@ describe('AssembliesEffects', () => {
         provideMockStore(),
         { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
         { provide: ContentListManagerService, useFactory: () => MockService(ContentListManagerService) },
+        { provide: ContentListManagementService, useFactory: () => MockService(ContentListManagementService) },
         { provide: MepToastService, useValue: MockService(MepToastService) },
         { provide: Router, useFactory: () => router },
         {
@@ -2093,51 +2096,132 @@ describe('AssembliesEffects', () => {
       });
     });
 
-    describe('selectedAssembly', () => {
-      it(`should check if designation is selected and is in use and dispatch a isDesignationInUseSuccess action`, () => {
+    describe('loadDesignations$', () => {
+      it('should dispatch loadDesignationsSuccess after loading descendants and designations', () => {
         const assembliesService = TestBed.inject(AssembliesService);
-        jest.spyOn(assembliesService, 'isDesignationInUse').mockReturnValue(of(true));
+        const contentListManagementService = TestBed.inject(ContentListManagementService);
+        const store = TestBed.inject(MockStore);
         const subject = TestBed.inject(AssembliesEffects);
 
-        // Act
-        const assembly = {
-          id: '123456',
-          category: AssemblyCategory.Designation,
-        } as Assembly;
+        store.overrideSelector(assembliesQuery.getIsOrderedContentShown, true);
+
+        const descendantIds = ['child-1', 'child-2'];
+
+        const designationsResponse = {
+          designations: [
+            {
+              id: 'design-1',
+              key: 'D1',
+              description: 'Designation 1',
+              created: '2026-07-20T10:00:00.000Z',
+              modified: '2026-07-20T10:00:00.000Z',
+              assemblyType: AssemblyType.Count,
+              assemblyCategory: AssemblyCategory.Designation,
+              inUse: true,
+            },
+          ],
+          selectedListInUse: true,
+        };
+
+        jest
+          .spyOn(contentListManagementService, 'getDescendantsListIds')
+          .mockReturnValue(of(descendantIds));
+
+        const getDesignationsSpy = jest
+          .spyOn(assembliesService, 'getDesignations')
+          .mockReturnValue(of(designationsResponse as any));
+
         actions$ = hot('-a', {
-          a: AssembliesActions.selectAssembly({ assembly: assembly }),
+          a: AssembliesActions.loadDesignations({ listId: 'list-1' }),
         }) as any;
 
-        // Assert
-        expect(subject.selectedAssembly$).toSatisfyOnFlush(() => {
-          expect(subject.selectedAssembly$).toBeObservable(
+        expect(subject.loadDesignations$).toSatisfyOnFlush(() => {
+          expect(subject.loadDesignations$).toBeObservable(
             hot('-a', {
-              a: AssembliesActions.isDesignationInUseSuccess({ inUse: true }),
+              a: AssembliesActions.loadDesignationsSuccess({
+                assemblies: [
+                  {
+                    id: 'design-1',
+                    key: 'D1',
+                    description: 'Designation 1',
+                    created: new Date('2026-07-20T10:00:00.000Z'),
+                    modified: new Date('2026-07-20T10:00:00.000Z'),
+                    assemblyType: AssemblyType.Count,
+                    category: AssemblyCategory.Designation,
+                    inUse: true,
+                  } as Assembly,
+                ],
+                selectedListInUse: true,
+              }),
             })
           );
-          expect(assembliesService.isDesignationInUse).toHaveBeenCalledWith('123456');
+
+          expect(contentListManagementService.getDescendantsListIds).toHaveBeenCalledWith('list-1');
+          expect(getDesignationsSpy).toHaveBeenCalledWith('list-1', descendantIds, 'orderKey');
         });
       });
 
-      it(`should not call isDesignationInUse if assembly is selected`, () => {
+      it('should dispatch loadDesignationsSuccess with an empty collection when the API returns no designations', () => {
         const assembliesService = TestBed.inject(AssembliesService);
-        jest.spyOn(assembliesService, 'isDesignationInUse').mockReturnValue(of(true));
+        const contentListManagementService = TestBed.inject(ContentListManagementService);
+        const store = TestBed.inject(MockStore);
         const subject = TestBed.inject(AssembliesEffects);
 
-        // Act
-        const assembly = {
-          id: '123456',
-          category: AssemblyCategory.Assembly,
-        } as Assembly;
+        store.overrideSelector(assembliesQuery.getIsOrderedContentShown, false);
+
+        jest
+          .spyOn(contentListManagementService, 'getDescendantsListIds')
+          .mockReturnValue(of([]));
+
+        jest.spyOn(assembliesService, 'getDesignations').mockReturnValue(
+          of({
+            selectedListInUse: false,
+          } as any)
+        );
+
         actions$ = hot('-a', {
-          a: AssembliesActions.selectAssembly({ assembly: assembly }),
+          a: AssembliesActions.loadDesignations({ listId: 'list-1' }),
         }) as any;
 
-        // Assert
-        expect(subject.selectedAssembly$).toSatisfyOnFlush(() => {
-          expect(subject.selectedAssembly$).toBeObservable(hot('-|'));
-          expect(assembliesService.isDesignationInUse).not.toHaveBeenCalledWith('123456');
+        expect(subject.loadDesignations$).toBeObservable(
+          hot('-a', {
+            a: AssembliesActions.loadDesignationsSuccess({
+              assemblies: [],
+              selectedListInUse: false,
+            }),
+          })
+        );
+      });
+
+      it('should dispatch loadDesignationsFailure on error', () => {
+        const assembliesService = TestBed.inject(AssembliesService);
+        const contentListManagementService = TestBed.inject(ContentListManagementService);
+        const store = TestBed.inject(MockStore);
+        const subject = TestBed.inject(AssembliesEffects);
+
+        store.overrideSelector(assembliesQuery.getIsOrderedContentShown, false);
+
+        jest
+          .spyOn(contentListManagementService, 'getDescendantsListIds')
+          .mockReturnValue(of(['child-1']));
+
+        const errorResponse = new HttpErrorResponse({
+          error: '404 error',
+          status: 404,
+          statusText: 'Not Found',
         });
+
+        jest.spyOn(assembliesService, 'getDesignations').mockReturnValue(cold('#', null, errorResponse));
+
+        actions$ = hot('-a', {
+          a: AssembliesActions.loadDesignations({ listId: 'list-1' }),
+        }) as any;
+
+        expect(subject.loadDesignations$).toBeObservable(
+          hot('-a', {
+            a: AssembliesActions.loadDesignationsFailure({ error: errorResponse }),
+          })
+        );
       });
     });
   });

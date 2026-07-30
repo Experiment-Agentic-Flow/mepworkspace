@@ -327,4 +327,35 @@ describe('AssembliesService', () => {
       expect(result).toBeTruthy();
     });
   });
+
+  describe('getDesignations', () => {
+    it('should get designations for a list and its descendants', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const result = [];
+      assembliesService.getDesignations('listId', ["decendent1", "decendent2"], 'orderKey').subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne(
+        'http://assemblies.service/designations?listId=listId&descendantListIds=decendent1&descendantListIds=decendent2&orderBy=orderKey'
+      );
+
+      request.flush({
+        designations: [
+          {
+            id: 'designation1',
+            key: 'D1',
+            description: 'Designation 1',
+            created: '2026-07-20T00:00:00Z',
+            modified: '2026-07-20T00:00:00Z',
+            assemblyType: 'Count',
+            assemblyCategory: 'Designation',
+          },
+        ],
+        selectedListInUse: true,
+      });
+      expect(request.request.method).toEqual('GET');
+      expect(result.length).toEqual(1);
+    });
+  });
 });

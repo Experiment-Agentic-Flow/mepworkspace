@@ -30,6 +30,7 @@ export interface AssembliesState {
   showOrderedContent: boolean;
   assemblyOrchestrationRequest?: AssemblyOrchestrationRequest;
   selectedDesignationInUse: boolean;
+  selectedListInUse: boolean;
 }
 
 export interface AssembliesPartialState {
@@ -51,7 +52,8 @@ export const initialState: AssembliesState = {
   splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
   showOrderedContent: false,
   assemblyOrchestrationRequest: undefined,
-  selectedDesignationInUse: undefined,
+  selectedDesignationInUse: false,
+  selectedListInUse: false,
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -175,7 +177,7 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.selectAssembly, (state, action) => ({
     ...state,
     selectedAssembly: action.assembly,
-    selectedDesignationInUse: action.assembly ? state.selectedDesignationInUse : undefined,
+    selectedDesignationInUse: action.assembly?.inUse ?? false,
   })),
   on(AssembliesActions.deleteAssemblyItem, (state, action) => {
     const assemblyItemsWithoutDeleted: AssemblyItemUi[] = state.assemblyItems.filter((item) => item.id !== action.id);
@@ -403,10 +405,13 @@ const assembliesReducer = createReducer(
     ...state,
     showOrderedContent: true,
   })),
-  on(AssembliesActions.isDesignationInUseSuccess, (state, action) => ({
+  on(AssembliesActions.loadDesignationsSuccess, (state, action) => ({
     ...state,
-    selectedDesignationInUse: action.inUse,
-  }))
+    assemblies: action.assemblies,
+    selectedListInUse: action.selectedListInUse,
+    isSpinnerVisible: false,
+    assembliesLoaded: true,
+  })),
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {
