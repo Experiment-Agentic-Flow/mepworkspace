@@ -13,6 +13,9 @@
 
         <mep-segmented-toggle-button
           class="segmented-toggle-button"
+          [attr.data-test-id]="
+            isReviewingOnDrawing() ? 'toggleToAutoCountReviewInGrid' : 'toggleToAutoCountReviewOnDrawing'
+          "
           [isActive]="isReviewingOnDrawing()"
           [leftIcon]="'assets/estimation/images/grid-view.svg'"
           [activeTooltip]="t('reviewInGridButtonTootltip')"
