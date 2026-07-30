@@ -43,7 +43,11 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void CreateNewSecondaryAutoCountSearchAreaWithParameters(RectangleCoords secondarySearchxyCoords, string secondarySearchName, string rotationOption)
     {
       _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
-      _graphicalTakeoffAutoCountPage.ClickReviewInGridButton();
+
+      if (!_graphicalTakeoffAutoCountPage.IsReviewInGridDisplayed())
+      {
+        _graphicalTakeoffAutoCountPage.ClickReviewInGridButton();
+      }
       _graphicalTakeoffAutoCountPage.ClickSecondarySearchIcon();
       _graphicalTakeoffAutoCountPage.WaitForInvisibilityOfPrimarySearchResultsModal();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
