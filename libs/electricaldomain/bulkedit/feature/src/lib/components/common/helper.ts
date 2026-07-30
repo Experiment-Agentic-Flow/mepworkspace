@@ -87,12 +87,18 @@ export function createCalculatedNumericFilterExpression(valueResolver: (rowData:
       const v = valueResolver(rowData);
       if (v == null) return false;
       switch (selectedFilterOperation) {
-        case '<': return v < filterValue;
-        case '<=': return v <= filterValue;
-        case '>': return v > filterValue;
-        case '>=': return v >= filterValue;
-        case '<>': return v !== filterValue;
-        default: return v === filterValue;
+        case '<':
+          return v < filterValue;
+        case '<=':
+          return v <= filterValue;
+        case '>':
+          return v > filterValue;
+        case '>=':
+          return v >= filterValue;
+        case '<>':
+          return v !== filterValue;
+        default:
+          return v === filterValue;
       }
     };
   };

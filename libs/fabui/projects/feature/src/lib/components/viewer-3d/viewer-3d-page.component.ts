@@ -5,7 +5,11 @@ import { catchError, map, of, switchMap } from 'rxjs';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { featureScopeFactory } from '../../transloco.scope';
-import { FabuiPanelToolbarLayoutComponent, FabuiModusWcModal, type ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
+import {
+  FabuiPanelToolbarLayoutComponent,
+  FabuiModusWcModal,
+  type ToolbarToolId,
+} from '@hcworkspace/fabui/shared/common/ui';
 import { ModusWcButton, ModusWcIcon, ModusWcSwitch } from '@trimble-oss/moduswebcomponents-angular';
 import { AssemblyCreationFormComponent } from '@hcworkspace/fabui/assemblies/feature';
 import {
@@ -84,7 +88,7 @@ export class Viewer3DPageComponent {
   private readonly workPackagesFacade = inject(WorkPackagesFacade);
   private readonly toastService = inject(MepToastService);
   private readonly translocoService = inject(TranslocoService);
-  readonly projectId = toSignal(this.route.params.pipe(map(p => p['projectId'] ?? null)), { initialValue: null });
+  readonly projectId = toSignal(this.route.params.pipe(map((p) => p['projectId'] ?? null)), { initialValue: null });
   //--- modelId from URL query params - passed to project-models-list as initial loaded state
   readonly initialLoadedModelIds = toSignal(
     this.route.queryParamMap.pipe(
@@ -208,9 +212,7 @@ export class Viewer3DPageComponent {
 
     effect(() => {
       const selectedParts = this.formSelectedParts();
-      const partIds = selectedParts
-        .map((part) => part.partId)
-        .filter((partId): partId is string => !!partId);
+      const partIds = selectedParts.map((part) => part.partId).filter((partId): partId is string => !!partId);
 
       this.assembliesFacade.setSelectedParts(partIds);
     });
@@ -241,33 +243,25 @@ export class Viewer3DPageComponent {
       .pipe(takeUntilDestroyed())
       .subscribe(({ error }) => this.createAssemblyError.set(error));
 
-    this.assembliesFacade.createAssemblySuccess$
-      .pipe(takeUntilDestroyed())
-      .subscribe(({ assembly }) => {
-        this.hideAssembliesCreateForm();
-        this.toastService.success(
-          this.translocoService.translate('projects.viewer3d.toast.assemblyCreated', { name: assembly.name }),
-          'toastSuccess-assemblyCreated'
-        );
-      });
+    this.assembliesFacade.createAssemblySuccess$.pipe(takeUntilDestroyed()).subscribe(({ assembly }) => {
+      this.hideAssembliesCreateForm();
+      this.toastService.success(
+        this.translocoService.translate('projects.viewer3d.toast.assemblyCreated', { name: assembly.name }),
+        'toastSuccess-assemblyCreated'
+      );
+    });
 
-    this.assembliesFacade.updateAssemblySuccess$
-      .pipe(takeUntilDestroyed())
-      .subscribe(({ assembly }) => {
-        this.hideAssembliesCreateForm();
-        this.toastService.success(
-          this.translocoService.translate('projects.viewer3d.toast.assemblyUpdated', { name: assembly.name }),
-          'toastSuccess-assemblyUpdated'
-        );
-      });
+    this.assembliesFacade.updateAssemblySuccess$.pipe(takeUntilDestroyed()).subscribe(({ assembly }) => {
+      this.hideAssembliesCreateForm();
+      this.toastService.success(
+        this.translocoService.translate('projects.viewer3d.toast.assemblyUpdated', { name: assembly.name }),
+        'toastSuccess-assemblyUpdated'
+      );
+    });
 
-    this.assembliesFacade.updateAssemblyFailure$
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => {
-        this.createAssemblyError.set(
-          this.translocoService.translate('projects.viewer3d.errorModal.updateFailed')
-        );
-      });
+    this.assembliesFacade.updateAssemblyFailure$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.createAssemblyError.set(this.translocoService.translate('projects.viewer3d.errorModal.updateFailed'));
+    });
   }
 
   dismissCreateAssemblyError(): void {
@@ -431,11 +425,17 @@ export class Viewer3DPageComponent {
               this.pickString(parts, ['partId', 'PartId', 'itemNumber', 'id']) ?? this.shortGuid(entity.guid),
             rawMaterial:
               this.pickString(parts, [
-                'material', 'Material',
-                'materialName', 'MaterialName',
-                'materialSpecification', 'MaterialSpecification',
-                'structuralMaterial', 'StructuralMaterial', 'Structural Material',
-                'corsaMaterial', 'CorsaMaterial',
+                'material',
+                'Material',
+                'materialName',
+                'MaterialName',
+                'materialSpecification',
+                'MaterialSpecification',
+                'structuralMaterial',
+                'StructuralMaterial',
+                'Structural Material',
+                'corsaMaterial',
+                'CorsaMaterial',
               ]) ?? null,
             sizeLabel: this.pickString(parts, ['size', 'nominalSize', 'diameter']) ?? null,
             lengthLabel: this.normalizeLengthLabel(this.pickString(parts, ['length', 'cutLength', 'Length'])),
@@ -641,11 +641,7 @@ export class Viewer3DPageComponent {
     }
 
     const point = value as Record<string, unknown>;
-    return (
-      typeof point['x'] === 'number' &&
-      typeof point['y'] === 'number' &&
-      typeof point['z'] === 'number'
-    );
+    return typeof point['x'] === 'number' && typeof point['y'] === 'number' && typeof point['z'] === 'number';
   }
 
   private shortGuid(guid: string): string {
@@ -660,5 +656,4 @@ export class Viewer3DPageComponent {
   private isScalar(value: unknown): value is string | number | boolean {
     return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean';
   }
-
 }

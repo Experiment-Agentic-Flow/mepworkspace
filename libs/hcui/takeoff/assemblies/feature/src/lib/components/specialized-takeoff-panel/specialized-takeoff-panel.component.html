@@ -26,7 +26,9 @@
                 >
                   <div *dxTemplate="let item of 'title'">
                     <div class="stage-title-row">
-                      <span class="step-badge" [style.--step-badge-color]="getStepBadgeColor(item.key)">{{ item.key + 1 }}</span>
+                      <span class="step-badge" [style.--step-badge-color]="getStepBadgeColor(item.key)">{{
+                        item.key + 1
+                      }}</span>
                       <span>{{ item.title }}</span>
                     </div>
                   </div>

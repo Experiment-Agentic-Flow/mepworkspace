@@ -1,12 +1,10 @@
 # EstMep - Graphical Trade Service Item Takeoff (UI) Test Plan
 
-Jira: HON-38496
-
 ## Application overview
 
 This test plan documents the end-to-end verification strategy for taking off a count-based Trade Service catalog item graphically inside the drawing canvas area.
 
-Where traditional create flows (`HON-38344`) drive quantity values synchronously via input forms on the Library Takeoff panel, this scenario exercises an asynchronous, annotation-driven workflow where user click-actions directly determine the resulting line-item count metric.
+Where traditional create flows (``) drive quantity values synchronously via input forms on the Library Takeoff panel, this scenario exercises an asynchronous, annotation-driven workflow where user click-actions directly determine the resulting line-item count metric.
 
 UI surface used by this test:
 

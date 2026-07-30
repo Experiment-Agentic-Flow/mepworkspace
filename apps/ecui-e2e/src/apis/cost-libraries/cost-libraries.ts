@@ -67,7 +67,7 @@ export interface ICreateCostLibraryItemRequest {
 }
 
 interface IJsonPatchItem {
-  op: "add" | "replace" | "remove" | "move";
+  op: 'add' | 'replace' | 'remove' | 'move';
   path: string;
   value?: unknown;
   from?: string;
@@ -87,10 +87,10 @@ export class CostLibraries {
   private readonly apiBaseUrl: string;
 
   /** Path prefix for the cost libraries collection. */
-  private readonly librariesPath = "/costlibraries/libraries";
+  private readonly librariesPath = '/costlibraries/libraries';
 
   /** Path prefix for system cost types. */
-  private readonly costTypesPath = "/costlibraries/costtypes";
+  private readonly costTypesPath = '/costlibraries/costtypes';
 
   /**
    * Path prefix for the cost library items collection.
@@ -133,21 +133,15 @@ export class CostLibraries {
    * @param options - Optional creation flags.
    * @returns The server-assigned identifier of the created library.
    */
-  async createCostLibrary(
-    name: string,
-    options?: { isOnline?: boolean }
-  ): Promise<string> {
+  async createCostLibrary(name: string, options?: { isOnline?: boolean }): Promise<string> {
     const payload: ICreateCostLibraryRequest = {
       name,
       isOnline: options?.isOnline ?? true,
     };
-    const response = await this.request.post(
-      `${this.apiBaseUrl}${this.librariesPath}`,
-      {
-        headers: this.authHeaders,
-        data: payload,
-      }
-    );
+    const response = await this.request.post(`${this.apiBaseUrl}${this.librariesPath}`, {
+      headers: this.authHeaders,
+      data: payload,
+    });
     await this.assertOk(response, `POST ${this.librariesPath}`);
     const body = (await response.json()) as Partial<ICostLibrary>;
     if (!body.id) {
@@ -169,19 +163,17 @@ export class CostLibraries {
    * @param request - Item payload to create.
    * @returns Created item document including server-assigned id.
    */
-  async createCostLibraryItem(
-    request: ICreateCostLibraryItemRequest
-  ): Promise<ICostLibraryItem> {
+  async createCostLibraryItem(request: ICreateCostLibraryItemRequest): Promise<ICostLibraryItem> {
     const payload: ICreateCostLibraryItemRequest = {
-      takeoffUnit: "",
-      keyQuantityType: "",
-      partNumber: "",
-      priceCode: "",
-      note: "",
-      memo: "",
-      imageId: "",
-      imageName: "",
-      formulaId: "",
+      takeoffUnit: '',
+      keyQuantityType: '',
+      partNumber: '',
+      priceCode: '',
+      note: '',
+      memo: '',
+      imageId: '',
+      imageName: '',
+      formulaId: '',
       costs: {},
       workBreakDownIds: {},
       isAssemblyHeader: false,
@@ -190,13 +182,10 @@ export class CostLibraries {
       ...request,
     };
 
-    const response = await this.request.post(
-      `${this.apiBaseUrl}${this.itemsPath}/`,
-      {
-        headers: this.authHeaders,
-        data: payload,
-      }
-    );
+    const response = await this.request.post(`${this.apiBaseUrl}${this.itemsPath}/`, {
+      headers: this.authHeaders,
+      data: payload,
+    });
     await this.assertOk(response, `POST ${this.itemsPath}`);
 
     const body = (await response.json()) as Partial<ICostLibraryItem>;
@@ -212,21 +201,15 @@ export class CostLibraries {
 
   async patchCostLibraryItem(id: string, patch: IJsonPatchItem[]): Promise<void> {
     const itemPath = `${this.itemsPath}/${encodeURIComponent(id)}`;
-    const response = await this.request.patch(
-      `${this.apiBaseUrl}${itemPath}`,
-      {
-        headers: this.authHeaders,
-        data: patch,
-      }
-    );
+    const response = await this.request.patch(`${this.apiBaseUrl}${itemPath}`, {
+      headers: this.authHeaders,
+      data: patch,
+    });
     await this.assertOk(response, `PATCH ${itemPath}`);
   }
 
   async getAllCostTypes(): Promise<ICostType[]> {
-    const response = await this.request.get(
-      `${this.apiBaseUrl}${this.costTypesPath}`,
-      { headers: this.authHeaders }
-    );
+    const response = await this.request.get(`${this.apiBaseUrl}${this.costTypesPath}`, { headers: this.authHeaders });
     await this.assertOk(response, `GET ${this.costTypesPath}`);
     return (await response.json()) as ICostType[];
   }
@@ -240,20 +223,17 @@ export class CostLibraries {
   async activateCostLibrary(id: string): Promise<void> {
     const patch: IJsonPatchItem[] = [
       {
-        op: "replace",
-        path: "/isOnline",
+        op: 'replace',
+        path: '/isOnline',
         value: true,
       },
     ];
 
     const path = `${this.librariesPath}/${encodeURIComponent(id)}`;
-    const response = await this.request.patch(
-      `${this.apiBaseUrl}${path}`,
-      {
-        headers: this.authHeaders,
-        data: patch,
-      }
-    );
+    const response = await this.request.patch(`${this.apiBaseUrl}${path}`, {
+      headers: this.authHeaders,
+      data: patch,
+    });
     await this.assertOk(response, `PATCH ${path}`);
   }
 

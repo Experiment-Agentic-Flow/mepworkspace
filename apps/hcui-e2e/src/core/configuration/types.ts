@@ -249,7 +249,7 @@ export interface IEstimateLineItem {
  * groups) from an estimate.
  *
  * Used by the line-item cleanup helper that backs the audit-trail-driven
- * Step 7 of HON-38253. Always include matching annotationGroupIdList
+ * Step 7 of . Always include matching annotationGroupIdList
  * entries (or empty arrays) so the saga can clean up annotations.
  */
 export interface IDeleteLineItemsRequest {
@@ -511,7 +511,7 @@ export interface ICreateScaleRequest {
  * Used by the seed spec to poll
  * `GET /drawings/drawing/list/{estimateId}` until the freshly-uploaded
  * drawing reaches `Complete` (`2`). `NewVersion` (`3`) is the post-edit
- * state and is not exercised by HON-38503's seed.
+ * state and is not exercised by 's seed.
  */
 export const DRAWING_STATUS_NONE = 0;
 export const DRAWING_STATUS_IN_PROGRESS = 1;
@@ -620,11 +620,11 @@ export interface IDocumentToConvert {
    * — see `add-drawings-without-connect.component.ts:46-48` and
    * `drawing-grid.component.ts:839-843`). Sending an empty string
    * `""` causes the conversion service to silently park the job
-   * (root cause of HON-38503's initial "status=None forever" hang).
+   * (root cause of 's initial "status=None forever" hang).
    */
   readonly connectFileId: string | null;
   /**
-   * `0` = No, `1` = YesImperial, `2` = YesMetric. The HON-38503 seed
+   * `0` = No, `1` = YesImperial, `2` = YesMetric. The  seed
    * uses `0` to keep conversion output deterministic (auto-detection
    * has been observed to flake on minimal placeholder PDFs).
    */
@@ -833,7 +833,7 @@ export interface IEnvironmentConfiguration {
   layersApiBaseUrl?: string;
   /**
    * Estimate id of the single, persistent graphical-takeoff estimate
-   * that all canvas-based tests share (HON-38503). It carries a
+   * that all canvas-based tests share. It carries a
    * converted drawing + calibrated scale provisioned ONCE per
    * environment by `drawing-seed.spec.ts`; every graphical takeoff
    * test then opens this same estimate, annotates, commits, and

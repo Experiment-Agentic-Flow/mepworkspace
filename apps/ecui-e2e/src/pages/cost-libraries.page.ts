@@ -132,20 +132,14 @@ export class CostLibrariesPage extends BasePage {
   }
 
   async openLibraryByName(name: string): Promise<void> {
-    const card = this.page
-      .locator('#cost-library-tile-view-card')
-      .filter({ hasText: name })
-      .first();
+    const card = this.page.locator('#cost-library-tile-view-card').filter({ hasText: name }).first();
     await card.locator('#cost-library-card-default-image').click();
     await this.waitForDetailPageNavigation();
     await this.waitForReady();
   }
 
   async expectItemVisible(itemText: string): Promise<void> {
-    const itemInList = this.page
-      .locator('#items-list')
-      .getByText(itemText, { exact: true })
-      .first();
+    const itemInList = this.page.locator('#items-list').getByText(itemText, { exact: true }).first();
     await expect(itemInList).toBeVisible({ timeout: READY_TIMEOUT_MS });
   }
 }

@@ -653,10 +653,10 @@ describe('BulkEdit Reducer', () => {
         batchApplyDistributionBoardsError: 'old error',
         batchApplyDistributionBoardsResponse: { success: true } as any, // mocked response
       };
-      
-      const action = BulkEditActions.batchApplyDistributionBoards({ 
-        projectId: 'proj-1', 
-        proposedStates: [] 
+
+      const action = BulkEditActions.batchApplyDistributionBoards({
+        projectId: 'proj-1',
+        proposedStates: [],
       });
 
       // Act
@@ -676,7 +676,7 @@ describe('BulkEdit Reducer', () => {
         batchApplyingDistributionBoards: true,
         modifiedDistributionBoardIds: ['db-1', 'db-2'],
       };
-      
+
       const action = BulkEditActions.batchApplyDistributionBoardsSuccess({ response });
 
       // Act
@@ -694,9 +694,9 @@ describe('BulkEdit Reducer', () => {
         ...initialBulkEditState,
         batchApplyingDistributionBoards: true,
       };
-      
-      const action = BulkEditActions.batchApplyDistributionBoardsFailure({ 
-        error: 'Apply failed for distribution boards' 
+
+      const action = BulkEditActions.batchApplyDistributionBoardsFailure({
+        error: 'Apply failed for distribution boards',
       });
 
       // Act

@@ -1,10 +1,8 @@
 # EstMep — Graphical Takeoff Foundation Test Plan
 
-> JIRA: **HON-38503** — Graphical Takeoff Prework
-> Branch: `feature/HON-38503`
+> Graphical Takeoff Prework
 > Type: Enablement / Test infrastructure (no end-user acceptance criteria)
-> Blocks: HON-38489, HON-38490, HON-38492 … HON-38514 (every graphical takeoff
-> scenario in the Graphical Takeoff epic)
+> Blocks: (every graphical takeoff scenario in the Graphical Takeoff epic)
 >
 > **Status (2026-06-04): BLOCKED — needs backend support.** Client-side seed
 > is correct (payload contracts aligned with product code, polling logic
@@ -41,7 +39,7 @@ by ~25, so this enablement story lands the shared building blocks once:
    correctly before any real scenario consumes it, and that the cleanup
    path actually returns the shared estimate to baseline between tests.
 
-After HON-38503 lands, each downstream ticket (HON-38489 etc.) only has to:
+After it lands, each downstream ticket only has to:
 pick a takeoff method, draw the annotation, commit, assert the
 audit-trail, and copy the smoke test's `afterEach` cleanup block — exactly
 the same shape as today's grid-based takeoff specs.
@@ -298,7 +296,7 @@ server-side.
 ### Out of scope (explicit)
 
 - **No audit-trail verification** — that belongs in the downstream
-  scenario tickets (HON-38489 etc.).
+  scenario tickets.
 - **No multi-page PDF** — the seed uses a single-page PDF; multi-page is
   a follow-up if/when a scenario needs it.
 - **No UI-side calibration workflow test** — scale is applied via API in

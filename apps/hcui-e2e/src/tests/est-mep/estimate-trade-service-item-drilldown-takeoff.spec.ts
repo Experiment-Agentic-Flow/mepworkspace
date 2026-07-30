@@ -11,12 +11,12 @@ import { AllEstimatesPage } from '../../pages/all-estimates.page';
 import { EstimatePage } from '../../pages/estimate.page';
 
 /**
- * HON-38419 — Count-based Trade Service item takeoff via category drilldown
+ *  — Count-based Trade Service item takeoff via category drilldown
  * (with audit-trail validation).
  *
  * Exercises the **category browse / drilldown** path of the Library / Item
  * Search tab — distinct from the **text-search** path covered by
- * `estimate-trade-service-item-takeoff.spec.ts` (HON-38344), which types a
+ * `estimate-trade-service-item-takeoff.spec.ts`, which types a
  * catalog number ("TP7102") directly into the search box.
  *
  * This spec navigates the Trade Service provider's hierarchical category
@@ -115,14 +115,14 @@ test.describe('Estimate Items Tab — Trade Service count-based takeoff via dril
     await itemsTab.selectFirstResult();
 
     // Step 6 — Register the create-POST listener BEFORE clicking Takeoff
-    // (HON-38228 race-prevention pattern). The Takeoff click itself only
+    // ( race-prevention pattern). The Takeoff click itself only
     // fires a GET against the catalog adapter (`getContentDetails(itemId)` —
     // loads the selected item's full metadata into the takeoff panel state).
     // The create POST fires when the user clicks Commit below. Registering
     // here keeps the listener as close as possible to the boundary after
     // which a POST can appear, without splitting across the select/takeoff
     // steps. 60 s timeout gives comfortable margin for the orchestrator saga
-    // on cold network paths (same as HON-38344).
+    // on cold network paths (same as ).
     const createLineItemResponse = page.waitForResponse(
       (resp) =>
         /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) && resp.request().method() === 'POST',

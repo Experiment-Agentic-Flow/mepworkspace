@@ -17,13 +17,13 @@ import {
 } from '../../utils/audit-trail-assertions';
 
 /**
- * HON-38421 — Edit a count-based Trimble assembly takeoff and re-take it off
+ *  — Edit a count-based Trimble assembly takeoff and re-take it off
  * from the Estimate Assemblies tab (with audit-trail validation).
  *
- * Builds on HON-38340 (`estimate-assembly-takeoff.spec.ts`), which proved the
+ * Builds on  (`estimate-assembly-takeoff.spec.ts`), which proved the
  * create-takeoff path (`POST …/v2/assemblylineitem`) and the dynamic
  * audit-trail verifier (`AuditTrailGridPage.verifyRowFromBackend`). This
- * scenario exercises the two adjacent flows that HON-38340 explicitly listed
+ * scenario exercises the two adjacent flows that  explicitly listed
  * as non-goals:
  *
  *   - **Editing** an existing assembly takeoff via the audit-trail's "Edit
@@ -98,7 +98,7 @@ import {
  *
  * ## Why this spec does not use `verifyRowFromBackend` for the assembly rows
  *
- * The dynamic verifier was authored against an HON-38344 probe of a
+ * The dynamic verifier was authored against an  probe of a
  * **non-assembly** Trade Service item. Two structural issues prevent it
  * from running clean against an assembly parent today:
  *
@@ -115,7 +115,7 @@ import {
  *      unrounded backend value and diffs at the 4th / 3rd decimal.
  *
  * Extending the verifier to handle these is tracked as a follow-up.
- * For now we use the same stable-subset check HON-38340 settled on:
+ * For now we use the same stable-subset check  settled on:
  * `length`, `count`, `origin`, `drawingId`. These are the cells that
  * directly reflect the user-driven takeoff inputs + render-time
  * invariants — pricing / labor accuracy is covered by the assembly
@@ -162,7 +162,7 @@ function normaliseLineItemResponse(
 test.describe('Estimate Assembly Edit + Re-Takeoff (UI)', () => {
   // 300 s matches the assembly-create / length / count specs. The
   // edit and re-takeoff each issue one POST; the heavy phases are the
-  // same as HON-38340 (initial dblclick + tab switches + panel mounts).
+  // same as  (initial dblclick + tab switches + panel mounts).
   test.setTimeout(300_000);
 
   test('edit a count assembly takeoff and re-take it off from Estimate Assemblies tab', async ({
@@ -185,7 +185,7 @@ test.describe('Estimate Assembly Edit + Re-Takeoff (UI)', () => {
     //     reflects it (the edit modifies description only, not count).
     //   - `reTakeoffCount` is what the test types into the re-takeoff
     //     panel from the Estimate Assemblies tab. Matches the
-    //     screenshot attached to HON-38421's ticket (count = 10 in the
+    //     screenshot attached to 's ticket (count = 10 in the
     //     Estimate Assemblies tab panel).
     //   - The two values are intentionally DIFFERENT so the Step 9
     //     audit-trail assertion can distinguish the edited-seed row
@@ -440,7 +440,7 @@ test.describe('Estimate Assembly Edit + Re-Takeoff (UI)', () => {
     // `reTakeoffCount` so the audit-trail assertion in Step 9 can
     // distinguish the two rows by count (edited seed = seedCount,
     // re-takeoff = reTakeoffCount). Matches the screenshot attached
-    // to HON-38421's ticket (Estimate Assemblies tab panel commits
+    // to 's ticket (Estimate Assemblies tab panel commits
     // at count = 10).
     await reTakeoffPanel.fillCount(String(reTakeoffCount));
     await reTakeoffPanel.clickCommit();

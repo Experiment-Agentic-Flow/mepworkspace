@@ -6,16 +6,13 @@ import { Assembly, Component, ContentProvider } from '@hcworkspace/data-models/e
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
-import {
-  FAVORITE_LIST_ASSEMBLY_PROVIDERS,
-  FAVORITE_LIST_COMPONENT_PROVIDERS,
-} from '../tokens/token';
+import { FAVORITE_LIST_ASSEMBLY_PROVIDERS, FAVORITE_LIST_COMPONENT_PROVIDERS } from '../tokens/token';
 
 @Injectable()
 export class FavoritesListItemResolver implements ContentListItemResolver {
   scope = FEATURE_SCOPE_IDENTIFIER;
 
-  constructor(  
+  constructor(
     @Inject(FAVORITE_LIST_ASSEMBLY_PROVIDERS) private assemblyProviders$: Observable<ContentProvider<Assembly>[]>,
     @Inject(FAVORITE_LIST_COMPONENT_PROVIDERS) private componentProviders$: Observable<ContentProvider<Component>[]>
   ) {}

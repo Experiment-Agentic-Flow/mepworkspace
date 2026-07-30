@@ -10,15 +10,15 @@ import { assertSingleAuditRowMatches } from '../../utils/audit-trail-assertions'
 import { runAssemblyTakeoffFlow } from '../../utils/assembly-takeoff-helpers';
 
 /**
- * HON-38341 — Length-Based Estimate Assembly Takeoff via UI
+ *  — Length-Based Estimate Assembly Takeoff via UI
  * (with audit-trail validation).
  *
- * Extends HON-38340 (length+count assembly) to cover the **length-only**
+ * Extends  (length+count assembly) to cover the **length-only**
  * assembly takeoff path. The assembly under test (`12 x 3" EB Duct Bank`)
  * is a length-based Trimble assembly: the count input on the takeoff panel
  * is disabled, so only length is filled before committing.
  *
- * The Commit dispatches the same saga chain as HON-38340:
+ * The Commit dispatches the same saga chain as :
  * `takeoffCommitted` → `generateLineItem` → `createAssembly` →
  * `POST /estimatelineitem/v1/<estimateId>/assemblies/create`, which returns
  * `{ header: EstimateLineItem, components: [] }` whose `header.id` is the
@@ -102,12 +102,12 @@ test.describe('Estimate Assembly Length Takeoff (UI)', () => {
     //               '12 x 3" EB Duct Bank' is a length-only assembly
     //               and the count input is disabled on the panel).
     //   - origin  → "Manual" — no graphical takeoff, mirrors
-    //               HON-38253 / HON-38322 / HON-38340.
+    //               .
     //   - drawingId → "No drawing" — no drawing linked.
     //
     // Derived columns (`netPrice`, `priceTotal`, `laborTotal`,
     // `discountMultiplier`) and `catalog` are NOT asserted — same
-    // rationale as HON-38340 (formula shifts / template-mapping
+    // rationale as  (formula shifts / template-mapping
     // evolution between releases).
     await assertSingleAuditRowMatches(auditTrail, parentDescription, {
       text: {

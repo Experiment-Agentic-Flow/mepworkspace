@@ -63,7 +63,7 @@ export interface ParentRowFingerprint {
  *   - `""` → `0`. Empty cells are treated as numeric zero so the
  *     read-only `length` cell on count-based items (which renders empty)
  *     normalises consistently with the backend's `assemblyLength: 0`.
- *     This mirrors the contract HON-38253 / HON-38322 specs used before
+ *     This mirrors the contract  specs used before
  *     the refactor; preserving it keeps cross-spec behaviour identical.
  *   - Parenthetical accounting negatives (`"($1,234.56)"`,
  *     `"(1,234.56)"`) → recognised BEFORE the generic strip and
@@ -207,7 +207,7 @@ export class AuditTrailGridPage extends BasePage {
    * in a single pass against the live DOM — one batched `allInnerTexts()`
    * per field, no per-cell `count()` round-trip — much cheaper than
    * locating each cell individually inside an `expect.poll` retry loop
-   * (HON-38253's audit-trail "verify-every-column" check).
+   * ('s audit-trail "verify-every-column" check).
    *
    * Returns `null` in two cases:
    *
@@ -423,7 +423,7 @@ export class AuditTrailGridPage extends BasePage {
    *      estimate's `workBreakdownTreeList`. The set of columns
    *      that render in the grid depends on the seed estimate's
    *      tree subscription, which this test does not control
-   *      explicitly. An earlier run of HON-38344 found
+   *      explicitly. An earlier run of  found
    *      `workBreakdown2` rendering even though the seed estimate
    *      was believed to have an empty tree list — i.e. the
    *      "empty list → zero columns" expectation was empirically
@@ -615,7 +615,7 @@ export class AuditTrailGridPage extends BasePage {
    *   view. Helpers that read text via `allInnerTexts()` would
    *   therefore see only the rendered subset and silently miss
    *   off-screen children — exactly the failure mode hit during
-   *   HON-38420 headed validation, where the third child of a
+   *    headed validation, where the third child of a
    *   Meter-Socket assembly was below the fold and the cardinality
    *   guard reported "found 0" for a row that was actually in the
    *   dataset.
@@ -666,7 +666,7 @@ export class AuditTrailGridPage extends BasePage {
     // Fast-path: when rows are already present the poll's first
     // evaluation satisfies immediately and we move on without
     // sleeping. The 20s budget covers the worst-case dev-stack
-    // latency observed during HON-38420 / HON-38421 development.
+    // latency observed during  development.
     await expect
       .poll(async () => this.assemblyDetailItemDescriptionCells.count(), {
         message:
@@ -760,7 +760,7 @@ export class AuditTrailGridPage extends BasePage {
    *      the test setup but not present in the backend response. Use
    *      this for UI-translated columns whose value depends on a
    *      pre-search dropdown selection (e.g. `catalog: "Trade Service"`
-   *      for HON-38344 — the backend field carries the internal
+   *      for  — the backend field carries the internal
    *      identifier `"TopazComponent"` while the grid renders the
    *      user-facing provider label set in the catalog-source
    *      dropdown). Per-call invariants OVERRIDE both the response
@@ -847,7 +847,7 @@ export class AuditTrailGridPage extends BasePage {
    * master-detail expand chevron (`.dx-command-expand`) on that row
    * and waits for the assembly detail grid container to mount.
    *
-   * Flow under the hood (see HON-38420's spec doc for the full
+   * Flow under the hood (see 's spec doc for the full
    * write-up — the short version is):
    *   1. DevExtreme renders the chevron as the FIRST `<td>` of each
    *      data row with class `.dx-command-expand`. Clicking toggles
@@ -867,7 +867,7 @@ export class AuditTrailGridPage extends BasePage {
    * Callers that want to verify against the API response should
    * register a `page.waitForResponse(...)` for the
    * `get-assembly-contents` GET BEFORE calling this method (the
-   * HON-38228 race-prevention pattern) — see the spec test for the
+   *  race-prevention pattern) — see the spec test for the
    * canonical predicate shape.
    *
    * Row resolution + uniqueness contract
@@ -1001,10 +1001,10 @@ export class AuditTrailGridPage extends BasePage {
    *
    * Why a sibling method instead of refactoring `getCellValuesForRow`
    * to accept a grid scope: the develop-branch
-   * `AuditTrailGridPage` is consumed by HON-38253 / HON-38322 /
-   * HON-38340 with the parent-grid signature pinned. Adding a new
+   * `AuditTrailGridPage` is consumed by  /
+   *  with the parent-grid signature pinned. Adding a new
    * method keeps existing callers untouched while exposing the
-   * detail-grid snapshot path for HON-38420.
+   * detail-grid snapshot path for .
    */
   async getDetailRowCellValuesForRow(
     description: string,
@@ -1305,7 +1305,7 @@ export class AuditTrailGridPage extends BasePage {
    * unique attribute value corresponds to one VISIBLE column in the
    * grid.
    *
-   * Used by HON-38420's dynamic row verifier: instead of curating a
+   * Used by 's dynamic row verifier: instead of curating a
    * field list per spec, the verifier discovers the live column set
    * and asserts every cell against the API record. This trades a
    * tiny POM utility for a much larger coverage area on every

@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { test, expect } from "../../../fixtures/index";
-import { AllEstimatesPage } from "../../../pages/all-estimates.page";
+import { test, expect } from '../../../fixtures/index';
+import { AllEstimatesPage } from '../../../pages/all-estimates.page';
 
 /**
  * Verifies that the USElec account can authenticate and reach the
@@ -31,7 +31,7 @@ test.beforeAll(async ({ envConfig }) => {
   );
 });
 
-test("USElec user can log in and reach All Estimates", async ({ page }) => {
+test('USElec user can log in and reach All Estimates', async ({ page }) => {
   const allEstimatesPage = new AllEstimatesPage(page);
 
   await allEstimatesPage.goto();

@@ -161,8 +161,8 @@ export class TextSearchHighlightService {
     // Calculate target pan position to center the highlight
     const targetPanPoint = new fabric.Point(centerX * zoom - canvasWidth / 2, centerY * zoom - canvasHeight / 2);
 
-    // Animate smooth pan transition
-    this.animatePan(vpt[4], vpt[5], targetPanPoint.x, targetPanPoint.y, PAN_ANIMATION_DURATION_MS);
+    // Negate vpt[4]/vpt[5] back to point space so absolutePan/animatePan don't jump to a mirrored position on frame 1.
+    this.animatePan(-vpt[4], -vpt[5], targetPanPoint.x, targetPanPoint.y, PAN_ANIMATION_DURATION_MS);
   }
 
   /**

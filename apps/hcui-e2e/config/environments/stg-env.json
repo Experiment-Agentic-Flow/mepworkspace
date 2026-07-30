@@ -23,7 +23,7 @@
   "_topazComponentDiscoveryBaseUrl_note": "Topaz Component Discovery API used to resolve Trade Service catalog items by catalog number. Same host for dev, stg, and local — the staging Trimble Cloud origin. DO NOT change to a production URL.",
   "SharedDrawingTakeoffProjectId": "",
   "SharedDrawingTakeoffEstimateId": "",
-  "_sharedDrawingTakeoff_note": "IDs of the persistent drawing-bearing estimate reused by every graphical-takeoff test (HON-38503). Populate by running `npx playwright test src/tests/est-mep/Drawing.seed.spec.ts --grep @seed` against stage and pasting the two ids from the seed's SHARED ESTIMATE IDS banner. Empty values cause graphical-takeoff specs to fail-fast with a remediation pointer; non-graphical specs are unaffected.",
+  "_sharedDrawingTakeoff_note": "IDs of the persistent drawing-bearing estimate reused by every graphical-takeoff test. Populate by running `npx playwright test src/tests/est-mep/Drawing.seed.spec.ts --grep @seed` against stage and pasting the two ids from the seed's SHARED ESTIMATE IDS banner. Empty values cause graphical-takeoff specs to fail-fast with a remediation pointer; non-graphical specs are unaffected.",
   "testData": {
     "tradeServiceCountCatalogNumber": "TP7102",
     "tradeServiceReplaceCatalogNumber": "TP7152",

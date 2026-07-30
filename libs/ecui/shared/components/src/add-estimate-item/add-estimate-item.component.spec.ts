@@ -3535,7 +3535,6 @@ describe('AddEstimateItemComponent', () => {
   describe('AddEstimateItemComponent - Cancel Resolve Assembly Methods', () => {
     let takeoffResolveList = [];
     beforeEach(() => {
-  
       // Mock the takeoffResolveList
       component['takeoffResolveList'] = [
         {
@@ -3545,13 +3544,13 @@ describe('AddEstimateItemComponent', () => {
         {
           takeoffItem: new AddEstimateTakeoffItem(),
           pickAssemblyMembers: [{ userMadeChange: true }, { userMadeChange: false }] as AssemblyMemberPickerEntry[],
-        },        
+        },
       ];
       component['takeoffResolveListIndex'] = 0;
-  
+
       takeoffResolveList = component['takeoffResolveList'];
     });
-  
+
     describe('closePickDialogButtonClicked', () => {
       it('should call cancelResolveAssembly if user has not acted', () => {
         // Mock the cancelResolveAssembly and modal show methods
@@ -3559,21 +3558,21 @@ describe('AddEstimateItemComponent', () => {
 
         // Arrange
         takeoffResolveList[0].pickAssemblyMembers = [{ userMadeChange: false } as AssemblyMemberPickerEntry];
-  
+
         // Act
         (component as any).closePickDialogButtonClicked();
-  
+
         // Assert
         expect(spyCancel).toHaveBeenCalled();
       });
     });
-  
+
     describe('cancelResolveAssembly', () => {
       it('should set the current takeoffResolveList entry to undefined and call moveToNextAssembly', () => {
-        const spyMove = jest.spyOn(component as any, 'moveToNextAssembly').mockImplementation();        
+        const spyMove = jest.spyOn(component as any, 'moveToNextAssembly').mockImplementation();
         // Act
         (component as any).cancelResolveAssembly();
-  
+
         // Assert
         expect(takeoffResolveList[0]).toBeUndefined();
         expect(spyMove).toHaveBeenCalled();

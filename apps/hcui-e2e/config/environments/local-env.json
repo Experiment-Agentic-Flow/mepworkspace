@@ -23,7 +23,7 @@
   "_topazComponentDiscoveryBaseUrl_note": "Topaz Component Discovery API used to resolve Trade Service catalog items by catalog number. Same host for dev, stg, and local — the staging Trimble Cloud origin. DO NOT change to a production URL.",
   "SharedDrawingTakeoffProjectId": "",
   "SharedDrawingTakeoffEstimateId": "",
-  "_sharedDrawingTakeoff_note": "IDs of the persistent drawing-bearing estimate reused by every graphical-takeoff test (HON-38503). Local runs typically reuse the dev seed (this env JSON's EstimatesApiBaseUrl points at dev anyway), so paste the same ids that dev-env.json carries once they are populated.",
+  "_sharedDrawingTakeoff_note": "IDs of the persistent drawing-bearing estimate reused by every graphical-takeoff test. Local runs typically reuse the dev seed (this env JSON's EstimatesApiBaseUrl points at dev anyway), so paste the same ids that dev-env.json carries once they are populated.",
   "testData": {
     "tradeServiceCountCatalogNumber": "TP7102",
     "tradeServiceReplaceCatalogNumber": "TP7152",

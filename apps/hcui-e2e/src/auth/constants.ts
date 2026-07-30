@@ -8,7 +8,7 @@ import * as path from 'path';
  * the ProjectOwner session is needed directly (e.g. global-setup cleanup helpers).
  * For per-account session files use {@link authFileForUser} instead.
  */
-export const AUTH_FILE = path.resolve(process.cwd(), ".auth", "ProjectOwner.json");
+export const AUTH_FILE = path.resolve(process.cwd(), '.auth', 'ProjectOwner.json');
 
 /**
  * Returns the absolute path to the saved Cognito session file for the given
@@ -22,5 +22,5 @@ export const AUTH_FILE = path.resolve(process.cwd(), ".auth", "ProjectOwner.json
  *   authFileForUser("USElec") // → "<cwd>/.auth/USElec.json"
  */
 export function authFileForUser(regionIndustryId: string): string {
-  return path.resolve(process.cwd(), ".auth", `${regionIndustryId}.json`);
+  return path.resolve(process.cwd(), '.auth', `${regionIndustryId}.json`);
 }
