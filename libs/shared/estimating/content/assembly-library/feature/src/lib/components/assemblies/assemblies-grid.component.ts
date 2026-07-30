@@ -115,20 +115,22 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           if (this.lists.length === 1 && list === undefined) {
             this.hasNoLists = true;
           }
+
           this.selectedListId = list?.id;
+
           if (list) {
-            this.assembliesFacade.loadAssemblies(this.selectedListId);
-            if (this.assemblyCategory === AssemblyCategory.Designation) {
+           if (this.assemblyCategory === AssemblyCategory.Designation) {
+              this.assembliesFacade.loadDesignations(this.selectedListId);
               this.listNameItem.text = this.translocoService.translate(
                 'assemblies.assembliesGrid.viewDesignationInList',
-                {
-                  list: list.description,
-                }
+                { list: list.description }
               );
             } else {
-              this.listNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInList', {
-                list: list.description,
-              });
+              this.assembliesFacade.loadAssemblies(this.selectedListId);
+              this.listNameItem.text = this.translocoService.translate(
+                'assemblies.assembliesGrid.viewAssemblyInList',
+                { list: list.description }
+              );
             }
           }
         });

@@ -540,6 +540,33 @@ describe('ContentListTreeComponent', () => {
           expect(deleteButton.isDisabled()).toBeFalsy();
         });
 
+        it('should be disabled when isDeleteDisabled input is true', () => {
+          contentListFacade.selectedList = signal({
+            id: '1234',
+            description: 'test1',
+          } as ContentList);
+          initComponent();
+          fixture.componentRef.setInput('isDeleteDisabled', true);
+
+          const deleteButton = queryDeleteToolbarItem();
+
+          expect(deleteButton.isDisabled()).toBeTruthy();
+        });
+
+        it('should set the consumer-provided tooltip text when isDeleteDisabled input is true', () => {
+          contentListFacade.selectedList = signal({
+            id: '1234',
+            description: 'test1',
+          } as ContentList);
+          initComponent();
+          fixture.componentRef.setInput('isDeleteDisabled', true);
+          fixture.componentRef.setInput('deleteDisabledTooltip', 'Cannot delete - in use');
+
+          const deleteButton = queryDeleteToolbarItem();
+
+          expect(deleteButton.tooltip()).toEqual('Cannot delete - in use');
+        });
+
         it('should set translated disabled tooltip text when no list is selected', () => {
           contentListFacade.selectedList = signal(null);
           initComponent();

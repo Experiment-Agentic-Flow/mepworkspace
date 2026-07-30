@@ -105,8 +105,17 @@ describe('DrawingsExportService', () => {
       expect(saveAs).toHaveBeenCalled();
     });
 
-    it('should use versionText when available', async () => {
-      const drawing = { ...mockDrawing, versionText: 'v2.1' };
+    it('should prioritize versionNumber over versionText when both exist', async () => {
+      const drawing = { ...mockDrawing, versionNumber: 5, versionText: 'v2.1' };
+      await service.exportToExcel([drawing]);
+
+      expect(transloco.translate).toHaveBeenCalledWith('drawingsFeature.newDrawingList.versionTextFormat', {
+        versionNumber: 5,
+      });
+    });
+
+    it('should use versionText when versionNumber is not set', async () => {
+      const drawing = { ...mockDrawing, versionNumber: undefined, versionText: 'v2.1' };
       await service.exportToExcel([drawing]);
 
       expect(transloco.translate).not.toHaveBeenCalledWith(
@@ -115,13 +124,23 @@ describe('DrawingsExportService', () => {
       );
     });
 
-    it('should format versionNumber when versionText is undefined', async () => {
-      const drawing = { ...mockDrawing, versionText: undefined, versionNumber: 3 };
+    it('should format versionNumber when truthy', async () => {
+      const drawing = { ...mockDrawing, versionText: 'v1.0', versionNumber: 3 };
       await service.exportToExcel([drawing]);
 
       expect(transloco.translate).toHaveBeenCalledWith('drawingsFeature.newDrawingList.versionTextFormat', {
         versionNumber: 3,
       });
+    });
+
+    it('should use versionText when versionNumber is 0 (falsy)', async () => {
+      const drawing = { ...mockDrawing, versionNumber: 0, versionText: 'v1.0' };
+      await service.exportToExcel([drawing]);
+
+      expect(transloco.translate).not.toHaveBeenCalledWith(
+        'drawingsFeature.newDrawingList.versionTextFormat',
+        expect.anything()
+      );
     });
 
     it('should return empty string for version when both versionText and versionNumber are undefined', async () => {

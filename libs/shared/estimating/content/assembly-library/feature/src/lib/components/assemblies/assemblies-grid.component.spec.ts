@@ -11,7 +11,7 @@ import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api'
 import { TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
-
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, signal, provideZoneChangeDetection } from '@angular/core';
@@ -75,6 +75,7 @@ describe('AssembliesGridComponent', () => {
     assembliesFacade.isSpinnerVisible$ = of(false);
     assembliesFacade.assemblyMovedSuccess$ = EMPTY;
     assembliesFacade.selectedDesignationInUse$ = of(false);
+    assembliesFacade.loadDesignations = jest.fn();
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
     });
@@ -128,7 +129,7 @@ describe('AssembliesGridComponent', () => {
     }).compileComponents();
     TestBed.overrideComponent(AssembliesGridComponent, {
       set: {
-        imports: [MepSpinnerDirectiveStub],
+        imports: [MepSpinnerDirectiveStub, TranslocoTestingModule],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
       },
     });
@@ -336,6 +337,54 @@ describe('AssembliesGridComponent', () => {
         initializeComponent();
 
         expect(assembliesFacade.loadAssemblies).toHaveBeenCalledWith('2');
+      });
+      
+      it('should call assembliesFacade to loadDesignations when assemblyCategory is a designation', () => {
+        const item = {
+          id: '2',
+          parentId: '1',
+          description: 'Emergency List 2',
+          isSeeded: false,
+          hasChildren: false,
+        };
+
+        contentListManagementApiMock.selectedList$ = of(item);
+        const loadDesignationsSpy = jest.spyOn(assembliesFacade, 'loadDesignations');
+        const loadAssembliesSpy = jest.spyOn(assembliesFacade, 'loadAssemblies');
+
+        fixture = TestBed.createComponent(AssembliesGridComponent);
+        component = fixture.componentInstance;
+        component.assemblyCategory = AssemblyCategory.Designation;
+        fixture.detectChanges();
+
+        component.onGridApiReady({ deactivateReordering: jest.fn() } as any);
+
+        expect(loadDesignationsSpy).toHaveBeenCalledWith('2');
+        expect(loadAssembliesSpy).not.toHaveBeenCalled();
+      });
+
+      it('should call assembliesFacade to loadAssemblies when assemblyCategory is not a designation', () => {
+        const item = {
+          id: '2',
+          parentId: '1',
+          description: 'Emergency List 2',
+          isSeeded: false,
+          hasChildren: false,
+        };
+
+        contentListManagementApiMock.selectedList$ = of(item);
+        const loadDesignationsSpy = jest.spyOn(assembliesFacade, 'loadDesignations');
+        const loadAssembliesSpy = jest.spyOn(assembliesFacade, 'loadAssemblies');
+
+        fixture = TestBed.createComponent(AssembliesGridComponent);
+        component = fixture.componentInstance;
+        component.assemblyCategory = AssemblyCategory.Assembly;
+        fixture.detectChanges();
+
+        component.onGridApiReady({ deactivateReordering: jest.fn() } as any);
+
+        expect(loadAssembliesSpy).toHaveBeenCalledWith('2');
+        expect(loadDesignationsSpy).not.toHaveBeenCalled();
       });
 
       [null, undefined].forEach((testCase) => {
