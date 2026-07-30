@@ -13,7 +13,7 @@ import {
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { EMPTY, Observable, forkJoin, of } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
 import { catchError, concatMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
 import { HttpErrorResponse } from '@angular/common/http';
@@ -32,6 +32,7 @@ import { AssembliesContentSearchProviders } from '../services/assemblies-content
 import { Store } from '@ngrx/store';
 import { assembliesQuery } from './assemblies.selectors';
 import { AssemblyCategory, assemblyTypeStringToEnum } from '@hcworkspace/data-models/estimate-models';
+import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 
 @Injectable()
 export class AssembliesEffects {
@@ -48,7 +49,8 @@ export class AssembliesEffects {
     private trimbleContentExplorerApi: TrimbleContentExplorerApi,
     private itemConverterFactoryService: ItemConverterFactoryService,
     private assembliesContentSearchProviders: AssembliesContentSearchProviders,
-    private store: Store
+    private store: Store,
+    private contentListManagementService: ContentListManagementService
   ) {}
 
   loadAssemblyItems$ = createEffect(() =>
@@ -557,18 +559,40 @@ export class AssembliesEffects {
     )
   );
 
-  selectedAssembly$ = createEffect(() =>
+  loadDesignations$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssembliesActions.selectAssembly),
-      switchMap((action) => {
-        if (action.assembly && action.assembly.category === AssemblyCategory.Designation) {
-          return this.assembliesService.isDesignationInUse(action.assembly.id).pipe(
-            map((inUse: boolean) => {
-              return AssembliesActions.isDesignationInUseSuccess({ inUse });
-            })
-          );
-        }
-        return EMPTY;
+      ofType(AssembliesActions.loadDesignations),
+      withLatestFrom(this.store.select(assembliesQuery.getIsOrderedContentShown)),
+      switchMap(([action, isOrderedContentShown]) => {
+        const orderBy = isOrderedContentShown ? 'orderKey' : null;
+
+        return this.contentListManagementService.getDescendantsListIds(action.listId).pipe(
+          switchMap((descendantIds) =>
+            this.assembliesService.getDesignations(action.listId, descendantIds, orderBy)
+          ),
+          map((response) => {
+            const designations = response?.designations ?? [];
+            const assemblies = designations.map((designation) => ({
+              id: designation.id,
+              key: designation.key,
+              description: designation.description,
+              created: new Date(designation.created),
+              modified: new Date(designation.modified),
+              assemblyType: assemblyTypeStringToEnum(designation.assemblyType),
+              category: designation.assemblyCategory,
+              inUse: designation.inUse,
+            } as Assembly));
+
+            return AssembliesActions.loadDesignationsSuccess({
+              assemblies,
+              selectedListInUse: response.selectedListInUse,
+            });
+          }),
+          catchError((error) => {
+            this.toastService.error(error.message);
+            return of(AssembliesActions.loadDesignationsFailure({ error }));
+          })
+        );
       })
     )
   );
