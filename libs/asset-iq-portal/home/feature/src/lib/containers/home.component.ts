@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AssetIQPortalRoutes } from '@hcworkspace/asset-iq-portal/settings/asset-iq-portal-routes';
 
 @Component({
@@ -10,19 +10,56 @@ import { AssetIQPortalRoutes } from '@hcworkspace/asset-iq-portal/settings/asset
   standalone: false,
 })
 export class HomeComponent implements OnInit {
-  title = 'Asset IQ Portal';
+  firstName = '';
+  overviewDate = '';
+  readonly featureLockedModalId = 'home-feature-locked-modal';
 
   constructor(
     private router: Router,
-    private mepAuthenticationFacade: MepAuthenticateFacade
+    private authenticateApi: AuthenticateApi
   ) {}
 
   ngOnInit() {
-    console.log('HomeComponent initialized');
+    this.overviewDate = this.formatOverviewDate(new Date());
+
+    this.authenticateApi.userName$.subscribe((userName) => {
+      this.firstName = userName?.split(' ')[0] || '';
+    });
   }
 
-  // 3. Added Logout functionality
-  onLogout() {
-    this.mepAuthenticationFacade.logout(AssetIQPortalRoutes.Transition);
+  onManageParserClick() {
+    this.router.navigate(['/', AssetIQPortalRoutes.DocumentParsing]);
+  }
+
+  onManageCatalogsClick() {
+    this.toggleFeatureLockedModal('show');
+  }
+
+  closeFeatureLockedModal() {
+    this.toggleFeatureLockedModal('hide');
+  }
+
+  private toggleFeatureLockedModal(action: 'show' | 'hide') {
+    const modal = document.getElementById(this.featureLockedModalId) as HTMLDialogElement | null;
+    if (!modal) {
+      return;
+    }
+
+    if (action === 'show') {
+      modal.showModal();
+    } else {
+      modal.close();
+    }
+  }
+
+  private formatOverviewDate(date: Date): string {
+    return date.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    });
   }
 }

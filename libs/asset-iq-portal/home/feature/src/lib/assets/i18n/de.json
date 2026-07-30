@@ -1,0 +1,28 @@
+{
+  "welcome": "Willkommen, {{ firstName }}!",
+  "title": "Ihr Zugang zu intelligenten Baudaten",
+  "subtitle": "Hier ist Ihre Übersicht für {{ overviewDate }}",
+  "description": "Asset IQ ist ein zentrales Self-Service-Portal, das Ihnen einen vereinfachten, einheitlichen Einstieg für die Verwaltung Ihrer Assets und Konfigurationen bietet.",
+  "manageAssetsTitle": "Verwalten Sie Ihre Assets",
+  "documentParsingTitle": "Dokumenten-Parsing-Dienst",
+  "documentParsingMessage": "Konfigurieren Sie Ihre Dokumenttypen für die automatisierte Feldextraktion. Definieren Sie benutzerdefinierte Felder, verwaltete Listen und Maßeinheiten.",
+  "manageParser": "Parser verwalten",
+  "catalogShareTitle": "Katalogfreigabe",
+  "catalogShareMessage": "Teilen, versionieren und planen Sie ganz einfach individuelle Kataloglieferungen aus unserem umfassenden Baudaten-Warehouse. Nutzen Sie unseren flexiblen Katalogfreigabe-Service, um die Datenverteilung zu optimieren.",
+  "manageCatalogs": "Kataloge verwalten",
+  "servicesTitle": "Unsere Services",
+  "lineItemMatchingTitle": "Positionsabgleich",
+  "lineItemMatchingMessage": "Gleichen Sie eingehende Dokumentpositionen automatisch mit Ihren Basisdokumenten ab, um Daten zu validieren und Beschaffungsprozesse zu beschleunigen.",
+  "catalogMatchingTitle": "Katalog-zu-Trimble-Katalog-Abgleich",
+  "catalogMatchingMessage": "Ordnet interne oder externe Lieferantenartikel automatisch unserer standardisierten Trimble-MEP-Datenbank anhand intelligenter Metadatenanalyse zu. Das eliminiert manuelle Dateneingabe und gleicht eingehende Artikel sofort mit korrekten Preisen und Attributen ab.",
+  "catalogStandardizationTitle": "Katalogstandardisierung",
+  "catalogStandardizationMessage": "Demnächst verfügbar — standardisieren Sie Ihre Kataloge für konsistente Artikeldaten in allen Workflows.",
+  "catalogInsertTitle": "Katalogeinfügung",
+  "catalogInsertMessage": "Demnächst verfügbar — fügen Sie Katalogartikel direkt aus Asset IQ ein und verwalten Sie sie.",
+  "featureLocked": {
+    "ariaLabel": "Funktion gesperrt",
+    "title": "Funktion gesperrt",
+    "message": "Ihr Konto hat keinen Zugriff auf diese Funktion",
+    "close": "Schließen"
+  }
+}

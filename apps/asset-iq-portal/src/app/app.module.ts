@@ -5,7 +5,7 @@ import {
   LoginStateServiceInterface,
 } from '@hcworkspace/asset-iq-portal/login/feature';
 import { AppComponent } from './app.component';
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppRoutingModule } from './app-routing.module';
 import { SharedMepAuthenticateFeatureModule } from '@hcworkspace/shared-platform-mep-authenticate-feature';
@@ -22,6 +22,11 @@ import { AppEndpointModule } from './app-endpoint.module';
 import { AUTHENTICATION_BASE_URI, AUTHORIZATION_BASE_URI } from '@hcworkspace/shared/platform/mep-authenticate/tokens';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { HttpClientModule } from '@angular/common/http';
+import { AssetIqPortalStateService } from './module-services/asset-iq-portal-state.service';
+import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
+import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
 
 @NgModule({
   declarations: [AppComponent],
@@ -42,6 +47,15 @@ import { CommonModule } from '@angular/common';
       provide: ENVIRONMENT_REGION,
       useFactory: () => env.environment.region,
     },
+    {
+      provide: LoginStateServiceInterface,
+      useExisting: AssetIqPortalStateService,
+    },
+    provideTransloco({
+      config: getTranslocoConfig(),
+      loader: TranslocoHttpLoader,
+    }),
+    provideTranslocoLocale(),
   ],
   imports: [
     AppRoutingModule,
@@ -49,6 +63,7 @@ import { CommonModule } from '@angular/common';
     AssetIqPortalHomeFeatureModule,
     BrowserModule,
     CommonModule,
+    HttpClientModule,
     RouterModule.forRoot([], {}),
     AssetIqPortalLoginFeatureModule,
     AssetIqPortalTransitionFeatureModule,
@@ -65,7 +80,10 @@ import { CommonModule } from '@angular/common';
     }),
     EffectsModule.forRoot([MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
+    TranslocoModule,
+    TranslocoLocaleModule,
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   bootstrap: [AppComponent],
 })
 export class AppModule {}

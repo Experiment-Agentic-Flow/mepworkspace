@@ -1,0 +1,8 @@
+{
+  "home": "Home",
+  "documentParsing": "Document Parsing Service",
+  "catalogShare": "Catalog Share",
+  "signOut": "Sign out",
+  "copyright": "© {{currentYear}} Trimble Inc.",
+  "manageMyTrimble": "Manage MyTrimble"
+}

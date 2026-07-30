@@ -1,22 +1,176 @@
-<div class="home-container">
-  <div class="hero-card">
-    <div class="icon-container">
-      <span class="gear-icon">⚙️</span>
+<div class="page-container" *transloco="let t; read: 'home'">
+  <section class="welcome-section">
+    <modus-wc-card layout="vertical" class="welcome-card-container">
+      <div class="card-container">
+        <div class="welcome-copy">
+          <div class="welcome-row">
+            <span id="welcomeMessage" class="welcome-text">{{ t('welcome', { firstName: firstName }) }}</span>
+            <img
+              class="waving-hand"
+              src="assets/images/waving-hand.png"
+              alt=""
+              width="24"
+              height="24"
+              aria-hidden="true"
+            />
+          </div>
+
+          <span id="pageTitle" class="title-text">{{ t('title') }}</span>
+          <span id="overviewDate" class="subtitle-text">{{ t('subtitle', { overviewDate: overviewDate }) }}</span>
+          <span id="pageDescription" class="description-text">{{ t('description') }}</span>
+        </div>
+
+        <img
+          class="accent-image"
+          src="assets/images/aiq-accent-image.png"
+          alt="Smart Construction Data"
+          width="300"
+          height="267"
+        />
+      </div>
+    </modus-wc-card>
+  </section>
+
+  <section class="manage-assets-section">
+    <span id="manageAssetsTitle" class="section-title">{{ t('manageAssetsTitle') }}</span>
+
+    <div class="manage-assets-grid">
+      <modus-wc-card layout="vertical" custom-class="service-card">
+        <div class="service-card-header">
+          <span id="documentParsingTitle" class="bold-text">{{ t('documentParsingTitle') }}</span>
+          <div class="outlined-icon">
+            <modus-wc-icon name="document" size="md"></modus-wc-icon>
+          </div>
+        </div>
+
+        <span id="documentParsingMessage" class="card-description">{{ t('documentParsingMessage') }}</span>
+
+        <div class="card-actions">
+          <modus-wc-button
+            id="manageParser"
+            [attr.aria-label]="t('manageParser')"
+            color="primary"
+            size="md"
+            variant="filled"
+            (buttonClick)="onManageParserClick()"
+          >
+            {{ t('manageParser') }}
+          </modus-wc-button>
+        </div>
+      </modus-wc-card>
+
+      <modus-wc-card layout="vertical" custom-class="service-card">
+        <div class="service-card-header">
+          <span id="catalogShareTitle" class="bold-text">{{ t('catalogShareTitle') }}</span>
+          <div class="outlined-icon">
+            <modus-wc-icon name="paper_plane" size="md"></modus-wc-icon>
+          </div>
+        </div>
+
+        <span id="catalogShareMessage" class="card-description">{{ t('catalogShareMessage') }}</span>
+
+        <div class="card-actions">
+          <modus-wc-button
+            id="manageCatalogs"
+            [attr.aria-label]="t('manageCatalogs')"
+            color="primary"
+            size="md"
+            variant="filled"
+            (buttonClick)="onManageCatalogsClick()"
+          >
+            <modus-wc-icon name="lock" size="sm"></modus-wc-icon>
+            {{ t('manageCatalogs') }}
+          </modus-wc-button>
+        </div>
+      </modus-wc-card>
     </div>
+  </section>
 
-    <h1 class="welcome-title">
-      Welcome to <span class="highlight">{{ title }}</span>
-    </h1>
+  <section class="services-section">
+    <span id="servicesTitle" class="section-title">{{ t('servicesTitle') }}</span>
 
-    <div class="wip-badge">
-      <span class="pulse-dot"></span>
-      <span class="wip-text">Work in Progress</span>
+    <div class="services-grid">
+      <modus-wc-card layout="vertical" custom-class="offer-card">
+        <div class="offer-card-content">
+          <div class="offer-copy">
+            <span id="lineItemMatchingTitle" class="bold-text">{{ t('lineItemMatchingTitle') }}</span>
+            <span id="lineItemMatchingMessage" class="card-description">{{ t('lineItemMatchingMessage') }}</span>
+          </div>
+          <img
+            class="offer-illustration"
+            src="assets/images/line-item-matching.png"
+            alt="Line Item Matching"
+            width="150"
+            height="150"
+          />
+        </div>
+      </modus-wc-card>
+
+      <modus-wc-card layout="vertical" custom-class="offer-card">
+        <div class="offer-card-content">
+          <div class="offer-copy">
+            <span id="catalogMatchingTitle" class="bold-text">{{ t('catalogMatchingTitle') }}</span>
+            <span id="catalogMatchingMessage" class="card-description">{{ t('catalogMatchingMessage') }}</span>
+          </div>
+          <img
+            class="offer-illustration"
+            src="assets/images/catalog-matching.png"
+            alt="Catalog Matching"
+            width="214"
+            height="150"
+          />
+        </div>
+      </modus-wc-card>
+
+      <modus-wc-card layout="vertical" custom-class="offer-card">
+        <div class="offer-card-content">
+          <div class="offer-copy">
+            <span id="catalogStandardizationTitle" class="bold-text">{{ t('catalogStandardizationTitle') }}</span>
+            <span id="catalogStandardizationMessage" class="card-description">{{
+              t('catalogStandardizationMessage')
+            }}</span>
+          </div>
+          <img
+            class="offer-illustration"
+            src="assets/images/service-placeholder.png"
+            alt=""
+            width="150"
+            height="150"
+          />
+        </div>
+      </modus-wc-card>
+
+      <modus-wc-card layout="vertical" custom-class="offer-card">
+        <div class="offer-card-content">
+          <div class="offer-copy">
+            <span id="catalogInsertTitle" class="bold-text">{{ t('catalogInsertTitle') }}</span>
+            <span id="catalogInsertMessage" class="card-description">{{ t('catalogInsertMessage') }}</span>
+          </div>
+          <img
+            class="offer-illustration"
+            src="assets/images/service-placeholder.png"
+            alt=""
+            width="150"
+            height="150"
+          />
+        </div>
+      </modus-wc-card>
     </div>
-
-    <div class="progress-bar">
-      <div class="progress-shimmer"></div>
-    </div>
-
-    <button class="logout-btn" (click)="onLogout()">Logout</button>
-  </div>
+  </section>
 </div>
+
+<modus-wc-modal
+  *transloco="let t; read: 'home'"
+  [attr.aria-label]="t('featureLocked.ariaLabel')"
+  [attr.modal-id]="featureLockedModalId"
+  backdrop="default"
+  position="center"
+  show-close="true"
+  show-fullscreen-toggle="false"
+>
+  <span slot="header">{{ t('featureLocked.title') }}</span>
+  <span slot="content">{{ t('featureLocked.message') }}</span>
+  <modus-wc-button slot="footer" color="primary" size="md" variant="filled" (buttonClick)="closeFeatureLockedModal()">
+    {{ t('featureLocked.close') }}
+  </modus-wc-button>
+</modus-wc-modal>
