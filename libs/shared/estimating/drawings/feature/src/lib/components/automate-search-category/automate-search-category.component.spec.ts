@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideZoneChangeDetection, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { PatternSymbolCategory } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -13,11 +13,10 @@ import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 import { AISchedule, AIScheduleStatus, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MEPDialogResult, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { MEPDialogResult, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoPipe, TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxCheckBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
@@ -98,7 +97,6 @@ describe('AutomateSearchCategoryComponent', () => {
             defaultLang: 'en',
           },
         }),
-        HttpClientTestingModule,
       ],
       providers: [
         { provide: AutocountApi, useValue: autocountApi },
@@ -120,6 +118,7 @@ describe('AutomateSearchCategoryComponent', () => {
             MockModule(DxTooltipModule),
             MockModule(SharedUserInterfaceMepSpinnerModule),
             TranslocoDirective,
+            TranslocoPipe,
           ],
         },
       })
@@ -153,9 +152,7 @@ describe('AutomateSearchCategoryComponent', () => {
         expect(component.categories()[0]).toEqual({
           id: PatternSymbolCategory.OutletsAndReceptacles,
           name: 'autoCount.categories.OUTLETS_AND_RECEPTACLES',
-          checked: true,
         });
-        expect(component.areCheckedCategories).toBeTrue();
       });
 
       it('should include aiTakeoffAll categories but not OutletsAndReceptacles when only aiTakeoffAll is enabled', () => {
@@ -168,7 +165,6 @@ describe('AutomateSearchCategoryComponent', () => {
         expect(categoryIds).toContain(PatternSymbolCategory.SwitchesAndSensors);
         expect(categoryIds).toContain(PatternSymbolCategory.LightingFixtures);
         expect(categoryIds).not.toContain(PatternSymbolCategory.OutletsAndReceptacles);
-        expect(component.areCheckedCategories).toBeTrue();
       });
 
       it('should return empty categories when both feature flags are disabled', () => {
@@ -178,7 +174,6 @@ describe('AutomateSearchCategoryComponent', () => {
         createComponent();
 
         expect(component.categories().length).toBe(0);
-        expect(component.areCheckedCategories).toBeFalse();
       });
 
       it('should use correct translation key for OutletsAndReceptacles category', () => {
@@ -208,42 +203,34 @@ describe('AutomateSearchCategoryComponent', () => {
         {
           id: PatternSymbolCategory.LightingFixtures,
           name: 'autoCount.categories.LIGHTING_FIXTURES',
-          checked: true,
         },
         {
           id: PatternSymbolCategory.OutletsAndReceptacles,
           name: 'autoCount.categories.OUTLETS_AND_RECEPTACLES',
-          checked: true,
         },
         {
           id: PatternSymbolCategory.SwitchesAndSensors,
           name: 'autoCount.categories.SWITCHES_AND_SENSORS',
-          checked: true,
         },
         {
           id: PatternSymbolCategory.MotorsAndControls,
           name: 'autoCount.categories.MOTORS_AND_CONTROLS',
-          checked: true,
         },
         {
           id: PatternSymbolCategory.MotorizedAndHvacEquipment,
           name: 'autoCount.categories.MOTORIZED_AND_HVAC_EQUIPMENT',
-          checked: true,
         },
         {
           id: PatternSymbolCategory.FireAlarm,
           name: 'autoCount.categories.FIRE_ALARM',
-          checked: true,
         },
         {
           id: PatternSymbolCategory.PowerDistributionEquipment,
           name: 'autoCount.categories.POWER_DISTRIBUTION_EQUIPMENT',
-          checked: true,
         },
         {
           id: PatternSymbolCategory.Communications,
           name: 'autoCount.categories.COMMUNICATIONS',
-          checked: true,
         },
       ]);
     });
@@ -277,11 +264,10 @@ describe('AutomateSearchCategoryComponent', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockImplementation(() => true);
       createComponent();
       // Arrange: Ensure the signal is empty (default state)
-      component.loadedSchedules = signal([]);
       fixture.detectChanges();
 
       // Assert 1: The 'No schedules' message should be visible
-      const noSchedulesElement = fixture.nativeElement.querySelector('.no-schedules-container');
+      const noSchedulesElement = fixture.nativeElement.querySelector('.no-schedules');
       expect(noSchedulesElement).toBeTruthy();
 
       // Assert 2: The schedule list component should NOT be rendered
@@ -290,14 +276,15 @@ describe('AutomateSearchCategoryComponent', () => {
     });
 
     it('should render <app-schedule-list> and pass data when loadedSchedules is NOT empty', () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockImplementation(() => true);
-      createComponent();
       // Arrange: Set the signal to a non-empty array
       const mockSchedules = [
-        { id: 1, name: 'Schedule A' },
-        { id: 2, name: 'Schedule B' },
-      ];
-      component.loadedSchedules = signal(<any>mockSchedules);
+        { id: '1', name: 'Schedule A' },
+        { id: '2', name: 'Schedule B' },
+      ] as AISchedule[];
+      jest.spyOn(schedulesApi, 'loadedSchedules').mockImplementation(signal(mockSchedules));
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockImplementation(() => true);
+
+      createComponent();
       fixture.detectChanges();
 
       // Assert 1: The schedule list component should be rendered
@@ -307,44 +294,6 @@ describe('AutomateSearchCategoryComponent', () => {
       // Assert 2: The 'No schedules' message should NOT be rendered
       const noSchedulesElement = fixture.nativeElement.querySelector('.no-schedules-container');
       expect(noSchedulesElement).toBeFalsy();
-    });
-  });
-
-  describe('categorySelectionChanged', () => {
-    it('should set areCheckedCategories to true when at least one category exists', () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
-      createComponent();
-
-      component.categorySelectionChanged();
-
-      expect(component.areCheckedCategories).toBeTrue();
-    });
-
-    it('should set areCheckedCategories to false when no categories exist and no schedule items', () => {
-      createComponent();
-
-      component.selectedScheduleItems = [];
-      component.categorySelectionChanged();
-
-      expect(component.areCheckedCategories).toBeFalse();
-    });
-
-    it('should set areCheckedCategories to true when schedule items are selected', () => {
-      createComponent();
-      component.selectedScheduleItems = [{ key: 'schedule-1', category: PatternSymbolCategory.Communications }];
-
-      component.categorySelectionChanged();
-
-      expect(component.areCheckedCategories).toBe(true);
-    });
-
-    it('should set areCheckedCategories to false when no categories and no schedules are selected', () => {
-      createComponent();
-      component.selectedScheduleItems = [];
-
-      component.categorySelectionChanged();
-
-      expect(component.areCheckedCategories).toBe(false);
     });
   });
 
@@ -560,6 +509,41 @@ describe('AutomateSearchCategoryComponent', () => {
     });
   });
 
+  describe('toggleCategorySelectionById', () => {
+    it('happy', () => {
+      createComponent();
+
+      component.toggleCategorySelectionById(PatternSymbolCategory.LightingFixtures);
+      expect([...component.selectedCategoryIds()]).toEqual([PatternSymbolCategory.LightingFixtures]);
+
+      component.toggleCategorySelectionById(PatternSymbolCategory.FireAlarm);
+      expect([...component.selectedCategoryIds()]).toEqual([
+        PatternSymbolCategory.LightingFixtures,
+        PatternSymbolCategory.FireAlarm,
+      ]);
+
+      component.toggleCategorySelectionById(PatternSymbolCategory.LightingFixtures);
+      expect([...component.selectedCategoryIds()]).toEqual([PatternSymbolCategory.FireAlarm]);
+    });
+  });
+
+  describe('toggleAllCategoriesSelection', () => {
+    it('happy', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
+      jest.spyOn(estimatesApi, 'selectedEstimateIndustry').mockImplementation(signal(Industry.Electrical));
+      createComponent();
+
+      component.toggleAllCategoriesSelection();
+      expect([...component.selectedCategoryIds()]).toEqual([]); // all selected by default so toggle de-selects all
+
+      component.toggleAllCategoriesSelection();
+      expect([...component.selectedCategoryIds()]).toEqual([PatternSymbolCategory.OutletsAndReceptacles]);
+
+      component.toggleAllCategoriesSelection();
+      expect([...component.selectedCategoryIds()]).toEqual([]);
+    });
+  });
+
   describe('onSchedulePopupCancelButtonClicked', () => {
     it('should destroy aiScheduleReaderComponentRef and set isLoaded to false', () => {
       createComponent();
@@ -598,8 +582,8 @@ describe('AutomateSearchCategoryComponent', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(() => false);
       createComponent();
       fixture.detectChanges();
-      expect(getTextContent('.schedules-title')).toContain('runAIOnDrawings.schedulesForAutoCount');
-      expect(getTextContent('.receptacles-title')).not.toContain('runAIOnDrawings.symbolRecognition');
+      expect(getTextContent('.schedules-title-container h6')).toContain('runAIOnDrawings.schedulesForAutoCount');
+      expect(getTextContent('.symbol-categories-container h6')).not.toContain('runAIOnDrawings.symbolRecognition');
     });
 
     it('should show receptacles section if aiTakeoffReceptacles is true', () => {
@@ -607,8 +591,8 @@ describe('AutomateSearchCategoryComponent', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(() => true);
       createComponent();
       fixture.detectChanges();
-      expect(getTextContent('.schedules-title')).not.toContain('runAIOnDrawings.schedulesForAutoCount');
-      expect(getTextContent('.receptacles-title')).toContain('runAIOnDrawings.symbolRecognition');
+      expect(getTextContent('.schedules-title-container h6')).not.toContain('runAIOnDrawings.schedulesForAutoCount');
+      expect(getTextContent('.symbol-categories-container h6')).toContain('runAIOnDrawings.symbolRecognition');
     });
 
     it('should NOT show schedules nor receptacles section if both are false', () => {
@@ -616,8 +600,8 @@ describe('AutomateSearchCategoryComponent', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(() => false);
       createComponent();
       fixture.detectChanges();
-      expect(getTextContent('.schedules-title')).not.toContain('runAIOnDrawings.schedulesForAutoCount');
-      expect(getTextContent('.receptacles-title')).not.toContain('runAIOnDrawings.symbolRecognition');
+      expect(getTextContent('.schedules-title-container h6')).not.toContain('runAIOnDrawings.schedulesForAutoCount');
+      expect(getTextContent('.symbol-categories-container h6')).not.toContain('runAIOnDrawings.symbolRecognition');
     });
 
     it('should show both schedules and receptacles sections if both are true', () => {
@@ -625,8 +609,8 @@ describe('AutomateSearchCategoryComponent', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(() => true);
       createComponent();
       fixture.detectChanges();
-      expect(getTextContent('.schedules-title')).toContain('runAIOnDrawings.schedulesForAutoCount');
-      expect(getTextContent('.receptacles-title')).toContain('runAIOnDrawings.symbolRecognition');
+      expect(getTextContent('.schedules-title-container h6')).toContain('runAIOnDrawings.schedulesForAutoCount');
+      expect(getTextContent('.symbol-categories-container h6')).toContain('runAIOnDrawings.symbolRecognition');
     });
   });
 
@@ -947,39 +931,6 @@ describe('AutomateSearchCategoryComponent', () => {
       ]);
     });
 
-    it('should call setCheckedCategories after updating selectedScheduleItems', () => {
-      const mockSchedules: AISchedule[] = [
-        {
-          id: 'schedule-1',
-          name: 'Schedule A',
-          category: 'Communications',
-          designations: [{ id: 'des-1', name: 'Designation 1' } as any],
-        } as AISchedule,
-      ];
-
-      component.areCheckedCategories = false;
-      component.onScheduleSelectionChanged(mockSchedules);
-
-      expect(component.areCheckedCategories).toBeTrue();
-    });
-
-    it('should set areCheckedCategories to true when schedules are selected', () => {
-      component.areCheckedCategories = false;
-
-      const mockSchedules: AISchedule[] = [
-        {
-          id: 'schedule-1',
-          name: 'Schedule A',
-          category: 'Communications',
-          designations: [{ id: 'des-1', name: 'Designation 1' } as any],
-        } as AISchedule,
-      ];
-
-      component.onScheduleSelectionChanged(mockSchedules);
-
-      expect(component.areCheckedCategories).toBe(true);
-    });
-
     it('should preserve category information for each designation', () => {
       const mockSchedules: AISchedule[] = [
         {
@@ -997,27 +948,6 @@ describe('AutomateSearchCategoryComponent', () => {
 
       expect(component.selectedScheduleItems[0].category).toBe(PatternSymbolCategory.Communications);
       expect(component.selectedScheduleItems[1].category).toBe(PatternSymbolCategory.Communications);
-    });
-
-    it('should set areCheckedCategories to false when empty schedules and no categories', () => {
-      component.areCheckedCategories = true;
-
-      component.onScheduleSelectionChanged([]);
-
-      expect(component.areCheckedCategories).toBe(false);
-    });
-
-    it('should keep areCheckedCategories true when categories exist even with empty schedules', () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
-      fixture = TestBed.createComponent(AutomateSearchCategoryComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.areCheckedCategories = false;
-
-      component.onScheduleSelectionChanged([]);
-
-      expect(component.areCheckedCategories).toBe(true);
     });
   });
 

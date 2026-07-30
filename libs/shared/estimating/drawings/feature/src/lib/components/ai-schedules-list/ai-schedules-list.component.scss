@@ -1,29 +1,42 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-:host ::ng-deep .dx-treeview-toggle-item-visibility {
-  display: none !important;
-  width: 0 !important;
-  flex-basis: 0 !important;
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 211px;
+  max-width: fit-content;
+  padding: 8px;
+  background-color: $col_neutral_gray_light;
+  border-radius: 4px;
 }
 
-:host ::ng-deep .dx-checkbox-icon {
-  font-weight: 400;
-  font-size: 14px;
-}
-
-:host ::ng-deep .dx-treeview > .dx-treeview-node-container {
-  padding-left: 0px !important;
-}
-
-:host ::ng-deep .dx-treeview-node-container .dx-treeview-node {
-  padding-left: 0;
-}
-
-:host ::ng-deep .dx-treeview-item {
-  padding: 0 0 3px 0;
+label {
+  display: flex;
+  align-items: center;
   gap: 4px;
+  margin: 0;
+
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.15%;
+  color: $col_neutral_gray_8;
+  cursor: pointer;
+
+  &.schedule-item-label {
+    margin-left: 8px;
+  }
+
+  input[type='checkbox'] {
+    width: 12px;
+    height: 12px;
+    margin: 2px;
+    cursor: pointer;
+  }
 }
 
-:host ::ng-deep .dx-treeview-expander-icon-stub {
-  width: 14px;
+hr {
+  margin: 0;
+  border: none;
+  border-top: 1px solid $col_neutral_gray_2;
 }

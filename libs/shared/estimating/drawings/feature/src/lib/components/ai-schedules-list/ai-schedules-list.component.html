@@ -1,12 +1,40 @@
-<dx-tree-view
-  id="simple-treeview"
-  [items]="treeDataSource()"
-  width="100%"
-  showCheckBoxesMode="normal"
-  selectionMode="multiple"
-  [selectNodesRecursive]="true"
-  [selectByClick]="true"
-  (onItemCollapsed)="preventCollapse($event)"
-  (onSelectionChanged)="onSelectionChanged($event)"
->
-</dx-tree-view>
+<label>
+  <input
+    type="checkbox"
+    data-test-id="select-all-schedules-checkbox"
+    [checked]="selectedAiScheduleIds().size === aiSchedules().length"
+    [indeterminate]="selectedAiScheduleIds().size > 0 && selectedAiScheduleIds().size < aiSchedules().length"
+    (change)="toggleAllSelection()"
+  />
+  {{ 'drawingsFeature.selectAll' | transloco }}
+</label>
+
+<hr />
+
+@for (byCategory of aiSchedulesByCategory(); track byCategory[0]) {
+  @let category = byCategory[0];
+  @let aiSchedules = byCategory[1];
+
+  @let selectedIdsForCategory = selectedAiScheduleIdsByCategory().get(category);
+
+  <label>
+    <input
+      type="checkbox"
+      [checked]="selectedIdsForCategory?.size === aiSchedules.length"
+      [indeterminate]="selectedIdsForCategory?.size > 0 && selectedIdsForCategory.size < aiSchedules.length"
+      (change)="toggleSelectionByCategory(category)"
+    />
+    {{ 'drawingsFeature.scheduleCategories.' + category | transloco }}
+  </label>
+
+  @for (aiSchedule of aiSchedules; track aiSchedule.id) {
+    <label class="schedule-item-label">
+      <input
+        type="checkbox"
+        [checked]="selectedAiScheduleIds().has(aiSchedule.id)"
+        (change)="toggleSelectionByScheduleId(aiSchedule.id)"
+      />
+      {{ aiSchedule.name }}
+    </label>
+  }
+}
