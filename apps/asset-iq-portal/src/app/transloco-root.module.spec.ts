@@ -30,6 +30,17 @@ describe('TranslocoHttpLoader', () => {
     });
   });
 
+  it('should reuse en-US translations for en-GB', (done) => {
+    const translations = { greeting: 'Hello' };
+    httpClient.get.mockReturnValue(of(translations));
+
+    loader.getTranslation('en-GB').subscribe((result) => {
+      expect(httpClient.get).toHaveBeenCalledWith('/assets/i18n/en-US.json');
+      expect(result).toEqual(translations);
+      done();
+    });
+  });
+
   it('should return an empty translation object when the request fails', (done) => {
     httpClient.get.mockReturnValue(throwError(() => new Error('network error')));
 
@@ -58,16 +69,16 @@ describe('getTranslocoConfig', () => {
 
     expect(config.availableLangs).toEqual(['en-US', 'en-GB', 'de', 'fr']);
     expect(config.defaultLang).toBeTruthy();
-    expect(config.fallbackLang).toBe(config.defaultLang);
+    expect(config.fallbackLang).toBe('en-US');
     expect(config.reRenderOnLangChange).toBe(true);
   });
 
-  it('should resolve a supported browser language', () => {
+  it('should resolve a supported browser language with en-US fallback', () => {
     const config = getTranslocoConfig('de');
 
     expect(config.availableLangs).toEqual(['en-US', 'en-GB', 'de', 'fr']);
     expect(config.defaultLang).toBe('de');
-    expect(config.fallbackLang).toBe('de');
+    expect(config.fallbackLang).toBe('en-US');
     expect(config.reRenderOnLangChange).toBe(true);
   });
 
@@ -82,6 +93,6 @@ describe('getTranslocoConfig', () => {
     const config = getTranslocoConfig('fr-FR');
 
     expect(config.defaultLang).toBe('fr');
-    expect(config.fallbackLang).toBe('fr');
+    expect(config.fallbackLang).toBe('en-US');
   });
 });

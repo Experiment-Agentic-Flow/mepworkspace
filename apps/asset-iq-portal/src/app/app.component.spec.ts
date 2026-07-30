@@ -231,7 +231,7 @@ describe('AppComponent', () => {
 
     component.onMyTrimbleClick();
 
-    expect(openSpy).toHaveBeenCalledWith(env.environment.myProfileUrl, '_blank');
+    expect(openSpy).toHaveBeenCalledWith(env.environment.myProfileUrl, '_blank', 'noopener,noreferrer');
     openSpy.mockRestore();
   });
 

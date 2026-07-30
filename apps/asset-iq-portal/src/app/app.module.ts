@@ -5,7 +5,7 @@ import {
   LoginStateServiceInterface,
 } from '@hcworkspace/asset-iq-portal/login/feature';
 import { AppComponent } from './app.component';
-import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppRoutingModule } from './app-routing.module';
 import { SharedMepAuthenticateFeatureModule } from '@hcworkspace/shared-platform-mep-authenticate-feature';
@@ -83,7 +83,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
     TranslocoModule,
     TranslocoLocaleModule,
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   bootstrap: [AppComponent],
 })
 export class AppModule {}
