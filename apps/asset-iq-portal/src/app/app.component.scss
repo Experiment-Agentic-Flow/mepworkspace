@@ -1,5 +1,187 @@
-.main-container {
+:host {
+  display: block;
+  height: 100%;
+}
+
+.layout-with-navbar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.main-content-row {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.page-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  margin-left: 4rem;
+  padding: 80px 25px 25px 25px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  background-color: #f1f1f6;
+  background-image: url('../assets/images/landing-page-bg.png');
+  background-repeat: repeat-y;
+  background-position: top center;
+  background-size: 100% auto;
+
+  > *:not(router-outlet) {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  margin-left: 8px;
+}
+
+.logo {
+  width: 94px;
+  height: 36px;
+  object-fit: contain;
+  object-position: left center;
+  display: block;
+}
+
+.custom-width {
+  display: block;
+  width: 65px;
+}
+
+#custom-user-menu {
+  position: absolute;
+  right: 0;
+  top: 32px;
+  z-index: 1000;
+}
+
+#custom-user-menu.hidden {
+  display: none;
+}
+
+.user-email {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: #7d808d;
+  line-height: 16px;
+}
+
+.user-name {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: #171c1e;
+  line-height: 24px;
+}
+
+.copyright {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  color: #6a6e79;
+  line-height: 20px;
+}
+
+.link {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: #217cbb;
+  cursor: pointer;
+
+  &:hover {
+    color: #0063a3;
+    text-decoration: underline;
+  }
+}
+
+.underline-text {
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.truncate-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+.custom-user-menu-header {
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.menu-item {
+  align-items: center;
+  display: flex;
+  padding: 8px;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.avatar-container,
+.footer-container {
   display: flex;
   flex-direction: row;
-  padding: 10px;
+  justify-content: center;
+}
+
+.custom-user-icon {
+  cursor: pointer;
+}
+
+label {
+  margin-bottom: 0;
+}
+
+:host ::ng-deep {
+  .modus-wc-side-navigation {
+    top: 56px;
+    position: fixed;
+    box-shadow: none;
+  }
+
+  .modus-wc-navbar {
+    z-index: 100;
+    position: fixed;
+  }
+
+  .modus-wc-card-body {
+    padding: 5px 25px 0 25px;
+  }
+
+  .modus-wc-card {
+    background-color: white;
+  }
+
+  modus-wc-menu-item button {
+    padding: 12px 16px !important;
+    min-height: 48px !important;
+  }
+
+  .modus-wc-menu-item button .modus-wc-menu-item-content {
+    padding-left: 4px !important;
+  }
 }

@@ -13,4 +13,5 @@ export const environment: IEnvironment = {
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20asset-iq-portal-ui-stg&response_type=code&redirect_uri=',
   type: 'stg',
+  myProfileUrl: 'https://stage.myprofile.trimblecloud.com/home',
 };

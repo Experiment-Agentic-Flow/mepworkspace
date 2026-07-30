@@ -13,4 +13,5 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   region: 'NA',
   type: 'prod',
+  myProfileUrl: 'https://myprofile.trimble.com/home',
 };
