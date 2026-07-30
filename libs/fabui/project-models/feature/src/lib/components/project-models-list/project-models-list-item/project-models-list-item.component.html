@@ -8,24 +8,20 @@
   <div fabuiLeft>
     <div class="project-models--list-item-icon">
       <div class="image-icon">
-          <div
-            class="model-icon"
-            [class.has-thumbnail]="thumbnailUrl() && !modelNeedsConversion(model()?.name ?? '')"
-            [class.placeholder]="!thumbnailUrl() || modelNeedsConversion(model()?.name ?? '')"
-          >
-            @if (thumbnailUrl() && !modelNeedsConversion(model()?.name ?? '')) {
-              <img
-                [src]="thumbnailUrl()"
-                [alt]="model()?.name"
-                class="thumbnail-image"
-              />
-            } @else {
-              <div class="thumbnail-placeholder">
-                <span class="file-extension">{{ getFileExtension(model()?.name ?? '').toUpperCase() }}</span>
-              </div>
-            }
-          </div>
+        <div
+          class="model-icon"
+          [class.has-thumbnail]="thumbnailUrl() && !modelNeedsConversion(model()?.name ?? '')"
+          [class.placeholder]="!thumbnailUrl() || modelNeedsConversion(model()?.name ?? '')"
+        >
+          @if (thumbnailUrl() && !modelNeedsConversion(model()?.name ?? '')) {
+            <img [src]="thumbnailUrl()" [alt]="model()?.name" class="thumbnail-image" />
+          } @else {
+            <div class="thumbnail-placeholder">
+              <span class="file-extension">{{ getFileExtension(model()?.name ?? '').toUpperCase() }}</span>
+            </div>
+          }
         </div>
+      </div>
     </div>
   </div>
   <div fabuiContent>

@@ -3,7 +3,7 @@ import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-
 import { TranslocoService } from '@jsverse/transloco';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { featureScopeName } from '../transloco.scope';
-import { StateService } from '../application-services/state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { take } from 'rxjs/operators';
 
 @Injectable({
@@ -70,9 +70,9 @@ export class FavoriteItemsGridColumnDefinition {
 
   constructor(
     private translocoService: TranslocoService,
-    private stateService: StateService
+    private featureFlagsApi: FeatureFlagsApi
   ) {
-    this.stateService.isUkLicense$.pipe(take(1)).subscribe((isUkLicense) => {
+    this.featureFlagsApi.isUkLicenseFlag$.pipe(take(1)).subscribe((isUkLicense) => {
       this.isUkLicense = isUkLicense;
     });
   }

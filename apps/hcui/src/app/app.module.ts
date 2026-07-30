@@ -94,10 +94,7 @@ import {
 } from '@hcworkspace/shared/estimating/grid-views/data-access';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 
-import {
-  StateService as FavoriteListsFeatureStateServiceInterface,
-  SharedEstimatingFavoriteListsFeatureModule,
-} from '@hcworkspace/shared/estimating/content/favorites/feature';
+import { SharedEstimatingFavoriteListsFeatureModule } from '@hcworkspace/shared/estimating/content/favorites/feature';
 import { SharedEstimatingItemLibraryFeatureModule } from '@hcworkspace/shared/estimating/content/item-library/feature';
 import { SharedEstimatingItemLibraryUtilModule } from '@hcworkspace/shared/estimating/content/item-library/util';
 import { DrawingsNavigationService } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -183,7 +180,6 @@ import { scalesConfig } from './module-configs/scales.config';
 import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimating-drawings.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
-import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
@@ -209,9 +205,30 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
-import { of } from 'rxjs';
+import { forkJoin, of, switchMap } from 'rxjs';
 import { TrimbleContentExplorerSearchConfigFactory } from './services/factories/trimble-content-explorer-search-config.factory';
 import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
+import {
+  TopazComponentContentProvider,
+  TrimbleLibraryAssembliesContentProvider,
+  WorkbenchAssembliesContentProvider,
+} from '@hcworkspace/hcui/content-providers/feature';
+import {
+  ItemLibraryContentProvider,
+  ItemLibrarySearchConfigFactory,
+} from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import {
+  FAVORITE_LIST_ASSEMBLY_PROVIDERS,
+  FAVORITE_LIST_COMPONENT_PROVIDERS,
+  FAVORITE_LIST_SEARCH_CONFIGS,
+} from '@hcworkspace/shared/estimating/content/favorites/feature';
+import { TrimbleLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
+import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
+import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
+import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 
 const providers: EnvironmentProviders | Provider = [
   {
@@ -405,10 +422,52 @@ const providers: EnvironmentProviders | Provider = [
   },
   { provide: TakeoffRecommendedFeatureStateServiceInterface, useExisting: TakeoffRecommendedFeatureStateService },
   { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
-  { provide: FavoriteListsFeatureStateServiceInterface, useExisting: FavoriteListsFeatureStateService },
   {
     provide: SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface,
     useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
+  },
+  {
+    provide: FAVORITE_LIST_ASSEMBLY_PROVIDERS,
+    useFactory: (
+      trimbleLibraryAssembliesContentProvider: TrimbleLibraryAssembliesContentProvider,
+      workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider
+    ) => of([trimbleLibraryAssembliesContentProvider, workbenchAssembliesContentProvider]),
+    deps: [TrimbleLibraryAssembliesContentProvider, WorkbenchAssembliesContentProvider],
+  },
+  {
+    provide: FAVORITE_LIST_COMPONENT_PROVIDERS,
+    useFactory: (
+      topazComponentContentProvider: TopazComponentContentProvider,
+      itemLibraryProvider: ItemLibraryContentProvider
+    ) => of([topazComponentContentProvider, itemLibraryProvider]),
+    deps: [TopazComponentContentProvider, ItemLibraryContentProvider],
+  },
+  {
+    provide: FAVORITE_LIST_SEARCH_CONFIGS,
+    useFactory: () => {
+      const trimbleFactory = inject(TrimbleLibrarySearchConfigFactory);
+      const topazAssembliesFactory = inject(TopazAssembliesSearchConfigFactory);
+      const workbenchFactory = inject(WorkbenchAssembliesSearchConfigFactory);
+      const itemLibraryFactory = inject(ItemLibrarySearchConfigFactory);
+      const featureFlagsApi = inject(FeatureFlagsApi);
+      return (region: Region) =>
+        featureFlagsApi.isUkLicenseFlag$.pipe(
+          switchMap((isUKLicense) => {
+            const configs = isUKLicense
+              ? [
+                  trimbleFactory.getSearchConfig(TopazComponentProvider.UK, LaborUnits.TrimbleLabor, region),
+                  topazAssembliesFactory.getSearchConfig(TopazAssembliesProvider.UK),
+                ]
+              : [
+                  trimbleFactory.getSearchConfig(TopazComponentProvider.NA, LaborUnits.TrimbleLabor, region),
+                  topazAssembliesFactory.getSearchConfig(TopazAssembliesProvider.NA),
+                ];
+            configs.push(workbenchFactory.getSearchConfig());
+            configs.push(itemLibraryFactory.getSearchConfig(region));
+            return forkJoin(configs);
+          })
+        );
+    },
   },
   provideDrawingsConfig(() => {
     // Presence of `delegateScaleChangeHandling` is used as a boolean flag by DrawingsConfigService.

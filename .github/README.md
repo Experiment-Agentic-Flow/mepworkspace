@@ -20,38 +20,38 @@ Central hub for AI-assisted development workflows, code templates, workspace sta
 
 ## 🤖 AI-Powered Workflows
 
-| Feature            | Command                                                   | Purpose                                                                                                                                                                                                 |
-| ------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Impact Map**     | `/create-impact-map <JIRA-EPIC-KEY>`                      | Generate architecture impact map from Jira Epic requirements and child issues                                                                                                                           |
-| **HLD + ADRs**     | `/create-high-level-design <JIRA-EPIC-KEY>`               | Produce high-level design and ADRs aligned to the existing impact map                                                                                                                                   |
-| **Specs Gen**      | `/create-specs <JIRA-KEY> [--review-context]`             | Run multi-agent Jira → Spec workflow; `--review-context` triggers a full context refresh or targeted revision of an existing spec                                                                       |
-| **Unit Tests**     | `/create-unit-tests [base-branch]`                        | Generate/update/delete unit tests from branch changes and validate via Nx tests                                                                                                                         |
-| **Implementation** | `/start-implementation [JIRA_KEY]`                        | Orchestrate PREFLIGHT → IMPLEMENT → REVIEW → COMMIT from a validated Spec document; surfaces relevant lessons from the lessons system at PREFLIGHT and captures new lessons after confirmed corrections |
-| **Accept Spec**    | `/accept-spec <JIRA_KEY>`                                 | Mark a validated Spec as accepted; logs signal to `docs/specs/METRICS.md`                                                                                                                               |
-| **Reject Spec**    | `/reject-spec <JIRA_KEY> --reason <code> [--section <N>]` | Mark a Spec as rejected with categorized reason and optional section pin; logs to METRICS.md                                                                                                            |
-| **Feedback Spec**  | `/feedback-spec <JIRA_KEY> --accuracy <level>`            | Record developer implementation feedback (accurate/partially-accurate/inaccurate); logs to METRICS.md                                                                                                   |
-| **Harness Health** | `/review-harness-health`                                  | Analyze accept/reject/feedback metrics and propose workflow guide improvements                                                                                                                          |
-| **Review**         | `/review pr <ID>`                                         | Comprehensive PR review via Bitbucket eTools MCP                                                                                                                                                        |
-| **Auto-Fix**       | `/fix pr <ID>`                                            | Analyze PR feedback and apply fixes                                                                                                                                                                     |
-| **Branch**         | `/review branch`                                          | Compare current branch vs develop                                                                                                                                                                       |
-| **Snippets**       | `/snippet [component\|service\|test]`                     | Generate Angular code templates                                                                                                                                                                         |
-| Feature | Command | Purpose |
-| --------- | --------- | --------- |
-| **Impact Map** | `/create-impact-map <JIRA-EPIC-KEY>` | Generate architecture impact map from Jira Epic requirements and child issues |
-| **HLD + ADRs** | `/create-high-level-design <JIRA-EPIC-KEY>` | Produce high-level design and ADRs aligned to the existing impact map |
-| **Specs Gen** | `/create-specs <JIRA-KEY> [--review-context]` | Run multi-agent Jira → Spec workflow; `--review-context` triggers a full context refresh or targeted revision of an existing spec |
-| **Unit Tests** | `/create-unit-tests [base-branch]` | Generate/update/delete unit tests from branch changes and validate via Nx tests |
-| **Implementation** | `/start-implementation [JIRA_KEY]` | Orchestrate PREFLIGHT → IMPLEMENT → REVIEW → COMMIT from a validated Spec document; surfaces relevant lessons from the lessons system at PREFLIGHT and captures new lessons after confirmed corrections |
-| **Accept Spec** | `/accept-spec <JIRA_KEY>` | Mark a validated Spec as accepted; logs signal to `docs/specs/METRICS.md` |
-| **Reject Spec** | `/reject-spec <JIRA_KEY> --reason <code> [--section <N>]` | Mark a Spec as rejected with categorized reason and optional section pin; logs to METRICS.md |
-| **Feedback Spec** | `/feedback-spec <JIRA_KEY> --accuracy <level>` | Record developer implementation feedback (accurate/partially-accurate/inaccurate); logs to METRICS.md |
-| **Harness Health** | `/review-harness-health` | Analyze accept/reject/feedback metrics and propose workflow guide improvements |
-| **Review** | `/review pr <ID>` | Comprehensive PR review via Bitbucket eTools MCP |
-| **Auto-Fix** | `/fix pr <ID>` | Analyze PR feedback and apply fixes |
-| **Branch** | `/review branch` | Compare current branch vs develop |
-| **Playwright Self-Review** | `/playwright-review [base-branch]` | Pre-commit hygiene audit for local Playwright changes before opening a PR |
-| **Playwright PR Review** | `/playwright-pr-review <branch-or-PR-ID>` | Architectural review of a Playwright automation PR — scores compliance and flags design violations |
-| **Snippets** | `/snippet [component\|service\|test]` | Generate Angular code templates |
+| Feature                    | Command                                                   | Purpose                                                                                                                                                                                                 |
+| -------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Impact Map**             | `/create-impact-map <JIRA-EPIC-KEY>`                      | Generate architecture impact map from Jira Epic requirements and child issues                                                                                                                           |
+| **HLD + ADRs**             | `/create-high-level-design <JIRA-EPIC-KEY>`               | Produce high-level design and ADRs aligned to the existing impact map                                                                                                                                   |
+| **Specs Gen**              | `/create-specs <JIRA-KEY> [--review-context]`             | Run multi-agent Jira → Spec workflow; `--review-context` triggers a full context refresh or targeted revision of an existing spec                                                                       |
+| **Unit Tests**             | `/create-unit-tests [base-branch]`                        | Generate/update/delete unit tests from branch changes and validate via Nx tests                                                                                                                         |
+| **Implementation**         | `/start-implementation [JIRA_KEY]`                        | Orchestrate PREFLIGHT → IMPLEMENT → REVIEW → COMMIT from a validated Spec document; surfaces relevant lessons from the lessons system at PREFLIGHT and captures new lessons after confirmed corrections |
+| **Accept Spec**            | `/accept-spec <JIRA_KEY>`                                 | Mark a validated Spec as accepted; logs signal to `docs/specs/METRICS.md`                                                                                                                               |
+| **Reject Spec**            | `/reject-spec <JIRA_KEY> --reason <code> [--section <N>]` | Mark a Spec as rejected with categorized reason and optional section pin; logs to METRICS.md                                                                                                            |
+| **Feedback Spec**          | `/feedback-spec <JIRA_KEY> --accuracy <level>`            | Record developer implementation feedback (accurate/partially-accurate/inaccurate); logs to METRICS.md                                                                                                   |
+| **Harness Health**         | `/review-harness-health`                                  | Analyze accept/reject/feedback metrics and propose workflow guide improvements                                                                                                                          |
+| **Review**                 | `/review pr <ID>`                                         | Comprehensive PR review via Bitbucket eTools MCP                                                                                                                                                        |
+| **Auto-Fix**               | `/fix pr <ID>`                                            | Analyze PR feedback and apply fixes                                                                                                                                                                     |
+| **Branch**                 | `/review branch`                                          | Compare current branch vs develop                                                                                                                                                                       |
+| **Snippets**               | `/snippet [component\|service\|test]`                     | Generate Angular code templates                                                                                                                                                                         |
+| Feature                    | Command                                                   | Purpose                                                                                                                                                                                                 |
+| ---------                  | ---------                                                 | ---------                                                                                                                                                                                               |
+| **Impact Map**             | `/create-impact-map <JIRA-EPIC-KEY>`                      | Generate architecture impact map from Jira Epic requirements and child issues                                                                                                                           |
+| **HLD + ADRs**             | `/create-high-level-design <JIRA-EPIC-KEY>`               | Produce high-level design and ADRs aligned to the existing impact map                                                                                                                                   |
+| **Specs Gen**              | `/create-specs <JIRA-KEY> [--review-context]`             | Run multi-agent Jira → Spec workflow; `--review-context` triggers a full context refresh or targeted revision of an existing spec                                                                       |
+| **Unit Tests**             | `/create-unit-tests [base-branch]`                        | Generate/update/delete unit tests from branch changes and validate via Nx tests                                                                                                                         |
+| **Implementation**         | `/start-implementation [JIRA_KEY]`                        | Orchestrate PREFLIGHT → IMPLEMENT → REVIEW → COMMIT from a validated Spec document; surfaces relevant lessons from the lessons system at PREFLIGHT and captures new lessons after confirmed corrections |
+| **Accept Spec**            | `/accept-spec <JIRA_KEY>`                                 | Mark a validated Spec as accepted; logs signal to `docs/specs/METRICS.md`                                                                                                                               |
+| **Reject Spec**            | `/reject-spec <JIRA_KEY> --reason <code> [--section <N>]` | Mark a Spec as rejected with categorized reason and optional section pin; logs to METRICS.md                                                                                                            |
+| **Feedback Spec**          | `/feedback-spec <JIRA_KEY> --accuracy <level>`            | Record developer implementation feedback (accurate/partially-accurate/inaccurate); logs to METRICS.md                                                                                                   |
+| **Harness Health**         | `/review-harness-health`                                  | Analyze accept/reject/feedback metrics and propose workflow guide improvements                                                                                                                          |
+| **Review**                 | `/review pr <ID>`                                         | Comprehensive PR review via Bitbucket eTools MCP                                                                                                                                                        |
+| **Auto-Fix**               | `/fix pr <ID>`                                            | Analyze PR feedback and apply fixes                                                                                                                                                                     |
+| **Branch**                 | `/review branch`                                          | Compare current branch vs develop                                                                                                                                                                       |
+| **Playwright Self-Review** | `/playwright-review [base-branch]`                        | Pre-commit hygiene audit for local Playwright changes before opening a PR                                                                                                                               |
+| **Playwright PR Review**   | `/playwright-pr-review <branch-or-PR-ID>`                 | Architectural review of a Playwright automation PR — scores compliance and flags design violations                                                                                                      |
+| **Snippets**               | `/snippet [component\|service\|test]`                     | Generate Angular code templates                                                                                                                                                                         |
 
 ## Agents
 
@@ -59,24 +59,24 @@ Central hub for AI-assisted development workflows, code templates, workspace sta
 
 These agents can be called directly in Copilot Chat or via a slash command prompt.
 
-| Agent                                    | Entry Command                         | Purpose                                                                            |
-| ---------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------- |
-| **Angular Reviewer**                     | `/review pr <ID>` or `/review branch` | Review Angular 21+/Nx changes for architecture, security, performance, and tests   |
-| **Git Operator**                         | (invoked by orchestrators)            | Safely manage branch creation, commits, and pushes for agent-generated files       |
-| **Implementation Workflow Orchestrator** | `/start-implementation [JIRA_KEY]`    | Orchestrates PREFLIGHT → IMPLEMENT → REVIEW → COMMIT pipeline from a Spec document |
-| **Jira Analyst**                         | (first step of `/create-specs`)       | Produces a concise, verifiable Requirement Brief from a Jira ticket                |
-| **Specs Workflow Orchestrator**          | `/create-specs <JIRA_KEY>`            | Orchestrates the full Jira → Spec multi-agent pipeline                             |
-| **Unit Test Generator**                  | `/create-unit-tests [base-branch]`    | Generates or updates unit tests from branch diff using local project conventions   |
-| Agent | Entry Command | Purpose |
-| --------- | --------- | --------- |
-| **Angular Reviewer** | `/review pr <ID>` or `/review branch` | Review Angular 21+/Nx changes for architecture, security, performance, and tests |
-| **Playwright Local Auditor** | `/playwright-review [base-branch]` | Pre-commit hygiene audit — catches debug traces, async mistakes, and secret exposure before a PR is opened |
-| **Playwright PR Gatekeeper** | `/playwright-pr-review <branch-or-PR-ID>` | Architectural PR review — scores Page Object Model, isolation, DRY, selector quality, and CI stability |
-| **Git Operator** | (invoked by orchestrators) | Safely manage branch creation, commits, and pushes for agent-generated files |
-| **Implementation Workflow Orchestrator** | `/start-implementation [JIRA_KEY]` | Orchestrates PREFLIGHT → IMPLEMENT → REVIEW → COMMIT pipeline from a Spec document |
-| **Jira Analyst** | (first step of `/create-specs`) | Produces a concise, verifiable Requirement Brief from a Jira ticket |
-| **Specs Workflow Orchestrator** | `/create-specs <JIRA_KEY>` | Orchestrates the full Jira → Spec multi-agent pipeline |
-| **Unit Test Generator** | `/create-unit-tests [base-branch]` | Generates or updates unit tests from branch diff using local project conventions |
+| Agent                                    | Entry Command                             | Purpose                                                                                                    |
+| ---------------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Angular Reviewer**                     | `/review pr <ID>` or `/review branch`     | Review Angular 21+/Nx changes for architecture, security, performance, and tests                           |
+| **Git Operator**                         | (invoked by orchestrators)                | Safely manage branch creation, commits, and pushes for agent-generated files                               |
+| **Implementation Workflow Orchestrator** | `/start-implementation [JIRA_KEY]`        | Orchestrates PREFLIGHT → IMPLEMENT → REVIEW → COMMIT pipeline from a Spec document                         |
+| **Jira Analyst**                         | (first step of `/create-specs`)           | Produces a concise, verifiable Requirement Brief from a Jira ticket                                        |
+| **Specs Workflow Orchestrator**          | `/create-specs <JIRA_KEY>`                | Orchestrates the full Jira → Spec multi-agent pipeline                                                     |
+| **Unit Test Generator**                  | `/create-unit-tests [base-branch]`        | Generates or updates unit tests from branch diff using local project conventions                           |
+| Agent                                    | Entry Command                             | Purpose                                                                                                    |
+| ---------                                | ---------                                 | ---------                                                                                                  |
+| **Angular Reviewer**                     | `/review pr <ID>` or `/review branch`     | Review Angular 21+/Nx changes for architecture, security, performance, and tests                           |
+| **Playwright Local Auditor**             | `/playwright-review [base-branch]`        | Pre-commit hygiene audit — catches debug traces, async mistakes, and secret exposure before a PR is opened |
+| **Playwright PR Gatekeeper**             | `/playwright-pr-review <branch-or-PR-ID>` | Architectural PR review — scores Page Object Model, isolation, DRY, selector quality, and CI stability     |
+| **Git Operator**                         | (invoked by orchestrators)                | Safely manage branch creation, commits, and pushes for agent-generated files                               |
+| **Implementation Workflow Orchestrator** | `/start-implementation [JIRA_KEY]`        | Orchestrates PREFLIGHT → IMPLEMENT → REVIEW → COMMIT pipeline from a Spec document                         |
+| **Jira Analyst**                         | (first step of `/create-specs`)           | Produces a concise, verifiable Requirement Brief from a Jira ticket                                        |
+| **Specs Workflow Orchestrator**          | `/create-specs <JIRA_KEY>`                | Orchestrates the full Jira → Spec multi-agent pipeline                                                     |
+| **Unit Test Generator**                  | `/create-unit-tests [base-branch]`        | Generates or updates unit tests from branch diff using local project conventions                           |
 
 ### Subagents (orchestrated only)
 

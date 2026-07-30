@@ -11,6 +11,7 @@ import { DrawingsPageToolbarAddComponent } from './add/drawings-page-toolbar.add
 import { DrawingsPageToolbarAiComponent } from './ai/drawings-page-toolbar.ai.component';
 import { DrawingsPageToolbarDeleteComponent } from './delete/drawings-page-toolbar.delete.component';
 import { DrawingsPageToolbarDownloadComponent } from './download/drawings-page-toolbar.download.component';
+import { DrawingsPageToolbarExportComponent } from './export/drawings-page-toolbar.export.component';
 import { DrawingsPageToolbarSelectionComponent } from './selection/drawings-page-toolbar.selection.component';
 import { DrawingsPageToolbarSetScaleComponent } from './set-scale/drawings-page-toolbar.set-scale.component';
 import { DrawingsPageToolbarSortComponent } from './sort/drawings-page-toolbar.sort.component';
@@ -26,6 +27,7 @@ import { DrawingsPageToolbarVersionComponent } from './version/drawings-page-too
     DrawingsPageToolbarAiComponent,
     DrawingsPageToolbarDeleteComponent,
     DrawingsPageToolbarDownloadComponent,
+    DrawingsPageToolbarExportComponent,
     DrawingsPageToolbarSelectionComponent,
     DrawingsPageToolbarSetScaleComponent,
     DrawingsPageToolbarVersionComponent,
@@ -47,6 +49,7 @@ import { DrawingsPageToolbarVersionComponent } from './version/drawings-page-too
       <section>
         <mep-drawings-page-toolbar-set-scale />
         <mep-drawings-page-toolbar-download />
+        <mep-drawings-page-toolbar-export />
         <mep-drawings-page-toolbar-connect />
         <mep-drawings-page-toolbar-delete />
 

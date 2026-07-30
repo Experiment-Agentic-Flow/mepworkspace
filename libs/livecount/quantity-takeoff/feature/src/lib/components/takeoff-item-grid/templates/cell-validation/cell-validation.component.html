@@ -4,7 +4,10 @@
     [attr.data-test-row]="cell.rowIndex"
     [attr.data-test-field]="cell.column.dataField"
     [ngClass]="{
-      'cell-value-manually-changed': !!cell.data[cell.column.name]?.isManuallyEdited && cell.data.origin !== 'Manual' && !(cell.data.parentId && isCustomProperty(cell.column.name)),
+      'cell-value-manually-changed':
+        !!cell.data[cell.column.name]?.isManuallyEdited &&
+        cell.data.origin !== 'Manual' &&
+        !(cell.data.parentId && isCustomProperty(cell.column.name)),
       'highlight-text': cell.row.isExpanded,
     }"
   >
@@ -36,7 +39,11 @@
           ></svg-icon>
         }
       </div>
-    } @else if (cell.data[cell.column.name]?.isManuallyEdited && cell.data.origin !== 'Manual' && !(cell.data.parentId && isCustomProperty(cell.column.name))) {
+    } @else if (
+      cell.data[cell.column.name]?.isManuallyEdited &&
+      cell.data.origin !== 'Manual' &&
+      !(cell.data.parentId && isCustomProperty(cell.column.name))
+    ) {
       <div class="d-flex manually-edited-cell-container">
         @if (cell.data[cell.column.name]?.isManuallyEdited) {
           <div #undoIconContainer class="undo-icon-container">

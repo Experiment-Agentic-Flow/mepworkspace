@@ -61,6 +61,10 @@ export class ToolbarButtonsConfig {
     map((scale) => !scale || scale.scaleType === ScaleType.NoScale)
   );
 
+  private readonly autoCountHighlighted$ = toObservable(
+    computed(() => this.sharedGraphicalTakeoffFacade.rightCanvasPanelData()?.id === 'autoCount')
+  );
+
   readonly rectangularWorkspace: ToolbarButtonData = {
     onClick: () => {
       this.sharedGraphicalTakeoffFacade.toggleCanvasTool({ name: AnnotationGroupType.rectangularWorkspace });
@@ -224,18 +228,20 @@ export class ToolbarButtonsConfig {
     onClick: () => {
       const activeContextType = this.autocountApi.activeContext().type;
 
-      if (activeContextType === AutocountContextType.None) {
+      if (
+        activeContextType === AutocountContextType.None ||
+        activeContextType === AutocountContextType.NotifyingAutomatedFound ||
+        activeContextType === AutocountContextType.ReviewingInGrid ||
+        activeContextType === AutocountContextType.ReviewingOnDrawing ||
+        activeContextType === AutocountContextType.AddingMissedSymbols
+      ) {
         this.autocountApi.toggleListingResults();
         return;
       }
 
       this.sharedGraphicalTakeoffFacade.toggleRightCanvasPanel();
     },
-    isActive$: this.autocountApi.activeContext$.pipe(
-      map((context) => {
-        return context?.type != null && context.type !== AutocountContextType.None;
-      })
-    ),
+    isActive$: this.autoCountHighlighted$,
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
     tooltipText$: of(this.translocoService.translate(this.translatePath('autoCount'))),
     icon$: of({ svgSrc: this.assetPath('autoCount.svg') }),

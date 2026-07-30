@@ -104,7 +104,7 @@ POST /takeofforchestrators/takeofforchestrator/component-line-items
 
 Returns `202 Accepted`. Body typically contains `{ id, annotationGroupId }`.
 This is the same endpoint as the Custom Library graphical canvas flow
-(`est-mep-graphical-favorites-custom-library-takeoff.md` / HON-38503).
+(`est-mep-graphical-favorites-custom-library-takeoff.md`).
 
 ## Test scenarios
 
@@ -181,7 +181,7 @@ environment by `drawing-seed.spec.ts`.
 9. **(UI — Step 6 — pre-flight)** Register `page.waitForResponse` for
    `POST /takeofforchestrators/takeofforchestrator/component-line-items`
    **after** placing canvas annotations and **before** the Commit click
-   (HON-38228 race-prevention: the listener must be in place before the
+   (race-prevention: the listener must be in place before the
    click that triggers the POST — annotations alone do not fire the
    orchestrator).
 
@@ -207,7 +207,7 @@ environment by `drawing-seed.spec.ts`.
     Each click places one count-circle node, mapping to **Count = 2**.
 
 14. **(UI — Step 6e — Commit)** `Promise.all([orchestratorResponsePromise, canvas.commitViaContextMenu()])`
-    — concurrent guard satisfying the HON-38228 architectural requirement:
+    — concurrent guard satisfying the architectural requirement:
     - `canvas.commitViaContextMenu()` triggers a native right-click at the
       last annotation coordinate to open the DevExtreme context menu, then
       fires a full pointer sequence (`page.mouse.click`) on `#commitRunMenuItem`
@@ -276,12 +276,11 @@ failure in the first block does not skip the second:
 - **Length-based Trade Service items via Favourites.** A follow-up ticket.
 - **Trade Service items across multiple Favourites lists.** Separate ticket.
 - **Drilldown through the "Trimble Recommendations" seeded tree.** Covered
-  by `est-mep-trimble-recommendations-drilldown-takeoff.md` (HON-38431).
+  by `est-mep-trimble-recommendations-drilldown-takeoff.md`.
 - **Validating Extended Cost Columns.** `netPrice`, `priceTotal`,
   `laborTotal`, `discountMultiplier` are excluded to avoid localization
   formatting anomalies and high-precision rounding mismatches.
-- **WBS-aware audit-trail verification.** Same stop-gap as HON-38344 /
-  HON-38417 / HON-38503.
+- **WBS-aware audit-trail verification.** Same stop-gap.
 
 ## Notes for reviewers
 

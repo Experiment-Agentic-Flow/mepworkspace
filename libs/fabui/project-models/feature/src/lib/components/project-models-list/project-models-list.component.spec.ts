@@ -192,7 +192,10 @@ describe('ProjectModelsListComponent', () => {
 
   describe('search filtering', () => {
     it('should return all models when search query is empty', () => {
-      const fabrication = [createModel({ id: 'fab-1', name: 'Pipe Model' }), createModel({ id: 'fab-2', name: 'Duct' })];
+      const fabrication = [
+        createModel({ id: 'fab-1', name: 'Pipe Model' }),
+        createModel({ id: 'fab-2', name: 'Duct' }),
+      ];
       const other = [createModel({ id: 'other-1', name: 'Electrical Rack' })];
       fabricationStore.models.set(fabrication);
       otherStore.models.set(other);

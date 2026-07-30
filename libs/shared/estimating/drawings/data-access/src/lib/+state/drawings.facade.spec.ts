@@ -854,14 +854,14 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      const documentToConvert: DocumentToConvert = {
+      const documentToConvert = {
         estimateId: 'estimate-id',
         documentId: 'drawing-id',
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
         runScaleDetectionOption: RunScaleDetectionOption.No,
         runTitleBlockExtraction: false,
-      };
+      } as DocumentToConvert;
       subject.saveDocumentToConvert('file-name', documentToConvert);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
@@ -892,7 +892,7 @@ describe('DrawingsFacade', () => {
         return;
       });
 
-      await subject.uploadDrawings([], 'estimate-id', true);
+      await subject.uploadDrawings([], { estimateId: 'estimate-id', autoRenameDrawings: true });
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith(
         'file-name',
@@ -918,7 +918,7 @@ describe('DrawingsFacade', () => {
         return;
       });
 
-      await subject.uploadDrawings([], 'estimate-id', true);
+      await subject.uploadDrawings([], { estimateId: 'estimate-id', autoRenameDrawings: true });
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith(
         'file-name',
@@ -1275,6 +1275,123 @@ describe('DrawingsFacade', () => {
 
       const subject = TestBed.inject(DrawingsFacade);
       expect([...subject.selectedDrawingIds()]).toEqual([...drawingIds]);
+    });
+  });
+
+  describe('toggleSelectedDrawing', () => {
+    let subject: DrawingsFacade;
+    beforeEach(() => {
+      subject = TestBed.inject(DrawingsFacade);
+
+      const selectedDrawingIds = signal<Set<string>>(new Set());
+      jest.spyOn(subject, 'selectedDrawingIds').mockImplementation(selectedDrawingIds);
+      jest.spyOn(subject, 'setSelectedDrawingIds').mockImplementation((newSet: Set<string>) => {
+        selectedDrawingIds.set(newSet);
+      });
+    });
+
+    it('should add item to selectedDrawingIds if it is not currently selected', () => {
+      subject.setSelectedDrawingIds(new Set());
+
+      subject.toggleSelectedDrawing('drawing-1');
+
+      expect(subject.selectedDrawingIds().has('drawing-1')).toBe(true);
+    });
+
+    it('should remove item from selectedDrawingIds if it is currently selected', () => {
+      subject.setSelectedDrawingIds(new Set(['drawing-1', 'drawing-2']));
+
+      subject.toggleSelectedDrawing('drawing-1');
+
+      expect(subject.selectedDrawingIds().has('drawing-1')).toBe(false);
+      expect(subject.selectedDrawingIds().has('drawing-2')).toBe(true);
+    });
+  });
+
+  describe('toggleRangeSelectionAcrossFilteredDrawings', () => {
+    let subject: DrawingsFacade;
+    beforeEach(() => {
+      subject = TestBed.inject(DrawingsFacade);
+
+      jest
+        .spyOn(subject, 'filteredActiveDrawings')
+        .mockImplementation(
+          signal([{ id: 'd1' }, { id: null /* no drawing */ }, { id: 'd2' }, { id: 'd3' }, { id: 'd4' }] as Drawing[])
+        );
+
+      const selectedDrawingIds = signal<Set<string>>(new Set());
+      jest.spyOn(subject, 'selectedDrawingIds').mockImplementation(selectedDrawingIds);
+      jest.spyOn(subject, 'setSelectedDrawingIds').mockImplementation((newSet: Set<string>) => {
+        selectedDrawingIds.set(newSet);
+      });
+    });
+
+    it('should fallback to toggleSelectedDrawing if lastSelectedDrawingId is undefined', () => {
+      const spy = jest.spyOn(subject, 'toggleSelectedDrawing');
+
+      subject.toggleRangeSelectionAcrossFilteredDrawings('d2');
+
+      expect(spy).toHaveBeenCalledWith('d2');
+    });
+
+    it('should fallback to toggleSelectedDrawing if lastSelectedDrawingId is not present in filtered list', () => {
+      subject['lastSelectedDrawingId'].set('unknown-id');
+      const spy = jest.spyOn(subject, 'toggleSelectedDrawing');
+
+      subject.toggleRangeSelectionAcrossFilteredDrawings('d2');
+
+      expect(spy).toHaveBeenCalledWith('d2');
+    });
+
+    it('should select range forward (d1 to d3) when target drawing is not selected', () => {
+      subject['lastSelectedDrawingId'].set('d1');
+      subject.setSelectedDrawingIds(new Set(['d1']));
+
+      subject.toggleRangeSelectionAcrossFilteredDrawings('d3');
+
+      const selected = subject.selectedDrawingIds();
+      expect(selected.has('d1')).toBe(true);
+      expect(selected.has('d2')).toBe(true);
+      expect(selected.has('d3')).toBe(true);
+      expect(selected.has('d4')).toBe(false);
+    });
+
+    it('should select range backward (d4 to d2) when target drawing is not selected', () => {
+      subject['lastSelectedDrawingId'].set('d4');
+      subject.setSelectedDrawingIds(new Set(['d4']));
+
+      subject.toggleRangeSelectionAcrossFilteredDrawings('d2');
+
+      const selected = subject.selectedDrawingIds();
+      expect(selected.has('d2')).toBe(true);
+      expect(selected.has('d3')).toBe(true);
+      expect(selected.has('d4')).toBe(true);
+      expect(selected.has('d1')).toBe(false);
+    });
+
+    it('should deselect range when target drawing is already selected', () => {
+      subject['lastSelectedDrawingId'].set('d1');
+      subject.setSelectedDrawingIds(new Set(['d1', 'd2', 'd3']));
+
+      subject.toggleRangeSelectionAcrossFilteredDrawings('d3');
+
+      const selected = subject.selectedDrawingIds();
+      expect(selected.has('d1')).toBe(false);
+      expect(selected.has('d2')).toBe(false);
+      expect(selected.has('d3')).toBe(false);
+    });
+
+    it('should preserve selections outside the targeted range', () => {
+      subject['lastSelectedDrawingId'].set('d2');
+      subject.setSelectedDrawingIds(new Set(['outside-id', 'd2']));
+
+      subject.toggleRangeSelectionAcrossFilteredDrawings('d4');
+
+      const selected = subject.selectedDrawingIds();
+      expect(selected.has('outside-id')).toBe(true);
+      expect(selected.has('d2')).toBe(true);
+      expect(selected.has('d3')).toBe(true);
+      expect(selected.has('d4')).toBe(true);
     });
   });
 

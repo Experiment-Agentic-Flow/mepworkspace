@@ -1,24 +1,23 @@
 # EstMep - Estimate Assembly Length + Count Edit + Re-Takeoff (UI) Test Plan
 
-Jira: HON-38423
 
 ## Application overview
 
 This test plan extends the **Estimate Assembly Edit + Re-Takeoff** scenario
 documented in
 [`est-mep-estimate-assembly-edit-and-re-takeoff.md`](./est-mep-estimate-assembly-edit-and-re-takeoff.md)
-(HON-38421) and
+and
 [`est-mep-estimate-assembly-length-edit-and-re-takeoff.md`](./est-mep-estimate-assembly-length-edit-and-re-takeoff.md)
-(HON-38422) to cover the **length+count composite** variant of the same flow.
+to cover the **length+count composite** variant of the same flow.
 
-Where HON-38421 seeds a **count-only** assembly and HON-38422 seeds a
-**length-only** assembly, HON-38423 seeds a **length+count composite** assembly
+Where it seeds a **count-only** assembly and it seeds a
+**length-only** assembly, it seeds a **length+count composite** assembly
 (`1 1/2" PVC in Slab - 3 #1 THHN Copper`) — one where **both** the length and
 count inputs are enabled simultaneously. The test fills both fields at seed
 time and both at re-takeoff time, then asserts the audit trail carries the
 correct length AND count values across both rows.
 
-UI surfaces used by this test are identical to HON-38421 and HON-38422;
+UI surfaces used by this test are identical to those;
 no new POMs or fixtures are required.
 
 ---
@@ -58,8 +57,8 @@ count inputs are enabled. Two guard assertions fire at seed time:
 - `isLengthEnabled() → true` — fails fast if the catalog removes the length dimension.
 - `isCountEnabled() → true` — fails fast if the catalog reclassifies this entry as length-only.
 
-This is the inverse guard pattern from HON-38422 (where `isCountEnabled() → false`
-was asserted) and distinct from HON-38421 (where `isLengthEnabled() → false` was
+This is the inverse guard pattern from (where `isCountEnabled() → false`
+was asserted) and distinct from (where `isLengthEnabled() → false` was
 implied by the count-only assembly type).
 
 ---
@@ -82,7 +81,7 @@ exclude the sibling POSTs that fire from the same panel
 
 ## Why we MUST mutate the description in the Edit step
 
-See HON-38421 spec for the full rationale. In brief: the Estimate
+See spec for the full rationale. In brief: the Estimate
 Assemblies tab filters on `catalog === EstimateAssembly`. The
 `updateAssemblyTakeoff` orchestrator only flips the assembly's `catalog`
 from its library value (`TrimbleAssemblies`) to `EstimateAssembly` when
@@ -96,8 +95,8 @@ the re-takeoff path cannot be exercised.
 ## Uniqueness / collision note
 
 The `editedDescription` (`'1 1/2" PVC in Slab - 3 #1 THHN Copper - Estimate Assembly'`)
-is distinct from HON-38421's (`'1 x 15A S/P Switch (1/2" EMT) - Estimate Assembly'`)
-and HON-38422's (`'12 x 3" EB Duct Bank - Estimate Assembly'`), so concurrent
+is distinct from (`'1 x 15A S/P Switch (1/2" EMT) - Estimate Assembly'`)
+and (`'12 x 3" EB Duct Bank - Estimate Assembly'`), so concurrent
 runs of all three specs against the same shared estimate cannot collide on
 audit-trail row counts.
 

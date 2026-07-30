@@ -695,6 +695,66 @@ describe('LabEqDbsQuery', () => {
       result = LabEqDbsQuery.getUpdatedRateTable(storeState);
       expect(result.id).toBe('RATETABLEID1');
     });
+
+    it('getUpdatedRateTable() should return undefined while column operations are pending', () => {
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          updatedRateTable: storeState.labeqdb.rateTablesList[0],
+          pendingColumnOps: 2,
+        },
+      };
+      const result = LabEqDbsQuery.getUpdatedRateTable(storeState);
+      expect(result).toBeUndefined();
+    });
+  });
+
+  describe('getPendingColumnOps', () => {
+    it("getPendingColumnOps() should return the current 'pendingColumnOps' count", () => {
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          pendingColumnOps: 3,
+        },
+      };
+      const result = LabEqDbsQuery.getPendingColumnOps(storeState);
+      expect(result).toBe(3);
+    });
+  });
+
+  describe('getColumnOperationsFailed', () => {
+    it('should return true only after a failed column operation batch has settled', () => {
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          columnOperationFailedInBatch: true,
+          pendingColumnOps: 1,
+        },
+      };
+
+      expect(LabEqDbsQuery.getColumnOperationsFailed(storeState)).toBeFalsy();
+
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          pendingColumnOps: 0,
+        },
+      };
+
+      expect(LabEqDbsQuery.getColumnOperationsFailed(storeState)).toBeTruthy();
+    });
+
+    it('should return false when the settled batch has no failures', () => {
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          columnOperationFailedInBatch: false,
+          pendingColumnOps: 0,
+        },
+      };
+
+      expect(LabEqDbsQuery.getColumnOperationsFailed(storeState)).toBeFalsy();
+    });
   });
 
   describe('getDeletedRateTable', () => {

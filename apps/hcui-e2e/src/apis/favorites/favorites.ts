@@ -30,7 +30,7 @@ import type {
  *
  * Why "FavouriteList-" (with the British "u") rather than
  * "FavoriteList-"
- *   The original HON-38428 spec used this spelling in its visible
+ *   The original  spec used this spelling in its visible
  *   list names and the UI's Favourites tab is also spelled with the
  *   "u"; aligning the prefix with the UI text keeps the diagnostic
  *   logs (`[Favorites API] Pre-test reset … description="FavouriteList-…"`)
@@ -256,7 +256,7 @@ export class Favorites {
    * `parentId: null` makes the list a top-level entry in the user's
    * Favourites section — mirrors the `parentId: null` the UI sends from
    * the "Create New list" dialog when "Add top level list" is checked
-   * (see screenshot in the HON-38428 ticket).
+   * (see screenshot in the  ticket).
    *
    * @param description — Human-readable list name (the user-facing
    *   label in the Favourites UI). Tests should use a unique-per-run
@@ -620,9 +620,9 @@ export class Favorites {
     };
     // Explicit 60 s timeout per attempt — the Topaz catalog search routinely
     // exceeds Playwright's default 10 s `actionTimeout` on cold-start Stage
-    // workers (empirically reproduced on the first HON-38428 run: a single
+    // workers (empirically reproduced on the first  run: a single
     // uncached search timed out at exactly 10 000 ms while the backend had
-    // not yet returned). Matches the pattern HON-38421 / HON-38417 use on
+    // not yet returned). Matches the pattern  use on
     // `POST /estimateorchestrator/estimate` and other slow Platform Services
     // calls — when an upstream is documented as occasionally slow, set the
     // per-request timeout explicitly rather than relying on the test-level
@@ -775,7 +775,7 @@ export class Favorites {
    * **Why prefix-scoped, not "delete-everything-for-user"**
    *   Originally this was an unfiltered sweep modelled after the C#
    *   automation repo's `EstimationMEPTestFixture.ResetData()`.
-   *   HON-38428 review caught the latent race: if `workers` is ever
+   *    review caught the latent race: if `workers` is ever
    *   raised above 1 (forecast as execution-time grows) OR CI ever
    *   runs concurrent builds against the same automation user, the
    *   unfiltered sweep can delete a sibling worker's freshly-created
@@ -810,7 +810,7 @@ export class Favorites {
     // mounts into every user's favourites tree but does NOT permit
     // deletion of — `DELETE /contentlist/lists/{id}` returns
     // `404 ListNotFound` for them (empirically reproduced on the
-    // first HON-38428 run). The product UI mirrors this: the
+    // first  run). The product UI mirrors this: the
     // per-row delete icon is disabled for `isSeeded: true` entries.
     //
     // Verified against

@@ -4,24 +4,24 @@
 
 // spec: specs/estimates/add-items-from-cost-library.md
 
-import { test, expect } from "../../fixtures/index";
-import { EstimateSpreadsheetPage } from "../../pages/estimate-spreadsheet.page";
-import { EstimatesPage } from "../../pages/estimates.page";
-import { generateRunId } from "../../utils/run-id";
-import { isUuid } from "../../utils/uuid";
+import { test, expect } from '../../fixtures/index';
+import { EstimateSpreadsheetPage } from '../../pages/estimate-spreadsheet.page';
+import { EstimatesPage } from '../../pages/estimates.page';
+import { generateRunId } from '../../utils/run-id';
+import { isUuid } from '../../utils/uuid';
 import {
   clearPendingEstimateCleanup,
   registerPendingEstimateCleanup,
   clearPendingCostLibraryCleanup,
   registerPendingCostLibraryCleanup,
-} from "../../utils/save-runtime-ids";
+} from '../../utils/save-runtime-ids';
 
 const ADD_ESTIMATE_PAYLOAD = {
-  laborUnits: "Trimble Labor",
-  contentLanguage: "en",
+  laborUnits: 'Trimble Labor',
+  contentLanguage: 'en',
   customPayload: JSON.stringify({
     misc: {},
-    jobEstimate: { jobSize: 2000, jobUnit: "sqft" },
+    jobEstimate: { jobSize: 2000, jobUnit: 'sqft' },
     client: {},
     wbs: {},
   }),
@@ -29,8 +29,8 @@ const ADD_ESTIMATE_PAYLOAD = {
 
 test.setTimeout(240_000);
 
-test.describe("Estimate - Add items from Cost Library", () => {
-  test.describe.configure({ mode: "serial" });
+test.describe('Estimate - Add items from Cost Library', () => {
+  test.describe.configure({ mode: 'serial' });
 
   let estimateId: string | null = null;
   let costLibraryId: string | null = null;
@@ -48,9 +48,7 @@ test.describe("Estimate - Add items from Cost Library", () => {
         clearPendingEstimateCleanup(estimateId);
       } catch (e) {
         console.warn(
-          `[afterEach] Failed to delete estimate ${estimateId}: ${
-            e instanceof Error ? e.message : String(e)
-          }`
+          `[afterEach] Failed to delete estimate ${estimateId}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
@@ -62,15 +60,13 @@ test.describe("Estimate - Add items from Cost Library", () => {
         clearPendingCostLibraryCleanup(costLibraryId);
       } catch (e) {
         console.warn(
-          `[afterEach] Failed to delete cost library ${costLibraryId}: ${
-            e instanceof Error ? e.message : String(e)
-          }`
+          `[afterEach] Failed to delete cost library ${costLibraryId}: ${e instanceof Error ? e.message : String(e)}`
         );
       }
     }
   });
 
-  test("Create Cost Library item via API, create estimate via API, add item through Add items dialog", async ({
+  test('Create Cost Library item via API, create estimate via API, add item through Add items dialog', async ({
     page,
     getLogin,
     estimatesApi,
@@ -82,20 +78,22 @@ test.describe("Estimate - Add items from Cost Library", () => {
 
     const estimateName = `${EstimatesPage.generateUniqueName()} CL-${runId}`;
     const costLibraryName = `Automation CL AddItems ${runId}`;
-    const itemCode = "1111";
-    const itemDescription = "Fencing demolition, remove barbed wire, 5 strands";
-    const itemPartNumber = "02";
-    const itemTakeoffUnit = "EA";
-    const ownerEmail = getLogin("ProjectOwner").userName;
+    const itemCode = '1111';
+    const itemDescription = 'Fencing demolition, remove barbed wire, 5 strands';
+    const itemPartNumber = '02';
+    const itemTakeoffUnit = 'EA';
+    const ownerEmail = getLogin('ProjectOwner').userName;
 
     // Step 1: resolve Labor Cost Type from API before creating test data
     const laborCostType = (await costLibrariesApi.getAllCostTypes()).find(
-      (ct) => (ct.name ?? "").toLowerCase() === "labor"
+      (ct) => (ct.name ?? '').toLowerCase() === 'labor'
     );
     if (!laborCostType?.id) {
-      throw new Error("[add-items-from-cost-library] Could not resolve Labor cost type id from /costlibraries/costtypes");
+      throw new Error(
+        '[add-items-from-cost-library] Could not resolve Labor cost type id from /costlibraries/costtypes'
+      );
     }
-    const laborCostKey = laborCostType.code?.trim() || "Labor";
+    const laborCostKey = laborCostType.code?.trim() || 'Labor';
 
     // Step 2: create active Cost Library via API
     costLibraryId = await costLibrariesApi.createCostLibrary(costLibraryName, {
@@ -109,13 +107,13 @@ test.describe("Estimate - Add items from Cost Library", () => {
       description: itemDescription,
       takeoffUnit: itemTakeoffUnit,
       partNumber: itemPartNumber,
-      keyQuantityType: "",
-      priceCode: "",
-      note: "",
-      memo: "",
-      imageId: "",
-      imageName: "",
-      formulaId: "",
+      keyQuantityType: '',
+      priceCode: '',
+      note: '',
+      memo: '',
+      imageId: '',
+      imageName: '',
+      formulaId: '',
       costs: {
         [laborCostKey]: {
           costTypeId: laborCostType.id,
@@ -136,7 +134,7 @@ test.describe("Estimate - Add items from Cost Library", () => {
       ...ADD_ESTIMATE_PAYLOAD,
     });
     estimateId = estimate.id;
-    expect(isUuid(estimateId), "Expected a valid UUID estimate ID from addEstimate").toBeTruthy();
+    expect(isUuid(estimateId), 'Expected a valid UUID estimate ID from addEstimate').toBeTruthy();
 
     // Step 5: open API-created estimate from grid
     let estimateVisible = false;
@@ -153,10 +151,7 @@ test.describe("Estimate - Add items from Cost Library", () => {
     }
     expect(estimateVisible).toBeTruthy();
     await estimatesPage.estimateNameCell(estimateName).dblclick();
-    await page.waitForURL(
-      (url) => url.pathname.includes(`/estimates/${estimateId}`),
-      { timeout: 30_000 }
-    );
+    await page.waitForURL((url) => url.pathname.includes(`/estimates/${estimateId}`), { timeout: 30_000 });
     await spreadsheetPage.waitForEstimatePageReady();
     await spreadsheetPage.openAddItemsModal();
 
@@ -167,9 +162,9 @@ test.describe("Estimate - Add items from Cost Library", () => {
     await spreadsheetPage.confirmAddItems();
 
     // Step 7: verify item appears on estimate spreadsheet
-    await spreadsheetPage.scrollColumnIntoView("code");
+    await spreadsheetPage.scrollColumnIntoView('code');
     const insertedRow = spreadsheetPage.rowByCode(itemCode);
-    await expect(page.getByRole("gridcell", { name: itemCode, exact: true }).first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('gridcell', { name: itemCode, exact: true }).first()).toBeVisible({ timeout: 30_000 });
     await expect(insertedRow).toContainText(itemDescription, { timeout: 30_000 });
     await expect(insertedRow).toContainText(/100(?:\.0+)?/, { timeout: 30_000 });
     await expect(insertedRow).toContainText(/20(?:\.0+)?/, { timeout: 30_000 });
@@ -177,6 +172,6 @@ test.describe("Estimate - Add items from Cost Library", () => {
     // Step 8: manual cleanup in UI — delete the added item row via Delete button
     await spreadsheetPage.selectRowByCode(itemCode);
     await spreadsheetPage.deleteSelectedRow();
-    await expect(page.getByRole("gridcell", { name: itemCode, exact: true })).toHaveCount(0, { timeout: 30_000 });
+    await expect(page.getByRole('gridcell', { name: itemCode, exact: true })).toHaveCount(0, { timeout: 30_000 });
   });
 });

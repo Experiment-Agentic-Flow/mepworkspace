@@ -1,10 +1,5 @@
 // Keyword search fields match backend API schema for workpackage search
-export const WORKPACKAGE_KEYWORD_SEARCH_FIELDS = [
-  'description',
-  'name',
-  'project.name',
-  'workshop.name',
-] as const;
+export const WORKPACKAGE_KEYWORD_SEARCH_FIELDS = ['description', 'name', 'project.name', 'workshop.name'] as const;
 
 export type KeywordSearchField = (typeof WORKPACKAGE_KEYWORD_SEARCH_FIELDS)[number];
 

@@ -1,18 +1,27 @@
 import { TestBed } from '@angular/core/testing';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
+import { MockService } from 'ng-mocks';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingTakeoffOrchestratorEffects } from './split-window-drawing-takeoff.orchestrator.effects';
 
 describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
   let actions$;
   let effects: SplitWindowDrawingTakeoffOrchestratorEffects;
+  let notifyService: EstimateItemUpdateNotificationsService;
 
   beforeEach(() => {
+    notifyService = MockService(EstimateItemUpdateNotificationsService);
+
     TestBed.configureTestingModule({
-      providers: [SplitWindowDrawingTakeoffOrchestratorEffects, provideMockActions(() => actions$)],
+      providers: [
+        SplitWindowDrawingTakeoffOrchestratorEffects,
+        { provide: EstimateItemUpdateNotificationsService, useValue: notifyService },
+        provideMockActions(() => actions$),
+      ],
     });
 
     effects = TestBed.inject(SplitWindowDrawingTakeoffOrchestratorEffects);
@@ -47,18 +56,31 @@ describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
   });
 
   describe('broadcastTakeoffCreated$', () => {
-    it('should call AnnotationCommands.syncSavedAnnotationGroups on broadcastTakeoffCreated action ', () => {
+    it('should call notifyEstimateItemUpdate and dispatch syncSavedAnnotationGroups on broadcastTakeoffCreated action', () => {
+      const annotationGroups = null;
       actions$ = hot('a', {
         a: SplitWindowBroadcastActions.broadcastTakeoffCreated({
-          annotationGroups: null,
+          annotationGroups,
         }),
       });
 
       const expected = hot('a', {
-        a: AnnotationCommands.syncSavedAnnotationGroups(null),
+        a: AnnotationCommands.syncSavedAnnotationGroups(annotationGroups),
       });
 
       expect(effects.broadcastTakeoffCreated$).toBeObservable(expected);
+    });
+
+    it('should call notifyEstimateItemUpdate when broadcastTakeoffCreated action fires', () => {
+      jest.spyOn(notifyService, 'notifyEstimateItemUpdate');
+      actions$ = hot('a', {
+        a: SplitWindowBroadcastActions.broadcastTakeoffCreated({ annotationGroups: null }),
+      });
+
+      effects.broadcastTakeoffCreated$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(notifyService.notifyEstimateItemUpdate).toHaveBeenCalled();
+      });
     });
   });
 });

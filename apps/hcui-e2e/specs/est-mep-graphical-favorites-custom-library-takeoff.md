@@ -10,7 +10,7 @@ Favourites list via API before the UI flow starts.
 
 ### Why Favourites tab + Custom Library (not Items tab)
 
-HON-38417 and HON-38503 each cover one half of this path separately:
+Cover one half of this path separately:
 
 | Spec                                                | Provider           | Tab            | Canvas            |
 | --------------------------------------------------- | ------------------ | -------------- | ----------------- |
@@ -33,7 +33,7 @@ Favourites tab on a drawing-bearing estimate, exercising:
    dropdown selects Count Based but the actual count is driven by the number
    of left-click canvas annotations, NOT by a panel input field.
 
-### Custom Library hierarchy (recap from HON-38417)
+### Custom Library hierarchy
 
 ```
 Custom Library (category: Estimating:ItemLibrary)
@@ -104,8 +104,7 @@ environment by `drawing-seed.spec.ts`.
    Captures `clList.id` and `clItem.id`.
 
 2. **(API, beforeEach — Step 1a)** `favoritesApi.deleteRunCreatedListsForCurrentUser()`
-   — prefix-scoped reset of `"FavouriteList-"` lists (same pattern as
-   HON-38428). Performed in `beforeEach` so each test is self-healing.
+   — prefix-scoped reset of `"FavouriteList-"` lists. Performed in `beforeEach` so each test is self-healing.
 
 3. **(API, beforeEach — Step 1b)** `favoritesApi.createList("FavouriteList-<runId>")`
    — captures `favoriteListId` and `favoriteListDescription` (the exact
@@ -132,7 +131,7 @@ environment by `drawing-seed.spec.ts`.
 
 10. **(UI — Step 6a)** Register `page.waitForResponse` listener for
     `POST /takeofforchestrators/takeofforchestrator/component-line-items`
-    **before** any click (HON-38228 race-prevention).
+    **before** any click (race-prevention).
 
 11. **(UI — Step 6b)** `favouritesTab.clickTakeoffAsLibraryItem()` → opens
     `LibraryTakeoffPanelPage`. Assert URL still matches canvas surface.
@@ -146,7 +145,7 @@ environment by `drawing-seed.spec.ts`.
     annotations at unique coordinates.
 
 15. **(UI — Step 6g)** `Promise.all([orchestratorResponsePromise, canvas.commitViaContextMenu()])`
-    — concurrent guard satisfying the HON-38228 architectural requirement.
+    — concurrent guard satisfying the architectural requirement.
 
 16. Assert `orchResp.ok()` (202). Parse body for `id` and `annotationGroupId`.
 
@@ -190,7 +189,7 @@ Three independent `try/catch` blocks in creation order:
 
 - **Length-based Custom Library items via Favourites.** A follow-up ticket.
 - **Custom Library items across multiple Favourites lists.** Separate ticket.
-- **WBS-aware audit-trail verification.** Same stop-gap as HON-38344 / HON-38417 / HON-38503.
+- **WBS-aware audit-trail verification.**.
 
 ## Notes for reviewers
 

@@ -890,7 +890,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
     // Remove window resize listener
     window.removeEventListener('resize', this.handleWindowResize.bind(this));
-    
+
     const canvasOnlyTypes = [
       AutocountContextType.DrawingPrimarySearch,
       AutocountContextType.DrawingSecondarySearch,
