@@ -10,6 +10,7 @@ export interface IEnvironment {
   readonly clientIdQ: string;
   readonly region: 'NA' | 'EU';
   readonly type: 'dev' | 'stg' | 'prod';
+  readonly myProfileUrl: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -29,4 +30,5 @@ export class IEnvironmentTest implements IEnvironment {
   region = null;
   tpaasUrl = null;
   type = null;
+  myProfileUrl = null;
 }

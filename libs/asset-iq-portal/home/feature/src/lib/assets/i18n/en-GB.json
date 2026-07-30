@@ -1,0 +1,28 @@
+{
+  "welcome": "Welcome, {{ firstName }}!",
+  "title": "Your Gateway to Smart Construction Data",
+  "subtitle": "Here is your overview for {{ overviewDate }}",
+  "description": "Asset IQ is a centralized, self-service portal designed to give you a streamlined, single-entry experience for managing your assets and configurations.",
+  "manageAssetsTitle": "Manage your assets",
+  "documentParsingTitle": "Document Parsing Service",
+  "documentParsingMessage": "Configure your document types for automated field extraction. Define custom fields, managed lists, and UOMs.",
+  "manageParser": "Manage Parser",
+  "catalogShareTitle": "Catalog Share",
+  "catalogShareMessage": "Easily share, version-control, and schedule custom catalog deliveries from our comprehensive construction data warehouse. Use our flexible Catalog Share service to streamline data distribution.",
+  "manageCatalogs": "Manage Catalogs",
+  "servicesTitle": "Services we offer",
+  "lineItemMatchingTitle": "Line Item Matching",
+  "lineItemMatchingMessage": "Automatically match incoming document line items to your base documents to validate data and accelerate procurement workflows.",
+  "catalogMatchingTitle": "Catalog to Trimble Catalog Matching",
+  "catalogMatchingMessage": "Automatically maps internal or external supplier items to our standardized Trimble MEP database using intelligent metadata analysis. This eliminates manual data entry, instantly aligning incoming items with accurate pricing and attributes.",
+  "catalogStandardizationTitle": "Catalog Standardization",
+  "catalogStandardizationMessage": "Coming soon — standardize your catalogs for consistent item data across workflows.",
+  "catalogInsertTitle": "Catalog Insert",
+  "catalogInsertMessage": "Coming soon — insert and manage catalog items directly from Asset IQ.",
+  "featureLocked": {
+    "ariaLabel": "Feature locked",
+    "title": "Feature locked",
+    "message": "Your account does not have access to this feature",
+    "close": "Close"
+  }
+}
