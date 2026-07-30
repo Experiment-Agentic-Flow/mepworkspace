@@ -184,7 +184,7 @@ describe('ProjectsService', () => {
   });
 
   describe('updateProject', () => {
-    it('should update project by id', () => {
+    it('should send a PATCH request with replace operations for provided fields', () => {
       const projectData: UpdateProjectRequest = {
         name: 'Updated Project',
         description: 'Updated Description',
@@ -197,8 +197,104 @@ describe('ProjectsService', () => {
       });
 
       const req = httpMock.expectOne(`${corsaApiUrl}/project/test-id-1`);
-      expect(req.request.method).toBe('PUT');
-      expect(req.request.body).toEqual(projectData);
+      expect(req.request.method).toBe('PATCH');
+      expect(req.request.body).toEqual({
+        operations: [
+          { op: 'replace', path: '/name', value: 'Updated Project' },
+          { op: 'replace', path: '/status', value: 'in-progress' },
+          { op: 'replace', path: '/description', value: 'Updated Description' },
+          { op: 'replace', path: '/startDate', value: '2024-01-03T00:00:00Z' },
+        ],
+      });
+      req.flush(mockProject);
+    });
+
+    it('should emit a remove operation for null fields', () => {
+      const projectData: UpdateProjectRequest = {
+        name: 'Updated Project',
+        status: 'in-progress',
+        description: null,
+        notes: null,
+      };
+
+      service.updateProject('test-id-1', projectData).subscribe();
+
+      const req = httpMock.expectOne(`${corsaApiUrl}/project/test-id-1`);
+      expect(req.request.body).toEqual({
+        operations: [
+          { op: 'replace', path: '/name', value: 'Updated Project' },
+          { op: 'replace', path: '/status', value: 'in-progress' },
+          { op: 'remove', path: '/description' },
+          { op: 'remove', path: '/notes' },
+        ],
+      });
+      req.flush(mockProject);
+    });
+
+    it('should omit undefined fields from operations', () => {
+      const projectData: UpdateProjectRequest = { name: 'Minimal', status: 'pending' };
+
+      service.updateProject('test-id-1', projectData).subscribe();
+
+      const req = httpMock.expectOne(`${corsaApiUrl}/project/test-id-1`);
+      expect(req.request.body.operations).toHaveLength(2);
+      req.flush(mockProject);
+    });
+
+    it('should send the generalContractor ID string, not the full association object', () => {
+      const projectData: UpdateProjectRequest = {
+        name: 'Updated Project',
+        status: 'in-progress',
+        generalContractor: { id: 'gc-123', name: 'Acme Corp' },
+      };
+
+      service.updateProject('test-id-1', projectData).subscribe();
+
+      const req = httpMock.expectOne(`${corsaApiUrl}/project/test-id-1`);
+      expect(req.request.body.operations).toContainEqual({
+        op: 'replace',
+        path: '/generalContractor',
+        value: 'gc-123',
+      });
+      req.flush(mockProject);
+    });
+
+    it('should emit a remove operation when generalContractor is null', () => {
+      const projectData: UpdateProjectRequest = {
+        name: 'Updated Project',
+        status: 'in-progress',
+        generalContractor: null,
+      };
+
+      service.updateProject('test-id-1', projectData).subscribe();
+
+      const req = httpMock.expectOne(`${corsaApiUrl}/project/test-id-1`);
+      expect(req.request.body.operations).toContainEqual({ op: 'remove', path: '/generalContractor' });
+      req.flush(mockProject);
+    });
+
+    it('should never include trimbleConnect in patch operations', () => {
+      const projectData: UpdateProjectRequest = {
+        name: 'Updated Project',
+        status: 'in-progress',
+        trimbleConnect: { region: 'us', projectId: 'tc-456' },
+      };
+
+      service.updateProject('test-id-1', projectData).subscribe();
+
+      const req = httpMock.expectOne(`${corsaApiUrl}/project/test-id-1`);
+      const paths = req.request.body.operations.map((op: { path: string }) => op.path);
+      expect(paths).not.toContain('/trimbleConnect');
+      req.flush(mockProject);
+    });
+
+    it('should include api messages context when provided', () => {
+      const projectData: UpdateProjectRequest = { name: 'Updated Project', status: 'in-progress' };
+
+      service.updateProject('test-id-1', projectData, 'context-update').subscribe();
+
+      const req = httpMock.expectOne(`${corsaApiUrl}/project/test-id-1`);
+      expect(req.request.context.get(API_MESSAGES_CONTEXT)).toBe('context-update');
       req.flush(mockProject);
     });
   });
