@@ -74,6 +74,8 @@ export class LabEqDbsFacade {
   rateTableError$ = this.store.pipe(select(LabEqDbsQuery.getRateTableError));
   getCreatedRateTable$ = this.store.pipe(select(LabEqDbsQuery.getCreatedRateTable));
   createdRateTableId$ = this.store.pipe(select(LabEqDbsQuery.getRateTableCreatedId));
+  pendingColumnOps$ = this.store.pipe(select(LabEqDbsQuery.getPendingColumnOps));
+  columnOperationsFailed$ = this.store.pipe(select(LabEqDbsQuery.getColumnOperationsFailed));
   getUpdatedRateTable$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedRateTable));
   getUpdatedRateTableSettings$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedRateTableSettings));
   updateRateTableError$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedRateTableError));

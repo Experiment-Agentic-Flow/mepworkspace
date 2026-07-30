@@ -701,7 +701,46 @@ describe(LabEqDbsEffects.name, () => {
       jest.spyOn(serviceStub, 'addBaseRate').mockReturnValue(throwError('test-error'));
       const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
       subject.addBaseRateColumn$.subscribe((result) =>
-        expect(result.type).toEqual(LabEqActions.BaseRateColumnAddError.type)
+        expect(result).toEqual(
+          LabEqActions.BaseRateColumnAddError({
+            error: 'test-error',
+            rateTableId,
+            columnName: baseRateColumn.name,
+            operation: 'add',
+            rateType: 'base',
+          })
+        )
+      );
+    });
+
+    it('should process rapid successive adds sequentially without cancelling in-flight requests', () => {
+      const rateTableId = 'rt-1';
+      const first = new BaseRateColumn();
+      first.id = 'br-1';
+      const second = new BaseRateColumn();
+      second.id = 'br-2';
+
+      const tableAfterFirst = new LabEqRateTableDto();
+      tableAfterFirst.id = '1';
+      const tableAfterSecond = new LabEqRateTableDto();
+      tableAfterSecond.id = '2';
+
+      const serviceStub = TestBed.inject(RateTableService);
+      jest
+        .spyOn(serviceStub, 'addBaseRate')
+        .mockReturnValueOnce(cold('-x|', { x: tableAfterFirst }))
+        .mockReturnValueOnce(cold('-y|', { y: tableAfterSecond }));
+
+      actions = hot('-ab', {
+        a: LabEqActions.BaseRateColumnAdd({ rateTableId, payload: first }),
+        b: LabEqActions.BaseRateColumnAdd({ rateTableId, payload: second }),
+      });
+
+      expect(effects.addBaseRateColumn$).toBeObservable(
+        hot('--x-y', {
+          x: LabEqActions.BaseRateColumnAdded({ payload: tableAfterFirst }),
+          y: LabEqActions.BaseRateColumnAdded({ payload: tableAfterSecond }),
+        })
       );
     });
   });
@@ -736,7 +775,46 @@ describe(LabEqDbsEffects.name, () => {
       jest.spyOn(serviceStub, 'removeBaseRate').mockReturnValue(throwError('test-error'));
       const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
       subject.removeBaseRateColumn$.subscribe((result) =>
-        expect(result.type).toEqual(LabEqActions.BaseRateColumnRemoveError.type)
+        expect(result).toEqual(
+          LabEqActions.BaseRateColumnRemoveError({
+            error: 'test-error',
+            rateTableId,
+            columnName: baseRateColumn.name,
+            operation: 'remove',
+            rateType: 'base',
+          })
+        )
+      );
+    });
+
+    it('should process rapid successive removes sequentially without cancelling in-flight requests', () => {
+      const rateTableId = 'rt-1';
+      const first = new BaseRateColumn();
+      first.id = 'br-1';
+      const second = new BaseRateColumn();
+      second.id = 'br-2';
+
+      const tableAfterFirst = new LabEqRateTableDto();
+      tableAfterFirst.id = '1';
+      const tableAfterSecond = new LabEqRateTableDto();
+      tableAfterSecond.id = '2';
+
+      const serviceStub = TestBed.inject(RateTableService);
+      jest
+        .spyOn(serviceStub, 'removeBaseRate')
+        .mockReturnValueOnce(cold('-x|', { x: tableAfterFirst }))
+        .mockReturnValueOnce(cold('-y|', { y: tableAfterSecond }));
+
+      actions = hot('-ab', {
+        a: LabEqActions.BaseRateColumnRemove({ rateTableId, payload: first }),
+        b: LabEqActions.BaseRateColumnRemove({ rateTableId, payload: second }),
+      });
+
+      expect(effects.removeBaseRateColumn$).toBeObservable(
+        hot('--x-y', {
+          x: LabEqActions.BaseRateColumnRemoved({ payload: tableAfterFirst }),
+          y: LabEqActions.BaseRateColumnRemoved({ payload: tableAfterSecond }),
+        })
       );
     });
   });
@@ -771,7 +849,46 @@ describe(LabEqDbsEffects.name, () => {
       jest.spyOn(serviceStub, 'addUserRate').mockReturnValue(throwError('test-error'));
       const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
       subject.addUserRateColumn$.subscribe((result) =>
-        expect(result.type).toEqual(LabEqActions.UserRateColumnAddError.type)
+        expect(result).toEqual(
+          LabEqActions.UserRateColumnAddError({
+            error: 'test-error',
+            rateTableId,
+            columnName: userRateColumn.name,
+            operation: 'add',
+            rateType: 'user',
+          })
+        )
+      );
+    });
+
+    it('should process rapid successive adds sequentially without cancelling in-flight requests', () => {
+      const rateTableId = 'rt-1';
+      const first = new UserRateColumn();
+      first.id = 'ur-1';
+      const second = new UserRateColumn();
+      second.id = 'ur-2';
+
+      const tableAfterFirst = new LabEqRateTableDto();
+      tableAfterFirst.id = '1';
+      const tableAfterSecond = new LabEqRateTableDto();
+      tableAfterSecond.id = '2';
+
+      const serviceStub = TestBed.inject(RateTableService);
+      jest
+        .spyOn(serviceStub, 'addUserRate')
+        .mockReturnValueOnce(cold('-x|', { x: tableAfterFirst }))
+        .mockReturnValueOnce(cold('-y|', { y: tableAfterSecond }));
+
+      actions = hot('-ab', {
+        a: LabEqActions.UserRateColumnAdd({ rateTableId, payload: first }),
+        b: LabEqActions.UserRateColumnAdd({ rateTableId, payload: second }),
+      });
+
+      expect(effects.addUserRateColumn$).toBeObservable(
+        hot('--x-y', {
+          x: LabEqActions.UserRateColumnAdded({ payload: tableAfterFirst }),
+          y: LabEqActions.UserRateColumnAdded({ payload: tableAfterSecond }),
+        })
       );
     });
   });
@@ -806,7 +923,46 @@ describe(LabEqDbsEffects.name, () => {
       jest.spyOn(serviceStub, 'removeUserRate').mockReturnValue(throwError('test-error'));
       const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
       subject.removeUserRateColumn$.subscribe((result) =>
-        expect(result.type).toEqual(LabEqActions.UserRateColumnRemoveError.type)
+        expect(result).toEqual(
+          LabEqActions.UserRateColumnRemoveError({
+            error: 'test-error',
+            rateTableId,
+            columnName: userRateColumn.name,
+            operation: 'remove',
+            rateType: 'user',
+          })
+        )
+      );
+    });
+
+    it('should process rapid successive removes sequentially without cancelling in-flight requests', () => {
+      const rateTableId = 'rt-1';
+      const first = new UserRateColumn();
+      first.id = 'ur-1';
+      const second = new UserRateColumn();
+      second.id = 'ur-2';
+
+      const tableAfterFirst = new LabEqRateTableDto();
+      tableAfterFirst.id = '1';
+      const tableAfterSecond = new LabEqRateTableDto();
+      tableAfterSecond.id = '2';
+
+      const serviceStub = TestBed.inject(RateTableService);
+      jest
+        .spyOn(serviceStub, 'removeUserRate')
+        .mockReturnValueOnce(cold('-x|', { x: tableAfterFirst }))
+        .mockReturnValueOnce(cold('-y|', { y: tableAfterSecond }));
+
+      actions = hot('-ab', {
+        a: LabEqActions.UserRateColumnRemove({ rateTableId, payload: first }),
+        b: LabEqActions.UserRateColumnRemove({ rateTableId, payload: second }),
+      });
+
+      expect(effects.removeUserRateColumn$).toBeObservable(
+        hot('--x-y', {
+          x: LabEqActions.UserRateColumnRemoved({ payload: tableAfterFirst }),
+          y: LabEqActions.UserRateColumnRemoved({ payload: tableAfterSecond }),
+        })
       );
     });
   });

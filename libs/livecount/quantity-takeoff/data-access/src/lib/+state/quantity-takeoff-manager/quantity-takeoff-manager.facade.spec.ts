@@ -462,7 +462,9 @@ describe('QuantityTakeoffManagerFacade', () => {
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.rowsSelected([], null);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.rowsSelected({ items: [], parentId: null }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.rowsSelected({ items: [], parentId: null })
+      );
     });
   });
 

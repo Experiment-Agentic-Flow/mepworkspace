@@ -134,13 +134,16 @@
               </modus-wc-button>
             }
           } @else if (!fabricationStore.loading()) {
-            <p class="project-models--empty">{{ searchQuery() ? t('list.fabrication.emptyFiltered') : t('list.fabrication.empty') }}</p>
+            <p class="project-models--empty">
+              {{ searchQuery() ? t('list.fabrication.emptyFiltered') : t('list.fabrication.empty') }}
+            </p>
           }
         </div>
       </modus-wc-collapse>
       <modus-wc-collapse
         [options]="{
-          title: t('list.other.title') + (filteredOtherModels().length > 0 ? ' (' + filteredOtherModels().length + ')' : ''),
+          title:
+            t('list.other.title') + (filteredOtherModels().length > 0 ? ' (' + filteredOtherModels().length + ')' : ''),
           description: '',
           icon: '',
         }"
@@ -177,7 +180,9 @@
               </modus-wc-button>
             }
           } @else if (!otherStore.loading()) {
-            <p class="project-models--empty">{{ searchQuery() ? t('list.other.emptyFiltered') : t('list.other.empty') }}</p>
+            <p class="project-models--empty">
+              {{ searchQuery() ? t('list.other.emptyFiltered') : t('list.other.empty') }}
+            </p>
           }
         </div>
       </modus-wc-collapse>

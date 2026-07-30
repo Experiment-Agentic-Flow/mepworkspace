@@ -384,6 +384,8 @@ export class MeasurementSummaryComponent {
       ),
     };
 
+    gridOptions.dataSource = this.dataSource();
+
     return gridOptions;
   });
 

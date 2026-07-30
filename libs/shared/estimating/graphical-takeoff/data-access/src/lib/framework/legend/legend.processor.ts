@@ -663,8 +663,8 @@ export class LegendProcessor {
 
   private async getDefaultLegendPosition(pngUrl: string) {
     const { width, height } = await this.imageService.loadImage(pngUrl);
-    const top = -(height / 2) + Config.DEFAULT_CENTER_TOP;
-    const left = -(width / 2) + Config.DEFAULT_CENTER_LEFT;
+    const top = -(height / 2) + Config.DEFAULT_CENTER_TOP + this.options.defaultLegendPosition.top;
+    const left = -(width / 2) + Config.DEFAULT_CENTER_LEFT + this.options.defaultLegendPosition.left;
     return { ...this.options.defaultLegendPosition, top, left };
   }
 }

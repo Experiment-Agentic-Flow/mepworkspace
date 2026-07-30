@@ -2,9 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-// spec: HON-38494 — Drawing-backed assembly takeoff using the shared
+// spec:  — Drawing-backed assembly takeoff using the shared
 //       drawing-bearing estimate provisioned by drawing-seed.spec.ts
-//       (HON-38503).
+//      .
 // seed: src/tests/est-mep/drawing-seed.spec.ts
 
 import { test, expect } from '../../fixtures/index';
@@ -27,7 +27,7 @@ import { normalizeCellText, verifyAssemblyDetailChildren } from '../../utils/aud
  */
 let SEARCH_TERM: string;
 
-test.describe('HON-38494 — Drawing-backed Assembly Takeoff', () => {
+test.describe(' — Drawing-backed Assembly Takeoff', () => {
   // 10-minute budget: the graphical-takeoff route can take up to 60 s for
   // the drawing background to load on first entry (conversion artefacts
   // are large). Canvas annotation + commit + audit-trail poll add another
@@ -75,7 +75,7 @@ test.describe('HON-38494 — Drawing-backed Assembly Takeoff', () => {
     sharedDrawingTakeoffEstimate,
   }) => {
     // The sharedDrawingTakeoffEstimate fixture automatically provisions
-    // the drawing seed if environment IDs are missing (HON-38489 pattern).
+    // the drawing seed if environment IDs are missing ( pattern).
     // By the time we reach here, the fixture has ensured the IDs are set.
     sharedEstimateId = sharedDrawingTakeoffEstimate.estimateId;
     const projectId = sharedDrawingTakeoffEstimate.projectId;
@@ -171,7 +171,7 @@ test.describe('HON-38494 — Drawing-backed Assembly Takeoff', () => {
     // sync assembly POST in that no full IEstimateLineItem is returned inline.
     // Parent fields are asserted from known interaction values (origin, count,
     // catalog, drawingId). Children are verified dynamically against the
-    // expansion GET response — same pattern as HON-38420
+    // expansion GET response — same pattern as 
     // (TrimbleAssembliesDrilldownTakeoff.spec.ts).
     // -------------------------------------------------------------------------
     const auditTrail = await estimatePage.openAuditTrailTab();

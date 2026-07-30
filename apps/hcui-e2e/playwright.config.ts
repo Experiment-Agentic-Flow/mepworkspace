@@ -162,7 +162,11 @@ export default defineConfig({
     {
       name: 'EstMep-ProjectOwner',
       testMatch: /est-mep[\\/].*\.spec\.ts/,
-      testIgnore: /est-mep[\\/].*\.seed\.spec\.ts/, // Override the global 30 s timeout for every EstMep test.
+      testIgnore: [
+        /est-mep[\\/].*\.seed\.spec\.ts/,
+        // Exclude subdirectories reserved for dedicated-logon projects below.
+        /est-mep[\\/](us-pro|us-mech|us-elec|uk-elec|sx-us-elec|sx-uk-elec)[\\/]/,
+      ], // Override the global 30 s timeout for every EstMep test.
       // The worker-scoped `loggedInContext` fixture performs a full
       // Cognito UI login (60–120 s) and `sharedDrawingTakeoffEstimate`
       // may additionally run auto-provisioning API calls. Both phases
@@ -175,6 +179,92 @@ export default defineConfig({
         ...devices['Desktop Chrome'],
         channel: 'chrome',
         viewport: { width: 1920, height: 1080 },
+      },
+    },
+
+    // ── Dedicated-logon projects ─────────────────────────────────────────────
+    // Each project maps a RegionIndustryId (accountId) to a test subdirectory.
+    // Tests placed under src/tests/est-mep/<subdir>/ automatically run under
+    // the matching account.  Seed specs (*.seed.spec.ts) are excluded across
+    // all dedicated-logon projects — they always run under ProjectOwner.
+    //
+    // To add tests for a new account:
+    //   1. Create the subdirectory under src/tests/est-mep/.
+    //   2. Add the corresponding user to every environment JSON under
+    //      config/environments/ following the existing UserList schema.
+    //   3. (If needed) Add a new project entry below with the matching
+    //      accountId and testMatch pattern.
+
+    {
+      name: 'EstMep-USPro',
+      testMatch: /est-mep[\\/]us-pro[\\/].*\.spec\.ts/,
+      testIgnore: /\.seed\.spec\.ts/,
+      timeout: 300_000,
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'chrome',
+        viewport: { width: 1920, height: 1080 },
+        accountId: 'USPro',
+      },
+    },
+    {
+      name: 'EstMep-USMech',
+      testMatch: /est-mep[\\/]us-mech[\\/].*\.spec\.ts/,
+      testIgnore: /\.seed\.spec\.ts/,
+      timeout: 300_000,
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'chrome',
+        viewport: { width: 1920, height: 1080 },
+        accountId: 'USMech',
+      },
+    },
+    {
+      name: 'EstMep-USElec',
+      testMatch: /est-mep[\\/]us-elec[\\/].*\.spec\.ts/,
+      testIgnore: /\.seed\.spec\.ts/,
+      timeout: 300_000,
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'chrome',
+        viewport: { width: 1920, height: 1080 },
+        accountId: 'USElec',
+      },
+    },
+    {
+      name: 'EstMep-UKElec',
+      testMatch: /est-mep[\\/]uk-elec[\\/].*\.spec\.ts/,
+      testIgnore: /\.seed\.spec\.ts/,
+      timeout: 300_000,
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'chrome',
+        viewport: { width: 1920, height: 1080 },
+        accountId: 'UKElec',
+      },
+    },
+    {
+      name: 'EstMep-SXUSElec',
+      testMatch: /est-mep[\\/]sx-us-elec[\\/].*\.spec\.ts/,
+      testIgnore: /\.seed\.spec\.ts/,
+      timeout: 300_000,
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'chrome',
+        viewport: { width: 1920, height: 1080 },
+        accountId: 'SXUSElec',
+      },
+    },
+    {
+      name: 'EstMep-SXUKElec',
+      testMatch: /est-mep[\\/]sx-uk-elec[\\/].*\.spec\.ts/,
+      testIgnore: /\.seed\.spec\.ts/,
+      timeout: 300_000,
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'chrome',
+        viewport: { width: 1920, height: 1080 },
+        accountId: 'SXUKElec',
       },
     },
   ],

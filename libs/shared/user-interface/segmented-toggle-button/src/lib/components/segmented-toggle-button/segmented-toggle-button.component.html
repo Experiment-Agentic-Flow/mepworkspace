@@ -1,11 +1,5 @@
 <div class="view-toggle">
-  <button
-    #toggleButton
-    type="button"
-    class="view-toggle-btn"
-    [class.active]="isActive()"
-    (click)="onToggleClick()"
-  >
+  <button #toggleButton type="button" class="view-toggle-btn" [class.active]="isActive()" (click)="onToggleClick()">
     <span class="view-toggle-btn__side view-toggle-btn__side--left">
       <img [src]="leftIcon()" alt="Left View Icon" />
     </span>
@@ -15,12 +9,7 @@
     </span>
   </button>
 
-  <dx-tooltip
-    [target]="toggleButton"
-    position="bottom"
-    showEvent="dxhoverstart"
-    hideEvent="dxhoverend"
-  >
+  <dx-tooltip [target]="toggleButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
     <div>{{ tooltipText }}</div>
   </dx-tooltip>
 </div>

@@ -71,7 +71,7 @@ export class CompanySetupEffects {
             return of(CompanySetupActions.importCompleted());
           }),
           // Log the failure for telemetry but let the user proceed by treating the import as completed.
-          catchError(error => {
+          catchError((error) => {
             this.logger.error('Company setup import failed', error);
             return of(CompanySetupActions.importCompleted());
           })
@@ -100,11 +100,11 @@ export class CompanySetupEffects {
             )
           ),
           // Log the failure for telemetry but let the user proceed by treating the import as completed.
-          catchError(error => {
+          catchError((error) => {
             this.logger.error('Cost library import status polling failed', error);
             return of(CompanySetupActions.costLibraryImportCompleted());
           })
-        )
+        );
       })
     )
   );
@@ -123,13 +123,11 @@ export class CompanySetupEffects {
             }
             return CompanySetupActions.pollImportStatus(); // Continue polling
           }),
-          takeUntil(this.actions$.pipe(
-            ofType(CompanySetupActions.unitsImportCompleted,
-              CompanySetupActions.importCompleted
-            )
-          )),
+          takeUntil(
+            this.actions$.pipe(ofType(CompanySetupActions.unitsImportCompleted, CompanySetupActions.importCompleted))
+          ),
           // Log the failure for telemetry but let the user proceed by treating the import as completed.
-          catchError(error => {
+          catchError((error) => {
             this.logger.error('Units import status polling failed', error);
             return of(CompanySetupActions.unitsImportCompleted());
           })

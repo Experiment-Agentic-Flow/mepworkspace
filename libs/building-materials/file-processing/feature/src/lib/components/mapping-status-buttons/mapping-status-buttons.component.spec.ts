@@ -210,13 +210,22 @@ describe('MappingStatusButtonsComponent', () => {
       expect(warningBtn).toBeTruthy();
     });
 
-    it('should display required fields count in warning', () => {
+    it('should display singular "field" when unmappedRequiredCount is 1', () => {
+      const fields: UnmappedRequiredField[] = [{ name: 'Field1' }];
+      fixture.componentRef.setInput('unmappedRequiredFields', fields);
+      fixture.detectChanges();
+
+      const text = fixture.nativeElement.textContent;
+      expect(text).toContain('1 required field unmapped');
+    });
+
+    it('should display plural "fields" when unmappedRequiredCount is greater than 1', () => {
       const fields: UnmappedRequiredField[] = [{ name: 'Field1' }, { name: 'Field2' }];
       fixture.componentRef.setInput('unmappedRequiredFields', fields);
       fixture.detectChanges();
 
       const text = fixture.nativeElement.textContent;
-      expect(text).toContain('2 required field(s) unmapped');
+      expect(text).toContain('2 required fields unmapped');
     });
 
     it('should not display popup by default when required fields exist', () => {

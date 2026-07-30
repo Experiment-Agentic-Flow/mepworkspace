@@ -113,7 +113,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         options
       )
     );
-    
+
     fabricAnnotationConverter = MockService(FabricAnnotationConverter);
     spyOnAllFunctions(fabricAnnotationConverter);
 

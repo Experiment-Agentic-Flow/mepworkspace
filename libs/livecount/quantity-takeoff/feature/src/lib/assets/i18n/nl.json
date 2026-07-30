@@ -95,6 +95,9 @@
     "mergeTakeoffHeader": "Items samenvoegen",
     "mergeInto": "Samenvoegen met",
     "description": "Voeg de geselecteerde items samen met een bestaand item, of maak een nieuw item aan.",
+    "existingItem": "Bestaand item",
+    "selectAnItem": "Selecteer een item",
+    "customItem": "Aangepast item",
     "cancel": "Annuleren",
     "merge": "Samenvoegen"
   },
@@ -139,5 +142,9 @@
   "customProperties": {
     "saveSuccessful": "Aangepaste eigenschappen succesvol opgeslagen",
     "saveFailed": "Opslaan van aangepaste eigenschappen mislukt"
+  },
+  "mergeProperties": {
+    "saveSuccessful": "Samengevoegde eigenschap succesvol toegevoegd",
+    "saveFailed": "Het toevoegen van de samengevoegde eigenschap is mislukt"
   }
 }

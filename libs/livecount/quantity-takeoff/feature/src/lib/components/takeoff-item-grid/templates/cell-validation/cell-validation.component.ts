@@ -1,7 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, Input } from '@angular/core';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
-import { QuantityTakeoffManagerFacade, ConnectFileItem, CustomPropertiesFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  QuantityTakeoffManagerFacade,
+  ConnectFileItem,
+  CustomPropertiesFacade,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { PropertyResetRequest, QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import dxDataGrid from 'devextreme/ui/data_grid';

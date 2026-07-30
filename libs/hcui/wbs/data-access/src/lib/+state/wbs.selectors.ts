@@ -56,11 +56,13 @@ const getDefaultNodeCopies = createSelector(getWbsState, (state) =>
 
 //getFilteredActiveNodes - returns filtered active nodes (default nodes and customer nodes) which are still active
 //a default node is not active if it is copied in defaultNodeCopies array and has the deleted property set to true
+//Sorted by orderKey
 const getFilteredActiveNodes = createSelector(getActiveNodes, getDefaultNodeCopies, (activeNodes, defaultNodeCopies) =>
-  SortingService.sortDataByProperty(
+  SortingService.sortByNumericProperty(
     activeNodes.filter(
       (node) => !defaultNodeCopies.some((defaultNode) => defaultNode.id === node.id && defaultNode.deleted === true)
     ),
+    'orderKey',
     'nodeName'
   )
 );

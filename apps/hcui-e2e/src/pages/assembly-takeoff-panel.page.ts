@@ -49,7 +49,7 @@ import { DX_NUMBER_BOX_INPUT_SELECTOR } from './devextreme-selectors';
  *   Not exposed in this POM. For the Assembly category (i.e. non-
  *   Designation) the description is rendered as an editable
  *   `<mep-item-description>` but is pre-populated from the selected
- *   library assembly. HON-38340 does not edit it; the audit-trail
+ *   library assembly.  does not edit it; the audit-trail
  *   assertion uses the library-supplied description verbatim.
  */
 export class AssemblyTakeoffPanelPage extends BasePage {
@@ -164,9 +164,9 @@ export class AssemblyTakeoffPanelPage extends BasePage {
    *   the panel overlays a `mepSpinner` (`[data-test="mep-spinner-`
    *   `background"]`) that BLOCKS pointer events on the inputs even
    *   though they are technically visible. Without waiting for this
-   *   overlay to retract, a fast caller (e.g. HON-38420's drilldown
+   *   overlay to retract, a fast caller (e.g. 's drilldown
    *   path that hits the panel earlier in the assembly's load
-   *   lifecycle than HON-38340's free-text-search path) will see
+   *   lifecycle than 's free-text-search path) will see
    *   `fillLength` time out with "intercepts pointer events" against
    *   the overlay.
    *
@@ -333,7 +333,7 @@ export class AssemblyTakeoffPanelPage extends BasePage {
    *   `POST /estimatelineitem/v2/assemblylineitem`
    *
    * Callers should register a `page.waitForResponse(...)` listener
-   * BEFORE invoking this method (HON-38228 race-prevention pattern); see
+   * BEFORE invoking this method ( race-prevention pattern); see
    * the spec test for the canonical predicate shape.
    */
   async clickCommit(): Promise<void> {

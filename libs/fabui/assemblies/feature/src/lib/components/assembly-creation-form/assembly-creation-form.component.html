@@ -128,7 +128,10 @@
             <span class="assembly-creation-form__empty-subtitle">{{ t('creation.selectionEmpty.subtitle') }}</span>
           </div>
         } @else {
-          <div class="assembly-creation-form__selection-stats" [attr.aria-label]="t('creation.selectionSummaryAriaLabel')">
+          <div
+            class="assembly-creation-form__selection-stats"
+            [attr.aria-label]="t('creation.selectionSummaryAriaLabel')"
+          >
             <div class="assembly-creation-form__selection-stat">
               <div class="assembly-creation-form__selection-stat-value">{{ effectiveSelectedCount() }}</div>
               <div class="assembly-creation-form__selection-stat-label">{{ t('creation.stats.parts') }}</div>
@@ -144,7 +147,11 @@
           </div>
 
           <div class="assembly-creation-form__list-header">{{ t('creation.selectionListTitle') }}</div>
-          <div class="assembly-creation-form__selection-list" role="list" [attr.aria-label]="t('creation.selectedPartsAriaLabel')">
+          <div
+            class="assembly-creation-form__selection-list"
+            role="list"
+            [attr.aria-label]="t('creation.selectedPartsAriaLabel')"
+          >
             @for (part of selectedParts(); track part.modelId + ':' + part.guid) {
               <div class="assembly-creation-form__selection-row" role="listitem">
                 <div class="assembly-creation-form__selection-main">
@@ -204,7 +211,11 @@
           </div>
         } @else {
           <p class="assembly-creation-form__materials-subtitle">{{ t('creation.materialsSubtitle') }}</p>
-          <div class="assembly-creation-form__materials-list" role="list" [attr.aria-label]="t('creation.materialsListAriaLabel')">
+          <div
+            class="assembly-creation-form__materials-list"
+            role="list"
+            [attr.aria-label]="t('creation.materialsListAriaLabel')"
+          >
             @for (material of selectedMaterials(); track material) {
               <div class="assembly-creation-form__material-chip" role="listitem">
                 <modus-wc-chip
@@ -217,23 +228,16 @@
               </div>
             }
           </div>
-          <button
-            type="button"
-            class="assembly-creation-form__add-material-btn"
-            (click)="toggleAddPicker()"
-          >
-            <span aria-hidden="true">+</span> {{ showAddPicker() ? t('creation.hideMaterials') : t('creation.addMaterial') }}
+          <button type="button" class="assembly-creation-form__add-material-btn" (click)="toggleAddPicker()">
+            <span aria-hidden="true">+</span>
+            {{ showAddPicker() ? t('creation.hideMaterials') : t('creation.addMaterial') }}
           </button>
           @if (showAddPicker()) {
             <div class="assembly-creation-form__add-picker">
               <span class="assembly-creation-form__add-picker-label">{{ t('creation.availableMaterialsLabel') }}</span>
               <div class="assembly-creation-form__add-picker-chips">
                 @for (abbr of availableToAdd(); track abbr) {
-                  <modus-wc-chip
-                    [label]="abbr"
-                    size="sm"
-                    (click)="onAddFromCatalog(abbr)"
-                  ></modus-wc-chip>
+                  <modus-wc-chip [label]="abbr" size="sm" (click)="onAddFromCatalog(abbr)"></modus-wc-chip>
                 }
               </div>
             </div>

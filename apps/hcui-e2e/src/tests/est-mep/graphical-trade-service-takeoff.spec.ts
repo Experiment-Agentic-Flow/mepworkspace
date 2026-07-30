@@ -16,7 +16,7 @@ import { GraphicalTakeoffCanvasPage } from '../../pages/graphical-takeoff-canvas
  * TP7102 is a single-result count-based catalog item in the Topaz /
  * Trade Service provider (NA Electrical). Searching by catalog number
  * gives a deterministic single result row — same item as in
- * estimate-trade-service-item-takeoff.spec.ts (HON-38344). The
+ * estimate-trade-service-item-takeoff.spec.ts. The
  * description is catalog-supplied; we do NOT know it in advance,
  * so the audit-trail scan keys on catalog, drawingId, count, and
  * length rather than description.
@@ -164,7 +164,7 @@ test.describe('Graphical Trade Service Item Takeoff — Drawing-Bearing Estimate
     await canvas.placeCountAnnotations(2);
 
     // Register the orchestrator response listener BEFORE clicking Commit
-    // (HON-38228 race-prevention pattern: the listener must be in place
+    // ( race-prevention pattern: the listener must be in place
     // before the click that triggers the POST so the response is never
     // missed even on a fast connection).
     const orchestratorResponse = page.waitForResponse(
