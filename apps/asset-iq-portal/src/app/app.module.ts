@@ -22,7 +22,7 @@ import { AppEndpointModule } from './app-endpoint.module';
 import { AUTHENTICATION_BASE_URI, AUTHORIZATION_BASE_URI } from '@hcworkspace/shared/platform/mep-authenticate/tokens';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { HttpClientModule } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { AssetIqPortalStateService } from './module-services/asset-iq-portal-state.service';
 import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
@@ -51,6 +51,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
       provide: LoginStateServiceInterface,
       useExisting: AssetIqPortalStateService,
     },
+    provideHttpClient(),
     provideTransloco({
       config: getTranslocoConfig(),
       loader: TranslocoHttpLoader,
@@ -63,7 +64,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module
     AssetIqPortalHomeFeatureModule,
     BrowserModule,
     CommonModule,
-    HttpClientModule,
     RouterModule.forRoot([], {}),
     AssetIqPortalLoginFeatureModule,
     AssetIqPortalTransitionFeatureModule,

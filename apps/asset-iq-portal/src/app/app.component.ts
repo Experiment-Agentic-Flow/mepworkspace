@@ -1,4 +1,5 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, DestroyRef, HostListener, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { combineLatest, filter, map, startWith } from 'rxjs';
 import jwt_decode from 'jwt-decode';
@@ -7,6 +8,14 @@ import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data
 import { AssetIQPortalRoutes } from '../settings/asset-iq-portal-routes';
 import { UserCard } from './models/user-card.model';
 import * as env from '../environments/environment';
+
+interface SessionTokenClaims {
+  sub: string;
+  exp: number;
+  picture?: string;
+  email?: string | string[];
+  name?: string;
+}
 
 @Component({
   selector: 'mep-root',
@@ -24,6 +33,8 @@ export class AppComponent implements OnInit {
   userCard: UserCard = new UserCard();
   copyrightCurrentYear = new Date().getFullYear();
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -40,7 +51,8 @@ export class AppComponent implements OnInit {
           this.selectedPath = this.router.url.split('/')[1];
           const isLayoutElementsHidden = this.isLayoutElementsHidden(this.route);
           return isAuthenticated && !isLayoutElementsHidden;
-        })
+        }),
+        takeUntilDestroyed()
       )
       .subscribe((result) => {
         this.showLayout = result;
@@ -48,15 +60,17 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.authenticateApi.sessionToken$.subscribe((sessionToken: SessionToken | null) => {
-      if (sessionToken) {
-        const claims = jwt_decode<{ sub: string; exp: number }>(sessionToken.jwt) as any;
-        if (claims) {
-          const email = Array.isArray(claims.email) ? claims.email[0] : claims.email;
-          this.setUserCard(claims.picture, email, claims.name);
+    this.authenticateApi.sessionToken$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((sessionToken: SessionToken | null) => {
+        if (sessionToken) {
+          const claims = jwt_decode<SessionTokenClaims>(sessionToken.jwt);
+          if (claims) {
+            const email = Array.isArray(claims.email) ? claims.email[0] : claims.email;
+            this.setUserCard(claims.picture, email, claims.name);
+          }
         }
-      }
-    });
+      });
   }
 
   onSelectMenu(selectedPath: string) {
@@ -93,14 +107,14 @@ export class AppComponent implements OnInit {
     }
   }
 
-  private setUserCard(picture: string, email: string, name: string) {
+  private setUserCard(picture: string | undefined, email: string | undefined, name: string | undefined) {
     this.userCard.name = name;
     this.userCard.email = email;
     this.userCard.avatarSrc = picture?.includes('default_profile') ? undefined : picture;
     this.userCard.initials = this.getInitials(name);
   }
 
-  private getInitials(name: string): string {
+  private getInitials(name: string | undefined): string {
     if (!name) {
       return '';
     }

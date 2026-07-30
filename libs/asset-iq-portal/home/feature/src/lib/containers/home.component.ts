@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AssetIQPortalRoutes } from '@hcworkspace/asset-iq-portal/settings/asset-iq-portal-routes';
@@ -10,21 +11,24 @@ import { AssetIQPortalRoutes } from '@hcworkspace/asset-iq-portal/settings/asset
   standalone: false,
 })
 export class HomeComponent implements OnInit {
+  @ViewChild('featureLockedModal', { read: ElementRef })
+  private featureLockedModal?: ElementRef<HTMLElement>;
+
   firstName = '';
   overviewDate = '';
   readonly featureLockedModalId = 'home-feature-locked-modal';
 
-  constructor(
-    private router: Router,
-    private authenticateApi: AuthenticateApi
-  ) {}
+  private readonly authenticateApi = inject(AuthenticateApi);
+  private readonly router = inject(Router);
+
+  constructor() {
+    this.authenticateApi.userName$.pipe(takeUntilDestroyed()).subscribe((userName) => {
+      this.firstName = userName?.split(' ')[0] || '';
+    });
+  }
 
   ngOnInit() {
     this.overviewDate = this.formatOverviewDate(new Date());
-
-    this.authenticateApi.userName$.subscribe((userName) => {
-      this.firstName = userName?.split(' ')[0] || '';
-    });
   }
 
   onManageParserClick() {
@@ -40,7 +44,7 @@ export class HomeComponent implements OnInit {
   }
 
   private toggleFeatureLockedModal(action: 'show' | 'hide') {
-    const modal = document.getElementById(this.featureLockedModalId) as HTMLDialogElement | null;
+    const modal = this.getFeatureLockedDialog();
     if (!modal) {
       return;
     }
@@ -50,6 +54,18 @@ export class HomeComponent implements OnInit {
     } else {
       modal.close();
     }
+  }
+
+  private getFeatureLockedDialog(): HTMLDialogElement | null {
+    const host = this.featureLockedModal?.nativeElement;
+    if (!host) {
+      return null;
+    }
+
+    return (
+      (host.shadowRoot?.querySelector('dialog') as HTMLDialogElement | null) ??
+      (host.querySelector('dialog') as HTMLDialogElement | null)
+    );
   }
 
   private formatOverviewDate(date: Date): string {
