@@ -4,16 +4,18 @@ import { Injectable } from '@angular/core';
 import { Observable, catchError, of } from 'rxjs';
 import { environment } from '../environments/environment';
 
+const availableLanguages = ['en-US', 'en-GB', 'de', 'fr'];
+const fallbackLanguage = 'en-US';
+
 @Injectable({ providedIn: 'root' })
 export class TranslocoHttpLoader implements TranslocoLoader {
   constructor(private readonly http: HttpClient) {}
 
   getTranslation(lang: string): Observable<Translation> {
-    return this.http.get<Translation>(`/assets/i18n/${lang}.json`).pipe(catchError(() => of({})));
+    const resolvedLang = lang === 'en-GB' ? fallbackLanguage : lang;
+    return this.http.get<Translation>(`/assets/i18n/${resolvedLang}.json`).pipe(catchError(() => of({})));
   }
 }
-
-const availableLanguages = ['en-US', 'en-GB', 'de', 'fr'];
 
 export function normalizeBrowserLang(lang: string): string {
   switch (lang) {
@@ -30,12 +32,12 @@ export function normalizeBrowserLang(lang: string): string {
 
 export function getTranslocoConfig(browserCultureLang = getBrowserCultureLang()) {
   const browserLang = normalizeBrowserLang(browserCultureLang);
-  const resolvedLang = availableLanguages.includes(browserLang) ? browserLang : 'en-US';
+  const resolvedLang = availableLanguages.includes(browserLang) ? browserLang : fallbackLanguage;
 
   return translocoConfig({
     availableLangs: availableLanguages,
     defaultLang: resolvedLang,
-    fallbackLang: resolvedLang,
+    fallbackLang: fallbackLanguage,
     reRenderOnLangChange: true,
     missingHandler: {
       useFallbackTranslation: true,

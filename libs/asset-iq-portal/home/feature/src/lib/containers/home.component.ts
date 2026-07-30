@@ -58,14 +58,8 @@ export class HomeComponent implements OnInit {
 
   private getFeatureLockedDialog(): HTMLDialogElement | null {
     const host = this.featureLockedModal?.nativeElement;
-    if (!host) {
-      return null;
-    }
-
-    return (
-      (host.shadowRoot?.querySelector('dialog') as HTMLDialogElement | null) ??
-      (host.querySelector('dialog') as HTMLDialogElement | null)
-    );
+    const modalId = host?.getAttribute('modal-id') ?? this.featureLockedModalId;
+    return document.getElementById(modalId) as HTMLDialogElement | null;
   }
 
   private formatOverviewDate(date: Date): string {

@@ -33,11 +33,10 @@ describe('HomeComponent', () => {
     }).compileComponents();
   };
 
-  const mockFeatureLockedDialog = (dialog: Partial<HTMLDialogElement> | null) => {
+  const mockFeatureLockedModalHost = (modalId: string | null) => {
     (component as any).featureLockedModal = {
       nativeElement: {
-        shadowRoot: dialog ? { querySelector: () => dialog } : null,
-        querySelector: () => null,
+        getAttribute: (name: string) => (name === 'modal-id' ? modalId : null),
       },
     } as ElementRef<HTMLElement>;
   };
@@ -79,40 +78,38 @@ describe('HomeComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/', AssetIQPortalRoutes.DocumentParsing]);
   });
 
-  it('should open and close the feature locked modal via ViewChild dialog', () => {
-    const dialog = {
-      showModal: jest.fn(),
-      close: jest.fn(),
-    } as unknown as HTMLDialogElement;
-    mockFeatureLockedDialog(dialog);
+  it('should open and close the feature locked modal via modal-id', () => {
+    const dialog = document.createElement('dialog');
+    dialog.id = component.featureLockedModalId;
+    dialog.showModal = jest.fn();
+    dialog.close = jest.fn();
+    document.body.appendChild(dialog);
+    mockFeatureLockedModalHost(component.featureLockedModalId);
 
     component.onManageCatalogsClick();
     expect(dialog.showModal).toHaveBeenCalled();
 
     component.closeFeatureLockedModal();
     expect(dialog.close).toHaveBeenCalled();
+
+    dialog.remove();
   });
 
-  it('should resolve dialog from light DOM when shadow root is missing', () => {
-    const dialog = {
-      showModal: jest.fn(),
-      close: jest.fn(),
-    } as unknown as HTMLDialogElement;
-
-    (component as any).featureLockedModal = {
-      nativeElement: {
-        shadowRoot: null,
-        querySelector: () => dialog,
-      },
-    } as ElementRef<HTMLElement>;
+  it('should fall back to featureLockedModalId when ViewChild host is missing', () => {
+    const dialog = document.createElement('dialog');
+    dialog.id = component.featureLockedModalId;
+    dialog.showModal = jest.fn();
+    document.body.appendChild(dialog);
+    (component as any).featureLockedModal = undefined;
 
     component.onManageCatalogsClick();
     expect(dialog.showModal).toHaveBeenCalled();
+
+    dialog.remove();
   });
 
   it('should no-op when the feature locked dialog is missing', () => {
-    mockFeatureLockedDialog(null);
-    (component as any).featureLockedModal = undefined;
+    mockFeatureLockedModalHost(component.featureLockedModalId);
 
     expect(() => component.onManageCatalogsClick()).not.toThrow();
     expect(() => component.closeFeatureLockedModal()).not.toThrow();

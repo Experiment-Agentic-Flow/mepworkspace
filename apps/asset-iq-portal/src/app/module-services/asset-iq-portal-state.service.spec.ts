@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AssetIqPortalStateService } from './asset-iq-portal-state.service';
 
 describe('AssetIqPortalStateService', () => {
   const sessionToken = { jwt: 'fake.jwt.token' } as SessionToken;
 
-  const mepAuthenticationFacadeStub = {
+  const authenticateApiStub = {
     sessionToken$: of(sessionToken),
     isAuthenticated$: of(true),
     validAuthentication$: of(true),
@@ -15,10 +16,7 @@ describe('AssetIqPortalStateService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        AssetIqPortalStateService,
-        { provide: MepAuthenticateFacade, useValue: mepAuthenticationFacadeStub },
-      ],
+      providers: [AssetIqPortalStateService, { provide: AuthenticateApi, useValue: authenticateApiStub }],
     });
   });
 
@@ -30,7 +28,7 @@ describe('AssetIqPortalStateService', () => {
     expect(TestBed.inject(AssetIqPortalStateService)).toBeTruthy();
   });
 
-  it('should expose sessionToken$ from the authenticate facade', (done) => {
+  it('should expose sessionToken$ from AuthenticateApi', (done) => {
     const service = TestBed.inject(AssetIqPortalStateService);
 
     service.sessionToken$.subscribe((token) => {
@@ -39,7 +37,7 @@ describe('AssetIqPortalStateService', () => {
     });
   });
 
-  it('should expose isAuthenticated$ from the authenticate facade', (done) => {
+  it('should expose isAuthenticated$ from AuthenticateApi', (done) => {
     const service = TestBed.inject(AssetIqPortalStateService);
 
     service.isAuthenticated$.subscribe((isAuthenticated) => {
@@ -48,7 +46,7 @@ describe('AssetIqPortalStateService', () => {
     });
   });
 
-  it('should expose validAuthentication$ from the authenticate facade', (done) => {
+  it('should expose validAuthentication$ from AuthenticateApi', (done) => {
     const service = TestBed.inject(AssetIqPortalStateService);
 
     service.validAuthentication$.subscribe((isValid) => {
@@ -57,11 +55,11 @@ describe('AssetIqPortalStateService', () => {
     });
   });
 
-  it('should delegate logout to the authenticate facade', () => {
+  it('should delegate logout to AuthenticateApi', () => {
     const service = TestBed.inject(AssetIqPortalStateService);
 
     service.logout('/transition');
 
-    expect(mepAuthenticationFacadeStub.logout).toHaveBeenCalledWith('/transition');
+    expect(authenticateApiStub.logout).toHaveBeenCalledWith('/transition');
   });
 });

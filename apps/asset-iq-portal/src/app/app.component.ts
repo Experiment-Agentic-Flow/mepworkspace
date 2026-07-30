@@ -91,7 +91,7 @@ export class AppComponent implements OnInit {
   }
 
   onMyTrimbleClick() {
-    window.open(env.environment.myProfileUrl, '_blank');
+    window.open(env.environment.myProfileUrl, '_blank', 'noopener,noreferrer');
   }
 
   onSignOutClick() {
