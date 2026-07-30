@@ -74,7 +74,23 @@ export class HomeComponent implements OnInit {
           month: 'short',
           day: 'numeric',
           hour: 'numeric',
-          minute: '2-digit',
+          minute: '2-digit',"Kafka": {
+        "Streams": [
+            {
+                "Key": "ParseDocumentRequested",
+                "Topic": {
+                    "Name": "DocumentIntelligence.ParseDocument.ParseRequested",
+                    "ProducerSettings": {
+                        "Retry": {
+                            "Enabled": true,
+                            "RetryCount": 3,
+                            "Interval": 500
+                        }
+                    }
+                }
+            }
+        ]
+    }
           hour12: true,
           timeZone: browserTimeZone,
         });
@@ -109,7 +125,23 @@ export class HomeComponent implements OnInit {
           CounterTypeEnum.NewlyApprovedRelationshipsPreviousCount
         );
         this.newlyApprovedRelationshipsCount = newlyApprovedRelationships.current;
-        this.newlyApprovedRelationshipsPercentage = newlyApprovedRelationships.percentage;
+        this.newlyApprovedRelationshipsPercentage = newlyApprovedRelationships.p"Kafka": {
+        "Streams": [
+            {
+                "Key": "ParseDocumentRequested",
+                "Topic": {
+                    "Name": "DocumentIntelligence.ParseDocument.ParseRequested",
+                    "ProducerSettings": {
+                        "Retry": {
+                            "Enabled": true,
+                            "RetryCount": 3,
+                            "Interval": 500
+                        }
+                    }
+                }
+            }
+        ]
+    }ercentage;
 
         this.priceFilesCount = this.getCounterValue(summary.summaryCounters, CounterTypeEnum.PriceFilesOldCount);
 

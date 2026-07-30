@@ -159,18 +159,20 @@
   </section>
 </div>
 
-<modus-wc-modal
-  *transloco="let t; read: 'home'"
-  [attr.aria-label]="t('featureLocked.ariaLabel')"
-  [attr.modal-id]="featureLockedModalId"
-  backdrop="default"
-  position="center"
-  show-close="true"
-  show-fullscreen-toggle="false"
->
-  <span slot="header">{{ t('featureLocked.title') }}</span>
-  <span slot="content">{{ t('featureLocked.message') }}</span>
-  <modus-wc-button slot="footer" color="primary" size="md" variant="filled" (buttonClick)="closeFeatureLockedModal()">
-    {{ t('featureLocked.close') }}
-  </modus-wc-button>
-</modus-wc-modal>
+<ng-container *transloco="let t; read: 'home'">
+  <modus-wc-modal
+    #featureLockedModal
+    [attr.aria-label]="t('featureLocked.ariaLabel')"
+    [attr.modal-id]="featureLockedModalId"
+    backdrop="default"
+    position="center"
+    show-close="true"
+    show-fullscreen-toggle="false"
+  >
+    <span slot="header">{{ t('featureLocked.title') }}</span>
+    <span slot="content">{{ t('featureLocked.message') }}</span>
+    <modus-wc-button slot="footer" color="primary" size="md" variant="filled" (buttonClick)="closeFeatureLockedModal()">
+      {{ t('featureLocked.close') }}
+    </modus-wc-button>
+  </modus-wc-modal>
+</ng-container>

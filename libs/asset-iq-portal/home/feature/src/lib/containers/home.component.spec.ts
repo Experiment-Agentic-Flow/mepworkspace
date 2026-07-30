@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
@@ -31,6 +31,15 @@ describe('HomeComponent', () => {
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
+  };
+
+  const mockFeatureLockedDialog = (dialog: Partial<HTMLDialogElement> | null) => {
+    (component as any).featureLockedModal = {
+      nativeElement: {
+        shadowRoot: dialog ? { querySelector: () => dialog } : null,
+        querySelector: () => null,
+      },
+    } as ElementRef<HTMLElement>;
   };
 
   beforeEach(async () => {
@@ -70,24 +79,46 @@ describe('HomeComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/', AssetIQPortalRoutes.DocumentParsing]);
   });
 
-  it('should open and close the feature locked modal when the dialog exists', () => {
-    const dialog = document.createElement('dialog');
-    dialog.id = component.featureLockedModalId;
-    dialog.showModal = jest.fn();
-    dialog.close = jest.fn();
-    document.body.appendChild(dialog);
+  it('should open and close the feature locked modal via ViewChild dialog', () => {
+    const dialog = {
+      showModal: jest.fn(),
+      close: jest.fn(),
+    } as unknown as HTMLDialogElement;
+    mockFeatureLockedDialog(dialog);
 
     component.onManageCatalogsClick();
     expect(dialog.showModal).toHaveBeenCalled();
 
     component.closeFeatureLockedModal();
     expect(dialog.close).toHaveBeenCalled();
+  });
 
-    dialog.remove();
+  it('should resolve dialog from light DOM when shadow root is missing', () => {
+    const dialog = {
+      showModal: jest.fn(),
+      close: jest.fn(),
+    } as unknown as HTMLDialogElement;
+
+    (component as any).featureLockedModal = {
+      nativeElement: {
+        shadowRoot: null,
+        querySelector: () => dialog,
+      },
+    } as ElementRef<HTMLElement>;
+
+    component.onManageCatalogsClick();
+    expect(dialog.showModal).toHaveBeenCalled();
   });
 
   it('should no-op when the feature locked dialog is missing', () => {
+    mockFeatureLockedDialog(null);
+    (component as any).featureLockedModal = undefined;
+
     expect(() => component.onManageCatalogsClick()).not.toThrow();
     expect(() => component.closeFeatureLockedModal()).not.toThrow();
+  });
+
+  it('should set overview date on init', () => {
+    expect(component.overviewDate).toBeTruthy();
   });
 });
