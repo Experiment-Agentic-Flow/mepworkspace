@@ -757,6 +757,12 @@ export interface DisplayableViewDistributionBoard extends ViewDistributionBoard 
   displayableManualDiversity?: DisplayableManualDiversity | null;
 }
 
+export interface BulkEditDistributionBoardRow extends DisplayableViewDistributionBoard {
+  manualDiversityL1?: number | null;
+  manualDiversityL2?: number | null;
+  manualDiversityL3?: number | null;
+}
+
 export interface ApplyResponseForMultipleBoards {
   // General messages from the apply operation.
   messages: string[];

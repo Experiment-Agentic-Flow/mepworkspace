@@ -4,6 +4,7 @@ import { BulkEditFacade } from 'libs/electricaldomain/bulkedit/data-access/src/l
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import {
+  BulkEditDistributionBoardRow,
   BulkEditColumnOptions,
   BulkEditGridOptions,
   NumberValidation,
@@ -25,12 +26,6 @@ import { validateNumber } from '../common/helper';
 import { noOfWays } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 
 type ManualDiversityPhaseField = 'manualDiversityL1' | 'manualDiversityL2' | 'manualDiversityL3';
-
-interface BulkEditDistributionBoardRow extends DisplayableViewDistributionBoard {
-  manualDiversityL1?: number | null;
-  manualDiversityL2?: number | null;
-  manualDiversityL3?: number | null;
-}
 
 @Component({
   selector: 'ed-bulkedit-distributionboard',
