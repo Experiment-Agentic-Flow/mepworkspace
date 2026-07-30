@@ -432,6 +432,48 @@ describe(TakeoffItemGridComponent.name, () => {
         });
       });
 
+      describe('default columns initialization when job has no 3D models', () => {
+        let modelsSubject: Subject<Model3D[]>;
+
+        beforeEach(() => {
+          modelsSubject = new Subject<Model3D[]>();
+          modelsFacade.models$ = modelsSubject.asObservable();
+          component.activeColumnsList = [];
+          component.inactiveColumnsList = [];
+          component['initializeSubscriptions']();
+        });
+
+        it('should initialize the default active columns without calling getPsetDefinitions when there are no models', () => {
+          gridConfig.getAllApplicableColumns.mockReturnValue([
+            { dataField: 'itemDescription', caption: 'Item Description', name: 'itemDescription' },
+            { dataField: 'itemType', caption: 'Item Type', name: 'itemType' },
+            { dataField: 'origin', caption: 'Origin', name: 'origin' },
+            { dataField: 'sourceFile', caption: 'Source File', name: 'sourceFile' },
+            { dataField: 'count', caption: 'Count', name: 'count' },
+          ] as MEPColumnOptions[]);
+
+          modelsSubject.next([]);
+
+          expect(quantityTakeoffServiceMock.getPsetDefinitions).not.toHaveBeenCalled();
+          expect(component.activeColumnsList).toEqual([
+            { id: 'itemDescription', name: 'Item Description', type: undefined },
+            { id: 'itemType', name: 'Item Type', type: undefined },
+            { id: 'origin', name: 'Origin', type: undefined },
+            { id: 'sourceFile', name: 'Source File', type: undefined },
+            { id: 'count', name: 'Count', type: PropertyType.Count },
+          ]);
+          expect(component.inactiveColumnsList).toEqual([]);
+        });
+
+        it('should not call processModelUpdates when there are no models even if groupingDefinitionsChanged is true', () => {
+          component.groupingDefinitionsChanged = true;
+
+          modelsSubject.next([]);
+
+          expect(quantityTakeoffManagerFacade.processModelUpdates).not.toHaveBeenCalled();
+        });
+      });
+
       describe('convertModelPSetDefinitionsToPropertyInfos', () => {
         it('should convert the psetDefinitions to the PropertyInfo array', () => {
           const psetDefinitionsResponse = [

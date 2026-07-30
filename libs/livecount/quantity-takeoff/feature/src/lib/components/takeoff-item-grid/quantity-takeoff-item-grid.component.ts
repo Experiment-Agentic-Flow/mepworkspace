@@ -934,13 +934,17 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.modelsFacade.models$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter((models) => models.length > 0),
         tap((models) => {
-          if (this.groupingDefinitionsChanged) {
+          if (models.length > 0 && this.groupingDefinitionsChanged) {
             this.quantityTakeoffManagerFacade.processModelUpdates(models);
           }
         }),
         switchMap((models) => {
+          // When the job has no 3D models, still initialize the default LiveCount
+          // columns without issuing a pset-definitions backend request.
+          if (models.length === 0) {
+            return of({ models, response: [] as ConnectFilePsetDefinition[] });
+          }
           // Build unique connectFileId/versionId pairs for fetching pset definitions
           const connectFileVersionMap = new Map<string, string>();
           models.forEach((model) => {
