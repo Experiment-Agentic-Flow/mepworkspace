@@ -158,6 +158,8 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
         sortOrder: 'asc',
         sortIndex: 0,
         width: 200,
+        fixed: true,
+        fixedPosition: 'left',
       },
       {
         dataField: 'description',
@@ -166,6 +168,8 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
         dataType: 'string',
         sortOrder: 'asc',
         sortIndex: 0,
+        fixed: true,
+        fixedPosition: 'left',
       },
       getConnectionTypeColumn(this.translocoService.translate('bulkedit.distributionBoard.columns.connectionType')),
       {
