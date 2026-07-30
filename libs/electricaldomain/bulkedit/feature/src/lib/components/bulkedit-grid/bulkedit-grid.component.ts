@@ -412,23 +412,10 @@ export class BulkEditGridComponent implements OnDestroy {
     // 1. Let the parent component apply its specific configuration first 
     this.gridOptions()?.onEditorPreparing?.(event);
 
-    // 2. NOW apply the direct update logic, catching any dynamically changed dropdowns
-    if (event.parentType === 'dataRow' && (event.editorName === 'dxSelectBox' || event.editorName === 'dxLookup')) {
-      const originalOnValueChanged = event.editorOptions?.onValueChanged;
-      
-      event.editorOptions = {
-        ...event.editorOptions,
-        onValueChanged: (args: any) => {
-          if (originalOnValueChanged) {
-            originalOnValueChanged(args);
-          }
-          
-          if (args.event) {
-             event.component.closeEditCell();
-          }
-        }
-      };
-    }
+    //TODO
+
+    // 2. Apply dropdown auto-close logic after custom options are prepared
+    this.configureDropdownAutoClose(event);
 
     // 3. Emit the final event
     this.onEditorPreparing.emit(event);
@@ -576,4 +563,28 @@ export class BulkEditGridComponent implements OnDestroy {
       }
     }
   });
+
+  private configureDropdownAutoClose(event: EditorPreparingEvent): void {
+    // Only apply this logic to data row editors that are dropdowns (dxSelectBox or dxLookup)
+    if (event.parentType !== 'dataRow' || (event.editorName !== 'dxSelectBox' && event.editorName !== 'dxLookup')) {
+      return;
+    }
+
+    const originalOnValueChanged = event.editorOptions?.onValueChanged;
+
+    // Defer closing the dropdown after a value change to avoid dropping pending changes in the grid.
+    event.editorOptions = {
+      ...event.editorOptions,
+      onValueChanged: (args: any) => {
+        if (originalOnValueChanged) {
+          originalOnValueChanged(args);
+        }
+
+        // Defer closing: synchronous execution inside onValueChanged can drop pending changes.
+        if (args.event) {
+          setTimeout(() => event.component?.closeEditCell());
+        }
+      },
+    };
+  }
 }
