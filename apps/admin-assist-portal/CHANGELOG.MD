@@ -127,4 +127,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [2026.23.0] [07/30/2026]
 
-- Display "Integration Unavailable" Popup for Inactive Branches [CONHI-72834](https://jira.trimble.tools/browse/CONHI-72834)
+- Indefinite Page Loading Issue when Using Browser Back Button  [CONHI-72842](https://jira.trimble.tools/browse/CONHI-72842)
