@@ -412,8 +412,6 @@ export class BulkEditGridComponent implements OnDestroy {
     // 1. Let the parent component apply its specific configuration first 
     this.gridOptions()?.onEditorPreparing?.(event);
 
-    //TODO
-
     // 2. Apply dropdown auto-close logic after custom options are prepared
     this.configureDropdownAutoClose(event);
 
