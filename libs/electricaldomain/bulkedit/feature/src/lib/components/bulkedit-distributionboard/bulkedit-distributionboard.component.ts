@@ -24,6 +24,14 @@ import { filter, skipWhile, take, pairwise } from 'rxjs/operators';
 import { validateNumber } from '../common/helper';
 import { noOfWays } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 
+type ManualDiversityPhaseField = 'manualDiversityL1' | 'manualDiversityL2' | 'manualDiversityL3';
+
+interface BulkEditDistributionBoardRow extends DisplayableViewDistributionBoard {
+  manualDiversityL1?: number | null;
+  manualDiversityL2?: number | null;
+  manualDiversityL3?: number | null;
+}
+
 @Component({
   selector: 'ed-bulkedit-distributionboard',
   imports: [CommonModule, TranslocoDirective, BulkEditGridComponent],
@@ -65,36 +73,38 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
 
   readonly gridDataSource = computed(() => {
     return this.bulkDistributionBoardsSignal().map((board) => {
+      const boardRow = board as BulkEditDistributionBoardRow;
+
       return {
-        id: board.id,
-        name: board.name,
-        connectionType: board.connectionType,
-        connectionTypeDisplay: board.connectionTypeDisplayName ?? '',
-        description: board.description,
-        noOfWays: board.noOfWays,
-        noOfWaysValidation: board.displayableNoOfWays?.validation ?? null,
-        manualDiversityL1Available: board.displayableManualDiversity?.l1?.available ?? false,
-        manualDiversityL2Available: board.displayableManualDiversity?.l2?.available ?? false,
-        manualDiversityL3Available: board.displayableManualDiversity?.l3?.available ?? false,
-        manualDiversityL1Validation: board.displayableManualDiversity?.l1?.validation ?? null,
-        manualDiversityL2Validation: board.displayableManualDiversity?.l2?.validation ?? null,
-        manualDiversityL3Validation: board.displayableManualDiversity?.l3?.validation ?? null,
+        id: boardRow.id,
+        name: boardRow.name,
+        connectionType: boardRow.connectionType,
+        connectionTypeDisplay: boardRow.connectionTypeDisplayName ?? '',
+        description: boardRow.description,
+        noOfWays: boardRow.noOfWays,
+        noOfWaysValidation: boardRow.displayableNoOfWays?.validation ?? null,
+        manualDiversityL1Available: boardRow.displayableManualDiversity?.l1?.available ?? false,
+        manualDiversityL2Available: boardRow.displayableManualDiversity?.l2?.available ?? false,
+        manualDiversityL3Available: boardRow.displayableManualDiversity?.l3?.available ?? false,
+        manualDiversityL1Validation: boardRow.displayableManualDiversity?.l1?.validation ?? null,
+        manualDiversityL2Validation: boardRow.displayableManualDiversity?.l2?.validation ?? null,
+        manualDiversityL3Validation: boardRow.displayableManualDiversity?.l3?.validation ?? null,
         manualDiversityL1:
-          (board.displayableManualDiversity?.l1?.available ?? false)
-            ? ((board as any).manualDiversityL1 ??
-              board.diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.manualDiversity ??
+          (boardRow.displayableManualDiversity?.l1?.available ?? false)
+            ? (boardRow.manualDiversityL1 ??
+              boardRow.diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.manualDiversity ??
               null)
             : null,
         manualDiversityL2:
-          (board.displayableManualDiversity?.l2?.available ?? false)
-            ? ((board as any).manualDiversityL2 ??
-              board.diversity?.diversityBreakdownByPhase?.singlePhaseB?.manualDiversity ??
+          (boardRow.displayableManualDiversity?.l2?.available ?? false)
+            ? (boardRow.manualDiversityL2 ??
+              boardRow.diversity?.diversityBreakdownByPhase?.singlePhaseB?.manualDiversity ??
               null)
             : null,
         manualDiversityL3:
-          (board.displayableManualDiversity?.l3?.available ?? false)
-            ? ((board as any).manualDiversityL3 ??
-              board.diversity?.diversityBreakdownByPhase?.singlePhaseC?.manualDiversity ??
+          (boardRow.displayableManualDiversity?.l3?.available ?? false)
+            ? (boardRow.manualDiversityL3 ??
+              boardRow.diversity?.diversityBreakdownByPhase?.singlePhaseC?.manualDiversity ??
               null)
             : null,
       };
@@ -584,10 +594,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
     return candidateIds;
   }
 
-  private isManualDiversityAvailable(
-    distributionBoardId: string,
-    phaseField: 'manualDiversityL1' | 'manualDiversityL2' | 'manualDiversityL3'
-  ): boolean {
+  private isManualDiversityAvailable(distributionBoardId: string, phaseField: ManualDiversityPhaseField): boolean {
     const distributionBoard = this.bulkDistributionBoardsSignal().find((board) => board.id === distributionBoardId);
     if (!distributionBoard) {
       return false;

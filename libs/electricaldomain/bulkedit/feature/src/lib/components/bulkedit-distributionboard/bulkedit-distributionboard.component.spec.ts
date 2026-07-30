@@ -305,6 +305,93 @@ describe('BulkEditDistributionBoardComponent', () => {
       // Assert
       expect(event.cancel).toBe(true);
     });
+
+    it('should cancel editor for unavailable manual diversity L1 cells', () => {
+      // Arrange
+      createComponent();
+      const event = {
+        dataField: 'manualDiversityL1',
+        parentType: 'dataRow',
+        row: {
+          data: {
+            id: 'db-1',
+            manualDiversityL1Available: false,
+          },
+        },
+      } as any;
+
+      // Act
+      component['onEditorPreparing'](event);
+
+      // Assert
+      expect(event.cancel).toBe(true);
+    });
+
+    it('should cancel editor for unavailable manual diversity L3 cells', () => {
+      // Arrange
+      createComponent();
+      const event = {
+        dataField: 'manualDiversityL3',
+        parentType: 'dataRow',
+        row: {
+          data: {
+            id: 'db-1',
+            manualDiversityL3Available: false,
+          },
+        },
+      } as any;
+
+      // Act
+      component['onEditorPreparing'](event);
+
+      // Assert
+      expect(event.cancel).toBe(true);
+    });
+
+    it('should allow editor for available manual diversity phase cells', () => {
+      // Arrange
+      createComponent();
+      const l1Event = {
+        dataField: 'manualDiversityL1',
+        parentType: 'dataRow',
+        row: {
+          data: {
+            id: 'db-1',
+            manualDiversityL1Available: true,
+          },
+        },
+      } as any;
+      const l2Event = {
+        dataField: 'manualDiversityL2',
+        parentType: 'dataRow',
+        row: {
+          data: {
+            id: 'db-1',
+            manualDiversityL2Available: true,
+          },
+        },
+      } as any;
+      const l3Event = {
+        dataField: 'manualDiversityL3',
+        parentType: 'dataRow',
+        row: {
+          data: {
+            id: 'db-1',
+            manualDiversityL3Available: true,
+          },
+        },
+      } as any;
+
+      // Act
+      component['onEditorPreparing'](l1Event);
+      component['onEditorPreparing'](l2Event);
+      component['onEditorPreparing'](l3Event);
+
+      // Assert
+      expect(l1Event.cancel).toBeUndefined();
+      expect(l2Event.cancel).toBeUndefined();
+      expect(l3Event.cancel).toBeUndefined();
+    });
   });
 
   describe('row option loading', () => {
@@ -559,6 +646,102 @@ describe('BulkEditDistributionBoardComponent', () => {
         'proj-1',
         [expect.objectContaining({ id: 'db-1' })],
         expect.objectContaining({ diversityBreakdownByPhase: expect.any(Object) })
+      );
+    });
+
+    it('should skip unavailable manual diversity L1 phases during multi-edit propagation', () => {
+      // Arrange
+      bulkDistributionBoardsSignal.set([
+        createDistributionBoard({
+          id: 'db-1',
+          displayableManualDiversity: {
+            l1: { available: true, validation: null },
+            l2: { available: true, validation: null },
+            l3: { available: true, validation: null },
+          },
+        }),
+        createDistributionBoard({
+          id: 'db-2',
+          name: 'DB 2',
+          displayableManualDiversity: {
+            l1: { available: false, validation: null },
+            l2: { available: true, validation: null },
+            l3: { available: true, validation: null },
+          },
+        }),
+      ] as any);
+      createComponent();
+      component.selectedRowKeys.set(['db-1', 'db-2']);
+
+      const event = {
+        key: 'db-1',
+        newData: { manualDiversityL1: 1.4 },
+      } as any;
+
+      // Act
+      component['onRowUpdating'](event);
+
+      // Assert
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenCalledTimes(1);
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenCalledWith('db-1', {
+        manualDiversityL1: 1.4,
+      });
+      expect(bulkEditFacadeMock.batchUpdateDistributionBoards).toHaveBeenCalledWith(
+        'proj-1',
+        [expect.objectContaining({ id: 'db-1' })],
+        expect.objectContaining({
+          diversityBreakdownByPhase: {
+            threePhaseOrSinglePhaseA: { manualDiversity: 1.4 },
+          },
+        })
+      );
+    });
+
+    it('should skip unavailable manual diversity L3 phases during multi-edit propagation', () => {
+      // Arrange
+      bulkDistributionBoardsSignal.set([
+        createDistributionBoard({
+          id: 'db-1',
+          displayableManualDiversity: {
+            l1: { available: true, validation: null },
+            l2: { available: true, validation: null },
+            l3: { available: true, validation: null },
+          },
+        }),
+        createDistributionBoard({
+          id: 'db-2',
+          name: 'DB 2',
+          displayableManualDiversity: {
+            l1: { available: true, validation: null },
+            l2: { available: true, validation: null },
+            l3: { available: false, validation: null },
+          },
+        }),
+      ] as any);
+      createComponent();
+      component.selectedRowKeys.set(['db-1', 'db-2']);
+
+      const event = {
+        key: 'db-1',
+        newData: { manualDiversityL3: 1.9 },
+      } as any;
+
+      // Act
+      component['onRowUpdating'](event);
+
+      // Assert
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenCalledTimes(1);
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenCalledWith('db-1', {
+        manualDiversityL3: 1.9,
+      });
+      expect(bulkEditFacadeMock.batchUpdateDistributionBoards).toHaveBeenCalledWith(
+        'proj-1',
+        [expect.objectContaining({ id: 'db-1' })],
+        expect.objectContaining({
+          diversityBreakdownByPhase: {
+            singlePhaseC: { manualDiversity: 1.9 },
+          },
+        })
       );
     });
   });
