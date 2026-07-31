@@ -22,12 +22,13 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAddMissedSymbolsToggle = By.Id("addMissedSymbolsToggle");
     private By _byAutoCountLayerComboBox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byAutoCountLayerDropdown = By.CssSelector("[class=\"ng-arrow-wrapper\"]");
+    private By _byAutoCountResultMatches = By.CssSelector("#autoCountMainContent > mep-autocount-result-matches");
     private By _byAutoCountSidePanelPrimarySearchCount = By.ClassName("searchItemMatches");
     private By _byAutoCountSidePanelPrimarySearchName = By.ClassName("nameContainer");
     private By _byAutomatedSearchResultPanel = By.CssSelector(".panel-content-list .details-summary-marker");
     private By _byCanvasAnnotationToolBarDisabled = By.CssSelector("[class=\"canvas-toolbar-controls toolbar-disabled\"]");
     private By _byClickCloseAutoCountModalReviewOnDrawing = By.Id("autoCountSearchResultCloseButton");
-    private By _byClickCloseAutoCountSidePanelButton = By.Id("closeRightCanvasPanelBtn");
+    private By _byClickCloseAutoCountSidePanelButton = By.CssSelector("#closeRightCanvasPanelBtn");
     private By _byClickDrawAndContinueButton = By.Id("autoCountSearchResultDrawAndContinueButton");
     private By _byCloseAutoCountResultsDialogButton = By.Id("autoCountSearchResultCloseButton");
     private By _byConfidenceSlider = By.CssSelector(".form-group .confidence-slider-container input[type='range']");
@@ -50,14 +51,14 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byRerunSearchButton = By.Id("rerunSearchButton");
     private By _byResultsModalUncountedSearchResults = By.CssSelector("[class=\"selected-count-value\"]");
     private By _byReturnedSearchConfidenceSlider = By.XPath("//div[@id='searchConfidence']//input[@type='range']");
-    private By _byReviewInGridButton = By.CssSelector(".view-toggle-btn img[alt='Grid view']");
-    private By _byReviewOnDrawingButton = By.CssSelector(".view-toggle-btn img[alt='Review on drawing']");
+    private By _byReviewInGridButton = By.CssSelector("[data-test-id='toggleToAutoCountReviewInGrid']");
+    private By _byReviewOnDrawingButton = By.CssSelector("[data-test-id='toggleToAutoCountReviewOnDrawing']");
     private By _byReviewOnDrawingUncountedResults = By.CssSelector("[class=\"selected-count-value\"]");
     private By _byRotationOptions = By.Id("createSearchRotationSelect");
     private By _bySearchAreaImage = By.CssSelector("[class=\"search-pattern-image\"]");
     private By _bySearchResultNameReviewPane = By.XPath("//div[@id='autoCountSearchResultName']");
     private By _bySecondarySearchFirstResultCount = By.XPath("//ul[@id='subSearchesList']//div[@class='searchItemMatches']");
-    private By _bySecondarySearchIcon = By.CssSelector("[class=\"ticons ticons-search\"]");
+    private By _bySecondarySearchIcon = By.CssSelector(".grid-container > div:nth-of-type(1) .ticons-search");
     private By _byStartRotationSlider = By.Id("createSearchCustomRotationStart");
     private By _byPrimarySearchResultsModal = By.Id("autoCountSearchResult");
     private By _byReviewOnDrawingUncountedResultsSecondary = By.CssSelector("mep-autocount-review-panel .selected-count-value");
@@ -163,7 +164,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickRotationOptionDropdown() => ActionsHelper.Click(_byRotationOptions);
 
-    public void ClickSecondarySearchIcon(int index = 0) => ActionsHelper.Click(_bySecondarySearchIcon, index: index);
+    public void ClickSecondarySearchIcon() => ActionsHelper.Click(_bySecondarySearchIcon);
 
     public void ClickSpecificRecordAutoCountLayerComboBox(string layerName) => ActionsHelper.ClickOnEqualText(_byAutoCountLayerComboBox, layerName);
 
@@ -178,6 +179,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
     }
 
     public bool IsDisabledCanvasToolBarDisplayed() => ActionsHelper.IsElementDisplayed(_byCanvasAnnotationToolBarDisabled);
+
+    public bool IsReviewInGridDisplayed()
+    {
+      var elements = WebDriver.FindElements(_byAutoCountResultMatches);
+      return elements.Count > 0 && elements[0].Displayed;
+    }
 
     public bool IsSearchAreaImageDisplayed() => ActionsHelper.IsElementDisplayed(_bySearchAreaImage);
 
