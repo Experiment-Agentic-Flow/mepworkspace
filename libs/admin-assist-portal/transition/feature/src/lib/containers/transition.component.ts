@@ -44,6 +44,8 @@ export class TransitionComponent {
                 }
               });
             });
+          } else {
+            this.router.navigate([`/${AdminAssistPortalRoutes.Home}`]);
           }
         });
       } else {
