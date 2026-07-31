@@ -275,6 +275,34 @@ describe('BulkEditDistributionBoardComponent', () => {
         })
       );
     });
+
+    it('should make the name column read-only and keep readonly styling class', () => {
+      // Arrange
+      createComponent();
+
+      // Act
+      const options = component.gridOptions();
+      const nameColumn = options.columns.find((column: any) => column.dataField === 'name') as any;
+
+      // Assert
+      expect(nameColumn).toEqual(
+        expect.objectContaining({
+          allowEditing: false,
+          cssClass: 'column-header readonly-column-header',
+        })
+      );
+    });
+
+    it('should exclude name from multi edit columns', () => {
+      // Arrange
+      createComponent();
+
+      // Act
+      const multiEditColumns = (component as any).multiEditColumns as string[];
+
+      // Assert
+      expect(multiEditColumns).not.toContain('name');
+    });
   });
 
   describe('onEditorPreparing', () => {
