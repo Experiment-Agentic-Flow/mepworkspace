@@ -100,7 +100,7 @@ All pre-conditions from the sibling specs apply. Additionally:
 
 8. Register a `page.waitForResponse` listener for
    `POST /estimatelineitem/v1/<estimateId>/assemblies/create`
-   immediately before step 9 (race-prevention pattern).
+   immediately before step 10 (clickCommit) (race-prevention pattern).
 
 9. Fill **Length** (`[data-test-input="length"]`) with `10`.
    The **Count** input is disabled for this length-only assembly — do
@@ -137,10 +137,10 @@ All pre-conditions from the sibling specs apply. Additionally:
   explicitly before delegating to the child verifier — a zero-children
   response is a catalog or saga regression, not an edge case).
 
-- **Child-row verification (Step 7b)** — Expand the parent row and
-  verify all detail rows positionally against the create POST's
-  `children` array (cardinality + per-row description match via the
-  shared `verifyAuditTrailChildren` helper in
+- **Child-row verification (step 7b in the test file's internal numbering)** —
+  Expand the parent row and verify all detail rows positionally against
+  the create POST's `children` array (cardinality + per-row description
+  match via the shared `verifyAuditTrailChildren` helper in
   `src/utils/audit-trail-assertions.ts`).
 
 - Derived columns (`netPrice`, `priceTotal`, `laborTotal`) are
@@ -157,10 +157,6 @@ All pre-conditions from the sibling specs apply. Additionally:
 
 All non-goals from the sibling specs apply. Additionally:
 
-- **Count-input interaction.** The count input is disabled for length-only
-  assemblies. This test does not verify the disabled state of the input
-  beyond the implicit "we did not fill it and the commit succeeded" signal
-  from a correct audit-trail `count = 0` assertion.
 - **Length-enabled / length+count assembly paths via Favourites tab.**
   Covered by the sibling specs.
 
