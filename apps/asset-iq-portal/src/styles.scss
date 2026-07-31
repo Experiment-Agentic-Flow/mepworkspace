@@ -53,15 +53,15 @@ modus-wc-card .modus-wc-card:not(.modus-wc-card-bordered) {
   font-weight: 500;
 }
 
-/* Pill-shaped vertical scrollbar (Modus-style) */
+/* Pill-shaped vertical scrollbar (Modus-style)
+   Do not set scrollbar-width: thin — in Chromium it overrides ::-webkit-scrollbar width. */
 * {
-  scrollbar-width: thin;
   scrollbar-color: #aeb1b9 transparent;
 }
 
 *::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 22px;
+  height: 22px;
 }
 
 *::-webkit-scrollbar-track {
