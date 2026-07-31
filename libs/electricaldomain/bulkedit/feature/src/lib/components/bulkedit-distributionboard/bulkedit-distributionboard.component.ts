@@ -25,8 +25,6 @@ import { filter, skipWhile, take, pairwise } from 'rxjs/operators';
 import { validateNumber } from '../common/helper';
 import { noOfWays } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 
-type ManualDiversityPhaseField = 'manualDiversityL1' | 'manualDiversityL2' | 'manualDiversityL3';
-
 @Component({
   selector: 'ed-bulkedit-distributionboard',
   imports: [CommonModule, TranslocoDirective, BulkEditGridComponent],
@@ -527,10 +525,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
     const changedMultiEditColumn = this.multiEditColumns.find((col) => col in newData);
     const selectedKeys = this.selectedRowKeys();
     const isMultiEdit = changedMultiEditColumn && selectedKeys.includes(distributionBoardId) && selectedKeys.length > 1;
-    const targetIdsCandidate = isMultiEdit ? selectedKeys : [distributionBoardId];
-    const targetIds = hasManualDiversityChange
-      ? this.resolveTargetIdsForChange(changedMultiEditColumn, targetIdsCandidate)
-      : targetIdsCandidate;
+    const targetIds = isMultiEdit ? selectedKeys : [distributionBoardId];
 
     const localChanges: Record<string, any> = {
       ...('manualDiversityL1' in newData ? { manualDiversityL1: newData['manualDiversityL1'] } : {}),
@@ -571,41 +566,6 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
     if (allPreEditViewDistributionBoards.length > 0) {
       this.bulkEditFacade.batchUpdateDistributionBoards(this.projectId, allPreEditViewDistributionBoards, patch);
     }
-  }
-
-  private resolveTargetIdsForChange(changedColumn: string | undefined, candidateIds: string[]): string[] {
-    if (!changedColumn || candidateIds.length === 0) {
-      return candidateIds;
-    }
-
-    if (changedColumn === 'manualDiversityL1') {
-      return candidateIds.filter((id) => this.isManualDiversityAvailable(id, 'manualDiversityL1'));
-    }
-
-    if (changedColumn === 'manualDiversityL2') {
-      return candidateIds.filter((id) => this.isManualDiversityAvailable(id, 'manualDiversityL2'));
-    }
-
-    if (changedColumn === 'manualDiversityL3') {
-      return candidateIds.filter((id) => this.isManualDiversityAvailable(id, 'manualDiversityL3'));
-    }
-
-    return candidateIds;
-  }
-
-  private isManualDiversityAvailable(distributionBoardId: string, phaseField: ManualDiversityPhaseField): boolean {
-    const distributionBoard = this.bulkDistributionBoardsSignal().find((board) => board.id === distributionBoardId);
-    if (!distributionBoard) {
-      return false;
-    }
-
-    if (phaseField === 'manualDiversityL1') {
-      return distributionBoard.displayableManualDiversity?.l1?.available === true;
-    }
-    if (phaseField === 'manualDiversityL2') {
-      return distributionBoard.displayableManualDiversity?.l2?.available === true;
-    }
-    return distributionBoard.displayableManualDiversity?.l3?.available === true;
   }
 
   private buildManualDiversityBreakdownPatch(

@@ -642,8 +642,8 @@ describe('BulkEditDistributionBoardComponent', () => {
       );
     });
 
-    it('should skip unavailable manual diversity phases during multi-edit propagation', () => {
-      // Arrange
+    it('should include all selected boards in batch update even when phase availability differs', () => {
+      // Arrange — db-2 has L2 unavailable but the backend decides what to do with the patch
       bulkDistributionBoardsSignal.set([
         createDistributionBoard({
           id: 'db-1',
@@ -674,20 +674,23 @@ describe('BulkEditDistributionBoardComponent', () => {
       // Act
       component['onRowUpdating'](event);
 
-      // Assert
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenCalledTimes(1);
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenCalledWith('db-1', {
+      // Assert — both boards are updated; backend handles phase availability
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenCalledTimes(2);
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(1, 'db-1', {
+        manualDiversityL2: 1.7,
+      });
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(2, 'db-2', {
         manualDiversityL2: 1.7,
       });
       expect(bulkEditFacadeMock.batchUpdateDistributionBoards).toHaveBeenCalledWith(
         'proj-1',
-        [expect.objectContaining({ id: 'db-1' })],
+        [expect.objectContaining({ id: 'db-1' }), expect.objectContaining({ id: 'db-2' })],
         expect.objectContaining({ diversityBreakdownByPhase: expect.any(Object) })
       );
     });
 
-    it('should skip unavailable manual diversity L1 phases during multi-edit propagation', () => {
-      // Arrange
+    it('should include all selected boards when editing L1 even if some boards have L1 unavailable', () => {
+      // Arrange — db-2 has L1 unavailable; backend decides what to apply
       bulkDistributionBoardsSignal.set([
         createDistributionBoard({
           id: 'db-1',
@@ -719,13 +722,16 @@ describe('BulkEditDistributionBoardComponent', () => {
       component['onRowUpdating'](event);
 
       // Assert
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenCalledTimes(1);
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenCalledWith('db-1', {
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenCalledTimes(2);
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(1, 'db-1', {
+        manualDiversityL1: 1.4,
+      });
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(2, 'db-2', {
         manualDiversityL1: 1.4,
       });
       expect(bulkEditFacadeMock.batchUpdateDistributionBoards).toHaveBeenCalledWith(
         'proj-1',
-        [expect.objectContaining({ id: 'db-1' })],
+        [expect.objectContaining({ id: 'db-1' }), expect.objectContaining({ id: 'db-2' })],
         expect.objectContaining({
           diversityBreakdownByPhase: {
             threePhaseOrSinglePhaseA: { manualDiversity: 1.4 },
@@ -734,8 +740,8 @@ describe('BulkEditDistributionBoardComponent', () => {
       );
     });
 
-    it('should skip unavailable manual diversity L3 phases during multi-edit propagation', () => {
-      // Arrange
+    it('should include all selected boards when editing L3 even if some boards have L3 unavailable', () => {
+      // Arrange — db-2 has L3 unavailable; backend decides what to apply
       bulkDistributionBoardsSignal.set([
         createDistributionBoard({
           id: 'db-1',
@@ -767,13 +773,16 @@ describe('BulkEditDistributionBoardComponent', () => {
       component['onRowUpdating'](event);
 
       // Assert
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenCalledTimes(1);
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenCalledWith('db-1', {
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenCalledTimes(2);
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(1, 'db-1', {
+        manualDiversityL3: 1.9,
+      });
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(2, 'db-2', {
         manualDiversityL3: 1.9,
       });
       expect(bulkEditFacadeMock.batchUpdateDistributionBoards).toHaveBeenCalledWith(
         'proj-1',
-        [expect.objectContaining({ id: 'db-1' })],
+        [expect.objectContaining({ id: 'db-1' }), expect.objectContaining({ id: 'db-2' })],
         expect.objectContaining({
           diversityBreakdownByPhase: {
             singlePhaseC: { manualDiversity: 1.9 },
