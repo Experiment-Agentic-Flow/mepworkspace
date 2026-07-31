@@ -1,0 +1,13 @@
+@if (facade.isPanelOpen()) {
+  <div class="ai-assistant-panel">
+    <div class="ai-panel-content">
+      <iframe
+        #chatIframe
+        class="ai-chat-iframe"
+        [src]="chatUiSrc"
+        allow="microphone"
+        title="Corsa AI Assistant"
+      ></iframe>
+    </div>
+  </div>
+}
