@@ -22,6 +22,11 @@ import { AppEndpointModule } from './app-endpoint.module';
 import { AUTHENTICATION_BASE_URI, AUTHORIZATION_BASE_URI } from '@hcworkspace/shared/platform/mep-authenticate/tokens';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { provideHttpClient } from '@angular/common/http';
+import { AssetIqPortalStateService } from './module-services/asset-iq-portal-state.service';
+import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
+import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
 
 @NgModule({
   declarations: [AppComponent],
@@ -42,6 +47,16 @@ import { CommonModule } from '@angular/common';
       provide: ENVIRONMENT_REGION,
       useFactory: () => env.environment.region,
     },
+    {
+      provide: LoginStateServiceInterface,
+      useExisting: AssetIqPortalStateService,
+    },
+    provideHttpClient(),
+    provideTransloco({
+      config: getTranslocoConfig(),
+      loader: TranslocoHttpLoader,
+    }),
+    provideTranslocoLocale(),
   ],
   imports: [
     AppRoutingModule,
@@ -65,6 +80,8 @@ import { CommonModule } from '@angular/common';
     }),
     EffectsModule.forRoot([MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
+    TranslocoModule,
+    TranslocoLocaleModule,
   ],
   bootstrap: [AppComponent],
 })

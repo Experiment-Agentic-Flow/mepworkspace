@@ -1,7 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { HomeComponent } from './containers/home.component';
+import { featureScopeFactory } from './transloco.scope';
 
 export const homeFeatureRoutes: Routes = [
   {
@@ -11,9 +14,15 @@ export const homeFeatureRoutes: Routes = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule.forChild(homeFeatureRoutes)],
+  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule, RouterModule.forChild(homeFeatureRoutes)],
   declarations: [HomeComponent],
-  providers: [],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AssetIqPortalHomeFeatureModule {}

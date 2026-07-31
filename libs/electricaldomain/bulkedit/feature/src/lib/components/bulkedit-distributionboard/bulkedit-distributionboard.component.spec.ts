@@ -182,6 +182,71 @@ describe('BulkEditDistributionBoardComponent', () => {
     });
   });
 
+  describe('gridOptions', () => {
+    it('should enable column fixing on the grid', () => {
+      // Arrange
+      createComponent();
+
+      // Act
+      const options = component.gridOptions();
+
+      // Assert
+      expect(options.columnFixing).toEqual({ enabled: true });
+    });
+
+    it('should keep name and description columns fixed on the left', () => {
+      // Arrange
+      createComponent();
+
+      // Act
+      const options = component.gridOptions();
+      const nameColumn = options.columns.find((column: any) => column.dataField === 'name') as any;
+      const descriptionColumn = options.columns.find((column: any) => column.dataField === 'description') as any;
+
+      // Assert
+      expect(nameColumn).toEqual(
+        expect.objectContaining({
+          fixed: true,
+          fixedPosition: 'left',
+        })
+      );
+      expect(descriptionColumn).toEqual(
+        expect.objectContaining({
+          fixed: true,
+          fixedPosition: 'left',
+        })
+      );
+    });
+
+    it('should make the name column read-only and keep readonly styling class', () => {
+      // Arrange
+      createComponent();
+
+      // Act
+      const options = component.gridOptions();
+      const nameColumn = options.columns.find((column: any) => column.dataField === 'name') as any;
+
+      // Assert
+      expect(nameColumn).toEqual(
+        expect.objectContaining({
+          allowEditing: false,
+          cssClass: 'column-header readonly-column-header',
+        })
+      );
+    });
+
+    it('should exclude name from multi edit columns', () => {
+      // Arrange
+      createComponent();
+
+      // Act
+      const multiEditColumns = (component as any).multiEditColumns as string[];
+
+      // Assert
+      expect(multiEditColumns).not.toContain('name');
+    });
+  });
+
   describe('onEditorPreparing', () => {
     it('should configure connection type editor options with dropdown values', async () => {
       // Arrange

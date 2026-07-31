@@ -63,6 +63,7 @@ export class AppComponent implements OnInit {
       )
       .subscribe((result) => {
         this.showLayout = result;
+        this.spinnerFacade.hideSpinner();
       });
   }
 

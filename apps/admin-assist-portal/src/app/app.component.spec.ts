@@ -44,6 +44,7 @@ describe('AppComponent', () => {
 
   const spinnerFacadeStub = {
     showSpinner$: of(false),
+    hideSpinner: jest.fn()
   };
 
   const toastMessageFacadeStub = {
@@ -182,9 +183,14 @@ describe('AppComponent', () => {
   });
 
   it('should initialize subscriptions in constructor and update showLayout', () => {
+    const spinnerFacade = TestBed.inject(SpinnerFacade);
+    const hideSpinnerSpy = jest.spyOn(spinnerFacade, 'hideSpinner');
+
     routerEvents$.next(new NavigationEnd(1, '/dashboard', '/dashboard'));
+
     expect(component.showLayout).toBe(true);
     expect(component.selectedPath).toBe('dashboard');
+    expect(hideSpinnerSpy).toHaveBeenCalled();
   });
 
   it('should decode token and call setUserCard', () => {
