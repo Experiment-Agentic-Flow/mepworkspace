@@ -45,21 +45,21 @@ When a user replaces multiple identical Trade Service line items from the audit 
 **Pre-conditions**
 
 - The test user is authenticated and has access to create an estimate in the shared takeoff project fixture.
-- Trade Service provider data is available for search term `TP7102` (source item) and `TP7152` (replacement item).
-- API setup creates one estimate and inserts identical Trade Service line items (`callApi = 2`, quantity/count value = 5).
+- Trade Service provider data is available for `tradeServiceCountCatalogNumber` (source item) and `tradeServiceReplaceCatalogNumber` (replacement item) from `envConfig.testData`.
+- API setup creates one estimate and inserts identical Trade Service line items (count driven by `tradeServiceTakeoffCalls` from `envConfig.testData`; quantity/count value = 5).
 
 **Steps**
 
-1. Create an estimate in the shared takeoff project and seed identical Trade Service line items via API helper (`searchTerm = TP7102`, `count = 5`, default seeded identical rows = 2).
+1. Create an estimate in the shared takeoff project and seed identical Trade Service line items via API helper (`searchTerm = tradeServiceCountCatalogNumber`, `count = 5`; seeded row count = `expectedReplaceCount` derived from `tradeServiceTakeoffCalls`).
 2. Store created ids for cleanup and assert original item description is non-empty.
 3. Navigate to `/all-estimates`, open the created estimate, and wait for estimate page readiness.
 4. Open the **Audit Trail** tab.
-5. Poll audit-trail backend items until identical original-description rows equal `callApi` (2).
+5. Poll audit-trail backend items until identical original-description rows equal `expectedReplaceCount`.
 6. Click the first row selection checkbox (`.dx-command-select`).
 7. Click the audit-trail Replace toolbar button (`#replace`) to open the Replace slider panel.
 8. In Replace panel, click **Search** tab.
 9. Set provider dropdown to **Trade Service**.
-10. Search replacement term `TP7152`.
+10. Search replacement term `tradeServiceReplaceCatalogNumber`.
 11. Select the first search result.
 12. Verify selected replacement grid shows the chosen replacement.
 13. Check **Replace N other identical item(s)** by toggling `#replaceCheckbox` when not already checked.
@@ -69,12 +69,12 @@ When a user replaces multiple identical Trade Service line items from the audit 
 17. Parse request payload and assert `isReplaceAllInstances === true`.
 18. Parse request payload and assert `replacementComponent` exists.
 19. Assert Replace slider panel closes.
-20. UI verify: replacement description row count becomes `callApi` (2).
-21. UI verify: original description row count becomes `0`.
-22. Backend verify via audit-trail API that `replacedCount === callApi`.
-23. Backend verify via audit-trail API that `oldCount === 0`.
-24. Backend verify all replaced rows have measure type containing `count`.
-25. Backend verify all replaced rows have `quantity === 5`.
+20. UI verify: original description row count becomes `0`.
+21. Backend verify via audit-trail API that `replacedCount === expectedReplaceCount`.
+22. Backend verify via audit-trail API that `oldCount === 0`.
+23. Backend verify all replaced rows have measure type containing `count`.
+24. Backend verify all replaced rows have `quantity === 5`.
+25. Backend verify all replaced rows have `catalog === 'Trade Service'`.
 26. Resolve replacement row ids for cleanup.
 
 ## Expected outcomes
@@ -82,7 +82,7 @@ When a user replaces multiple identical Trade Service line items from the audit 
 - The replace POST request is sent to `POST /estimatelineitem/v1/{estimateId}/components/replace` and returns a 2xx response.
 - The replace request payload sets `isReplaceAllInstances` to `true`.
 - The Replace slider panel closes after the request succeeds.
-- The audit-trail grid shows replacement-description rows equal to the seeded identical-row count (2).
+- The audit-trail grid shows replacement-description rows equal to `expectedReplaceCount` (seeded identical-row count).
 - The original description no longer appears in the audit-trail grid.
 - Each replaced row remains count-based and keeps expected quantity value (`5`).
 

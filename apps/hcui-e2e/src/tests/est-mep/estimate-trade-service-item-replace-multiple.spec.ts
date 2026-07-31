@@ -2,12 +2,11 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { test, expect } from '../../fixtures/index';
+import { test, expect, DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL } from '../../fixtures/index';
 import { AllEstimatesPage } from '../../pages/all-estimates.page';
 import { AuditTrailGridPage } from '../../pages/audit-trail-grid.page';
 import { EstimatePage } from '../../pages/estimate.page';
 import { randomUUID } from 'crypto';
-import { AUTH_FILE } from '../../auth/constants';
 import { readConnectLicenseId, readUserApplicationSettings } from '../../auth/token-helper';
 import { EstimateWithTakeoffItem } from '../../apis/estimates/estimateWithTakeoffItem';
 
@@ -64,6 +63,7 @@ test.describe('Audit trail - Trade Service Replace Item (Multiple identical inst
     envConfig,
     sharedTakeoffEstimate,
     estimatesApi,
+    authFilePath,
   }) => {
     const searchTerm = envConfig.testData.tradeServiceCountCatalogNumber;
     const replaceSearchTerm = envConfig.testData.tradeServiceReplaceCatalogNumber;
@@ -72,15 +72,15 @@ test.describe('Audit trail - Trade Service Replace Item (Multiple identical inst
     const takeoffCalls = envConfig.testData.tradeServiceTakeoffCalls;
     const count = 5;
 
-    const licenseId = readConnectLicenseId(AUTH_FILE);
-    const { industry, region, tenant } = readUserApplicationSettings(AUTH_FILE);
+    const licenseId = readConnectLicenseId(authFilePath);
+    const { industry, region, tenant } = readUserApplicationSettings(authFilePath);
     const customerForestId = `MepWbsCustomerForest_${tenant}_${envConfig.environment}`;
 
     const estimateWithItemHelper = new EstimateWithTakeoffItem(
       request,
       estimatesApi.token,
       envConfig.estimatesApiBaseUrl ?? envConfig.projectsApiBaseUrl ?? envConfig.baseUrl,
-      envConfig.topazComponentDiscoveryBaseUrl ?? envConfig.baseUrl
+      envConfig.topazComponentDiscoveryBaseUrl ?? DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL
     );
 
     const created = await estimateWithItemHelper.createEstimateWithTradeServiceItem({
