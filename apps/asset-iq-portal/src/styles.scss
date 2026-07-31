@@ -52,3 +52,27 @@ modus-wc-card .modus-wc-card:not(.modus-wc-card-bordered) {
   font-size: 20px;
   font-weight: 500;
 }
+
+/* Pill-shaped vertical scrollbar (Modus-style) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #aeb1b9 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #aeb1b9;
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #90939f;
+}
