@@ -10,4 +10,5 @@ export interface Assembly {
   modified: Date;
   assemblyType?: AssemblyType;
   assemblyItems?: AssemblyItemUi[];
+  inUse?: boolean;
 }

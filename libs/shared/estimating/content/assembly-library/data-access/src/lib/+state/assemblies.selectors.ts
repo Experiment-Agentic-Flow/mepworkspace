@@ -32,6 +32,7 @@ const getSplitterConfigurationForAssemblyBuilder = createSelector(getSplitterCon
 );
 
 const getIsOrderedContentShown = createSelector(getAssembliesState, (state) => state.showOrderedContent);
+const getSelectedListInUse = createSelector(getAssembliesState, (state) => state.selectedListInUse);
 
 export const assembliesQuery = {
   getSelectedCategories,
@@ -51,4 +52,5 @@ export const assembliesQuery = {
   getIsOrderedContentShown,
   getAssemblyOrchestrationRequest,
   getIsDesignationInUse,
+  getSelectedListInUse,
 };

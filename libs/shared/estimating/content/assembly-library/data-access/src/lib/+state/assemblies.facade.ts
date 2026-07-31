@@ -39,6 +39,7 @@ export class AssembliesFacade {
   assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);
   assemblyOrchestrationRequest$ = this.store.select(assembliesQuery.getAssemblyOrchestrationRequest);
   selectedDesignationInUse$ = this.store.select(assembliesQuery.getIsDesignationInUse);
+  selectedListInUse$ = this.store.select(assembliesQuery.getSelectedListInUse);
 
   splitterConfigurationForAssemblies$ = this.store.select(assembliesQuery.getSplitterConfigurationForAssemblies);
   splitterConfigurationForAssemblyBuilder$ = this.store.select(
@@ -132,5 +133,9 @@ export class AssembliesFacade {
 
   showOrderedContent() {
     this.store.dispatch(AssembliesActions.showOrderedContent());
+  }
+
+  loadDesignations(listId: string) {
+    this.store.dispatch(AssembliesActions.loadDesignations({ listId }));
   }
 }

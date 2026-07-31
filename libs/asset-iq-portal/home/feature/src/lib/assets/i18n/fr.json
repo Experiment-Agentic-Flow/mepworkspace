@@ -1,0 +1,28 @@
+{
+  "welcome": "Bienvenue, {{ firstName }} !",
+  "title": "Votre passerelle vers des données de construction intelligentes",
+  "subtitle": "Voici votre aperçu pour {{ overviewDate }}",
+  "description": "Asset IQ est un portail libre-service centralisé conçu pour vous offrir une expérience simplifiée et unifiée pour gérer vos actifs et configurations.",
+  "manageAssetsTitle": "Gérez vos actifs",
+  "documentParsingTitle": "Service d'analyse de documents",
+  "documentParsingMessage": "Configurez vos types de documents pour l'extraction automatisée des champs. Définissez des champs personnalisés, des listes gérées et des unités de mesure.",
+  "manageParser": "Gérer l'analyseur",
+  "catalogShareTitle": "Partage de catalogues",
+  "catalogShareMessage": "Partagez, versionnez et planifiez facilement des livraisons de catalogues personnalisées depuis notre entrepôt complet de données de construction. Utilisez notre service flexible de partage de catalogues pour fluidifier la distribution des données.",
+  "manageCatalogs": "Gérer les catalogues",
+  "servicesTitle": "Services que nous proposons",
+  "lineItemMatchingTitle": "Rapprochement des lignes",
+  "lineItemMatchingMessage": "Faites correspondre automatiquement les lignes des documents entrants à vos documents de base afin de valider les données et d'accélérer les processus d'approvisionnement.",
+  "catalogMatchingTitle": "Rapprochement catalogue vers catalogue Trimble",
+  "catalogMatchingMessage": "Mappe automatiquement les articles fournisseurs internes ou externes vers notre base de données Trimble MEP standardisée grâce à une analyse intelligente des métadonnées. Cela élimine la saisie manuelle et aligne immédiatement les articles entrants avec des prix et attributs précis.",
+  "catalogStandardizationTitle": "Standardisation des catalogues",
+  "catalogStandardizationMessage": "Bientôt disponible — standardisez vos catalogues pour des données d'articles cohérentes dans tous les workflows.",
+  "catalogInsertTitle": "Insertion de catalogue",
+  "catalogInsertMessage": "Bientôt disponible — insérez et gérez des articles de catalogue directement depuis Asset IQ.",
+  "featureLocked": {
+    "ariaLabel": "Fonctionnalité verrouillée",
+    "title": "Fonctionnalité verrouillée",
+    "message": "Votre compte n'a pas accès à cette fonctionnalité",
+    "close": "Fermer"
+  }
+}

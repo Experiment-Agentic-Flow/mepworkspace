@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AssetIQPortalRoutes } from '@hcworkspace/asset-iq-portal/settings/asset-iq-portal-routes';
 
 @Component({
@@ -10,19 +11,65 @@ import { AssetIQPortalRoutes } from '@hcworkspace/asset-iq-portal/settings/asset
   standalone: false,
 })
 export class HomeComponent implements OnInit {
-  title = 'Asset IQ Portal';
+  @ViewChild('featureLockedModal', { read: ElementRef })
+  private featureLockedModal?: ElementRef<HTMLElement>;
 
-  constructor(
-    private router: Router,
-    private mepAuthenticationFacade: MepAuthenticateFacade
-  ) {}
+  firstName = '';
+  overviewDate = '';
+  readonly featureLockedModalId = 'home-feature-locked-modal';
 
-  ngOnInit() {
-    console.log('HomeComponent initialized');
+  private readonly authenticateApi = inject(AuthenticateApi);
+  private readonly router = inject(Router);
+
+  constructor() {
+    this.authenticateApi.userName$.pipe(takeUntilDestroyed()).subscribe((userName) => {
+      this.firstName = userName?.split(' ')[0] || '';
+    });
   }
 
-  // 3. Added Logout functionality
-  onLogout() {
-    this.mepAuthenticationFacade.logout(AssetIQPortalRoutes.Transition);
+  ngOnInit() {
+    this.overviewDate = this.formatOverviewDate(new Date());
+  }
+
+  onManageParserClick() {
+    this.router.navigate(['/', AssetIQPortalRoutes.DocumentParsing]);
+  }
+
+  onManageCatalogsClick() {
+    this.toggleFeatureLockedModal('show');
+  }
+
+  closeFeatureLockedModal() {
+    this.toggleFeatureLockedModal('hide');
+  }
+
+  private toggleFeatureLockedModal(action: 'show' | 'hide') {
+    const modal = this.getFeatureLockedDialog();
+    if (!modal) {
+      return;
+    }
+
+    if (action === 'show') {
+      modal.showModal();
+    } else {
+      modal.close();
+    }
+  }
+
+  private getFeatureLockedDialog(): HTMLDialogElement | null {
+    const host = this.featureLockedModal?.nativeElement;
+    const modalId = host?.getAttribute('modal-id') ?? this.featureLockedModalId;
+    return document.getElementById(modalId) as HTMLDialogElement | null;
+  }
+
+  private formatOverviewDate(date: Date): string {
+    return date.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    });
   }
 }

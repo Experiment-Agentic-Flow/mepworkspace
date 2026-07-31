@@ -67,6 +67,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   entityId = input<string | undefined>(undefined);
   categories = input<string[]>([]);
   enableCustomMovement = input<boolean>(false); // This input was added for component consumers which want to handle the movement of lists themselves instead of the component handling it.
+  isDeleteDisabled = input<boolean>(false);
+  deleteDisabledTooltip = input<string>('');
   @Output() importItemsClicked: EventEmitter<ImportOption> = new EventEmitter();
   @Output() dropElementToList: EventEmitter<any> = new EventEmitter();
   @Output() customAddActionClicked: EventEmitter<MEPToolbarItem> = new EventEmitter();
@@ -452,7 +454,11 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       getDeleteToolbarItem({
         id: 'deleteListButton',
         isDisabled: computed(
-          () => !this.isListSelected() || this.isListReadOnly() || this.isListManagementDisabledSignal()
+          () =>
+            !this.isListSelected() ||
+            this.isListReadOnly() ||
+            this.isListManagementDisabledSignal() ||
+            this.isDeleteDisabled()
         ),
         tooltip: this.getDeleteTooltip(),
         itemClicked: (action: MEPToolbarItem) => {
@@ -550,15 +556,19 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   private getDeleteTooltip() {
-    return computed(() =>
-      this.contentListFacade.selectedList()
-        ? this.translocoService.translate(
-            `${featureScopeName}.contentListsTree.toolbar.${
-              this.contentListFacade.selectedList().isSeeded ? 'seededListTooltipDisabled' : 'deleteListTooltip'
-            }`
-          )
-        : this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.deleteListTooltipDisabled`)
-    );
+    return computed(() => {
+      const selectedList = this.contentListFacade.selectedList();
+      if (!selectedList) {
+        return this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.deleteListTooltipDisabled`);
+      }
+      if (selectedList.isSeeded) {
+        return this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.seededListTooltipDisabled`);
+      }
+      if (this.isDeleteDisabled()) {
+        return this.deleteDisabledTooltip();
+      }
+      return this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.deleteListTooltip`);
+    });
   }
 
   private deleteList() {
