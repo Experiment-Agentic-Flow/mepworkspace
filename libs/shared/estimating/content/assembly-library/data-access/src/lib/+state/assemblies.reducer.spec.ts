@@ -33,7 +33,8 @@ describe('Assemblies Reducer', () => {
       assembliesLoaded: false,
       splitterConfigurations: [],
       showOrderedContent: false,
-      selectedDesignationInUse: undefined,
+      selectedDesignationInUse: false,
+      selectedListInUse: false,
     };
   });
 
@@ -451,28 +452,46 @@ describe('Assemblies Reducer', () => {
       });
 
       const newState = reducer(state, selectAssemblyAction);
-      expect(newState).toEqual({ ...state, selectedAssembly: selectedAssembly });
+      expect(newState).toEqual({ ...state, selectedAssembly: selectedAssembly, selectedDesignationInUse: false });
     });
 
-    it('selectAssembly - should set the selected designation usage count to undefined when no assembly is selected', () => {
+    it('should clear selectedDesignationInUse when a new assembly is selected', () => {
+      const selectedAssembly = {
+        id: '1',
+        description: 'Designation 1',
+        created: new Date('01.02.2024'),
+        modified: new Date('01.02.2024'),
+        inUse: true,
+      } as Assembly;
+
+      const state = Object.freeze({ ...initialState });
+      const selectAssemblyAction = AssembliesActions.selectAssembly({
+        assembly: selectedAssembly,
+      });
+
+      const newState = reducer(state, selectAssemblyAction);
+
+      expect(newState.selectedAssembly).toEqual(selectedAssembly);
+      expect(newState.selectedDesignationInUse).toBe(true);
+    });
+
+    it('selectAssembly - should set the selected designation usage flag to false when no assembly is selected', () => {
       const state = Object.freeze({ ...initialState });
       const selectAssemblyAction = AssembliesActions.selectAssembly({
         assembly: null,
       });
 
       const newState = reducer(state, selectAssemblyAction);
-      expect(newState).toEqual({ ...state, selectedAssembly: null, selectedDesignationUsageCount: undefined });
+      expect(newState).toEqual({ ...state, selectedAssembly: null, selectedDesignationInUse: false });
     });
 
-    it('selectAssembly - should not change the selected designation usage count when assembly is selected', () => {
+    it('selectAssembly - should keep selectedDesignationInUse false when selected assembly is not in use', () => {
       const selectedAssembly = {
         id: '1',
         description: 'Assembly 1',
         created: new Date('01.02.2024'),
         modified: new Date('01.02.2024'),
       } as Assembly;
-      initialState.selectedAssembly = {} as Assembly;
-      initialState.selectedDesignationInUse = false;
       const state = Object.freeze({ ...initialState });
       const selectAssemblyAction = AssembliesActions.selectAssembly({
         assembly: selectedAssembly,
@@ -1213,16 +1232,45 @@ describe('Assemblies Reducer', () => {
       });
     });
 
-    describe('isDesignationInUseSuccess', () => {
-      it('should set selected designation in use', () => {
-        const state = Object.freeze({ ...initialState, selectedDesignationInUse: false });
+    describe('loadDesignationsSuccess', () => {
+      it('should set selectedListInUse', () => {
+        const assemblies = [{ id: '1', description: 'Designation 1' } as Assembly];
+        const state = Object.freeze({
+          ...initialState,
+          selectedListInUse: false,
+          isSpinnerVisible: true,
+        });
 
-        const newState = reducer(state, AssembliesActions.isDesignationInUseSuccess({ inUse: true }));
+        const newState = reducer(
+          state,
+          AssembliesActions.loadDesignationsSuccess({
+            assemblies,
+            selectedListInUse: true,
+          })
+        );
+
         expect(newState).toEqual({
           ...state,
-          selectedDesignationInUse: true,
+          assemblies,
+          selectedListInUse: true,
+          isSpinnerVisible: false,
+          assembliesLoaded: true,
         });
       });
+    });
+
+    it('selectAssembly should not overwrite selectedListInUse', () => {
+      const selectedAssembly = { id: '123' } as Assembly;
+      const state = Object.freeze({
+        ...initialState,
+        selectedListInUse: true,
+        selectedDesignationInUse: false,
+      });
+
+      const newState = reducer(state, AssembliesActions.selectAssembly({ assembly: selectedAssembly }));
+
+      expect(newState.selectedListInUse).toBe(true);
+      expect(newState.selectedAssembly).toEqual(selectedAssembly);
     });
   });
 });

@@ -44,6 +44,7 @@ describe('AppComponent', () => {
 
   const spinnerFacadeStub = {
     showSpinner$: of(false),
+    hideSpinner: jest.fn()
   };
 
   const toastMessageFacadeStub = {
@@ -182,13 +183,28 @@ describe('AppComponent', () => {
   });
 
   it('should initialize subscriptions in constructor and update showLayout', () => {
+    const spinnerFacade = TestBed.inject(SpinnerFacade);
+    const hideSpinnerSpy = jest.spyOn(spinnerFacade, 'hideSpinner');
+
     routerEvents$.next(new NavigationEnd(1, '/dashboard', '/dashboard'));
+
     expect(component.showLayout).toBe(true);
     expect(component.selectedPath).toBe('dashboard');
+    expect(hideSpinnerSpy).toHaveBeenCalled();
   });
 
-  it('should decode token and call setUserCard', () => {
+  it('should decode token and call setUserCard(email property is an array)', () => {
     const claims = { picture: 'img.png', email: ['a@b.com'], name: 'John Doe' };
+    (jwt_decode as jest.Mock).mockReturnValue(claims);
+    const setUserCardSpy = jest.spyOn(component as any, 'setUserCard');
+
+    component.ngOnInit?.();
+
+    expect(setUserCardSpy).toHaveBeenCalledWith('img.png', 'a@b.com', 'John Doe');
+  });
+
+  it('should decode token and call setUserCard(email property is a string)', () => {
+    const claims = { picture: 'img.png', email: 'a@b.com', name: 'John Doe' };
     (jwt_decode as jest.Mock).mockReturnValue(claims);
     const setUserCardSpy = jest.spyOn(component as any, 'setUserCard');
 

@@ -113,11 +113,15 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
       {
         dataField: 'name',
         caption: this.translocoService.translate('bulkedit.distributionBoard.columns.name'),
-        cssClass: 'column-header',
+        cssClass: 'column-header readonly-column-header',
         dataType: 'string',
+        allowEditing: false,
         sortOrder: 'asc',
-        sortIndex: 0,
         width: 200,
+        minWidth: 120,
+        sortIndex: 0,
+        fixed: true,
+        fixedPosition: 'left',
       },
       {
         dataField: 'description',
@@ -126,6 +130,8 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
         dataType: 'string',
         sortOrder: 'asc',
         sortIndex: 0,
+        fixed: true,
+        fixedPosition: 'left',
       },
       getConnectionTypeColumn(this.translocoService.translate('bulkedit.distributionBoard.columns.connectionType')),
       {

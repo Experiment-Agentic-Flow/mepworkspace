@@ -63,6 +63,7 @@ export class AppComponent implements OnInit {
       )
       .subscribe((result) => {
         this.showLayout = result;
+        this.spinnerFacade.hideSpinner();
       });
   }
 
@@ -90,7 +91,9 @@ export class AppComponent implements OnInit {
       if (sessionToken) {
         const claims = jwt_decode<{ sub: string; exp: number }>(sessionToken.jwt) as any;
         if (claims) {
-          this.setUserCard(claims.picture, claims.email[0], claims.name);
+          //when the token is refreshed the claims.email is an string instead of an array. 
+          const email = Array.isArray(claims.email) ? claims.email[0] : claims.email;
+          this.setUserCard(claims.picture, email, claims.name);
         }
       }
     });

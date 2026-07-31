@@ -72,6 +72,12 @@ import { WorkPackagesDataAccessConfig } from '@hcworkspace/fabui/work-packages/d
 import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { ProjectModelsDataAccessConfig } from '@hcworkspace/fabui/project-models/data-access';
 import { AssembliesDataAccessConfig } from '@hcworkspace/fabui/assemblies/data-access';
+import {
+  AI_ASSISTANT_FEATURE_KEY,
+  aiAssistantInitialState,
+  aiAssistantReducer,
+} from '@hcworkspace/fabui/ai-assistant/data-access';
+import { AiAssistantConfig } from '@hcworkspace/fabui/ai-assistant/model';
 
 @NgModule({
   declarations: [AppComponent],
@@ -89,6 +95,7 @@ import { AssembliesDataAccessConfig } from '@hcworkspace/fabui/assemblies/data-a
     StoreModule.forRoot(reducers, { metaReducers }),
 
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, { initialState: projectsInitialState }),
+    StoreModule.forFeature(AI_ASSISTANT_FEATURE_KEY, aiAssistantReducer, { initialState: aiAssistantInitialState }),
 
     EffectsModule.forRoot([
       MepAuthenticateEffects,
@@ -188,6 +195,14 @@ import { AssembliesDataAccessConfig } from '@hcworkspace/fabui/assemblies/data-a
       useValue: 'corsaSku',
     },
     provideWebStorage(webStorageConfig),
+    {
+      provide: AiAssistantConfig,
+      useFactory: (): AiAssistantConfig => ({
+        agentId: environment.agenticPlatformAgentId,
+        chatUiEnvironment: environment.agenticPlatformEnvironment,
+        enableLocalUiTools: environment.agenticPlatformEnableLocalUiTools,
+      }),
+    },
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   bootstrap: [AppComponent],

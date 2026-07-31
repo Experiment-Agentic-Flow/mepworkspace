@@ -9,6 +9,7 @@ import {
   CreateAssemblyResponse,
   ItemsRequest,
   ItemsResponse,
+  DesignationsResponse,
   PageResponse,
   ReplaceAssemblyRequest,
   ReplaceAssemblyResponse,
@@ -196,5 +197,22 @@ export class AssembliesService {
     }
 
     return this.httpClient.get<boolean>(`${this.assemblyBaseURI}/designations/designation-in-use`, { params });
+  }
+
+  getDesignations(listId: string, descendantListIds: string[], orderBy?: string) {
+    let params = new HttpParams().set('listId', listId);
+
+    descendantListIds.forEach((id) => {
+      params = params.append('descendantListIds', id);
+    });
+
+    if (orderBy) {
+      params = params.set('orderBy', orderBy);
+    }
+
+    return this.httpClient.get<DesignationsResponse>(
+    `${this.assemblyBaseURI}/designations`,
+    { params }
+    );
   }
 }

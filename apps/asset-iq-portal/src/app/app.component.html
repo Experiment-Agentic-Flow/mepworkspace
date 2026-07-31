@@ -1,1 +1,115 @@
-<router-outlet></router-outlet>
+@if (showLayout) {
+  <div class="layout-with-navbar" *transloco="let t">
+    <modus-wc-navbar [visibility]="navBarItems" (mainMenuOpenChange)="mainMenuOpenChange($event)">
+      <div slot="start" class="navbar-brand">
+        <img src="assets/images/asset-iq-logo.png" alt="Asset IQ" class="logo" />
+      </div>
+
+      <div slot="end">
+        <div id="userProfile" class="custom-user-icon" (click)="toggleProfileUserMenu()">
+          <modus-wc-avatar
+            alt="{{ userCard.avatarAlt }}"
+            imgSrc="{{ userCard.avatarSrc }}"
+            initials="{{ userCard.initials }}"
+            size="xs"
+            shape="circle"
+          >
+          </modus-wc-avatar>
+        </div>
+
+        <modus-wc-card id="custom-user-menu" bordered="true" [class.hidden]="!isProfileMenuOpen">
+          <div class="avatar-container">
+            <modus-wc-avatar
+              id="userAvatar"
+              alt="{{ userCard.avatarAlt }}"
+              imgSrc="{{ userCard.avatarSrc }}"
+              initials="{{ userCard.initials }}"
+              size="md"
+              shape="circle"
+            >
+            </modus-wc-avatar>
+          </div>
+
+          <div class="custom-user-menu-header">
+            <modus-wc-tooltip [content]="userCard.name" position="bottom">
+              <label id="userName" class="user-name truncate-text">{{ userCard.name }}</label>
+            </modus-wc-tooltip>
+
+            <modus-wc-tooltip [content]="userCard.email" position="bottom">
+              <label id="userEmail" class="user-email truncate-text">{{ userCard.email }}</label>
+            </modus-wc-tooltip>
+
+            <label id="manageUserId" class="link" (click)="onMyTrimbleClick()">{{ t('manageMyTrimble') }}</label>
+          </div>
+
+          <div class="menu-item">
+            <span class="menu-item-icon">
+              <modus-wc-icon name="sign_out" size="16px"></modus-wc-icon>
+            </span>
+            <label id="signOut" class="underline-text" (click)="onSignOutClick()">{{ t('signOut') }}</label>
+          </div>
+
+          <div class="footer-container">
+            <label class="copyright">{{ t('copyright', { currentYear: copyrightCurrentYear }) }}</label>
+          </div>
+        </modus-wc-card>
+      </div>
+    </modus-wc-navbar>
+
+    <div class="main-content-row">
+      <modus-wc-side-navigation
+        class="side-navigation"
+        collapse-on-click-outside="true"
+        max-width="256px"
+        mode="overlay"
+        target-content=".panel-content"
+        [expanded]="expanded"
+        (expandedChange)="onExpandedChange($event)"
+      >
+        <modus-wc-menu size="lg">
+          <modus-wc-tooltip [content]="t('home')" position="right">
+            <modus-wc-menu-item
+              id="home"
+              [ngClass]="{ 'custom-width': !expanded }"
+              [label]="expanded ? t('home') : ''"
+              [selected]="selectedPath === assetIqPortalRoutes.Home"
+              (itemSelect)="onSelectMenu(assetIqPortalRoutes.Home)"
+            >
+              <modus-wc-icon slot="start-icon" name="home"></modus-wc-icon>
+            </modus-wc-menu-item>
+          </modus-wc-tooltip>
+
+          <modus-wc-tooltip [content]="t('documentParsing')" position="right">
+            <modus-wc-menu-item
+              id="documentParsing"
+              [ngClass]="{ 'custom-width': !expanded }"
+              [label]="expanded ? t('documentParsing') : ''"
+              [selected]="selectedPath === assetIqPortalRoutes.DocumentParsing"
+              (itemSelect)="onSelectMenu(assetIqPortalRoutes.DocumentParsing)"
+            >
+              <modus-wc-icon slot="start-icon" name="document"></modus-wc-icon>
+            </modus-wc-menu-item>
+          </modus-wc-tooltip>
+
+          <modus-wc-tooltip [content]="t('catalogShare')" position="right">
+            <modus-wc-menu-item
+              id="catalogShare"
+              [ngClass]="{ 'custom-width': !expanded }"
+              [label]="expanded ? t('catalogShare') : ''"
+              [selected]="selectedPath === assetIqPortalRoutes.CatalogShare"
+              (itemSelect)="onSelectMenu(assetIqPortalRoutes.CatalogShare)"
+            >
+              <modus-wc-icon slot="start-icon" name="paper_plane"></modus-wc-icon>
+            </modus-wc-menu-item>
+          </modus-wc-tooltip>
+        </modus-wc-menu>
+      </modus-wc-side-navigation>
+
+      <div class="page-content">
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+  </div>
+} @else {
+  <router-outlet></router-outlet>
+}

@@ -1,15 +1,19 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import {
   Assembly,
   ReplaceAssemblyRequest,
   SplitterConfig,
 } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { AssembliesComponent } from './assemblies.component';
-import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import {
+  ContentListManagementApiService,
+  ContentListManagementService,
+} from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -32,6 +36,9 @@ describe('AssembliesComponent', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let schedulesApi: SchedulesApi;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let contentListManagementServiceMock: ContentListManagementService;
+  let assembliesServiceMock: AssembliesService;
+  let contentListFacadeMock: ContentListFacade;
 
   beforeEach(() => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -56,6 +63,18 @@ describe('AssembliesComponent', () => {
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi);
     sharedGraphicalTakeoffApi.cancelAllSelectionRectangles = jest.fn();
+
+    contentListManagementServiceMock = MockService(ContentListManagementService, {
+      getDescendantsListIds: () => of([]),
+    });
+
+    assembliesServiceMock = MockService(AssembliesService, {
+      isDesignationInUse: () => of(false),
+    });
+
+    contentListFacadeMock = MockService(ContentListFacade, {
+      selectedList: signal(null),
+    });
 
     schedulesApi = MockService(SchedulesApi, {
       createAiDesignationsSuccess$: EMPTY,
@@ -103,6 +122,7 @@ describe('AssembliesComponent', () => {
     assembliesFacade.splitterConfigurationForAssemblies$ = of(defaultAssembliesConfig);
     assembliesFacade.setSelectedCategories = jest.fn();
     assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
+    assembliesFacade.selectedDesignationInUse$ = of(false);
 
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -117,6 +137,9 @@ describe('AssembliesComponent', () => {
         { provide: SchedulesApi, useValue: schedulesApi },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: MepToastService, useValue: MockService(MepToastService) },
+        { provide: ContentListManagementService, useValue: contentListManagementServiceMock },
+        { provide: AssembliesService, useValue: assembliesServiceMock },
+        { provide: ContentListFacade, useValue: contentListFacadeMock },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -146,6 +169,43 @@ describe('AssembliesComponent', () => {
     initComponent();
 
     expect(component).toBeTruthy();
+  });
+
+  describe('isDeleteDisabled', () => {    
+
+    it('should be false when no designations are in use', () => {
+      contentListManagementApiMock.selectedList$ = of({ id: '1' } as ContentList);
+      contentListManagementServiceMock.getDescendantsListIds = jest.fn().mockReturnValue(of([]));
+      assembliesServiceMock.isDesignationInUse = jest.fn().mockReturnValue(of(false));
+
+      initComponent();
+
+      expect(component.isDeleteDisabled()).toBe(false);
+    });
+
+    it('should be false when no list is selected', () => {
+      contentListManagementApiMock.selectedList$ = of(null);
+
+      initComponent();
+
+      expect(component.isDeleteDisabled()).toBe(false);
+    });
+
+    it('should keep the list delete button disabled even when a designation emits false', () => {
+      const selectedListInUse$ = new BehaviorSubject<boolean>(true);
+      const selectedDesignationInUse$ = new BehaviorSubject<boolean>(false);
+
+      assembliesFacade.selectedListInUse$ = selectedListInUse$.asObservable();
+      assembliesFacade.selectedDesignationInUse$ = selectedDesignationInUse$.asObservable();
+
+      initComponent();
+
+      expect(component.isDeleteDisabled()).toBe(true);
+
+      selectedDesignationInUse$.next(false);
+
+      expect(component.isDeleteDisabled()).toBe(true);
+    });
   });
 
   describe('createAiDesignationsSuccess$', () => {
