@@ -44,7 +44,6 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
 
   public reports: ReportViewModel[] = [];
 
-  public showInvalidCustomerError = false;
   public supportEmailAddress = environment.supportEmailAddress;
   public bsModalRef: BsModalRef;
   public reportBookmarkName = '';

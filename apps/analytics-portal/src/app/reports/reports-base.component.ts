@@ -22,6 +22,7 @@ export class ReportsBaseComponent implements OnInit {
   public user: UserViewModel;
   public reportLayoutType: models.LayoutType;
   public showError = false;
+  public showInvalidCustomerError = false;
   public embedToken: EmbedTokenViewModel;
   public subscriptions: Subscription[] = [];
   public reportLoaded = new BehaviorSubject<boolean>(false);
