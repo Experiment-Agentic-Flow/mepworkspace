@@ -165,6 +165,7 @@ test.describe('Audit trail - Trade Service Replace Item (Multiple identical inst
     expect(rawPayload?.['isReplaceAllInstances']).toBe(true);
 
     const rc = replacementComponent as Record<string, unknown>;
+    expect(rc['itemDescription'], 'replacementComponent.itemDescription must be a non-empty string').toBeTruthy();
 
     await expect(replacePanel.openPanel).toBeHidden({ timeout: 15_000 });
 
@@ -204,11 +205,16 @@ test.describe('Audit trail - Trade Service Replace Item (Multiple identical inst
         .map((item) => item['id'])
         .filter((id): id is string => typeof id === 'string' && id.length > 0);
     } catch (e) {
+      // The pre-replace ids in `createdLineItemIds` no longer exist server-side
+      // once the replace above succeeds, so retrying delete against them would
+      // just produce a misleading recurring failure annotation. Clear the set —
+      // teardown's deleteEstimate call still removes any leftover line items.
+      createdLineItemIds = [];
       testInfo.annotations.push({
         type: 'warning',
         description: `[ReplaceItemTradeServiceItemMultiple] Failed to resolve replacement ids from audit-trail: ${
           e instanceof Error ? e.message : String(e)
-        }. Cleanup will attempt deleting originally created ids.`,
+        }. Skipping line-item delete; teardown will still delete the estimate.`,
       });
     }
   });

@@ -76,6 +76,9 @@ export class EstimateWithTakeoffItem {
       )
     );
 
+    // Sequential by design: each call hits the same estimate's takeoff
+    // orchestrator, and firing them concurrently risks saga/version-conflict
+    // races on the shared estimate resource server-side.
     const lineItems: IEstimateLineItem[] = [];
     for (let i = 0; i < takeoffCalls; i++) {
       const lineItem = await this.takeoffTradeServiceItem(
