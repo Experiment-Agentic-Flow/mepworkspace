@@ -144,7 +144,7 @@ describe('ProjectWizardBasicsComponent', () => {
   });
 
   it('should format date to yyyy-mm-dd', () => {
-    const result = component.inputValueFromDateObject(new Date(2024, 0, 5));
+    const result = component.inputValueFromDateObject(new Date(Date.UTC(2024, 0, 5)));
 
     expect(result).toBe('2024-01-05');
   });

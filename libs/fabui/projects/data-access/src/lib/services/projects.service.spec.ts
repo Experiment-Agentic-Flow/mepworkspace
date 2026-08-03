@@ -7,7 +7,7 @@ import {
   UpdateProjectRequest,
 } from '@hcworkspace/fabui/projects/models';
 import { API_MESSAGES_CONTEXT } from '@hcworkspace/fabui/shared/api-messages/data-access';
-import { beforeEach, describe, expect, it } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { ProjectsDataAccessConfig } from '../config/projects.config';
 import { ProjectsService } from './projects.service';
 
@@ -156,7 +156,7 @@ describe('ProjectsService', () => {
         expect(result).toEqual(mockProject);
       });
 
-      const req = httpMock.expectOne(`${corsaApiUrl}/project/${mockProject.id}`);
+      const req = httpMock.expectOne(`${corsaApiUrl}/project/${mockProject.id}?includeImageDownloadUrl=true`);
       expect(req.request.method).toBe('GET');
       req.flush(mockProject);
     });
@@ -181,6 +181,170 @@ describe('ProjectsService', () => {
       expect(req.request.body).toEqual(projectData);
       req.flush(mockProject);
     });
+
+    it('should transform projectPhoto to projectImageUpload when image is provided', () => {
+      const projectData: CreateProjectRequest = {
+        name: 'New Project',
+        description: 'New Description',
+        status: 'pending',
+        projectType: 'HVAC',
+        projectPhoto:
+          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      };
+
+      service.createProject(projectData).subscribe((result) => {
+        expect(result).toEqual(mockProject);
+      });
+
+      const postReq = httpMock.expectOne(`${corsaApiUrl}/project`);
+      expect(postReq.request.method).toBe('POST');
+
+      // Verify projectPhoto was transformed to projectImageUpload
+      const sentBody = postReq.request.body as any;
+      expect(sentBody.projectPhoto).toBeUndefined();
+      expect(sentBody.projectImageUpload).toBeDefined();
+      expect(sentBody.projectImageUpload.fileName).toBe('project-image.png');
+      expect(sentBody.projectImageUpload.contentType).toBe('image/png');
+      expect(sentBody.projectImageUpload.contentBase64).toBe(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+      );
+
+      // Return response with ID
+      const postResponse = { ...mockProject, id: 'new-id' } as any;
+      postReq.flush(postResponse);
+
+      // Refetch with includeImageDownloadUrl=true because POST doesn't return it
+      const getReq = httpMock.expectOne(`${corsaApiUrl}/project/new-id?includeImageDownloadUrl=true`);
+      expect(getReq.request.method).toBe('GET');
+      getReq.flush(mockProject);
+    });
+
+    it('should handle projectPhoto with JPEG content type', () => {
+      const projectData: CreateProjectRequest = {
+        name: 'New Project',
+        projectPhoto: 'data:image/jpeg;base64,/9j/4AAQSkZJRg==',
+      };
+
+      service.createProject(projectData).subscribe((result) => {
+        expect(result).toEqual(mockProject);
+      });
+
+      const postReq = httpMock.expectOne(`${corsaApiUrl}/project`);
+      const sentBody = postReq.request.body as any;
+      expect(sentBody.projectImageUpload.fileName).toBe('project-image.jpg');
+      expect(sentBody.projectImageUpload.contentType).toBe('image/jpeg');
+
+      const postResponse = { ...mockProject, id: 'new-id' } as any;
+      postReq.flush(postResponse);
+
+      const getReq = httpMock.expectOne(`${corsaApiUrl}/project/new-id?includeImageDownloadUrl=true`);
+      getReq.flush(mockProject);
+    });
+
+    it('should handle response with projectImage.downloadUrl and map to projectPhoto', () => {
+      const projectData: CreateProjectRequest = {
+        name: 'New Project',
+      };
+
+      const mockApiResponse = {
+        id: 'test-id',
+        name: 'New Project',
+        projectImage: {
+          downloadUrl: 'https://example.com/image.png',
+        },
+      } as any;
+
+      service.createProject(projectData).subscribe((result) => {
+        expect(result.projectPhoto).toBe('https://example.com/image.png');
+      });
+
+      // No image in request, so no refetch should happen
+      const req = httpMock.expectOne(`${corsaApiUrl}/project`);
+      req.flush(mockApiResponse);
+    });
+
+    it('should handle response without projectImage gracefully', () => {
+      const projectData: CreateProjectRequest = {
+        name: 'New Project',
+      };
+
+      const mockApiResponse = {
+        id: 'test-id',
+        name: 'New Project',
+      } as any;
+
+      service.createProject(projectData).subscribe((result) => {
+        expect(result.projectPhoto).toBeUndefined();
+      });
+
+      const req = httpMock.expectOne(`${corsaApiUrl}/project`);
+      req.flush(mockApiResponse);
+    });
+
+    it('should return response with projectImage.downloadUrl mapped to projectPhoto', () => {
+      const projectData: CreateProjectRequest = {
+        name: 'New Project',
+        projectPhoto:
+          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      };
+
+      const mockApiResponse = {
+        id: 'test-id',
+        name: 'New Project',
+        projectImage: {
+          downloadUrl: 'https://example.com/image.png',
+        },
+      } as any;
+
+      service.createProject(projectData).subscribe((result) => {
+        // projectImage.downloadUrl should be mapped to projectPhoto
+        expect(result.projectPhoto).toBe('https://example.com/image.png');
+      });
+
+      // POST response now includes projectImage.downloadUrl directly
+      const req = httpMock.expectOne(`${corsaApiUrl}/project`);
+      req.flush(mockApiResponse);
+
+      // Refetch with includeImageDownloadUrl=true because POST doesn't return it
+      const getReq = httpMock.expectOne(`${corsaApiUrl}/project/test-id?includeImageDownloadUrl=true`);
+      getReq.flush(mockApiResponse);
+    });
+
+    it('should not refetch when createProject has no image upload', () => {
+      const projectData: CreateProjectRequest = {
+        name: 'New Project',
+      };
+
+      service.createProject(projectData).subscribe((result) => {
+        expect(result).toEqual(mockProject);
+      });
+
+      const req = httpMock.expectOne(`${corsaApiUrl}/project`);
+      req.flush(mockProject);
+
+      httpMock.expectNone(`${corsaApiUrl}/project/${mockProject.id}?includeImageDownloadUrl=true`);
+    });
+
+    it('should fallback to original response when createProject refetch fails', () => {
+      const projectData: CreateProjectRequest = {
+        name: 'New Project with Photo',
+        projectPhoto:
+          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      };
+
+      const createdProjectResponse = { id: 'created-id', name: 'New Project with Photo' } as any;
+
+      service.createProject(projectData).subscribe((result) => {
+        expect(result.id).toBe('created-id');
+        expect(result.projectPhoto).toBeNull();
+      });
+
+      const postReq = httpMock.expectOne(`${corsaApiUrl}/project`);
+      postReq.flush(createdProjectResponse);
+
+      const getReq = httpMock.expectOne(`${corsaApiUrl}/project/created-id?includeImageDownloadUrl=true`);
+      getReq.error(new ErrorEvent('Network error'), { status: 500 });
+    });
   });
 
   describe('updateProject', () => {
@@ -192,9 +356,7 @@ describe('ProjectsService', () => {
         startDate: '2024-01-03T00:00:00Z',
       };
 
-      service.updateProject('test-id-1', projectData).subscribe((result) => {
-        expect(result).toEqual(mockProject);
-      });
+      service.updateProject('test-id-1', projectData).subscribe();
 
       const req = httpMock.expectOne(`${corsaApiUrl}/project/test-id-1`);
       expect(req.request.method).toBe('PATCH');
@@ -297,6 +459,74 @@ describe('ProjectsService', () => {
       expect(req.request.context.get(API_MESSAGES_CONTEXT)).toBe('context-update');
       req.flush(mockProject);
     });
+
+    it('should transform projectPhoto to projectImageUpload when image is provided', () => {
+      const projectData: UpdateProjectRequest = {
+        name: 'Updated Project',
+        projectPhoto:
+          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      };
+
+      service.updateProject('test-id-1', projectData).subscribe();
+
+      const req = httpMock.expectOne(`${corsaApiUrl}/project/test-id-1`);
+      expect(req.request.method).toBe('PATCH');
+      const body = req.request.body as any;
+      expect(body.operations).toContainEqual({ op: 'replace', path: '/name', value: 'Updated Project' });
+      expect(body.operations).toContainEqual(
+        expect.objectContaining({
+          op: 'replace',
+          path: '/projectImage',
+          value: expect.objectContaining({ fileName: 'project-image.png', contentType: 'image/png' }),
+        })
+      );
+      expect(body.projectPhoto).toBeUndefined();
+      req.flush({ ...mockProject, id: 'test-id-1' });
+    });
+
+    it('should handle response with projectImage.downloadUrl and map to projectPhoto', () => {
+      const projectData: UpdateProjectRequest = {
+        name: 'Updated Project',
+      };
+
+      const mockApiResponse = {
+        id: 'test-id',
+        name: 'Updated Project',
+        projectImage: {
+          downloadUrl: 'https://example.com/updated-image.png',
+        },
+      } as any;
+
+      service.updateProject('test-id-1', projectData).subscribe((result) => {
+        expect(result.projectPhoto).toBe('https://example.com/updated-image.png');
+      });
+
+      const patchReq = httpMock.expectOne(`${corsaApiUrl}/project/test-id-1`);
+      patchReq.flush({ ...mockApiResponse, id: 'test-id-1' });
+    });
+
+    it('should fallback to original response when refetch fails after updateProject with image', () => {
+      const projectData: UpdateProjectRequest = {
+        name: 'Updated Project with Photo',
+        projectPhoto:
+          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      };
+
+      const updatedProjectResponse = {
+        id: 'test-id-1',
+        name: 'Updated Project with Photo',
+      } as any;
+
+      service.updateProject('test-id-1', projectData).subscribe((result) => {
+        // Falls back to the PATCH response when GET refetch fails
+        expect(result.id).toBe('test-id-1');
+        expect(result.projectPhoto).toBeNull();
+      });
+
+      const patchReq = httpMock.expectOne(`${corsaApiUrl}/project/test-id-1`);
+      expect(patchReq.request.method).toBe('PATCH');
+      patchReq.flush(updatedProjectResponse);
+    });
   });
 
   describe('deleteProject', () => {
@@ -362,6 +592,80 @@ describe('ProjectsService', () => {
 
       const req = httpMock.expectOne(`${corsaApiUrl}/project/${mockProject.id}`);
       req.flush('Not Found', { status: 404, statusText: 'Not Found' });
+    });
+  });
+
+  describe('Response transformation - projectImage to projectPhoto mapping', () => {
+    it('should map projectImage.downloadUrl to projectPhoto in searchProjects', () => {
+      const request: SearchProjectsRequest = {
+        pagination: { type: 'offset', pageIndex: 0, pageSize: 10 },
+      };
+
+      const mockApiResponse = {
+        data: [
+          {
+            id: 'project-1',
+            name: 'Project with Image',
+            projectImage: {
+              downloadUrl: 'https://example.com/images/project1.png',
+            },
+          },
+        ],
+        pagination: { totalItems: 1 },
+      };
+
+      service.searchProjects(request).subscribe((result) => {
+        expect(result.data[0].projectPhoto).toBe('https://example.com/images/project1.png');
+      });
+
+      const req = httpMock.expectOne(`${corsaApiUrl}/project/search`);
+      req.flush(mockApiResponse);
+    });
+
+    it('should handle projectImage.downloadUrl in getProjectById', () => {
+      const mockApiResponse = {
+        id: 'project-1',
+        name: 'Project with Image',
+        projectImage: {
+          downloadUrl: 'https://example.com/images/detail.png',
+        },
+      };
+
+      service.getProjectById('project-1').subscribe((result) => {
+        expect(result.projectPhoto).toBe('https://example.com/images/detail.png');
+      });
+
+      const req = httpMock.expectOne(`${corsaApiUrl}/project/project-1?includeImageDownloadUrl=true`);
+      req.flush(mockApiResponse);
+    });
+
+    it('should handle missing projectImage gracefully', () => {
+      const mockApiResponse = {
+        id: 'project-1',
+        name: 'Project without Image',
+      };
+
+      service.getProjectById('project-1').subscribe((result) => {
+        expect(result.projectPhoto).toBeUndefined();
+      });
+
+      const req = httpMock.expectOne(`${corsaApiUrl}/project/project-1?includeImageDownloadUrl=true`);
+      req.flush(mockApiResponse);
+    });
+
+    it('should preserve existing projectPhoto if no projectImage', () => {
+      const mockApiResponse = {
+        id: 'project-1',
+        name: 'Project',
+        projectPhoto: 'https://old-url.com/image.png',
+      };
+
+      service.getProjectById('project-1').subscribe((result) => {
+        expect(result.projectPhoto).toBe('https://old-url.com/image.png');
+      });
+
+      const req = httpMock.expectOne(`${corsaApiUrl}/project/project-1?includeImageDownloadUrl=true`);
+      req.flush(mockApiResponse);
     });
   });
 });

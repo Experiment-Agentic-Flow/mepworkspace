@@ -71,11 +71,11 @@ import {
   AssemblyEffects,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import {
-  VIEWER_3D_FEATURE_KEY,
-  viewer3DReducer,
-  Viewer3DEffects,
-  Viewer3DDataAccessConfig,
-} from '@hcworkspace/fabui/viewer3D/data-access';
+  BILL_OF_MATERIALS_FEATURE_KEY,
+  billOfMaterialsReducer,
+  BillOfMaterialsEffects,
+  BillOfMaterialsDataAccessConfig,
+} from '@hcworkspace/fabui/bill-of-materials/data-access';
 import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 // No-op Transloco loader. fabui-design does not ship translations of its own;
@@ -120,7 +120,7 @@ function initIconMode(iconMode: IconModeService): () => void {
     // @hcworkspace/fabui/viewer3D/data-access. Slice + effects registered
     // directly (NOT via FabuiViewer3DDataAccessModule) so this app does not
     // inherit that module's fabui-specific HTTP interceptor.
-    StoreModule.forFeature(VIEWER_3D_FEATURE_KEY, viewer3DReducer),
+    StoreModule.forFeature(BILL_OF_MATERIALS_FEATURE_KEY, billOfMaterialsReducer),
     FabuiDataAccessModule,
     EffectsModule.forRoot([
       MepAuthenticateEffects,
@@ -130,7 +130,7 @@ function initIconMode(iconMode: IconModeService): () => void {
       ProjectsEffects,
       AssemblyEffects,
     ]),
-    EffectsModule.forFeature([Viewer3DEffects]),
+    EffectsModule.forFeature([BillOfMaterialsEffects]),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     StoreRouterConnectingModule.forRoot(),
     StoreDevtoolsModule.instrument({ maxAge: 25, logOnly: false }),
@@ -161,11 +161,11 @@ function initIconMode(iconMode: IconModeService): () => void {
       // derives from the same deployment the iframe mode points at (that host
       // serves mf-manifest.json at its root); localhost fallback matches
       // `nx serve fab-3d-viewer` in trimble-web-apps.
-      provide: Viewer3DDataAccessConfig,
+      provide: BillOfMaterialsDataAccessConfig,
       useValue: {
         corsaApiUrl: environment.corsaURI,
         remoteEntry: `${environment.fab3dViewerRemoteUrl ?? 'http://localhost:4800'}/mf-manifest.json`,
-      } satisfies Viewer3DDataAccessConfig,
+      } satisfies BillOfMaterialsDataAccessConfig,
     },
     { provide: HTTP_INTERCEPTORS, useClass: CorsaBearerInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: HttpInterceptService, multi: true },

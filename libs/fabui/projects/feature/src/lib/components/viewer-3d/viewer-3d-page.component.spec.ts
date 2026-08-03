@@ -5,7 +5,7 @@ import { AssembliesFacade } from '@hcworkspace/fabui/assemblies/data-access';
 import { IAssembly } from '@hcworkspace/fabui/assemblies/models';
 import { ProjectModelsService } from '@hcworkspace/fabui/project-models/data-access';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
-import { Fab3DSelectionRef, Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
+import { BillOfMaterialsFacade, Fab3DSelectionRef } from '@hcworkspace/fabui/bill-of-materials/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Viewer3DPageComponent } from './viewer-3d-page.component';
@@ -111,7 +111,7 @@ describe('Viewer3DPageComponent', () => {
           useValue: workPackagesFacade,
         },
         {
-          provide: Viewer3DFacade,
+          provide: BillOfMaterialsFacade,
           useValue: viewer3DFacade,
         },
         {

@@ -73,6 +73,7 @@ describe('FileProcessingEffects', () => {
       confirmCalculations: jest.fn(),
       saveCalculations: jest.fn(),
       getCalculationChanges: jest.fn(),
+      deleteBusinessRule: jest.fn(),
     };
 
     const transformationServiceStub = {
@@ -1354,6 +1355,53 @@ describe('FileProcessingEffects', () => {
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.loadUsersFailure({ error: 'Failed to load users' }));
+    });
+  });
+
+  describe('deleteBusinessRule$', () => {
+    const fileId = 'file-123';
+    const targetField = 'UPC';
+    const formula = 'CONCAT(A, B)';
+
+    it('should dispatch deleteBusinessRuleSuccess on successful delete', async () => {
+      calculationsService.deleteBusinessRule.mockReturnValue(of(void 0));
+
+      const resultPromise = firstValueFrom(effects.deleteBusinessRule$);
+      actions$.next(FileProcessingActions.deleteBusinessRule({ fileId, targetField, formula }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.deleteBusinessRuleSuccess());
+      expect(calculationsService.deleteBusinessRule).toHaveBeenCalledWith(fileId, targetField, formula);
+    });
+
+    it('should dispatch deleteBusinessRuleFailure with error message when service throws an Error', async () => {
+      calculationsService.deleteBusinessRule.mockReturnValue(throwError(() => new Error('Delete failed')));
+
+      const resultPromise = firstValueFrom(effects.deleteBusinessRule$);
+      actions$.next(FileProcessingActions.deleteBusinessRule({ fileId, targetField, formula }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.deleteBusinessRuleFailure({ error: 'Delete failed' }));
+    });
+
+    it('should dispatch deleteBusinessRuleFailure with fallback message when error has no message', async () => {
+      calculationsService.deleteBusinessRule.mockReturnValue(throwError(() => ({ code: 500 })));
+
+      const resultPromise = firstValueFrom(effects.deleteBusinessRule$);
+      actions$.next(FileProcessingActions.deleteBusinessRule({ fileId, targetField, formula }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.deleteBusinessRuleFailure({ error: 'Failed to delete business rule' }));
+    });
+
+    it('should dispatch deleteBusinessRuleFailure with fallback message when null is thrown', async () => {
+      calculationsService.deleteBusinessRule.mockReturnValue(throwError(() => null));
+
+      const resultPromise = firstValueFrom(effects.deleteBusinessRule$);
+      actions$.next(FileProcessingActions.deleteBusinessRule({ fileId, targetField, formula }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.deleteBusinessRuleFailure({ error: 'Failed to delete business rule' }));
     });
   });
 });

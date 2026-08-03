@@ -1,0 +1,37 @@
+<div class="bom-panel">
+  <div class="bom-panel-header">
+    <h2 class="panel-title">{{ 'billOfMaterials.title' | transloco }}</h2>
+    <div class="header-actions">
+      @if (!detachedWindowOpen()) {
+        <modus-wc-button
+          variant="borderless"
+          color="primary"
+          size="sm"
+          shape="square"
+          title="Detach"
+          (buttonClick)="onHeaderToolSelected({ id: 'detach' })"
+        >
+          <modus-wc-icon name="window_dock_undock" decorative size="xs"></modus-wc-icon>
+        </modus-wc-button>
+      }
+      <modus-wc-button
+        variant="borderless"
+        color="primary"
+        size="sm"
+        shape="square"
+        title="Refresh"
+        (buttonClick)="onHeaderToolSelected({ id: 'refresh' })"
+      >
+        <modus-wc-icon name="refresh" decorative size="xs"></modus-wc-icon>
+      </modus-wc-button>
+    </div>
+  </div>
+  <div class="grid-wrapper">
+    <fabui-bom-grid
+      gridContainerSelector=".grid-wrapper"
+      [projectId]="projectId()"
+      [modelId]="joinedModelId()"
+      (gridOptionChanged)="onGridOptionChanged($event)"
+    ></fabui-bom-grid>
+  </div>
+</div>

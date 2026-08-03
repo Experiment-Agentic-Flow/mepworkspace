@@ -1,6 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { map, Observable, Subject } from 'rxjs';
 import {
+  BillOfMaterialsFacade,
+  BillOfMaterialsService,
   Fab3DDisplayOptions,
   Fab3DEntityRef,
   Fab3DInitParams,
@@ -8,9 +10,7 @@ import {
   Fab3DModelConfig,
   Fab3DModelId,
   Fab3DSelectionRef,
-  Viewer3DFacade,
-  Viewer3DService,
-} from '@hcworkspace/fabui/viewer3D/data-access';
+} from '@hcworkspace/fabui/bill-of-materials/data-access';
 
 /**
  * Model-name suffix used when minting composite ids, matching the tarball
@@ -36,8 +36,8 @@ const MODEL_SUFFIX = '.trb';
  */
 @Injectable({ providedIn: 'root' })
 export class FederatedViewerPortService {
-  private readonly facade = inject(Viewer3DFacade);
-  private readonly viewerService = inject(Viewer3DService);
+  private readonly facade = inject(BillOfMaterialsFacade);
+  private readonly viewerService = inject(BillOfMaterialsService);
 
   /** Composite entity ids per loaded model, built lazily from `getEntities`. */
   private readonly entityIdCache = new Map<Fab3DModelId, string[]>();

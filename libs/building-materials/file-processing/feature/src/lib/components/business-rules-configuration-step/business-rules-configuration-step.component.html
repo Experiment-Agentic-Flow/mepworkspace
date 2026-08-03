@@ -161,59 +161,77 @@
 
     <div *dxTemplate="let cellData of 'formulaCellTemplate'" class="formula-cell">
       @if (!isReadOnly()) {
-        @if (cellData.data.formula?.length || clearedRequiredFields().has(cellData.data.targetField)) {
-          <dx-select-box
-            class="formula-select"
-            [class.formula-select-required]="clearedRequiredFields().has(cellData.data.targetField)"
-            [placeholder]="
-              clearedRequiredFields().has(cellData.data.targetField)
-                ? 'Business Rule is Required'
-                : 'Select Business Rule'
-            "
-            displayExpr="label"
-            valueExpr="value"
-            itemTemplate="formulaItemTemplate"
-            noDataText="No Results Found"
-            [acceptCustomValue]="true"
-            [showClearButton]="true"
-            [searchEnabled]="true"
-            [searchMode]="'contains'"
-            [dataSource]="cellData.data.formulaDropdownItems"
-            [dropDownOptions]="{ width: 'auto', wrapperAttr: { class: 'formula-dropdown-popup' } }"
-            [value]="cellData.data.formula"
-            (onValueChanged)="onFormulaChanged($event, cellData.data.targetField)"
+        @if (
+          cellData.data.variants?.length ||
+          cellData.data.formula?.length ||
+          clearedRequiredFields().has(cellData.data.targetField)
+        ) {
+          <modus-wc-tooltip
+            [content]="cellData.data.selectedFormulaDescription"
+            position="top"
+            [disabled]="!cellData.data.selectedFormulaDescription"
           >
-            <dxo-select-box-field-addons beforeTemplate="formulaBeforeAddon" afterTemplate="formulaAfterAddon" />
-            <div *dxTemplate="let val of 'formulaBeforeAddon'">
-              <modus-wc-icon name="function" size="xs"></modus-wc-icon>
-            </div>
-            <div *dxTemplate="let val of 'formulaAfterAddon'">
-              <modus-wc-icon name="caret_down" size="xs"></modus-wc-icon>
-            </div>
-            <div *dxTemplate="let item of 'formulaItemTemplate'">
-              @if (item.isCreate) {
-                <div class="formula-item-create-btn-wrapper">
-                  <modus-wc-button
-                    color="primary"
-                    size="sm"
-                    variant="borderless"
-                    (buttonClick)="createNewFormula(cellData.data.targetField)"
-                  >
-                    <modus-wc-icon name="add" size="xs"></modus-wc-icon>
-                    Create New Business Rule
-                  </modus-wc-button>
-                </div>
-              } @else {
-                <div class="formula-item">
-                  <span class="formula-item-text">{{ item.label }}</span>
-                  <div class="formula-item-actions">
-                    <modus-wc-icon name="pencil" size="xs"></modus-wc-icon>
-                    <modus-wc-icon name="delete" size="xs"></modus-wc-icon>
+            <dx-select-box
+              class="formula-select"
+              [class.formula-select-required]="clearedRequiredFields().has(cellData.data.targetField)"
+              [placeholder]="
+                clearedRequiredFields().has(cellData.data.targetField)
+                  ? 'Business Rule is Required'
+                  : 'Select Business Rule'
+              "
+              displayExpr="label"
+              valueExpr="value"
+              itemTemplate="formulaItemTemplate"
+              noDataText="No Results Found"
+              [acceptCustomValue]="true"
+              [showClearButton]="true"
+              [searchEnabled]="true"
+              [searchMode]="'contains'"
+              [dataSource]="cellData.data.formulaDropdownItems"
+              [dropDownOptions]="{ width: 'auto', wrapperAttr: { class: 'formula-dropdown-popup' } }"
+              [value]="cellData.data.formula"
+              (onValueChanged)="onFormulaChanged($event, cellData.data.targetField)"
+            >
+              <dxo-select-box-field-addons beforeTemplate="formulaBeforeAddon" afterTemplate="formulaAfterAddon" />
+              <div *dxTemplate="let val of 'formulaBeforeAddon'">
+                <modus-wc-icon name="function" size="xs"></modus-wc-icon>
+              </div>
+              <div *dxTemplate="let val of 'formulaAfterAddon'">
+                <modus-wc-icon name="caret_down" size="xs"></modus-wc-icon>
+              </div>
+              <div *dxTemplate="let item of 'formulaItemTemplate'">
+                @if (item.isCreate) {
+                  <div class="formula-item-create-btn-wrapper">
+                    <modus-wc-button
+                      color="primary"
+                      size="sm"
+                      variant="borderless"
+                      (buttonClick)="createNewFormula(cellData.data.targetField)"
+                    >
+                      <modus-wc-icon name="add" size="xs"></modus-wc-icon>
+                      Create New Business Rule
+                    </modus-wc-button>
                   </div>
-                </div>
-              }
-            </div>
-          </dx-select-box>
+                } @else {
+                  <div class="formula-item">
+                    <modus-wc-tooltip [content]="item.description" position="left" [disabled]="!item.description">
+                      <span class="formula-item-text">{{ item.label }}</span>
+                    </modus-wc-tooltip>
+                    <div class="formula-item-actions">
+                      <modus-wc-icon name="pencil" size="xs"></modus-wc-icon>
+                      <modus-wc-tooltip content="Delete Formula" position="top">
+                        <modus-wc-icon
+                          name="delete"
+                          size="xs"
+                          (click)="deleteFormula(cellData.data.targetField, item.value, $event)"
+                        ></modus-wc-icon>
+                      </modus-wc-tooltip>
+                    </div>
+                  </div>
+                }
+              </div>
+            </dx-select-box>
+          </modus-wc-tooltip>
         } @else {
           <!-- Show button when no formula -->
           <div>
@@ -235,14 +253,20 @@
         <div class="formula-readonly-box">
           @if (cellData.data.formula) {
             <modus-wc-icon name="function" size="xs" variant="outlined" class="formula-open-icon"></modus-wc-icon>
-            <span
-              mepTextOverflow
-              #formulaOverflow="textOverflow"
-              class="formula-text"
-              [id]="cellData.data.targetField + '-formula'"
-              >{{ cellData.data.formula }}</span
+            <modus-wc-tooltip
+              [content]="cellData.data.selectedFormulaDescription"
+              position="top"
+              [disabled]="!cellData.data.selectedFormulaDescription"
             >
-            @if (formulaOverflow.isOverflowing()) {
+              <span
+                mepTextOverflow
+                #formulaOverflow="textOverflow"
+                class="formula-text"
+                [id]="cellData.data.targetField + '-formula'"
+                >{{ cellData.data.formula }}</span
+              >
+            </modus-wc-tooltip>
+            @if (formulaOverflow.isOverflowing() && !cellData.data.selectedFormulaDescription) {
               <dx-tooltip
                 [target]="'#' + cellData.data.targetField + '-formula'"
                 showEvent="mouseenter"
@@ -314,5 +338,16 @@
   cancelButtonText="Stay"
   confirmButtonColor="danger"
   (confirmed)="onLeaveConfirmation($event)"
+>
+</mep-confirmation-modal>
+
+<mep-confirmation-modal
+  #deleteFormulaModal
+  heading="Delete Business Rule"
+  message="This action will permanently delete a business rule. This cannot be undone."
+  confirmButtonText="Delete"
+  cancelButtonText="Cancel"
+  confirmButtonColor="danger"
+  (confirmed)="onDeleteFormulaConfirmation($event)"
 >
 </mep-confirmation-modal>

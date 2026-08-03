@@ -121,6 +121,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     LOAD_COLUMNS.isDomesticLighting,
     LOAD_COLUMNS.socketIsForSpecificEquipment,
     LOAD_COLUMNS.socketUsedUnderSupervision,
+    LOAD_COLUMNS.applyGlobalLimit,
   ] as const;
 
   private readonly columnStrings = {
@@ -388,7 +389,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         dataField: LOAD_COLUMNS.applyGlobalLimit,
         caption: this.columnStrings.applyGlobalLimit,
         cssClass: 'narrow-column-header',
-        allowEditing: false,
+        allowEditing: true,
         width: 110,
         minWidth: 90,
         lookup: {
@@ -755,6 +756,11 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     // Max Cable Size
     if (LOAD_COLUMNS.maxCableSize in newData) {
       patch.cableSizing = { maxCableSize: newData.maxCableSize };
+    }
+
+    // Apply Global Limit
+    if (LOAD_COLUMNS.applyGlobalLimit in newData) {
+      patch.voltageDrop = { ...patch.voltageDrop, useGlobalLimit: newData.applyGlobalLimit };
     }
 
     // When the value changes, automatically set isDuty to true (Duty mode)

@@ -1,4 +1,4 @@
-<fabui-layout *transloco="let t; prefix: 'projects.editor'">
+<fabui-layout *transloco="let t; prefix: 'projects.editor'" [class.project-editor--busy]="loading()">
   <fabui-layout fabuiHeader [direction]="'row'" [fill]="'content'" class="project-editor__header">
     <div fabuiLeft class="project-editor__header--left">
       <!--
@@ -146,6 +146,10 @@
       </modus-wc-button>
     </div>
   </fabui-layout>
+
+  @if (loading()) {
+    <div class="project-editor__wait-overlay" aria-hidden="true"></div>
+  }
 </fabui-layout>
 
 <fabui-modus-wc-modal

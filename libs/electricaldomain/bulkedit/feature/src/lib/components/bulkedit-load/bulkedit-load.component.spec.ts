@@ -37,6 +37,8 @@ describe('BulkEditLoadComponent', () => {
     getBulkLoads: jest.fn(),
     getRowLoadOptionsWithCurrentState: jest.fn(),
     batchApplyLoads: jest.fn(),
+    batchUpdateLoads: jest.fn(),
+    updateBulkLoadRow: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -743,6 +745,50 @@ describe('BulkEditLoadComponent', () => {
       // Assert
       expect(mockShowToast).toHaveBeenCalledWith('bulkedit.common.validation.applyCanceledDueToValidationError');
       expect(bulkEditFacadeMock.batchApplyLoads).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onRowUpdating - Apply Global Limit', () => {
+    it('should dispatch batchUpdateLoads with voltageDrop patch when applyGlobalLimit is set to true', () => {
+      // Arrange
+      bulkLoadsSignal.set([createBulkLoad()] as any);
+      createComponent();
+
+      const event = {
+        key: 'load-1',
+        newData: { applyGlobalLimit: true },
+      };
+
+      // Act
+      component['onRowUpdating'](event);
+
+      // Assert
+      expect(bulkEditFacadeMock.batchUpdateLoads).toHaveBeenCalledWith(
+        'proj-1',
+        [expect.objectContaining({ id: 'load-1' })],
+        { voltageDrop: { useGlobalLimit: true } }
+      );
+    });
+
+    it('should dispatch batchUpdateLoads with voltageDrop patch when applyGlobalLimit is set to false', () => {
+      // Arrange
+      bulkLoadsSignal.set([createBulkLoad({ voltageDrop: { useGlobalLimit: true, limitPercentage: 3 } })] as any);
+      createComponent();
+
+      const event = {
+        key: 'load-1',
+        newData: { applyGlobalLimit: false },
+      };
+
+      // Act
+      component['onRowUpdating'](event);
+
+      // Assert
+      expect(bulkEditFacadeMock.batchUpdateLoads).toHaveBeenCalledWith(
+        'proj-1',
+        [expect.objectContaining({ id: 'load-1' })],
+        { voltageDrop: { useGlobalLimit: false } }
+      );
     });
   });
 });

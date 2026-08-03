@@ -238,6 +238,21 @@ const reducer = createReducer(
       dismissedCalculationFields: [...state.dismissedCalculationFields, targetField],
     };
   }),
+  on(FileProcessingActions.updateCalculationFormula, (state, { targetField, formula }) => {
+    const isAddedRow = state.addedCalculationRows.some((r) => r.targetField === targetField);
+    if (isAddedRow) {
+      return {
+        ...state,
+        addedCalculationRows: state.addedCalculationRows.map((r) =>
+          r.targetField === targetField ? { ...r, formula } : r
+        ),
+      };
+    }
+    return {
+      ...state,
+      calculations: state.calculations?.map((c) => (c.targetField === targetField ? { ...c, formula } : c)) ?? null,
+    };
+  }),
   on(FileProcessingActions.getCalculationsFailure, (state, { error }) => ({
     ...state,
     calculations: null,
@@ -325,7 +340,7 @@ const reducer = createReducer(
     ...state,
     users: [],
     error,
-  }))
+  })),
 );
 
 export function fileProcessingReducer(state: FileProcessingState | undefined, action: Action) {

@@ -21,6 +21,7 @@ export { SearchProjectsResponse } from './search-projects-response.model';
 export { GroupedProjectsRequest } from './grouped-projects-request.model';
 export { GroupedProjectsResponse } from './grouped-projects-response.model';
 export { GroupedProjectsData } from './grouped-projects-data.model';
+export { ProjectImageUpload } from './project-image-upload.model';
 export { CreateProjectRequest } from './create-project-request.model';
 export { UpdateProjectRequest } from './update-project-request.model';
 export {

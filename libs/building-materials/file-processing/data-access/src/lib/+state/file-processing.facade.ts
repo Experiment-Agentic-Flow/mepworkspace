@@ -67,6 +67,8 @@ export class FileProcessingFacade {
   calculationChanges$ = this.store.pipe(select(FileProcessingSelectors.selectCalculationChanges));
   getCalculationChangesSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.getCalculationChangesSuccess));
   getCalculationChangesFailure$ = this.actions$.pipe(ofType(FileProcessingActions.getCalculationChangesFailure));
+  deleteBusinessRuleSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.deleteBusinessRuleSuccess));
+  deleteBusinessRuleFailure$ = this.actions$.pipe(ofType(FileProcessingActions.deleteBusinessRuleFailure));
 
   private readonly _comparisonApproved$ = new BehaviorSubject<boolean>(false);
   readonly comparisonApproved$ = this._comparisonApproved$.asObservable();
@@ -170,6 +172,10 @@ export class FileProcessingFacade {
     this.store.dispatch(FileProcessingActions.removeCalculationRow({ targetField }));
   }
 
+  updateCalculationFormula(targetField: string, formula: string | null): void {
+    this.store.dispatch(FileProcessingActions.updateCalculationFormula({ targetField, formula }));
+  }
+
   saveCalculations(fileId: string, excludedFields: string[] = []): void {
     combineLatest([
       this.store.pipe(select(FileProcessingSelectors.selectCalculations)),
@@ -217,5 +223,9 @@ export class FileProcessingFacade {
 
   getCalculationChanges(fileId: string): void {
     this.store.dispatch(FileProcessingActions.getCalculationChanges({ fileId }));
+  }
+
+  deleteBusinessRule(fileId: string, targetField: string, formula: string): void {
+    this.store.dispatch(FileProcessingActions.deleteBusinessRule({ fileId, targetField, formula }));
   }
 }

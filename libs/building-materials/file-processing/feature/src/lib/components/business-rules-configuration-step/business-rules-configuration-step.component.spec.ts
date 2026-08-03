@@ -140,6 +140,9 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       updateCalculationFormula: jest.fn(),
       saveCalculations: jest.fn(),
       confirmCalculations: jest.fn(),
+      deleteBusinessRule: jest.fn(),
+      deleteBusinessRuleSuccess$: EMPTY,
+      deleteBusinessRuleFailure$: EMPTY,
     } as unknown as jest.Mocked<FileProcessingFacade>;
 
     TestBed.resetTestingModule();
@@ -1367,6 +1370,9 @@ describe('BusinessRulesConfigurationStepComponent', () => {
               removeCalculationRow: jest.fn(),
               saveCalculations: jest.fn(),
               confirmCalculations: jest.fn(),
+              deleteBusinessRule: jest.fn(),
+              deleteBusinessRuleSuccess$: EMPTY,
+              deleteBusinessRuleFailure$: EMPTY,
             },
           },
           {
@@ -1463,6 +1469,9 @@ describe('BusinessRulesConfigurationStepComponent', () => {
               removeCalculationRow: jest.fn(),
               saveCalculations: jest.fn(),
               confirmCalculations: jest.fn(),
+              deleteBusinessRule: jest.fn(),
+              deleteBusinessRuleSuccess$: EMPTY,
+              deleteBusinessRuleFailure$: EMPTY,
             },
           },
           {
@@ -1534,6 +1543,9 @@ describe('BusinessRulesConfigurationStepComponent', () => {
               removeCalculationRow: jest.fn(),
               saveCalculations: jest.fn(),
               confirmCalculations: jest.fn(),
+              deleteBusinessRule: jest.fn(),
+              deleteBusinessRuleSuccess$: EMPTY,
+              deleteBusinessRuleFailure$: EMPTY,
             },
           },
           {
@@ -1673,6 +1685,9 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         removeCalculationRow: jest.fn(),
         saveCalculations: jest.fn(),
         confirmCalculations: jest.fn(),
+        deleteBusinessRule: jest.fn(),
+        deleteBusinessRuleSuccess$: EMPTY,
+        deleteBusinessRuleFailure$: EMPTY,
       };
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -1740,6 +1755,9 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         removeCalculationRow: jest.fn(),
         saveCalculations: jest.fn(),
         confirmCalculations: jest.fn(),
+        deleteBusinessRule: jest.fn(),
+        deleteBusinessRuleSuccess$: EMPTY,
+        deleteBusinessRuleFailure$: EMPTY,
       };
       const mockRouter = { navigate: jest.fn() };
       await TestBed.configureTestingModule({
@@ -1816,6 +1834,9 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         removeCalculationRow: jest.fn(),
         saveCalculations: jest.fn(),
         confirmCalculations: jest.fn(),
+        deleteBusinessRule: jest.fn(),
+        deleteBusinessRuleSuccess$: EMPTY,
+        deleteBusinessRuleFailure$: EMPTY,
       };
       const mockRouter = { navigate: jest.fn() };
       await TestBed.configureTestingModule({
@@ -1893,6 +1914,9 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         removeCalculationRow: jest.fn(),
         saveCalculations: jest.fn(),
         confirmCalculations: jest.fn(),
+        deleteBusinessRule: jest.fn(),
+        deleteBusinessRuleSuccess$: EMPTY,
+        deleteBusinessRuleFailure$: EMPTY,
       };
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -1992,6 +2016,9 @@ describe('BusinessRulesConfigurationStepComponent', () => {
               removeCalculationRow: jest.fn(),
               saveCalculations: jest.fn(),
               confirmCalculations: jest.fn(),
+              deleteBusinessRule: jest.fn(),
+              deleteBusinessRuleSuccess$: EMPTY,
+              deleteBusinessRuleFailure$: EMPTY,
             },
           },
           {
@@ -2057,6 +2084,9 @@ describe('BusinessRulesConfigurationStepComponent', () => {
               removeCalculationRow: jest.fn(),
               saveCalculations: jest.fn(),
               confirmCalculations: jest.fn(),
+              deleteBusinessRule: jest.fn(),
+              deleteBusinessRuleSuccess$: EMPTY,
+              deleteBusinessRuleFailure$: EMPTY,
             },
           },
           {
@@ -2087,10 +2117,10 @@ describe('BusinessRulesConfigurationStepComponent', () => {
     });
 
     it('should return true for isContinueDisabled when isSaving is true', async () => {
-      const { component: c } = await setupComponent(mockCalculations, {
-        primaryKeyTargetFields$: of(['UPC']),
-        calculations$: of([{ targetField: 'UPC', dataType: 'String', formula: 'CONCAT(A)', sourceFields: [] }]),
-      });
+      const { component: c } = await setupComponent(
+        [{ targetField: 'UPC', dataType: 'String', formula: 'CONCAT(A)', sourceFields: [], isPrimaryKey: false }],
+        { primaryKeyTargetFields$: of(['UPC']) }
+      );
 
       c.isSaving.set(true);
 
@@ -2182,6 +2212,9 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         removeCalculationRow: jest.fn(),
         saveCalculations: jest.fn(),
         confirmCalculations: jest.fn(),
+        deleteBusinessRule: jest.fn(),
+        deleteBusinessRuleSuccess$: EMPTY,
+        deleteBusinessRuleFailure$: EMPTY,
       };
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -2429,6 +2462,1066 @@ describe('BusinessRulesConfigurationStepComponent', () => {
 
       expect(c.clearedRequiredFields().has('GTIN')).toBe(false);
       expect(c.clearedRequiredFields().has('UPC')).toBe(true);
+    });
+  });
+
+  describe('deleteFormula() with formula parameter', () => {
+    it('should store both targetField and formula when called', async () => {
+      const { component: c } = await setupComponent();
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+      const modal = { open: jest.fn() };
+      jest.spyOn(c as any, 'deleteFormulaModal').mockReturnValue(modal);
+
+      c.deleteFormula('GTIN', 'TRIM(Field1)', event);
+
+      expect((c as any).pendingDeleteFormulaTargetField).toBe('GTIN');
+      expect((c as any).pendingDeleteFormula).toBe('TRIM(Field1)');
+      expect(modal.open).toHaveBeenCalled();
+    });
+
+    it('should stop event propagation', async () => {
+      const { component: c } = await setupComponent();
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+      const modal = { open: jest.fn() };
+      jest.spyOn(c as any, 'deleteFormulaModal').mockReturnValue(modal);
+
+      c.deleteFormula('GTIN', 'FORMULA', event);
+
+      expect(event.stopPropagation).toHaveBeenCalled();
+    });
+  });
+
+  describe('onDeleteFormulaConfirmation() with deleteBusinessRule', () => {
+    it('should call deleteBusinessRule with fileId, targetField, and formula when confirmed', async () => {
+      const deleteBusinessRuleSuccess$ = new Subject<void>();
+      const deleteBusinessRuleFailure$ = new Subject<{ error: string }>();
+      TestBed.resetTestingModule();
+      const mockFacade = {
+        calculations$: of([]),
+        getCalculations: jest.fn(),
+        togglePrimaryKey: jest.fn(),
+        getCalculationsSuccess$: EMPTY,
+        getCalculationsFailure$: EMPTY,
+        getCalculationChanges: jest.fn(),
+        getCalculationChangesSuccess$: EMPTY,
+        getCalculationChangesFailure$: EMPTY,
+        confirmCalculationsSuccess$: EMPTY,
+        confirmCalculationsFailure$: EMPTY,
+        calculationChanges$: of(null),
+        primaryKeyTargetFields$: of([]),
+        targetFields$: of([]),
+        setPendingCalculationFields: jest.fn(),
+        getTargetFields: jest.fn(),
+        fileProcessingJob$: of(null),
+        addedCalculationRows$: of([]),
+        dismissedCalculationFields$: of([]),
+        saveAndConfirmCalculations: jest.fn(),
+        saveAndConfirmCalculationsSuccess$: EMPTY,
+        saveAndConfirmCalculationsFailure$: EMPTY,
+        saveCalculationsFailure$: EMPTY,
+        saveCalculationsSuccess$: EMPTY,
+        hasBusinessRulesChanged$: of(false),
+        addCalculationRow: jest.fn(),
+        removeCalculationRow: jest.fn(),
+        saveCalculations: jest.fn(),
+        confirmCalculations: jest.fn(),
+        deleteBusinessRule: jest.fn(),
+        deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
+        deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+      };
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: mockFacade },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      (testComponent as any).pendingDeleteFormulaTargetField = 'GTIN';
+      (testComponent as any).pendingDeleteFormula = 'TRIM(Field1)';
+
+      testComponent.onDeleteFormulaConfirmation(true);
+
+      expect(mockFacade.deleteBusinessRule).toHaveBeenCalledWith('test-file-id', 'GTIN', 'TRIM(Field1)');
+    });
+
+    it('should not call deleteBusinessRule when cancelled', async () => {
+      const deleteBusinessRuleSuccess$ = new Subject<void>();
+      const deleteBusinessRuleFailure$ = new Subject<{ error: string }>();
+      TestBed.resetTestingModule();
+      const mockFacade = {
+        calculations$: of([]),
+        getCalculations: jest.fn(),
+        togglePrimaryKey: jest.fn(),
+        getCalculationsSuccess$: EMPTY,
+        getCalculationsFailure$: EMPTY,
+        getCalculationChanges: jest.fn(),
+        getCalculationChangesSuccess$: EMPTY,
+        getCalculationChangesFailure$: EMPTY,
+        confirmCalculationsSuccess$: EMPTY,
+        confirmCalculationsFailure$: EMPTY,
+        calculationChanges$: of(null),
+        primaryKeyTargetFields$: of([]),
+        targetFields$: of([]),
+        setPendingCalculationFields: jest.fn(),
+        getTargetFields: jest.fn(),
+        fileProcessingJob$: of(null),
+        addedCalculationRows$: of([]),
+        dismissedCalculationFields$: of([]),
+        saveAndConfirmCalculations: jest.fn(),
+        saveAndConfirmCalculationsSuccess$: EMPTY,
+        saveAndConfirmCalculationsFailure$: EMPTY,
+        saveCalculationsFailure$: EMPTY,
+        saveCalculationsSuccess$: EMPTY,
+        hasBusinessRulesChanged$: of(false),
+        addCalculationRow: jest.fn(),
+        removeCalculationRow: jest.fn(),
+        saveCalculations: jest.fn(),
+        confirmCalculations: jest.fn(),
+        deleteBusinessRule: jest.fn(),
+        deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
+        deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+      };
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: mockFacade },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      (testComponent as any).pendingDeleteFormulaTargetField = 'GTIN';
+      (testComponent as any).pendingDeleteFormula = 'FORMULA';
+
+      testComponent.onDeleteFormulaConfirmation(false);
+
+      expect(mockFacade.deleteBusinessRule).not.toHaveBeenCalled();
+    });
+
+    it('should clear pending fields when cancelled', async () => {
+      const deleteBusinessRuleSuccess$ = new Subject<void>();
+      const deleteBusinessRuleFailure$ = new Subject<{ error: string }>();
+      TestBed.resetTestingModule();
+      const mockFacade = {
+        calculations$: of([]),
+        getCalculations: jest.fn(),
+        togglePrimaryKey: jest.fn(),
+        getCalculationsSuccess$: EMPTY,
+        getCalculationsFailure$: EMPTY,
+        getCalculationChanges: jest.fn(),
+        getCalculationChangesSuccess$: EMPTY,
+        getCalculationChangesFailure$: EMPTY,
+        confirmCalculationsSuccess$: EMPTY,
+        confirmCalculationsFailure$: EMPTY,
+        calculationChanges$: of(null),
+        primaryKeyTargetFields$: of([]),
+        targetFields$: of([]),
+        setPendingCalculationFields: jest.fn(),
+        getTargetFields: jest.fn(),
+        fileProcessingJob$: of(null),
+        addedCalculationRows$: of([]),
+        dismissedCalculationFields$: of([]),
+        saveAndConfirmCalculations: jest.fn(),
+        saveAndConfirmCalculationsSuccess$: EMPTY,
+        saveAndConfirmCalculationsFailure$: EMPTY,
+        saveCalculationsFailure$: EMPTY,
+        saveCalculationsSuccess$: EMPTY,
+        hasBusinessRulesChanged$: of(false),
+        addCalculationRow: jest.fn(),
+        removeCalculationRow: jest.fn(),
+        saveCalculations: jest.fn(),
+        confirmCalculations: jest.fn(),
+        deleteBusinessRule: jest.fn(),
+        deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
+        deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+      };
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: mockFacade },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      (testComponent as any).pendingDeleteFormulaTargetField = 'GTIN';
+      (testComponent as any).pendingDeleteFormula = 'FORMULA';
+
+      testComponent.onDeleteFormulaConfirmation(false);
+
+      expect((testComponent as any).pendingDeleteFormulaTargetField).toBeNull();
+      expect((testComponent as any).pendingDeleteFormula).toBeNull();
+    });
+
+    it('should not call deleteBusinessRule when pendingDeleteFormula is null', async () => {
+      const deleteBusinessRuleSuccess$ = new Subject<void>();
+      const deleteBusinessRuleFailure$ = new Subject<{ error: string }>();
+      TestBed.resetTestingModule();
+      const mockFacade = {
+        calculations$: of([]),
+        getCalculations: jest.fn(),
+        togglePrimaryKey: jest.fn(),
+        getCalculationsSuccess$: EMPTY,
+        getCalculationsFailure$: EMPTY,
+        getCalculationChanges: jest.fn(),
+        getCalculationChangesSuccess$: EMPTY,
+        getCalculationChangesFailure$: EMPTY,
+        confirmCalculationsSuccess$: EMPTY,
+        confirmCalculationsFailure$: EMPTY,
+        calculationChanges$: of(null),
+        primaryKeyTargetFields$: of([]),
+        targetFields$: of([]),
+        setPendingCalculationFields: jest.fn(),
+        getTargetFields: jest.fn(),
+        fileProcessingJob$: of(null),
+        addedCalculationRows$: of([]),
+        dismissedCalculationFields$: of([]),
+        saveAndConfirmCalculations: jest.fn(),
+        saveAndConfirmCalculationsSuccess$: EMPTY,
+        saveAndConfirmCalculationsFailure$: EMPTY,
+        saveCalculationsFailure$: EMPTY,
+        saveCalculationsSuccess$: EMPTY,
+        hasBusinessRulesChanged$: of(false),
+        addCalculationRow: jest.fn(),
+        removeCalculationRow: jest.fn(),
+        saveCalculations: jest.fn(),
+        confirmCalculations: jest.fn(),
+        deleteBusinessRule: jest.fn(),
+        deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
+        deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+      };
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: mockFacade },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      (testComponent as any).pendingDeleteFormulaTargetField = 'GTIN';
+      (testComponent as any).pendingDeleteFormula = null;
+
+      testComponent.onDeleteFormulaConfirmation(true);
+
+      expect(mockFacade.deleteBusinessRule).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteBusinessRuleSuccess$ subscription', () => {
+    it('should call getCalculations to refresh data on success', async () => {
+      const deleteBusinessRuleSuccess$ = new Subject<void>();
+      const deleteBusinessRuleFailure$ = new Subject<{ error: string }>();
+      TestBed.resetTestingModule();
+      const mockFacade = {
+        calculations$: of([]),
+        getCalculations: jest.fn(),
+        togglePrimaryKey: jest.fn(),
+        getCalculationsSuccess$: EMPTY,
+        getCalculationsFailure$: EMPTY,
+        getCalculationChanges: jest.fn(),
+        getCalculationChangesSuccess$: EMPTY,
+        getCalculationChangesFailure$: EMPTY,
+        confirmCalculationsSuccess$: EMPTY,
+        confirmCalculationsFailure$: EMPTY,
+        calculationChanges$: of(null),
+        primaryKeyTargetFields$: of([]),
+        targetFields$: of([]),
+        setPendingCalculationFields: jest.fn(),
+        getTargetFields: jest.fn(),
+        fileProcessingJob$: of(null),
+        addedCalculationRows$: of([]),
+        dismissedCalculationFields$: of([]),
+        saveAndConfirmCalculations: jest.fn(),
+        saveAndConfirmCalculationsSuccess$: EMPTY,
+        saveAndConfirmCalculationsFailure$: EMPTY,
+        saveCalculationsFailure$: EMPTY,
+        saveCalculationsSuccess$: EMPTY,
+        hasBusinessRulesChanged$: of(false),
+        addCalculationRow: jest.fn(),
+        removeCalculationRow: jest.fn(),
+        saveCalculations: jest.fn(),
+        confirmCalculations: jest.fn(),
+        deleteBusinessRule: jest.fn(),
+        deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
+        deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+      };
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: mockFacade },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      // Reset getCalculations calls from ngOnInit
+      mockFacade.getCalculations.mockClear();
+
+      (testComponent as any).pendingDeleteFormulaTargetField = 'GTIN';
+      (testComponent as any).pendingDeleteFormula = 'FORMULA';
+
+      deleteBusinessRuleSuccess$.next();
+
+      expect(mockFacade.getCalculations).toHaveBeenCalledWith('test-file-id');
+    });
+
+    it('should show success toast on delete success', async () => {
+      const deleteBusinessRuleSuccess$ = new Subject<void>();
+      const deleteBusinessRuleFailure$ = new Subject<{ error: string }>();
+      TestBed.resetTestingModule();
+      const mockFacade = {
+        calculations$: of([]),
+        getCalculations: jest.fn(),
+        togglePrimaryKey: jest.fn(),
+        getCalculationsSuccess$: EMPTY,
+        getCalculationsFailure$: EMPTY,
+        getCalculationChanges: jest.fn(),
+        getCalculationChangesSuccess$: EMPTY,
+        getCalculationChangesFailure$: EMPTY,
+        confirmCalculationsSuccess$: EMPTY,
+        confirmCalculationsFailure$: EMPTY,
+        calculationChanges$: of(null),
+        primaryKeyTargetFields$: of([]),
+        targetFields$: of([]),
+        setPendingCalculationFields: jest.fn(),
+        getTargetFields: jest.fn(),
+        fileProcessingJob$: of(null),
+        addedCalculationRows$: of([]),
+        dismissedCalculationFields$: of([]),
+        saveAndConfirmCalculations: jest.fn(),
+        saveAndConfirmCalculationsSuccess$: EMPTY,
+        saveAndConfirmCalculationsFailure$: EMPTY,
+        saveCalculationsFailure$: EMPTY,
+        saveCalculationsSuccess$: EMPTY,
+        hasBusinessRulesChanged$: of(false),
+        addCalculationRow: jest.fn(),
+        removeCalculationRow: jest.fn(),
+        saveCalculations: jest.fn(),
+        confirmCalculations: jest.fn(),
+        deleteBusinessRule: jest.fn(),
+        deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
+        deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+      };
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: mockFacade },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const toastService = TestBed.inject(FileProcessingToastService);
+      const showSpy = jest.spyOn(toastService, 'show');
+
+      (testComponent as any).pendingDeleteFormulaTargetField = 'GTIN';
+      (testComponent as any).pendingDeleteFormula = 'FORMULA';
+
+      deleteBusinessRuleSuccess$.next();
+
+      expect(showSpy).toHaveBeenCalledWith({
+        fieldName: 'Business rule',
+        message: ' was deleted',
+        type: ToastNotificationType.Success,
+      });
+    });
+
+    it('should clear pending fields on success', async () => {
+      const deleteBusinessRuleSuccess$ = new Subject<void>();
+      const deleteBusinessRuleFailure$ = new Subject<{ error: string }>();
+      TestBed.resetTestingModule();
+      const mockFacade = {
+        calculations$: of([]),
+        getCalculations: jest.fn(),
+        togglePrimaryKey: jest.fn(),
+        getCalculationsSuccess$: EMPTY,
+        getCalculationsFailure$: EMPTY,
+        getCalculationChanges: jest.fn(),
+        getCalculationChangesSuccess$: EMPTY,
+        getCalculationChangesFailure$: EMPTY,
+        confirmCalculationsSuccess$: EMPTY,
+        confirmCalculationsFailure$: EMPTY,
+        calculationChanges$: of(null),
+        primaryKeyTargetFields$: of([]),
+        targetFields$: of([]),
+        setPendingCalculationFields: jest.fn(),
+        getTargetFields: jest.fn(),
+        fileProcessingJob$: of(null),
+        addedCalculationRows$: of([]),
+        dismissedCalculationFields$: of([]),
+        saveAndConfirmCalculations: jest.fn(),
+        saveAndConfirmCalculationsSuccess$: EMPTY,
+        saveAndConfirmCalculationsFailure$: EMPTY,
+        saveCalculationsFailure$: EMPTY,
+        saveCalculationsSuccess$: EMPTY,
+        hasBusinessRulesChanged$: of(false),
+        addCalculationRow: jest.fn(),
+        removeCalculationRow: jest.fn(),
+        saveCalculations: jest.fn(),
+        confirmCalculations: jest.fn(),
+        deleteBusinessRule: jest.fn(),
+        deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
+        deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+      };
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: mockFacade },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      (testComponent as any).pendingDeleteFormulaTargetField = 'GTIN';
+      (testComponent as any).pendingDeleteFormula = 'FORMULA';
+
+      deleteBusinessRuleSuccess$.next();
+
+      expect((testComponent as any).pendingDeleteFormulaTargetField).toBeNull();
+      expect((testComponent as any).pendingDeleteFormula).toBeNull();
+    });
+
+    it('should not call getCalculations when pendingDeleteFormulaTargetField is null', async () => {
+      const deleteBusinessRuleSuccess$ = new Subject<void>();
+      const deleteBusinessRuleFailure$ = new Subject<{ error: string }>();
+      TestBed.resetTestingModule();
+      const mockFacade = {
+        calculations$: of([]),
+        getCalculations: jest.fn(),
+        togglePrimaryKey: jest.fn(),
+        getCalculationsSuccess$: EMPTY,
+        getCalculationsFailure$: EMPTY,
+        getCalculationChanges: jest.fn(),
+        getCalculationChangesSuccess$: EMPTY,
+        getCalculationChangesFailure$: EMPTY,
+        confirmCalculationsSuccess$: EMPTY,
+        confirmCalculationsFailure$: EMPTY,
+        calculationChanges$: of(null),
+        primaryKeyTargetFields$: of([]),
+        targetFields$: of([]),
+        setPendingCalculationFields: jest.fn(),
+        getTargetFields: jest.fn(),
+        fileProcessingJob$: of(null),
+        addedCalculationRows$: of([]),
+        dismissedCalculationFields$: of([]),
+        saveAndConfirmCalculations: jest.fn(),
+        saveAndConfirmCalculationsSuccess$: EMPTY,
+        saveAndConfirmCalculationsFailure$: EMPTY,
+        saveCalculationsFailure$: EMPTY,
+        saveCalculationsSuccess$: EMPTY,
+        hasBusinessRulesChanged$: of(false),
+        addCalculationRow: jest.fn(),
+        removeCalculationRow: jest.fn(),
+        saveCalculations: jest.fn(),
+        confirmCalculations: jest.fn(),
+        deleteBusinessRule: jest.fn(),
+        deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
+        deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+      };
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: mockFacade },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      mockFacade.getCalculations.mockClear();
+
+      (testComponent as any).pendingDeleteFormulaTargetField = null;
+      (testComponent as any).pendingDeleteFormula = 'FORMULA';
+
+      deleteBusinessRuleSuccess$.next();
+
+      expect(mockFacade.getCalculations).not.toHaveBeenCalled();
+    });
+
+    it('should not call getCalculations when fileId is null', async () => {
+      const deleteBusinessRuleSuccess$ = new Subject<void>();
+      const deleteBusinessRuleFailure$ = new Subject<{ error: string }>();
+      TestBed.resetTestingModule();
+      const mockFacade = {
+        calculations$: of([]),
+        getCalculations: jest.fn(),
+        togglePrimaryKey: jest.fn(),
+        getCalculationsSuccess$: EMPTY,
+        getCalculationsFailure$: EMPTY,
+        getCalculationChanges: jest.fn(),
+        getCalculationChangesSuccess$: EMPTY,
+        getCalculationChangesFailure$: EMPTY,
+        confirmCalculationsSuccess$: EMPTY,
+        confirmCalculationsFailure$: EMPTY,
+        calculationChanges$: of(null),
+        primaryKeyTargetFields$: of([]),
+        targetFields$: of([]),
+        setPendingCalculationFields: jest.fn(),
+        getTargetFields: jest.fn(),
+        fileProcessingJob$: of(null),
+        addedCalculationRows$: of([]),
+        dismissedCalculationFields$: of([]),
+        saveAndConfirmCalculations: jest.fn(),
+        saveAndConfirmCalculationsSuccess$: EMPTY,
+        saveAndConfirmCalculationsFailure$: EMPTY,
+        saveCalculationsFailure$: EMPTY,
+        saveCalculationsSuccess$: EMPTY,
+        hasBusinessRulesChanged$: of(false),
+        addCalculationRow: jest.fn(),
+        removeCalculationRow: jest.fn(),
+        saveCalculations: jest.fn(),
+        confirmCalculations: jest.fn(),
+        deleteBusinessRule: jest.fn(),
+        deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
+        deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+      };
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: mockFacade },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue(null) } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      mockFacade.getCalculations.mockClear();
+
+      (testComponent as any).pendingDeleteFormulaTargetField = 'GTIN';
+      (testComponent as any).pendingDeleteFormula = 'FORMULA';
+
+      deleteBusinessRuleSuccess$.next();
+
+      expect(mockFacade.getCalculations).not.toHaveBeenCalled();
+    });
+
+    it('should not show toast when pendingDeleteFormulaTargetField is null', async () => {
+      const deleteBusinessRuleSuccess$ = new Subject<void>();
+      const deleteBusinessRuleFailure$ = new Subject<{ error: string }>();
+      TestBed.resetTestingModule();
+      const mockFacade = {
+        calculations$: of([]),
+        getCalculations: jest.fn(),
+        togglePrimaryKey: jest.fn(),
+        getCalculationsSuccess$: EMPTY,
+        getCalculationsFailure$: EMPTY,
+        getCalculationChanges: jest.fn(),
+        getCalculationChangesSuccess$: EMPTY,
+        getCalculationChangesFailure$: EMPTY,
+        confirmCalculationsSuccess$: EMPTY,
+        confirmCalculationsFailure$: EMPTY,
+        calculationChanges$: of(null),
+        primaryKeyTargetFields$: of([]),
+        targetFields$: of([]),
+        setPendingCalculationFields: jest.fn(),
+        getTargetFields: jest.fn(),
+        fileProcessingJob$: of(null),
+        addedCalculationRows$: of([]),
+        dismissedCalculationFields$: of([]),
+        saveAndConfirmCalculations: jest.fn(),
+        saveAndConfirmCalculationsSuccess$: EMPTY,
+        saveAndConfirmCalculationsFailure$: EMPTY,
+        saveCalculationsFailure$: EMPTY,
+        saveCalculationsSuccess$: EMPTY,
+        hasBusinessRulesChanged$: of(false),
+        addCalculationRow: jest.fn(),
+        removeCalculationRow: jest.fn(),
+        saveCalculations: jest.fn(),
+        confirmCalculations: jest.fn(),
+        deleteBusinessRule: jest.fn(),
+        deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
+        deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+      };
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: mockFacade },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const toastService = TestBed.inject(FileProcessingToastService);
+      const showSpy = jest.spyOn(toastService, 'show');
+
+      (testComponent as any).pendingDeleteFormulaTargetField = null;
+
+      deleteBusinessRuleSuccess$.next();
+
+      expect(showSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteBusinessRuleFailure$ subscription', () => {
+    it('should show error toast on failure', async () => {
+      const deleteBusinessRuleSuccess$ = new Subject<void>();
+      const deleteBusinessRuleFailure$ = new Subject<{ error: string }>();
+      TestBed.resetTestingModule();
+      const mockFacade = {
+        calculations$: of([]),
+        getCalculations: jest.fn(),
+        togglePrimaryKey: jest.fn(),
+        getCalculationsSuccess$: EMPTY,
+        getCalculationsFailure$: EMPTY,
+        getCalculationChanges: jest.fn(),
+        getCalculationChangesSuccess$: EMPTY,
+        getCalculationChangesFailure$: EMPTY,
+        confirmCalculationsSuccess$: EMPTY,
+        confirmCalculationsFailure$: EMPTY,
+        calculationChanges$: of(null),
+        primaryKeyTargetFields$: of([]),
+        targetFields$: of([]),
+        setPendingCalculationFields: jest.fn(),
+        getTargetFields: jest.fn(),
+        fileProcessingJob$: of(null),
+        addedCalculationRows$: of([]),
+        dismissedCalculationFields$: of([]),
+        saveAndConfirmCalculations: jest.fn(),
+        saveAndConfirmCalculationsSuccess$: EMPTY,
+        saveAndConfirmCalculationsFailure$: EMPTY,
+        saveCalculationsFailure$: EMPTY,
+        saveCalculationsSuccess$: EMPTY,
+        hasBusinessRulesChanged$: of(false),
+        addCalculationRow: jest.fn(),
+        removeCalculationRow: jest.fn(),
+        saveCalculations: jest.fn(),
+        confirmCalculations: jest.fn(),
+        deleteBusinessRule: jest.fn(),
+        deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
+        deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+      };
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: mockFacade },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const toastService = TestBed.inject(FileProcessingToastService);
+      const showSpy = jest.spyOn(toastService, 'show');
+
+      deleteBusinessRuleFailure$.next({ error: 'Delete failed' });
+
+      expect(showSpy).toHaveBeenCalledWith({
+        message: 'Delete failed',
+        type: ToastNotificationType.Error,
+      });
+    });
+
+    it('should clear pending fields on failure', async () => {
+      const deleteBusinessRuleSuccess$ = new Subject<void>();
+      const deleteBusinessRuleFailure$ = new Subject<{ error: string }>();
+      TestBed.resetTestingModule();
+      const mockFacade = {
+        calculations$: of([]),
+        getCalculations: jest.fn(),
+        togglePrimaryKey: jest.fn(),
+        getCalculationsSuccess$: EMPTY,
+        getCalculationsFailure$: EMPTY,
+        getCalculationChanges: jest.fn(),
+        getCalculationChangesSuccess$: EMPTY,
+        getCalculationChangesFailure$: EMPTY,
+        confirmCalculationsSuccess$: EMPTY,
+        confirmCalculationsFailure$: EMPTY,
+        calculationChanges$: of(null),
+        primaryKeyTargetFields$: of([]),
+        targetFields$: of([]),
+        setPendingCalculationFields: jest.fn(),
+        getTargetFields: jest.fn(),
+        fileProcessingJob$: of(null),
+        addedCalculationRows$: of([]),
+        dismissedCalculationFields$: of([]),
+        saveAndConfirmCalculations: jest.fn(),
+        saveAndConfirmCalculationsSuccess$: EMPTY,
+        saveAndConfirmCalculationsFailure$: EMPTY,
+        saveCalculationsFailure$: EMPTY,
+        saveCalculationsSuccess$: EMPTY,
+        hasBusinessRulesChanged$: of(false),
+        addCalculationRow: jest.fn(),
+        removeCalculationRow: jest.fn(),
+        saveCalculations: jest.fn(),
+        confirmCalculations: jest.fn(),
+        deleteBusinessRule: jest.fn(),
+        deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
+        deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+      };
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: mockFacade },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue('test-file-id') } } } },
+          },
+          StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
+          FileProcessingToastService,
+          { provide: FileProcessingPermissionService, useValue: { isReadOnly: jest.fn().mockReturnValue(false) } },
+          { provide: FileProcessingStepStateService, useValue: { isStepCompleted: jest.fn().mockReturnValue(false) } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      (testComponent as any).pendingDeleteFormulaTargetField = 'GTIN';
+      (testComponent as any).pendingDeleteFormula = 'FORMULA';
+
+      deleteBusinessRuleFailure$.next({ error: 'Delete failed' });
+
+      expect((testComponent as any).pendingDeleteFormulaTargetField).toBeNull();
+      expect((testComponent as any).pendingDeleteFormula).toBeNull();
+    });
+  });
+
+  describe('formulaDropdownItems with variants', () => {
+    it('should build formulaDropdownItems from variants array', async () => {
+      const calcWithVariants: CalcWithPk[] = [
+        {
+          targetField: 'GTIN',
+          dataType: 'string',
+          sourceFields: [{ name: 'UPC', sampleValues: [] }],
+          formula: 'FORMULA_1',
+          isPrimaryKey: false,
+          variants: [
+            { formula: 'FORMULA_1', description: 'Description 1', lastUsedAt: '2026-01-01' },
+            { formula: 'FORMULA_2', description: 'Description 2', lastUsedAt: '2026-01-02' },
+          ],
+        } as any,
+      ];
+      const { component: c } = await setupComponent(calcWithVariants);
+
+      const row = c.calculationRows().find((r) => r.targetField === 'GTIN')!;
+      expect(row.formulaDropdownItems).toHaveLength(3);
+      expect(row.formulaDropdownItems[0]).toEqual({
+        label: 'FORMULA_1',
+        value: 'FORMULA_1',
+        description: 'Description 1',
+        isCreate: false,
+      });
+      expect(row.formulaDropdownItems[1]).toEqual({
+        label: 'FORMULA_2',
+        value: 'FORMULA_2',
+        description: 'Description 2',
+        isCreate: false,
+      });
+      expect(row.formulaDropdownItems[2]).toEqual({
+        label: 'Create New Business Rule',
+        value: CREATE_NEW_FORMULA_VALUE,
+        description: null,
+        isCreate: true,
+      });
+    });
+
+    it('should have only create button when no variants exist', async () => {
+      const calcWithoutVariants: CalcWithPk[] = [
+        {
+          targetField: 'GTIN',
+          dataType: 'string',
+          sourceFields: [],
+          formula: null,
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithoutVariants);
+
+      const row = c.calculationRows().find((r) => r.targetField === 'GTIN')!;
+      expect(row.formulaDropdownItems).toHaveLength(1);
+      expect(row.formulaDropdownItems[0].isCreate).toBe(true);
+    });
+  });
+
+  describe('selectedFormulaDescription', () => {
+    it('should return description for selected formula from variants', async () => {
+      const calcWithVariants: CalcWithPk[] = [
+        {
+          targetField: 'GTIN',
+          dataType: 'string',
+          sourceFields: [],
+          formula: 'FORMULA_1',
+          isPrimaryKey: false,
+          variants: [
+            { formula: 'FORMULA_1', description: 'Selected Description', lastUsedAt: '2026-01-01' },
+            { formula: 'FORMULA_2', description: 'Other Description', lastUsedAt: '2026-01-02' },
+          ],
+        } as any,
+      ];
+      const { component: c } = await setupComponent(calcWithVariants);
+
+      const row = c.calculationRows().find((r) => r.targetField === 'GTIN')!;
+      expect(row.selectedFormulaDescription).toBe('Selected Description');
+    });
+
+    it('should return null when no formula is selected', async () => {
+      const calcWithVariants: CalcWithPk[] = [
+        {
+          targetField: 'GTIN',
+          dataType: 'string',
+          sourceFields: [],
+          formula: null,
+          isPrimaryKey: false,
+          variants: [{ formula: 'FORMULA_1', description: 'Description', lastUsedAt: '2026-01-01' }],
+        } as any,
+      ];
+      const { component: c } = await setupComponent(calcWithVariants);
+
+      const row = c.calculationRows().find((r) => r.targetField === 'GTIN')!;
+      expect(row.selectedFormulaDescription).toBeNull();
+    });
+
+    it('should return null when selected formula is not in variants', async () => {
+      const calcWithVariants: CalcWithPk[] = [
+        {
+          targetField: 'GTIN',
+          dataType: 'string',
+          sourceFields: [],
+          formula: 'FORMULA_NOT_IN_VARIANTS',
+          isPrimaryKey: false,
+          variants: [{ formula: 'FORMULA_1', description: 'Description', lastUsedAt: '2026-01-01' }],
+        } as any,
+      ];
+      const { component: c } = await setupComponent(calcWithVariants);
+
+      const row = c.calculationRows().find((r) => r.targetField === 'GTIN')!;
+      expect(row.selectedFormulaDescription).toBeNull();
+    });
+
+    it('should return null when variants array is empty', async () => {
+      const calcWithEmptyVariants: CalcWithPk[] = [
+        {
+          targetField: 'GTIN',
+          dataType: 'string',
+          sourceFields: [],
+          formula: 'FORMULA_1',
+          isPrimaryKey: false,
+          variants: [],
+        } as any,
+      ];
+      const { component: c } = await setupComponent(calcWithEmptyVariants);
+
+      const row = c.calculationRows().find((r) => r.targetField === 'GTIN')!;
+      expect(row.selectedFormulaDescription).toBeNull();
     });
   });
 });

@@ -1,5 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { Fab3DSelectionRef, Viewer3DFacade, Viewer3DService } from '@hcworkspace/fabui/viewer3D/data-access';
+import {
+  BillOfMaterialsFacade,
+  BillOfMaterialsService,
+  Fab3DSelectionRef,
+} from '@hcworkspace/fabui/bill-of-materials/data-access';
 import { BehaviorSubject } from 'rxjs';
 import { FederatedViewerPortService } from './federated-viewer-port.service';
 
@@ -59,8 +63,8 @@ describe('FederatedViewerPortService', () => {
     TestBed.configureTestingModule({
       providers: [
         FederatedViewerPortService,
-        { provide: Viewer3DFacade, useValue: facade },
-        { provide: Viewer3DService, useValue: viewerService },
+        { provide: BillOfMaterialsFacade, useValue: facade },
+        { provide: BillOfMaterialsService, useValue: viewerService },
       ],
     });
 

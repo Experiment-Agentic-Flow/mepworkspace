@@ -161,6 +161,11 @@ export const removeCalculationRow = createAction(
   props<{ targetField: string }>()
 );
 
+export const updateCalculationFormula = createAction(
+  '[FileProcessing Calculations Step] Update Calculation Formula',
+  props<{ targetField: string; formula: string | null }>()
+);
+
 export const confirmCalculations = createAction(
   '[FileProcessing Calculations Step] Confirm Calculations',
   props<{ fileId: string }>()
@@ -266,5 +271,17 @@ export const loadUsersSuccess = createAction(
 );
 export const loadUsersFailure = createAction(
   '[FileProcessing Dashboard] Load Users Failure',
+  props<{ error: string }>()
+);
+
+export const deleteBusinessRule = createAction(
+  '[FileProcessing Calculations Step] Delete Business Rule',
+  props<{ fileId: string; targetField: string; formula: string }>()
+);
+export const deleteBusinessRuleSuccess = createAction(
+  '[FileProcessing Calculations Step] Delete Business Rule Success'
+);
+export const deleteBusinessRuleFailure = createAction(
+  '[FileProcessing Calculations Step] Delete Business Rule Failure',
   props<{ error: string }>()
 );

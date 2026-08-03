@@ -1416,6 +1416,31 @@ describe('FileProcessingFacade', () => {
     });
   });
 
+  describe('updateCalculationFormula()', () => {
+    it('should dispatch updateCalculationFormula action with the provided targetField and formula', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const targetField = 'UPC';
+      const formula = 'CONCAT(A, B)';
+
+      facade.updateCalculationFormula(targetField, formula);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        FileProcessingActions.updateCalculationFormula({ targetField, formula })
+      );
+    });
+
+    it('should dispatch updateCalculationFormula action with null formula when clearing', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const targetField = 'UPC';
+
+      facade.updateCalculationFormula(targetField, null);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        FileProcessingActions.updateCalculationFormula({ targetField, formula: null })
+      );
+    });
+  });
+
   describe('saveCalculations()', () => {
     it('should dispatch saveCalculations action with calculations and primary key fields from store', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
@@ -1563,6 +1588,60 @@ describe('FileProcessingFacade', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       facade.loadUsers();
       expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.loadUsers());
+    });
+  });
+
+  describe('deleteBusinessRule()', () => {
+    it('should dispatch deleteBusinessRule action with the provided fileId, targetField, and formula', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const fileId = 'file-123';
+      const targetField = 'UPC';
+      const formula = 'CONCAT(A, B)';
+
+      facade.deleteBusinessRule(fileId, targetField, formula);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        FileProcessingActions.deleteBusinessRule({ fileId, targetField, formula })
+      );
+    });
+  });
+
+  describe('deleteBusinessRuleSuccess$', () => {
+    it('should emit when deleteBusinessRuleSuccess action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.deleteBusinessRuleSuccess$);
+
+      store.dispatch(FileProcessingActions.deleteBusinessRuleSuccess());
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.deleteBusinessRuleSuccess.type);
+    });
+
+    it('should not emit when an unrelated action is dispatched', () => {
+      const emitted: unknown[] = [];
+      facade.deleteBusinessRuleSuccess$.subscribe((v) => emitted.push(v));
+      store.dispatch(FileProcessingActions.getFiles());
+
+      expect(emitted.length).toBe(0);
+    });
+  });
+
+  describe('deleteBusinessRuleFailure$', () => {
+    it('should emit when deleteBusinessRuleFailure action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.deleteBusinessRuleFailure$);
+
+      store.dispatch(FileProcessingActions.deleteBusinessRuleFailure({ error: 'Delete failed' }));
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.deleteBusinessRuleFailure.type);
+      expect(result.error).toBe('Delete failed');
+    });
+
+    it('should not emit when an unrelated action is dispatched', () => {
+      const emitted: unknown[] = [];
+      facade.deleteBusinessRuleFailure$.subscribe((v) => emitted.push(v));
+      store.dispatch(FileProcessingActions.getFiles());
+
+      expect(emitted.length).toBe(0);
     });
   });
 });

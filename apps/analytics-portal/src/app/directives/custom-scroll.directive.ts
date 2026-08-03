@@ -28,7 +28,7 @@ export class CustomScrollDirective {
   scrollHeight: number;
   constructor(private eleRef: ElementRef) {}
 
-  @HostListener('scroll') onScrollEvent(event: Event) {
+  @HostListener('scroll') onScrollEvent() {
     this.top = this.eleRef.nativeElement.scrollTop;
     this.offSetHeight = this.eleRef.nativeElement.offsetHeight;
     this.scrollHeight = this.eleRef.nativeElement.scrollHeight;

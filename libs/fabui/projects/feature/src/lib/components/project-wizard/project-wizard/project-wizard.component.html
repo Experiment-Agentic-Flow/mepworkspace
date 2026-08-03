@@ -1,4 +1,4 @@
-<fabui-layout *transloco="let t; prefix: 'projects.wizard'">
+<fabui-layout *transloco="let t; prefix: 'projects.wizard'" [class.wizard--busy]="loading()">
   <div fabuiHeader class="wizard__layout--header">
     <div class="wizard__headline">
       <h1 class="wizard__title">{{ t('title') }}</h1>
@@ -201,6 +201,10 @@
       </div>
     </fabui-layout>
   </div>
+
+  @if (loading()) {
+    <div class="wizard__wait-overlay" aria-hidden="true"></div>
+  }
 </fabui-layout>
 
 <fabui-modus-wc-modal

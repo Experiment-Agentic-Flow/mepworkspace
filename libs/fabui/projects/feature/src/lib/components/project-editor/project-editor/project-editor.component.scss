@@ -141,3 +141,16 @@
     }
   }
 }
+
+.project-editor--busy,
+.project-editor--busy * {
+  cursor: wait !important;
+}
+
+.project-editor__wait-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10002;
+  background: transparent;
+  cursor: wait;
+}

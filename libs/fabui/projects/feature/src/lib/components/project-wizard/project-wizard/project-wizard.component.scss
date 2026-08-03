@@ -312,3 +312,16 @@
     }
   }
 }
+
+.wizard--busy,
+.wizard--busy * {
+  cursor: wait !important;
+}
+
+.wizard__wait-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10002;
+  background: transparent;
+  cursor: wait;
+}

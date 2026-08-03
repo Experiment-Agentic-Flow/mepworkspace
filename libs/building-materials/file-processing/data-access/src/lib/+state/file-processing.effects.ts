@@ -436,4 +436,22 @@ export class FileProcessingEffects {
       )
     )
   );
+
+  deleteBusinessRule$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.deleteBusinessRule),
+      exhaustMap(({ fileId, targetField, formula }) =>
+        this.calculationsService.deleteBusinessRule(fileId, targetField, formula).pipe(
+          map(() => FileProcessingActions.deleteBusinessRuleSuccess()),
+          catchError((error) =>
+            of(
+              FileProcessingActions.deleteBusinessRuleFailure({
+                error: error?.message ?? 'Failed to delete business rule',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
 }

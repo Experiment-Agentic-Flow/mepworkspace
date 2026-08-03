@@ -133,8 +133,13 @@
       @if (activeTool() === 'filter') {
         handle filter...
       }
-      @if (activeTool() === 'bill-of-materials') {
-        handle bill of materials...
+      @if (activeTool() === 'bill-of-materials' || isBomPanelDetached()) {
+        <fabui-bill-of-materials-panel
+          [modelIds]="viewerModelIds()"
+          [projectId]="projectId()"
+          (detached)="onBomPanelDetached()"
+          (attached)="onBomPanelAttached()"
+        ></fabui-bill-of-materials-panel>
       }
     </ng-container>
   </fabui-panel-toolbar-layout>

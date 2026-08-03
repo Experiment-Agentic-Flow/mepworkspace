@@ -1448,6 +1448,106 @@ describe('FileProcessing Reducer', () => {
     });
   });
 
+  describe('updateCalculationFormula', () => {
+    it('should update formula in addedCalculationRows when targetField exists there', () => {
+      const addedCalc = { targetField: 'AddedField', dataType: 'String', formula: null, sourceFields: [] };
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        addedCalculationRows: [addedCalc],
+      };
+      const action = FileProcessingActions.updateCalculationFormula({
+        targetField: 'AddedField',
+        formula: 'NEW_FORMULA',
+      });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.addedCalculationRows[0].formula).toBe('NEW_FORMULA');
+    });
+
+    it('should only update matching row in addedCalculationRows', () => {
+      const addedCalc1 = { targetField: 'Field1', dataType: 'String', formula: 'FORMULA1', sourceFields: [] };
+      const addedCalc2 = { targetField: 'Field2', dataType: 'String', formula: 'FORMULA2', sourceFields: [] };
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        addedCalculationRows: [addedCalc1, addedCalc2],
+      };
+      const action = FileProcessingActions.updateCalculationFormula({
+        targetField: 'Field1',
+        formula: 'UPDATED',
+      });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.addedCalculationRows[0].formula).toBe('UPDATED');
+      expect(result.addedCalculationRows[1].formula).toBe('FORMULA2');
+    });
+
+    it('should update formula in calculations when targetField is a server row', () => {
+      const serverCalc = { targetField: 'ServerField', dataType: 'String', formula: 'OLD_FORMULA', sourceFields: [] };
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculations: [serverCalc],
+      };
+      const action = FileProcessingActions.updateCalculationFormula({
+        targetField: 'ServerField',
+        formula: 'NEW_FORMULA',
+      });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.calculations?.[0].formula).toBe('NEW_FORMULA');
+    });
+
+    it('should set formula to null when clearing a formula', () => {
+      const serverCalc = {
+        targetField: 'ServerField',
+        dataType: 'String',
+        formula: 'EXISTING_FORMULA',
+        sourceFields: [],
+      };
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculations: [serverCalc],
+      };
+      const action = FileProcessingActions.updateCalculationFormula({ targetField: 'ServerField', formula: null });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.calculations?.[0].formula).toBeNull();
+    });
+
+    it('should only update the matching calculation row', () => {
+      const calc1 = { targetField: 'Field1', dataType: 'String', formula: 'FORMULA1', sourceFields: [] };
+      const calc2 = { targetField: 'Field2', dataType: 'String', formula: 'FORMULA2', sourceFields: [] };
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculations: [calc1, calc2],
+      };
+      const action = FileProcessingActions.updateCalculationFormula({ targetField: 'Field1', formula: 'UPDATED' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.calculations?.[0].formula).toBe('UPDATED');
+      expect(result.calculations?.[1].formula).toBe('FORMULA2');
+    });
+
+    it('should return null calculations when calculations is null', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        calculations: null,
+      };
+      const action = FileProcessingActions.updateCalculationFormula({
+        targetField: 'NonExistent',
+        formula: 'FORMULA',
+      });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.calculations).toBeNull();
+    });
+  });
+
   describe('loadUsers', () => {
     const mockUsers: User[] = [
       { userId: 'u1', firstName: 'Alice', lastName: 'Smith', email: 'alice@example.com' },

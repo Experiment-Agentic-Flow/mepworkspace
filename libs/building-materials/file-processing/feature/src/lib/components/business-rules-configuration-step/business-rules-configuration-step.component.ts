@@ -62,8 +62,10 @@ export class BusinessRulesConfigurationStepComponent
   implements FileProcessingStepStrategy, OnInit, OnDestroy, CanComponentDeactivate
 {
   readonly updateDictionaryModal = viewChild(UpdateDictionaryModalComponent);
-  private readonly leaveConfirmationModal = viewChild('leaveConfirmationModal', { read: ConfirmationModalComponent });
+  private readonly deleteFormulaModal = viewChild('deleteFormulaModal', { read: ConfirmationModalComponent });
   private leaveConfirmation$: Subject<boolean> | null = null;
+  private pendingDeleteFormulaTargetField: string | null = null;
+  private pendingDeleteFormula: string | null = null;
   private readonly route = inject(ActivatedRoute);
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly registry = inject(StepStrategyRegistryService);
@@ -144,14 +146,17 @@ export class BusinessRulesConfigurationStepComponent
       canTogglePk: false,
     }));
     const rows = [...serverRows, ...added].map((calculation) => {
-      const formulaDropdownItems: { label: string; value: string; isCreate: boolean }[] = [];
-      if (calculation.formula?.length) {
-        formulaDropdownItems.push({ label: calculation.formula, value: calculation.formula, isCreate: false });
+      const formulaDropdownItems: { label: string; value: string; description: string | null; isCreate: boolean }[] = [];
+      const variants = calculation.variants ?? [];
+      for (const variant of variants) {
+        formulaDropdownItems.push({ label: variant.formula, value: variant.formula, description: variant.description, isCreate: false });
       }
-      formulaDropdownItems.push({ label: 'Create New Business Rule', value: CREATE_NEW_FORMULA_VALUE, isCreate: true });
+      formulaDropdownItems.push({ label: 'Create New Business Rule', value: CREATE_NEW_FORMULA_VALUE, description: null, isCreate: true });
+      const selectedVariant = variants.find((v) => v.formula === calculation.formula);
       return {
         ...calculation,
         formulaDropdownItems,
+        selectedFormulaDescription: selectedVariant?.description ?? null,
         extraFieldsTooltip: (calculation.sourceFields ?? [])
           .slice(1)
           .map((f: CalculationSourceField) => `${f.name}(${f.sampleValues.join(', ')})`)
@@ -281,6 +286,28 @@ export class BusinessRulesConfigurationStepComponent
         this.toastService.show({ message: `Job ${fileName} was saved.`, type: ToastNotificationType.Success });
       }
     });
+
+    this.fileProcessingFacade.deleteBusinessRuleSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      const targetField = this.pendingDeleteFormulaTargetField;
+      if (targetField && this.fileId) {
+        this.fileProcessingFacade.getCalculations(this.fileId);
+        this.toastService.show({
+          fieldName: 'Business rule',
+          message: ' was deleted',
+          type: ToastNotificationType.Success,
+        });
+      }
+      this.pendingDeleteFormulaTargetField = null;
+      this.pendingDeleteFormula = null;
+    });
+
+    this.fileProcessingFacade.deleteBusinessRuleFailure$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ error }) => {
+        this.pendingDeleteFormulaTargetField = null;
+        this.pendingDeleteFormula = null;
+        this.toastService.show({ message: error, type: ToastNotificationType.Error });
+      });
   }
 
   onContinue(): void {
@@ -357,6 +384,22 @@ export class BusinessRulesConfigurationStepComponent
 
   deleteRequiredRow(targetField: string): void {
     this.fileProcessingFacade.removeCalculationRow(targetField);
+  }
+
+  deleteFormula(targetField: string, formula: string, event: Event): void {
+    event.stopPropagation();
+    this.pendingDeleteFormulaTargetField = targetField;
+    this.pendingDeleteFormula = formula;
+    this.deleteFormulaModal()?.open();
+  }
+
+  onDeleteFormulaConfirmation(confirmed: boolean): void {
+    if (confirmed && this.pendingDeleteFormulaTargetField && this.pendingDeleteFormula && this.fileId) {
+      this.fileProcessingFacade.deleteBusinessRule(this.fileId, this.pendingDeleteFormulaTargetField, this.pendingDeleteFormula);
+    } else {
+      this.pendingDeleteFormulaTargetField = null;
+      this.pendingDeleteFormula = null;
+    }
   }
 
   confirmDeleteRequiredRow(targetField: string): void {

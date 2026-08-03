@@ -14,9 +14,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   Fab3DViewerElement,
   loadFab3DRemote,
-  Viewer3DDataAccessConfig,
-  Viewer3DService,
-} from '@hcworkspace/fabui/viewer3D/data-access';
+  BillOfMaterialsDataAccessConfig,
+  BillOfMaterialsService,
+} from '@hcworkspace/fabui/bill-of-materials/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { distinctUntilChanged, filter } from 'rxjs';
 import { FederatedViewerPortService } from '../../services/federated-viewer-port.service';
@@ -44,8 +44,8 @@ type RemoteStatus = 'loading' | 'ready' | 'error';
 })
 export class FederatedViewerHostComponent {
   protected readonly authFacade = inject(MepAuthenticateFacade);
-  readonly #config = inject(Viewer3DDataAccessConfig);
-  private readonly viewerService = inject(Viewer3DService);
+  readonly #config = inject(BillOfMaterialsDataAccessConfig);
+  private readonly viewerService = inject(BillOfMaterialsService);
   private readonly port = inject(FederatedViewerPortService);
   private readonly destroyRef = inject(DestroyRef);
 

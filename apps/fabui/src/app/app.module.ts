@@ -61,7 +61,10 @@ import {
   SettingsDataAccessConfig,
 } from '@hcworkspace/fabui/shared/settings/data-access';
 import { FabuiTagsDataAccessModule, TagsDataAccessConfig } from '@hcworkspace/fabui/shared/tags/data-access';
-import { FabuiViewer3DDataAccessModule, Viewer3DDataAccessConfig } from '@hcworkspace/fabui/viewer3D/data-access';
+import {
+  FabuiBillOfMaterialsDataAccessModule,
+  BillOfMaterialsDataAccessConfig,
+} from '@hcworkspace/fabui/bill-of-materials/data-access';
 import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { AuthCallbackErrorInterceptor } from './interceptors/auth-callback-error.interceptor';
@@ -119,7 +122,7 @@ import { AiAssistantConfig } from '@hcworkspace/fabui/ai-assistant/model';
     FabuiPickListDataAccessModule,
     FabuiSettingsDataAccessModule,
     FabuiTagsDataAccessModule,
-    FabuiViewer3DDataAccessModule,
+    FabuiBillOfMaterialsDataAccessModule,
   ],
   providers: [
     { provide: ENVIRONMENT_TYPE, useFactory: () => environment.type },
@@ -160,8 +163,8 @@ import { AiAssistantConfig } from '@hcworkspace/fabui/ai-assistant/model';
       deps: [API_SERVICE_BASE_URI],
     },
     {
-      provide: Viewer3DDataAccessConfig,
-      useFactory: (corsaApiUrl: string): Viewer3DDataAccessConfig => ({
+      provide: BillOfMaterialsDataAccessConfig,
+      useFactory: (corsaApiUrl: string): BillOfMaterialsDataAccessConfig => ({
         corsaApiUrl,
         remoteEntry: environment.fab3dRemoteEntry,
       }),

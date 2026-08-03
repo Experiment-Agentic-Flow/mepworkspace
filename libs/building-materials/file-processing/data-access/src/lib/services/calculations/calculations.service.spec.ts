@@ -255,4 +255,60 @@ describe('CalculationsService', () => {
       req.flush('File not found', { status: 404, statusText: 'Not Found' });
     });
   });
+
+  describe('deleteBusinessRule', () => {
+    it('should DELETE to /Calculations/Variant with request body', () => {
+      const fileId = 'test-file-123';
+      const targetField = 'Price';
+      const formula = 'MULTIPLY(Quantity, UnitPrice)';
+      let completed = false;
+
+      service.deleteBusinessRule(fileId, targetField, formula).subscribe(() => {
+        completed = true;
+      });
+
+      const req = httpMock.expectOne(`${baseUri}/Calculations/Variant`);
+      expect(req.request.method).toBe('DELETE');
+      expect(req.request.body).toEqual({ fileId, targetField, formula });
+
+      req.flush(null);
+      expect(completed).toBe(true);
+    });
+
+    it('should handle HTTP errors on delete', () => {
+      const fileId = 'error-file';
+      const targetField = 'Price';
+      const formula = 'INVALID_FORMULA';
+
+      service.deleteBusinessRule(fileId, targetField, formula).subscribe({
+        next: () => fail('should have failed with 404 error'),
+        error: (error) => {
+          expect(error.status).toBe(404);
+        },
+      });
+
+      const req = httpMock.expectOne(`${baseUri}/Calculations/Variant`);
+      expect(req.request.method).toBe('DELETE');
+
+      req.flush('Business rule not found', { status: 404, statusText: 'Not Found' });
+    });
+
+    it('should handle server errors on delete', () => {
+      const fileId = 'server-error-file';
+      const targetField = 'Amount';
+      const formula = 'SUM(Values)';
+
+      service.deleteBusinessRule(fileId, targetField, formula).subscribe({
+        next: () => fail('should have failed with 500 error'),
+        error: (error) => {
+          expect(error.status).toBe(500);
+        },
+      });
+
+      const req = httpMock.expectOne(`${baseUri}/Calculations/Variant`);
+      expect(req.request.method).toBe('DELETE');
+
+      req.flush('Internal server error', { status: 500, statusText: 'Internal Server Error' });
+    });
+  });
 });

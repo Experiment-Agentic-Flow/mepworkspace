@@ -1,11 +1,15 @@
 // Mock ONLY the MF loader from the barrel; everything else stays real.
-jest.mock('@hcworkspace/fabui/viewer3D/data-access', () => ({
-  ...jest.requireActual('@hcworkspace/fabui/viewer3D/data-access'),
+jest.mock('@hcworkspace/fabui/bill-of-materials/data-access', () => ({
+  ...jest.requireActual('@hcworkspace/fabui/bill-of-materials/data-access'),
   loadFab3DRemote: jest.fn(),
 }));
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { loadFab3DRemote, Viewer3DDataAccessConfig, Viewer3DService } from '@hcworkspace/fabui/viewer3D/data-access';
+import {
+  loadFab3DRemote,
+  BillOfMaterialsDataAccessConfig,
+  BillOfMaterialsService,
+} from '@hcworkspace/fabui/bill-of-materials/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY } from 'rxjs';
@@ -17,7 +21,7 @@ const mockLoadFab3DRemote = loadFab3DRemote as jest.Mock;
 describe('FederatedViewerHostComponent', () => {
   let fixture: ComponentFixture<FederatedViewerHostComponent>;
   let component: FederatedViewerHostComponent;
-  let mockViewerService: Viewer3DService;
+  let mockViewerService: BillOfMaterialsService;
   let portStreams: {
     ready$: BehaviorSubject<boolean>;
     selection$: BehaviorSubject<string[]>;
@@ -35,7 +39,7 @@ describe('FederatedViewerHostComponent', () => {
   beforeEach(async () => {
     jest.resetAllMocks();
     mockLoadFab3DRemote.mockResolvedValue(undefined);
-    mockViewerService = MockService(Viewer3DService, {
+    mockViewerService = MockService(BillOfMaterialsService, {
       attach: jest.fn(),
       detach: jest.fn(),
     });
@@ -50,10 +54,10 @@ describe('FederatedViewerHostComponent', () => {
       imports: [FederatedViewerHostComponent],
       providers: [
         { provide: MepAuthenticateFacade, useValue: MockService(MepAuthenticateFacade, { token$: EMPTY }) },
-        { provide: Viewer3DService, useValue: mockViewerService },
+        { provide: BillOfMaterialsService, useValue: mockViewerService },
         { provide: FederatedViewerPortService, useValue: portStreams },
         {
-          provide: Viewer3DDataAccessConfig,
+          provide: BillOfMaterialsDataAccessConfig,
           useValue: { corsaApiUrl: '', remoteEntry: 'https://design.example.com/mf-manifest.json' },
         },
       ],

@@ -1,0 +1,18 @@
+{
+  "name": "fabui-bill-of-materials-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui/bill-of-materials/data-access/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["scope:fabui", "type:data-access"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui/bill-of-materials/data-access/jest.config.ts",
+        "tsConfig": "libs/fabui/bill-of-materials/data-access/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-bill-of-materials-data-access"]
+    }
+  }
+}

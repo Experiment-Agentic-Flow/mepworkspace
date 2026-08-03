@@ -236,23 +236,9 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: '3Dviewer',
-    loadComponent: () => import('@hcworkspace/fabui/viewer3D/feature').then((m) => m.Viewer3DComponentContainer),
-    canActivate: protectedRouteGuards,
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
-  {
     path: 'detached-bom',
-    loadComponent: () => import('@hcworkspace/fabui/viewer3D/feature').then((m) => m.DetachedBOMPanelComponent),
+    loadComponent: () =>
+      import('@hcworkspace/fabui/bill-of-materials/feature').then((m) => m.DetachedBOMPanelComponent),
     // Detached route uses opener-aware auth to avoid login redirect race in popup windows.
     canActivate: [canCaptureReturnUrl, canActivateDetachedBom],
     canDeactivate: [canDeactivateDetachedBomStay],

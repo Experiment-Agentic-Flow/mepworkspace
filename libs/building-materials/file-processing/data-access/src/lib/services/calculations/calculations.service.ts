@@ -32,4 +32,10 @@ export class CalculationsService {
   saveCalculations(request: FileCalculationResponse): Observable<void> {
     return this.httpClient.put<void>(`${this.baseUri}/Calculations`, request);
   }
+
+  deleteBusinessRule(fileId: string, targetField: string, formula: string): Observable<void> {
+    return this.httpClient.delete<void>(`${this.baseUri}/Calculations/Variant`, {
+      body: { fileId, targetField, formula },
+    });
+  }
 }

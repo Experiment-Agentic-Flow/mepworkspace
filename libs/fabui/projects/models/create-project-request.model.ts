@@ -1,6 +1,7 @@
 import { GeneralContractorAssociation } from '@hcworkspace/fabui/shared/settings/models';
 import { Location } from './location.model';
 import { ProjectManagementInfo } from './project-management-info.model';
+import { ProjectImageUpload } from './project-image-upload.model';
 import { TrimbleConnectInfo } from './trimble-connect-info.model';
 
 export interface CreateProjectRequest {

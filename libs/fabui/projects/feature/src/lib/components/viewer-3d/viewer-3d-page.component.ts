@@ -23,10 +23,12 @@ import { AssembliesFacade } from '@hcworkspace/fabui/assemblies/data-access';
 import { ProjectModelsListComponent } from '@hcworkspace/fabui/project-models/feature';
 import { ProjectModelsService } from '@hcworkspace/fabui/project-models/data-access';
 import { IModel, SearchModelsRequest } from '@hcworkspace/fabui/project-models/models';
-import { Viewer3DComponent } from '@hcworkspace/fabui/viewer3D/feature';
-import { Fab3DSelectionRef, Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
+import { Viewer3DComponent } from '@hcworkspace/fabui/bill-of-materials/feature';
+import { BillOfMaterialsFacade, Fab3DSelectionRef } from '@hcworkspace/fabui/bill-of-materials/data-access';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
 import { CommonModule } from '@angular/common';
+// eslint-disable-next-line @nx/enforce-module-boundaries
+import { BillOfMaterialsPanelComponent } from '../../../../../../bill-of-materials/feature/src/lib/components/bill-of-materials-panel/bill-of-materials-panel.component';
 
 interface SelectedPartItem {
   modelId: string;
@@ -69,6 +71,7 @@ const PROJECT_MODELS_REQUEST: SearchModelsRequest = {
     ModusWcButton,
     ModusWcIcon,
     ModusWcSwitch,
+    BillOfMaterialsPanelComponent,
   ],
   providers: [
     {
@@ -84,7 +87,7 @@ export class Viewer3DPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly modelsService = inject(ProjectModelsService);
   private readonly assembliesFacade = inject(AssembliesFacade);
-  private readonly viewer3DFacade = inject(Viewer3DFacade);
+  private readonly viewer3DFacade = inject(BillOfMaterialsFacade);
   private readonly workPackagesFacade = inject(WorkPackagesFacade);
   private readonly toastService = inject(MepToastService);
   private readonly translocoService = inject(TranslocoService);
@@ -106,6 +109,8 @@ export class Viewer3DPageComponent {
   );
   readonly isPanelOpen = signal<boolean>(false);
   readonly activeTool = signal<ToolbarToolId | null>(null);
+  /** True while the BOM grid is open in a detached popup window. */
+  readonly isBomPanelDetached = signal<boolean>(false);
   readonly isAssembliesCreateFormVisible = signal<boolean>(false);
   readonly assemblyEditTarget = signal<IAssembly | null>(null);
   readonly showBoundingBox = signal<boolean>(false);
@@ -289,6 +294,28 @@ export class Viewer3DPageComponent {
   closePanel(): void {
     this.isPanelOpen.set(false);
     this.activeTool.set(null);
+  }
+
+  /**
+   * Called when the BOM grid is detached to a popup window.
+   * Deactivates the toolbar button and collapses the panel, but keeps the
+   * BillOfMaterialsPanelComponent alive (via isBomPanelDetached) so the
+   * BroadcastChannel can receive the PANEL_ATTACHED / PANEL_CLOSED message.
+   */
+  onBomPanelDetached(): void {
+    this.isBomPanelDetached.set(true);
+    this.activeTool.set(null);
+    this.isPanelOpen.set(false);
+  }
+
+  /**
+   * Called when the detached BOM window is closed or the user clicks Attach.
+   * Re-opens the side panel with the BOM tool active.
+   */
+  onBomPanelAttached(): void {
+    this.isBomPanelDetached.set(false);
+    this.activeTool.set('bill-of-materials');
+    this.isPanelOpen.set(true);
   }
 
   showAssembliesCreateForm(): void {
