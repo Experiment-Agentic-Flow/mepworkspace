@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { DestroyRef, inject, Injectable } from '@angular/core';
 import {
   MEPColumnOptions,
   MEPGridOptions,
@@ -22,7 +22,7 @@ import {
   CustomPropertiesFacade,
   MergePropertiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { distinctUntilChanged, filter, firstValueFrom, Subject, takeUntil } from 'rxjs';
+import { distinctUntilChanged, filter, firstValueFrom } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { invisibleUnicodeText } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
@@ -51,9 +51,9 @@ export class TakeoffItemGridConfig {
     `quantityTakeoffFeature.itemDescription.unassigned`
   );
   private modelsList: Model3D[] = [];
-  private unsubscribe$ = new Subject<void>();
   is3DViewerVisible: boolean = true;
 
+  private readonly destroyRef = inject(DestroyRef);
   private readonly customPropertiesFacade = inject(CustomPropertiesFacade);
   private readonly mergePropertiesFacade = inject(MergePropertiesFacade);
 
@@ -77,7 +77,7 @@ export class TakeoffItemGridConfig {
       displayExpr: 'translation',
     };
 
-    this.estimatesApi.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((estimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((estimate) => {
       // Initialize item types with translated display names for dropdown
       this.itemTypes = getItemTypesByIndustry(estimate.industry, true).map((itemType) => ({
         id: itemType,
@@ -95,18 +95,18 @@ export class TakeoffItemGridConfig {
     ];
     this.estimatesApi.selectedEstimateMeasurementSystem$
       .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((measurementSystem) => measurementSystem !== undefined)
+        filter((measurementSystem) => measurementSystem !== undefined),
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((measurementSystem) => {
         this.selectedEstimateMeasurementSystem = measurementSystem;
       });
-    this.modelsApi.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
+    this.modelsApi.models$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((models) => {
       this.modelsList = models || [];
     });
 
     this.quantityTakeoffManagerFacade.show3DView$
-      .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged())
+      .pipe(distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
       .subscribe((show3DView) => {
         this.is3DViewerVisible = show3DView;
       });
@@ -339,10 +339,6 @@ export class TakeoffItemGridConfig {
       }
       return model;
     });
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe$.next();
   }
 }
 

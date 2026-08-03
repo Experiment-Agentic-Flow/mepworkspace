@@ -19,7 +19,7 @@ import * as workerUtil from '../utils/data-processor-worker.util';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/connect-file.constants';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { signal, Signal } from '@angular/core';
+import { signal, Signal, DestroyRef } from '@angular/core';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { CustomPropertiesService } from './custom-properties.service';
 import { CustomPropertiesFacade } from '../+state/custom-properties/custom-properties.facade';
@@ -35,6 +35,7 @@ describe('QuantityTakeoffOPFSService', () => {
   let customPropertiesServiceMock: jest.Mocked<CustomPropertiesService>;
   let authenticateApiMock: jest.Mocked<AuthenticateApi>;
   let customPropertiesFacadeMock: { customProperties: ReturnType<typeof signal<unknown[]>> };
+  let destroyRefMock: DestroyRef;
   const quantityTakeoffBaseUri = 'http://test-quantity-takeoff-api';
   let originalConsoleError: typeof console.error;
   let originalConsoleWarn: typeof console.warn;
@@ -131,7 +132,8 @@ describe('QuantityTakeoffOPFSService', () => {
       accessToken$: of('test-access-token'),
     } as unknown as jest.Mocked<AuthenticateApi>;
 
-    customPropertiesFacadeMock = { customProperties: signal([]) };
+  customPropertiesFacadeMock = { customProperties: signal([]) };
+  destroyRefMock = { onDestroy: jest.fn() } as unknown as DestroyRef;
 
     TestBed.configureTestingModule({
       providers: [
@@ -176,7 +178,8 @@ describe('QuantityTakeoffOPFSService', () => {
         quantityTakeoffBaseUri,
         authenticateApiMock,
         customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
-        customPropertiesServiceMock
+        customPropertiesServiceMock,
+        destroyRefMock
       );
 
       // Wait for any promises to resolve
@@ -201,7 +204,8 @@ describe('QuantityTakeoffOPFSService', () => {
           quantityTakeoffBaseUri,
           authenticateApiMock,
           customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
-          customPropertiesServiceMock
+          customPropertiesServiceMock,
+          destroyRefMock
         );
 
         // Wait for any promises to resolve
@@ -249,7 +253,8 @@ describe('QuantityTakeoffOPFSService', () => {
           quantityTakeoffBaseUri,
           authenticateApiMock,
           customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
-          customPropertiesServiceMock
+          customPropertiesServiceMock,
+          destroyRefMock
         );
 
         // Wait for any promises to resolve
@@ -295,7 +300,8 @@ describe('QuantityTakeoffOPFSService', () => {
         quantityTakeoffBaseUri,
         authenticateApiMock,
         customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
-        customPropertiesServiceMock
+        customPropertiesServiceMock,
+        destroyRefMock
       );
 
       // Verify initialization was not called
@@ -318,7 +324,8 @@ describe('QuantityTakeoffOPFSService', () => {
         quantityTakeoffBaseUri,
         authenticateApiMock,
         customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
-        customPropertiesServiceMock
+        customPropertiesServiceMock,
+        destroyRefMock
       );
 
       // Verify initialization was not called
@@ -1080,8 +1087,6 @@ describe('QuantityTakeoffOPFSService', () => {
       quantityTakeoffOPFSService['sendToDataProcessor'] = jest.fn().mockReturnValue(of(mockResult));
       // Act
       // @ts-ignore
-      quantityTakeoffOPFSService['destroy$'] = new Subject();
-      // @ts-ignore
       quantityTakeoffOPFSService['initializeWorker']();
       // Wait for observable to emit
       setTimeout(() => {
@@ -1098,8 +1103,6 @@ describe('QuantityTakeoffOPFSService', () => {
       // @ts-ignore
       quantityTakeoffOPFSService['sendToDataProcessor'] = jest.fn().mockReturnValue(throwError(error));
       // Act
-      // @ts-ignore
-      quantityTakeoffOPFSService['destroy$'] = new Subject();
       // @ts-ignore
       quantityTakeoffOPFSService['initializeWorker']();
       // Wait for observable to emit

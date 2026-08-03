@@ -1,11 +1,12 @@
-import { Component, OnInit, QueryList, Signal, ViewChild, ViewChildren } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, QueryList, Signal, ViewChild, ViewChildren } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
-import { BehaviorSubject, Subject } from 'rxjs';
-import { distinctUntilChanged, map, take, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject } from 'rxjs';
+import { distinctUntilChanged, map, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
@@ -19,6 +20,7 @@ export class TakeoffContainerComponent implements OnInit {
   @ViewChildren(SplitAreaDirective) splitArea: QueryList<SplitAreaDirective>;
   @ViewChild(SplitComponent) splitComponent: SplitComponent;
 
+  private readonly destroyRef = inject(DestroyRef);
   defaultCanvasSplit = 100;
   defaultBottomPanelSplit = 10;
   bottomPanelSplitSize: number;
@@ -26,7 +28,6 @@ export class TakeoffContainerComponent implements OnInit {
   splitSizeStorageKey = 'quantity_takeoff_manager_split_size';
   isSplitDisabled = false;
   isNewTakeoffInProgress = false;
-  unsubscribe$ = new Subject<void>();
   selectedEstimateId = null;
   selectedDrawingId = null;
   activeQuantity: { name: string; annotationType: QuantityAnnotationType };
@@ -51,20 +52,22 @@ export class TakeoffContainerComponent implements OnInit {
     private annotationsApi: AnnotationsApi
   ) {
     this.isQuantityTakeoffLoading = this.quantityTakeoffManagerFacade.isQuantityTakeoffLoading;
-    this.quantityTakeoffManagerFacade.show3DView$.pipe(distinctUntilChanged()).subscribe((show3DViewer) => {
-      this.show3DView = show3DViewer;
-    });
+    this.quantityTakeoffManagerFacade.show3DView$
+      .pipe(distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe((show3DViewer) => {
+        this.show3DView = show3DViewer;
+      });
   }
 
   ngOnInit(): void {
     this.getLatestSplitSize();
 
     this.stateService.selectedEstimateId$
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
     this.stateService.activeDrawingId$
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((drawingId) => (this.selectedDrawingId = drawingId));
 
     this.annotationsApi.reloadAnnotationGroups();
@@ -74,7 +77,6 @@ export class TakeoffContainerComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.quantityTakeoffManagerFacade.clearDrawingSelection();
-    this.unsubscribe$.next();
   }
 
   onDragStart() {
@@ -99,8 +101,10 @@ export class TakeoffContainerComponent implements OnInit {
   }
 
   private set3DViewerStatus() {
-    this.quantityTakeoffManagerFacade.isDrawingSelected$.pipe(take(1)).subscribe((isDrawingSelected) => {
-      this.show3DView = !isDrawingSelected;
-    });
+    this.quantityTakeoffManagerFacade.isDrawingSelected$
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe((isDrawingSelected) => {
+        this.show3DView = !isDrawingSelected;
+      });
   }
 }

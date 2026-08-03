@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { DestroyRef, inject, Injectable } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   QuantityTakeoffOPFSService,
   ConnectFileItem,
@@ -18,7 +19,7 @@ import {
 import DataSource from 'devextreme/data/data_source';
 import CustomStore from 'devextreme/data/custom_store';
 import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
-import { filter, firstValueFrom, Subject, takeUntil } from 'rxjs';
+import { filter, firstValueFrom } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
@@ -52,8 +53,8 @@ export class TakeoffItemDataSourceConfig {
   selectedEstimateMeasurementSystem: MeasurementSystem;
   private fieldsToProject: (keyof ConnectFileItem)[] = [];
   private modelsList: Model3D[] = [];
-  private unsubscribe$ = new Subject<void>();
   private selectedEstimateId: string;
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
@@ -64,18 +65,18 @@ export class TakeoffItemDataSourceConfig {
   ) {
     this.quantityTakeoffManagerFacade.getFieldsToProject$
       .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((fields) => !!fields)
+        filter((fields) => !!fields),
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((fields) => {
         this.fieldsToProject = fields;
       });
 
-    this.modelsApi.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
+    this.modelsApi.models$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((models) => {
       this.modelsList = models || [];
     });
 
-    this.estimatesApi.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((selectedEstimate) => {
       if (selectedEstimate) {
         this.selectedEstimateId = selectedEstimate.id;
         this.selectedEstimateMeasurementSystem = selectedEstimate.measurementSystem;
@@ -612,10 +613,5 @@ export class TakeoffItemDataSourceConfig {
     for (const key of propertiesToReset) {
       delete parentItem[key];
     }
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe$.next();
-    this.unsubscribe$.complete();
   }
 }

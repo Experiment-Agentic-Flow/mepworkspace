@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails } from '@hcworkspace/livecount/models/model';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { filter, Subject, take } from 'rxjs';
+import { filter, take } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { DxPopupModule } from 'devextreme-angular';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -25,7 +26,7 @@ import { CommonModule } from '@angular/common';
     ModelFileVersionSelectorComponent,
   ],
 })
-export class ManageModelsComponent implements OnDestroy {
+export class ManageModelsComponent {
   @Input() isAddNewVersion = false;
   @Input() modelName: string;
   @Input() modelId: string;
@@ -39,7 +40,6 @@ export class ManageModelsComponent implements OnDestroy {
     versionId: string;
   };
   isModelSelected = false;
-  private unsubscribe$ = new Subject<void>();
 
   constructor(
     private modelsFacade: ModelsFacade,
@@ -48,7 +48,8 @@ export class ManageModelsComponent implements OnDestroy {
     this.estimatesApi.selectedEstimate$
       .pipe(
         filter((selectedEstimate) => !!selectedEstimate),
-        take(1)
+        take(1),
+        takeUntilDestroyed()
       )
       .subscribe((selectedEstimate) => {
         this.isMetricJob = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
@@ -117,10 +118,5 @@ export class ManageModelsComponent implements OnDestroy {
 
   private emitClose() {
     this.close.emit();
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
-    this.unsubscribe$.complete();
   }
 }
