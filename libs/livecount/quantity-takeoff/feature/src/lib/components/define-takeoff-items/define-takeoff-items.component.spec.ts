@@ -219,14 +219,6 @@ describe('DefineTakeoffItemsComponent', () => {
     expect(component.showDefineTakeoffItemsModal).toBe(false);
   });
 
-  it('should clean up subscriptions on ngOnDestroy', () => {
-    const unsubscribeSpy = jest.spyOn(component['unsubscribe$'], 'next');
-
-    component.ngOnDestroy();
-
-    expect(unsubscribeSpy).toHaveBeenCalled();
-  });
-
   describe('onTagRemoval', () => {
     beforeEach(() => {
       component.modelPropertyStructureMap.set('model1', {

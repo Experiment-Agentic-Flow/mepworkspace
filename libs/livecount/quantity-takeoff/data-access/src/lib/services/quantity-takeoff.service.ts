@@ -1,6 +1,7 @@
-import { Inject, Injectable } from '@angular/core';
+import { DestroyRef, Inject, inject, Injectable } from '@angular/core';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { take } from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { StateService } from '../application-services/state.service';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -19,6 +20,8 @@ import { DeleteTakeoffEntriesRequest } from '../models/delete-takeoff-entries-re
   providedIn: 'root',
 })
 export class QuantityTakeoffService {
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseURI: string,
     private stateService: StateService,
@@ -73,7 +76,7 @@ export class QuantityTakeoffService {
   private getHeaders(): HttpHeaders {
     let header: HttpHeaders;
     this.stateService.accessToken$
-      .pipe(take(1))
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
       .subscribe((token) => (header = new HttpHeaders({ Authorization: `Bearer ${token}` })));
 
     return header;

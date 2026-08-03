@@ -115,19 +115,6 @@ describe(ManageModelsComponent.name, () => {
     expect(component.isMetricJob).toBeFalse();
   });
 
-  describe('ngOnDestroy()', () => {
-    it('should complete unsubscribe$ on ngOnDestroy', () => {
-      createComponent();
-      jest.spyOn(component['unsubscribe$'], 'next');
-      jest.spyOn(component['unsubscribe$'], 'complete');
-
-      component.ngOnDestroy();
-
-      expect(component['unsubscribe$'].next).toHaveBeenCalled();
-      expect(component['unsubscribe$'].complete).toHaveBeenCalled();
-    });
-  });
-
   describe('onConfirm()', () => {
     let processModelSpy: jest.SpyInstance;
     let processModelVersionSpy: jest.SpyInstance;
