@@ -16,14 +16,7 @@ namespace liveCount_e2e.Pages.AutomatedTakeoff
     private By _byAutomatedTakeoffScanSchedulesIcon = By.CssSelector("#scan-schedules-icon");
     private By _byConfirmSelectionButton = By.CssSelector("#confirm-selection");
     private By _byDoneProcessSchedulesButton = By.CssSelector("#processSchedulesButton");
-    private By _byLightingFixturesCheckbox = By.CssSelector(".ai-receptacles-section > div:nth-of-type(2) .dx-checkbox-icon");
-    private By _byOutletsReceptaclesCheckbox = By.CssSelector(".ai-receptacles-section > div:nth-of-type(3) .dx-checkbox-icon");
-    private By _bySwitchesSensorsCheckbox = By.CssSelector(".ai-receptacles-section > div:nth-of-type(4) .dx-checkbox-icon");
-    private By _byMotorsControlsCheckbox = By.CssSelector(".ai-receptacles-section > div:nth-of-type(5) .dx-checkbox-icon");
-    private By _byMotorizedHvacEquipmentCheckbox = By.CssSelector(".ai-receptacles-section > div:nth-of-type(6) .dx-checkbox-icon");
-    private By _byFireAlarmCheckbox = By.CssSelector(".ai-receptacles-section > div:nth-of-type(7) .dx-checkbox-icon");
-    private By _byPowerDistributionEquipmentCheckbox = By.CssSelector(".ai-receptacles-section > div:nth-of-type(8) .dx-checkbox-icon");
-    private By _byCommunicationsCheckbox = By.CssSelector(".ai-receptacles-section > div:nth-of-type(9) .dx-checkbox-icon");
+    private By _bySelectAllSymbolCategoriesCheckbox = By.CssSelector("[data-test-id='select-all-symbol-categories-checkbox']");
     private By _byListPreviewTitle = By.CssSelector(".schedule-name");
     private By _bySelectDrawingScanSchedules = By.CssSelector(".img-border");
     private By _byScanSchedulesZoomOutButton = By.CssSelector("#canvasLassoToolbar [data-test-id='canvasToolZoomOut']");
@@ -41,40 +34,7 @@ namespace liveCount_e2e.Pages.AutomatedTakeoff
 
     public void DeselectAllGenericSymbolRecognitionCheckboxes()
     {
-      var checkboxSelectors = new[]
-      {
-        _byLightingFixturesCheckbox,
-        _byOutletsReceptaclesCheckbox,
-        _bySwitchesSensorsCheckbox,
-        _byMotorsControlsCheckbox,
-        _byMotorizedHvacEquipmentCheckbox,
-        _byFireAlarmCheckbox,
-        _byPowerDistributionEquipmentCheckbox,
-        _byCommunicationsCheckbox,
-      };
-
-      foreach (var checkboxSelector in checkboxSelectors)
-      {
-        try
-        {
-          ActionsHelper.Click(checkboxSelector);
-        }
-        catch (NoSuchElementException)
-        {
-          // Checkbox not found, continue to next
-          continue;
-        }
-        catch (StaleElementReferenceException)
-        {
-          // Element became stale, continue to next
-          continue;
-        }
-        catch (ElementNotInteractableException)
-        {
-          // Element not clickable, continue to next
-          continue;
-        }
-      }
+      ActionsHelper.Click(_bySelectAllSymbolCategoriesCheckbox);
     }
 
     public string ReturnTextListPreviewTitle() => ActionsHelper.ReturnText(_byListPreviewTitle);
@@ -93,8 +53,8 @@ namespace liveCount_e2e.Pages.AutomatedTakeoff
 
     public void WaitUntilGenericSymbolRecognitionCheckboxesLoaded()
     {
-      WaitHelper.WaitUntilElementIsVisible(_byLightingFixturesCheckbox, 30000);
-      WaitHelper.WaitUntilElementIsClickable(_byLightingFixturesCheckbox, 30000);
+      WaitHelper.WaitUntilElementIsVisible(_bySelectAllSymbolCategoriesCheckbox, 30000);
+      WaitHelper.WaitUntilElementIsClickable(_bySelectAllSymbolCategoriesCheckbox, 30000);
     }
 
     public void WaitUntilScanSchedulesZoomOutButtonIsClickable() => WaitHelper.WaitUntilElementIsClickable(_byScanSchedulesZoomOutButton);

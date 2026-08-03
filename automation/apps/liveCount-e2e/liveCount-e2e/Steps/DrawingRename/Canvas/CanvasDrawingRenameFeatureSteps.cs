@@ -156,10 +156,10 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
     [When(@"the estimator auto renames multiple drawings")]
     public void WhenTheEstimatorAutoRenamesMultipleDrawings()
     {
-      RectangleCoords panCoords = new(650, 810, 595, 15);
-      RectangleCoords panCoords1 = new(650, 600, 650, 250);
-      RectangleCoords xyCoordsDrawingName = new(90, 330, 690, 425);
-      RectangleCoords xyCoordsSheetNumber = new(1070, 365, 1155, 450);
+      RectangleCoords panCoords = new(715, 715, 715, 15);
+      RectangleCoords panCoords1 = new(715, 415, 715, 100);
+      RectangleCoords xyCoordsDrawingName = new(135, 455, 760, 575);
+      RectangleCoords xyCoordsSheetNumber = new(1125, 500, 1210, 580);
 
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();

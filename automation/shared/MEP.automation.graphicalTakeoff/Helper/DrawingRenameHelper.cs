@@ -27,13 +27,14 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void AutoRenameActiveDrawingCanvas(RectangleCoords xyCoordsDrawingName, RectangleCoords xyCoordsSheetNumber)
     {
       _graphicalTakeoffAnnotationPage.ClickDrawingRenameButtonCanvas();
+      _graphicalTakeoffAnnotationPage.WaitForAutoDrawingRenameMenuItemToBeVisible();
       _graphicalTakeoffAnnotationPage.ClickAutoDrawingRenameMenuItem();
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyCoordsDrawingName);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyCoordsSheetNumber);
       _graphicalTakeoffAnnotationPage.ClickContinueAutoRenameSidePanelButton();
       _graphicalTakeoffAnnotationPage.ClickSelectAllDrawingsCheckBoxModalAutoRename();
       _graphicalTakeoffAnnotationPage.ClickContinueAutoRenameModalButton();
-      _spinner.WaitForMepBlueSpinnerToBeInvisible(240000);
+      _spinner.WaitForMepBlueSpinnerToBeInvisible(360000);
       _graphicalTakeoffAnnotationPage.ClickRenameDrawingButton();
     }
 

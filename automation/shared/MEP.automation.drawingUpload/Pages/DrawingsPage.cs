@@ -61,7 +61,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byNonActivatedStatusComboBox = By.CssSelector("[class=\"status-drop-down-wrapper\"]");
     private By _byPreviousDrawingVersion = By.CssSelector("[aria-colindex=\"5\"] .dx-texteditor-input");
     private By _byPreviousVersionedDrawingNameTextBox = By.CssSelector("[aria-colindex=\"4\"] .dx-texteditor-input");
-    private By _byRunAutomatedTakeoffButton = By.CssSelector(".buttons-section [data-product-id='runAiProcessesButton']");
+    private By _byRunAutomatedTakeoffButton = By.CssSelector("[data-test-id=\"run-ai-processes-button\"]");
     private By _byCardScaleDropdown = By.CssSelector("[data-test-id=\"drawings-page-card-scale-select\"]");
     private By _byScalesCombobox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byScalesFlyout = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-menu-item-content\"]");
@@ -165,7 +165,7 @@ namespace MEP.automation.drawingUpload.Pages
 
     public void ClickRootFolder(int index) => ActionsHelper.Click(_byDocumentManagerRootFolder, index: index);
 
-    public void ClickRunAutomatedTakeoffButton() => ActionsHelper.ClickWithOffset(_byRunAutomatedTakeoffButton, 0, 15);
+    public void ClickRunAutomatedTakeoffButton() => ActionsHelper.Click(_byRunAutomatedTakeoffButton);
 
     public void ClickSelectAllDrawingsCheckBox() => ActionsHelper.Click(_bySelectAllDrawingsCheckBox);
 

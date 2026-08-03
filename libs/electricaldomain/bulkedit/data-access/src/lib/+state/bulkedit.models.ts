@@ -10,6 +10,7 @@ import {
 } from '@hcworkspace/electricaldomain/cable/data-access';
 import { CalculateCurrentRequest, LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import {
+  DiversityBreakdownByPhase,
   DistributionBoardOptions,
   ViewDistributionBoard,
 } from '@hcworkspace/electricaldomain/distributionboard/data-access';
@@ -756,6 +757,12 @@ export interface DisplayableViewDistributionBoard extends ViewDistributionBoard 
   displayableManualDiversity?: DisplayableManualDiversity | null;
 }
 
+export interface BulkEditDistributionBoardRow extends DisplayableViewDistributionBoard {
+  manualDiversityL1?: number | null;
+  manualDiversityL2?: number | null;
+  manualDiversityL3?: number | null;
+}
+
 export interface ApplyResponseForMultipleBoards {
   // General messages from the apply operation.
   messages: string[];
@@ -801,7 +808,7 @@ export interface BatchUpdateDistributionBoardsResponse {
 export interface ViewDistributionBoardPatch {
   connectionType?: ElectricalConnectionType | null;
   diversityMode?: string | null;
-  diversityBreakdownByPhase?: string | null;
+  diversityBreakdownByPhase?: DiversityBreakdownByPhase | string | null;
   demandThreshold?: number | null;
   noOfWays?: number | null;
 }

@@ -182,7 +182,11 @@
       "discriminator": "Typ",
       "id": "ID",
       "connectionType": "Verbindungstyp",
-      "noOfWays": "Anzahl der Wege"
+      "noOfWays": "Anzahl der Wege",
+      "manualDiversity": "Manuelle Diversität",
+      "manualDiversityL1": "L1",
+      "manualDiversityL2": "L2",
+      "manualDiversityL3": "L3"
     },
     "validation": {
       "numberOfWaysRange": "Anzahl der Wege muss zwischen 1 und 100 liegen."

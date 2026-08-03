@@ -35,6 +35,30 @@
     height: 48px;
   }
 
+  .manual-diversity-group-header .dx-datagrid-text-content {
+    justify-content: center;
+    text-align: center;
+    padding-right: 0;
+  }
+
+  .dx-header-row > td.manual-diversity-group-header::after {
+    content: none;
+    display: none;
+  }
+
+  .manual-diversity-group-header .dx-column-indicators {
+    display: none !important;
+  }
+
+  .manual-diversity-phase-header .dx-datagrid-text-content {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .dx-header-row > td.manual-diversity-phase-header {
+    background: #f1f5f9;
+  }
+
   .dx-header-row .dx-datagrid-text-content {
     white-space: nowrap;
     overflow: hidden;
