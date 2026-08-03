@@ -1,7 +1,8 @@
 import { ModelGridColumnDefinition } from './model-grid-column-definition';
-import { Injectable } from '@angular/core';
+import { DestroyRef, inject, Injectable } from '@angular/core';
 import { createGridOptions, createToolbarOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { map, take } from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
@@ -13,6 +14,8 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 })
 export class ModelGridConfig {
   options: MEPGridOptions;
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     private columnDefinitions: ModelGridColumnDefinition,
     private authenticateApi: AuthenticateApi,
@@ -30,7 +33,8 @@ export class ModelGridConfig {
     this.authenticateApi.userId$
       .pipe(
         take(1),
-        map((userId) => `models-grid-user-state-${userId}`)
+        map((userId) => `models-grid-user-state-${userId}`),
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((gridStorageKey) => {
         this.options.stateStoring!.storageKey = gridStorageKey;
