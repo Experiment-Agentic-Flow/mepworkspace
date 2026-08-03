@@ -6,6 +6,26 @@ import { Estimates } from './estimates';
 export interface IEstimateWithTakeoffItem {
   readonly estimate: IEstimate;
   readonly lineItem: IEstimateLineItem;
+  readonly lineItems: readonly IEstimateLineItem[];
+}
+
+export interface ITradeServiceTakeoffItemOptions {
+  readonly catalogNumber: string;
+  readonly count: number;
+  readonly continentCode: string;
+  readonly tradeDiscipline: string;
+  readonly takeoffCalls: number;
+}
+
+export interface ICreateEstimateWithTradeServiceItemOptions {
+  readonly estimateName: string;
+  readonly projectId: string;
+  readonly projectName: string;
+  readonly licenseId: string;
+  readonly customerForestId: string;
+  readonly industry: string;
+  readonly region: string;
+  readonly tradeServiceItem: ITradeServiceTakeoffItemOptions;
 }
 
 /**
@@ -27,19 +47,23 @@ export class EstimateWithTakeoffItem {
     this.topazDiscoveryBaseUrl = topazDiscoveryBaseUrl.replace(/\/$/, '');
   }
 
-  async createEstimateWithTradeServiceItem(
-    estimateName: string,
-    projectId: string,
-    projectName: string,
-    licenseId: string,
-    customerForestId: string,
-    industry: string,
-    region: string,
-    catalogNumber: string,
-    count: number,
-    continentCode: string = 'NA',
-    tradeDiscipline: string = 'Electrical'
-  ): Promise<IEstimateWithTakeoffItem> {
+  async createEstimateWithTradeServiceItem({
+    estimateName,
+    projectId,
+    projectName,
+    licenseId,
+    customerForestId,
+    industry,
+    region,
+    tradeServiceItem,
+  }: ICreateEstimateWithTradeServiceItemOptions): Promise<IEstimateWithTakeoffItem> {
+    const { catalogNumber, count, continentCode, tradeDiscipline, takeoffCalls } = tradeServiceItem;
+    if (!Number.isInteger(takeoffCalls) || takeoffCalls < 1) {
+      throw new Error(
+        `[EstimateWithTakeoffItem] takeoffCalls must be a positive integer. Received: ${JSON.stringify(takeoffCalls)}`
+      );
+    }
+
     const estimate = await this.estimatesApi.createEstimate(
       this.buildCreateEstimateRequest(
         estimateName,
@@ -52,15 +76,22 @@ export class EstimateWithTakeoffItem {
       )
     );
 
-    const lineItem = await this.takeoffTradeServiceItem(
-      estimate.id,
-      catalogNumber,
-      count,
-      continentCode,
-      tradeDiscipline
-    );
+    // Sequential by design: each call hits the same estimate's takeoff
+    // orchestrator, and firing them concurrently risks saga/version-conflict
+    // races on the shared estimate resource server-side.
+    const lineItems: IEstimateLineItem[] = [];
+    for (let i = 0; i < takeoffCalls; i++) {
+      const lineItem = await this.takeoffTradeServiceItem(
+        estimate.id,
+        catalogNumber,
+        count,
+        continentCode,
+        tradeDiscipline
+      );
+      lineItems.push(lineItem);
+    }
 
-    return { estimate, lineItem };
+    return { estimate, lineItem: lineItems[0], lineItems };
   }
 
   private async takeoffTradeServiceItem(

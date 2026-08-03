@@ -255,12 +255,23 @@ export class AuditTrailGridPage extends BasePage {
     fieldMap: Readonly<Record<string, string>>,
     opts?: {
       timeout?: number;
+      expectedRowCount?: number;
       extraInvariants?: Readonly<Record<string, string | number>>;
     }
   ): Promise<void> {
     if (!description || typeof description !== 'string') {
       throw new Error(
         `verifyRowWithFieldMap: description must be a non-empty string. Received: ${JSON.stringify(description)}`
+      );
+    }
+
+    if (
+      opts?.expectedRowCount !== undefined &&
+      (!Number.isInteger(opts.expectedRowCount) || opts.expectedRowCount < 1)
+    ) {
+      throw new Error(
+        `verifyRowWithFieldMap: expectedRowCount must be a positive integer when provided. ` +
+          `Received: ${JSON.stringify(opts.expectedRowCount)}`
       );
     }
 
@@ -309,11 +320,19 @@ export class AuditTrailGridPage extends BasePage {
 
     const timeout = opts?.timeout ?? 30_000;
 
-    await expect
-      .poll(async () => this.rowByDescription(description).count(), {
-        timeout,
-      })
-      .toBeGreaterThan(0);
+    if (opts?.expectedRowCount !== undefined) {
+      await expect
+        .poll(async () => this.rowByDescription(description).count(), {
+          timeout,
+        })
+        .toBe(opts.expectedRowCount);
+    } else {
+      await expect
+        .poll(async () => this.rowByDescription(description).count(), {
+          timeout,
+        })
+        .toBeGreaterThan(0);
+    }
 
     const textFields = Object.keys(expectedTextCells);
     const numericFields = Object.keys(expectedNumericCells);
@@ -340,6 +359,13 @@ export class AuditTrailGridPage extends BasePage {
         { timeout }
       )
       .toEqual(expected);
+
+    if (opts?.expectedRowCount !== undefined) {
+      if (opts.expectedRowCount === 1) {
+        await this.expectExactlyOneRow(description);
+      }
+      return;
+    }
 
     await this.expectExactlyOneRow(description);
   }
@@ -1362,6 +1388,23 @@ export class AuditTrailGridPage extends BasePage {
   }
 
   /**
+   * Select the first visible data row in the audit-trail grid.
+   *
+   * Useful in flows where duplicate descriptions are expected and the
+   * test intentionally targets the first rendered row.
+   */
+  async selectFirstRow(): Promise<void> {
+    const firstRow = this.grid.locator('.dx-data-row').first();
+    await expect(firstRow, {
+      message:
+        'Could not find any audit-trail data row to select. Ensure the ' +
+        'takeoff has completed and the grid has rendered rows first.',
+    }).toBeVisible({ timeout: 15_000 });
+
+    await firstRow.locator('.dx-command-select').first().click();
+  }
+
+  /**
    * Click the audit-trail grid's left-toolbar **Edit** button — opens
    * the Edit Takeoff Assembly modal for the currently-selected row.
    *
@@ -1442,6 +1485,10 @@ export class AuditTrailGridPage extends BasePage {
     opts?: {
       timeout?: number;
       expectedCount?: number;
+      expectedRowCount?: number;
+      expectedReplaceCount?: number;
+      normalizedOriginalDescription?: string;
+      auditRowsFetcher?: () => Promise<ReadonlyArray<Record<string, unknown>>>;
       extraInvariants?: Readonly<Record<string, string | number>>;
     }
   ): Promise<void> {
@@ -1459,15 +1506,86 @@ export class AuditTrailGridPage extends BasePage {
       ...(opts?.expectedCount !== undefined ? { count: opts.expectedCount } : {}),
     };
 
-    return this.verifyRowWithFieldMap(
+    await this.verifyRowWithFieldMap(
       String(description),
       (backendField) => payload[backendField],
       BACKEND_TO_GRID_FIELD_AFTER_REPLACE,
       {
         timeout: opts?.timeout,
+        expectedRowCount: opts?.expectedRowCount,
         extraInvariants: mergedExtraInvariants,
       }
     );
+
+    if (!opts?.auditRowsFetcher) return;
+
+    if (opts.expectedCount === undefined || !Number.isFinite(Number(opts.expectedCount))) {
+      throw new Error(
+        `verifyRowAfterReplace: expectedCount must be a finite number when auditRowsFetcher is provided. ` +
+          `Received: ${JSON.stringify(opts.expectedCount)}`
+      );
+    }
+
+    if (!opts.normalizedOriginalDescription || typeof opts.normalizedOriginalDescription !== 'string') {
+      throw new Error(
+        `verifyRowAfterReplace: normalizedOriginalDescription must be a non-empty string when auditRowsFetcher is provided. ` +
+          `Received: ${JSON.stringify(opts.normalizedOriginalDescription)}`
+      );
+    }
+
+    const expectedReplaceCount =
+      opts.expectedReplaceCount !== undefined ? opts.expectedReplaceCount : opts.expectedRowCount;
+
+    if (!Number.isInteger(expectedReplaceCount) || Number(expectedReplaceCount) < 1) {
+      throw new Error(
+        `verifyRowAfterReplace: expectedReplaceCount (or expectedRowCount) must be a positive integer when auditRowsFetcher is provided. ` +
+          `Received expectedReplaceCount=${JSON.stringify(opts.expectedReplaceCount)}, expectedRowCount=${JSON.stringify(
+            opts.expectedRowCount
+          )}`
+      );
+    }
+
+    const normalizedReplacementDescription = AuditTrailGridPage.normalizeCellText(String(description));
+
+    await expect
+      .poll(
+        async () => {
+          const rows = await opts.auditRowsFetcher!();
+
+          const replacedRows = rows.filter((item) => {
+            if (typeof item['itemDescription'] !== 'string') return false;
+            return (
+              AuditTrailGridPage.normalizeCellText(String(item['itemDescription'])) === normalizedReplacementDescription
+            );
+          });
+
+          const oldRows = rows.filter((item) => {
+            if (typeof item['itemDescription'] !== 'string') return false;
+            return (
+              AuditTrailGridPage.normalizeCellText(String(item['itemDescription'])) ===
+              opts.normalizedOriginalDescription
+            );
+          });
+
+          return {
+            replacedCount: replacedRows.length,
+            oldCount: oldRows.length,
+            allReplacedAreCountBased: replacedRows.every(
+              (r) =>
+                typeof r['measureType'] === 'string' &&
+                AuditTrailGridPage.normalizeCellText(String(r['measureType'])).toLowerCase().includes('count')
+            ),
+            allReplacedHaveExpectedCount: replacedRows.every((r) => Number(r['quantity']) === opts.expectedCount),
+          };
+        },
+        { timeout: opts.timeout ?? 30_000 }
+      )
+      .toEqual({
+        replacedCount: expectedReplaceCount,
+        oldCount: 0,
+        allReplacedAreCountBased: true,
+        allReplacedHaveExpectedCount: true,
+      });
   }
 
   async clickReplaceItem(): Promise<ReplaceItemPanelPage> {

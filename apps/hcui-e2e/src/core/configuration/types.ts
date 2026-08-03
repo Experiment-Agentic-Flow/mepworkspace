@@ -722,7 +722,7 @@ export interface IEnvironmentConfiguration {
    * Topaz Discovery API base URL (Trade Service / BuildingData catalog).
    * Defaults to `https://cloud.stage.api.trimblecloud.com/topaz/discovery`
    * when absent. Override in environment JSON for non-stage Trimble Cloud hosts.
-   * See `DEFAULT_TOPAZ_DISCOVERY_API_BASE_URL` in `fixtures/index.ts`.
+   * See `DEFAULT_TOPAZ_COMPONENT_DISCOVERY_BASE_URL` in `fixtures/index.ts`.
    */
   topazDiscoveryApiBaseUrl?: string;
   /**
@@ -868,9 +868,9 @@ export interface IEnvironmentConfiguration {
    * be swapped per environment JSON without touching spec source.
    *
    * Every field below is REQUIRED and validated as a non-blank string at
-   * config-load time (see `ConfigurationHelper.requireTestDataString`) —
-   * a missing key, a blank value, or a wrong JSON type (e.g. a bare
-   * number) throws immediately instead of silently resolving to `""` and
+   * config-load time (except `tradeServiceTakeoffCalls`, which must be a
+   * positive integer) — a missing key, a blank value, or a wrong JSON type
+   * throws immediately instead of silently resolving to a bad default and
    * failing later inside an unrelated spec.
    */
   testData: {
@@ -880,6 +880,12 @@ export interface IEnvironmentConfiguration {
     tradeServiceReplaceCatalogNumber: string;
     /** Catalog number of a length-based Trade Service item, e.g. "THHN-2-RED-STR-AL-1000R". */
     tradeServiceLengthCatalogNumber: string;
+    /** Topaz Discovery continent filter value for Trade Service search, e.g. "NA". */
+    tradeServiceTopazContinentCode: string;
+    /** Topaz Discovery trade-discipline filter value for Trade Service search, e.g. "Electrical". */
+    tradeServiceTopazTradeDiscipline: string;
+    /** Number of takeoff API calls used when seeding identical Trade Service rows, e.g. 2. */
+    tradeServiceTakeoffCalls: number;
     /** Description of a count-based Trimble Assembly, e.g. `1 x 15A S/P Switch (1/2" EMT)`. */
     trimbleAssemblyNameCount: string;
     /** Description of a length+count Trimble Assembly, e.g. `1 1/2" PVC in Slab - 3 #1 THHN Copper`. */
