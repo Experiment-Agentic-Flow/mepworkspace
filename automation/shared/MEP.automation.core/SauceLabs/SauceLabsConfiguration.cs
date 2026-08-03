@@ -14,6 +14,7 @@ namespace MEP.automation.core.SauceLabs
     public string Browser { get; set; }
     public string BrowserVersion { get; set; }
     public string PlatformName { get; set; }
+    public string BuildTag { get; set; }
     public SauceLabsCredentials SauceLabs { get; set; }
 
     private SauceLabsConfiguration()
@@ -31,6 +32,7 @@ namespace MEP.automation.core.SauceLabs
           .Build();
 
       string executionType = appExecConfig["ExecutionType"] ?? "local";
+      string buildTag = appExecConfig["SauceLabsBuildTag"] ?? "E2E";
       bool isAzureAppConfigEnabled = appExecConfig.GetValue<bool>("UseAzureAppConfig", false);
 
       // Get Azure configuration options
@@ -67,6 +69,7 @@ namespace MEP.automation.core.SauceLabs
       var config = new SauceLabsConfiguration();
       configRoot.GetSection("RunSettings").Bind(config);
       config.ExecutionType = executionType;
+      config.BuildTag = buildTag;
 
       if (config.ExecutionType?.ToLower() == "remote")
       {
