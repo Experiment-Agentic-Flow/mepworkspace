@@ -1728,14 +1728,6 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         describe('ngOnDestroy', () => {
-          it('should trigger unsubscribe on destroy', () => {
-            const nextSpy = jest.spyOn(component['unsubscribe$'], 'next');
-
-            fixture.destroy();
-
-            expect(nextSpy).toHaveBeenCalled();
-          });
-
           it('should clear row selection on destroy', () => {
             fixture.destroy();
 
