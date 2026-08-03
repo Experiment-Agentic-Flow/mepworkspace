@@ -58,6 +58,15 @@ import { QuantityTakeoffGridsNewRowManagementService } from '../../services/quan
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MergeTakeoffItemsButtonComponent } from '../merge-takeoff-items/merge-takeoff-items-button/merge-takeoff-items-button.component';
 
+// Mock afterNextRender to run callbacks synchronously in tests
+jest.mock('@angular/core', () => {
+  const actualModule = jest.requireActual('@angular/core');
+  return {
+    ...actualModule,
+    afterNextRender: (callback: () => void) => callback(),
+  };
+});
+
 jest.mock('jquery', () => {
   return {
     __esModule: true,
@@ -2834,7 +2843,7 @@ describe(TakeoffItemGridComponent.name, () => {
       fixture.detectChanges();
     });
 
-    it('should add new row when addTakeoffButton is clicked', fakeAsync(() => {
+    it('should add new row when addTakeoffButton is clicked', () => {
       const addButton = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'addTakeoffButton');
       component.itemsGrid = {
         dxGrid: {
@@ -2850,11 +2859,9 @@ describe(TakeoffItemGridComponent.name, () => {
 
       addButton.itemClicked({});
 
-      // Wait for setTimeout in addNewRowToGrid
-      tick(100);
-
+      // afterNextRender is mocked to run synchronously in tests
       expect(component.itemsGrid.dxGrid.instance.addRow).toHaveBeenCalled();
-    }));
+    });
 
     it('should scroll to top when addTakeoffButton is clicked', () => {
       const addButton = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'addTakeoffButton');
@@ -3208,12 +3215,11 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(component.itemsGrid.dxGrid.instance.isRowExpanded).toHaveBeenCalledWith('row-123');
       expect(component.itemsGrid.dxGrid.instance.expandRow).toHaveBeenCalledWith('row-123');
 
-      requestAnimationFrame(() => {
-        expect(quantityTakeoffGridsCoordinatorService.addElementToGrid).toHaveBeenCalledWith('row-123');
-      });
+      // afterNextRender is mocked to run synchronously in tests
+      expect(quantityTakeoffGridsCoordinatorService.addElementToGrid).toHaveBeenCalledWith('row-123');
     }));
 
-    it('should navigate to row and dispatch action, but NOT expand if already expanded', fakeAsync((done) => {
+    it('should navigate to row and dispatch action, but NOT expand if already expanded', fakeAsync(() => {
       // Arrange
       mockDxGridInstance();
       const quantityTakeoffGridsCoordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
@@ -3236,9 +3242,8 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(component.itemsGrid.dxGrid.instance.isRowExpanded).toHaveBeenCalledWith('row-123');
       expect(component.itemsGrid.dxGrid.instance.expandRow).not.toHaveBeenCalled();
 
-      requestAnimationFrame(() => {
-        expect(quantityTakeoffGridsCoordinatorService.addElementToGrid).toHaveBeenCalledWith('row-123');
-      });
+      // afterNextRender is mocked to run synchronously in tests
+      expect(quantityTakeoffGridsCoordinatorService.addElementToGrid).toHaveBeenCalledWith('row-123');
     }));
   });
 
@@ -3282,7 +3287,7 @@ describe(TakeoffItemGridComponent.name, () => {
       };
     });
 
-    it('should add new columns to grid options based on activatedDate after manage properties changes', (done) => {
+    it('should add new columns to grid options based on activatedDate after manage properties changes', () => {
       mockDxGridInstance();
 
       component.gridOptions = {
@@ -3298,18 +3303,16 @@ describe(TakeoffItemGridComponent.name, () => {
 
       takeoffManagerLoadedSuccessSubject.next({});
 
-      requestAnimationFrame(() => {
-        expect(component.gridOptions.columns).toHaveLength(3);
-        expect(component.gridOptions.columns).toEqual([
-          { dataField: 'existingColumn', name: 'existingColumn' },
-          { dataField: 'newColumn2', name: 'newColumn2' },
-          { dataField: 'newColumn1', name: 'newColumn1' },
-        ]);
-        done();
-      });
+      // afterNextRender is mocked to run synchronously in tests
+      expect(component.gridOptions.columns).toHaveLength(3);
+      expect(component.gridOptions.columns).toEqual([
+        { dataField: 'existingColumn', name: 'existingColumn' },
+        { dataField: 'newColumn2', name: 'newColumn2' },
+        { dataField: 'newColumn1', name: 'newColumn1' },
+      ]);
     });
 
-    it('should set default view after manage properties changes', (done) => {
+    it('should set default view after manage properties changes', () => {
       mockDxGridInstance();
       const spySetDefaultView = jest.spyOn(mepGridViewsApiService, 'setDefaultView');
 
@@ -3328,34 +3331,32 @@ describe(TakeoffItemGridComponent.name, () => {
 
       takeoffManagerLoadedSuccessSubject.next({});
 
-      requestAnimationFrame(() => {
-        const defaultView = spySetDefaultView.mock.calls[1][0];
-        expect(defaultView.gridConfig.columns[0]).toEqual(
-          expect.objectContaining({ dataField: 'productName,model1', name: 'productName,model1', visible: false })
-        );
-        expect(defaultView.gridConfig.columns[1]).toEqual(
-          expect.objectContaining({
-            dataField: 'another3DColumn1,model1',
-            name: 'another3DColumn1,model1',
-            visible: true,
-          })
-        );
-        expect(defaultView.gridConfig.columns[2]).toEqual(
-          expect.objectContaining({ dataField: 'anotherColumn', name: 'anotherColumn', visible: true })
-        );
+      // afterNextRender is mocked to run synchronously in tests
+      const defaultView = spySetDefaultView.mock.calls[1][0];
+      expect(defaultView.gridConfig.columns[0]).toEqual(
+        expect.objectContaining({ dataField: 'productName,model1', name: 'productName,model1', visible: false })
+      );
+      expect(defaultView.gridConfig.columns[1]).toEqual(
+        expect.objectContaining({
+          dataField: 'another3DColumn1,model1',
+          name: 'another3DColumn1,model1',
+          visible: true,
+        })
+      );
+      expect(defaultView.gridConfig.columns[2]).toEqual(
+        expect.objectContaining({ dataField: 'anotherColumn', name: 'anotherColumn', visible: true })
+      );
 
-        expect(defaultView.gridConfig.columns[3]).toEqual(
-          expect.objectContaining({
-            dataField: 'another3DColumn2,model1',
-            name: 'another3DColumn2,model1',
-            visible: true,
-          })
-        );
-        done();
-      });
+      expect(defaultView.gridConfig.columns[3]).toEqual(
+        expect.objectContaining({
+          dataField: 'another3DColumn2,model1',
+          name: 'another3DColumn2,model1',
+          visible: true,
+        })
+      );
     });
 
-    it('should set current grid state info after manage properties changes', (done) => {
+    it('should set current grid state info after manage properties changes', () => {
       mockDxGridInstance();
       const spySetCurrentGridState = jest.spyOn(quantityTakeoffManagerFacade, 'setCurrentGridState');
 
@@ -3380,45 +3381,43 @@ describe(TakeoffItemGridComponent.name, () => {
 
       takeoffManagerLoadedSuccessSubject.next(true);
 
-      requestAnimationFrame(() => {
-        const currentGridState = spySetCurrentGridState.mock.calls[0][0];
-        expect(currentGridState.columns[0]).toEqual(
-          expect.objectContaining({
-            dataField: 'productName,model1',
-            name: 'productName,model1',
-            visible: true,
-            visibleIndex: 0,
-          })
-        );
-        expect(currentGridState.columns[1]).toEqual(
-          expect.objectContaining({
-            dataField: 'anotherColumn',
-            name: 'anotherColumn',
-            visible: false,
-            visibleIndex: 1,
-          })
-        );
-        expect(currentGridState.columns[2]).toEqual(
-          expect.objectContaining({
-            dataField: 'another3DColumn1,model1',
-            name: 'another3DColumn1,model1',
-            visible: true,
-            visibleIndex: 2,
-          })
-        );
-        expect(currentGridState.columns[3]).toEqual(
-          expect.objectContaining({
-            dataField: 'another3DColumn2,model1',
-            name: 'another3DColumn2,model1',
-            visible: true,
-            visibleIndex: 3,
-          })
-        );
-        done();
-      });
+      // afterNextRender is mocked to run synchronously in tests
+      const currentGridState = spySetCurrentGridState.mock.calls[0][0];
+      expect(currentGridState.columns[0]).toEqual(
+        expect.objectContaining({
+          dataField: 'productName,model1',
+          name: 'productName,model1',
+          visible: true,
+          visibleIndex: 0,
+        })
+      );
+      expect(currentGridState.columns[1]).toEqual(
+        expect.objectContaining({
+          dataField: 'anotherColumn',
+          name: 'anotherColumn',
+          visible: false,
+          visibleIndex: 1,
+        })
+      );
+      expect(currentGridState.columns[2]).toEqual(
+        expect.objectContaining({
+          dataField: 'another3DColumn1,model1',
+          name: 'another3DColumn1,model1',
+          visible: true,
+          visibleIndex: 2,
+        })
+      );
+      expect(currentGridState.columns[3]).toEqual(
+        expect.objectContaining({
+          dataField: 'another3DColumn2,model1',
+          name: 'another3DColumn2,model1',
+          visible: true,
+          visibleIndex: 3,
+        })
+      );
     });
 
-    it('should refect current grid state info on grid after manage properties changes', (done) => {
+    it('should refect current grid state info on grid after manage properties changes', () => {
       mockDxGridInstance();
       const spyGridState = jest.spyOn(component.itemsGrid.dxGrid.instance, 'state');
 
@@ -3443,32 +3442,30 @@ describe(TakeoffItemGridComponent.name, () => {
 
       takeoffManagerLoadedSuccessSubject.next(true);
 
-      requestAnimationFrame(() => {
-        const currentGridState = spyGridState.mock.calls[0][0];
-        expect(currentGridState.columns[0]).toEqual(
-          expect.objectContaining({ dataField: 'productName,model1', name: 'productName,model1', visible: true })
-        );
-        expect(currentGridState.columns[1]).toEqual(
-          expect.objectContaining({ dataField: 'anotherColumn', name: 'anotherColumn', visible: false })
-        );
-        expect(currentGridState.columns[2]).toEqual(
-          expect.objectContaining({
-            dataField: 'another3DColumn1,model1',
-            name: 'another3DColumn1,model1',
-            visible: true,
-          })
-        );
-        expect(currentGridState.columns[3]).toEqual(
-          expect.objectContaining({
-            dataField: 'another3DColumn2,model1',
-            name: 'another3DColumn2,model1',
-            visible: true,
-          })
-        );
-        done();
-      });
+      // afterNextRender is mocked to run synchronously in tests
+      const currentGridState = spyGridState.mock.calls[0][0];
+      expect(currentGridState.columns[0]).toEqual(
+        expect.objectContaining({ dataField: 'productName,model1', name: 'productName,model1', visible: true })
+      );
+      expect(currentGridState.columns[1]).toEqual(
+        expect.objectContaining({ dataField: 'anotherColumn', name: 'anotherColumn', visible: false })
+      );
+      expect(currentGridState.columns[2]).toEqual(
+        expect.objectContaining({
+          dataField: 'another3DColumn1,model1',
+          name: 'another3DColumn1,model1',
+          visible: true,
+        })
+      );
+      expect(currentGridState.columns[3]).toEqual(
+        expect.objectContaining({
+          dataField: 'another3DColumn2,model1',
+          name: 'another3DColumn2,model1',
+          visible: true,
+        })
+      );
     });
-    it('should use getCustomPropertyColumnConfig for custom property columns when adding new columns', (done) => {
+    it('should use getCustomPropertyColumnConfig for custom property columns when adding new columns', () => {
       mockDxGridInstance();
 
       component.gridOptions = {
@@ -3489,17 +3486,15 @@ describe(TakeoffItemGridComponent.name, () => {
 
       takeoffManagerLoadedSuccessSubject.next({});
 
-      requestAnimationFrame(() => {
-        expect(gridConfig.getCustomPropertyColumnConfig).toHaveBeenCalledWith(
-          expect.objectContaining({ id: 'cp-001', propertyOrigin: PropertyOrigin.Custom })
-        );
-        expect(gridConfig.getPropertiesColumnConfiguration).not.toHaveBeenCalledWith('cp-001');
-        expect(component.gridOptions.columns).toHaveLength(2);
-        done();
-      });
+      // afterNextRender is mocked to run synchronously in tests
+      expect(gridConfig.getCustomPropertyColumnConfig).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'cp-001', propertyOrigin: PropertyOrigin.Custom })
+      );
+      expect(gridConfig.getPropertiesColumnConfiguration).not.toHaveBeenCalledWith('cp-001');
+      expect(component.gridOptions.columns).toHaveLength(2);
     });
 
-    it('should scroll grid to far right when scrollToEndAfterColumnUpdate is true', (done) => {
+    it('should scroll grid to far right when scrollToEndAfterColumnUpdate is true', () => {
       const scrollToSpy = jest.fn();
       component.itemsGrid = {
         dxGrid: {
@@ -3526,17 +3521,12 @@ describe(TakeoffItemGridComponent.name, () => {
 
       takeoffManagerLoadedSuccessSubject.next({});
 
-      // First rAF applies the state, second rAF scrolls
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          expect(scrollToSpy).toHaveBeenCalledWith({ left: 2000 });
-          expect(component['scrollToEndAfterColumnUpdate']).toBe(false);
-          done();
-        });
-      });
+      // afterNextRender is mocked to run synchronously in tests (state applied, then scroll)
+      expect(scrollToSpy).toHaveBeenCalledWith({ left: 2000 });
+      expect(component['scrollToEndAfterColumnUpdate']).toBe(false);
     });
 
-    it('should NOT scroll grid when scrollToEndAfterColumnUpdate is false', (done) => {
+    it('should NOT scroll grid when scrollToEndAfterColumnUpdate is false', () => {
       const scrollToSpy = jest.fn();
       component.itemsGrid = {
         dxGrid: {
@@ -3563,12 +3553,8 @@ describe(TakeoffItemGridComponent.name, () => {
 
       takeoffManagerLoadedSuccessSubject.next({});
 
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          expect(scrollToSpy).not.toHaveBeenCalled();
-          done();
-        });
-      });
+      // afterNextRender is mocked to run synchronously in tests
+      expect(scrollToSpy).not.toHaveBeenCalled();
     });
   });
 

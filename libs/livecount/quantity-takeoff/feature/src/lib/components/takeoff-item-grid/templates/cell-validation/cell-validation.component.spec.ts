@@ -20,6 +20,15 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../../../services/quantity-takeoff-grids-new-row-management.service';
 import { PropertyType as ModelPropertyType } from '@hcworkspace/livecount/models/model';
 
+// Mock afterNextRender to run callbacks synchronously in tests
+jest.mock('@angular/core', () => {
+  const actualModule = jest.requireActual('@angular/core');
+  return {
+    ...actualModule,
+    afterNextRender: (callback: () => void) => callback(),
+  };
+});
+
 describe('CellValidationComponent', () => {
   let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
   let quantityTakeoffGridsNewRowManagementService: QuantityTakeoffGridsNewRowManagementService;
@@ -323,7 +332,7 @@ describe('CellValidationComponent', () => {
       });
     });
 
-    it('should close edit cell after resetting property', (done) => {
+    it('should close edit cell after resetting property', () => {
       // Arrange
       const cellData = {
         component: mockGrid,
@@ -339,11 +348,8 @@ describe('CellValidationComponent', () => {
       // Act
       component.onRestoreButtonClick(cellData);
 
-      // Assert - closeEditCell is called in requestAnimationFrame
-      requestAnimationFrame(() => {
-        expect(mockGrid.closeEditCell).toHaveBeenCalled();
-        done();
-      });
+      // Assert - closeEditCell is called via afterNextRender (mocked synchronously)
+      expect(mockGrid.closeEditCell).toHaveBeenCalled();
     });
   });
 
@@ -357,7 +363,7 @@ describe('CellValidationComponent', () => {
       } as unknown as jest.Mocked<dxDataGrid>;
     });
 
-    it('should link annotation to count field when property type is Number', (done) => {
+    it('should link annotation to count field when property type is Number', () => {
       // Arrange
       const cellMock = {
         column: { name: 'count' },
@@ -376,13 +382,10 @@ describe('CellValidationComponent', () => {
         'count',
         QuantityAnnotationType.count
       );
-      requestAnimationFrame(() => {
-        expect(mockGrid.closeEditCell).toHaveBeenCalled();
-        done();
-      });
+      expect(mockGrid.closeEditCell).toHaveBeenCalled();
     });
 
-    it('should link annotation to length field when property type is LengthMeasure', (done) => {
+    it('should link annotation to length field when property type is LengthMeasure', () => {
       // Arrange
       const cellMock = {
         column: { name: 'length' },
@@ -401,13 +404,10 @@ describe('CellValidationComponent', () => {
         'length',
         QuantityAnnotationType.length
       );
-      requestAnimationFrame(() => {
-        expect(mockGrid.closeEditCell).toHaveBeenCalled();
-        done();
-      });
+      expect(mockGrid.closeEditCell).toHaveBeenCalled();
     });
 
-    it('should link annotation to area field when property type is AreaMeasure', (done) => {
+    it('should link annotation to area field when property type is AreaMeasure', () => {
       // Arrange
       const cellMock = {
         column: { name: 'area' },
@@ -426,13 +426,10 @@ describe('CellValidationComponent', () => {
         'area',
         QuantityAnnotationType.area
       );
-      requestAnimationFrame(() => {
-        expect(mockGrid.closeEditCell).toHaveBeenCalled();
-        done();
-      });
+      expect(mockGrid.closeEditCell).toHaveBeenCalled();
     });
 
-    it('should link annotation to count field when property type is Count', (done) => {
+    it('should link annotation to count field when property type is Count', () => {
       // Arrange
       const cellMock = {
         column: { name: 'cp-count' },
@@ -451,13 +448,10 @@ describe('CellValidationComponent', () => {
         'cp-count',
         QuantityAnnotationType.count
       );
-      requestAnimationFrame(() => {
-        expect(mockGrid.closeEditCell).toHaveBeenCalled();
-        done();
-      });
+      expect(mockGrid.closeEditCell).toHaveBeenCalled();
     });
 
-    it('should default to count annotation type for unsupported property types', (done) => {
+    it('should default to count annotation type for unsupported property types', () => {
       // Arrange
       const cellMock = {
         column: { name: 'customField' },
@@ -476,10 +470,7 @@ describe('CellValidationComponent', () => {
         'customField',
         QuantityAnnotationType.count
       );
-      requestAnimationFrame(() => {
-        expect(mockGrid.closeEditCell).toHaveBeenCalled();
-        done();
-      });
+      expect(mockGrid.closeEditCell).toHaveBeenCalled();
     });
   });
 
