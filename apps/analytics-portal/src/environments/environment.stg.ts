@@ -16,11 +16,6 @@
  * Trimble Inc.
  */
 
-// The file contents for the current environment will overwrite these during build.
-// The build system defaults to the dev environment which uses `environment.ts`, but if you do
-// `ng build --env=prod` then `environment.prod.ts` will be used instead.
-// The list of which env maps to which file can be found in `.angular-cli.json`.
-
 export const environment = {
   // General App Settings
   appName: 'Construction Analytics',
@@ -69,7 +64,7 @@ export const environment = {
   userVersionUrl: 'https://stg-analyticsuserservice.mepdevelopment.net/Service/Health',
   reportsVersionUrl: 'https://stg-analyticsreportservice.mepdevelopment.net/connected/ping',
 
-  //Profile Service Trns
+  // Profile Service TRNs
   acceptedConsentTrn: 'trn:profiles:consents:062ccbaf-28de-49ef-9f94-a5c0b5f29e96',
   rejectedConsentTrn: 'trn:profiles:consents:afc35286-9053-4edf-9eb5-678bfd9ec52e',
 
@@ -79,7 +74,6 @@ export const environment = {
   emailToAddress: 'analytics-testing-ug@trimble.com',
   supportEmailAddress: 'analytics@trimble.com',
 
-  // 3rd Party Keys
   gainsightTagKey: 'AP-M7YDAYZDRIWI-2-2',
   googleAnalyticsKey: 'G-0YCV9FRF5L',
   logRocketKey: '60xrnx/trimble-analytics-stage',
@@ -129,7 +123,6 @@ export const environment = {
       sellerMap: 'be4f9a92-acdf-42d1-be69-c29195d7d744',
       contractorPrioritization: 'eb76e353-19e1-4b05-b6a7-ef3c5c2c2f58',
       sxQuoteAndOrderSupport: 'cf95a459-32e8-4a39-8020-5671b19cf6fd',
-      //fergusonBuildableContent : 'e3bfbda0-d66c-4e7e-9ea0-f266b90b051a'
     },
   },
 };

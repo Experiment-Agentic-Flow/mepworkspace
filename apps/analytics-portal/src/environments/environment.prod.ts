@@ -65,7 +65,7 @@ export const environment = {
   userVersionUrl: 'https://analyticsuserservice.trimbleplatform.net/Service/Health',
   reportsVersionUrl: 'https://analyticsreportservice.trimbleplatform.net/connected/ping',
 
-  //Profile Service Trns
+  // Profile Service TRNs
   acceptedConsentTrn: 'trn:profiles:consents:eea6379d-c800-4959-8f4b-0972d0e5aab5',
   rejectedConsentTrn: 'trn:profiles:consents:4cc39e9b-c8d8-494d-965c-9d6413dfccab',
 
@@ -75,7 +75,6 @@ export const environment = {
   emailToAddress: 'analytics@trimble.com',
   supportEmailAddress: 'analytics@trimble.com',
 
-  // 3rd Party Keys
   gainsightTagKey: 'AP-M7YDAYZDRIWI-2',
   googleAnalyticsKey: 'G-K0HB39XR85',
   logRocketKey: '60xrnx/trimble-analytics-prod',
@@ -125,7 +124,6 @@ export const environment = {
       sellerMap: 'a46d3c4d-ee21-43df-90d2-75d68175bfb0',
       contractorPrioritization: '028d5a74-4502-4d73-a361-6e8c1a4fadd7',
       sxQuoteAndOrderSupport: 'ae7c8693-2c31-4e22-82b6-9ef950d86da9',
-      //fergusonBuildableContent : '695619cc-9d08-4cec-b65e-01ea9506761c'
     },
   },
 };

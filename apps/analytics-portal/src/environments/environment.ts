@@ -33,7 +33,6 @@ export const environment = {
   // Authorization
   // eslint-disable-next-line max-len
   authenticationUrl: 'https://stg-services.trimbleplatform.ninja',
-  clientSecret: '973fc82caf494e98a65bc1e97bdcb256',
   tidUrl: 'https://stage.id.trimblecloud.com',
   clientId: '89128a2d-18ed-44eb-a39d-b6a64d6b4e96',
   productId: '06c38575-9ed9-4bbe-b575-4dc63cf56851',
@@ -51,57 +50,32 @@ export const environment = {
   // Feature override flags
   showContactsFeature: true,
 
-  /*
-   * =====================================================================================================
-   * NOTE: Only select one set of web service URLs when debugging
-   * =====================================================================================================
-   */
-
-  // Web Service Urls (When running services on localhast)
-  // reportServiceUrl: 'http://localhost:2502/',
-  // notificationServiceUrl: 'https://localhost:19883/',
-  // userServiceUrl: 'https://localhost:15931/userservice/',
-  // customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list'
-
-  // Web Service Urls (Dev Environment)
+  // Web Service Urls
   reportServiceUrl: 'https://cloud.dev.api.trimblecloud.com/constructionanalytics/ReportService/v1/',
   userServiceUrl: 'https://cloud.dev.api.trimblecloud.com/constructionanalytics/UserService/v1/',
   notificationServiceUrl: 'https://cloud.dev.api.trimblecloud.com/constructionanalytics/NotificationService/v1/',
   customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list',
   profilesBaseUrl: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0',
 
-  /*
-   * =====================================================================================================
-   * NOTE: Only select one set of versions when debugging (Use the same environment as web services above)
-   * =====================================================================================================
-   */
-
-  // Version URLs (Localhost)
-  // portalVersionUrl: 'http://localhost:4200/assets/data/version.json',
-  // notificationVersionUrl: 'http://localhost:4200/assets/data/notificationVersion.json',
-  // userVersionUrl: 'http://localhost:4200/assets/data/userVersion.json',
-  // reportsVersionUrl: 'http://localhost:4200/assets/data/reportsVersion.json',
-
-  // Version URLs (Dev Environment)
+  // Version URLs
   portalVersionUrl: 'https://dev-analyticsportal.mepdevelopment.net/version.json',
   notificationVersionUrl: 'https://dev-analyticsnotificationservice.mepdevelopment.net/Service/Health',
   userVersionUrl: 'https://dev-analyticsuserservice.mepdevelopment.net/Service/Health',
   reportsVersionUrl: 'https://dev-analyticsreportservice.mepdevelopment.net/connected/ping',
 
-  //Profile Service Trns
+  // Profile Service TRNs
   acceptedConsentTrn: 'trn:profiles:consents:c4aca45e-38f6-422a-adf0-06b92b384741',
   rejectedConsentTrn: 'trn:profiles:consents:afc35286-9053-4edf-9eb5-678bfd9ec52e',
 
   // Email Settings
-  emailApiUrl: 'http://localhost:49762/Email',
+  emailApiUrl: 'https://dev-analyticscoreservice.mepdevelopment.net/Email',
   emailFromAddress: 'noreply@trimble.com',
   emailToAddress: 'analytics-testing-ug@trimble.com',
   supportEmailAddress: 'analytics@trimble.com',
 
-  // 3rd Party Keys
-  gainsightTagKey: 'AP-M7YDAYZDRIWI-2-4',
-  googleAnalyticsKey: 'G-ZV86L8TLC2',
-  logRocketKey: '60xrnx/trimble-analytics',
+  gainsightTagKey: '',
+  googleAnalyticsKey: '',
+  logRocketKey: '',
 
   // Report IDs for Home Components
 
@@ -149,7 +123,6 @@ export const environment = {
       sellerMap: 'f2b11782-d022-4c3b-8ffc-50a1f717d06d',
       contractorPrioritization: '3eac81b8-130c-4752-a482-06668ddc9264',
       sxQuoteAndOrderSupport: '38fd17cd-71a2-4306-ae79-4fec2135a98f',
-      //fergusonBuildableContent : '88b37a54-c1eb-4fbf-aa5d-a45a82d74db6'
     },
   },
 };

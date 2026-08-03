@@ -33,7 +33,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { HelpComponent } from './help/help.component';
 import { HomeComponent } from './home/home.component';
-import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { HttpClientModule, HttpClientXsrfModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { PageNotFoundComponent } from './shared/page-not-found/page-not-found.component';
 import { PaginationModule } from 'ngx-bootstrap/pagination';
@@ -118,9 +118,6 @@ import { CustomerSelectComponent } from './reports/contractor/customer-select.co
     AlertsComponent,
     AlertSetupComponent,
     AlertsReportComponent,
-    // ForecastComponent,
-    // ForecastSelectionComponent,
-    // ForecastReportComponent,
   ],
   imports: [
     AccordionModule.forRoot(),
@@ -138,6 +135,7 @@ import { CustomerSelectComponent } from './reports/contractor/customer-select.co
     FormsModule,
     NgSelectModule,
     HttpClientModule,
+    HttpClientXsrfModule.withOptions({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
     ModalModule,
     PaginationModule.forRoot(),
     PopoverModule.forRoot(),
