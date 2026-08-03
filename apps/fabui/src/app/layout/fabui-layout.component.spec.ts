@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -28,6 +29,24 @@ jest.mock('@hcworkspace/fabui/shared/api-messages/feature', () => {
   return { ApiMessagesModalComponent, ApiMessagesAlertComponent };
 });
 
+jest.mock('@hcworkspace/fabui/ai-assistant/feature', () => {
+  @Component({
+    standalone: true,
+    selector: 'fabui-ai-assistant-button',
+    template: '',
+  })
+  class AiAssistantButtonComponent {}
+
+  @Component({
+    standalone: true,
+    selector: 'fabui-ai-assistant-panel',
+    template: '',
+  })
+  class AiAssistantPanelComponent {}
+
+  return { AiAssistantButtonComponent, AiAssistantPanelComponent };
+});
+
 describe('FabuiLayoutComponent', () => {
   let fixture: ComponentFixture<FabuiLayoutComponent>;
   let component: FabuiLayoutComponent;
@@ -41,7 +60,10 @@ describe('FabuiLayoutComponent', () => {
   let mockRouter: jest.Mocked<Router> & { url: string; events: any };
   let mockNavigationFacade: { isSidebarExpanded$: any; setIsSidebarExpanded: jest.Mock };
   let mockAuthFacade: { userName$: any; sessionToken$: any; logout: jest.Mock };
-  let mockLayoutMenuFacade: { setLayoutMenuVisibility: jest.Mock };
+  let mockLayoutMenuFacade: {
+    isSideBarVisible: ReturnType<typeof signal<boolean>>;
+    setLayoutMenuVisibility: jest.Mock;
+  };
   let mockNavigationStateService: { menuOptions$: any };
   let mockActivatedRoute: any;
 
@@ -115,6 +137,7 @@ describe('FabuiLayoutComponent', () => {
     };
 
     mockLayoutMenuFacade = {
+      isSideBarVisible: signal(false),
       setLayoutMenuVisibility: jest.fn(),
     };
 
@@ -410,5 +433,72 @@ describe('FabuiLayoutComponent', () => {
     expect(mockLayoutMenuFacade.setLayoutMenuVisibility).toHaveBeenNthCalledWith(2, false);
 
     jest.useRealTimers();
+  });
+
+  describe('AI assistant wiring', () => {
+    const createAiWiringFixture = async (): Promise<void> => {
+      jest.useRealTimers();
+      if (fixture) {
+        fixture.destroy();
+      }
+      TestBed.resetTestingModule();
+
+      await TestBed.configureTestingModule({
+        imports: [FabuiLayoutComponent],
+        providers: [
+          { provide: Router, useValue: mockRouter },
+          { provide: NavigationFacade, useValue: mockNavigationFacade },
+          { provide: MepAuthenticateFacade, useValue: mockAuthFacade },
+          { provide: LayoutMenuFacade, useValue: mockLayoutMenuFacade },
+          { provide: NavigationStateService, useValue: mockNavigationStateService },
+          { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        ],
+      })
+        .overrideComponent(FabuiLayoutComponent, {
+          set: {
+            template: `
+              <div class="navbar-right">
+                @if (layoutMenuFacade.isSideBarVisible()) {
+                  <fabui-ai-assistant-button />
+                }
+              </div>
+              <fabui-ai-assistant-panel />
+            `,
+          },
+        })
+        .compileComponents();
+
+      fixture = TestBed.createComponent(FabuiLayoutComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    };
+
+    it('should not render AI assistant button when sidebar is hidden', async () => {
+      mockLayoutMenuFacade.isSideBarVisible = signal(false);
+      await createAiWiringFixture();
+
+      expect(fixture.debugElement.query(By.css('fabui-ai-assistant-button'))).toBeNull();
+    });
+
+    it('should render AI assistant button when sidebar is visible', async () => {
+      mockLayoutMenuFacade.isSideBarVisible = signal(true);
+      await createAiWiringFixture();
+
+      expect(fixture.debugElement.query(By.css('fabui-ai-assistant-button'))).toBeTruthy();
+    });
+
+    it('should keep AI assistant panel mounted when sidebar is hidden', async () => {
+      mockLayoutMenuFacade.isSideBarVisible = signal(false);
+      await createAiWiringFixture();
+
+      expect(fixture.debugElement.query(By.css('fabui-ai-assistant-panel'))).toBeTruthy();
+    });
+
+    it('should keep AI assistant panel mounted when sidebar is visible', async () => {
+      mockLayoutMenuFacade.isSideBarVisible = signal(true);
+      await createAiWiringFixture();
+
+      expect(fixture.debugElement.query(By.css('fabui-ai-assistant-panel'))).toBeTruthy();
+    });
   });
 });

@@ -11,6 +11,7 @@ import {
   RouterModule,
 } from '@angular/router';
 import { ApiMessagesAlertComponent, ApiMessagesModalComponent } from '@hcworkspace/fabui/shared/api-messages/feature';
+import { AiAssistantButtonComponent, AiAssistantPanelComponent } from '@hcworkspace/fabui/ai-assistant/feature';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -41,7 +42,15 @@ const MEP_AUTHENTICATE_LOCAL_STORAGE_KEY = 'mepauthenticate';
 @Component({
   selector: 'fabui-layout',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslocoModule, ApiMessagesModalComponent, ApiMessagesAlertComponent],
+  imports: [
+    CommonModule,
+    RouterModule,
+    TranslocoModule,
+    ApiMessagesModalComponent,
+    ApiMessagesAlertComponent,
+    AiAssistantButtonComponent,
+    AiAssistantPanelComponent,
+  ],
   templateUrl: './fabui-layout.component.html',
   styleUrls: ['./fabui-layout.component.scss'],
 })

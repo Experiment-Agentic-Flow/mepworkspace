@@ -193,8 +193,18 @@ describe('AppComponent', () => {
     expect(hideSpinnerSpy).toHaveBeenCalled();
   });
 
-  it('should decode token and call setUserCard', () => {
+  it('should decode token and call setUserCard(email property is an array)', () => {
     const claims = { picture: 'img.png', email: ['a@b.com'], name: 'John Doe' };
+    (jwt_decode as jest.Mock).mockReturnValue(claims);
+    const setUserCardSpy = jest.spyOn(component as any, 'setUserCard');
+
+    component.ngOnInit?.();
+
+    expect(setUserCardSpy).toHaveBeenCalledWith('img.png', 'a@b.com', 'John Doe');
+  });
+
+  it('should decode token and call setUserCard(email property is a string)', () => {
+    const claims = { picture: 'img.png', email: 'a@b.com', name: 'John Doe' };
     (jwt_decode as jest.Mock).mockReturnValue(claims);
     const setUserCardSpy = jest.spyOn(component as any, 'setUserCard');
 
