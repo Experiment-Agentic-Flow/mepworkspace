@@ -1,3 +1,4 @@
+using System.Threading;
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.AutomatedTakeoff;
 using MEP.automation.core.Pages;
@@ -97,6 +98,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _drawingsPage.ClickAutomatedTakeoffButton();
+      Thread.Sleep(500); // wait for popup opening animation to end
       _automatedTakeoffHelper.RunAutomatedTakeoffProcessFromDrawingsPage();
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();

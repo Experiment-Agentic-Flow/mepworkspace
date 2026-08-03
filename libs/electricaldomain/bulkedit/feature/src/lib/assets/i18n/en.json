@@ -181,7 +181,11 @@
       "description": "Description",
       "connectionType": "Connection Type",
       "id": "ID",
-      "noOfWays": "Number of Ways"
+      "noOfWays": "Number of Ways",
+      "manualDiversity": "Manual Diversity",
+      "manualDiversityL1": "L1",
+      "manualDiversityL2": "L2",
+      "manualDiversityL3": "L3"
     },
     "validation": {
       "numberOfWaysRange": "Number of Ways must be between 1 and 100."

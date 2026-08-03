@@ -317,6 +317,31 @@ describe('TransitionComponent', () => {
     expect(navigateSpy).toHaveBeenCalledWith([`/${AdminAssistPortalRoutes.Home}`]);
   }));
 
+  it('should navigate to home page if the token didn\'t expire', fakeAsync(() => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    const router = TestBed.inject(Router);
+
+    const navigateSpy = jest.spyOn(router, 'navigate');
+
+    mepAuthenticateFacade.validAuthentication$ = of(true);
+
+    createComponent().window = <any>{
+      location: {
+        _href: 'http://localhost/curentUrl/?automation=true',
+        get href() {
+          return this._href;
+        },
+        set href(value: string) {
+          this._href = value;
+        },
+      },
+    };
+
+    tick(100);
+
+    expect(navigateSpy).toHaveBeenCalledWith([`/${AdminAssistPortalRoutes.Home}`]);
+  }));
+
   it('should call authenticatedLogin in order to refresh token and navigate to login page if user is not an internal one', fakeAsync(() => {
     const stateService = TestBed.inject(StateService);
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);

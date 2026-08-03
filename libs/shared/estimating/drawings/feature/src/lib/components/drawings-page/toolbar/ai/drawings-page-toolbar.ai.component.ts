@@ -29,7 +29,7 @@ import { AutomateSearchCategoryComponent } from '../../../automate-search-catego
       <dx-popup
         id="runAIForSelectedDrawingsPopup"
         [visible]="true"
-        [width]="'440px'"
+        [width]="'auto'"
         [height]="'auto'"
         [dragEnabled]="false"
         [showCloseButton]="false"

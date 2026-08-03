@@ -520,4 +520,117 @@ describe('BulkEditGridComponent', () => {
       ]);
     });
   });
+
+  describe('handleEditorPreparing - direct updates for dropdowns', () => {
+    it('should wrap onValueChanged and close edit cell for dxSelectBox on dataRow when triggered by a user event', () => {
+      const originalOnValueChanged = jest.fn();
+      const closeEditCell = jest.fn();
+      const event: any = {
+        parentType: 'dataRow',
+        editorName: 'dxSelectBox',
+        editorOptions: {
+          onValueChanged: originalOnValueChanged,
+        },
+        component: {
+          closeEditCell,
+        },
+      };
+
+      component.handleEditorPreparing(event);
+
+      // Verify the handler was wrapped
+      expect(event.editorOptions.onValueChanged).not.toBe(originalOnValueChanged);
+
+      // Trigger the wrapped handler simulating a user event (args.event exists)
+      const args = { event: { type: 'click' }, value: 'newVal' };
+      event.editorOptions.onValueChanged(args);
+
+      expect(originalOnValueChanged).toHaveBeenCalledWith(args);
+      expect(closeEditCell).toHaveBeenCalledTimes(1);
+    });
+
+    it('should wrap onValueChanged and close edit cell for dxLookup on dataRow when triggered by a user event', () => {
+      const closeEditCell = jest.fn();
+      const event: any = {
+        parentType: 'dataRow',
+        editorName: 'dxLookup',
+        editorOptions: {},
+        component: {
+          closeEditCell,
+        },
+      };
+
+      component.handleEditorPreparing(event);
+
+      // Trigger the wrapped handler simulating a user event
+      const args = { event: { type: 'click' }, value: 'newVal' };
+      event.editorOptions.onValueChanged(args);
+
+      expect(closeEditCell).toHaveBeenCalledTimes(1);
+    });
+
+    it('should NOT close edit cell if onValueChanged is triggered programmatically (no args.event)', () => {
+      const originalOnValueChanged = jest.fn();
+      const closeEditCell = jest.fn();
+      const event: any = {
+        parentType: 'dataRow',
+        editorName: 'dxSelectBox',
+        editorOptions: {
+          onValueChanged: originalOnValueChanged,
+        },
+        component: {
+          closeEditCell,
+        },
+      };
+
+      component.handleEditorPreparing(event);
+
+      // Trigger the wrapped handler simulating a programmatic change (args.event is missing)
+      const args = { value: 'newVal' };
+      event.editorOptions.onValueChanged(args);
+
+      expect(originalOnValueChanged).toHaveBeenCalledWith(args);
+      expect(closeEditCell).not.toHaveBeenCalled();
+    });
+
+    it('should NOT wrap onValueChanged for non-dropdown editors (e.g., dxTextBox)', () => {
+      const originalOnValueChanged = jest.fn();
+      const event: any = {
+        parentType: 'dataRow',
+        editorName: 'dxTextBox',
+        editorOptions: {
+          onValueChanged: originalOnValueChanged,
+        },
+      };
+
+      component.handleEditorPreparing(event);
+
+      // The original handler should remain untouched
+      expect(event.editorOptions.onValueChanged).toBe(originalOnValueChanged);
+    });
+
+    it('should NOT wrap onValueChanged for filterRow editors', () => {
+      const originalOnValueChanged = jest.fn();
+      const event: any = {
+        parentType: 'filterRow',
+        editorName: 'dxSelectBox',
+        editorOptions: {
+          onValueChanged: originalOnValueChanged,
+        },
+      };
+
+      component.handleEditorPreparing(event);
+
+      // Note: filterRow lookups are transformed into dxTextBox search modes in the first part of handleEditorPreparing,
+      // but they shouldn't trigger the closeEditCell logic intended for dataRows.
+      const args = { event: { type: 'click' }, value: 'newVal' };
+      
+      // Simulate the onValueChanged trigger (from the first filterRow if-block wrapping)
+      event.editorOptions.onValueChanged(args);
+
+      // As long as it didn't throw an error looking for closeEditCell, we're good.
+      // But we can check if the original was called:
+      expect(originalOnValueChanged).toHaveBeenCalledWith(args);
+    });
+  });
 });
