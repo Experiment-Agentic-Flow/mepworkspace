@@ -19,7 +19,6 @@ import { StorageService } from './storage.service';
 import { UserService } from './user.service';
 import { MockProfilesService, ProfilesService, DataSharingConfig } from '@hcworkspace/analytics-portal/data-sharing';
 
-// Add a mock for DataSharingConfig
 const mockDataSharingConfig = {
   apiUrl: 'http://test-url',
   appName: 'test-app',
@@ -137,10 +136,10 @@ describe('IdentityService', () => {
 
     service.refreshAcessToken();
 
-    // eslint-disable-next-line max-len
     expect(postSpy).toHaveBeenCalledWith(
-      `${environment.authenticationUrl}/authentications/v3/Authentication/refresh/testAccessToken`,
-      {}
+      `${environment.authenticationUrl}/authentications/v3/Authentication/refresh`,
+      {},
+      { headers: { Authorization: `Bearer testAccessToken` } }
     );
     expect(setAccessTokenSpy).toHaveBeenCalledWith('testAccessToken');
     expect(setIsAuthenticatedSpy).toHaveBeenCalledWith(true);

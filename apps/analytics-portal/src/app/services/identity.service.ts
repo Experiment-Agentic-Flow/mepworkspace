@@ -83,22 +83,14 @@ export class IdentityService {
       accountId: accountNumber,
       coreFeature: 'FEA-CONANYLT-PREM',
       deviceId: 0,
-      licenseType: 1, //emsNamed
+      licenseType: 1,
     } as LicenseRequestModel;
 
     return this.checkOutLicense(licenseRequest).pipe(
-      // bcs i assume we'll look at skus im disabling the lint
       // eslint-disable-next-line arrow-body-style
       map(
-        (res) => {
+        (_res) => {
           return true;
-          //dont need sku check rn?
-          // if(res.sku in []){
-          //   return true;
-          // }
-          // else{
-          //   return false;
-          // }
         },
         (error) => {
           if (error.status in [401, 404]) {
@@ -135,7 +127,6 @@ export class IdentityService {
   public async setUser(res: AuthExchangeResponseModel) {
     let personaOverride = '';
     if (this.storageService.getRedirectUrl().indexOf('/contractor/') >= 0) {
-      // treat all workcenter users as contractors
       personaOverride = CustomerRole.contractor;
     }
     this.userService.getUserProfile(personaOverride).subscribe(
@@ -165,9 +156,6 @@ export class IdentityService {
   }
 
   public async addCustomerIdClaims(parentCustomer: CustomerModel, childCustomer: CustomerModel, login = false) {
-    // if(this.stateService.currentUser.customerId === -1){
-    //   this.logout();
-    // }
     const claims = [
       {
         type: ClaimType.parentCustomerId,
@@ -185,23 +173,16 @@ export class IdentityService {
       this.userService.addClaim(claims).subscribe(
         (session: AuthorizationSession) => {
           if (session !== null) {
-            //do not override this.stateService.idToken with Token value from session object.
-            //session.Token is jwtToken after customclaim is added
+            // session.accessToken is the JWT after custom claims are applied; do not replace idToken here.
             this.stateService.setAccessToken(session.accessToken);
-            //this.stateService.setIdToken(session.token);
             this.stateService.setTokenTimeout(moment(session.expires));
-            //set effective child
             this.stateService.setEffectiveChildCustomer(childCustomer);
 
-            // Internal users
             if (this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()) {
-              // save external customer choices
               this.stateService.setEffectiveParentCustomer(parentCustomer);
-              // Save role
               this.storageService.setReportRoleChoice(this.stateService.effectiveRole);
             }
 
-            // We save parent for external users as well to validate
             this.storageService.setParentCustomer(
               this.stateService.effectiveParentCustomer.id.toString(),
               this.stateService.effectiveParentCustomer.name
@@ -230,16 +211,7 @@ export class IdentityService {
   }
 
   public async initializeUser(res: AuthExchangeResponseModel) {
-    // Check if User has set their Data Sharing Preference
-    // const userRelationsList = await this.getUserRelationsList();
-    // const dataSharingPreference = this.profilesService.accepted(userRelationsList);
-    // this.stateService.setDataSharingAccepted(dataSharingPreference);
-    // if( dataSharingPreference === null  && !this.storageService.getRedirectUrl().includes('data-sharing')) {
-    //   const navigateToRedirectUrl = this.navigateToRedirectUrl.bind(this);
-    //   this.dataSharingService.setUpDataSharingModal(false, false, navigateToRedirectUrl);
-    // } else {
     this.navigateToRedirectUrl();
-    // }
     this.stateService.setIsAuthenticated(true);
     this.stateService.setHasValidToken(true);
     this.stateService.setTokenTimeout(moment(res.expires));
@@ -288,7 +260,6 @@ export class IdentityService {
     user.loginCount = 1;
 
     if (this.storageService.getRedirectUrl().indexOf('contractor') > 0) {
-      // treat all workcenter users as contractors
       return this.userService.postUserViewModel(user, CustomerRole.contractor);
     }
     return this.userService.postUserViewModel(user);
@@ -313,8 +284,9 @@ export class IdentityService {
   public refreshAcessToken(callback: any = null): void {
     this.http
       .post<AuthExchangeResponseModel>(
-        `${environment.authenticationUrl}/authentications/v3/Authentication/refresh/${this.stateService.accessToken}`,
-        {}
+        `${environment.authenticationUrl}/authentications/v3/Authentication/refresh`,
+        {},
+        { headers: { Authorization: `Bearer ${this.stateService.accessToken}` } }
       )
       .subscribe(
         (res) => {
@@ -350,7 +322,7 @@ export class IdentityService {
     }
     if (this.stateService.currentUser === null || this.stateService.currentUser.customerId < 0) {
       if (this.storageService.getRedirectUrl().indexOf('contractor') > 0) {
-        // we don't want to log out unlicensed users coming from Work Center
+        // Unlicensed WorkCenter users are permitted to proceed without a full logout.
         this.stateService.setContractorLicense(false);
         return false;
       } else {

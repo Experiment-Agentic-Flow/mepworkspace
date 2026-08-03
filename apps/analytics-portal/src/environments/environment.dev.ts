@@ -50,7 +50,6 @@ export const environment = {
   showContactsFeature: true,
 
   // Web Service Urls
-  // change to API Gateway
   reportServiceUrl: 'https://cloud.dev.api.trimblecloud.com/constructionanalytics/ReportService/v1/',
   notificationServiceUrl: 'https://cloud.dev.api.trimblecloud.com/constructionanalytics/NotificationService/v1/',
   userServiceUrl: 'https://cloud.dev.api.trimblecloud.com/constructionanalytics/UserService/v1/',
@@ -66,7 +65,7 @@ export const environment = {
   userVersionUrl: 'https://dev-analyticsuserservice.mepdevelopment.net/Service/Health',
   reportsVersionUrl: 'https://dev-analyticsreportservice.mepdevelopment.net/connected/ping',
 
-  //Profile Service Trns
+  // Profile Service TRNs
   acceptedConsentTrn: 'trn:profiles:consents:c4aca45e-38f6-422a-adf0-06b92b384741',
   rejectedConsentTrn: 'trn:profiles:consents:afc35286-9053-4edf-9eb5-678bfd9ec52e',
 
@@ -76,7 +75,6 @@ export const environment = {
   emailToAddress: 'analytics-testing-ug@trimble.com',
   supportEmailAddress: 'analytics@trimble.com',
 
-  // 3rd Party Keys
   gainsightTagKey: 'AP-M7YDAYZDRIWI-2-4',
   googleAnalyticsKey: 'G-ZV86L8TLC2',
   logRocketKey: '60xrnx/trimble-analytics',
@@ -127,7 +125,6 @@ export const environment = {
       sellerMap: 'f2b11782-d022-4c3b-8ffc-50a1f717d06d',
       contractorPrioritization: '3eac81b8-130c-4752-a482-06668ddc9264',
       sxQuoteAndOrderSupport: '38fd17cd-71a2-4306-ae79-4fec2135a98f',
-      //fergusonBuildableContent : '88b37a54-c1eb-4fbf-aa5d-a45a82d74db6'
     },
   },
 };

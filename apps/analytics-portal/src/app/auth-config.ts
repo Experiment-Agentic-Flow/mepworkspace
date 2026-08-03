@@ -25,11 +25,8 @@ export const authConfig: AuthConfig = {
   redirectUri: environment.oidcRedirectUri,
   logoutUrl: environment.logoutUrl,
   silentRefreshRedirectUri: environment.oidcRedirectUri,
-  // silentRefreshRedirectUri: window.location.origin + '/silent-refresh.html',
   scope: environment.oidcScope,
-  // silentRefreshTimeout: 5000, // For faster testing
-  // timeoutFactor: 0.25, // For faster testing
   sessionChecksEnabled: false,
-  showDebugInformation: true, // Also requires enabling "Verbose" level in devtools
+  showDebugInformation: false,
   clearHashAfterLogin: false,
 };

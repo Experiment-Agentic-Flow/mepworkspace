@@ -39,7 +39,7 @@ export class AuthInterceptorService implements HttpInterceptor {
     }
 
     const token = this.stateService.accessToken;
-    this.logService.writeLine('Access Token: ' + token);
+    this.logService.writeLine(`Access Token: [REDACTED, length=${token?.length ?? 0}]`);
 
     const authRequest = request.clone({
       setHeaders: {
