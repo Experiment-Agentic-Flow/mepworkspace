@@ -1,5 +1,6 @@
-import { Component, Output, EventEmitter, Input } from '@angular/core';
-import { Observable, Subject, takeUntil } from 'rxjs';
+import { Component, DestroyRef, inject, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Observable } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -10,8 +11,8 @@ import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
   styleUrls: ['./define-takeoff-items.component.scss'],
   standalone: false,
 })
-export class DefineTakeoffItemsComponent {
-  private unsubscribe$ = new Subject<void>();
+export class DefineTakeoffItemsComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   modelPropertyStructureMap = new Map<string, ModelPropertyStructure>();
   showDefineTakeoffItemsModal = false;
   models$: Observable<Model3D[]>;
@@ -21,7 +22,7 @@ export class DefineTakeoffItemsComponent {
   constructor(private modelsApi: ModelsApi) {}
 
   ngOnInit(): void {
-    this.modelsApi.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
+    this.modelsApi.models$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((models) => {
       // Process each model and store in the map
       models.forEach((model) => {
         const groupingDefinition = model.groupingDefinition ?? [];
@@ -111,10 +112,6 @@ export class DefineTakeoffItemsComponent {
   private notifyChangesAndCloseModal(): void {
     this.groupingDefinitionUpdated.emit();
     this.closeDefineTakeoffItemsModal();
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe$.next();
   }
 }
 interface ModelPropertyStructure {

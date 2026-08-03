@@ -11,7 +11,7 @@ import { filter, Subject, withLatestFrom } from 'rxjs';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { QuantityTakeoffAnnotationLinkingInfo } from '../models/quantity-takeoff-annotation-linking-info.model';
 import { QuantityTakeoffFieldAnnotationInfo } from '../models/quantity-takeoff-field-annotation-info.model';
-import { effect, Injectable } from '@angular/core';
+import { DestroyRef, effect, inject, Injectable } from '@angular/core';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { QuantityTakeoffGridsCoordinatorService } from './quantity-takeoff-grids-coordinator.service';
 import { AddTakeoffWorkflow } from '../models/add-takeoff-workflow.enum';
@@ -36,6 +36,8 @@ export class QuantityTakeoffGridsNewRowManagementService {
 
   private selectedDrawing: Drawing;
   private annotationGroups: AnnotationGroup[] = [];
+
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly isNewRowValid$ = this.isNewRowValidSubject.asObservable();
 
@@ -210,7 +212,10 @@ export class QuantityTakeoffGridsNewRowManagementService {
     this.setupQuantityUpdateEffect();
 
     this.drawingsApi.selectedDrawing$
-      .pipe(withLatestFrom(this.quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$), takeUntilDestroyed())
+      .pipe(
+        withLatestFrom(this.quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$),
+        takeUntilDestroyed(this.destroyRef)
+      )
       .subscribe(([drawing, workflow]) => {
         const previousSelectedDrawingId = this.selectedDrawing?.id;
         const previousSelectedDrawingScaleId = this.selectedDrawing?.scaleId;
@@ -239,7 +244,7 @@ export class QuantityTakeoffGridsNewRowManagementService {
             workflow !== AddTakeoffWorkflow.None &&
             (data.isExternal === false || (data.isExternal === undefined && !!data.groupId))
         ),
-        takeUntilDestroyed()
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(() => {
         this.removeNewRowPendingAnnotationCellData();
@@ -249,7 +254,7 @@ export class QuantityTakeoffGridsNewRowManagementService {
       .pipe(
         withLatestFrom(this.quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$),
         filter(([_, workflow]) => workflow !== AddTakeoffWorkflow.None),
-        takeUntilDestroyed()
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(([data, _]) => {
         const groupToSave = data.groupsToSave[0];
