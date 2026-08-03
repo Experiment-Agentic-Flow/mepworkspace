@@ -6,7 +6,7 @@ import { Formula, FormulaDto } from '@hcworkspace/ecui/shared/formulas/model';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { FormulaServiceStub } from './formula.service.stub';
+import { of } from 'rxjs';
 
 const config: CostLibraryConfig = <any>{ formulaURI: 'https://dev-formulaTest' };
 
@@ -28,7 +28,13 @@ describe('FormulaRepository', () => {
     formulaDto.name = 'hello';
     formulaDto.variables = [];
 
-    service = new FormulaServiceStub() as FormulaService;
+    service = {
+      getFormulas: () => of([]),
+      add: (value: FormulaDto) => of(value),
+      update: (id: string, patch: JsonPatch) => of({ id } as FormulaDto),
+      delete: (id: string) => of(true),
+      restore: (id: string) => of({ id } as FormulaDto),
+    } as unknown as FormulaService;
 
     TestBed.configureTestingModule({
       imports: [HttpClientModule, HttpClientTestingModule],

@@ -204,7 +204,7 @@ export class WbsLoadSaveService {
   }
 
   updateWbsType(wbsTypeToUpdate: WbsType, patch: JsonPatch) {
-    this.wbsTypeService.update<WbsTypeDto>(wbsTypeToUpdate.id, patch).subscribe({
+    this.wbsTypeService.update(wbsTypeToUpdate.id, patch).subscribe({
       next: (result) => {
         if (result) {
           const wbsType = this.allWbsTypes.find((wt) => wt.id == wbsTypeToUpdate.id);
@@ -260,7 +260,7 @@ export class WbsLoadSaveService {
   }
 
   updateWbsItem(wbsItemToUpdate: WbsItem, patch: JsonPatch) {
-    this.wbsItemService.update<WbsItemDto>(wbsItemToUpdate.id, patch).subscribe({
+    this.wbsItemService.update(wbsItemToUpdate.id, patch).subscribe({
       next: (result) => {
         Object.assign(wbsItemToUpdate.wbsItemDto, result);
         const wbsItemCached = this.allWbsItems.find((wi) => wi.id == wbsItemToUpdate.id);
@@ -286,7 +286,7 @@ export class WbsLoadSaveService {
     }
 
     // actually stored in the wbsTypeService
-    this.wbsTypeService.update<WbsTypeDto>(wbsHierarchyToUpdate.id, patch).subscribe({
+    this.wbsTypeService.update(wbsHierarchyToUpdate.id, patch).subscribe({
       next: (result) => {
         Object.assign(wbsHierarchyToUpdate.wbsHierarchyTypeDto, result);
         if (wbsHierarchy) {
@@ -517,7 +517,7 @@ export class WbsLoadSaveService {
       wbsItem.wbsType = this.allWbsTypes.find((wt) => wt.id === wbsItem.wbsTypeId);
     }
 
-    this.wbsItemService.add<WbsItemDto>(wbsItem.wbsItemDto).subscribe({
+    this.wbsItemService.add(wbsItem.wbsItemDto).subscribe({
       next: (result) => {
         wbsItem.wbsItemDto = result;
 

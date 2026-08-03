@@ -61,7 +61,7 @@ export class AssemblyFormulaRepository {
       }
     }
 
-    return this._costLibraryAssemblyService.getById<AssemblyDto>(assemblyId).pipe(
+    return this._costLibraryAssemblyService.getById(assemblyId).pipe(
       tap((assemblyDto) => {
         if (assemblyDto) {
           this.addAssemblyToRepository(assemblyDto);
@@ -83,7 +83,7 @@ export class AssemblyFormulaRepository {
       return of(foundFormula);
     }
 
-    return this._costLibraryAssemblyService.getById<AssemblyDto>(assemblyId).pipe(
+    return this._costLibraryAssemblyService.getById(assemblyId).pipe(
       tap((assemblyDto) => {
         if (assemblyDto) {
           this.addAssemblyToRepository(assemblyDto);

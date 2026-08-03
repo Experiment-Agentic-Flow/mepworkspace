@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
@@ -29,6 +29,8 @@ import {
   WbsTypeClients,
   WbsLoadSaveService,
   WbsHierarchy,
+  WbsTypeService,
+  WbsService,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -47,11 +49,7 @@ import {
 import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
-import { WbsServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
-import { WbsTypeServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec';
 import { EstimatesFacadeStub } from 'libs/ecui/shared/estimates/data-access/src/lib/+state/estimates.facade.spec';
-import { EstimateItem } from '../../data/estimate-item';
-import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { EstimateChangeNotifier } from '../../services/estimate-change-notifier.service';
@@ -107,6 +105,12 @@ describe('EstimatesComponent', () => {
       getConfigAndProjects: () => of(undefined),
       getDetails: () => of(undefined),
     };
+    const wbsTypeServiceStub = <any>{
+      update: (id: string) => of({ id } as WbsTypeDto),
+    };
+    const wbsServiceStub = <any>{
+      restoreIntersectsByEstimate: () => of([]),
+    };
     const activatedRouteStub = <any>{
       get params() {
         return of({ projectId: undefined });
@@ -151,11 +155,11 @@ describe('EstimatesComponent', () => {
         { provide: EstimateService, useFactory: () => estimateServiceStub },
         EstimatesFacadeStub.provide(),
         { provide: ProjectService, useFactory: () => projectServiceStub },
-        WbsTypeServiceStub.provide(),
-        WbsServiceStub.provide(),
+        { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
+        { provide: WbsService, useFactory: () => wbsServiceStub },
         WbsLoadSaveServiceStub.provide(),
         { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
-        EstimateTotalsServiceStub.provide(),
+        { provide: EstimateTotalsService, useFactory: () => ({ getEstimateTotalsByEstimateId: () => of([]) }) },
         { provide: EstimateChangeNotifier, useFactory: () => estimateChangeNotifierStub },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },

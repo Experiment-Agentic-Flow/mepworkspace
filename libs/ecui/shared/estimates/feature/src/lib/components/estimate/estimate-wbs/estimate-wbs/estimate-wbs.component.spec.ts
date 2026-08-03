@@ -25,9 +25,8 @@ import {
 } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsHierarchy } from '../../../../data/WbsHierarchy';
 import { WbsType } from '../../../../data/WbsType';
-import { WbsServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
 import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
-import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsService, WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsLoadSaveService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe('EstimateWbsComponent', () => {
@@ -120,7 +119,7 @@ describe('EstimateWbsComponent', () => {
         { provide: EstimatesConfig, useValue: {} },
         { provide: EstimateService, useFactory: () => estimateServiceStub },
         { provide: EstimateItemService },
-        WbsServiceStub.provide(),
+        { provide: WbsService, useValue: {} },
         WbsLoadSaveServiceStub.provide(),
         { provide: EstimateTotalsService },
         provideZoneChangeDetection(),

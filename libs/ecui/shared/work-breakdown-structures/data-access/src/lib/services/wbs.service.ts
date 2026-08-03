@@ -1,26 +1,47 @@
 import { Injectable, Inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { WbsItemDto } from '../models/dto/wbsitem';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
-import { CrudService, PaginatedRequestHandler } from '@hcworkspace/ecui/utils-common';
+import { JsonPatch, PaginatedRequestHandler } from '@hcworkspace/ecui/utils-common';
 import { WbsEstimateIntersectDto } from '../models/dto/wbs-estimate-intersect';
 import { PageResponseTrimbleApiStandards } from '@hcworkspace/ecui/utils-common-model';
 
-// DEV: If you change any signature of the CRUD methods, please sync it up with WbsServiceStub (in spec)
 @Injectable({
   providedIn: 'root',
 })
-export class WbsService extends CrudService {
+export class WbsService {
   public concurrencyLimit: number = 5; // Define how many HTTP requests to run concurrently
+  private readonly apiUri: string;
+  private headers = new HttpHeaders({ 'Content-Type': 'application/json', 'Accept-Language': 'en-US' });
 
   constructor(
-    http: HttpClient,
+    private readonly http: HttpClient,
     @Inject(WorkBreakdownStructuresConfig) public env: WorkBreakdownStructuresConfig
   ) {
     // It's defined in apps\ecui\src\environments\environment.ts, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
     // wbs is from the prefix of controller name, WorkBreakDownsController
-    super(env.wbsURI, 'workbreakdowns', http);
+    this.apiUri = `${env.wbsURI}/workbreakdowns`;
+  }
+
+  private getHeaders(): HttpHeaders {
+    const languageId = localStorage.getItem('languageId');
+    if (languageId) {
+      this.headers = this.headers.set('Accept-Language', languageId);
+    }
+    return this.headers;
+  }
+
+  add(value: WbsItemDto): Observable<WbsItemDto> {
+    return this.http.post<WbsItemDto>(this.getApiUri(''), value, { headers: this.getHeaders() });
+  }
+
+  update(id: string, patch: JsonPatch): Observable<WbsItemDto> {
+    return this.http.patch<WbsItemDto>(this.getApiUri(id), patch.items, { headers: this.getHeaders() });
+  }
+
+  delete(id: string): Observable<boolean> {
+    return this.http.delete<boolean>(this.getApiUri(id), { headers: this.getHeaders() });
   }
 
   getWbsItems(): Observable<WbsItemDto[]> {
@@ -34,50 +55,43 @@ export class WbsService extends CrudService {
     pageIndex: number,
     pageSize: number
   ): Observable<PageResponseTrimbleApiStandards<WbsItemDto>> {
-    return this.getRequest<PageResponseTrimbleApiStandards<WbsItemDto>>(
-      `paginated?pageIndex=${pageIndex}&pageSize=${pageSize}`
+    return this.http.get<PageResponseTrimbleApiStandards<WbsItemDto>>(
+      this.getApiUri(`paginated?pageIndex=${pageIndex}&pageSize=${pageSize}`),
+      { headers: this.getHeaders() }
     );
   }
 
-  // Gets intersects of given estimate and optional WBS type
-  getWbsEstimateIntersects(estimateId: string, wbsTypeId: string): Observable<WbsEstimateIntersectDto[]> {
-    return this.getRequest<WbsEstimateIntersectDto[]>(`getweis/${estimateId}/${wbsTypeId}`);
-  }
-
   getAllWbsEstimateIntersects(estimateId: string): Observable<WbsEstimateIntersectDto[]> {
-    return this.getRequest<WbsEstimateIntersectDto[]>(`getweis/${estimateId}`);
+    return this.http.get<WbsEstimateIntersectDto[]>(this.getApiUri(`getweis/${estimateId}`), {
+      headers: this.getHeaders(),
+    });
   }
-
-  // // Adds given intersects or update if existence
-  // addWbsEstimateIntersects(records: WbsEstimateIntersectDto[]): Observable<WbsEstimateIntersectDto[]> {
-  //   return this.postRequest<WbsEstimateIntersectDto[]>('addweis', records);
-  // }
-
-  // // NOTE: updateWbsEstimateIntersects needs to be able to handle intersect records that don't exist.  So if
-  // // there is no intersect record yet for a given estimateId+wbsItemID, the service should add instead of update
-  // updateWbsEstimateIntersects(records: WbsEstimateIntersectDto[]): Observable<WbsEstimateIntersectDto[]> {
-  //   return this.postRequest<WbsEstimateIntersectDto[]>('addweis', records);
-  // }
 
   batchAdd(wbsItems: WbsItemDto[]): Observable<WbsItemDto[]> {
-    return this.postRequest<WbsItemDto[]>('batchadd', wbsItems);
+    return this.http.post<WbsItemDto[]>(this.getApiUri('batchadd'), wbsItems, { headers: this.getHeaders() });
   }
 
   addOrUpdateWbsEstimateIntersects(records: WbsEstimateIntersectDto[]): Observable<WbsEstimateIntersectDto[]> {
-    return this.postRequest<WbsEstimateIntersectDto[]>('addweis', records);
+    return this.http.post<WbsEstimateIntersectDto[]>(this.getApiUri('addweis'), records, { headers: this.getHeaders() });
   }
 
   deleteWbsEstimateIntersects(records: WbsEstimateIntersectDto[]): Observable<boolean> {
-    return this.postRequest<boolean>('deleteweis', records);
+    return this.http.post<boolean>(this.getApiUri('deleteweis'), records, { headers: this.getHeaders() });
   }
 
   // Delete an estimate's intersects, incl. those of estimate WBSes
   deleteIntersectsByEstimate(estimateId: string): Observable<boolean> {
-    return this.getRequest<boolean>(`deleteweis_estimate/${estimateId}`);
+    return this.http.get<boolean>(this.getApiUri(`deleteweis_estimate/${estimateId}`), { headers: this.getHeaders() });
   }
 
   // Restore an estimate's deleted intersects upon undo
   restoreIntersectsByEstimate(estimateId: string): Observable<WbsEstimateIntersectDto[]> {
-    return this.getRequest<WbsEstimateIntersectDto[]>(`restoreweis_estimate/${estimateId}`);
+    return this.http.get<WbsEstimateIntersectDto[]>(this.getApiUri(`restoreweis_estimate/${estimateId}`), {
+      headers: this.getHeaders(),
+    });
+  }
+
+  private getApiUri(requestTarget: string): string {
+    return `${this.apiUri}/${requestTarget}`;
   }
 }

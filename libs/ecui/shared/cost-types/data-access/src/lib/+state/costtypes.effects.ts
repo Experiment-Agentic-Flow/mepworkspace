@@ -26,7 +26,6 @@ import {
 } from './costtypes.actions';
 import { map, mapTo, mergeMap } from 'rxjs/operators';
 import { HttpErrorResponse } from '@angular/common/http';
-import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CosttypeService } from '../services/costtypes.service';
 
 @Injectable()
@@ -73,7 +72,7 @@ export class CosttypesEffects {
       pessimisticUpdate({
         run: (action: CostTypeEdit) => {
           return this.costTypesService
-            .update<CostTypeDto>(action.payload.id, action.patch)
+            .update(action.payload.id, action.patch)
             .pipe(mergeMap((data) => [new CostTypeEdited(data)]));
         },
         onError: (action: CostTypeEdit, error: HttpErrorResponse) => {
@@ -137,7 +136,7 @@ export class CosttypesEffects {
       fetch({
         run: (action: RestoreCostType) => {
           return this.costTypesService
-            .restore<CostTypeDto>(action.payload)
+            .restore(action.payload)
             .pipe(mergeMap((data) => [new CostTypeRestored(data)]));
         },
         onError: (action: RestoreCostType, error) => {

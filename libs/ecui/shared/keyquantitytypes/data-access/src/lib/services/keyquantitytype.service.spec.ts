@@ -4,6 +4,7 @@ import { HttpTestingController, HttpClientTestingModule } from '@angular/common/
 import { KeyQuantityTypeService } from './keyquantitytype.service';
 import { KeyQuantityTypeDto } from '../models/dto/keyquantitytype';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
 
@@ -103,6 +104,66 @@ describe(KeyQuantityTypeService.name, () => {
       testRequest.flush('Not found', { status: 404, statusText: 'Not Found' });
 
       expect(error).toBeDefined();
+    });
+  });
+
+  describe('add', () => {
+    it('should POST the key quantity type and return the saved record when called', () => {
+      const toAdd = makeKeyQuantityType('1', 'new');
+      const results: KeyQuantityTypeDto[] = [];
+
+      subject.add(toAdd).subscribe((result) => results.push(result));
+
+      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/keyquantitytypes/`);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.body).toEqual(toAdd);
+      testRequest.flush(toAdd);
+
+      expect(results.length).toBe(1);
+      expect(results[0]).toEqual(toAdd);
+    });
+  });
+
+  describe('update', () => {
+    it('should PATCH the key quantity type with the provided patch when called', () => {
+      const patch = new JsonPatch();
+      patch.replace('name', 'renamed');
+      const updated = makeKeyQuantityType('1', 'renamed');
+
+      subject.update('1', patch).subscribe();
+
+      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/keyquantitytypes/1`);
+      expect(testRequest.request.method).toEqual('PATCH');
+      expect(testRequest.request.body).toEqual(patch.items);
+      testRequest.flush(updated);
+    });
+  });
+
+  describe('delete', () => {
+    it('should send a DELETE request and return the result when called', () => {
+      let deleteResult: boolean;
+
+      subject.delete('1').subscribe((result) => (deleteResult = result));
+
+      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/keyquantitytypes/1`);
+      expect(testRequest.request.method).toEqual('DELETE');
+      testRequest.flush(true);
+
+      expect(deleteResult).toBe(true);
+    });
+  });
+
+  describe('headers', () => {
+    it('should use the stored languageId as the Accept-Language header when present', () => {
+      localStorage.setItem('languageId', 'fr-CA');
+
+      subject.getAllKeyQuantityTypes().subscribe();
+
+      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/keyquantitytypes/`);
+      testRequest.flush([]);
+
+      expect(testRequest.request.headers.get('Accept-Language')).toEqual('fr-CA');
+      localStorage.removeItem('languageId');
     });
   });
 });

@@ -25,7 +25,6 @@ import {
   SortingColumnHeaderComponent,
   SnackbarService,
 } from '@hcworkspace/ecui/ui-common';
-import { ProjectServiceStub } from '../../shared-projects-feature.module.spec';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
@@ -91,7 +90,16 @@ describe('ProjectsComponent', () => {
             projectURI: 'http://service/projects',
           },
         },
-        ProjectServiceStub.provide(),
+        {
+          provide: ProjectService,
+          useFactory: () => ({
+            getConfigAndProjects: () => of({ item1: { isDisabled: false }, item2: [] }),
+            getThumbnail: () => of({ size: 0, type: 'image/png' }),
+            getById: (id: string) => of({ id }),
+            delete: () => of(true),
+            getDeleted: () => of([]),
+          }),
+        },
         { provide: ProjectEstimateService, useFactory: () => projectEstimateServiceStub },
         provideZoneChangeDetection(),
       ],

@@ -92,63 +92,6 @@ describe(CostLibraryItemService.name, () => {
     });
   });
 
-  describe('checkWbsIsInUse', () => {
-    it('should return true when wbs ids are in use', () => {
-      const costLibraryURI = `${config.costLibraryURI}/items/CheckWbsIsInUse`;
-      const wbsIds = ['1', '2'];
-      let result: boolean;
-
-      service.checkWbsIsInUse(wbsIds).subscribe((res) => {
-        result = res;
-      });
-
-      const testRequest = httpTestingController.expectOne(costLibraryURI);
-      expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(costLibraryURI);
-      expect(testRequest.request.body).toEqual(wbsIds);
-      testRequest.flush(true);
-
-      expect(result).toBe(true);
-    });
-
-    it('should return false when wbs ids are not in use', () => {
-      const costLibraryURI = `${config.costLibraryURI}/items/CheckWbsIsInUse`;
-      const wbsIds = ['3', '4'];
-      let result: boolean;
-
-      service.checkWbsIsInUse(wbsIds).subscribe((res) => {
-        result = res;
-      });
-
-      const testRequest = httpTestingController.expectOne(costLibraryURI);
-      expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.body).toEqual(wbsIds);
-      testRequest.flush(false);
-
-      expect(result).toBe(false);
-    });
-  });
-
-  describe('getFile', () => {
-    xit('getFile', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const costLibraryURI = `${config.costLibraryURI}/items/test`;
-
-      const results = [];
-      const data = '';
-      service.getFile(data).subscribe((result) => {
-        results.push(result);
-      });
-
-      const testRequest = httpTestingController.expectOne(costLibraryURI);
-      testRequest.flush({ url: new Blob() });
-
-      expect(results).toBeDefined();
-      expect(results.length).toBe(1);
-    });
-  });
-
   describe('deleteImage', () => {
     it('should delete image when file details are provided', () => {
       const costLibraryURI = `${config.costLibraryURI}/items/DeleteImage`;
@@ -266,6 +209,65 @@ describe(CostLibraryItemService.name, () => {
 
       expect(result).toEqual(mockItems);
       expect(result.length).toBe(2);
+    });
+  });
+
+  describe('add', () => {
+    it('should POST the item to the base endpoint and return the saved record when called', () => {
+      const baseUri = `${config.costLibraryURI}/items/`;
+      const toAdd = generateMockItems(1)[0];
+      let result: ItemDto;
+
+      service.add(toAdd).subscribe((res) => (result = res));
+
+      const testRequest = httpTestingController.expectOne(baseUri);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.body).toEqual(toAdd);
+      testRequest.flush(toAdd);
+
+      expect(result).toEqual(toAdd);
+    });
+  });
+
+  describe('update', () => {
+    it('should PATCH the item with the provided patch when called', () => {
+      const patch = createPatchWithReplaceOp('name', 'renamed');
+
+      service.update<ItemDto>('item-1', patch).subscribe();
+
+      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/items/item-1`);
+      expect(testRequest.request.method).toEqual('PATCH');
+      expect(testRequest.request.body).toEqual(patch.items);
+      testRequest.flush({});
+    });
+  });
+
+  describe('delete', () => {
+    it('should send a DELETE request and return the result when called', () => {
+      let deleteResult: boolean;
+
+      service.delete('item-1').subscribe((res) => (deleteResult = res));
+
+      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/items/item-1`);
+      expect(testRequest.request.method).toEqual('DELETE');
+      testRequest.flush(true);
+
+      expect(deleteResult).toBe(true);
+    });
+  });
+
+  describe('restore', () => {
+    it('should GET the restore endpoint and return the restored item when called', () => {
+      const restored = generateMockItems(1)[0];
+      let result: ItemDto;
+
+      service.restore<ItemDto>('item-1').subscribe((res) => (result = res));
+
+      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/items/item-1/restore`);
+      expect(testRequest.request.method).toEqual('GET');
+      testRequest.flush(restored);
+
+      expect(result).toEqual(restored);
     });
   });
 

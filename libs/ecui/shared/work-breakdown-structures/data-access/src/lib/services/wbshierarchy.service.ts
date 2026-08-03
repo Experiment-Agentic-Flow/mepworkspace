@@ -4,7 +4,6 @@ import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structur
 import { Observable } from 'rxjs';
 import { WbsHierarchyDto } from '../models/dto/wbshierarchy';
 
-// DEV: If you change any signature of the CRUD methods, please sync it up with WbsHierarchyServiceStub (in spec)
 @Injectable({
   providedIn: 'root',
 })

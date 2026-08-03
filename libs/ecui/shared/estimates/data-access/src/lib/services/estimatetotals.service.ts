@@ -1,50 +1,69 @@
 import { Inject, Injectable } from '@angular/core';
-import { CrudService } from '@hcworkspace/ecui/utils-common';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { EstimatesConfig } from '../config/estimate.config';
-import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { TotalsPageItemDto } from '@hcworkspace/ecui/shared/estimates/feature';
 
-// DEV: If you change any signature of the CRUD methods, please sync it up with EstimateTotalsServiceStub (in spec)
 @Injectable({
   providedIn: 'root',
 })
-export class EstimateTotalsService extends CrudService {
+export class EstimateTotalsService {
+  private readonly apiUri: string;
+  private headers = new HttpHeaders({ 'Content-Type': 'application/json', 'Accept-Language': 'en-US' });
+
   constructor(
-    protected http: HttpClient,
+    private readonly http: HttpClient,
     @Inject(EstimatesConfig) public env: EstimatesConfig
   ) {
-    super(env.estimateTotalsURI, 'estimatetotals', http);
+    this.apiUri = `${env.estimateTotalsURI}/estimatetotals`;
   }
+
+  private getHeaders(): HttpHeaders {
+    const languageId = localStorage.getItem('languageId');
+    if (languageId) {
+      this.headers = this.headers.set('Accept-Language', languageId);
+    }
+    return this.headers;
+  }
+
   // Create an Estimate Total item
   createEstimateTotals(totalsPageItemDto: TotalsPageItemDto): Observable<TotalsPageItemDto> {
-    return this.postRequest<TotalsPageItemDto>('Create', totalsPageItemDto);
+    return this.http.post<TotalsPageItemDto>(this.getApiUri('Create'), totalsPageItemDto, {
+      headers: this.getHeaders(),
+    });
   }
-  //Delete an Estimate Total item
+
+  // Delete an Estimate Total item
   deleteEstimateTotalsById(totalsPageItemId: string): Observable<boolean> {
-    return this.delete('Delete/' + totalsPageItemId);
+    return this.http.delete<boolean>(this.getApiUri('Delete/' + totalsPageItemId), { headers: this.getHeaders() });
   }
-  //Get all estimate total items specific to a estimate
+
+  // Get all estimate total items specific to a estimate
   getEstimateTotalsByEstimateId(estimateId: string): Observable<TotalsPageItemDto[]> {
-    return this.getById<TotalsPageItemDto[]>('Estimate/' + estimateId);
+    return this.http.get<TotalsPageItemDto[]>(this.getApiUri('Estimate/' + estimateId), { headers: this.getHeaders() });
   }
+
   // Update an Estimate Total item
   updateEstimateTotalsById(totalsPageItemDto: TotalsPageItemDto): Observable<boolean> {
-    return this.putRequest<boolean>('Update', totalsPageItemDto);
+    return this.http.put<boolean>(this.getApiUri('Update'), totalsPageItemDto, { headers: this.getHeaders() });
   }
 
   // Update multiple TotalsPageItems
   batchUpdateTotalsPageItems(totalsPageItemDtos: TotalsPageItemDto[]): Observable<number> {
-    return this.putRequest<number>('batchupdate', totalsPageItemDtos);
+    return this.http.put<number>(this.getApiUri('batchupdate'), totalsPageItemDtos, { headers: this.getHeaders() });
   }
 
   // Add multiple TotalsPageItems
   batchAddTotalsPageItems(totalsPageItemDtos: TotalsPageItemDto[]): Observable<number> {
-    return this.postRequest<number>('batchadd', totalsPageItemDtos);
+    return this.http.post<number>(this.getApiUri('batchadd'), totalsPageItemDtos, { headers: this.getHeaders() });
   }
 
   // Delete multiple TotalsPageItems
   batchDeleteTotalsPageItemsByIds(ids: string[]): Observable<number> {
-    return this.postRequest<number>('batchdelete', ids);
+    return this.http.post<number>(this.getApiUri('batchdelete'), ids, { headers: this.getHeaders() });
+  }
+
+  private getApiUri(requestTarget: string): string {
+    return `${this.apiUri}/${requestTarget}`;
   }
 }
