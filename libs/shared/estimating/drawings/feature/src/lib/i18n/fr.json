@@ -2,6 +2,7 @@
   "save": "Enregistrer",
   "create": "Créer",
   "cancel": "Annuler",
+  "selectAll": "Tout sélectionner",
   "drawings": {
     "noDrawingsAdded": "Aucun dessin n'a été ajouté",
     "selected": "sélectionnés",

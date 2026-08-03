@@ -62,6 +62,7 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
 
   private doNotTriggerSelectionChange = signal(false);
   private isGridInitialized = signal(false);
+  private isParentSelected = signal(false);
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -89,7 +90,7 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
       )
       .subscribe(() => {
         this.scrollToLeft();
-        this.setGridState();
+        this.applyGridStateAndSelection();
       });
 
     this.quantityTakeoffGridsCoordinatorService.itemsSelected$
@@ -99,6 +100,8 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
         takeUntilDestroyed()
       )
       .subscribe((currentParentSelection) => {
+        this.isParentSelected.set(currentParentSelection.isSelected);
+
         if (currentParentSelection.isSelected) {
           this.elementGrid.dxGrid.instance.selectAll();
         } else {
@@ -117,7 +120,7 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
       changes.gridState &&
       !this.isEqual(changes.gridState.currentValue, changes.gridState.previousValue)
     ) {
-      this.setGridState();
+      this.applyGridStateAndSelection();
     }
   }
 
@@ -245,13 +248,14 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
     this.quantityTakeoffManagerFacade.rowsSelected(e.selectedRowsData, this.parentId);
 
     const totalCount = this.elementGrid.dxGrid.instance.getDataSource().totalCount();
-    const isParentSelected = this.quantityTakeoffManagerFacade.selectedRows().some((row) => row.id === this.parentId);
-    const parentSelection = e.selectedRowKeys.length === totalCount;
+    const allChildrenSelected = e.selectedRowKeys.length === totalCount && totalCount > 0;
 
-    if (parentSelection !== isParentSelected) {
+    // Compare against local state (facade may already be updated by rowsSelected above)
+    if (allChildrenSelected !== this.isParentSelected()) {
+      this.isParentSelected.set(allChildrenSelected);
       this.parentSelected.emit({
         itemId: this.parentId,
-        isSelected: parentSelection,
+        isSelected: allChildrenSelected,
       });
     }
   }
@@ -260,26 +264,38 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
     this.elementGrid.dxGrid?.instance.getScrollable()?.scrollTo({ left: this.parentGridScrollValue });
     if (!this.isGridInitialized()) {
       this.isGridInitialized.set(true);
-      this.elementGrid.dxGrid.instance.state(this.gridState);
-      const selectedRows = this.quantityTakeoffManagerFacade.selectedRows();
+      this.applyGridStateAndSelection();
+    }
+  }
 
-      if (selectedRows.length > 0) {
-        const selectedElementRowKeys = selectedRows
-          .filter((row) => row.id && row.parentId === this.parentId)
-          .map((row) => row.id);
+  /** Applies grid state and restores selection (state() resets selection as a side effect). */
+  private applyGridStateAndSelection(): void {
+    this.doNotTriggerSelectionChange.set(true);
+    this.elementGrid.dxGrid?.instance.state(this.gridState);
+    requestAnimationFrame(() => {
+      this.applyPendingSelection();
+      this.doNotTriggerSelectionChange.set(false);
+    });
+  }
 
-        if (selectedElementRowKeys.length > 0) {
-          this.doNotTriggerSelectionChange.set(true);
-          this.elementGrid.dxGrid.instance.selectRows(selectedElementRowKeys, false);
-          this.doNotTriggerSelectionChange.set(false);
-        }
+  private applyPendingSelection(): void {
+    const selectedRows = this.quantityTakeoffManagerFacade.selectedRows();
+    const parentRowSelected = selectedRows.some((row) => row.id === this.parentId);
 
-        const isParentSelected = selectedRows.some((row) => row.id && row.id === this.parentId);
-        const elementsDataSource = this.elementGrid.dxGrid.instance.getDataSource();
+    if (this.isParentSelected() || parentRowSelected) {
+      this.isParentSelected.set(true);
+      this.elementGrid.dxGrid.instance.selectAll();
+      return;
+    }
 
-        if (isParentSelected && elementsDataSource.totalCount() !== selectedElementRowKeys.length) {
-          this.elementGrid.dxGrid.instance.selectAll();
-        }
+    // Otherwise, select individual elements
+    if (selectedRows.length > 0) {
+      const selectedElementRowKeys = selectedRows
+        .filter((row) => row.id && row.parentId === this.parentId)
+        .map((row) => row.id);
+
+      if (selectedElementRowKeys.length > 0) {
+        this.elementGrid.dxGrid.instance.selectRows(selectedElementRowKeys, false);
       }
     }
   }

@@ -1,15 +1,13 @@
-import { Component, Inject, Input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';
 import { AISchedule, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
-import { DxTreeViewModule } from 'devextreme-angular';
-import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
-import { take } from 'rxjs';
+import { TRANSLOCO_SCOPE, TranslocoPipe } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-ai-schedules-list',
   templateUrl: './ai-schedules-list.component.html',
   styleUrl: './ai-schedules-list.component.scss',
-  imports: [DxTreeViewModule],
+  imports: [TranslocoPipe],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -17,82 +15,89 @@ import { take } from 'rxjs';
       multi: true,
     },
   ],
-  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AiSchedulesListComponent {
-  treeDataSource = signal<any[]>([]);
-  checkedItemsChange = output<AISchedule[]>();
+  readonly checkedItemsChange = output<AISchedule[]>();
 
-  @Input() set aiSchedules(schedules: AISchedule[]) {
-    if (schedules) {
-      const copiedSchedules = [...schedules];
-      const transformed = this.convertToTreeViewItems(copiedSchedules);
-      this.treeDataSource.set(transformed);
-      this.checkedItemsChange.emit(copiedSchedules);
+  readonly aiSchedules = input.required<AISchedule[]>();
+
+  readonly aiSchedulesByCategory = computed(() => {
+    const byCategory = new Map<ScheduleCategory, AISchedule[]>();
+    this.aiSchedules().forEach((schedule) => {
+      const category = schedule.category || ScheduleCategory.Uncategorized;
+      if (!byCategory.has(category)) {
+        byCategory.set(category, []);
+      }
+      byCategory.get(category).push(schedule);
+    });
+    return byCategory;
+  });
+
+  readonly selectedAiScheduleIds = signal<Set<string>>(new Set());
+
+  readonly selectedAiScheduleIdsByCategory = computed(() => {
+    const byCategory = new Map<ScheduleCategory, Set<string>>();
+    this.aiSchedulesByCategory().forEach((schedules, category) => {
+      const selectedIds = new Set<string>();
+      schedules.forEach((schedule) => {
+        if (this.selectedAiScheduleIds().has(schedule.id)) {
+          selectedIds.add(schedule.id);
+        }
+      });
+      byCategory.set(category, selectedIds);
+    });
+    return byCategory;
+  });
+
+  constructor() {
+    effect(() => {
+      // select all schedules by default
+      const aiScheduleIds = this.aiSchedules().map((schedule) => schedule.id);
+      this.selectedAiScheduleIds.set(new Set(aiScheduleIds));
+    });
+
+    effect(() => {
+      const selectedAiSchedules = this.aiSchedules().filter((schedule) =>
+        this.selectedAiScheduleIds().has(schedule.id)
+      );
+      this.checkedItemsChange.emit(selectedAiSchedules);
+    });
+  }
+
+  toggleSelectionByScheduleId(scheduleId: string) {
+    const newSelectedIds = new Set(this.selectedAiScheduleIds());
+    if (newSelectedIds.has(scheduleId)) {
+      newSelectedIds.delete(scheduleId);
+    } else {
+      newSelectedIds.add(scheduleId);
     }
+    this.selectedAiScheduleIds.set(newSelectedIds);
   }
 
-  translatedScheduleCategories: any[] = [];
+  toggleSelectionByCategory(category: ScheduleCategory) {
+    const aiScheduleIdsInCategory = this.aiSchedules()
+      .filter((schedule) => schedule.category === category)
+      .map((schedule) => schedule.id);
+    const alreadySelected = aiScheduleIdsInCategory.every((id) => this.selectedAiScheduleIds().has(id));
 
-  constructor(
-    private translocoService: TranslocoService,
-    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
-  ) {
-    this.translocoService
-      .selectTranslateObject(`${featureScopeName}.scheduleCategories`)
-      .pipe(take(1))
-      .subscribe((translations) => {
-        this.translatedScheduleCategories = translations;
-      });
+    const newSelectedIds = new Set(this.selectedAiScheduleIds());
+    if (alreadySelected) {
+      aiScheduleIdsInCategory.forEach((id) => newSelectedIds.delete(id));
+    } else {
+      aiScheduleIdsInCategory.forEach((id) => newSelectedIds.add(id));
+    }
+    this.selectedAiScheduleIds.set(newSelectedIds);
   }
 
-  // 1. Force nodes to stay open
-  preventCollapse(e: any) {
-    e.cancel = true;
-  }
+  toggleAllSelection() {
+    const aiScheduleIds = this.aiSchedules().map((schedule) => schedule.id);
+    const alreadySelected = aiScheduleIds.every((id) => this.selectedAiScheduleIds().has(id));
 
-  convertToTreeViewItems(schedules: AISchedule[]) {
-    const groupMap = new Map<string, any>();
-
-    schedules.sort((a, b) => {
-      return a.name.localeCompare(b.name);
-    });
-
-    schedules.forEach((item) => {
-      const categoryName = item.category || ScheduleCategory.Uncategorized;
-
-      if (!groupMap.has(categoryName)) {
-        groupMap.set(categoryName, {
-          id: `category_${categoryName}`,
-          text: this.translatedScheduleCategories[categoryName.toString()],
-          expanded: true,
-          selected: true,
-          items: [],
-        });
-      }
-      groupMap.get(categoryName).items.push({
-        id: item.id,
-        text: item.name,
-        data: item, // Store original data
-      });
-    });
-
-    const categoryArray = Array.from(groupMap.values());
-    // Sort categories alphabetically
-    categoryArray.sort((a, b) => a.text.localeCompare(b.text));
-    return categoryArray;
-  }
-
-  onSelectionChanged(e: any) {
-    const nodes = e.component.getSelectedNodes();
-    const selectedItems: AISchedule[] = [];
-
-    nodes.forEach((node: any) => {
-      if (node.itemData && node.itemData.data) {
-        selectedItems.push(node.itemData.data as AISchedule);
-      }
-    });
-
-    this.checkedItemsChange.emit(selectedItems);
+    if (alreadySelected) {
+      this.selectedAiScheduleIds.set(new Set());
+    } else {
+      this.selectedAiScheduleIds.set(new Set(aiScheduleIds));
+    }
   }
 }

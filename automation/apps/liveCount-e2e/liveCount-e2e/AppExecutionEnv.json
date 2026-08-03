@@ -4,5 +4,6 @@
   "UseAzureAppConfig": true,
   "AzureAppConfigDomains": ["Estimating"],
   "AzureAppConfigNamespaces": ["LiveCountE2E"],
-  "AzureAppConfigEnvironment": "dev"
+  "AzureAppConfigEnvironment": "dev",
+  "SauceLabsBuildTag": "E2E"
 }

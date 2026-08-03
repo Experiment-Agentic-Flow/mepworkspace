@@ -2,14 +2,15 @@ import {
   Component,
   ComponentRef,
   computed,
+  effect,
   EventEmitter,
   Input,
   Output,
-  Signal,
   signal,
   ViewContainerRef,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import {
@@ -28,15 +29,13 @@ import { AISchedule, AIScheduleStatus } from '@hcworkspace/shared/estimating/sch
 import { createDialogOptions, MEPDialogResult, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxCheckBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { take } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { AiSchedulesListComponent } from '../ai-schedules-list/ai-schedules-list.component';
-import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
-// TODO: move to autocount-feature
 @Component({
   selector: 'mep-automate-search-category',
   imports: [
@@ -46,6 +45,7 @@ import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
     DxTooltipModule,
     SharedUserInterfaceMepSpinnerModule,
     TranslocoDirective,
+    TranslocoPipe,
   ],
   templateUrl: './automate-search-category.component.html',
   styleUrl: './automate-search-category.component.scss',
@@ -55,7 +55,7 @@ export class AutomateSearchCategoryComponent {
   @Output() onClose = new EventEmitter<void>();
 
   isLoaded = signal(false);
-  loadedSchedules: Signal<AISchedule[]>;
+  readonly loadedSchedules = this.schedulesApi.loadedSchedules;
   aiScheduleReaderComponentRef: ComponentRef<any> | null = null;
 
   readonly trimbleCategories = computed(() => {
@@ -80,6 +80,8 @@ export class AutomateSearchCategoryComponent {
     return categories;
   });
 
+  readonly selectedCategoryIds = signal<Set<PatternSymbolCategory>>(new Set());
+
   readonly categories = computed(() => {
     const companyCategories = this.autocountApi.symbolLibraryEnabled() ? this.autocountApi.AISymbolCategories() : [];
     const supportedCategories = [...this.trimbleCategories(), ...companyCategories];
@@ -96,7 +98,6 @@ export class AutomateSearchCategoryComponent {
         return {
           id: category,
           name: this.translateCategoryName(category),
-          checked: true,
         };
       })
       .filter(Boolean);
@@ -105,7 +106,6 @@ export class AutomateSearchCategoryComponent {
   loadSchedulesInProgress: boolean = false;
   selectedScheduleItems: AiScheduleItem[] = [];
   showInProgressSpinner: boolean = false;
-  areCheckedCategories = false;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -118,12 +118,15 @@ export class AutomateSearchCategoryComponent {
     private estimatesApi: EstimatesApi,
     private dialogService: MepDialogService
   ) {
-    this.setCheckedCategories();
     this.loadSchedules();
 
-    this.loadedSchedules = this.schedulesApi.loadedSchedules;
-
     this.autocountApi.loadAISymbolCategories();
+
+    effect(() => {
+      // select all categories by default
+      const categories = this.categories().map((category) => category.id);
+      this.selectedCategoryIds.set(new Set(categories));
+    });
 
     schedulesApi.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.scheduleProcessing();
@@ -183,8 +186,25 @@ export class AutomateSearchCategoryComponent {
     this.loadAiScheduleReader();
   }
 
-  categorySelectionChanged() {
-    this.setCheckedCategories();
+  toggleCategorySelectionById(categoryId: PatternSymbolCategory) {
+    const selectedCategories = new Set(this.selectedCategoryIds());
+    if (selectedCategories.has(categoryId)) {
+      selectedCategories.delete(categoryId);
+    } else {
+      selectedCategories.add(categoryId);
+    }
+    this.selectedCategoryIds.set(selectedCategories);
+  }
+
+  toggleAllCategoriesSelection() {
+    const categoryIds = this.categories().map((category) => category.id);
+    const alreadySelected = categoryIds.every((id) => this.selectedCategoryIds().has(id));
+
+    if (alreadySelected) {
+      this.selectedCategoryIds.set(new Set());
+    } else {
+      this.selectedCategoryIds.set(new Set(categoryIds));
+    }
   }
 
   runAIForSelectedDrawings() {
@@ -198,9 +218,7 @@ export class AutomateSearchCategoryComponent {
       .filter((x) => !!x.pngPath)
       .map((x) => ({ pngDrawingUrl: x.pngPath, pdfDrawingUrl: x.pdfPath }));
 
-    const selectedCategories = this.categories()
-      .filter((x) => x.checked)
-      .map((x) => x.id);
+    const selectedCategories = [...this.selectedCategoryIds()];
 
     if (
       selectedDrawingsUrls.length === 0 ||
@@ -313,10 +331,6 @@ export class AutomateSearchCategoryComponent {
     }
   }
 
-  private setCheckedCategories() {
-    this.areCheckedCategories = this.categories().some((x) => x.checked) || this.selectedScheduleItems.length > 0;
-  }
-
   onScheduleSelectionChanged(selectedSchedules: AISchedule[]) {
     this.selectedScheduleItems = [];
 
@@ -328,8 +342,6 @@ export class AutomateSearchCategoryComponent {
         });
       });
     });
-
-    this.setCheckedCategories();
   }
 
   closePopUp() {

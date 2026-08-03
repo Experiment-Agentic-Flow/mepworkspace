@@ -162,7 +162,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
       }
     }
 
-    public void ClickAutoDrawingRenameMenuItem() => ActionsHelper.ClickWithOffset(_byAutoDrawingRenameMenuItem, -12, 0);
+    public void WaitForAutoDrawingRenameMenuItemToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAutoDrawingRenameMenuItem);
 
     public void ClickCanvasDrawingLegendButton() => ActionsHelper.Click(_byCanvasDrawingLegendButton);
 
@@ -265,6 +265,13 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnCurrentStyleValue() => ActionsHelper.ReturnText(_byToolbarStyleDropdown);
 
     public void ClickAddImageButton() => ActionsHelper.Click(_byUploadImageButton);
+
+    public void ClickAutoDrawingRenameMenuItem()
+    {
+      var element = _webDriverManager.WebDriver.FindElement(_byAutoDrawingRenameMenuItem);
+      ((IJavaScriptExecutor)_webDriverManager.WebDriver).ExecuteScript("arguments[0].click();", element);
+    }
+
 
     #endregion Methods
   }
