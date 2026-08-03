@@ -1,74 +1,88 @@
 <ng-container *transloco="let t; read: 'drawingsFeature'">
   <div class="description-label">{{ t('runAIOnDrawings.chooseWhichAIProcesses') }}</div>
-  @if (sharedGraphicalTakeoffFeatures.aiTakeoffSchedules()) {
-    <div class="ai-schedules-section">
-      <div class="schedules-title-container">
-        <span class="schedules-title">{{ t('runAIOnDrawings.schedulesForAutoCount') }}</span>
-        <span class="svg-icon-container">
-          <svg-icon id="schedules-help-icon" src="\assets\shared\images\help-outline.svg" class="help-icon"></svg-icon>
-          <dx-tooltip
-            target="#schedules-help-icon"
-            position="top"
-            showEvent="dxhoverstart"
-            hideEvent="dxhoverend"
-            [hideOnOutsideClick]="false"
-          >
-            <div *dxTemplate="let data of 'content'">
-              {{ t('runAIOnDrawings.schedulesForAutoCountTooltip') }}
-            </div>
-          </dx-tooltip>
-        </span>
-      </div>
-
-      <div class="spinner-container" [mepSpinner]="loadSchedulesInProgress" mepSpinnerSize="medium"></div>
-      @if (!loadedSchedules() || loadedSchedules().length === 0) {
-        <div class="no-schedules-container">
-          <div class="no-schedules">{{ t('runAIOnDrawings.noSchedules') }}</div>
-        </div>
-      } @else {
-        <div class="schedules-list-container">
-          <mep-ai-schedules-list
-            [aiSchedules]="loadedSchedules()"
-            (checkedItemsChange)="onScheduleSelectionChanged($event)"
-          ></mep-ai-schedules-list>
-        </div>
-      }
-
-      <div class="scan-schedules-container" (click)="onScanSchedulesClicked()">
-        <svg-icon id="scan-schedules-icon" src="\assets\shared\images\scan.svg" class="scan-icon"></svg-icon>
-        <span class="scan-schedules">{{ t('runAIOnDrawings.scanSchedules') }}</span>
-      </div>
-    </div>
-  }
-  @if (categories().length) {
+  <main>
     @if (sharedGraphicalTakeoffFeatures.aiTakeoffSchedules()) {
-      <hr />
-    }
-    <div class="ai-receptacles-section">
-      <div class="receptacles-title">{{ t('runAIOnDrawings.symbolRecognition') }}</div>
-      @for (category of categories(); track category.id) {
-        <div>
-          <label class="category-item-label large-checkbox">
-            <dx-check-box [(value)]="category.checked" (onValueChanged)="categorySelectionChanged()"></dx-check-box>
-            {{ category.name }}
-          </label>
+      <section>
+        <div class="schedules-title-container">
+          <h6>{{ t('runAIOnDrawings.schedulesForAutoCount') }}</h6>
+          <span class="svg-icon-container">
+            <i #schedulesHelpIcon class="modus-icons">help_outlined</i>
+            <dx-tooltip
+              [target]="schedulesHelpIcon"
+              position="top"
+              showEvent="dxhoverstart"
+              hideEvent="dxhoverend"
+              [hideOnOutsideClick]="false"
+            >
+              <div *dxTemplate="let data of 'content'">
+                {{ t('runAIOnDrawings.schedulesForAutoCountTooltip') }}
+              </div>
+            </dx-tooltip>
+          </span>
         </div>
-      }
-    </div>
-  }
+
+        <div class="spinner-container" [mepSpinner]="loadSchedulesInProgress" mepSpinnerSize="medium"></div>
+        @if (!loadedSchedules() || loadedSchedules().length === 0) {
+          <div class="no-schedules">
+            {{ t('runAIOnDrawings.noSchedules') }}
+          </div>
+        } @else {
+          <div class="schedules-list-container">
+            <mep-ai-schedules-list
+              [aiSchedules]="loadedSchedules()"
+              (checkedItemsChange)="onScheduleSelectionChanged($event)"
+            ></mep-ai-schedules-list>
+          </div>
+        }
+
+        <div class="scan-schedules-container" (click)="onScanSchedulesClicked()">
+          <svg-icon id="scan-schedules-icon" src="/assets/shared/images/scan.svg" class="scan-icon" />
+          <span class="scan-schedules">{{ t('runAIOnDrawings.scanSchedules') }}</span>
+        </div>
+      </section>
+    }
+
+    @if (categories().length) {
+      <section class="symbol-categories-container">
+        <h6>{{ t('runAIOnDrawings.symbolRecognition') }}</h6>
+        <div class="category-checkboxes-container">
+          <label data-test-id="select-all-symbol-categories-checkbox">
+            <input
+              type="checkbox"
+              [checked]="selectedCategoryIds().size === categories().length"
+              [indeterminate]="selectedCategoryIds().size > 0 && selectedCategoryIds().size < categories().length"
+              (change)="toggleAllCategoriesSelection()"
+            />
+            {{ 'drawingsFeature.selectAll' | transloco }}
+          </label>
+
+          <hr />
+
+          @for (category of categories(); track category.id) {
+            <label>
+              <input
+                type="checkbox"
+                [checked]="selectedCategoryIds().has(category.id)"
+                (change)="toggleCategorySelectionById(category.id)"
+              />
+              {{ category.name }}
+            </label>
+          }
+        </div>
+      </section>
+    }
+  </main>
   <hr />
   <div class="buttons-section">
     <button class="theme-button-outline" (click)="onCancel()">{{ t('cancel') }}</button>
     <button
+      data-test-id="run-ai-processes-button"
       data-product-id="runAiProcessesButton"
       class="theme-button-primary btn-primary"
-      [disabled]="!areCheckedCategories"
+      [disabled]="selectedCategoryIds().size == 0 && this.selectedScheduleItems.length < 1"
       (click)="runAIForSelectedDrawings()"
     >
       {{ t('runAIOnDrawings.runaiTakeoff') }}
     </button>
   </div>
-
-  <!-- Container when the scan schedules component will be loaded into at runtime -->
-  <ng-container #dynamicComponentContainer></ng-container>
 </ng-container>
