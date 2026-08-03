@@ -9,6 +9,7 @@ import { EstimatePage } from '../../pages/estimate.page';
 import { randomUUID } from 'crypto';
 import { readConnectLicenseId, readUserApplicationSettings } from '../../auth/token-helper';
 import { EstimateWithTakeoffItem } from '../../apis/estimates/estimateWithTakeoffItem';
+import { cleanupReplaceEstimate } from '../../utils/estimate-replace-cleanup';
 
 /**
  * Replace all identical Trade Service rows from audit trail in one action.
@@ -18,6 +19,8 @@ import { EstimateWithTakeoffItem } from '../../apis/estimates/estimateWithTakeof
  * enabled, and verifies all identical rows are replaced.
  */
 test.describe('Audit trail - Trade Service Replace Item (Multiple identical instances)', () => {
+  // Default 30s timeout is too short: the flow seeds multiple line items via
+  // API, then drives UI takeoff, search, and replace-all-identical polling.
   test.describe.configure({ timeout: 300_000 });
 
   let createdLineItemIds: string[] = [];
@@ -28,43 +31,27 @@ test.describe('Audit trail - Trade Service Replace Item (Multiple identical inst
     estimateIdForCleanup = undefined;
   });
 
-  test.afterEach(async ({ estimatesApi }) => {
-    if (estimateIdForCleanup && createdLineItemIds.length > 0) {
-      const uniqueIds = Array.from(new Set(createdLineItemIds.filter(Boolean)));
-      try {
-        await estimatesApi.deleteLineItems(estimateIdForCleanup, uniqueIds);
-      } catch (e) {
-        console.error(
-          `[ReplaceItemTradeServiceItemMultiple] Failed to delete line item(s) ${uniqueIds.join(', ')} ` +
-            `from estimate ${estimateIdForCleanup}: ${e instanceof Error ? e.message : String(e)}`
-        );
-      }
-    }
-
-    if (estimateIdForCleanup) {
-      try {
-        await estimatesApi.deleteEstimate(estimateIdForCleanup);
-      } catch (e) {
-        console.error(
-          `[ReplaceItemTradeServiceItemMultiple] Failed to delete estimate ${estimateIdForCleanup}: ${
-            e instanceof Error ? e.message : String(e)
-          }`
-        );
-      }
-    }
+  test.afterEach(async ({ estimatesApi }, testInfo) => {
+    await cleanupReplaceEstimate(
+      estimatesApi,
+      testInfo,
+      'ReplaceItemTradeServiceItemMultiple',
+      estimateIdForCleanup,
+      createdLineItemIds
+    );
 
     createdLineItemIds = [];
     estimateIdForCleanup = undefined;
   });
 
-  test('take off identical Trade Service items, replace one and verify all identicals are replaced', async ({
+  test('replace all identical Trade Service audit-trail rows when replace-all checkbox is enabled', async ({
     page,
     request,
     envConfig,
     sharedTakeoffEstimate,
     estimatesApi,
     authFilePath,
-  }) => {
+  }, testInfo) => {
     const searchTerm = envConfig.testData.tradeServiceCountCatalogNumber;
     const replaceSearchTerm = envConfig.testData.tradeServiceReplaceCatalogNumber;
     const topazContinentCode = envConfig.testData.tradeServiceTopazContinentCode;
@@ -217,11 +204,12 @@ test.describe('Audit trail - Trade Service Replace Item (Multiple identical inst
         .map((item) => item['id'])
         .filter((id): id is string => typeof id === 'string' && id.length > 0);
     } catch (e) {
-      console.warn(
-        `[ReplaceItemTradeServiceItemMultiple] Failed to resolve replacement ids from audit-trail: ${
+      testInfo.annotations.push({
+        type: 'warning',
+        description: `[ReplaceItemTradeServiceItemMultiple] Failed to resolve replacement ids from audit-trail: ${
           e instanceof Error ? e.message : String(e)
-        }. Cleanup will attempt deleting originally created ids.`
-      );
+        }. Cleanup will attempt deleting originally created ids.`,
+      });
     }
   });
 });
