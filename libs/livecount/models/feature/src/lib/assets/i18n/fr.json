@@ -4,6 +4,7 @@
     "message": "Cliquez sur Ajouter des modèles pour ajouter votre premier modèle à cette liste."
   },
   "newModelList": {
+    "open": "Ouvrir",
     "name": "Nom",
     "version": "Version",
     "addNewVersionTooltip": "Ajouter une nouvelle version",

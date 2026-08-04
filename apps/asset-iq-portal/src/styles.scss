@@ -6,9 +6,126 @@
   --modus-wc-font-family: 'Segoe UI', 'Noto Sans', 'San Francisco', 'Helvetica', 'Arial';
 }
 
+[data-theme='modus-modern-light'] modus-wc-navbar .modus-wc-navbar,
+[data-theme='modus-modern-dark'] modus-wc-navbar .modus-wc-navbar {
+  background-color: var(--modus-wc-color-base-page);
+  background-image: url('assets/images/Navbarpattern.svg');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+[data-theme='modus-modern-light'] modus-wc-side-navigation .modus-wc-side-navigation,
+[data-theme='modus-modern-dark'] modus-wc-side-navigation .modus-wc-side-navigation {
+  background-color: var(--modus-wc-color-base-page);
+  background-image: url('assets/images/Sidenavpattern.svg');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center bottom;
+}
+
 [data-theme='modus-modern-light'] modus-wc-side-navigation .side-navigation-content,
 [data-theme='modus-modern-dark'] modus-wc-side-navigation .side-navigation-content {
   padding: 0 !important;
+}
+
+// Sidenav rail grows to fit the widest label + checkmark instead of clipping text
+modus-wc-side-navigation[expanded] .modus-wc-side-navigation {
+  width: max-content !important;
+  min-width: 256px !important;
+  max-width: 420px !important;
+}
+
+// Sidenav selection: inset rectangular highlight + primary icon/text
+modus-wc-side-navigation modus-wc-menu-item {
+  position: relative;
+}
+
+modus-wc-side-navigation modus-wc-menu-item .modus-wc-menu-item {
+  position: relative;
+  margin: 4px 10px !important;
+  border-radius: 0 !important;
+}
+
+modus-wc-side-navigation modus-wc-menu-item .modus-wc-menu-item > button {
+  border-radius: 0 !important;
+}
+
+modus-wc-side-navigation[expanded] modus-wc-menu-item .modus-wc-menu-item > button {
+  white-space: nowrap;
+}
+
+modus-wc-side-navigation[expanded] modus-wc-menu-item .modus-wc-menu-item-labels {
+  white-space: nowrap;
+}
+
+modus-wc-side-navigation modus-wc-menu-item .modus-wc-menu-item.modus-wc-menu-item-active {
+  background-color: color-mix(in sRGB, var(--modus-wc-color-primary-pale) 50%, transparent) !important;
+  color: var(--modus-wc-color-primary) !important;
+}
+
+modus-wc-side-navigation modus-wc-menu-item .modus-wc-menu-item.modus-wc-menu-item-active button,
+modus-wc-side-navigation modus-wc-menu-item .modus-wc-menu-item.modus-wc-menu-item-active .modus-wc-menu-item-content,
+modus-wc-side-navigation modus-wc-menu-item .modus-wc-menu-item.modus-wc-menu-item-active modus-wc-icon,
+modus-wc-side-navigation modus-wc-menu-item .modus-wc-menu-item.modus-wc-menu-item-active i.modus-wc-icon,
+modus-wc-side-navigation modus-wc-menu-item .modus-wc-menu-item.modus-wc-menu-item-active i.modus-wc-icon::before {
+  color: var(--modus-wc-color-primary) !important;
+}
+
+// Render the checkmark as real generated content inside the button's own flex row
+// (`.modus-wc-menu-item-content` is already `display: flex; width: 100%` from Modus's
+// base CSS) instead of slotted/absolutely-positioned content. This makes an overlap
+// with the label physically impossible: the browser lays the checkmark out in the
+// same flow as the text, after it, with the label given the remaining flex space.
+// It's reserved (but invisible) on every item so the rail's width never jitters when
+// the selection changes.
+modus-wc-side-navigation[expanded] modus-wc-menu-item .modus-wc-menu-item-labels {
+  flex: 1 1 auto;
+}
+
+modus-wc-side-navigation[expanded] modus-wc-menu-item .modus-wc-menu-item-content::after {
+  content: 'check';
+  font-family: 'modus-icons' !important;
+  flex: 0 0 auto;
+  margin-left: 12px;
+  margin-right: 2px;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--modus-wc-color-primary);
+  visibility: hidden;
+}
+
+modus-wc-side-navigation[expanded]
+  modus-wc-menu-item
+  .modus-wc-menu-item.modus-wc-menu-item-active
+  .modus-wc-menu-item-content::after {
+  visibility: visible;
+}
+
+modus-wc-side-navigation:not([expanded]) .modus-wc-menu-item {
+  width: 44px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+modus-wc-side-navigation:not([expanded]) .modus-wc-menu-item button {
+  width: 44px !important;
+  min-width: 44px !important;
+  padding: 0 !important;
+}
+
+modus-wc-side-navigation:not([expanded]) .modus-wc-menu-item .modus-wc-menu-item-content {
+  justify-content: center !important;
+  padding: 0 !important;
+}
+
+modus-wc-side-navigation:not([expanded]) .modus-wc-menu-item .modus-wc-menu-item-content [slot='start-icon'] {
+  padding-inline-end: 0 !important;
+}
+
+modus-wc-side-navigation:not([expanded]) .modus-wc-menu-item .modus-wc-menu-item-labels {
+  display: none !important;
 }
 
 label,

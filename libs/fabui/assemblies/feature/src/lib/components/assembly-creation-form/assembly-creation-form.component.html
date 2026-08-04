@@ -40,18 +40,6 @@
       {{ fullNamePreview() }}
     </div>
 
-    <div class="assembly-creation-form__field" data-testid="assembly-status-field">
-      <fabui-modus-wc-select
-        inputId="assembly-status-select"
-        [customLabel]="t('creation.statusLabel')"
-        [options]="statusOptions()"
-        [value]="status()"
-        [bordered]="true"
-        (valueChange)="onStatusValueChange($event)"
-        data-testid="assembly-status"
-      ></fabui-modus-wc-select>
-    </div>
-
     @if (!isEditMode() && projectId()) {
       <div class="assembly-creation-form__field assembly-creation-form__field--work-package">
         <fabui-modus-wc-autocomplete

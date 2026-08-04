@@ -1,0 +1,283 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host {
+  display: contents;
+}
+
+.card-container {
+  --border-color: #{$col_neutral_gray_0};
+  --card-bg: #{$col_neutral_white};
+  --meta-col-width: 130px;
+  background-color: var(--card-bg);
+  max-width: 992px;
+  min-height: 130px;
+  margin: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  display: grid;
+  grid-template:
+    'aside main' auto
+    'aside footer' 32px
+    / 196px auto;
+
+  &.selected {
+    --border-color: #{$col_blue_light};
+    --card-bg: #{$col_blue_pale};
+    outline: 1px solid var(--border-color);
+  }
+
+  &:hover {
+    box-shadow: 0px 0px 8px 0px #3635454d;
+  }
+}
+
+aside {
+  grid-area: aside;
+  border-right: 1px solid var(--border-color);
+
+  display: flex;
+  gap: 8px;
+  padding: 16px 8px;
+  align-items: flex-start;
+
+  .model-select-checkbox {
+    width: 16px;
+    height: 16px;
+    margin: 4px;
+    cursor: pointer;
+  }
+
+  .thumbnail {
+    --figcaption-color: #{$col_blue_light};
+    position: relative;
+    width: 141px;
+    height: 98px;
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid $col_neutral_gray_2;
+    margin-bottom: 0px;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    figcaption {
+      opacity: 0;
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      background: color-mix(in srgb, var(--figcaption-color) 20%, transparent);
+      border: 2px solid var(--figcaption-color);
+      border-radius: 4px;
+      user-select: none;
+      transition: opacity 0.15s ease-in-out;
+
+      span {
+        padding: 4px 12px;
+        border-radius: 4px;
+        color: $col_neutral_white;
+        background: var(--figcaption-color);
+      }
+    }
+
+    &:hover,
+    &:focus-within {
+      figcaption {
+        opacity: 1;
+      }
+    }
+
+    &:active {
+      --figcaption-color: #{$col_trimble_brand_blue_dark};
+    }
+  }
+}
+
+main {
+  grid-area: main;
+  padding: 16px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .details {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+
+    .name {
+      color: $col_neutral_gray_8;
+      flex: 1;
+      min-width: 0;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-badge-wrap {
+      flex: 0 0 var(--meta-col-width);
+      margin-left: auto;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .model-status-badge {
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: $font-size-10;
+      line-height: 16px;
+      white-space: nowrap;
+
+      &--none {
+        background-color: $col_neutral_gray_0;
+        color: $col_trimble_brand_neutral_gray;
+      }
+
+      &--in-progress {
+        background-color: $col_yellow;
+        color: $col_trimble_brand_neutral_gray;
+      }
+
+      &--complete {
+        background-color: $col_green_dark;
+        color: $col_neutral_white;
+      }
+    }
+  }
+
+  .version {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .version-value {
+      font-size: $font-size-12;
+      line-height: 24px;
+      font-weight: 700;
+      letter-spacing: 0.15px;
+    }
+
+    .version-select {
+      width: auto;
+      min-width: 0;
+
+      // DevExtreme applies these state classes on the <dx-select-box> host element
+      // itself, so they must be combined with & (no descendant space). The editor box
+      // never shows a border in any state — the Figma border belongs to the drop-down
+      // arrow button alone (see below).
+      &.dx-texteditor.dx-editor-outlined,
+      &.dx-texteditor.dx-editor-outlined.dx-state-hover,
+      &.dx-texteditor.dx-editor-outlined.dx-state-focused,
+      &.dx-texteditor.dx-editor-outlined.dx-state-active,
+      &.dx-texteditor.dx-editor-outlined.dx-dropdowneditor-active {
+        border: none;
+        box-shadow: none;
+        background-color: transparent;
+        outline: none;
+
+        &::before,
+        &::after {
+          border: none;
+        }
+      }
+
+      // Figma spec — 2px #38BDF8 border + soft glow on the drop-down arrow button
+      // only, shown while the drop-down is open / focused.
+      &.dx-state-hover,
+      &.dx-dropdowneditor-active {
+        ::ng-deep .dx-dropdowneditor-button {
+          border: 2px solid #38bdf8;
+          border-radius: 4px;
+          box-shadow: 0 0 2px 0 rgba(56, 189, 248, 0.5);
+        }
+      }
+
+      ::ng-deep {
+        // Shrink the input so the value sits right next to the arrow (Figma spacing)
+        // instead of stretching to fill the editor width.
+        .dx-texteditor-input-container {
+          flex: 0 1 auto;
+        }
+
+        .dx-texteditor-input {
+          width: 26px;
+          min-width: 0;
+          padding: 0 1px;
+          color: $col_neutral_gray_8;
+          font-size: $font-size-14;
+          line-height: 14px;
+          font-weight: 700;
+          letter-spacing: 0.15px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        // Compact, borderless drop-down arrow with no blue active/focus/hover state.
+        .dx-dropdowneditor-button {
+          top: 2px;
+          width: 16px;
+          min-width: 16px;
+          height: 16px;
+          min-height: 16px;
+
+          &.dx-state-active,
+          &.dx-state-focused,
+          &.dx-state-hover {
+            background-color: transparent;
+          }
+
+          .dx-dropdowneditor-icon {
+            width: 10px;
+            height: 12px;
+          }
+        }
+      }
+    }
+  }
+}
+
+footer {
+  justify-content: flex-end;
+  grid-area: footer;
+  padding: 0 16px;
+
+  display: flex;
+  align-items: center;
+  color: $col_neutral_gray_5;
+
+  .uploaded-wrap {
+    font-size: 12px;
+    letter-spacing: 0.15%;
+    width: var(--meta-col-width);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+}
+
+// Body-level DX portal for the version select — scoped via the unique wrapperAttr
+// class so these overrides never leak to other dx-select-box popups.
+/* stylelint-disable-next-line selector-pseudo-element-no-unknown */
+::ng-deep .version-select-dropdown {
+  // dx-popup-normal adds large top/bottom padding — trim it to 8px per the design.
+  .dx-overlay-content {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    border-radius: 8px;
+  }
+
+  .dx-list-item.dx-state-hover {
+    background-color: $col_neutral_gray_light !important;
+  }
+}

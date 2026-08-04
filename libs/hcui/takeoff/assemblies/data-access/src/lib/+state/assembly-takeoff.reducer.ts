@@ -646,7 +646,7 @@ export const assemblyTakeoffReducer = createReducer(
 
     return {
       ...state,
-      previewItems: cloneDeep([...state.previewItems, ...committedItems]),
+      previewItems: cloneDeep([...committedItems, ...state.previewItems]),
       assemblyItems: [],
       assemblyCount: undefined,
       assemblyLength: undefined,

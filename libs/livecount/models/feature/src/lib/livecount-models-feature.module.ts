@@ -28,6 +28,7 @@ import { SharedUserInterfaceMepProgressDialogModule } from '@hcworkspace/shared/
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
 import { ShowHidePreviousVersionsCellTemplateComponent } from './components/model-grid/template/show-hide-previous-versions-cell-template/show-hide-previous-versions-cell-template.component';
+import { ModelsPageComponent } from './components/models-page/models-page.component';
 
 export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerComponent }];
 
@@ -56,6 +57,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     PreviousVersionsComponent,
     ShowHidePreviousVersionsCellTemplateComponent,
     UpdateModelVersionDialogComponent,
+    ModelsPageComponent,
   ],
   declarations: [ModelsContainerComponent, ModelGridComponent, ThumbnailCellTemplateComponent],
   exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],

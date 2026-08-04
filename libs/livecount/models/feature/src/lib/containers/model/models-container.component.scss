@@ -5,7 +5,7 @@
 
 /* Custom spinner styles for model conversion - scoped to add model container only */
 /* Using > child combinator to target ONLY direct children, preventing cascade to nested #models-container */
-::ng-deep #new-models-container {
+::ng-deep .new-models-container {
   /* 1. The Dark Overlay */
   > .mep-spinner-background {
     position: fixed;

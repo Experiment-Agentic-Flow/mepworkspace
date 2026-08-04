@@ -2,8 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { StateService } from '../application-services/state.service';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
@@ -15,19 +14,18 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { ChangeSetUpdateRequest } from '../models/change-set-details';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ManualTakeoffBatchModificationRequest } from '../models/manual-takeoff-batch-modification-request.interface';
 
 describe('QuantityTakeoffService', () => {
   let service: QuantityTakeoffService;
-  const accessTokenValue = 'accessToken';
+  let httpTestingController: HttpTestingController;
   const selectedEstimatedSubject = new BehaviorSubject<Estimate>(undefined);
   const estimateApiSpy: Partial<EstimatesApi> = {
     selectedEstimate$: selectedEstimatedSubject.asObservable(),
   };
 
   beforeEach(() => {
-    const stateServiceStub = MockService(StateService, {
-      accessToken$: of(accessTokenValue),
-    });
+    jest.resetAllMocks();
 
     TestBed.configureTestingModule({
       imports: [
@@ -44,12 +42,16 @@ describe('QuantityTakeoffService', () => {
         QuantityTakeoffService,
         { provide: QUANTITY_TAKEOFF_BASE_URI, useFactory: () => 'http://quantityTakeoff.service' },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimatesApi, useValue: estimateApiSpy },
         provideMockStore(),
       ],
     });
     service = TestBed.inject(QuantityTakeoffService);
+    httpTestingController = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpTestingController.verify();
   });
 
   it('should be created', () => {
@@ -65,14 +67,13 @@ describe('QuantityTakeoffService', () => {
 
     const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
 
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-    const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
     service.addTakeoffItem(newTakeoffItem).subscribe();
 
     const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem`);
     expect(request.request.method).toEqual('POST');
     expect(request.request.body).toEqual(newTakeoffItem);
+    expect(request.request.headers.has('Authorization')).toBe(false);
+    request.flush(true);
   });
 
   it('should make a service call to update takeoff item', () => {
@@ -110,6 +111,7 @@ describe('QuantityTakeoffService', () => {
       expect(req.request.body).toEqual(connectFileItems);
       expect(req.request.params.get('jobId')).toBe('est123');
       expect(req.request.method).toBe('POST');
+      expect(req.request.headers.has('Authorization')).toBe(false);
       req.flush(true);
     });
 
@@ -153,6 +155,24 @@ describe('QuantityTakeoffService', () => {
     const request = httpTestingController.expectOne(`${quantityTakeoffURI}/Changeset/UpsertChangeset`);
     expect(request.request.method).toEqual('PUT');
     expect(request.request.body).toEqual(takeoffItemUpdateRequest);
+    expect(request.request.headers.has('Authorization')).toBe(false);
+    request.flush(true);
+  });
+
+  it('should make a service call to apply manual takeoff changes', () => {
+    const requestBody: ManualTakeoffBatchModificationRequest = {
+      jobId: 'estimate-1',
+      itemsToUpsert: [],
+    };
+    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+
+    service.applyTakeoffChanges(requestBody).subscribe();
+
+    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff/ApplyTakeoffChanges`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(requestBody);
+    expect(request.request.headers.has('Authorization')).toBe(false);
+    request.flush(true);
   });
 
   it('should make a service call to get ChangeSets For Estimate', () => {
@@ -322,6 +342,7 @@ describe('QuantityTakeoffService', () => {
       // Assert
       const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff/${estimateId}`);
       expect(req.request.method).toBe('GET');
+      expect(req.request.headers.has('Authorization')).toBe(false);
 
       // Complete the request with mock response
       req.flush(mockResponse);
@@ -363,10 +384,6 @@ describe('QuantityTakeoffService', () => {
     beforeEach(() => {
       httpTestingController = TestBed.inject(HttpTestingController);
       quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
-    });
-
-    afterEach(() => {
-      httpTestingController.verify();
     });
 
     const mockRequest = {

@@ -44,17 +44,7 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import {
-  distinctUntilChanged,
-  filter,
-  map,
-  pairwise,
-  shareReplay,
-  switchMap,
-  take,
-  takeUntil,
-  tap,
-} from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, pairwise, shareReplay, switchMap, take, tap } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, fromEvent, merge, of, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
@@ -112,7 +102,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   gridOptions: MEPGridOptions;
   private isTakeoffItemsAvailable = new BehaviorSubject<boolean>(false);
-  private unsubscribe$ = new Subject<void>();
   private isColumnFilterActive = false;
   takeoffItems: DataSource;
   selectedView: View;
@@ -193,7 +182,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridViewsApi.setGridEdited(false);
     this.gridViewsApi
       .updateGridViewSuccessEvent$()
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.gridViewsApi.setGridEdited(false);
       });
@@ -208,7 +197,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
  Ensure that all initialization logic on isTakeoffManagerLoaded subscription is contained within this method. */
   initializeOnTakeoffManagerLoaded() {
     this.quantityTakeoffManagerFacade.takeoffManagerLoadedSuccess$
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(({ parentId }) => {
         // Handle detail row (element grid) load completion.
         // When expanding a master row, onCellPrepared shows a loader because the detail row
@@ -656,7 +645,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     const dialogOptions = this.createDeleteDialogOptions();
     const deleteDialog = this.dialogService.customDialog(dialogOptions);
 
-    deleteDialog.afterClosed$.subscribe(async (deleteConfirmed) => {
+    deleteDialog.afterClosed$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(async (deleteConfirmed) => {
       if (deleteConfirmed) {
         await this.deleteRowFromGrid();
       }
@@ -687,7 +676,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     );
 
     this.quantityTakeoffManagerFacade.deleteTakeoffEntriesResponse$
-      .pipe(take(1))
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
       .subscribe((response) => this.handleDeleteResponse(response));
   }
 
@@ -830,7 +819,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     // Create an observable that completes when connect models data is processed
     const dataProcessed$ = this.quantityTakeoffManagerFacade.connectModelsDataProcessed$.pipe(
       filter((processed) => processed === true),
-      takeUntil(this.unsubscribe$)
+      takeUntilDestroyed(this.destroyRef)
     );
 
     // Wait for the observable to emit using firstValueFrom
@@ -844,7 +833,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.quantityTakeoffManagerFacade.connectModelsDataProcessed$
       .pipe(
         filter((processed) => processed === true),
-        takeUntil(this.unsubscribe$)
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(() => {
         if (this.takeoffItems && this.groupingDefinitionsChanged) {
@@ -860,7 +849,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       .isApplicationSettingsGroupExists$()
       .pipe(
         filter((exists) => exists !== undefined),
-        take(1)
+        take(1),
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((exists) => {
         if (exists) {
@@ -873,7 +863,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridViewsApi
       .isGridViewUpdated$()
       .pipe(
-        takeUntil(this.unsubscribe$),
+        takeUntilDestroyed(this.destroyRef),
         filter((updated) => updated && !this.selectedView.isDefaultView)
       )
       .subscribe(() => {
@@ -884,7 +874,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         this.gridViewsApi.setIsGridUpdated(false);
       });
 
-    this.activeColumnsListChange$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeColumnsList) => {
+    this.activeColumnsListChange$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((activeColumnsList) => {
       if (activeColumnsList && this.itemsGrid.dxGrid && this.itemsGrid.dxGrid.dataSource instanceof DataSource) {
         // Filter out hidden columns and columns that should be excluded
         const visibleColumns = activeColumnsList
@@ -913,18 +903,18 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       .pipe(
         filter((selectedView): selectedView is View => !!selectedView),
         distinctUntilChanged((prev, curr) => prev.id === curr.id),
-        takeUntil(this.unsubscribe$)
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((selectedView) => {
         this.selectedView = selectedView;
         this.updateGridState();
       });
 
-    this.quantityTakeoffManagerFacade.resetProperty$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.quantityTakeoffManagerFacade.resetProperty$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.beginCustomLoading();
     });
 
-    this.quantityTakeoffManagerFacade.resetPropertyResponse$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.quantityTakeoffManagerFacade.resetPropertyResponse$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.endCustomLoading();
       this.itemsGrid.dxGrid.instance.refresh();
     });
@@ -933,7 +923,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     this.modelsFacade.models$
       .pipe(
-        takeUntil(this.unsubscribe$),
+        takeUntilDestroyed(this.destroyRef),
         tap((models) => {
           if (models.length > 0 && this.groupingDefinitionsChanged) {
             this.quantityTakeoffManagerFacade.processModelUpdates(models);
@@ -984,7 +974,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     this.quantityTakeoffManagerFacade.addTakeoffEntryResponse$
       .pipe(
-        takeUntil(this.unsubscribe$),
+        takeUntilDestroyed(this.destroyRef),
         filter((response) => response !== undefined)
       )
       .subscribe((response) => {
@@ -1741,7 +1731,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.quantityTakeoffManagerFacade.clearRowsSelection();
-    this.unsubscribe$.next();
   }
 }
 

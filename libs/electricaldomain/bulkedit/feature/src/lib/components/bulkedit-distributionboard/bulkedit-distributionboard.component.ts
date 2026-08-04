@@ -108,6 +108,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
     mapExtraColumnsToGridOptions(this.extraColumnsSignal())
   );
   private readonly multiEditColumns = [
+    'description', 
     'connectionType',
     'noOfWays',
     'manualDiversityL1',
@@ -517,39 +518,35 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
     if (!distributionBoardId) return;
 
     const newData = event.newData ?? {};
-
+    const hasDescriptionChange = 'description' in newData;
+    const hasConnectionTypeChange = 'connectionType' in newData;
+    const hasNoOfWaysChange = 'noOfWays' in newData;
     const hasManualDiversityChange =
       'manualDiversityL1' in newData || 'manualDiversityL2' in newData || 'manualDiversityL3' in newData;
 
-    if (!('connectionType' in newData) && !('noOfWays' in newData) && !hasManualDiversityChange) return;
+    if (!hasDescriptionChange && !hasConnectionTypeChange && !hasNoOfWaysChange && !hasManualDiversityChange) return;
 
-    // Step 2. Determine which multi-edit column was changed
     const changedMultiEditColumn = this.multiEditColumns.find((col) => col in newData);
     const selectedKeys = this.selectedRowKeys();
     const isMultiEdit = changedMultiEditColumn && selectedKeys.includes(distributionBoardId) && selectedKeys.length > 1;
     const targetIds = isMultiEdit ? selectedKeys : [distributionBoardId];
 
     const localChanges: Record<string, any> = {
+      ...(hasDescriptionChange ? { description: newData.description } : {}),
       ...('manualDiversityL1' in newData ? { manualDiversityL1: newData['manualDiversityL1'] } : {}),
       ...('manualDiversityL2' in newData ? { manualDiversityL2: newData['manualDiversityL2'] } : {}),
       ...('manualDiversityL3' in newData ? { manualDiversityL3: newData['manualDiversityL3'] } : {}),
     };
 
-    // Capture pre-edit states before optimistic local updates.
-    const allPreEditViewDistributionBoards = targetIds
-      .map((id) => this.bulkDistributionBoardsSignal().find((distributionBoard) => distributionBoard.id === id))
-      .map((distributionBoard) => this.stripDisplayProperties(distributionBoard))
-      .filter((distributionBoard): distributionBoard is ViewDistributionBoard => distributionBoard !== null);
-
-    // Step 3. Optimistic local updates so the grid reflects the changes immediately.
-    for (const id of targetIds) {
-      this.bulkEditFacade.updateBulkDistributionBoardRow(id, localChanges);
+    if (Object.keys(localChanges).length > 0) {
+      for (const id of targetIds) {
+        this.bulkEditFacade.updateBulkDistributionBoardRow(id, localChanges);
+      }
     }
 
-    // Step 4. Call batch update endpoint with all affected distribution boards.
     const patch: ViewDistributionBoardPatch = {
-      ...('connectionType' in newData ? { connectionType: newData.connectionType } : {}),
-      ...('noOfWays' in newData ? { noOfWays: newData.noOfWays } : {}),
+      ...(hasConnectionTypeChange ? { connectionType: newData.connectionType } : {}),
+      ...(hasNoOfWaysChange ? { noOfWays: newData.noOfWays } : {}),
     };
 
     if (hasManualDiversityChange) {
@@ -565,10 +562,18 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
       }
     }
 
+    if (Object.keys(patch).length === 0) return;
+
+    const allPreEditViewDistributionBoards = targetIds
+      .map((id) => this.bulkDistributionBoardsSignal().find((distributionBoard) => distributionBoard.id === id))
+      .map((distributionBoard) => this.stripDisplayProperties(distributionBoard))
+      .filter((distributionBoard): distributionBoard is ViewDistributionBoard => distributionBoard !== null);
+
     if (allPreEditViewDistributionBoards.length > 0) {
       this.bulkEditFacade.batchUpdateDistributionBoards(this.projectId, allPreEditViewDistributionBoards, patch);
     }
   }
+  
 
   private buildManualDiversityBreakdownPatch(
     distributionBoard: DisplayableViewDistributionBoard | undefined,

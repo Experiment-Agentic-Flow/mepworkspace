@@ -183,7 +183,13 @@ label {
     min-height: 48px !important;
   }
 
-  .modus-wc-menu-item button .modus-wc-menu-item-content {
+  modus-wc-menu-item .modus-wc-menu-item-content {
     padding-left: 4px !important;
+  }
+
+  modus-wc-menu-item .modus-wc-menu-item-content modus-wc-icon {
+    width: 20px !important;
+    min-width: 20px !important;
+    justify-content: center !important;
   }
 }

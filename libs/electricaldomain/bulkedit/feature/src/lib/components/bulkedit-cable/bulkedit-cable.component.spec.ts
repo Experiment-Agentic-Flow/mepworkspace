@@ -5,6 +5,7 @@ import {
   BulkEditApplyService,
   BulkEditFacade,
   BulkEditFilterProviderService,
+  DisplayableViewCable,
 } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -843,6 +844,702 @@ describe('BulkEditCableComponent', () => {
       // Assert
       expect(mockShowToast).toHaveBeenCalledWith('bulkedit.common.validation.applyCanceledDueToValidationError');
       expect(bulkEditFacadeStub.batchApplyCables).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onRowUpdating batch update endpoint patch mapping', () => {
+    beforeEach(() => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        { id: 'cable-1', name: 'Cable 1', cableType: { id: 10 } },
+      ] as Partial<DisplayableViewCable>[]);
+    });
+
+    it('should patch cableType when cableTypeId changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { cableTypeId: 99 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { cableType: { id: 99 } }
+      );
+    });
+
+    it('should patch installationMethod when installationMethodId changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { installationMethodId: 55 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { installationMethod: { id: 55 } }
+      );
+    });
+
+    it('should patch connectionType when connectionType changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { connectionType: 3 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { connectionType: 3 }
+      );
+    });
+
+    it('should patch cpc when cpc changes', () => {
+      component.onRowUpdating({
+        key: 'cable-1',
+        newData: { cpc: { cpc: 'Separate', displayableCpc: 'Separate CPC' } },
+      });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { cpc: 'Separate' }
+      );
+    });
+
+    it('should patch cableLength.length when length changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { length: 25.5 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { cableLength: { length: 25.5 } }
+      );
+    });
+
+    it('should patch cableLength design allowance fields when designAllowance changes', () => {
+      const designAllowance = {
+        overrideDesignAllowance: 10,
+        overrideDesignAllowanceType: 1,
+        shouldOverrideDesignAllowance: true,
+      };
+
+      component.onRowUpdating({ key: 'cable-1', newData: { designAllowance } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        {
+          cableLength: {
+            overrideDesignAllowance: 10,
+            overrideDesignAllowanceType: 1,
+            shouldOverrideDesignAllowance: true,
+          },
+        }
+      );
+    });
+
+    it('should merge length and designAllowance into a single cableLength patch', () => {
+      const designAllowance = {
+        overrideDesignAllowance: 5,
+        overrideDesignAllowanceType: 0,
+        shouldOverrideDesignAllowance: false,
+      };
+
+      component.onRowUpdating({ key: 'cable-1', newData: { length: 15, designAllowance } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        {
+          cableLength: {
+            length: 15,
+            overrideDesignAllowance: 5,
+            overrideDesignAllowanceType: 0,
+            shouldOverrideDesignAllowance: false,
+          },
+        }
+      );
+    });
+
+    it('should patch cableNeutralSetting with Auto reducedNeutral when cableNeutralSettingValue is "type:0"', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { cableNeutralSettingValue: 'type:0' } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { cableNeutralSetting: { reducedNeutral: 0, reducedNeutralSizeId: null } }
+      );
+    });
+
+    it('should patch cableNeutralSetting with Manual reducedNeutral and sizeId when cableNeutralSettingValue is "size:25"', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { cableNeutralSettingValue: 'size:25' } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { cableNeutralSetting: { reducedNeutral: 2, reducedNeutralSizeId: 25 } }
+      );
+    });
+
+    it('should patch inGroundProperties.depthOfLay when depthOfLay changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { depthOfLay: 0.5 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { inGroundProperties: { depthOfLay: 0.5 } }
+      );
+    });
+
+    it('should patch cableThermalSettings.temperature when temperature changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { temperature: 70 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { cableThermalSettings: { temperature: 70 } }
+      );
+    });
+
+    it('should patch thermalInsulation.distance when distance changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { distance: 30 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { thermalInsulation: { distance: 30 } }
+      );
+    });
+
+    it('should patch thermalInsulation.shouldOverrideCi when ciMode changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { ciMode: true } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { thermalInsulation: { shouldOverrideCi: true } }
+      );
+    });
+
+    it('should patch thermalInsulation with shouldOverrideCi=true and overrideCi when ciOverride changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { ciOverride: 0.85 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { thermalInsulation: { shouldOverrideCi: true, overrideCi: 0.85 } }
+      );
+    });
+
+    it('should patch size with isAuto=true and id=null when sizeValue is "auto"', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { sizeValue: 'auto' } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { size: { id: null, isAuto: true } }
+      );
+    });
+
+    it('should patch size with specific id and isAuto=false when sizeValue is "id:7"', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { sizeValue: 'id:7' } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { size: { id: 7, isAuto: false } }
+      );
+    });
+
+    it('should patch earthFaultDisconnectionTime with Auto mode when earthFaultValue is "auto"', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { earthFaultValue: 'auto' } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { earthFaultDisconnectionTime: { maxDisconnectionTimeMode: 1, disconnectionTime: null } }
+      );
+    });
+
+    it('should patch earthFaultDisconnectionTime with Fixed mode and time when earthFaultValue is "fixed:0.4"', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { earthFaultValue: 'fixed:0.4' } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { earthFaultDisconnectionTime: { maxDisconnectionTimeMode: 2, disconnectionTime: 0.4 } }
+      );
+    });
+
+    it('should patch concealedInCeilingsOrFloors compliance rule when compliesTo5226201Or5226204 changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { compliesTo5226201Or5226204: true } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { complianceRules: { concealedInCeilingsOrFloorsComplianceRule: { compliesTo5226201Or5226204: true } } }
+      );
+    });
+
+    it('should patch concealedInWallsOrPartitions compliance rule when compliesTo5226202Or5226203 changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { compliesTo5226202Or5226203: false } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { complianceRules: { concealedInWallsOrPartitionsComplianceRule: { compliesTo5226202Or5226203: false } } }
+      );
+    });
+
+    it('should patch concealedInWallsOrPartitions with compliesTo5226204 when compliesTo5226204 changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { compliesTo5226204: true } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { complianceRules: { concealedInWallsOrPartitionsComplianceRule: { compliesTo5226204: true } } }
+      );
+    });
+
+    it('should merge both walls/partitions compliance fields into one patch object when both change', () => {
+      component.onRowUpdating({
+        key: 'cable-1',
+        newData: { compliesTo5226202Or5226203: true, compliesTo5226204: false },
+      });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        {
+          complianceRules: {
+            concealedInWallsOrPartitionsComplianceRule: { compliesTo5226202Or5226203: true, compliesTo5226204: false },
+          },
+        }
+      );
+    });
+
+    it('should patch euroClassification.ec when euroClassification changes', () => {
+      component.onRowUpdating({
+        key: 'cable-1',
+        newData: { euroClassification: { ec: 'B2ca', displayValue: 'B2ca' } },
+      });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { euroClassification: 'B2ca' }
+      );
+    });
+
+    it('should patch euroClassification to null when euroClassification is set to null', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { euroClassification: null } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { euroClassification: null }
+      );
+    });
+
+    it('should patch configuration when configurationValue changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { configurationValue: 5 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { configuration: 5 }
+      );
+    });
+
+    it('should patch conduitTrunkingMaterial when conduitTrunkingMaterialValue changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { conduitTrunkingMaterialValue: 3 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { conduitTrunkingMaterial: 3 }
+      );
+    });
+
+    it('should patch parallelCablesSettings.noInParallel when noInParallel changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { noInParallel: 3 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { parallelCablesSettings: { noInParallel: 3 } }
+      );
+    });
+
+    it('should patch parallelCablesSettings.isSpacedMoreThanTwo when isSpacedMoreThanTwo changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { isSpacedMoreThanTwo: true } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { parallelCablesSettings: { isSpacedMoreThanTwo: true } }
+      );
+    });
+
+    it('should merge noInParallel and isSpacedMoreThanTwo into one parallelCablesSettings patch', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { noInParallel: 2, isSpacedMoreThanTwo: false } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { parallelCablesSettings: { noInParallel: 2, isSpacedMoreThanTwo: false } }
+      );
+    });
+
+    it('should patch groupedCablesSettings.noInGroup when noInGroup changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { noInGroup: 4 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { groupedCablesSettings: { noInGroup: 4 } }
+      );
+    });
+
+    it('should patch groupedCablesSettings.groupingArrangement when groupingArrangementValue changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { groupingArrangementValue: 2 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { groupedCablesSettings: { groupingArrangement: 2 } }
+      );
+    });
+
+    it('should patch groupedCablesSettings.noOfSupports when noOfSupports changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { noOfSupports: 6 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { groupedCablesSettings: { noOfSupports: 6 } }
+      );
+    });
+
+    it('should patch groupedCablesSettings.spacing when spacing changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { spacing: 1 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { groupedCablesSettings: { spacing: 1 } }
+      );
+    });
+
+    it('should merge all grouped cable settings into one groupedCablesSettings patch', () => {
+      component.onRowUpdating({
+        key: 'cable-1',
+        newData: { noInGroup: 3, groupingArrangementValue: 1, noOfSupports: 4, spacing: 2 },
+      });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-1' })],
+        { groupedCablesSettings: { noInGroup: 3, groupingArrangement: 1, noOfSupports: 4, spacing: 2 } }
+      );
+    });
+
+    it('should not call batchUpdateCables and only update local state when name changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { name: 'New Name' } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).not.toHaveBeenCalled();
+      expect(bulkEditFacadeStub.updateBulkCableRow).toHaveBeenCalledWith(
+        'cable-1',
+        expect.objectContaining({ name: 'New Name' })
+      );
+    });
+
+    it('should not call batchUpdateCables and only update local state when description changes', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: { description: 'New Description' } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).not.toHaveBeenCalled();
+      expect(bulkEditFacadeStub.updateBulkCableRow).toHaveBeenCalledWith(
+        'cable-1',
+        expect.objectContaining({ description: 'New Description' })
+      );
+    });
+
+    it('should not call batchUpdateCables when newData has no patchable fields', () => {
+      component.onRowUpdating({ key: 'cable-1', newData: {} });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).not.toHaveBeenCalled();
+    });
+
+    it('should not call batchUpdateCables when cableId is absent', () => {
+      component.onRowUpdating({ key: '', newData: { cableTypeId: 5 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onRowUpdating - multi-edit skipping based on availability flags', () => {
+    it('should skip cables where neutral setting is unavailable during cableNeutralSettingValue multi-edit', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        { id: 'cable-eligible', cableNeutralSettingDisplayName: { available: true } },
+        { id: 'cable-ineligible', cableNeutralSettingDisplayName: { available: false } },
+      ] as Partial<DisplayableViewCable>[]);
+
+      component.selectedRowKeys.set(['cable-eligible', 'cable-ineligible']);
+      component.onRowUpdating({ key: 'cable-eligible', newData: { cableNeutralSettingValue: 'type:0' } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-eligible' })],
+        expect.anything()
+      );
+      expect(bulkEditFacadeStub.batchUpdateCables).not.toHaveBeenCalledWith(
+        'test-project-id',
+        expect.arrayContaining([expect.objectContaining({ id: 'cable-ineligible' })]),
+        expect.anything()
+      );
+    });
+
+    it('should skip cables where depthOfLay is unavailable during depthOfLay multi-edit', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        { id: 'cable-eligible', displayableInGroundProperties: { depthOfLayAvailable: true } },
+        { id: 'cable-ineligible', displayableInGroundProperties: { depthOfLayAvailable: false } },
+      ] as Partial<DisplayableViewCable>[]);
+
+      component.selectedRowKeys.set(['cable-eligible', 'cable-ineligible']);
+      component.onRowUpdating({ key: 'cable-eligible', newData: { depthOfLay: 0.8 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-eligible' })],
+        expect.anything()
+      );
+      expect(bulkEditFacadeStub.batchUpdateCables).not.toHaveBeenCalledWith(
+        'test-project-id',
+        expect.arrayContaining([expect.objectContaining({ id: 'cable-ineligible' })]),
+        expect.anything()
+      );
+    });
+
+    it('should skip cables where thermal settings is unavailable during temperature multi-edit', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        { id: 'cable-eligible', cableThermalSettingsDisplayName: { available: true } },
+        { id: 'cable-ineligible', cableThermalSettingsDisplayName: { available: false } },
+      ] as Partial<DisplayableViewCable>[]);
+
+      component.selectedRowKeys.set(['cable-eligible', 'cable-ineligible']);
+      component.onRowUpdating({ key: 'cable-eligible', newData: { temperature: 70 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-eligible' })],
+        expect.anything()
+      );
+      expect(bulkEditFacadeStub.batchUpdateCables).not.toHaveBeenCalledWith(
+        'test-project-id',
+        expect.arrayContaining([expect.objectContaining({ id: 'cable-ineligible' })]),
+        expect.anything()
+      );
+    });
+
+    it('should skip cables where thermal insulation is unavailable during distance multi-edit', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        { id: 'cable-eligible', displayableCableThermalInsulation: { available: true } },
+        { id: 'cable-ineligible', displayableCableThermalInsulation: { available: false } },
+      ] as Partial<DisplayableViewCable>[]);
+
+      component.selectedRowKeys.set(['cable-eligible', 'cable-ineligible']);
+      component.onRowUpdating({ key: 'cable-eligible', newData: { distance: 50 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-eligible' })],
+        expect.anything()
+      );
+      expect(bulkEditFacadeStub.batchUpdateCables).not.toHaveBeenCalledWith(
+        'test-project-id',
+        expect.arrayContaining([expect.objectContaining({ id: 'cable-ineligible' })]),
+        expect.anything()
+      );
+    });
+
+    it('should skip cables where thermal insulation is unavailable during ciMode multi-edit', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        { id: 'cable-eligible', displayableCableThermalInsulation: { available: true } },
+        { id: 'cable-ineligible', displayableCableThermalInsulation: { available: false } },
+      ] as Partial<DisplayableViewCable>[]);
+
+      component.selectedRowKeys.set(['cable-eligible', 'cable-ineligible']);
+      component.onRowUpdating({ key: 'cable-eligible', newData: { ciMode: true } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-eligible' })],
+        expect.anything()
+      );
+      expect(bulkEditFacadeStub.batchUpdateCables).not.toHaveBeenCalledWith(
+        'test-project-id',
+        expect.arrayContaining([expect.objectContaining({ id: 'cable-ineligible' })]),
+        expect.anything()
+      );
+    });
+
+    it('should skip cables where ceilings/floors compliance is unavailable during compliesTo5226201Or5226204 multi-edit', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        { id: 'cable-eligible', displayableComplianceRules: { availableInCeilingsOrFloors: true } },
+        { id: 'cable-ineligible', displayableComplianceRules: { availableInCeilingsOrFloors: false } },
+      ] as Partial<DisplayableViewCable>[]);
+
+      component.selectedRowKeys.set(['cable-eligible', 'cable-ineligible']);
+      component.onRowUpdating({ key: 'cable-eligible', newData: { compliesTo5226201Or5226204: true } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-eligible' })],
+        expect.anything()
+      );
+      expect(bulkEditFacadeStub.batchUpdateCables).not.toHaveBeenCalledWith(
+        'test-project-id',
+        expect.arrayContaining([expect.objectContaining({ id: 'cable-ineligible' })]),
+        expect.anything()
+      );
+    });
+
+    it('should skip cables where walls/partitions compliance is unavailable during compliesTo5226202Or5226203 multi-edit', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        { id: 'cable-eligible', displayableComplianceRules: { availableInWallsOrPartitions: true } },
+        { id: 'cable-ineligible', displayableComplianceRules: { availableInWallsOrPartitions: false } },
+      ] as Partial<DisplayableViewCable>[]);
+
+      component.selectedRowKeys.set(['cable-eligible', 'cable-ineligible']);
+      component.onRowUpdating({ key: 'cable-eligible', newData: { compliesTo5226202Or5226203: false } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-eligible' })],
+        expect.anything()
+      );
+      expect(bulkEditFacadeStub.batchUpdateCables).not.toHaveBeenCalledWith(
+        'test-project-id',
+        expect.arrayContaining([expect.objectContaining({ id: 'cable-ineligible' })]),
+        expect.anything()
+      );
+    });
+
+    it('should skip cables where configuration is unavailable during configurationValue multi-edit', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        { id: 'cable-eligible', displayableConfiguration: { available: true } },
+        { id: 'cable-ineligible', displayableConfiguration: { available: false } },
+      ] as Partial<DisplayableViewCable>[]);
+
+      component.selectedRowKeys.set(['cable-eligible', 'cable-ineligible']);
+      component.onRowUpdating({ key: 'cable-eligible', newData: { configurationValue: 3 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-eligible' })],
+        expect.anything()
+      );
+      expect(bulkEditFacadeStub.batchUpdateCables).not.toHaveBeenCalledWith(
+        'test-project-id',
+        expect.arrayContaining([expect.objectContaining({ id: 'cable-ineligible' })]),
+        expect.anything()
+      );
+    });
+
+    it('should skip cables where conduit/trunking is unavailable during conduitTrunkingMaterialValue multi-edit', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        { id: 'cable-eligible', displayableConduitTrunkingMaterial: { available: true } },
+        { id: 'cable-ineligible', displayableConduitTrunkingMaterial: { available: false } },
+      ] as Partial<DisplayableViewCable>[]);
+
+      component.selectedRowKeys.set(['cable-eligible', 'cable-ineligible']);
+      component.onRowUpdating({ key: 'cable-eligible', newData: { conduitTrunkingMaterialValue: 2 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-eligible' })],
+        expect.anything()
+      );
+      expect(bulkEditFacadeStub.batchUpdateCables).not.toHaveBeenCalledWith(
+        'test-project-id',
+        expect.arrayContaining([expect.objectContaining({ id: 'cable-ineligible' })]),
+        expect.anything()
+      );
+    });
+
+    it('should skip cables where isSpacedMoreThanTwo is unavailable during isSpacedMoreThanTwo multi-edit', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        { id: 'cable-eligible', displayableParallelCablesSettings: { isSpacedMoreThanTwoAvailable: true } },
+        { id: 'cable-ineligible', displayableParallelCablesSettings: { isSpacedMoreThanTwoAvailable: false } },
+      ] as Partial<DisplayableViewCable>[]);
+
+      component.selectedRowKeys.set(['cable-eligible', 'cable-ineligible']);
+      component.onRowUpdating({ key: 'cable-eligible', newData: { isSpacedMoreThanTwo: true } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-eligible' })],
+        expect.anything()
+      );
+      expect(bulkEditFacadeStub.batchUpdateCables).not.toHaveBeenCalledWith(
+        'test-project-id',
+        expect.arrayContaining([expect.objectContaining({ id: 'cable-ineligible' })]),
+        expect.anything()
+      );
+    });
+
+    it('should skip cables where groupingArrangement is unavailable during groupingArrangementValue multi-edit', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        { id: 'cable-eligible', displayableGroupedCablesSettings: { groupingArrangementAvailable: true } },
+        { id: 'cable-ineligible', displayableGroupedCablesSettings: { groupingArrangementAvailable: false } },
+      ] as Partial<DisplayableViewCable>[]);
+
+      component.selectedRowKeys.set(['cable-eligible', 'cable-ineligible']);
+      component.onRowUpdating({ key: 'cable-eligible', newData: { groupingArrangementValue: 1 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-eligible' })],
+        expect.anything()
+      );
+      expect(bulkEditFacadeStub.batchUpdateCables).not.toHaveBeenCalledWith(
+        'test-project-id',
+        expect.arrayContaining([expect.objectContaining({ id: 'cable-ineligible' })]),
+        expect.anything()
+      );
+    });
+
+    it('should skip cables where noOfSupports is unavailable during noOfSupports multi-edit', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        { id: 'cable-eligible', displayableGroupedCablesSettings: { noOfSupportsAvailable: true } },
+        { id: 'cable-ineligible', displayableGroupedCablesSettings: { noOfSupportsAvailable: false } },
+      ] as Partial<DisplayableViewCable>[]);
+
+      component.selectedRowKeys.set(['cable-eligible', 'cable-ineligible']);
+      component.onRowUpdating({ key: 'cable-eligible', newData: { noOfSupports: 4 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-eligible' })],
+        expect.anything()
+      );
+      expect(bulkEditFacadeStub.batchUpdateCables).not.toHaveBeenCalledWith(
+        'test-project-id',
+        expect.arrayContaining([expect.objectContaining({ id: 'cable-ineligible' })]),
+        expect.anything()
+      );
+    });
+
+    it('should skip cables where spacing is unavailable during spacing multi-edit', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        { id: 'cable-eligible', displayableGroupedCablesSettings: { spacingModeSelectionAvailable: true } },
+        { id: 'cable-ineligible', displayableGroupedCablesSettings: { spacingModeSelectionAvailable: false } },
+      ] as Partial<DisplayableViewCable>[]);
+
+      component.selectedRowKeys.set(['cable-eligible', 'cable-ineligible']);
+      component.onRowUpdating({ key: 'cable-eligible', newData: { spacing: 3 } });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-eligible' })],
+        expect.anything()
+      );
+      expect(bulkEditFacadeStub.batchUpdateCables).not.toHaveBeenCalledWith(
+        'test-project-id',
+        expect.arrayContaining([expect.objectContaining({ id: 'cable-ineligible' })]),
+        expect.anything()
+      );
     });
   });
 });

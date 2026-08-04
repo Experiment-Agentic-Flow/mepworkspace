@@ -1,8 +1,6 @@
-import { Inject, Injectable } from '@angular/core';
+import { DestroyRef, Inject, inject, Injectable } from '@angular/core';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
-import { take } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   ConnectFilePsetDefinition,
@@ -19,23 +17,20 @@ import { DeleteTakeoffEntriesRequest } from '../models/delete-takeoff-entries-re
   providedIn: 'root',
 })
 export class QuantityTakeoffService {
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseURI: string,
-    private stateService: StateService,
     private httpClient: HttpClient,
     private estimatesApi: EstimatesApi
   ) {}
 
   updateTakeoffItem(changeSetRequest: ChangeSetUpdateRequest): Observable<boolean> {
-    return this.httpClient.put<boolean>(`${this.quantityTakeoffBaseURI}/Changeset/UpsertChangeset`, changeSetRequest, {
-      headers: this.getHeaders(),
-    });
+    return this.httpClient.put<boolean>(`${this.quantityTakeoffBaseURI}/Changeset/UpsertChangeset`, changeSetRequest);
   }
 
   addTakeoffItem(takeoffItem: QuantityTakeoffItem): Observable<boolean> {
-    return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`, takeoffItem, {
-      headers: this.getHeaders(),
-    });
+    return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`, takeoffItem);
   }
 
   /**
@@ -43,15 +38,14 @@ export class QuantityTakeoffService {
    * @param request - Contains items to upsert and/or ID to delete
    */
   applyTakeoffChanges(request: ManualTakeoffBatchModificationRequest): Observable<boolean> {
-    return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/ManualTakeoff/ApplyTakeoffChanges`, request, {
-      headers: this.getHeaders(),
-    });
+    return this.httpClient.post<boolean>(
+      `${this.quantityTakeoffBaseURI}/ManualTakeoff/ApplyTakeoffChanges`,
+      request
+    );
   }
 
   getManualTakeoffEntries(estimateId: string): Observable<ConnectFileItem[]> {
-    return this.httpClient.get<ConnectFileItem[]>(`${this.quantityTakeoffBaseURI}/ManualTakeoff/${estimateId}`, {
-      headers: this.getHeaders(),
-    });
+    return this.httpClient.get<ConnectFileItem[]>(`${this.quantityTakeoffBaseURI}/ManualTakeoff/${estimateId}`);
   }
 
   publishTakeoffData(connectFileItems: ConnectFileItem[], estimateId?: string): Observable<boolean> {
@@ -60,7 +54,7 @@ export class QuantityTakeoffService {
     return this.httpClient.post<boolean>(
       `${this.quantityTakeoffBaseURI}/takeoffItems/publishTakeoffData`,
       connectFileItems,
-      { headers: this.getHeaders(), params }
+      { params }
     );
   }
 
@@ -68,15 +62,6 @@ export class QuantityTakeoffService {
     return this.httpClient.get<number[]>(
       `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/3DModelElements?estimateId=${estimateId}&itemId=${itemId}`
     );
-  }
-
-  private getHeaders(): HttpHeaders {
-    let header: HttpHeaders;
-    this.stateService.accessToken$
-      .pipe(take(1))
-      .subscribe((token) => (header = new HttpHeaders({ Authorization: `Bearer ${token}` })));
-
-    return header;
   }
 
   /**

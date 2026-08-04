@@ -1404,17 +1404,6 @@ describe('TakeoffElementGridComponent', () => {
     }));
   });
 
-  describe('ngOnDestroy', () => {
-    it('should complete the unsubscribe subject on destroy', () => {
-      createComponent();
-      const nextSpy = jest.spyOn(component['unsubscribe$'], 'next');
-
-      component.ngOnDestroy();
-
-      expect(nextSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('activeAddTakeoffWorkflow', () => {
     it('should revert back to cell editing mode after add element is committed', () => {
       const quantityTakeoffGridsCoordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);

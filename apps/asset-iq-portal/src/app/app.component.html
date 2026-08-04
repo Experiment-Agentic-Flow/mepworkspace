@@ -67,7 +67,7 @@
         (expandedChange)="onExpandedChange($event)"
       >
         <modus-wc-menu size="lg">
-          <modus-wc-tooltip [content]="t('home')" position="right">
+          <modus-wc-tooltip [content]="t('home')" position="right" [disabled]="expanded">
             <modus-wc-menu-item
               id="home"
               [ngClass]="{ 'custom-width': !expanded }"
@@ -79,7 +79,7 @@
             </modus-wc-menu-item>
           </modus-wc-tooltip>
 
-          <modus-wc-tooltip [content]="t('documentParsing')" position="right">
+          <modus-wc-tooltip [content]="t('documentParsing')" position="right" [disabled]="expanded">
             <modus-wc-menu-item
               id="documentParsing"
               [ngClass]="{ 'custom-width': !expanded }"
@@ -91,7 +91,7 @@
             </modus-wc-menu-item>
           </modus-wc-tooltip>
 
-          <modus-wc-tooltip [content]="t('catalogShare')" position="right">
+          <modus-wc-tooltip [content]="t('catalogShare')" position="right" [disabled]="expanded">
             <modus-wc-menu-item
               id="catalogShare"
               [ngClass]="{ 'custom-width': !expanded }"

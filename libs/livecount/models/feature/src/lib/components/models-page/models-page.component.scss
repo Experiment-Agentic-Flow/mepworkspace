@@ -1,0 +1,37 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.models-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.models-viewport {
+  flex: 1;
+  width: 100%;
+
+  .models-list-divider {
+    border: 4px solid transparent;
+    margin: 0;
+  }
+}
+
+.no-models {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+
+  .no-models-title {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .no-models-message {
+    margin: 0;
+    color: $col_neutral_gray_5;
+  }
+}

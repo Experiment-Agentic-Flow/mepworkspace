@@ -1,0 +1,17 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host {
+  background-color: $col_neutral_white;
+  border-bottom: 1px solid $col_neutral_gray_2;
+}
+
+.models-toolbar ::ng-deep {
+  .dx-toolbar-item.dx-toolbar-label {
+    min-width: 106px !important;
+    padding-right: 16px;
+  }
+
+  .btn.btn-primary.action-button {
+    border-radius: 4px;
+  }
+}

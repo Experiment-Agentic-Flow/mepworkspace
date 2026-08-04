@@ -1,6 +1,8 @@
-import { Component, computed } from '@angular/core';
+import { Component, Signal, computed, inject } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService } from '@jsverse/transloco';
+import { FeatureFlags } from '../../../../../models-flags';
 import { featureScopeName } from '../../transloco.scope';
 
 @Component({
@@ -10,6 +12,13 @@ import { featureScopeName } from '../../transloco.scope';
   standalone: false,
 })
 export class ModelsContainerComponent {
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+
+  /** When enabled, renders the redesigned models list page instead of the legacy grid. */
+  readonly isModelsRedesignEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.LC_3DQTO_ModelsPageRedesign
+  );
+
   readonly modelConversionInProgress = this.modelsFacade.modelConversionInProgress;
   readonly modelConversionProgress = computed(() => this.modelConversionInProgress() !== undefined);
   readonly modelConversionProgressText = computed(() => {

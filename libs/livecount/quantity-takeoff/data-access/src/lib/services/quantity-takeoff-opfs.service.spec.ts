@@ -169,14 +169,17 @@ describe('QuantityTakeoffOPFSService', () => {
       opfsServiceMock.initialize.mockRejectedValueOnce(new Error('Failed to initialize OPFS'));
 
       // Recreate quantityTakeoffOPFSService to trigger initialization with both mocks
-      quantityTakeoffOPFSService = new QuantityTakeoffOPFSService(
-        estimatesApiMock,
-        opfsServiceMock,
-        featureFlagsApiMock,
-        quantityTakeoffBaseUri,
-        authenticateApiMock,
-        customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
-        customPropertiesServiceMock
+      quantityTakeoffOPFSService = TestBed.runInInjectionContext(
+        () =>
+          new QuantityTakeoffOPFSService(
+            estimatesApiMock,
+            opfsServiceMock,
+            featureFlagsApiMock,
+            quantityTakeoffBaseUri,
+            authenticateApiMock,
+            customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
+            customPropertiesServiceMock
+          )
       );
 
       // Wait for any promises to resolve
@@ -194,14 +197,17 @@ describe('QuantityTakeoffOPFSService', () => {
         (global as any).Worker = undefined;
 
         // Create a new instance to trigger initialization with Worker undefined
-        const quantityTakeoffOPFSService = new QuantityTakeoffOPFSService(
-          estimatesApiMock,
-          opfsServiceMock,
-          featureFlagsApiMock,
-          quantityTakeoffBaseUri,
-          authenticateApiMock,
-          customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
-          customPropertiesServiceMock
+        const quantityTakeoffOPFSService = TestBed.runInInjectionContext(
+          () =>
+            new QuantityTakeoffOPFSService(
+              estimatesApiMock,
+              opfsServiceMock,
+              featureFlagsApiMock,
+              quantityTakeoffBaseUri,
+              authenticateApiMock,
+              customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
+              customPropertiesServiceMock
+            )
         );
 
         // Wait for any promises to resolve
@@ -242,14 +248,17 @@ describe('QuantityTakeoffOPFSService', () => {
 
       try {
         // Create a new instance to trigger initialization with the mocked function
-        const quantityTakeoffOPFSService = new QuantityTakeoffOPFSService(
-          estimatesApiMock,
-          opfsServiceMock,
-          featureFlagsApiMock,
-          quantityTakeoffBaseUri,
-          authenticateApiMock,
-          customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
-          customPropertiesServiceMock
+        const quantityTakeoffOPFSService = TestBed.runInInjectionContext(
+          () =>
+            new QuantityTakeoffOPFSService(
+              estimatesApiMock,
+              opfsServiceMock,
+              featureFlagsApiMock,
+              quantityTakeoffBaseUri,
+              authenticateApiMock,
+              customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
+              customPropertiesServiceMock
+            )
         );
 
         // Wait for any promises to resolve
@@ -288,14 +297,17 @@ describe('QuantityTakeoffOPFSService', () => {
       } as unknown as jest.Mocked<FeatureFlagsApi>;
 
       // Then create a new instance with the disabled feature flag mock
-      const quantityTakeoffOPFSService = new QuantityTakeoffOPFSService(
-        estimatesApiMock,
-        opfsServiceMock,
-        disabledFeatureFlagsMock,
-        quantityTakeoffBaseUri,
-        authenticateApiMock,
-        customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
-        customPropertiesServiceMock
+      const quantityTakeoffOPFSService = TestBed.runInInjectionContext(
+        () =>
+          new QuantityTakeoffOPFSService(
+            estimatesApiMock,
+            opfsServiceMock,
+            disabledFeatureFlagsMock,
+            quantityTakeoffBaseUri,
+            authenticateApiMock,
+            customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
+            customPropertiesServiceMock
+          )
       );
 
       // Verify initialization was not called
@@ -311,14 +323,17 @@ describe('QuantityTakeoffOPFSService', () => {
       } as unknown as jest.Mocked<FeatureFlagsApi>;
 
       // Then create a new instance with the disabled feature flag mock
-      const quantityTakeoffOPFSService = new QuantityTakeoffOPFSService(
-        estimatesApiMock,
-        opfsServiceMock,
-        testFeatureFlagsMock,
-        quantityTakeoffBaseUri,
-        authenticateApiMock,
-        customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
-        customPropertiesServiceMock
+      const quantityTakeoffOPFSService = TestBed.runInInjectionContext(
+        () =>
+          new QuantityTakeoffOPFSService(
+            estimatesApiMock,
+            opfsServiceMock,
+            testFeatureFlagsMock,
+            quantityTakeoffBaseUri,
+            authenticateApiMock,
+            customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
+            customPropertiesServiceMock
+          )
       );
 
       // Verify initialization was not called

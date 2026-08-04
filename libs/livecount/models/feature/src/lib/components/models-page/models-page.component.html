@@ -1,0 +1,32 @@
+<div
+  id="models-page"
+  class="models-page"
+  [mepSpinner]="isModelsOperationInProgress()"
+  mepSpinnerSize="small"
+  mepSpinnerPosition="centre"
+  *transloco="let t; read: 'modelsFeature'"
+>
+  <mep-models-page-toolbar (addModelClicked)="onAddModel()" />
+
+  @if (hasModels()) {
+    <cdk-virtual-scroll-viewport itemSize="146" class="models-viewport" data-test-id="models-viewport">
+      <hr class="models-list-divider" />
+      <mep-models-page-card
+        *cdkVirtualFor="let model of sortedModels(); let i = index"
+        [attr.data-test-id]="'model-card-' + i"
+        [model]="model"
+        [selected]="isSelected(model.id)"
+        (selectionChange)="onSelectionChange($event)"
+      />
+    </cdk-virtual-scroll-viewport>
+  } @else {
+    <div class="no-models" data-test-id="no-models">
+      <p class="no-models-title">{{ t('noModelList.title') }}</p>
+      <p class="no-models-message">{{ t('noModelList.message') }}</p>
+    </div>
+  }
+
+  @if (isManageModalVisible()) {
+    <mep-manage-models (close)="onManageModelClose()" />
+  }
+</div>

@@ -15,7 +15,7 @@ import { AssembliesDataAccessConfig } from '../config/assemblies.config';
 
 // Assembly keyword search fields (per Swagger spec).
 
-const ASSEMBLY_KEYWORD_FIELDS = ['domain', 'name', 'prefix', 'project.name', 'source', 'status'] as const;
+const ASSEMBLY_KEYWORD_FIELDS = ['domain', 'name', 'prefix', 'project.name', 'source'] as const;
 
 // API request types matching Corsa SearchAssembliesRequest schema.
 
@@ -121,9 +121,6 @@ export class AssembliesService {
 
     if (request.projectId) {
       conditions.push({ field: 'project.id', operator: 'eq', values: [request.projectId] });
-    }
-    if (request.statuses?.length) {
-      conditions.push({ field: 'status', operator: 'in', values: request.statuses });
     }
     if (request.sources?.length) {
       conditions.push({ field: 'source', operator: 'in', values: request.sources });

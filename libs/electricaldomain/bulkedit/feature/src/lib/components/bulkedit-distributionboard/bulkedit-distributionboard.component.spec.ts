@@ -186,7 +186,7 @@ describe('BulkEditDistributionBoardComponent', () => {
       ]);
     });
 
-    it('should map numberOfWays from noOfWays', () => {
+    it('should map noOfWays from noOfWays', () => {
       // Arrange
       bulkDistributionBoardsSignal.set([createDistributionBoard({ noOfWays: 42 })] as any);
       createComponent();
@@ -198,7 +198,7 @@ describe('BulkEditDistributionBoardComponent', () => {
       expect(result).toEqual([
         expect.objectContaining({
           id: 'db-1',
-          numberOfWays: 42,
+          noOfWays: 42,
         }),
       ]);
     });
@@ -484,7 +484,7 @@ describe('BulkEditDistributionBoardComponent', () => {
       expect(bulkEditFacadeMock.getRowBulkDistributionOptionsWithCurrentState).toHaveBeenCalledWith(
         'proj-1',
         'db-1',
-        JSON.stringify({ connectionType: 1, noOfWays: null }), // Updated to match component's hash
+        JSON.stringify({ connectionType: 1, noOfWays: null }),
         expect.objectContaining({
           id: 'db-1',
           connectionType: 1,
@@ -524,8 +524,8 @@ describe('BulkEditDistributionBoardComponent', () => {
     });
   });
 
-  describe('onRowUpdating - connection type', () => {
-    it('should update current row and dispatch batch update for single edit', () => {
+  describe('onRowUpdating', () => {
+    it('should dispatch batch update for single connectionType edit', () => {
       // Arrange
       bulkDistributionBoardsSignal.set([createDistributionBoard()] as any);
       createComponent();
@@ -539,7 +539,7 @@ describe('BulkEditDistributionBoardComponent', () => {
       component['onRowUpdating'](event);
 
       // Assert
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenCalledWith('db-1', { connectionType: 2 });
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).not.toHaveBeenCalled();
       expect(bulkEditFacadeMock.batchUpdateDistributionBoards).toHaveBeenCalledWith(
         'proj-1',
         [expect.objectContaining({ id: 'db-1', connectionType: 1 })],
@@ -547,7 +547,7 @@ describe('BulkEditDistributionBoardComponent', () => {
       );
     });
 
-    it('should propagate multi edit to selected rows and dispatch one batch update', () => {
+    it('should propagate connectionType multi edit to selected rows and dispatch one batch update', () => {
       // Arrange
       bulkDistributionBoardsSignal.set([
         createDistributionBoard({ id: 'db-1', connectionType: 1 }),
@@ -565,12 +565,7 @@ describe('BulkEditDistributionBoardComponent', () => {
       component['onRowUpdating'](event);
 
       // Assert
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(1, 'db-1', {
-        connectionType: 2,
-      });
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(2, 'db-2', {
-        connectionType: 2,
-      });
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).not.toHaveBeenCalled();
       expect(bulkEditFacadeMock.batchUpdateDistributionBoards).toHaveBeenCalledWith(
         'proj-1',
         [
@@ -581,21 +576,21 @@ describe('BulkEditDistributionBoardComponent', () => {
       );
     });
 
-    it('should update current row and dispatch batch update patch with noOfWays for numberOfWays edit', () => {
+    it('should dispatch batch update patch with noOfWays for noOfWays edit', () => {
       // Arrange
       bulkDistributionBoardsSignal.set([createDistributionBoard({ noOfWays: 12 })] as any);
       createComponent();
 
       const event = {
         key: 'db-1',
-        newData: { numberOfWays: 24 },
+        newData: { noOfWays: 24 },
       } as any;
 
       // Act
       component['onRowUpdating'](event);
 
       // Assert
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenCalledWith('db-1', { numberOfWays: 24 });
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).not.toHaveBeenCalled();
       expect(bulkEditFacadeMock.batchUpdateDistributionBoards).toHaveBeenCalledWith(
         'proj-1',
         [expect.objectContaining({ id: 'db-1', noOfWays: 12 })],
@@ -603,7 +598,7 @@ describe('BulkEditDistributionBoardComponent', () => {
       );
     });
 
-    it('should propagate numberOfWays multi edit to selected rows and dispatch one batch update', () => {
+    it('should propagate noOfWays multi edit to selected rows and dispatch one batch update', () => {
       // Arrange
       bulkDistributionBoardsSignal.set([
         createDistributionBoard({ id: 'db-1', noOfWays: 8 }),
@@ -614,24 +609,64 @@ describe('BulkEditDistributionBoardComponent', () => {
 
       const event = {
         key: 'db-1',
-        newData: { numberOfWays: 20 },
+        newData: { noOfWays: 20 },
       } as any;
 
       // Act
       component['onRowUpdating'](event);
 
       // Assert
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(1, 'db-1', {
-        numberOfWays: 20,
-      });
-      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(2, 'db-2', {
-        numberOfWays: 20,
-      });
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).not.toHaveBeenCalled();
       expect(bulkEditFacadeMock.batchUpdateDistributionBoards).toHaveBeenCalledWith(
         'proj-1',
         [expect.objectContaining({ id: 'db-1', noOfWays: 8 }), expect.objectContaining({ id: 'db-2', noOfWays: 16 })],
         { noOfWays: 20 }
       );
+    });
+
+    it('should update current row locally and NOT dispatch batch update patch for description edit', () => {
+      // Arrange
+      bulkDistributionBoardsSignal.set([createDistributionBoard({ description: 'Old Description' })] as any);
+      createComponent();
+  
+      const event = {
+        key: 'db-1',
+        newData: { description: 'New Description' },
+      } as any;
+  
+      // Act
+      component['onRowUpdating'](event);
+  
+      // Assert
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenCalledWith('db-1', { description: 'New Description' });
+      expect(bulkEditFacadeMock.batchUpdateDistributionBoards).not.toHaveBeenCalled();
+    });
+  
+    it('should propagate description multi edit to selected rows locally and NOT dispatch batch update', () => {
+      // Arrange
+      bulkDistributionBoardsSignal.set([
+        createDistributionBoard({ id: 'db-1', description: 'Desc 1' }),
+        createDistributionBoard({ id: 'db-2', description: 'Desc 2', name: 'DB 2' }),
+      ] as any);
+      createComponent();
+      component.selectedRowKeys.set(['db-1', 'db-2']);
+  
+      const event = {
+        key: 'db-1',
+        newData: { description: 'Updated Description' },
+      } as any;
+  
+      // Act
+      component['onRowUpdating'](event);
+  
+      // Assert
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(1, 'db-1', {
+        description: 'Updated Description',
+      });
+      expect(bulkEditFacadeMock.updateBulkDistributionBoardRow).toHaveBeenNthCalledWith(2, 'db-2', {
+        description: 'Updated Description',
+      });
+      expect(bulkEditFacadeMock.batchUpdateDistributionBoards).not.toHaveBeenCalled();
     });
 
     it('should build diversity breakdown patch object when manual diversity is edited', () => {

@@ -173,28 +173,18 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { By } from '@angular/platform-browser';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
-import { FabuiModusWcNumber, FabuiModusWcSelect, FabuiModusWcText } from '@hcworkspace/fabui/shared/common/ui';
+import { FabuiModusWcNumber, FabuiModusWcText } from '@hcworkspace/fabui/shared/common/ui';
 import { AssemblyCreationFormComponent, IAssembly } from './assembly-creation-form.component';
 import { WorkPackagesService } from '@hcworkspace/fabui/work-packages/data-access';
-import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
-import { PickList } from '@hcworkspace/fabui/shared/picklist/models';
-import { Subject, lastValueFrom, of } from 'rxjs';
+import { lastValueFrom, of } from 'rxjs';
 
 describe('AssemblyCreationFormComponent', () => {
   let fixture: ComponentFixture<AssemblyCreationFormComponent>;
   let component: AssemblyCreationFormComponent;
-  let picklistSubject: Subject<PickList[]>;
 
   beforeEach(async () => {
     jest.resetAllMocks();
     (AssemblyCreationFormComponent as any).projectColorIndices?.clear?.();
-
-    picklistSubject = new Subject<PickList[]>();
-
-    const mockPickListFacade = {
-      picklist$: picklistSubject.asObservable(),
-      getPickList: jest.fn(),
-    };
 
     const mockWorkPackagesService = {
       getWorkPackagesByProject: jest.fn().mockReturnValue(of({ data: [] })),
@@ -208,10 +198,7 @@ describe('AssemblyCreationFormComponent', () => {
           translocoConfig: { availableLangs: ['en-US'], defaultLang: 'en-US' },
         }),
       ],
-      providers: [
-        { provide: WorkPackagesService, useValue: mockWorkPackagesService },
-        { provide: PickListFacade, useValue: mockPickListFacade },
-      ],
+      providers: [{ provide: WorkPackagesService, useValue: mockWorkPackagesService }],
     })
       .overrideComponent(AssemblyCreationFormComponent, {
         set: {
@@ -247,20 +234,6 @@ describe('AssemblyCreationFormComponent', () => {
                 </div>
               </div>
 
-              @if (isEditMode()) {
-                <div class="assembly-creation-form__field" data-testid="assembly-status-field">
-                  <fabui-test-modus-wc-select
-                    inputId="assembly-status-select"
-                    [customLabel]="'Status'"
-                    [options]="statusOptions()"
-                    [value]="status()"
-                    [bordered]="true"
-                    (valueChange)="onStatusValueChange($event)"
-                    data-testid="assembly-status"
-                  ></fabui-test-modus-wc-select>
-                </div>
-              }
-
               <div class="assembly-creation-form__preview" data-testid="assembly-full-name-preview">
                 <span class="assembly-creation-form__preview-label">Full Name</span>
                 <span class="assembly-creation-form__preview-chip">{{ fullNamePreview() }}</span>
@@ -290,7 +263,7 @@ describe('AssemblyCreationFormComponent', () => {
               </div>
             </section>
           `,
-          imports: [TranslocoModule, FabuiModusWcText, FabuiModusWcNumber, FabuiModusWcSelect, ModusWcButton],
+          imports: [TranslocoModule, FabuiModusWcText, FabuiModusWcNumber, ModusWcButton],
           providers: [
             {
               provide: TRANSLOCO_SCOPE,
@@ -370,9 +343,9 @@ describe('AssemblyCreationFormComponent', () => {
     expect(colorInputs).toHaveLength(0);
   });
 
-  it('should render edit mode with read-only prefix/number and editable status without debounce emission', fakeAsync(() => {
+  it('should render edit mode with read-only prefix/number without debounce emission', fakeAsync(() => {
     fixture.componentRef.setInput('mode', 'edit');
-    fixture.componentRef.setInput('existingAssembly', createAssembly({ status: 'fabricated' }));
+    fixture.componentRef.setInput('existingAssembly', createAssembly());
     fixture.componentRef.setInput('selectedCount', 2);
     fixture.detectChanges();
 
@@ -382,9 +355,6 @@ describe('AssemblyCreationFormComponent', () => {
     const numberInput = fixture.debugElement.query(By.directive(FabuiModusWcNumber));
     expect((prefixInput.componentInstance as FabuiModusWcText).readOnly).toBe(true);
     expect((numberInput.componentInstance as FabuiModusWcNumber).readOnly).toBe(true);
-
-    const statusSelect = fixture.debugElement.query(By.directive(FabuiModusWcSelect));
-    expect(statusSelect).toBeTruthy();
 
     component.onPrefixInputChange('LV');
     tick(500);
@@ -422,7 +392,6 @@ describe('AssemblyCreationFormComponent', () => {
         prefix: 'SP',
         number: 3,
         partIds: ['part-1', 'part-2'],
-        status: 'none',
         color: expect.stringMatching(/^#[0-9A-Fa-f]{6}$/),
       })
     );
@@ -545,17 +514,14 @@ describe('AssemblyCreationFormComponent', () => {
 
   it('should emit patch payload in edit mode submit', () => {
     fixture.componentRef.setInput('mode', 'edit');
-    fixture.componentRef.setInput('existingAssembly', createAssembly({ status: 'ready-for-fabrication' }));
+    fixture.componentRef.setInput('existingAssembly', createAssembly());
     fixture.componentRef.setInput('selectedCount', 2);
     fixture.detectChanges();
 
     const submitSpy = jest.spyOn(component.submitted, 'emit');
-    component.onStatusValueChange('fabricated');
     component.onSubmit();
 
-    expect(submitSpy).toHaveBeenCalledWith({
-      operations: [{ op: 'replace', path: '/status', value: 'fabricated' }],
-    });
+    expect(submitSpy).toHaveBeenCalledWith({ operations: [] });
   });
 
   it('should clear create form values when creationDefaults is null', () => {
@@ -569,7 +535,6 @@ describe('AssemblyCreationFormComponent', () => {
 
     expect(component.prefix()).toBe('');
     expect(component.number()).toBe(0);
-    expect(component.status()).toBe('none');
   });
 
   it('should clear edit form values when existingAssembly is null', () => {
@@ -583,39 +548,6 @@ describe('AssemblyCreationFormComponent', () => {
 
     expect(component.prefix()).toBe('');
     expect(component.number()).toBe(0);
-    expect(component.status()).toBe('none');
-  });
-
-  it('should update status when onStatusValueChange is called', () => {
-    fixture.componentRef.setInput('mode', 'edit');
-    fixture.componentRef.setInput('existingAssembly', createAssembly({ status: 'fabricated' }));
-    fixture.componentRef.setInput('selectedCount', 2);
-    fixture.detectChanges();
-
-    component.onStatusValueChange('shipped');
-
-    expect(component.status()).toBe('shipped');
-  });
-
-  it('should derive statusOptions from the assemblyStatus picklist', () => {
-    picklistSubject.next([
-      {
-        name: 'assemblyStatus',
-        items: [
-          { value: 'none', label: 'None' },
-          { value: 'fabricated', label: 'Fabricated' },
-        ],
-      },
-    ]);
-
-    expect(component.statusOptions()).toEqual([
-      { value: 'none', label: 'None' },
-      { value: 'fabricated', label: 'Fabricated' },
-    ]);
-  });
-
-  it('should return empty statusOptions when picklist has not loaded', () => {
-    expect(component.statusOptions()).toEqual([]);
   });
 
   it('should mark invalid prefix when it contains dash', () => {
@@ -816,7 +748,6 @@ function createAssembly(overrides: Partial<IAssembly> = {}): IAssembly {
   return {
     prefix: 'SP',
     number: 2,
-    status: 'fabricated',
     ...overrides,
   };
 }

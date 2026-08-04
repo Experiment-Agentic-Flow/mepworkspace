@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged, filter, map, of, Subject } from 'rxjs';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import {
@@ -25,21 +25,16 @@ import {
 import {
   FabuiModusWCAutocomplete,
   FabuiModusWcNumber,
-  FabuiModusWcSelect,
   FabuiModusWcText,
-  type ISelectOption,
   type AutocompleteAssociation,
   type SearchAutocompleteItemsFn,
 } from '@hcworkspace/fabui/shared/common/ui';
 import { featureScopeFactory } from '../../transloco.scope';
 import { WorkPackagesService } from '@hcworkspace/fabui/work-packages/data-access';
-import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
-import { type AssemblyStatus } from '@hcworkspace/fabui/assemblies/models';
 
 export interface IAssembly {
   prefix: string;
   number: number;
-  status: AssemblyStatus;
 }
 
 export interface IAssemblyCreationDefaults {
@@ -53,7 +48,6 @@ export interface ICreateAssemblyRequest {
   number?: number;
   partIds: string[];
   color: string;
-  status?: AssemblyStatus;
   domain?: string;
   source?: string;
   workPackageId?: string;
@@ -146,7 +140,6 @@ const CORSA_CATALOG_ABBREVIATIONS: readonly string[] = [
     TranslocoModule,
     FabuiModusWCAutocomplete,
     FabuiModusWcNumber,
-    FabuiModusWcSelect,
     FabuiModusWcText,
     ModusWcBadge,
     ModusWcButton,
@@ -169,8 +162,6 @@ export class AssemblyCreationFormComponent {
   private static readonly projectColorIndices = new Map<string, number>();
 
   private readonly workPackagesService = inject(WorkPackagesService);
-  private readonly pickListFacade = inject(PickListFacade);
-  private readonly picklists = toSignal(this.pickListFacade.picklist$, { initialValue: [] });
 
   readonly mode: InputSignal<'create' | 'edit'> = input<'create' | 'edit'>('create');
   readonly projectId: InputSignal<string> = input<string>('');
@@ -194,7 +185,6 @@ export class AssemblyCreationFormComponent {
 
   readonly prefix = signal('');
   readonly number = signal(0);
-  readonly status = signal<string>('none');
   readonly selectedWorkPackage = signal<AutocompleteAssociation | null>(null);
   readonly selectionExpanded = signal(true);
   readonly materialsExpanded = signal(true);
@@ -204,10 +194,6 @@ export class AssemblyCreationFormComponent {
 
   readonly isEditMode = computed(() => this.mode() === 'edit');
   readonly effectiveSelectedCount = computed(() => this.selectedParts().length || this.selectedCount());
-  readonly statusOptions = computed<ISelectOption[]>(() => {
-    const list = this.picklists().find((p) => p.name === 'assemblyStatus');
-    return (list?.items ?? []).map((item) => ({ label: item.label ?? '', value: item.value ?? '' }));
-  });
 
   readonly paddedNumber = computed(() => String(this.number()).padStart(3, '0'));
   readonly fullNamePreview = computed(() => `${this.prefix()}-${this.paddedNumber()}`);
@@ -283,8 +269,6 @@ export class AssemblyCreationFormComponent {
   private readonly prefixInputChanges$ = new Subject<string>();
 
   constructor() {
-    this.pickListFacade.getPickList(['assemblyStatus']);
-
     this.prefixInputChanges$
       .pipe(
         debounceTime(500),
@@ -302,12 +286,10 @@ export class AssemblyCreationFormComponent {
       if (!defaults) {
         this.prefix.set('');
         this.number.set(0);
-        this.status.set('none');
         return;
       }
       this.prefix.set(defaults.prefix ?? '');
       this.number.set(defaults.nextNumber ?? 0);
-      this.status.set('none');
     });
 
     effect(() => {
@@ -318,12 +300,10 @@ export class AssemblyCreationFormComponent {
       if (!assembly) {
         this.prefix.set('');
         this.number.set(0);
-        this.status.set('none');
         return;
       }
       this.prefix.set(assembly.prefix ?? '');
       this.number.set(assembly.number ?? 0);
-      this.status.set(assembly.status ?? 'none');
     });
 
     effect(() => {
@@ -374,10 +354,6 @@ export class AssemblyCreationFormComponent {
     }
   }
 
-  onStatusValueChange(value: string): void {
-    this.status.set(value);
-  }
-
   toggleSelection(): void {
     this.selectionExpanded.update((v) => !v);
   }
@@ -424,21 +400,12 @@ export class AssemblyCreationFormComponent {
         number: this.number(),
         partIds: this.selectedParts().map((part) => part.partId ?? part.guid),
         color: this.getNextAssemblyColor(),
-        status: this.status() as AssemblyStatus,
         workPackageId: this.selectedWorkPackage()?.id || undefined,
       });
       return;
     }
 
-    this.submitted.emit({
-      operations: [
-        {
-          op: 'replace',
-          path: '/status',
-          value: this.status(),
-        },
-      ],
-    });
+    this.submitted.emit({ operations: [] });
   }
 
   onRemoveSelectedPart(part: IAssemblySelectedPart): void {

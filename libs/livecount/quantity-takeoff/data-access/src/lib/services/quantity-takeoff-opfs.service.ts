@@ -1,6 +1,7 @@
-import { Inject, Injectable, OnDestroy } from '@angular/core';
+import { DestroyRef, Inject, inject, Injectable, OnDestroy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject, from, of, forkJoin, firstValueFrom } from 'rxjs';
-import { map, catchError, takeUntil, switchMap, filter, distinctUntilChanged } from 'rxjs/operators';
+import { map, catchError, switchMap, filter, distinctUntilChanged } from 'rxjs/operators';
 
 /**
  * Simple UUID generator that works in both browser and test environments
@@ -54,7 +55,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 export class QuantityTakeoffOPFSService implements OnDestroy {
   private dataProcessorWorker: Worker | null = null;
   private pendingRequests = new Map<string, Subject<unknown>>();
-  private destroy$ = new Subject<void>();
+  private readonly destroyRef = inject(DestroyRef);
 
   /**
    * Getter to always retrieve the current selected estimate ID
@@ -78,7 +79,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
         map((flags) => !!flags?.LC_3dQuantityTakeoff),
         filter(Boolean),
         distinctUntilChanged(),
-        takeUntil(this.destroy$)
+        takeUntilDestroyed()
       )
       .subscribe(() => {
         this.initializeOPFS();
@@ -138,7 +139,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
     // Send initialization message to the worker
     this.sendToDataProcessor<InitResponse>(DataProcessorMessageType.Init)
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {
           console.log('Data processor initialized:', result);
@@ -760,9 +761,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * Clean up when service is destroyed
    */
   ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-
     // Terminate worker
     if (this.dataProcessorWorker) {
       this.dataProcessorWorker.terminate();

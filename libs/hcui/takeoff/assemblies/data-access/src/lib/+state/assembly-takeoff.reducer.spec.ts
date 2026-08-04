@@ -4422,7 +4422,7 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.assemblyItems).toEqual([]);
     });
 
-    it('should preserve order: existing preview items before newly committed items', () => {
+    it('should add newly committed items before existing preview items', () => {
       const existing = [{ assemblyItemId: 'prev-1', quantity: 1, frequency: 1, totalQuantity: 1 } as AssemblyItem];
       const current = [{ assemblyItemId: 'new-1', quantity: 1, frequency: 1, totalQuantity: 1 } as AssemblyItem];
       const testState: AssemblyTakeoffState = {
@@ -4451,7 +4451,7 @@ describe('AssemblyTakeoffReducer ', () => {
 
       const result = assemblyTakeoffReducer(testState, AssemblyAction.stageItemAddedToPreview());
 
-      expect(result.previewItems.map((item) => item.assemblyItemId)).toEqual(['prev-1', 'new-1']);
+      expect(result.previewItems.map((item) => item.assemblyItemId)).toEqual(['new-1', 'prev-1']);
     });
 
     it('should handle undefined assemblyItems without error', () => {

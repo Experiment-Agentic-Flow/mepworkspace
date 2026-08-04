@@ -25,37 +25,6 @@ export type AssemblyStatus =
   | 'installed'
   | 'mixed';
 
-export const ASSEMBLY_STATUS_CONFIG: Record<AssemblyStatus, { label: string; color: string }> = {
-  none: {
-    label: 'None',
-    color: 'var(--fab-color-text-secondary, #6a6e79)',
-  },
-  'ready-for-fabrication': {
-    label: 'Ready for Fabrication',
-    color: 'var(--fab-color-status-info, #0063a3)',
-  },
-  'in-fabrication': {
-    label: 'In Fabrication',
-    color: 'var(--fab-color-status-info-alt, #0891b2)',
-  },
-  fabricated: {
-    label: 'Fabricated',
-    color: 'var(--fab-color-status-success, #2e7d32)',
-  },
-  shipped: {
-    label: 'Shipped',
-    color: 'var(--fab-color-status-warning, #e87722)',
-  },
-  installed: {
-    label: 'Installed',
-    color: 'var(--fab-color-status-complete, #1b5e20)',
-  },
-  mixed: {
-    label: 'Mixed',
-    color: 'var(--fab-color-text-secondary, #6a6e79)',
-  },
-};
-
 // ─── Source ──────────────────────────────────────────────────────────────────
 
 export type AssemblySource = 'user' | 'revit' | 'trimbim';
@@ -101,7 +70,6 @@ export interface ICreateAssemblyRequest {
   /** part IDs to include (matches API `partIds` field) */
   partIds: string[];
   color: string;
-  status?: AssemblyStatus;
   domain?: string;
   source?: string;
   workPackageId?: string;
@@ -114,7 +82,6 @@ export interface IPatchAssemblyRequest {
 export interface ISearchAssembliesRequest {
   keyword?: string;
   projectId?: string;
-  statuses?: AssemblyStatus[];
   sources?: AssemblySource[];
   pagination: PaginationMetadata;
   sort?: {

@@ -4,6 +4,7 @@
     "message": "Klik op \"Modellen toevoegen\" om uw eerste model aan deze lijst toe te voegen."
   },
   "newModelList": {
+    "open": "Openen",
     "name": "Naam",
     "version": "Versie",
     "addNewVersionTooltip": "Nieuwe versie toevoegen",

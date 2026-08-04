@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, Signal, signal, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, OnInit, Signal, signal, ViewChild, inject } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ModelGridConfig } from './configuration/model-grid.config';
 import { TranslocoService } from '@jsverse/transloco';
@@ -12,10 +12,11 @@ import {
 } from '@hcworkspace/livecount/models/model';
 import { Router } from '@angular/router';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { filter, take, takeUntil } from 'rxjs/operators';
+import { filter, take } from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ModelActionsService } from '../../services/model-actions.service';
 
@@ -25,7 +26,7 @@ import { ModelActionsService } from '../../services/model-actions.service';
   styleUrls: ['./model-grid.component.scss'],
   standalone: false,
 })
-export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
+export class ModelGridComponent implements OnInit, AfterViewInit {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   gridOptions: MEPGridOptions;
@@ -38,11 +39,11 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedModelForVersioning: Model3D;
   isUpdateVersionDialogVisible = signal(false);
   disableDeleteModelsButton$ = new BehaviorSubject(true);
-  private unsubscribe$ = new Subject<void>();
   isModelsOperationInProgress: Signal<boolean>;
   selectedEstimateId: string;
   isManageModalVisible = false;
   expandedRows: string[] = [];
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     private newModelListGridConfig: ModelGridConfig,
@@ -61,23 +62,23 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isModelsOperationInProgress = this.modelsFacade.isModelsOperationInProgress;
 
     // Subscribe to add version button clicks from version cell template
-    this.modelActionsService.addVersionClicked$.pipe(takeUntil(this.unsubscribe$)).subscribe((model) => {
+    this.modelActionsService.addVersionClicked$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((model) => {
       this.onAddNewVersion(model);
     });
 
     // Subscribe to update version button clicks from version cell template
-    this.modelActionsService.updateVersionClicked$.pipe(takeUntil(this.unsubscribe$)).subscribe((model) => {
+    this.modelActionsService.updateVersionClicked$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((model) => {
       this.selectedModelForVersioning = model;
       this.isUpdateVersionDialogVisible.set(true);
     });
 
     // Get the selected estimate ID
-    this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
+    this.estimatesApi.selectedEstimateId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((selectedEstimateId) => {
       this.selectedEstimateId = selectedEstimateId;
     });
 
     // Handle models data with proper memory management
-    this.modelsFacade.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
+    this.modelsFacade.models$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((models) => {
       // Create a new array reference with immutable copies of each model and add expansion state tracking
       this.models =
         models?.map(
@@ -96,7 +97,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     // Handle model takeoff items added status
     this.modelsFacade.model3DTakeoffItemsAdded$
       .pipe(
-        takeUntil(this.unsubscribe$),
+        takeUntilDestroyed(this.destroyRef),
         filter((status) => status !== undefined)
       )
       .subscribe((success) => {
@@ -117,9 +118,6 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {}
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
-  }
   private configureGridOptions() {
     this.gridOptions = this.newModelListGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
@@ -378,19 +376,19 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
     const deleteDialog = this.dialogService.customDialog(dialogOptions);
 
-    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+    deleteDialog.afterClosed$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
         const modelIds = selectedModels.map((model) => model.id);
         this.modelsFacade.deleteModels(modelIds);
         this.mepGrid.dxGrid?.instance?.deselectAll();
 
-        this.modelsFacade.deleteModelsSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+        this.modelsFacade.deleteModelsSuccess$.pipe(take(1), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
           this.toastService.success(
             this.translocoService.translate(`${featureScopeName}.newModelList.deleteModel.deleteSuccessful`)
           );
         });
 
-        this.modelsFacade.deleteModelsFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+        this.modelsFacade.deleteModelsFailure$.pipe(take(1), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
           this.toastService.error(
             this.translocoService.translate(`${featureScopeName}.newModelList.deleteModel.deleteFailed`)
           );

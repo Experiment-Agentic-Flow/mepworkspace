@@ -714,7 +714,8 @@ describe('AssemblyMapperService', () => {
             catalog: assemblyView.components[0].catalog,
             catalogNumber: assemblyView.components[0].catalogNumber,
             frequency: assemblyView.components[0].itemFrequency,
-            quantity: assemblyView.components[0].quantity,
+            quantity: assemblyView.components[0].itemQuantity,
+            totalQuantity: assemblyView.components[0].quantity,
             itemDescription: assemblyView.components[0].itemDescription,
             itemId: assemblyView.components[0].itemId,
             itemType: assemblyView.components[0].itemType,
@@ -857,7 +858,7 @@ describe('AssemblyMapperService', () => {
         },
         material: undefined,
         laborTotal: 5,
-        priceTotal: 11,
+        netPrice: 11,
         estimateId: 'estimate-id',
       }),
     ]);

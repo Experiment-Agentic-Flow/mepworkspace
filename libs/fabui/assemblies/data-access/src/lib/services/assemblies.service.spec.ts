@@ -41,7 +41,6 @@ describe('AssembliesService', () => {
         service.searchAssemblies({
           keyword: 'pipe',
           projectId: 'proj-001',
-          statuses: ['none'],
           pagination: { pageIndex: 0, pageSize: 10 },
           sort: { field: 'name', direction: 'asc' },
         })
@@ -53,10 +52,7 @@ describe('AssembliesService', () => {
       expect(body.search.keyword).toEqual(expect.objectContaining({ value: 'pipe' }));
       expect(body.search.filters).toEqual({
         group: 'AND',
-        conditions: [
-          { field: 'project.id', operator: 'eq', values: ['proj-001'] },
-          { field: 'status', operator: 'in', values: ['none'] },
-        ],
+        conditions: [{ field: 'project.id', operator: 'eq', values: ['proj-001'] }],
       });
       expect(body.pagination).toEqual({ pageIndex: 0, pageSize: 10 });
       expect(body.sort).toEqual([{ field: 'name', order: 'asc' }]);

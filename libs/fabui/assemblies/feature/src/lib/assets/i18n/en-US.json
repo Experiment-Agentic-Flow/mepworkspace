@@ -11,7 +11,6 @@
     "prefixValidationError": "Prefix is required, max 10 chars, and cannot contain \"-\".",
     "numberLabel": "Number",
     "numberPlaceholder": "001",
-    "statusLabel": "Status",
     "domainLabel": "Domain",
     "domainPlaceholder": "e.g. pipe",
     "createButton": "Create & Continue",

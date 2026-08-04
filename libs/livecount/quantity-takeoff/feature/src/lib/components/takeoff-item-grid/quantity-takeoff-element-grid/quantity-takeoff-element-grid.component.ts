@@ -1,9 +1,10 @@
 import {
   Component,
+  DestroyRef,
   EventEmitter,
+  inject,
   OnInit,
   Output,
-  OnDestroy,
   Input,
   ViewChild,
   AfterViewInit,
@@ -21,7 +22,6 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig } from '../configuration/takeoff-item-grid-config';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { Subject } from 'rxjs';
 import { filter, map, pairwise } from 'rxjs/operators';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffGridExtensionMethods } from '../configuration/quantity-takeoff-grid-extension-methods';
@@ -40,11 +40,10 @@ import { ItemSelection } from '../../../models/item-selection.model';
   styleUrls: ['./quantity-takeoff-element-grid.component.scss'],
   standalone: false,
 })
-export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges {
+export class TakeoffElementGridComponent implements OnInit, OnChanges {
   @ViewChild(MEPGridComponent, { static: true }) elementGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   parentGridScrollValue: number;
-  private unsubscribe$ = new Subject<void>();
 
   @Input() parentId: any;
   @Input() columns: MEPColumnOptions[];
@@ -63,6 +62,7 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
   private doNotTriggerSelectionChange = signal(false);
   private isGridInitialized = signal(false);
   private isParentSelected = signal(false);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -330,7 +330,7 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
     this.quantityTakeoffGridsCoordinatorService.addElementToGrid$
       .pipe(
         filter((parentId) => parentId === this.parentId),
-        takeUntilDestroyed()
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(() => {
         this.handleAddManualElementToItem();
@@ -345,14 +345,10 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy, OnChanges
             currentWorkflow === AddTakeoffWorkflow.None &&
             this.elementGrid.dxGrid.instance.option('editing.mode') === 'batch'
         ),
-        takeUntilDestroyed()
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(() => {
         this.elementGrid.dxGrid.instance.option('editing.mode', 'cell');
       });
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe$.next();
   }
 }
