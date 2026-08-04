@@ -20,6 +20,14 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../../../services/quantity-takeoff-grids-new-row-management.service';
 import { PropertyType as ModelPropertyType } from '@hcworkspace/livecount/models/model';
 
+jest.mock('@angular/core', () => {
+  const actualModule = jest.requireActual('@angular/core');
+  return {
+    ...actualModule,
+    afterNextRender: (callback: () => void) => callback(),
+  };
+});
+
 describe('CellValidationComponent', () => {
   let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
   let quantityTakeoffGridsNewRowManagementService: QuantityTakeoffGridsNewRowManagementService;
@@ -339,11 +347,9 @@ describe('CellValidationComponent', () => {
       // Act
       component.onRestoreButtonClick(cellData);
 
-      // Assert - closeEditCell is called in requestAnimationFrame
-      requestAnimationFrame(() => {
-        expect(mockGrid.closeEditCell).toHaveBeenCalled();
-        done();
-      });
+      // Assert - closeEditCell is called after the render cycle
+      expect(mockGrid.closeEditCell).toHaveBeenCalled();
+      done();
     });
   });
 
@@ -376,10 +382,8 @@ describe('CellValidationComponent', () => {
         'count',
         QuantityAnnotationType.count
       );
-      requestAnimationFrame(() => {
-        expect(mockGrid.closeEditCell).toHaveBeenCalled();
-        done();
-      });
+      expect(mockGrid.closeEditCell).toHaveBeenCalled();
+      done();
     });
 
     it('should link annotation to length field when property type is LengthMeasure', (done) => {
@@ -401,10 +405,8 @@ describe('CellValidationComponent', () => {
         'length',
         QuantityAnnotationType.length
       );
-      requestAnimationFrame(() => {
-        expect(mockGrid.closeEditCell).toHaveBeenCalled();
-        done();
-      });
+      expect(mockGrid.closeEditCell).toHaveBeenCalled();
+      done();
     });
 
     it('should link annotation to area field when property type is AreaMeasure', (done) => {
@@ -426,10 +428,8 @@ describe('CellValidationComponent', () => {
         'area',
         QuantityAnnotationType.area
       );
-      requestAnimationFrame(() => {
-        expect(mockGrid.closeEditCell).toHaveBeenCalled();
-        done();
-      });
+      expect(mockGrid.closeEditCell).toHaveBeenCalled();
+      done();
     });
 
     it('should link annotation to count field when property type is Count', (done) => {
@@ -451,10 +451,8 @@ describe('CellValidationComponent', () => {
         'cp-count',
         QuantityAnnotationType.count
       );
-      requestAnimationFrame(() => {
-        expect(mockGrid.closeEditCell).toHaveBeenCalled();
-        done();
-      });
+      expect(mockGrid.closeEditCell).toHaveBeenCalled();
+      done();
     });
 
     it('should default to count annotation type for unsupported property types', (done) => {
@@ -476,10 +474,8 @@ describe('CellValidationComponent', () => {
         'customField',
         QuantityAnnotationType.count
       );
-      requestAnimationFrame(() => {
-        expect(mockGrid.closeEditCell).toHaveBeenCalled();
-        done();
-      });
+      expect(mockGrid.closeEditCell).toHaveBeenCalled();
+      done();
     });
   });
 

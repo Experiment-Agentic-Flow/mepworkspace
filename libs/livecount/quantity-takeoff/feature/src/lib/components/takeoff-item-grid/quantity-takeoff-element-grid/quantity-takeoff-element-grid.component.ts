@@ -11,6 +11,7 @@ import {
   signal,
   OnChanges,
   afterNextRender,
+  Injector,
 } from '@angular/core';
 import {
   MEPColumnOptions,
@@ -63,6 +64,7 @@ export class TakeoffElementGridComponent implements OnInit, OnChanges {
   private isGridInitialized = signal(false);
   private isParentSelected = signal(false);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -272,10 +274,13 @@ export class TakeoffElementGridComponent implements OnInit, OnChanges {
   private applyGridStateAndSelection(): void {
     this.doNotTriggerSelectionChange.set(true);
     this.elementGrid.dxGrid?.instance.state(this.gridState);
-    requestAnimationFrame(() => {
-      this.applyPendingSelection();
-      this.doNotTriggerSelectionChange.set(false);
-    });
+    afterNextRender(
+      () => {
+        this.applyPendingSelection();
+        this.doNotTriggerSelectionChange.set(false);
+      },
+      { injector: this.injector }
+    );
   }
 
   private applyPendingSelection(): void {

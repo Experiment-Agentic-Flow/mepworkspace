@@ -759,7 +759,7 @@ describe('TakeoffElementGridComponent', () => {
       component.parentId = 'parent-1';
 
       component.gridOptions.onContentReady({} as any); // initializes grid + schedules pending selection
-      tick(16); // Flush requestAnimationFrame
+      tick(16); // Flush deferred render work
 
       expect(component.elementGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(['elem-1'], false);
     }));
@@ -825,7 +825,7 @@ describe('TakeoffElementGridComponent', () => {
         component['isParentSelected'].set(true);
 
         component.gridOptions.onContentReady({} as any); // initializes + schedules pending selection
-        tick(16); // Flush requestAnimationFrame
+        tick(16); // Flush deferred render work
 
         expect(component.elementGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
         // selectRows should NOT be called — selectAll covers everything
@@ -928,7 +928,7 @@ describe('TakeoffElementGridComponent', () => {
       };
 
       component.ngOnChanges(changes);
-      tick(16); // Flush requestAnimationFrame
+      tick(16); // Flush deferred render work
 
       expect(component.elementGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
     }));
@@ -1383,7 +1383,7 @@ describe('TakeoffElementGridComponent', () => {
       component['isGridInitialized'].set(true);
 
       itemGridExpandedSubject.next('parent-1'); // re-expand → calls applyGridStateAndSelection
-      tick(16); // Flush requestAnimationFrame (typically ~16ms)
+      tick(16); // Flush deferred render work
 
       expect(component.elementGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
     }));
@@ -1398,7 +1398,7 @@ describe('TakeoffElementGridComponent', () => {
       component['isGridInitialized'].set(true);
 
       itemGridExpandedSubject.next('parent-1');
-      tick(16); // Flush requestAnimationFrame
+      tick(16); // Flush deferred render work
 
       expect(component.elementGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(['elem-1'], false);
     }));

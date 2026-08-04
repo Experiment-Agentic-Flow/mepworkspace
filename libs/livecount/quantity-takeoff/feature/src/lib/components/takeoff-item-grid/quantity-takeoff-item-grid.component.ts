@@ -11,6 +11,8 @@ import {
   ChangeDetectorRef,
   signal,
   Signal,
+  afterNextRender,
+  Injector,
 } from '@angular/core';
 import {
   MEPColumnOptions,
@@ -137,6 +139,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   readonly isTriggeredFromElementGrid = signal(false);
   readonly doNotTriggerSelectionChange = signal(false);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -780,9 +783,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         gridInstance.expandRow(rowKey);
       }
 
-      requestAnimationFrame(() => {
-        this.quantityTakeoffGridsCoordinatorService.addElementToGrid(rowKey);
-      });
+      afterNextRender(
+        () => {
+          this.quantityTakeoffGridsCoordinatorService.addElementToGrid(rowKey);
+        },
+        { injector: this.injector }
+      );
     });
   }
 
@@ -1494,11 +1500,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     // Repaint grid to ensure proper rendering
     gridInstance.repaint();
 
-    // Use Angular's zone.run to handle the timeout properly
-    requestAnimationFrame(() => {
-      gridInstance.addRow();
-      gridInstance.repaint();
-    });
+    afterNextRender(
+      () => {
+        gridInstance.addRow();
+        gridInstance.repaint();
+      },
+      { injector: this.injector }
+    );
   }
 
   /**
@@ -1667,19 +1675,25 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     };
     this.quantityTakeoffManagerFacade.setCurrentGridState(this.currentGridStateInfo);
 
-    requestAnimationFrame(() => {
-      this.itemsGrid.dxGrid.instance.state(this.currentGridStateInfo);
+    afterNextRender(
+      () => {
+        this.itemsGrid.dxGrid.instance.state(this.currentGridStateInfo);
 
-      if (this.scrollToEndAfterColumnUpdate) {
-        this.scrollToEndAfterColumnUpdate = false;
-        requestAnimationFrame(() => {
-          const scrollable = this.itemsGrid.dxGrid?.instance?.getScrollable();
-          if (scrollable) {
-            scrollable.scrollTo({ left: scrollable.scrollWidth() });
-          }
-        });
-      }
-    });
+        if (this.scrollToEndAfterColumnUpdate) {
+          this.scrollToEndAfterColumnUpdate = false;
+          afterNextRender(
+            () => {
+              const scrollable = this.itemsGrid.dxGrid?.instance?.getScrollable();
+              if (scrollable) {
+                scrollable.scrollTo({ left: scrollable.scrollWidth() });
+              }
+            },
+            { injector: this.injector }
+          );
+        }
+      },
+      { injector: this.injector }
+    );
   }
 
   private validateIsGridEditEvent(event) {
