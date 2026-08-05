@@ -75,73 +75,73 @@ export class DefaultLayersProvider {
   private getUsCaUkDefaultElectricalLayers(): LayerNodeToCreate[] {
     return [
       {
-        nodeName: 'Lighting',
+        name: 'Lighting',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Distribution',
+        name: 'Distribution',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Feeders',
+        name: 'Feeders',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Branch Wiring',
+        name: 'Branch Wiring',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Wiring Devices',
+        name: 'Wiring Devices',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Fire Alarm',
+        name: 'Fire Alarm',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Grounding',
+        name: 'Grounding',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Controls',
+        name: 'Controls',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Fixtures',
+        name: 'Fixtures',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Phone & Computer',
+        name: 'Phone & Computer',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Security',
+        name: 'Security',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Demolition',
+        name: 'Demolition',
         metadata: {
           styleReferenceId: null,
         },
@@ -152,55 +152,55 @@ export class DefaultLayersProvider {
   private getUsCaUkDefaultMechanicalLayers(): LayerNodeToCreate[] {
     return [
       {
-        nodeName: 'Chilled Water',
+        name: 'Chilled Water',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Domestic Cold Water',
+        name: 'Domestic Cold Water',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Domestic Hot Water',
+        name: 'Domestic Hot Water',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Hydronic Supply',
+        name: 'Hydronic Supply',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Hydronic Return',
+        name: 'Hydronic Return',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Sanitary',
+        name: 'Sanitary',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Natural Gas',
+        name: 'Natural Gas',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Venting',
+        name: 'Venting',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Demolition',
+        name: 'Demolition',
         metadata: {
           styleReferenceId: null,
         },
@@ -211,73 +211,73 @@ export class DefaultLayersProvider {
   private getNlBeDefaultElectricalLayers(): LayerNodeToCreate[] {
     return [
       {
-        nodeName: 'Verlichting',
+        name: 'Verlichting',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Verdeling',
+        name: 'Verdeling',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Voeding',
+        name: 'Voeding',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Bedrading',
+        name: 'Bedrading',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Schakelmateriaal',
+        name: 'Schakelmateriaal',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Brandalarm',
+        name: 'Brandalarm',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Aarding',
+        name: 'Aarding',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Bediening',
+        name: 'Bediening',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Armaturen',
+        name: 'Armaturen',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Telefoon & computer',
+        name: 'Telefoon & computer',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Beveiliging',
+        name: 'Beveiliging',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Sloop',
+        name: 'Sloop',
         metadata: {
           styleReferenceId: null,
         },
@@ -288,55 +288,55 @@ export class DefaultLayersProvider {
   private getNlBeDefaultMechanicalLayers(): LayerNodeToCreate[] {
     return [
       {
-        nodeName: 'Gekoeld water',
+        name: 'Gekoeld water',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Drinkwater',
+        name: 'Drinkwater',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Verwarmd tapwater',
+        name: 'Verwarmd tapwater',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'CV aanvoer',
+        name: 'CV aanvoer',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'CV retour',
+        name: 'CV retour',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Sanitair',
+        name: 'Sanitair',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Aardgas',
+        name: 'Aardgas',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Ontluchting',
+        name: 'Ontluchting',
         metadata: {
           styleReferenceId: null,
         },
       },
       {
-        nodeName: 'Sloop',
+        name: 'Sloop',
         metadata: {
           styleReferenceId: null,
         },

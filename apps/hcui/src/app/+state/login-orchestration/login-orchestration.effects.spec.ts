@@ -266,7 +266,7 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.checkSessionAcquired$).toBeObservable(hot('a', { a: new GetSession() }));
   });
 
-  it('should dispatch loadInitialFeatureFlags, RequestLoadUserSettings, loadScales, initializeLayerTemplatesForest on SessionAcquired action', () => {
+  it('should dispatch loadInitialFeatureFlags, RequestLoadUserSettings, loadScales, loadLayerTemplates on SessionAcquired action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: new SessionAcquired() });
@@ -276,7 +276,7 @@ describe('LoginOrchestrationEffects', () => {
         a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }),
         b: new RequestLoadUserSettings(),
         c: loadScales(),
-        d: LayersActions.initializeLayerTemplatesForest(),
+        d: LayersActions.loadLayerTemplates(),
       })
     );
   });

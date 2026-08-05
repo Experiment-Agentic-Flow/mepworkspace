@@ -40,8 +40,10 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
-import { DISTRIBUTOR_MANAGEMENT_CONFIG } from '@hcworkspace/shared/content/distributor/management/feature';
+import {
+  DISTRIBUTOR_MANAGEMENT_CONFIG,
+  SharedContentDistributorManagementFeatureModule,
+} from '@hcworkspace/shared/content/distributor/management/feature';
 import {
   SharedContentDistributorPricingFeatureModule,
   StateService as SharedContentPricingStateServiceInterface,
@@ -51,7 +53,6 @@ import { SharedLayersDataAccessModule } from '@hcworkspace/shared/estimating/ann
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedEstimatingAttachmentsFeatureModule } from '@hcworkspace/shared/estimating/attachments/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
@@ -67,7 +68,6 @@ import { SharedEstimatingContentProviderTrimbleLibraryDataAccessModule } from '@
 import { SharedEstimatingContentProviderTrimbleLibraryFeatureModule } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
 import { SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
-import { TRIMBLE_SEARCH_PROVIDER_CONFIGS } from '@hcworkspace/shared/estimating/content/item-library/feature';
 import {
   CustomAssembliesApiService,
   SharedAssembliesDataAccessModule,
@@ -76,7 +76,9 @@ import {
   AssembliesComponent,
   AssemblyBuilderComponent,
 } from '@hcworkspace/shared/estimating/content/assembly-library/feature';
+import { TRIMBLE_SEARCH_PROVIDER_CONFIGS } from '@hcworkspace/shared/estimating/content/item-library/feature';
 import { SharedEstimatingContentTopazDataAccessModule } from '@hcworkspace/shared/estimating/content/topaz/data-access';
+import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {
@@ -84,14 +86,14 @@ import {
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
+import {
+  GRID_VIEWS_CONFIG,
+  GridViewsConfig,
+  SharedEstimatingGridViewsDataAccessModule,
+} from '@hcworkspace/shared/estimating/grid-views/data-access';
 import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
 import { SharedSchedulesDataAccessModule } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
-import {
-  SharedEstimatingGridViewsDataAccessModule,
-  GRID_VIEWS_CONFIG,
-  GridViewsConfig,
-} from '@hcworkspace/shared/estimating/grid-views/data-access';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 
 import { SharedEstimatingFavoriteListsFeatureModule } from '@hcworkspace/shared/estimating/content/favorites/feature';
@@ -130,14 +132,37 @@ import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import { HcuiTakeoffEstimateFeatureModule } from '@hcworkspace/takeoff/estimate/feature';
 
+import { Region } from '@hcworkspace/data-models/estimate-models';
+import {
+  TopazComponentContentProvider,
+  TrimbleLibraryAssembliesContentProvider,
+  WorkbenchAssembliesContentProvider,
+} from '@hcworkspace/hcui/content-providers/feature';
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
+import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
+import {
+  ItemLibraryContentProvider,
+  ItemLibrarySearchConfigFactory,
+} from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
+import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
+import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { TrimbleLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
+import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { provideAssembliesListDeletionHandler } from '@hcworkspace/shared/estimating/content/assembly-library/feature';
+import {
+  FAVORITE_LIST_ASSEMBLY_PROVIDERS,
+  FAVORITE_LIST_COMPONENT_PROVIDERS,
+  FAVORITE_LIST_SEARCH_CONFIGS,
+} from '@hcworkspace/shared/estimating/content/favorites/feature';
 import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { UserProfileConfig, provideUserProfileConfig } from '@hcworkspace/shared/user-profile/api';
 import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
@@ -152,6 +177,7 @@ import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angul
 import LogRocket from 'logrocket';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
+import { forkJoin, of, switchMap } from 'rxjs';
 import * as env from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
@@ -164,11 +190,10 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { MenuConfigFactory } from './menu/menu-config-factory';
-import { drawingCompareServiceConfig } from './module-configs/drawing-compare-service.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
+import { drawingCompareServiceConfig } from './module-configs/drawing-compare-service.config';
 import { estimatesConfig } from './module-configs/estimates.config';
-import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepEmailConfig } from './module-configs/mep-email.config';
@@ -201,34 +226,10 @@ import { TakeoffOrchestratorDataAccessStateService } from './module-services/tak
 import { TakeoffRecommendedFeatureStateService } from './module-services/takeoff-recommended-feature-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { TrimbleContentExplorerSearchConfigFactory } from './services/factories/trimble-content-explorer-search-config.factory';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
-import { forkJoin, of, switchMap } from 'rxjs';
-import { TrimbleContentExplorerSearchConfigFactory } from './services/factories/trimble-content-explorer-search-config.factory';
-import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
-import {
-  TopazComponentContentProvider,
-  TrimbleLibraryAssembliesContentProvider,
-  WorkbenchAssembliesContentProvider,
-} from '@hcworkspace/hcui/content-providers/feature';
-import {
-  ItemLibraryContentProvider,
-  ItemLibrarySearchConfigFactory,
-} from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
-import {
-  FAVORITE_LIST_ASSEMBLY_PROVIDERS,
-  FAVORITE_LIST_COMPONENT_PROVIDERS,
-  FAVORITE_LIST_SEARCH_CONFIGS,
-} from '@hcworkspace/shared/estimating/content/favorites/feature';
-import { TrimbleLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
-import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
-import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
-import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
-import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { Region } from '@hcworkspace/data-models/estimate-models';
 
 const providers: EnvironmentProviders | Provider = [
   {
@@ -568,7 +569,7 @@ if (env.environment.type === 'dev') {
     HcuiMcaaDataAccessModule.forRoot(),
     HcuiMcaaFeatureModule,
     HcuiWbsOrchestrationDataAccessModule,
-    SharedLayersDataAccessModule.forRoot(layersConfig),
+    SharedLayersDataAccessModule.forRoot(),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     HcuiEstimateExportDataAccessModule,
     HcuiTakeoffSummaryDataAccessModule,

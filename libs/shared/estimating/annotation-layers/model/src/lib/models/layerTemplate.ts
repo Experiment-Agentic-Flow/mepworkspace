@@ -1,9 +1,9 @@
-import { LayerNode } from './layerNode';
+import { Layer } from './layer';
 
 export interface LayerTemplate {
   id: string;
   name: string;
   description?: string;
   industries: string[];
-  layers: LayerNode[];
+  layers: Layer[];
 }

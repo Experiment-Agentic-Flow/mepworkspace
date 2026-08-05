@@ -36,8 +36,6 @@ export const environment: IEnvironment = {
     isProjectAddressVisible: false,
   },
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
-  connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
-  organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
   logRocketKey: 'nrtgow/livecountnextprod',
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2',
   termsCommonTag: 'MEP-COMMON',

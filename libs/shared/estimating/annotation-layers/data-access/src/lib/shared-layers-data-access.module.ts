@@ -8,7 +8,6 @@ import { LayersEffects } from './+state/layers.effects';
 import { LayersFacade } from './+state/layers.facade';
 import * as fromLayers from './+state/layers.reducer';
 import { AnnotationLayersApiService } from './api-services/annotation-layers-api.service';
-import { LayersConfig } from './config/layersConfig';
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
@@ -21,11 +20,10 @@ import { featureScopeFactory } from './transloco.scope';
   providers: [LayersFacade],
 })
 export class SharedLayersDataAccessModule {
-  static forRoot(config: LayersConfig): ModuleWithProviders<SharedLayersDataAccessModule> {
+  static forRoot(): ModuleWithProviders<SharedLayersDataAccessModule> {
     return {
       ngModule: SharedLayersDataAccessModule,
       providers: [
-        { provide: LayersConfig, useValue: config },
         {
           provide: TRANSLOCO_SCOPE,
           useFactory: featureScopeFactory,

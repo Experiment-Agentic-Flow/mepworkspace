@@ -235,7 +235,7 @@ describe('LoginEffects', () => {
         a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }),
         b: new RequestLoadUserSettings(),
         c: loadScales(),
-        d: LayersActions.initializeLayerTemplatesForest(),
+        d: LayersActions.loadLayerTemplates(),
       })
     );
   });

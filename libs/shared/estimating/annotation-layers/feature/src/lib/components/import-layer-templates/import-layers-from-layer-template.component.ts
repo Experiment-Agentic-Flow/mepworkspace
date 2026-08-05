@@ -62,7 +62,7 @@ export class ImportLayersFromLayerTemplateComponent implements OnDestroy {
           this.layersFacade.toggleImportLayerTemplateDialog();
         });
 
-      this.layersFacade.loadLayerTemplateLayerNodes(this.selectedLayerTemplate.id);
+      this.layersFacade.loadLayersForLayerTemplate(this.selectedLayerTemplate.id);
     } else {
       this.importLayersFromLayerTemplate();
 
@@ -81,14 +81,14 @@ export class ImportLayersFromLayerTemplateComponent implements OnDestroy {
         const layersNotOnJob = this.selectedLayerTemplate.layers.filter(
           (newLayer) =>
             !existingLayers.some(
-              (existingLayer) => existingLayer?.name?.toLocaleLowerCase() === newLayer.nodeName.toLocaleLowerCase()
+              (existingLayer) => existingLayer?.name?.toLocaleLowerCase() === newLayer.name.toLocaleLowerCase()
             )
         );
 
         const layersToImport: LayerToImport[] = layersNotOnJob.map((layer) => {
           return {
-            name: layer.nodeName,
-            metadata: this.getMetadataWithStyleIdFromJobStyles(jobStyles, layer.metadata),
+            name: layer.name,
+            metadata: this.getMetadataWithStyleIdFromJobStyles(jobStyles, layer.styleId),
           };
         });
 
@@ -98,12 +98,12 @@ export class ImportLayersFromLayerTemplateComponent implements OnDestroy {
       });
   }
 
-  private getMetadataWithStyleIdFromJobStyles(jobStyles: Style[], metadata: LayerMetadata): LayerMetadata {
-    if (!metadata?.styleReferenceId) {
+  private getMetadataWithStyleIdFromJobStyles(jobStyles: Style[], styleReferenceId?: string): LayerMetadata {
+    if (!styleReferenceId) {
       return null;
     }
 
-    const jobStyle = jobStyles.find((jobStyle) => jobStyle.sourceId === metadata.styleReferenceId);
+    const jobStyle = jobStyles.find((jobStyle) => jobStyle.sourceId === styleReferenceId);
 
     if (!jobStyle) {
       return null;

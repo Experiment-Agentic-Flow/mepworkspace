@@ -18,8 +18,6 @@ export interface IEnvironment {
   readonly scalesURI: string;
   readonly regionLocales: LocalesRecord;
   readonly features: IEnvironmentFeatures;
-  readonly organizerURI: string;
-  readonly connectEcomURI: string;
   readonly logRocketKey: string;
   readonly aptrinsicKey: string;
   readonly licenseFeatures: Array<Feature>;
@@ -71,8 +69,6 @@ export class IEnvironmentTest implements IEnvironment {
   regionLocales = null;
   features = null;
   scalesURI = null;
-  organizerURI = null;
-  connectEcomURI = null;
   logRocketKey = null;
   aptrinsicKey = null;
   drawingCompareSettings = null;

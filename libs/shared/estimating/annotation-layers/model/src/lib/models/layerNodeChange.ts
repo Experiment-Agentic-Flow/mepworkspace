@@ -4,7 +4,7 @@ export type LayerNodeChange = LayerNodeToCreate | LayerNodeToUpdate;
 
 export interface LayerNodeToCreate {
   id?: string;
-  nodeName: string;
+  name: string;
   metadata: LayerMetadata;
 }
 

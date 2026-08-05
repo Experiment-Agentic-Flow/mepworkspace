@@ -4,6 +4,7 @@ import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/d
 import {
   LayerNodeChange,
   LayerNodeToCreate,
+  LayerNodeToUpdate,
   LayerTemplate,
   LayerTemplateToCreate,
   LayerTemplateToUpdate,
@@ -70,8 +71,8 @@ export class CreateEditLayerTemplateComponent implements OnInit {
           this.layers.push(
             new FormGroup({
               layerId: new FormControl(layer.id),
-              layerName: new FormControl(layer.nodeName),
-              layerStyle: new FormControl(layer.metadata?.styleReferenceId),
+              layerName: new FormControl(layer.name),
+              layerStyle: new FormControl(layer.styleId),
             })
           );
         });
@@ -158,7 +159,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
     if (!this.layerTemplate) {
       const createLayersNodes: LayerNodeToCreate[] = this.layerTemplateForm.value.layers.map((layer, index) => {
         const createLayer: LayerNodeToCreate = {
-          nodeName:
+          name:
             layer.layerName || `${this.transloco.translate(`${featureScopeName}.layerTemplates.layer`)} ${index + 1}`,
           metadata: { styleReferenceId: layer.layerStyle },
         };
@@ -176,7 +177,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
     } else {
       const changedLayerNodes: LayerNodeChange[] = this.layerTemplateForm.value.layers.map((layer, index) => {
         const changedLayer: LayerNodeChange = {
-          nodeName:
+          name:
             layer.layerName || `${this.transloco.translate(`${featureScopeName}.layerTemplates.layer`)} ${index + 1}`,
           metadata: { styleReferenceId: layer.layerStyle },
         };
@@ -195,7 +196,15 @@ export class CreateEditLayerTemplateComponent implements OnInit {
         .filter((layer) => {
           return !this.layerTemplateForm.value.layers.some((layerForm) => layerForm.layerId === layer.id);
         })
-        .map((layer) => ({ ...layer, deleted: true }) as LayerNodeChange);
+        .map(
+          (layer) =>
+            ({
+              deleted: true,
+              id: layer.id,
+              metadata: { styleReferenceId: layer.styleId },
+              name: layer.name,
+            }) as LayerNodeToUpdate
+        );
 
       const allChangedLayersNodes = changedLayerNodes.concat(deletedLayers);
 

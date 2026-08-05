@@ -108,7 +108,7 @@ export class LoginEffects {
         FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }),
         new RequestLoadUserSettings(),
         loadScales(),
-        LayersActions.initializeLayerTemplatesForest(),
+        LayersActions.loadLayerTemplates(),
       ])
     )
   );

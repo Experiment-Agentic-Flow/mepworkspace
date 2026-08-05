@@ -1,5 +1,5 @@
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { inject, NgModule, signal } from '@angular/core';
+import { NgModule, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BrowserModule } from '@angular/platform-browser';
 import {
@@ -26,6 +26,7 @@ import { SharedFormulaEngineDataAccessModule } from '@hcworkspace/ecui/shared/fo
 
 import { SharedFormulasDataAccessModule } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
+import { SharedKeyQuantityTypesFeatureModule } from '@hcworkspace/ecui/shared/keyquantitytypes/feature';
 import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { SharedProjectsDataAccessModule } from '@hcworkspace/ecui/shared/projects/data-access';
@@ -37,6 +38,7 @@ import {
 import { SharedUnitsDataAccessModule } from '@hcworkspace/ecui/shared/units/data-access';
 import { SharedUnitsFeatureModule } from '@hcworkspace/ecui/shared/units/feature';
 import { SharedWorkBreakdownStructuresDataAccessModule } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { SharedWorkBreakdownStructuresFeatureModule } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { StateService as EcuiUiCommonStateServiceInterface, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import {
   StateService as EcuiUtilsCommonStateServiceInterface,
@@ -53,7 +55,10 @@ import {
   WindowToken,
   windowProvider,
 } from '@hcworkspace/shared/application-settings/data-access';
-import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
+import {
+  LOGIN_ORCHESTRATION_SKU,
+  SharedApplicationLoginOrchestrationDataAccessModule,
+} from '@hcworkspace/shared/application/login-orchestration/data-access';
 import {
   NavigationFacade,
   SharedApplicationNavigationDataAccessModule,
@@ -66,13 +71,13 @@ import { SharedLayersDataAccessModule } from '@hcworkspace/shared/estimating/ann
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import {
   SharedAnnotationsFeatureModule,
   StateService as SharedAnnotationsStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
+import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {
@@ -84,9 +89,9 @@ import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/draw
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { SharedUserProfileDataAccessModule } from '@hcworkspace/shared/user-profile/data-access';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -102,44 +107,50 @@ import { SharedTermsOfServiceDataAccessModule } from '@hcworkspace/shared/platfo
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { UserProfileConfig, provideUserProfileConfig } from '@hcworkspace/shared/user-profile/api';
+import { SharedUserProfileDataAccessModule } from '@hcworkspace/shared/user-profile/data-access';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
-import { WjGridModule } from '@mescius/wijmo.angular2.grid';
-import { WjInputModule } from '@mescius/wijmo.angular2.input';
 import { TranslocoModule, TranslocoService, getBrowserCultureLang, provideTransloco } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
+import { WjGridModule } from '@mescius/wijmo.angular2.grid';
+import { WjInputModule } from '@mescius/wijmo.angular2.input';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { BnNgIdleService } from 'bn-ng-idle';
-import { SharedKeyQuantityTypesFeatureModule } from '@hcworkspace/ecui/shared/keyquantitytypes/feature';
-import { SharedWorkBreakdownStructuresFeatureModule } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import LogRocket from 'logrocket';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
+import { map } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
+import { CompanySetupEffects } from './+state/company-setup/company-setup.effects';
+import {
+  COMPANY_SETUP_FEATURE_KEY,
+  companySetupReducer,
+  initialCompanySetupState,
+} from './+state/company-setup/company-setup.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { OrchestrationEffects } from './+state/orchestration.effects';
-import { CompanySetupEffects } from './+state/company-setup/company-setup.effects';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
-import { drawingCompareServiceConfig } from './module-configs/drawing-compare-service.config';
+import { menuType } from './menu/menu-type';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { costLibraryConfig } from './module-configs/cost-library.config';
+import { drawingCompareServiceConfig } from './module-configs/drawing-compare-service.config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { formulaEngineConfig } from './module-configs/formula-engine.config';
 import { laborEquipDatabasesConfig } from './module-configs/labor-equip-databases.config';
-import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { mepEmailConfig } from './module-configs/mep-email.config'; // Verify this file exists
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
-import { navigationConfig } from './module-configs/navigation.config';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
+import { navigationConfig } from './module-configs/navigation.config';
 import { projectConfig } from './module-configs/project.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimating-drawings.config';
@@ -163,16 +174,6 @@ import { SharedScalesStateService } from './module-services/shared-scales-state.
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import {
-  COMPANY_SETUP_FEATURE_KEY,
-  companySetupReducer,
-  initialCompanySetupState,
-} from './+state/company-setup/company-setup.reducer';
-import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
-import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
-import { map } from 'rxjs/operators';
-import { menuType } from './menu/menu-type';
-import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -312,7 +313,7 @@ const env = browserWindow['__environment'] || {};
     SharedDrawingsDataAccessModule,
     SharedUserProfileDataAccessModule,
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
-    SharedLayersDataAccessModule.forRoot(layersConfig),
+    SharedLayersDataAccessModule.forRoot(),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     MultiWindowModule.forRoot({

@@ -84,18 +84,18 @@ describe('DefaultLayersProvider', () => {
     it('should return the correct US/CA/UK default electrical layers', () => {
       const result = defaultLayersProvider['getUsCaUkDefaultElectricalLayers']();
       expect(result).toEqual([
-        { nodeName: 'Lighting', metadata: { styleReferenceId: null } },
-        { nodeName: 'Distribution', metadata: { styleReferenceId: null } },
-        { nodeName: 'Feeders', metadata: { styleReferenceId: null } },
-        { nodeName: 'Branch Wiring', metadata: { styleReferenceId: null } },
-        { nodeName: 'Wiring Devices', metadata: { styleReferenceId: null } },
-        { nodeName: 'Fire Alarm', metadata: { styleReferenceId: null } },
-        { nodeName: 'Grounding', metadata: { styleReferenceId: null } },
-        { nodeName: 'Controls', metadata: { styleReferenceId: null } },
-        { nodeName: 'Fixtures', metadata: { styleReferenceId: null } },
-        { nodeName: 'Phone & Computer', metadata: { styleReferenceId: null } },
-        { nodeName: 'Security', metadata: { styleReferenceId: null } },
-        { nodeName: 'Demolition', metadata: { styleReferenceId: null } },
+        { name: 'Lighting', metadata: { styleReferenceId: null } },
+        { name: 'Distribution', metadata: { styleReferenceId: null } },
+        { name: 'Feeders', metadata: { styleReferenceId: null } },
+        { name: 'Branch Wiring', metadata: { styleReferenceId: null } },
+        { name: 'Wiring Devices', metadata: { styleReferenceId: null } },
+        { name: 'Fire Alarm', metadata: { styleReferenceId: null } },
+        { name: 'Grounding', metadata: { styleReferenceId: null } },
+        { name: 'Controls', metadata: { styleReferenceId: null } },
+        { name: 'Fixtures', metadata: { styleReferenceId: null } },
+        { name: 'Phone & Computer', metadata: { styleReferenceId: null } },
+        { name: 'Security', metadata: { styleReferenceId: null } },
+        { name: 'Demolition', metadata: { styleReferenceId: null } },
       ]);
     });
   });
@@ -104,15 +104,15 @@ describe('DefaultLayersProvider', () => {
     it('should return the correct US/CA/UK default mechanical layers', () => {
       const result = defaultLayersProvider['getUsCaUkDefaultMechanicalLayers']();
       expect(result).toEqual([
-        { nodeName: 'Chilled Water', metadata: { styleReferenceId: null } },
-        { nodeName: 'Domestic Cold Water', metadata: { styleReferenceId: null } },
-        { nodeName: 'Domestic Hot Water', metadata: { styleReferenceId: null } },
-        { nodeName: 'Hydronic Supply', metadata: { styleReferenceId: null } },
-        { nodeName: 'Hydronic Return', metadata: { styleReferenceId: null } },
-        { nodeName: 'Sanitary', metadata: { styleReferenceId: null } },
-        { nodeName: 'Natural Gas', metadata: { styleReferenceId: null } },
-        { nodeName: 'Venting', metadata: { styleReferenceId: null } },
-        { nodeName: 'Demolition', metadata: { styleReferenceId: null } },
+        { name: 'Chilled Water', metadata: { styleReferenceId: null } },
+        { name: 'Domestic Cold Water', metadata: { styleReferenceId: null } },
+        { name: 'Domestic Hot Water', metadata: { styleReferenceId: null } },
+        { name: 'Hydronic Supply', metadata: { styleReferenceId: null } },
+        { name: 'Hydronic Return', metadata: { styleReferenceId: null } },
+        { name: 'Sanitary', metadata: { styleReferenceId: null } },
+        { name: 'Natural Gas', metadata: { styleReferenceId: null } },
+        { name: 'Venting', metadata: { styleReferenceId: null } },
+        { name: 'Demolition', metadata: { styleReferenceId: null } },
       ]);
     });
   });
@@ -121,18 +121,18 @@ describe('DefaultLayersProvider', () => {
     it('should return the correct NL/BE default electrical layers', () => {
       const result = defaultLayersProvider['getNlBeDefaultElectricalLayers']();
       expect(result).toEqual([
-        { nodeName: 'Verlichting', metadata: { styleReferenceId: null } },
-        { nodeName: 'Verdeling', metadata: { styleReferenceId: null } },
-        { nodeName: 'Voeding', metadata: { styleReferenceId: null } },
-        { nodeName: 'Bedrading', metadata: { styleReferenceId: null } },
-        { nodeName: 'Schakelmateriaal', metadata: { styleReferenceId: null } },
-        { nodeName: 'Brandalarm', metadata: { styleReferenceId: null } },
-        { nodeName: 'Aarding', metadata: { styleReferenceId: null } },
-        { nodeName: 'Bediening', metadata: { styleReferenceId: null } },
-        { nodeName: 'Armaturen', metadata: { styleReferenceId: null } },
-        { nodeName: 'Telefoon & computer', metadata: { styleReferenceId: null } },
-        { nodeName: 'Beveiliging', metadata: { styleReferenceId: null } },
-        { nodeName: 'Sloop', metadata: { styleReferenceId: null } },
+        { name: 'Verlichting', metadata: { styleReferenceId: null } },
+        { name: 'Verdeling', metadata: { styleReferenceId: null } },
+        { name: 'Voeding', metadata: { styleReferenceId: null } },
+        { name: 'Bedrading', metadata: { styleReferenceId: null } },
+        { name: 'Schakelmateriaal', metadata: { styleReferenceId: null } },
+        { name: 'Brandalarm', metadata: { styleReferenceId: null } },
+        { name: 'Aarding', metadata: { styleReferenceId: null } },
+        { name: 'Bediening', metadata: { styleReferenceId: null } },
+        { name: 'Armaturen', metadata: { styleReferenceId: null } },
+        { name: 'Telefoon & computer', metadata: { styleReferenceId: null } },
+        { name: 'Beveiliging', metadata: { styleReferenceId: null } },
+        { name: 'Sloop', metadata: { styleReferenceId: null } },
       ]);
     });
   });
@@ -141,15 +141,15 @@ describe('DefaultLayersProvider', () => {
     it('should return the correct NL/BE default mechanical layers', () => {
       const result = defaultLayersProvider['getNlBeDefaultMechanicalLayers']();
       expect(result).toEqual([
-        { nodeName: 'Gekoeld water', metadata: { styleReferenceId: null } },
-        { nodeName: 'Drinkwater', metadata: { styleReferenceId: null } },
-        { nodeName: 'Verwarmd tapwater', metadata: { styleReferenceId: null } },
-        { nodeName: 'CV aanvoer', metadata: { styleReferenceId: null } },
-        { nodeName: 'CV retour', metadata: { styleReferenceId: null } },
-        { nodeName: 'Sanitair', metadata: { styleReferenceId: null } },
-        { nodeName: 'Aardgas', metadata: { styleReferenceId: null } },
-        { nodeName: 'Ontluchting', metadata: { styleReferenceId: null } },
-        { nodeName: 'Sloop', metadata: { styleReferenceId: null } },
+        { name: 'Gekoeld water', metadata: { styleReferenceId: null } },
+        { name: 'Drinkwater', metadata: { styleReferenceId: null } },
+        { name: 'Verwarmd tapwater', metadata: { styleReferenceId: null } },
+        { name: 'CV aanvoer', metadata: { styleReferenceId: null } },
+        { name: 'CV retour', metadata: { styleReferenceId: null } },
+        { name: 'Sanitair', metadata: { styleReferenceId: null } },
+        { name: 'Aardgas', metadata: { styleReferenceId: null } },
+        { name: 'Ontluchting', metadata: { styleReferenceId: null } },
+        { name: 'Sloop', metadata: { styleReferenceId: null } },
       ]);
     });
   });

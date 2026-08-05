@@ -3,13 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import {
-  LayerMetadata,
-  LayerNode,
+  Layer,
   LayerTemplate,
   LayerTemplateToCreate,
   LayerTemplateToUpdate,
   LayerToImport,
-  LayerTreeResponse,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { DEFAULT_STYLE_NAME, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -27,31 +25,20 @@ import { layersQuery } from './layers.selectors';
 
 describe('LayersFacade', () => {
   const initialState: LayersState = {
-    customerLayerForestId: 'customer_forest',
-    estimateTreeId: 'customer_tree',
-    currentTree: <LayerTreeResponse>{
-      forestId: 'f-id',
-      name: 'tree-name',
-    },
-    layers: <LayerNode[]>[
-      <LayerNode>{
-        forestId: 'f-id',
-        treeId: 't-id',
-        nodeName: 'node-1',
-        metadata: <LayerMetadata>{
-          styleReferenceId: 'style-ref-id',
-        },
+    layers: [
+      {
+        id: 'node-1',
+        name: 'node-1',
+        estimateId: 'estimate-id',
+        styleId: 'style-ref-id',
       },
     ],
-    treeLoaded: true,
-    nodesLoaded: true,
     isCreateOrEditLayerPopupVisible: false,
     isLayerSaveInProgress: false,
     manageLayersVisible: false,
     isLayerDeleteInProgress: false,
     selectedLayerId: null,
     activeLayerName: DEFAULT_STYLE_NAME,
-    customerLayerTemplateForestId: null,
     layerTemplates: [],
     isSaveTemplateDialogOpen: false,
     isImportLayerTemplatePopupVisible: false,
@@ -138,7 +125,7 @@ describe('LayersFacade', () => {
           description: 'Electrical layers',
           industries: ['Electrical', 'ICT'],
         },
-        layers: [{ nodeName: 'Electrical 1', metadata: { styleReferenceId: 'style-id-1' } }],
+        layers: [{ name: 'Electrical 1', metadata: { styleReferenceId: 'style-id-1' } }],
       };
 
       jest.spyOn(defaultLayersProvider, 'getDefaultLayerTemplatesByRegion').mockReturnValue([layerTemplateToCreate]);
@@ -177,7 +164,7 @@ describe('LayersFacade', () => {
           description: 'Electrical layers',
           industries: ['Electrical', 'ICT'],
         },
-        layers: [{ nodeName: 'Electrical 1', metadata: { styleReferenceId: 'style-id-1' } }],
+        layers: [{ name: 'Electrical 1', metadata: { styleReferenceId: 'style-id-1' } }],
       };
 
       jest.spyOn(defaultLayersProvider, 'getDefaultLayerTemplatesByRegion').mockReturnValue([layerTemplateToCreate]);
@@ -220,7 +207,7 @@ describe('LayersFacade', () => {
             description: 'Electrical layers',
             industries: ['Electrical', 'ICT'],
           },
-          layers: [{ nodeName: 'Electrical 1', metadata: { styleReferenceId: 'style-id-1' } }],
+          layers: [{ name: 'Electrical 1', metadata: { styleReferenceId: 'style-id-1' } }],
         },
         {
           name: 'Layer template 2',
@@ -228,7 +215,7 @@ describe('LayersFacade', () => {
             description: 'Mechanical layers',
             industries: ['Mechanical'],
           },
-          layers: [{ nodeName: 'Mechanical 1', metadata: { styleReferenceId: 'style-id-2' } }],
+          layers: [{ name: 'Mechanical 1', metadata: { styleReferenceId: 'style-id-2' } }],
         },
       ];
 
@@ -274,7 +261,7 @@ describe('LayersFacade', () => {
             description: 'Custom electrical layers',
             industries: ['Electrical', 'ICT'],
           },
-          layers: [{ nodeName: 'Electrical 1', metadata: { styleReferenceId: 'style-id-1' } }],
+          layers: [{ name: 'Electrical 1', metadata: { styleReferenceId: 'style-id-1' } }],
         },
         {
           name: 'Custom Layer template 2',
@@ -282,7 +269,7 @@ describe('LayersFacade', () => {
             description: 'Custom mechanical layers',
             industries: ['Mechanical'],
           },
-          layers: [{ nodeName: 'Mechanical 1', metadata: { styleReferenceId: 'style-id-2' } }],
+          layers: [{ name: 'Mechanical 1', metadata: { styleReferenceId: 'style-id-2' } }],
         },
       ];
 
@@ -293,7 +280,7 @@ describe('LayersFacade', () => {
             description: 'Electrical layers',
             industries: ['Electrical', 'ICT'],
           },
-          layers: [{ nodeName: 'Electrical 1', metadata: { styleReferenceId: 'style-id-1' } }],
+          layers: [{ name: 'Electrical 1', metadata: { styleReferenceId: 'style-id-1' } }],
         },
       ];
 
@@ -333,7 +320,7 @@ describe('LayersFacade', () => {
             description: 'Electrical layers',
             industries: ['Electrical', 'ICT'],
           },
-          layers: [{ nodeName: 'Electrical 1', metadata: { styleReferenceId: 'style-id-1' } }],
+          layers: [{ name: 'Electrical 1', metadata: { styleReferenceId: 'style-id-1' } }],
         },
         {
           name: 'Layer template 2',
@@ -341,7 +328,7 @@ describe('LayersFacade', () => {
             description: 'Mechanical layers',
             industries: ['Mechanical'],
           },
-          layers: [{ nodeName: 'Mechanical 1', metadata: { styleReferenceId: 'style-id-2' } }],
+          layers: [{ name: 'Mechanical 1', metadata: { styleReferenceId: 'style-id-2' } }],
         },
       ];
 
@@ -386,7 +373,7 @@ describe('LayersFacade', () => {
             description: 'Electrical layers',
             industries: ['Electrical', 'ICT'],
           },
-          layers: [{ nodeName: 'Branch Wiring', metadata: { styleReferenceId: 'style-id-1' } }],
+          layers: [{ name: 'Branch Wiring', metadata: { styleReferenceId: 'style-id-1' } }],
         },
         {
           name: 'Layer template 2',
@@ -394,7 +381,7 @@ describe('LayersFacade', () => {
             description: 'Mechanical layers',
             industries: ['Mechanical'],
           },
-          layers: [{ nodeName: 'Demolition', metadata: { styleReferenceId: 'style-id-2' } }],
+          layers: [{ name: 'Demolition', metadata: { styleReferenceId: 'style-id-2' } }],
         },
       ];
 
@@ -438,7 +425,7 @@ describe('LayersFacade', () => {
           description: 'Electrical layers',
           industries: ['Electrical', 'ICT'],
         },
-        layers: [{ nodeName: 'Electrical 1', metadata: { styleReferenceId: 'style-id-1' } }],
+        layers: [{ name: 'Electrical 1', metadata: { styleReferenceId: 'style-id-1' } }],
       };
 
       jest.spyOn(defaultLayersProvider, 'getDefaultLayerTemplatesByRegion').mockReturnValue([existingLayerTemplate]);
@@ -712,14 +699,12 @@ describe('LayersFacade', () => {
 
   describe('layers$', () => {
     it('should provide all the layers from state', () => {
-      const mockLayers = [
-        <LayerNode>{
-          forestId: 'f-id',
-          treeId: 't-id',
-          nodeName: 'node-1',
-          metadata: <LayerMetadata>{
-            styleReferenceId: 'style-ref-id',
-          },
+      const mockLayers: Layer[] = [
+        {
+          id: 'node-1',
+          name: 'node-1',
+          estimateId: 'estimate-id',
+          styleId: 'style-ref-id',
         },
       ];
       const store = TestBed.inject(MockStore);
@@ -815,16 +800,16 @@ describe('LayersFacade', () => {
     });
   });
 
-  describe('loadLayerTemplateLayerNodes', () => {
-    it('should dispatch the action loadLayerTemplateLayerNodes', () => {
+  describe('loadLayersForLayerTemplate', () => {
+    it('should dispatch the action loadLayersForLayerTemplate', () => {
       const mockStore = TestBed.inject(Store);
       jest.spyOn(mockStore, 'dispatch');
 
       const layerTemplateId = 'layer-template-id';
-      const action = LayersActions.loadLayerTemplateLayerNodes({ layerTemplateId });
+      const action = LayersActions.loadLayersForLayerTemplate({ layerTemplateId });
 
       const subject = TestBed.inject(LayersFacade);
-      subject.loadLayerTemplateLayerNodes(layerTemplateId);
+      subject.loadLayersForLayerTemplate(layerTemplateId);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });

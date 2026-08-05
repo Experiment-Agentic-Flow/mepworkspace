@@ -10,22 +10,17 @@ import {
   StateService as JobsFeatureStateServiceInterface,
   LivecountJobsFeatureModule,
 } from '@hcworkspace/livecount/jobs/feature';
-import {
-  SharedEstimatingGridViewsDataAccessModule,
-  GRID_VIEWS_CONFIG,
-} from '@hcworkspace/shared/estimating/grid-views/data-access';
-import { SharedEstimatingGridViewsFeatureModule } from '@hcworkspace/shared/estimating/grid-views/feature';
 import { LiveCountMessageDataAccessModule, LiveCountMessageFacade } from '@hcworkspace/livecount/message/data-access';
 import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
 import { LivecountModelsFeatureModule } from '@hcworkspace/livecount/models/feature';
 import { LivecountProjectsDataAccessModule } from '@hcworkspace/livecount/projects/data-access';
 import { LivecountProjectsFeatureModule } from '@hcworkspace/livecount/projects/feature';
+import { QuantityTakeoffSignalRDataAccessModule } from '@hcworkspace/livecount/quantity-takeoff-signalr/data-access';
 import { StateService as QuantityTakeoffDataAccessStateServiceInterface } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import {
   QuantityTakeoffFeatureModule,
   StateService as QuantityTakeoffFeatureStateServiceInterface,
 } from '@hcworkspace/livecount/quantity-takeoff/feature';
-import { QuantityTakeoffSignalRDataAccessModule } from '@hcworkspace/livecount/quantity-takeoff-signalr/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import {
   HttpInterceptService,
@@ -37,24 +32,26 @@ import { SharedMepChatBotFeatureModule } from '@hcworkspace/shared-platform-mep-
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { SharedApplicationGuardDataAccessModule } from '@hcworkspace/shared/application/guard/data-access';
-import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
+import {
+  LOGIN_ORCHESTRATION_SKU,
+  SharedApplicationLoginOrchestrationDataAccessModule,
+} from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
 import { SharedLayersDataAccessModule } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedEstimatingAttachmentsFeatureModule } from '@hcworkspace/shared/estimating/attachments/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
+import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {
@@ -72,6 +69,11 @@ import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-a
 import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import {
+  GRID_VIEWS_CONFIG,
+  SharedEstimatingGridViewsDataAccessModule,
+} from '@hcworkspace/shared/estimating/grid-views/data-access';
+import { SharedEstimatingGridViewsFeatureModule } from '@hcworkspace/shared/estimating/grid-views/feature';
 import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { provideMeasurementsConfig } from '@hcworkspace/shared/estimating/measurements/api';
@@ -95,6 +97,7 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
 import { ENVIRONMENT_APPLICATION_ID, ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import { provideTransloco, TranslocoModule } from '@jsverse/transloco';
 import { provideTranslocoLocale } from '@jsverse/transloco-locale';
@@ -114,12 +117,11 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { drawingCompareServiceConfig } from './module-configs/drawing-compare-service.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { connectViewerConfig } from './module-configs/connect-viewer.config';
+import { drawingCompareServiceConfig } from './module-configs/drawing-compare-service.config';
 import { estimatesConfig } from './module-configs/estimates.config';
-import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { mepChatBotDataAccessConfig } from './module-configs/mep-chat-bot-data-access.config';
 import { mepEmailConfig } from './module-configs/mep-email.config';
@@ -153,7 +155,6 @@ import { NavigationService } from './services/navigation.service';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
-import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-orchestration/data-access';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
@@ -204,7 +205,7 @@ import { LOGIN_ORCHESTRATION_SKU } from '@hcworkspace/shared/application/login-o
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedApplicationNavigationFeatureModule,
-    SharedLayersDataAccessModule.forRoot(layersConfig),
+    SharedLayersDataAccessModule.forRoot(),
     SharedApplicationLoginOrchestrationDataAccessModule,
     LiveCountMessageDataAccessModule,
     LivecountProjectsFeatureModule,

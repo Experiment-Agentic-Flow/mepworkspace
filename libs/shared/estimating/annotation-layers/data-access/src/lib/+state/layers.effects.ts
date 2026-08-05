@@ -1,41 +1,30 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import {
-  LayerNode,
-  LayerTemplate,
-  LayerTemplateMetadata,
-  LayerTemplateTreeToCreate,
-  LayerTemplateTreeToUpdate,
+  CreateLayerTemplateRequest,
+  PatchLayerTemplateRequest,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
 import { forkJoin, of } from 'rxjs';
-import { catchError, filter, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
-import { NodeResponse } from 'trimble-connect-sdk';
-import { LayersConfig } from '../config/layersConfig';
+import { catchError, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
+import { AnnotationLayersTemplatesService } from '../services/annotation-layers-templates.service';
 import { AnnotationLayersService } from '../services/annotation-layers.service';
-import { LayersOrganizerService } from '../services/layers-organizer.service';
 import * as LayersActions from './layers.actions';
 import { LayersFacade } from './layers.facade';
 
 @Injectable()
 export class LayersEffects implements OnInitEffects {
-  LAYER_TEMPLATES_FOREST_KEY = 'MepLayerTemplatesCustomerForest';
-
   constructor(
     private actions$: Actions<LayersActions.layersActionsUnion>,
     private annotationLayersService: AnnotationLayersService,
-    private organizerService: LayersOrganizerService,
+    private annotationLayersTemplateService: AnnotationLayersTemplatesService,
     private layersFacade: LayersFacade,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
-    private customerApi: CustomerApi,
-    private estimatesApi: EstimatesApi,
-    @Inject(LayersConfig) private layersConfig: LayersConfig
+    private estimatesApi: EstimatesApi
   ) {}
 
   ngrxOnInitEffects(): Action {
@@ -158,48 +147,12 @@ export class LayersEffects implements OnInitEffects {
     )
   );
 
-  initializeLayerTemplatesForest$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LayersActions.initializeLayerTemplatesForest),
-      withLatestFrom(this.customerApi.customerId$),
-      map(([action, customerId]) => {
-        const customerLayerTemplatesForestId = `${this.LAYER_TEMPLATES_FOREST_KEY}_${customerId}_${this.layersConfig.environmentType}`;
-        return LayersActions.initializeLayerTemplatesForestSuccess({ forestId: customerLayerTemplatesForestId });
-      })
-    )
-  );
-
-  initializeLayerTemplatesForestSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LayersActions.initializeLayerTemplatesForestSuccess),
-      switchMap((action) => {
-        return of(LayersActions.loadLayerTemplates({ forestId: action.forestId }));
-      })
-    )
-  );
-
   loadLayerTemplates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LayersActions.loadLayerTemplates),
-      switchMap((action) => {
-        return this.organizerService.listTrees(action.forestId).pipe(
-          map((result) => {
-            if (result.response.ok) {
-              const layerTemplates: LayerTemplate[] = result.data.items.map((item) => ({
-                id: item.id,
-                name: item.name,
-                description: (item.metadata as LayerTemplateMetadata)?.description,
-                industries: (item.metadata as LayerTemplateMetadata)?.industries,
-                layers: undefined,
-              }));
-              return LayersActions.loadLayerTemplatesSuccess({ layerTemplates });
-            } else {
-              this.toastService.error('Something went wrong. Please try again later.');
-              return LayersActions.loadLayerTemplatesFailure({
-                error: result.response.statusText,
-              });
-            }
-          }),
+      switchMap(() => {
+        return this.annotationLayersTemplateService.getLayersTemplates().pipe(
+          map((layerTemplates) => LayersActions.loadLayerTemplatesSuccess({ layerTemplates })),
           catchError((error) => {
             this.toastService.error('Something went wrong. Please try again later.');
             return of(LayersActions.loadLayerTemplatesFailure({ error }));
@@ -212,37 +165,19 @@ export class LayersEffects implements OnInitEffects {
   createLayerTemplate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LayersActions.createLayerTemplate),
-      withLatestFrom(this.layersFacade.layerTemplatesForestId$, this.customerApi.customerId$),
-      mergeMap(([action, forestId, customerId]) => {
-        const treeToCreate: LayerTemplateTreeToCreate = {
-          forestId,
-          treeName: action.layerTemplateToCreate.name,
-          accountPolicyClaim: customerId,
-          metadata: action.layerTemplateToCreate.metadata,
+      mergeMap((action) => {
+        const layerTemplateRequest: CreateLayerTemplateRequest = {
+          name: action.layerTemplateToCreate.name,
+          description: action.layerTemplateToCreate.metadata.description,
+          industries: action.layerTemplateToCreate.metadata.industries,
+          layers: action.layerTemplateToCreate.layers.map((layer) => ({
+            name: layer.name,
+            styleId: layer.metadata.styleReferenceId,
+          })),
         };
 
-        return this.organizerService.createTreeWithRetry(treeToCreate).pipe(
-          switchMap((result) => {
-            if (result.response.ok) {
-              const resultData = result.data;
-              const layerTemplate: LayerTemplate = {
-                id: resultData.id,
-                name: resultData.name,
-                description: (resultData.metadata as LayerTemplateMetadata)?.description,
-                industries: (resultData.metadata as LayerTemplateMetadata)?.industries,
-                layers: undefined,
-              };
-              return [
-                LayersActions.createLayerTemplateSuccess({ layerTemplate }),
-                LayersActions.changeLayerTemplateLayerNodes({
-                  layerTemplateId: resultData.id,
-                  templateLayerNodesChanges: action.layerTemplateToCreate.layers,
-                }),
-              ];
-            }
-            this.toastService.error('Something went wrong. Please try again later.');
-            return [LayersActions.createLayerTemplateFailure({ error: result.response.statusText })];
-          }),
+        return this.annotationLayersTemplateService.create(layerTemplateRequest).pipe(
+          map((layerTemplate) => LayersActions.createLayerTemplateSuccess({ layerTemplate })),
           catchError((error) => {
             this.toastService.error('Something went wrong. Please try again later.');
             return of(LayersActions.createLayerTemplateFailure({ error }));
@@ -255,38 +190,21 @@ export class LayersEffects implements OnInitEffects {
   updateLayerTemplate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LayersActions.updateLayerTemplate),
-      withLatestFrom(this.layersFacade.layerTemplatesForestId$, this.customerApi.customerId$),
-      switchMap(([action, forestId, customerId]) => {
-        const treeToUpdate: LayerTemplateTreeToUpdate = {
-          treeId: action.layerTemplateToUpdate.id,
-          forestId,
-          treeName: action.layerTemplateToUpdate.name,
-          accountPolicyClaim: customerId,
-          metadata: action.layerTemplateToUpdate.metadata,
+      switchMap((action) => {
+        const patchRequest: PatchLayerTemplateRequest = {
+          name: action.layerTemplateToUpdate.name,
+          description: action.layerTemplateToUpdate.metadata.description,
+          industries: action.layerTemplateToUpdate.metadata.industries,
+          layers: action.layerTemplateToUpdate.layers.map((layer) => ({
+            id: layer.id,
+            name: layer.name,
+            styleId: layer.metadata?.styleReferenceId || null,
+            deleted: 'deleted' in layer ? layer.deleted : null,
+          })),
         };
 
-        return this.organizerService.updateTreeWithRetry(treeToUpdate).pipe(
-          switchMap((result) => {
-            if (result.response.ok) {
-              const responseData = result.data;
-              const layerTemplate: LayerTemplate = {
-                id: responseData.id,
-                name: responseData.name,
-                description: (responseData.metadata as LayerTemplateMetadata)?.description,
-                industries: (responseData.metadata as LayerTemplateMetadata)?.industries,
-                layers: undefined,
-              };
-              return [
-                LayersActions.updateLayerTemplateSuccess({ layerTemplate: layerTemplate }),
-                LayersActions.changeLayerTemplateLayerNodes({
-                  layerTemplateId: layerTemplate.id,
-                  templateLayerNodesChanges: action.layerTemplateToUpdate.layers,
-                }),
-              ];
-            }
-            this.toastService.error('Something went wrong. Please try again later.');
-            return [LayersActions.updateLayerTemplateFailure({ error: result.response.statusText })];
-          }),
+        return this.annotationLayersTemplateService.patch(action.layerTemplateToUpdate.id, patchRequest).pipe(
+          map((layerTemplate) => LayersActions.updateLayerTemplateSuccess({ layerTemplate })),
           catchError((error) => {
             this.toastService.error('Something went wrong. Please try again later.');
             return of(LayersActions.updateLayerTemplateFailure({ error }));
@@ -296,76 +214,20 @@ export class LayersEffects implements OnInitEffects {
     )
   );
 
-  changeLayerTemplateLayerNodes$ = createEffect(() =>
+  loadLayersForLayerTemplate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LayersActions.changeLayerTemplateLayerNodes),
-      withLatestFrom(this.layersFacade.layerTemplatesForestId$),
-      switchMap(([action, forestId]) => {
-        const layerNodes: LayerNode[] = action.templateLayerNodesChanges.map((node) => {
-          const layerNode: LayerNode = {
-            id: node.id,
-            forestId: forestId,
-            treeId: action.layerTemplateId,
-            nodeName: node.nodeName,
-            metadata: node.metadata,
-          };
-
-          if ('deleted' in node) {
-            layerNode.deleted = node.deleted;
-          }
-
-          return layerNode;
-        });
-
-        return this.organizerService.bulkUpdateNodes(layerNodes, forestId, action.layerTemplateId).pipe(
-          retryRequestWithIncrementalDelay(3, 300),
-          map((result) => {
-            if (result.response.ok) {
-              const layerNodes: LayerNode[] = this.mapNodesResponseIntoLayerNodes(result.data.nodes);
-
-              return LayersActions.changeLayerTemplateLayerNodesSuccess({
-                layerTemplateId: action.layerTemplateId,
-                layerNodes,
-              });
-            } else {
-              const statusText = result.response.statusText;
-              this.toastService.error('Something went wrong. Please try again later.');
-              return LayersActions.changeLayerTemplateLayerNodesFailure({ error: statusText });
-            }
+      ofType(LayersActions.loadLayersForLayerTemplate),
+      switchMap((action) => {
+        return this.annotationLayersTemplateService.getLayersForLayerTemplate(action.layerTemplateId).pipe(
+          map((layers) => {
+            return LayersActions.loadLayersForLayerTemplateSuccess({
+              layerTemplateId: action.layerTemplateId,
+              layers: layers,
+            });
           }),
           catchError((error) => {
             this.toastService.error('Something went wrong. Please try again later.');
-            return of(LayersActions.changeLayerTemplateLayerNodesFailure({ error }));
-          })
-        );
-      })
-    )
-  );
-
-  loadLayerTemplateLayerNodes$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LayersActions.loadLayerTemplateLayerNodes),
-      withLatestFrom(this.layersFacade.layerTemplatesForestId$),
-      switchMap(([action, forestId]) => {
-        return this.organizerService.listNodes(forestId, action.layerTemplateId, false).pipe(
-          retryRequestWithIncrementalDelay(3, 100),
-          map((result) => {
-            if (result.response.ok) {
-              const layerNodes: LayerNode[] = this.mapNodesResponseIntoLayerNodes(result.data.items);
-
-              return LayersActions.loadLayerTemplateLayerNodesSuccess({
-                layerTemplateId: action.layerTemplateId,
-                layerNodes,
-              });
-            } else {
-              const statusText = result.response.statusText;
-              this.toastService.error('Something went wrong. Please try again later.');
-              return LayersActions.loadLayerTemplateLayerNodesFailure({ error: statusText });
-            }
-          }),
-          catchError((error) => {
-            this.toastService.error('Something went wrong. Please try again later.');
-            return of(LayersActions.loadLayerTemplateLayerNodesFailure({ error }));
+            return of(LayersActions.loadLayersForLayerTemplateFailure({ error }));
           })
         );
       })
@@ -375,20 +237,10 @@ export class LayersEffects implements OnInitEffects {
   deleteLayerTemplate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LayersActions.deleteLayerTemplate),
-      withLatestFrom(this.layersFacade.layerTemplatesForestId$),
-      switchMap(([action, layerTemplateForestId]) => {
-        return this.organizerService.deleteTree(layerTemplateForestId, action.layerTemplateId).pipe(
-          map((result) => {
-            if (result.response.ok) {
-              const deletedLayerTemplateId = result.data.id;
-
-              return LayersActions.deleteLayerTemplateSuccess({ deletedLayerTemplateId });
-            } else {
-              this.toastService.error('Something went wrong. Please try again later.');
-              return LayersActions.deleteLayerTemplateFailure({
-                error: result.response.statusText,
-              });
-            }
+      switchMap((action) => {
+        return this.annotationLayersTemplateService.delete(action.layerTemplateId).pipe(
+          map(() => {
+            return LayersActions.deleteLayerTemplateSuccess({ deletedLayerTemplateId: action.layerTemplateId });
           }),
           catchError((error) => {
             this.toastService.error('Something went wrong. Please try again later.');
@@ -423,18 +275,4 @@ export class LayersEffects implements OnInitEffects {
       })
     )
   );
-
-  private mapNodesResponseIntoLayerNodes(nodesResponse: NodeResponse[]): LayerNode[] {
-    return nodesResponse.map((item) => {
-      const layerNode: LayerNode = {
-        id: item.id,
-        forestId: item.forestId,
-        treeId: item.treeId,
-        nodeName: item.name ? item.name : item.id,
-        metadata: item.metadata,
-        deleted: item.deleted,
-      };
-      return layerNode;
-    });
-  }
 }

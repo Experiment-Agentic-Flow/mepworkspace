@@ -1,8 +1,8 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { LayerNode, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -11,12 +11,12 @@ import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { LayerTemplatesGridConfig } from './configuration/layer-templates.grid.config';
 
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { EventInfo } from 'devextreme/events';
 import dxDataGrid, { SelectionChangedInfo } from 'devextreme/ui/data_grid';
 import { take } from 'rxjs/operators';
 import { LayerTemplatesComponent } from './layer-templates.component';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('LayerTemplatesComponent', () => {
   let component: LayerTemplatesComponent;
@@ -302,7 +302,7 @@ describe('LayerTemplatesComponent', () => {
       expect(component.createEditPopupTitle).toEqual('layersFeature.layerTemplates.editLayerTemplate');
     });
 
-    it('should load layer nodes for selected layer template if it does not have any', () => {
+    it('should load layers for selected layer template if it does not have any', () => {
       const layerTemplatesBehaviorSubject = new BehaviorSubject<LayerTemplate[]>([]);
       layersFacade.layerTemplates$ = layerTemplatesBehaviorSubject.asObservable();
 
@@ -323,17 +323,17 @@ describe('LayerTemplatesComponent', () => {
       const editButton = component.mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'editAction');
       editButton.itemClicked(undefined);
 
-      expect(layersFacade.loadLayerTemplateLayerNodes).toHaveBeenCalledWith(selectedRowsData[0].id);
+      expect(layersFacade.loadLayersForLayerTemplate).toHaveBeenCalledWith(selectedRowsData[0].id);
       expect(layersFacade.toggleSaveLayerTemplateDialog).not.toHaveBeenCalled();
 
-      // simulate that layer nodes were loaded
+      // simulate that layers were loaded
       layerTemplatesBehaviorSubject.next([
         {
           id: 'layer-template-1',
           name: 'Layer Template 1',
           industries: ['Electrical'],
           description: 'description',
-          layers: [{ id: 'layer-1', nodeName: 'Layer 1' } as LayerNode],
+          layers: [{ id: 'layer-1', name: 'Layer 1' } as Layer],
         },
       ]);
 

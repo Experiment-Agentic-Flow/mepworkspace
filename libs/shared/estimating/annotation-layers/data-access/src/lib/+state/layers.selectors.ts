@@ -5,12 +5,6 @@ import { LAYERS_FEATURE_KEY, LayersPartialState, LayersState } from './layers.re
 // Lookup the 'Layers' feature state managed by NgRx
 const getLayersState = createFeatureSelector<LayersPartialState, LayersState>(LAYERS_FEATURE_KEY);
 
-const getCurrentForestId = createSelector(getLayersState, (state: LayersState) => state.customerLayerForestId);
-
-const getCurrentTreeId = createSelector(getLayersState, (state: LayersState) => state.estimateTreeId);
-
-const getCurrentTree = createSelector(getLayersState, (state: LayersState) => state.currentTree);
-
 const getLayers = createSelector(getLayersState, (state: LayersState) => state.layers);
 
 const getAllSortedLayers = createSelector(getLayers, (rawLayers) => {
@@ -60,8 +54,6 @@ const getIsSaveTemplateDialogOpen = createSelector(getLayersState, (state) => st
 
 const getIsLayerTemplateSaveInProgress = createSelector(getLayersState, (state) => state.isLayerTemplateSaveInProgress);
 
-const getLayerTemplatesForestId = createSelector(getLayersState, (state) => state.customerLayerTemplateForestId);
-
 const isImportLayerTemplatePopupVisible = createSelector(
   getLayersState,
   (state: LayersState) => state.isImportLayerTemplatePopupVisible
@@ -69,9 +61,6 @@ const isImportLayerTemplatePopupVisible = createSelector(
 
 export const layersQuery = {
   getLayersState,
-  getCurrentForestId,
-  getCurrentTreeId,
-  getCurrentTree,
   getAllSortedLayers,
   getActiveLayers,
   isCreateOrEditLayerPopupVisible,
@@ -86,6 +75,5 @@ export const layersQuery = {
   getLayerTemplates,
   getIsSaveTemplateDialogOpen,
   getIsLayerTemplateSaveInProgress,
-  getLayerTemplatesForestId,
   isImportLayerTemplatePopupVisible,
 };

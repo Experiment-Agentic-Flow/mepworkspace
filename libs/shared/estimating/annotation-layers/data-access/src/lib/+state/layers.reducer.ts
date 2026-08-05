@@ -2,9 +2,7 @@ import {
   DEFAULT_LAYER_ID,
   DEFAULT_LAYER_NAME,
   Layer,
-  LayerNode,
   LayerTemplate,
-  LayerTreeResponse,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as LayersActions from './layers.actions';
@@ -12,13 +10,7 @@ import * as LayersActions from './layers.actions';
 export const LAYERS_FEATURE_KEY = 'layers';
 
 export interface LayersState {
-  customerLayerForestId?: string;
-  estimateTreeId?: string;
-
-  currentTree: LayerTreeResponse;
   layers: Layer[];
-  treeLoaded: boolean;
-  nodesLoaded: boolean;
   isCreateOrEditLayerPopupVisible: boolean;
   manageLayersVisible: boolean;
   isLayerSaveInProgress: boolean;
@@ -29,7 +21,6 @@ export interface LayersState {
    * Selector will fallback to default if a layer with this name is not loaded.
    */
   activeLayerName: string;
-  customerLayerTemplateForestId: string;
   layerTemplates: LayerTemplate[];
   isSaveTemplateDialogOpen: boolean;
   isImportLayerTemplatePopupVisible: boolean;
@@ -41,17 +32,13 @@ export interface LayersPartialState {
 }
 
 export const initialState: LayersState = {
-  currentTree: null,
   layers: [],
-  treeLoaded: false,
-  nodesLoaded: false,
   isCreateOrEditLayerPopupVisible: false,
   manageLayersVisible: false,
   isLayerSaveInProgress: false,
   isLayerDeleteInProgress: false,
   selectedLayerId: null,
   activeLayerName: DEFAULT_LAYER_NAME,
-  customerLayerTemplateForestId: null,
   layerTemplates: [],
   isSaveTemplateDialogOpen: false,
   isImportLayerTemplatePopupVisible: false,
@@ -76,10 +63,6 @@ const layersReducer = createReducer(
     isSaveTemplateDialogOpen: false,
     isImportLayerTemplatePopupVisible: false,
   })),
-  on(LayersActions.loadLayerNodes, (state, action) => ({
-    ...state,
-    nodesLoaded: false,
-  })),
   on(LayersActions.loadLayerNodesSuccess, (state, action) => {
     const defaultLayerNameLower = defaultLayer.name.toLocaleLowerCase();
     const hasDefaultLayer = action.layers.some((layer) => layer?.name?.toLocaleLowerCase() === defaultLayerNameLower);
@@ -88,13 +71,11 @@ const layersReducer = createReducer(
     return {
       ...state,
       layers: allLayers,
-      nodesLoaded: true,
     };
   }),
   on(LayersActions.loadLayerNodesFailure, (state, action) => ({
     ...state,
     layers: [],
-    nodesLoaded: true,
   })),
   on(LayersActions.importLayersFromLayerTemplateSuccess, (state, action) => {
     const importedLayerIds = new Set(action.importedLayers.map((layer) => layer.id));
@@ -189,10 +170,6 @@ const layersReducer = createReducer(
       activeLayerName,
     };
   }),
-  on(LayersActions.initializeLayerTemplatesForestSuccess, (state, action) => ({
-    ...state,
-    customerLayerTemplateForestId: action.forestId,
-  })),
   on(LayersActions.loadLayerTemplatesSuccess, (state, action) => ({
     ...state,
     layerTemplates: action.layerTemplates,
@@ -224,20 +201,11 @@ const layersReducer = createReducer(
       layerTemplates: updatedLayerTemplates,
     };
   }),
-  on(LayersActions.loadLayerTemplateLayerNodesSuccess, (state, action) => {
-    const updatedLayerTemplates = updateLayerNodesOnLayerTemplate(
+  on(LayersActions.loadLayersForLayerTemplateSuccess, (state, action) => {
+    const updatedLayerTemplates = updateLayersOnLayerTemplate(
       state.layerTemplates,
       action.layerTemplateId,
-      action.layerNodes
-    );
-
-    return { ...state, layerTemplates: updatedLayerTemplates };
-  }),
-  on(LayersActions.changeLayerTemplateLayerNodesSuccess, (state, action) => {
-    const updatedLayerTemplates = updateLayerNodesOnLayerTemplate(
-      state.layerTemplates,
-      action.layerTemplateId,
-      action.layerNodes
+      action.layers
     );
 
     return { ...state, layerTemplates: updatedLayerTemplates };
@@ -258,15 +226,15 @@ export function reducer(state: LayersState | undefined, action: Action) {
   return layersReducer(state, action);
 }
 
-function updateLayerNodesOnLayerTemplate(
+function updateLayersOnLayerTemplate(
   layerTemplates: LayerTemplate[],
   layerTemplateId: string,
-  layerNodes: LayerNode[]
+  layers: Layer[]
 ): LayerTemplate[] {
   const layerTemplateIndex = layerTemplates.findIndex((x) => x.id === layerTemplateId);
   const layerTemplateToUpdate = { ...layerTemplates[layerTemplateIndex] };
-  layerTemplateToUpdate.layers = [...layerNodes.filter((node) => !node.deleted)].sort((a, b) =>
-    a.nodeName.localeCompare(b.nodeName, undefined, {
+  layerTemplateToUpdate.layers = [...layers].sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, {
       numeric: true,
       sensitivity: 'base',
     })

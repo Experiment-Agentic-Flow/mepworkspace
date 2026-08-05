@@ -1,18 +1,18 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { Layer, LayerNode, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ValueChangedEvent } from 'devextreme/ui/select_box';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ImportLayersFromLayerTemplateComponent } from './import-layers-from-layer-template.component';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('ImportLayersFromLayerTemplateComponent', () => {
   let component: ImportLayersFromLayerTemplateComponent;
@@ -135,22 +135,22 @@ describe('ImportLayersFromLayerTemplateComponent', () => {
   });
 
   describe('onImportLayerTemplate', () => {
-    it('should call loadLayerTemplateLayerNodes on the layersFacade', () => {
+    it('should call loadLayersForLayerTemplate on the layersFacade', () => {
       const layerTemplate: LayerTemplate = { id: 'layer-template-id' } as LayerTemplate;
 
       createComponent().selectedLayerTemplate = layerTemplate;
 
       component.onImportLayerTemplate();
 
-      expect(layersFacade.loadLayerTemplateLayerNodes).toHaveBeenCalledWith(layerTemplate.id);
+      expect(layersFacade.loadLayersForLayerTemplate).toHaveBeenCalledWith(layerTemplate.id);
     });
 
-    it('should import layers from layer template after loading the layer nodes', () => {
+    it('should import layers from layer template after loading the layers', () => {
       const layerTemplateId = 'layer-template-id';
       const layerTemplate: LayerTemplate = { id: layerTemplateId } as LayerTemplate;
       const layerTemplateWithLayers: LayerTemplate = {
         id: layerTemplateId,
-        layers: [{ nodeName: 'layer-name' } as LayerNode],
+        layers: [{ name: 'layer-name' } as Layer],
       } as LayerTemplate;
 
       const layerTemplateBehaviorSubject = new BehaviorSubject<LayerTemplate[]>([layerTemplate]);
@@ -161,13 +161,13 @@ describe('ImportLayersFromLayerTemplateComponent', () => {
 
       layerTemplateBehaviorSubject.next([layerTemplateWithLayers]);
 
-      expect(layersFacade.loadLayerTemplateLayerNodes).toHaveBeenCalledWith(layerTemplate.id);
+      expect(layersFacade.loadLayersForLayerTemplate).toHaveBeenCalledWith(layerTemplate.id);
       expect(layersFacade.toggleImportLayerTemplateDialog).toHaveBeenCalled();
     });
 
     it('should not call importLayersFromLayerTemplate when all template layers already exist on the job', () => {
       const layerTemplate: LayerTemplate = { id: 'layer-template-id' } as LayerTemplate;
-      const layer: LayerNode = { nodeName: 'layer-name' } as LayerNode;
+      const layer: Layer = { name: 'layer-name' } as Layer;
       layerTemplate.layers = [layer];
       layersFacade.layerTemplates$ = of([layerTemplate]);
       layersFacade.layers$ = of([{ name: 'layer-name' } as Layer]);
@@ -184,8 +184,8 @@ describe('ImportLayersFromLayerTemplateComponent', () => {
 
     it('should call importLayersFromLayerTemplate on the layersFacade when there are layers to import without metadata', () => {
       const layerTemplate: LayerTemplate = { id: 'layer-template-id' } as LayerTemplate;
-      const layer: LayerNode = { nodeName: 'layer-name' } as LayerNode;
-      const anotherLayer: LayerNode = { nodeName: 'another-layer-name' } as LayerNode;
+      const layer: Layer = { name: 'layer-name' } as Layer;
+      const anotherLayer: Layer = { name: 'another-layer-name' } as Layer;
       layerTemplate.layers = [layer];
       layersFacade.layerTemplates$ = of([layerTemplate]);
       layersFacade.layers$ = of([anotherLayer]);
@@ -196,16 +196,14 @@ describe('ImportLayersFromLayerTemplateComponent', () => {
 
       component.onImportLayerTemplate();
 
-      expect(layersFacade.importLayersFromLayerTemplate).toHaveBeenCalledWith([
-        { name: layer.nodeName, metadata: null },
-      ]);
+      expect(layersFacade.importLayersFromLayerTemplate).toHaveBeenCalledWith([{ name: layer.name, metadata: null }]);
       expect(layersFacade.toggleImportLayerTemplateDialog).toHaveBeenCalled();
     });
 
     it("should call importLayersFromLayerTemplate on the layersFacade when there are layers to import and the layer has metadata and doesn't exist styles on job", () => {
       const layerTemplate: LayerTemplate = { id: 'layer-template-id' } as LayerTemplate;
-      const layer: LayerNode = { nodeName: 'layer-name', metadata: { styleReferenceId: 'style-id' } } as LayerNode;
-      const anotherLayer: LayerNode = { nodeName: 'another-layer-name' } as LayerNode;
+      const layer: Layer = { name: 'layer-name', styleId: 'style-id' } as Layer;
+      const anotherLayer: Layer = { name: 'another-layer-name' } as Layer;
       layerTemplate.layers = [layer];
       layersFacade.layerTemplates$ = of([layerTemplate]);
       layersFacade.layers$ = of([anotherLayer]);
@@ -216,16 +214,14 @@ describe('ImportLayersFromLayerTemplateComponent', () => {
 
       component.onImportLayerTemplate();
 
-      expect(layersFacade.importLayersFromLayerTemplate).toHaveBeenCalledWith([
-        { name: layer.nodeName, metadata: null },
-      ]);
+      expect(layersFacade.importLayersFromLayerTemplate).toHaveBeenCalledWith([{ name: layer.name, metadata: null }]);
       expect(layersFacade.toggleImportLayerTemplateDialog).toHaveBeenCalled();
     });
 
     it('should call importLayersFromLayerTemplate on the layersFacade when there are layers to import and the layer has metadata and the style is not on the job', () => {
       const layerTemplate: LayerTemplate = { id: 'layer-template-id' } as LayerTemplate;
-      const layer: LayerNode = { nodeName: 'layer-name', metadata: { styleReferenceId: 'style-id' } } as LayerNode;
-      const anotherLayer: LayerNode = { nodeName: 'another-layer-name' } as LayerNode;
+      const layer: Layer = { name: 'layer-name', styleId: 'style-id' } as Layer;
+      const anotherLayer: Layer = { name: 'another-layer-name' } as Layer;
       layerTemplate.layers = [layer];
       layersFacade.layerTemplates$ = of([layerTemplate]);
       layersFacade.layers$ = of([anotherLayer]);
@@ -237,16 +233,14 @@ describe('ImportLayersFromLayerTemplateComponent', () => {
 
       component.onImportLayerTemplate();
 
-      expect(layersFacade.importLayersFromLayerTemplate).toHaveBeenCalledWith([
-        { name: layer.nodeName, metadata: null },
-      ]);
+      expect(layersFacade.importLayersFromLayerTemplate).toHaveBeenCalledWith([{ name: layer.name, metadata: null }]);
       expect(layersFacade.toggleImportLayerTemplateDialog).toHaveBeenCalled();
     });
 
     it('should call importLayersFromLayerTemplate on the layersFacade when there are layers to import and the layer has metadata and the style is on the job', () => {
       const layerTemplate: LayerTemplate = { id: 'layer-template-id' } as LayerTemplate;
-      const layer: LayerNode = { nodeName: 'layer-name', metadata: { styleReferenceId: 'style-id' } } as LayerNode;
-      const anotherLayer: LayerNode = { nodeName: 'another-layer-name' } as LayerNode;
+      const layer: Layer = { name: 'layer-name', styleId: 'style-id' } as Layer;
+      const anotherLayer: Layer = { name: 'another-layer-name' } as Layer;
       layerTemplate.layers = [layer];
       layersFacade.layerTemplates$ = of([layerTemplate]);
       layersFacade.layers$ = of([anotherLayer]);
@@ -259,7 +253,7 @@ describe('ImportLayersFromLayerTemplateComponent', () => {
       component.onImportLayerTemplate();
 
       expect(layersFacade.importLayersFromLayerTemplate).toHaveBeenCalledWith([
-        { name: layer.nodeName, metadata: { styleReferenceId: 'job-style-id' } },
+        { name: layer.name, metadata: { styleReferenceId: 'job-style-id' } },
       ]);
       expect(layersFacade.toggleImportLayerTemplateDialog).toHaveBeenCalled();
     });

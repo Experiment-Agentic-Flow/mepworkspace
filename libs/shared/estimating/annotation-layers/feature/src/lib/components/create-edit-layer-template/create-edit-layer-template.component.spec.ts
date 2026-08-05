@@ -1,9 +1,10 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { AbstractControl, FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { LayerNode, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { UniqueItemNameDirective } from '@hcworkspace/shared/legacy/ui';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -12,7 +13,6 @@ import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CreateEditLayerTemplateComponent } from './create-edit-layer-template.component';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 describe('CreateEditLayerTemplateComponent', () => {
   let component: CreateEditLayerTemplateComponent;
@@ -112,8 +112,8 @@ describe('CreateEditLayerTemplateComponent', () => {
             description: 'layerTemplateDescription',
             industries: ['industry'],
             layers: [
-              { id: 'layerId1', nodeName: 'layerName1', metadata: { styleReferenceId: 'layerStyle' } } as LayerNode,
-              { id: 'layerId2', nodeName: 'layerName2', metadata: { styleReferenceId: null } } as LayerNode,
+              { id: 'layerId1', name: 'layerName1', styleId: 'layerStyle' } as Layer,
+              { id: 'layerId2', name: 'layerName2', styleId: null } as Layer,
             ],
           };
 
@@ -291,9 +291,9 @@ describe('CreateEditLayerTemplateComponent', () => {
           industries: ['industry'],
         },
         layers: [
-          { nodeName: 'insertName1', metadata: { styleReferenceId: 'layerStyle1' } },
-          { nodeName: 'layersFeature.layerTemplates.layer 2', metadata: { styleReferenceId: 'layerStyle2' } },
-          { nodeName: 'insertName2', metadata: { styleReferenceId: 'layerStyle3' } },
+          { name: 'insertName1', metadata: { styleReferenceId: 'layerStyle1' } },
+          { name: 'layersFeature.layerTemplates.layer 2', metadata: { styleReferenceId: 'layerStyle2' } },
+          { name: 'insertName2', metadata: { styleReferenceId: 'layerStyle3' } },
         ],
       });
       expect(layersFacade.toggleSaveLayerTemplateDialog).toHaveBeenCalled();
@@ -309,8 +309,8 @@ describe('CreateEditLayerTemplateComponent', () => {
         description: 'layerTemplateDescription',
         industries: ['industry'],
         layers: [
-          { id: 'layerId1', nodeName: 'layerName1', metadata: { styleReferenceId: 'layerStyle' } } as LayerNode,
-          { id: 'layerId2', nodeName: 'layerName2', metadata: { styleReferenceId: null } } as LayerNode,
+          { id: 'layerId1', name: 'layerName1', styleId: 'layerStyle' } as Layer,
+          { id: 'layerId2', name: 'layerName2', styleId: null } as Layer,
         ],
       };
       component.layerTemplateForm = {
@@ -337,13 +337,13 @@ describe('CreateEditLayerTemplateComponent', () => {
           industries: ['industry'],
         },
         layers: [
-          { id: 'layerId1', nodeName: 'insertName1', metadata: { styleReferenceId: 'layerStyle1' } },
+          { id: 'layerId1', name: 'insertName1', metadata: { styleReferenceId: 'layerStyle1' } },
           {
             id: 'layerId2',
-            nodeName: 'layersFeature.layerTemplates.layer 2',
+            name: 'layersFeature.layerTemplates.layer 2',
             metadata: { styleReferenceId: 'layerStyle2' },
           },
-          { nodeName: 'insertName2', metadata: { styleReferenceId: null } },
+          { name: 'insertName2', metadata: { styleReferenceId: null } },
         ],
       });
       expect(layersFacade.toggleSaveLayerTemplateDialog).toHaveBeenCalled();
@@ -357,8 +357,8 @@ describe('CreateEditLayerTemplateComponent', () => {
         description: 'layerTemplateDescription',
         industries: ['industry'],
         layers: [
-          { id: 'layerId1', nodeName: 'layerName1', metadata: { styleReferenceId: 'layerStyle' } } as LayerNode,
-          { id: 'layerId2', nodeName: 'layerName2', metadata: { styleReferenceId: null } } as LayerNode,
+          { id: 'layerId1', name: 'layerName1', styleId: 'layerStyle' } as Layer,
+          { id: 'layerId2', name: 'layerName2', styleId: null } as Layer,
         ],
       };
       createComponent();
@@ -367,7 +367,7 @@ describe('CreateEditLayerTemplateComponent', () => {
       component.layerTemplateForm = {
         invalid: false,
         value: {
-          name: 'name',
+          name: 'updated layer template name',
           description: 'description',
           industries: ['industry'],
           layers: [{ layerId: 'layerId1', layerName: 'insertName1', layerStyle: 'layerStyle1' }],
@@ -378,14 +378,14 @@ describe('CreateEditLayerTemplateComponent', () => {
 
       expect(layersFacade.updateLayerTemplate).toHaveBeenCalledExactlyOnceWith({
         id: 'layerTemplateId',
-        name: 'name',
+        name: 'updated layer template name',
         metadata: {
           description: 'description',
           industries: ['industry'],
         },
         layers: [
-          { id: 'layerId1', nodeName: 'insertName1', metadata: { styleReferenceId: 'layerStyle1' } },
-          { id: 'layerId2', nodeName: 'layerName2', metadata: { styleReferenceId: null }, deleted: true },
+          { id: 'layerId1', name: 'insertName1', metadata: { styleReferenceId: 'layerStyle1' } },
+          { id: 'layerId2', name: 'layerName2', metadata: { styleReferenceId: null }, deleted: true },
         ],
       });
       expect(layersFacade.toggleSaveLayerTemplateDialog).toHaveBeenCalled();

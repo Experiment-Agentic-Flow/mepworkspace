@@ -1,4 +1,4 @@
-import { Layer, LayerTemplate, LayerTreeResponse } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Layer, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { layersQuery } from './layers.selectors';
 
 describe('Layers Selectors', () => {
@@ -16,10 +16,7 @@ describe('Layers Selectors', () => {
         id: 'test-id',
         customerLayerForestId: 'customer_layer_forest',
         estimateTreeId: 'customer_layer_tree',
-        currentTree: <LayerTreeResponse>{
-          forestId: 'f-id',
-          name: 'tree-name',
-        },
+
         layers: <Layer[]>[
           {
             id: 'layer-1',
@@ -40,15 +37,12 @@ describe('Layers Selectors', () => {
             styleId: 'style-ref-id-3',
           },
         ],
-        treeLoaded: true,
-        nodesLoaded: true,
         isCreateOrEditLayerPopupVisible: false,
         manageLayersVisible: false,
         isLayerSaveInProgress: false,
         isLayerDeleteInProgress: false,
         selectedLayerId: null,
         activeLayerName: null,
-        customerLayerTemplateForestId: 'customer_layer_template_forest',
         layerTemplates: <LayerTemplate[]>[{ name: 'Layer Template 1' }, { name: 'Layer Template 2' }],
         isSaveTemplateDialogOpen: false,
         isImportLayerTemplatePopupVisible: false,
@@ -58,25 +52,6 @@ describe('Layers Selectors', () => {
   });
 
   describe('Layers Selectors', () => {
-    it('getCurrentForestId() should return the current customer forest id for layers', () => {
-      const result = layersQuery.getCurrentForestId(storeState);
-      expect(result).toEqual('customer_layer_forest');
-    });
-
-    it('getCurrentTreeId() should return the current tree id for layers', () => {
-      const result = layersQuery.getCurrentTreeId(storeState);
-      expect(result).toEqual('customer_layer_tree');
-    });
-
-    it('getCurrentTree() should return the current estimate tree id', () => {
-      const result = layersQuery.getCurrentTree(storeState);
-      const expected = <LayerTreeResponse>{
-        forestId: 'f-id',
-        name: 'tree-name',
-      };
-      expect(result).toEqual(expected);
-    });
-
     it('getActiveLayers() should return all sorted layers', () => {
       const result = layersQuery.getActiveLayers(storeState);
       expect(result).toEqual([
@@ -217,11 +192,6 @@ describe('Layers Selectors', () => {
       };
       const result = layersQuery.getActiveLayer(storeState);
       expect(result).toEqual(targetLayer);
-    });
-
-    it('getLayerTemplatesForestId() should return the current customer forest id for layer templates', () => {
-      const result = layersQuery.getLayerTemplatesForestId(storeState);
-      expect(result).toEqual('customer_layer_template_forest');
     });
 
     it('getLayerTemplates() should return the layer templates', () => {

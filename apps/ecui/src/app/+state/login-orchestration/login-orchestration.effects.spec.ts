@@ -10,12 +10,11 @@ import {
   SessionAcquired,
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import * as ApplicationSettingsActions from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
-import { UserProfileCommands } from '@hcworkspace/shared/user-profile/api';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
   CustomerActions,
@@ -26,6 +25,7 @@ import {
 import { Customer, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { TermsOfServiceCommands, TermsOfServiceEvents } from '@hcworkspace/shared/platform/terms-of-service/api';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { UserProfileCommands } from '@hcworkspace/shared/user-profile/api';
 import { getBrowserCultureLang } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -223,7 +223,7 @@ describe('LoginOrchestrationEffects', () => {
         hot('(abc)', {
           a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null } as any),
           b: loadScales(),
-          c: LayersActions.initializeLayerTemplatesForest(),
+          c: LayersActions.loadLayerTemplates(),
         })
       );
     });

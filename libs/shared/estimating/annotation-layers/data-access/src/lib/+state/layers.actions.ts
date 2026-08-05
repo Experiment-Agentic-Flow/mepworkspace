@@ -1,13 +1,11 @@
 import {
   Layer,
-  LayerNode,
   LayerTemplate,
   LayerTemplateToCreate,
   LayerTemplateToUpdate,
   LayerToImport,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { createAction, props, union } from '@ngrx/store';
-import { LayerNodeChange } from 'libs/shared/estimating/annotation-layers/model/src/lib/models/layerNodeChange';
 
 export const layersEffectsInit = createAction('[Layers][Layer Templates] Init');
 
@@ -83,19 +81,8 @@ export const setActiveLayer = createAction('[Layers] Set Active Layer', props<{ 
 export const setActiveLayerName = createAction('[Layers] Set Active Layer Name', props<{ layerName: string }>());
 
 //-------LAYER TEMPLATES------
-export const initializeLayerTemplatesForest = createAction(
-  '[LayerTemplates] Initialize Customer Layer Template Forest'
-);
 
-export const initializeLayerTemplatesForestSuccess = createAction(
-  '[LayerTemplates] Initialize Customer Layer Template Forest Success',
-  props<{ forestId: string }>()
-);
-
-export const loadLayerTemplates = createAction(
-  '[LayerTemplates] Load layer templates for customer',
-  props<{ forestId: string }>()
-);
+export const loadLayerTemplates = createAction('[LayerTemplates] Load layer templates for customer');
 
 export const loadLayerTemplatesSuccess = createAction(
   '[LayerTemplates] Load layer templates for customer Success',
@@ -122,16 +109,16 @@ export const createLayerTemplateFailure = createAction(
   props<{ error: any }>()
 );
 
-export const loadLayerTemplateLayerNodes = createAction(
-  '[LayerTemplates] Load layer nodes for a layer template',
+export const loadLayersForLayerTemplate = createAction(
+  '[LayerTemplates] Load layers for a layer template',
   props<{ layerTemplateId: string }>()
 );
-export const loadLayerTemplateLayerNodesSuccess = createAction(
-  '[LayerTemplates] Load layer nodes for a layer template Success',
-  props<{ layerTemplateId: string; layerNodes: LayerNode[] }>()
+export const loadLayersForLayerTemplateSuccess = createAction(
+  '[LayerTemplates] Load layers for a layer template Success',
+  props<{ layerTemplateId: string; layers: Layer[] }>()
 );
-export const loadLayerTemplateLayerNodesFailure = createAction(
-  '[LayerTemplates] Load layer nodes for a layer template Failure',
+export const loadLayersForLayerTemplateFailure = createAction(
+  '[LayerTemplates] Load layers for a layer template Failure',
   props<{ error: any }>()
 );
 
@@ -147,19 +134,6 @@ export const updateLayerTemplateSuccess = createAction(
 );
 export const updateLayerTemplateFailure = createAction(
   '[LayerTemplates] Update layer template for a customer Failure',
-  props<{ error: any }>()
-);
-
-export const changeLayerTemplateLayerNodes = createAction(
-  '[LayerTemplates] Change layer nodes for a layer template',
-  props<{ layerTemplateId: string; templateLayerNodesChanges: LayerNodeChange[] }>()
-);
-export const changeLayerTemplateLayerNodesSuccess = createAction(
-  '[LayerTemplates] Change layer nodes for a layer template Success',
-  props<{ layerTemplateId: string; layerNodes: LayerNode[] }>()
-);
-export const changeLayerTemplateLayerNodesFailure = createAction(
-  '[LayerTemplates] Change layer nodes for a layer template Failure',
   props<{ error: any }>()
 );
 
@@ -216,23 +190,18 @@ const layersActions = union({
   bulkUpdateLayerStyles,
   bulkUpdateLayerStylesSuccess,
   bulkUpdateLayerStylesFailure,
-  initializeLayerTemplatesForest,
-  initializeLayerTemplatesForestSuccess,
   loadLayerTemplates,
   loadLayerTemplatesSuccess,
   toggleSaveLayerTemplateDialog,
   createLayerTemplate,
   createLayerTemplateSuccess,
   createLayerTemplateFailure,
-  loadLayerTemplateLayerNodes,
-  loadLayerTemplateLayerNodesSuccess,
-  loadLayerTemplateLayerNodesFailure,
+  loadLayersForLayerTemplate,
+  loadLayersForLayerTemplateSuccess,
+  loadLayersForLayerTemplateFailure,
   updateLayerTemplate,
   updateLayerTemplateSuccess,
   updateLayerTemplateFailure,
-  changeLayerTemplateLayerNodes,
-  changeLayerTemplateLayerNodesSuccess,
-  changeLayerTemplateLayerNodesFailure,
 });
 
 export type layersActionsUnion = typeof layersActions;

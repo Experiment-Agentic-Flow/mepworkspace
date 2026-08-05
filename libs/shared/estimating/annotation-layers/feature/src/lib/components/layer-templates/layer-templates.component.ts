@@ -109,7 +109,7 @@ export class LayerTemplatesComponent implements OnDestroy {
           this.layersFacade.toggleSaveLayerTemplateDialog();
         });
 
-      this.layersFacade.loadLayerTemplateLayerNodes(this.selectedLayerTemplate.id);
+      this.layersFacade.loadLayersForLayerTemplate(this.selectedLayerTemplate.id);
     } else {
       this.layersFacade.toggleSaveLayerTemplateDialog();
     }

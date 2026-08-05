@@ -27,8 +27,6 @@ export const environment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/',
-  connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   viewsURI: 'https://services.trimbleplatform.com/drawings/view',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2',

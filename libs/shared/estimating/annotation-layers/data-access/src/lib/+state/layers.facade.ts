@@ -20,8 +20,6 @@ const activeLayerName_settingsKey = 'activeLayerName';
 
 @Injectable({ providedIn: 'root' })
 export class LayersFacade {
-  activeForestId$ = this.store.pipe(select(layersQuery.getCurrentForestId));
-  activeTreeId$ = this.store.pipe(select(layersQuery.getCurrentTreeId));
   activeLayers$ = this.store.pipe(select(layersQuery.getActiveLayers));
   layers$ = this.store.pipe(select(layersQuery.getAllSortedLayers));
   isCreateOrEditLayerPopupVisible$ = this.store.select(layersQuery.isCreateOrEditLayerPopupVisible);
@@ -46,7 +44,6 @@ export class LayersFacade {
   layerTemplates$ = this.store.select(layersQuery.getLayerTemplates);
   isLayerTemplateSaveInProgress$ = this.store.select(layersQuery.getIsLayerTemplateSaveInProgress);
   isSaveTemplateDialogOpen$ = this.store.select(layersQuery.getIsSaveTemplateDialogOpen);
-  layerTemplatesForestId$ = this.store.select(layersQuery.getLayerTemplatesForestId);
   isImportLayerTemplatePopupVisible$ = this.store.select(layersQuery.isImportLayerTemplatePopupVisible);
 
   constructor(
@@ -84,7 +81,7 @@ export class LayersFacade {
       const defaultLayerTemplates = this.defaultLayersProvider.getDefaultLayerTemplatesByRegion(region);
 
       const everyDefaultStyleExists = defaultLayerTemplates.every((template) =>
-        template.layers.every((layer) => companyStyles.some((style) => style.name === layer.nodeName))
+        template.layers.every((layer) => companyStyles.some((style) => style.name === layer.name))
       );
       if (!everyDefaultStyleExists) {
         return;
@@ -94,7 +91,7 @@ export class LayersFacade {
         const layerTemplateToCreate = {
           ...template,
           layers: template.layers.map((layer) => {
-            const style = companyStyles.find((style) => style.name === layer.nodeName);
+            const style = companyStyles.find((style) => style.name === layer.name);
             return {
               ...layer,
               metadata: {
@@ -181,8 +178,8 @@ export class LayersFacade {
     this.store.dispatch(LayersActions.updateLayerTemplate({ layerTemplateToUpdate }));
   }
 
-  loadLayerTemplateLayerNodes(layerTemplateId: string) {
-    this.store.dispatch(LayersActions.loadLayerTemplateLayerNodes({ layerTemplateId }));
+  loadLayersForLayerTemplate(layerTemplateId: string) {
+    this.store.dispatch(LayersActions.loadLayersForLayerTemplate({ layerTemplateId }));
   }
 
   deleteLayerTemplate(layerTemplateId: string) {
