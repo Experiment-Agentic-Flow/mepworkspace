@@ -1,8 +1,8 @@
-name: RAG Ingestion
+name: Knowledge Ingestion
 
-# This repo only *triggers* RAG ingestion - the actual Copilot CLI analysis and Pinecone writes
-# happen entirely in agentic-hub's own workflow (rag-ingestion-dispatch.yml), using agentic-hub's
-# own secrets. This workflow never holds or transmits Copilot/Pinecone credentials - the only
+# This repo only *triggers* knowledge ingestion - the actual Gemini CLI analysis and Pinecone writes
+# happen entirely in agentic-hub's own workflow (knowledge-ingestion-dispatch.yml), using agentic-hub's
+# own secrets. This workflow never holds or transmits Gemini/Pinecone credentials - the only
 # secret it needs is a PAT that can fire a repository_dispatch on agentic-hub.
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
             await github.rest.repos.createDispatchEvent({
               owner: 'Experiment-Agentic-Flow',
               repo: 'agentic-hub',
-              event_type: 'rag-ingest',
+              event_type: 'knowledge-ingest',
               client_payload: {
                 repo: 'Experiment-Agentic-Flow/mepworkspace',
                 repo_type: 'monorepo',

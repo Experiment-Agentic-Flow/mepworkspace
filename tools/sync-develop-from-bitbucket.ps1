@@ -25,7 +25,7 @@ $ErrorActionPreference = 'Stop'
 
 # Files/dirs that only exist on the GitHub mirror and must survive every sync.
 $ProtectedPaths = @(
-    '.github/workflows/rag-ingestion.yml',
+    '.github/workflows/knowledge-ingestion.yml',
     'tools/sync-develop-from-bitbucket.ps1'
 )
 
