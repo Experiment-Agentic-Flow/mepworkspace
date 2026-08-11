@@ -1,4 +1,13 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnChanges,
+  SimpleChanges,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Observable, Subscription, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
@@ -53,6 +62,7 @@ import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/dat
   selector: 'item-form-item-row',
   templateUrl: './item-form-item-row.component.html',
   styleUrls: ['./item-form-item-row.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ItemFormItemRowComponent implements OnChanges, OnDestroy {

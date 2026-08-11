@@ -10,6 +10,7 @@ import { AllEstimatesPage } from '../../pages/all-estimates.page';
 import { EstimatePage } from '../../pages/estimate.page';
 import { GraphicalTakeoffCanvasPage } from '../../pages/graphical-takeoff-canvas.page';
 import { generateRunId } from '../../utils/run-id';
+import { parseOrchestratorBody, tryParseOrchestratorJson } from '../../utils/parse-orchestrator-response';
 
 /**
  *  � Estimate Item Takeoff on a drawing-bearing estimate (UI),
@@ -131,20 +132,10 @@ test.describe('Graphical Estimate Item Takeoff on Drawing-Bearing Estimate (UI)'
       );
     }
 
-    // Log 202 body for diagnostics; capture inline IDs if present.
-    let orchBody: Record<string, unknown> = {};
-    try {
-      orchBody = (await orchResp.json()) as Record<string, unknown>;
-    } catch {
-      // Empty or non-JSON 202 body � IDs not available inline.
-    }
-    console.log(`[graphical-estimate-item-takeoff] Orchestrator response: ${JSON.stringify(orchBody)}`);
-    const rawId = orchBody?.id ?? orchBody?.lineItemId ?? orchBody?.estimateLineItemId;
-    if (typeof rawId === 'string' && rawId) createdLineItemId = rawId;
-    const rawAnnotationGroupId = orchBody?.annotationGroupId;
-    if (typeof rawAnnotationGroupId === 'string' && rawAnnotationGroupId) {
-      createdAnnotationGroupId = rawAnnotationGroupId;
-    }
+    const orchBody = await tryParseOrchestratorJson(orchResp);
+    const { lineItemId: orchLineItemId, annotationGroupId: orchAnnotationGroupId } = parseOrchestratorBody(orchBody);
+    if (orchLineItemId) createdLineItemId = orchLineItemId;
+    if (orchAnnotationGroupId) createdAnnotationGroupId = orchAnnotationGroupId;
 
     // -------------------------------------------------------------------------
     // Step 5 � Verify the audit-trail grid was updated.
@@ -164,9 +155,6 @@ test.describe('Graphical Estimate Item Takeoff on Drawing-Bearing Estimate (UI)'
     // Resolve line item id for cleanup from audit trail API if orchestrator
     // returned no id inline.
     if (!createdLineItemId) {
-      console.log(
-        `[graphical-estimate-item-takeoff] Orchestrator returned no id � ` + `resolving from audit trail API...`
-      );
       const auditItems = await estimatesApi.getAuditTrailItems(estimateId);
       for (const item of auditItems as Record<string, unknown>[]) {
         const desc = typeof item['itemDescription'] === 'string' ? item['itemDescription'] : '';
@@ -175,7 +163,6 @@ test.describe('Graphical Estimate Item Takeoff on Drawing-Bearing Estimate (UI)'
           if (!createdAnnotationGroupId && typeof item['annotationGroupId'] === 'string') {
             createdAnnotationGroupId = item['annotationGroupId'] as string;
           }
-          console.log(`[graphical-estimate-item-takeoff] Resolved id: "${createdLineItemId}"`);
           break;
         }
       }

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, LinkedDrawingItem, VersionDrawingRequest } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -19,6 +19,7 @@ import { VersionDrawingsSelectionGridComponent } from '../version-drawings-selec
     VersionDrawingsLinkedGridComponent,
   ],
   templateUrl: './version-drawings-link.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./version-drawings-link.component.scss'],
 })
 export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {

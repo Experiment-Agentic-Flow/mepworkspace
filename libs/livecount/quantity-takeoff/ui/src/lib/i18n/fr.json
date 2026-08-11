@@ -53,6 +53,7 @@
     "propertyNameRequired": "Le nom de propriété est requis",
     "cancel": "Annuler",
     "merge": "Fusionner",
+    "customPropertyTooltip": "Propriété personnalisée",
     "propertyTypeLabels": {
       "descriptive": "Descriptive",
       "count": "Compter",

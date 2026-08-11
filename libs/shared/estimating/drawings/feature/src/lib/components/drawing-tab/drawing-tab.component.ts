@@ -1,5 +1,14 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  Output,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -14,6 +23,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-drawing-tab',
   templateUrl: './drawing-tab.component.html',
   styleUrls: ['./drawing-tab.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DrawingTabComponent implements OnDestroy {

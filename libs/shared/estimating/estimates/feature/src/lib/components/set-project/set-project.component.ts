@@ -1,5 +1,5 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
-import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -16,6 +16,7 @@ import { skip, takeUntil, withLatestFrom } from 'rxjs/operators';
   selector: 'mep-set-project',
   imports: [SharedPlatformProjectsFeatureModule, DxPopupModule, ScrollingModule, FormsModule, TranslocoDirective],
   templateUrl: './set-project.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./set-project.component.scss'],
 })
 export class SetProjectComponent implements OnDestroy {

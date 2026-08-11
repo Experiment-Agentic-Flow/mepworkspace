@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { ComboBoxComponent } from '../combobox.component';
 import { NgClass } from '@angular/common';
 import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.component';
@@ -12,6 +12,7 @@ import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.c
     '(document:wheel)': 'onWheel($event)',
     '(body:scroll)': 'onScroll($event)',
   },
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass, CustomCheckBoxComponent],
 })
 export class CheckBoxComboBoxComponent extends ComboBoxComponent {

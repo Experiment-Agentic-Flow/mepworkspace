@@ -1,4 +1,4 @@
-import { Component, Pipe, PipeTransform, provideZoneChangeDetection } from '@angular/core';
+import { Component, Pipe, PipeTransform, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { DxDataGridComponent, DxTemplateDirective } from 'devextreme-angular';
@@ -9,6 +9,7 @@ import { MockComponent, MockDirective } from 'ng-mocks';
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-thumbnail-cell-template> </mep-thumbnail-cell-template>
   </dx-data-grid>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class WrapperComponent {

@@ -2413,13 +2413,10 @@
         "itemCaption": "Equipment",
         "panelTitle": "Equipment"
       },
-      "userRates": {
-        "itemCaption": "Custom Rates",
-        "panelTitle": "Custom Rate Column Settings"
-      },
-      "baseRates": {
-        "itemCaption": "Base Rates",
-        "panelTitle": "Base Rates"
+      "columnProperties": {
+        "itemCaption": "Column Properties",
+        "panelTitle": "Column Properties",
+        "emptyState": "Select a Base Rate or Custom Rate column to manage its properties"
       }
     },
     "fieldNames": {

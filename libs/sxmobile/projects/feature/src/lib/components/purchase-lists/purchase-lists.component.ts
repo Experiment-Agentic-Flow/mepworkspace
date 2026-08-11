@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { combineLatest, fromEvent, Observable, skip, Subject, takeUntil, tap } from 'rxjs';
@@ -11,6 +11,7 @@ import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/fe
   selector: 'mep-purchase-lists',
   templateUrl: './purchase-lists.component.html',
   styleUrl: './purchase-lists.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class PurchaseListsComponent implements OnInit, OnDestroy {

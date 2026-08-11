@@ -1,4 +1,13 @@
-import { Component, computed, EventEmitter, inject, Input, Output, Signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  EventEmitter,
+  inject,
+  Input,
+  Output,
+  Signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -10,6 +19,7 @@ import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
   selector: 'mep-takeoff-container-switcher',
   templateUrl: './takeoff-container-switcher.component.html',
   styleUrls: ['./takeoff-container-switcher.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class TakeoffContainerSwitcherComponent {

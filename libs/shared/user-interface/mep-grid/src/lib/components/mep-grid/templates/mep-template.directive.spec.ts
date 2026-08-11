@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MEPTemplateDirective } from './mep-template.directive';
 
 @Component({
   template: ` <div *mepTemplate="let data of 'customTemplate'"></div> `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class WrapperComponent {}

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { WorkshopOverviewComponent } from './workshop-overview.component';
 
 @Component({
@@ -6,6 +6,7 @@ import { WorkshopOverviewComponent } from './workshop-overview.component';
   standalone: true,
   imports: [WorkshopOverviewComponent],
   template: `<fabui-workshop-overview />`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       :host {

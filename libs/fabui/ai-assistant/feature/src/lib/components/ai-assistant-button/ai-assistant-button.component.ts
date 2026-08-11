@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AiAssistantFacade } from '@hcworkspace/fabui/ai-assistant/data-access';
 
 /**
@@ -9,6 +9,7 @@ import { AiAssistantFacade } from '@hcworkspace/fabui/ai-assistant/data-access';
   selector: 'fabui-ai-assistant-button',
   standalone: true,
   templateUrl: './ai-assistant-button.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ai-assistant-button.component.scss',
 })
 export class AiAssistantButtonComponent {

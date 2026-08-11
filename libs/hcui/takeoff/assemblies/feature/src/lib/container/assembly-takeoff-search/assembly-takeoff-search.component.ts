@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Observable, Subject } from 'rxjs';
@@ -12,6 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   templateUrl: './assembly-takeoff-search.component.html',
   styleUrls: ['./assembly-takeoff-search.component.scss'],
   providers: [AssemblyFacade],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AssemblyTakeoffSearchComponent implements OnInit, OnDestroy {

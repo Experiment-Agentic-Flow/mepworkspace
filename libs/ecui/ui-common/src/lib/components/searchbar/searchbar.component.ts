@@ -1,4 +1,12 @@
-import { Component, OnInit, AfterViewChecked, Input, Output, EventEmitter } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  AfterViewChecked,
+  Input,
+  Output,
+  EventEmitter,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { UserAppSettingsSearch } from '@hcworkspace/ecui/ui-common-model';
 import { FieldPath, FocusHelper } from '@hcworkspace/ecui/utils-common';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -9,6 +17,7 @@ import { IconButtonComponent } from '../buttons/icon-button/icon-button.componen
   selector: 'searchbar',
   templateUrl: './searchbar.component.html',
   styleUrls: ['./searchbar.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, BsComboBoxComponent, IconButtonComponent],
 })
 export class SearchbarComponent implements OnInit, AfterViewChecked {

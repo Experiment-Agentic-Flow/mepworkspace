@@ -8,6 +8,7 @@ import {
   OnDestroy,
   OnInit,
   OnChanges,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import $ from 'jquery';
@@ -37,6 +38,7 @@ import { SearchComponent as SearchComponent_1 } from '../search/search.component
     '../bs-dropdown/base-dropdown/base-dropdown.css',
     '../bs-combobox/bs-combobox.component.css',
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, NgClass, ClickOnEnterOrSpaceDirective, SearchComponent_1],
 })
 export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDestroy, OnChanges {

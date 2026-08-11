@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { WaitingTextLogic } from '@hcworkspace/ecui/utils-common';
 import { NgClass } from '@angular/common';
 
@@ -6,6 +6,7 @@ import { NgClass } from '@angular/common';
   selector: 'waiting-text',
   templateUrl: './waiting-text.component.html',
   styleUrls: ['./waiting-text.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass],
 })
 export class WaitingTextComponent {

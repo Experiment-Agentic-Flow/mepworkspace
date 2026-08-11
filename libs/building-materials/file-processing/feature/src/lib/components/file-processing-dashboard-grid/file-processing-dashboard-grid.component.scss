@@ -10,6 +10,10 @@
 
   .manufacturer-group-template {
     height: 48px;
+
+    .group-count {
+      color: $col_neutral_gray_6;
+    }
   }
 }
 

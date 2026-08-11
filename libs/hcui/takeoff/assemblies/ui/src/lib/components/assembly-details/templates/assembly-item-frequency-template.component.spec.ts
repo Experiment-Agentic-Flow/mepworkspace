@@ -1,4 +1,4 @@
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -20,6 +20,7 @@ validateDevExtremeLicense();
       [isGroupingApplied]="isGroupingApplied"
     ></mep-assembly-item-frequency-cell-template>
   </dx-data-grid>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class WrapperComponent {

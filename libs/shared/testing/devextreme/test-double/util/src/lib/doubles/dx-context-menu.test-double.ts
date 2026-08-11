@@ -2,11 +2,13 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'dx-context-menu',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxContextMenuDoubleComponent {

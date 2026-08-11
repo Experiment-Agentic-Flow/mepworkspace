@@ -8,7 +8,7 @@ import type { ProjectSettings } from './project-settings.model';
  *
  * Canonical API fields live on the nested Corsa shape (`jobsiteAddress`, `trimbleConnect`,
  * `createInfo`, `updateInfo`). Flat form-state fields that mirror site address (`addressLine1`,
- * `city`, …) are kept here for wizard/settings form backing — they are NOT populated by the API
+ * `city`, â€¦) are kept here for wizard/settings form backing â€” they are NOT populated by the API
  * mapper and should be treated as form-local state, not as a source of truth for Corsa data.
  */
 export interface ProjectViewModel extends Omit<FabuiProject, 'generalContractor'> {
@@ -20,7 +20,7 @@ export interface ProjectViewModel extends Omit<FabuiProject, 'generalContractor'
   budget?: number;
   spent?: number;
 
-  /** Legacy label — often mirrored from `name` or city/state */
+  /** Legacy label â€” often mirrored from `name` or city/state */
   location?: string;
   locationRegion?: string;
   endDate?: string;

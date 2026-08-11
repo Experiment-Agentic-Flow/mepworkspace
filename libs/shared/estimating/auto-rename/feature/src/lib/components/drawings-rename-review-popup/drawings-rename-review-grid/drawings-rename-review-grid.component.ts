@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, ValidationErrors } from '@angular/forms';
 import dxCheckBox, { InitializedEvent, ValueChangedEvent } from 'devextreme/ui/check_box';
 import dxDataGrid, { EditorPreparingEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
@@ -20,6 +20,7 @@ import { DrawingsRenameReviewGridConfig } from './configuration/drawings-rename-
   templateUrl: './drawings-rename-review-grid.component.html',
   styleUrls: ['./drawings-rename-review-grid.component.scss'],
   providers: [DrawingsRenameReviewGridConfig, DrawingsRenameReviewGridColumnDefinition],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {

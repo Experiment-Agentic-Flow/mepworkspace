@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
@@ -19,6 +19,7 @@ import { AdminAssistPortalConstants } from '@hcworkspace/admin-assist-portal/set
   selector: 'mep-branch-config',
   templateUrl: './branch-config.component.html',
   styleUrl: './branch-config.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class BranchConfigComponent implements OnInit, OnDestroy {

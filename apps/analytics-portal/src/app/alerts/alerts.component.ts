@@ -1,4 +1,12 @@
-import { Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostBinding,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertViewModel } from '../models/alert-view-model';
 import { CustomerRole } from '../models/customer-role';
@@ -23,6 +31,7 @@ import { RegionalFiltersViewModel } from '../models/regional-filters-view-model'
   selector: 'app-alerts',
   templateUrl: './alerts.component.html',
   styleUrls: ['./alerts.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AlertsComponent implements OnInit, OnDestroy {

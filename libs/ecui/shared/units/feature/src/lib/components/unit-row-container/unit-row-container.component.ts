@@ -1,4 +1,14 @@
-import { Component, OnInit, Input, ViewChild, Output, EventEmitter, ElementRef, OnDestroy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Input,
+  ViewChild,
+  Output,
+  EventEmitter,
+  ElementRef,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import {
   UnitsFacade,
   EditingUnitRow,
@@ -48,6 +58,7 @@ export const UnitComponentConsts = {
   selector: 'twineworkspace-unit-row-container',
   templateUrl: './unit-row-container.component.html',
   styleUrls: ['./unit-row-container.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslocoDirective,
     NgClass,

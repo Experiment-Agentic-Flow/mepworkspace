@@ -1,10 +1,11 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { EmptyStateData } from './empty-state-data';
 
 @Component({
   selector: 'twineworkspace-empty-state',
   templateUrl: './empty-state.component.html',
   styleUrls: ['./empty-state.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [],
 })
 export class EmptyStateComponent {

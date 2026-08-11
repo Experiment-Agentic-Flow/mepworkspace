@@ -10,6 +10,7 @@ import {
   Output,
   Signal,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { MantaEmailRequest, StateService, SummaryFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
@@ -27,6 +28,7 @@ import { FeatureFlags } from '../../../../../summary-flags';
   selector: 'mep-send-quote',
   templateUrl: './send-quote.component.html',
   styleUrls: ['./send-quote.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SendQuoteComponent implements OnInit, OnDestroy {

@@ -1,6 +1,6 @@
 import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { ItemDescriptionCellTemplateComponent } from './item-description-cell-template.component';
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { DxDataGridModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent } from 'ng-mocks';
@@ -18,6 +18,7 @@ validateDevExtremeLicense();
     ></dxi-data-grid-column>
     <mep-item-description-cell-template></mep-item-description-cell-template>
   </dx-data-grid>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class WrapperComponent {

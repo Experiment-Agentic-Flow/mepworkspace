@@ -1,0 +1,32 @@
+:host {
+  display: contents;
+}
+
+.workshop-delete-confirm-modal__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--fab-color-text-primary);
+}
+
+.workshop-delete-confirm-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: var(--fab-color-text-primary);
+
+  p {
+    margin: 0;
+  }
+}
+
+.workshop-delete-confirm-modal__warning {
+  font-weight: 600;
+  color: var(--modus-wc-color-danger, #cc2222);
+}
+
+.workshop-delete-confirm-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}

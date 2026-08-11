@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnInit } from '@angular/core';
+import { Component, inject, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { EstimateAssembliesTakeoffContainerFacade } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
@@ -9,6 +9,7 @@ import { Observable } from 'rxjs';
   templateUrl: './estimate-assemblies-takeoff-container.component.html',
   styleUrls: ['./estimate-assemblies-takeoff-container.component.scss'],
   providers: [EstimateAssembliesTakeoffContainerFacade],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EstimateAssembliesTakeoffContainerComponent implements OnInit {

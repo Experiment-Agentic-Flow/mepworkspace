@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { PopupType, ReportFittingIssues } from '@hcworkspace/vendorweb3d/shared/model';
 import { ItemClickEvent } from 'devextreme/ui/tabs';
@@ -10,6 +10,7 @@ import { Store } from '@ngrx/store';
   selector: 'mep-request-status-popup',
   templateUrl: './request-status-popup.component.html',
   styleUrl: './request-status-popup.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class RequestStatusPopupComponent implements OnInit, OnDestroy {

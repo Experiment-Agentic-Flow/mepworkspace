@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, HostListener, inject, OnDestroy, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   ActivatedRoute,
@@ -52,6 +52,7 @@ const MEP_AUTHENTICATE_LOCAL_STORAGE_KEY = 'mepauthenticate';
     AiAssistantPanelComponent,
   ],
   templateUrl: './fabui-layout.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./fabui-layout.component.scss'],
 })
 export class FabuiLayoutComponent implements OnInit, OnDestroy {

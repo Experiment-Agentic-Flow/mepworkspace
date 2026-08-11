@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, inject } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -26,6 +26,7 @@ defineCustomElements();
   imports: [CommonModule, FormsModule, OverrideButtonsComponent, TranslocoDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './cable-temperature.ui.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./cable-temperature.ui.scss'],
 })
 export class CableTemperatureUi implements OnInit {

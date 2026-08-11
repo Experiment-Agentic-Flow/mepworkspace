@@ -7,7 +7,7 @@ import {
   BulkEditFilterProviderService,
   DisplayableViewCable,
 } from '@hcworkspace/electricaldomain/bulkedit/data-access';
-import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableFacade, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { BehaviorSubject, of } from 'rxjs';
@@ -328,12 +328,6 @@ describe('BulkEditCableComponent', () => {
           inGroundProperties: expect.objectContaining({ soilThermalResistivity: 2.1 }),
         })
       );
-      expect(bulkEditFacadeStub.updateBulkCableRow).toHaveBeenCalledWith(
-        'cable-bicc',
-        expect.objectContaining({
-          inGroundProperties: expect.objectContaining({ soilThermalResistivity: 2.1 }),
-        })
-      );
     });
 
     it('should map Ground thermal resistivity edits to the shared in-ground patch field', () => {
@@ -354,12 +348,6 @@ describe('BulkEditCableComponent', () => {
       expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
         'test-project-id',
         [expect.objectContaining({ id: 'cable-ground' })],
-        expect.objectContaining({
-          inGroundProperties: expect.objectContaining({ soilThermalResistivity: 2.5 }),
-        })
-      );
-      expect(bulkEditFacadeStub.updateBulkCableRow).toHaveBeenCalledWith(
-        'cable-ground',
         expect.objectContaining({
           inGroundProperties: expect.objectContaining({ soilThermalResistivity: 2.5 }),
         })
@@ -427,12 +415,6 @@ describe('BulkEditCableComponent', () => {
           inGroundProperties: expect.objectContaining({ soilThermalResistivity: 2.0 }),
         })
       );
-      expect(bulkEditFacadeStub.updateBulkCableRow).toHaveBeenCalledWith(
-        'cable-ground-1',
-        expect.objectContaining({
-          inGroundProperties: expect.objectContaining({ soilThermalResistivity: 2.0 }),
-        })
-      );
     });
 
     it('should propagate BICC thermal resistivity in multi-edit using row-specific installation method options', () => {
@@ -492,12 +474,6 @@ describe('BulkEditCableComponent', () => {
       expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
         'test-project-id',
         [expect.objectContaining({ id: 'cable-bicc-1' }), expect.objectContaining({ id: 'cable-bicc-2' })],
-        expect.objectContaining({
-          inGroundProperties: expect.objectContaining({ soilThermalResistivity: 2.3 }),
-        })
-      );
-      expect(bulkEditFacadeStub.updateBulkCableRow).toHaveBeenCalledWith(
-        'cable-bicc-1',
         expect.objectContaining({
           inGroundProperties: expect.objectContaining({ soilThermalResistivity: 2.3 }),
         })
@@ -1540,6 +1516,259 @@ describe('BulkEditCableComponent', () => {
         expect.arrayContaining([expect.objectContaining({ id: 'cable-ineligible' })]),
         expect.anything()
       );
+    });
+  });
+
+  describe('Neutral Size Conductor', () => {
+    it('should resolve the display text from row options when cableNeutralSettingValue is updated', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        {
+          id: 'cable-neutral-1',
+          name: 'Cable Neutral 1',
+          cableNeutralSettingDisplayName: {
+            available: true,
+            reducedNeutralDisplayName: 'Auto',
+          },
+          cableNeutralSetting: {
+            reducedNeutral: ReducedNeutral.Auto,
+            reducedNeutralSizeId: null,
+          },
+          displayableCableCalculation: {
+            calculatedNeutralSizeDisplayName: '16 mm²',
+          },
+        },
+      ] as any);
+
+      bulkEditFacadeStub.rowOptionsSignal.set({
+        'cable-neutral-1': {
+          loading: false,
+          options: {
+            cableNeutralSetting: {
+              calculatedNeutralSize: 16,
+              reducedNeutral: {
+                availableOptions: [
+                  { value: ReducedNeutral.Auto, displayValue: 'Auto', available: true },
+                  { value: ReducedNeutral.Double, displayValue: 'Double', available: true },
+                ],
+              },
+              reducedNeutralSizeId: {
+                availableOptions: [
+                  { value: 101, displayValue: '10 mm²', available: true },
+                  { value: 102, displayValue: '25 mm²', available: true },
+                ],
+              },
+            },
+          },
+        },
+      } as any);
+
+      fixture.detectChanges();
+
+      const neutralColumn = component
+        .gridOptions()
+        .columns.find((column) => column.dataField === 'cableNeutralSettingValue');
+
+      expect(neutralColumn).toBeDefined();
+
+      // Default display text before edit
+      const defaultDisplay = neutralColumn?.calculateDisplayValue?.({
+        id: 'cable-neutral-1',
+        cableNeutralSettingAvailable: true,
+        cableNeutralSettingValue: `type:${ReducedNeutral.Auto}`,
+        cableNeutralSettingDisplay: 'Auto (16 mm²)',
+        calculatedNeutralSizeDisplay: '16 mm²',
+      } as any);
+      expect(defaultDisplay).toBe('Auto (16 mm²)');
+
+      // Updated display text after editing to a manual size (before backend reloads)
+      const updatedDisplay = neutralColumn?.calculateDisplayValue?.({
+        id: 'cable-neutral-1',
+        cableNeutralSettingAvailable: true,
+        cableNeutralSettingValue: 'size:102',
+        cableNeutralSettingDisplay: 'Auto (16 mm²)',
+        calculatedNeutralSizeDisplay: '16 mm²',
+      } as any);
+      expect(updatedDisplay).toBe('25 mm²');
+    });
+
+    it('should propagate Neutral Size Conductor edits in multi-edit mode', () => {
+      bulkEditFacadeStub.bulkCablesSignal.set([
+        {
+          id: 'cable-neutral-1',
+          name: 'Cable Neutral 1',
+          cableNeutralSettingDisplayName: { available: true },
+          cableNeutralSetting: { reducedNeutral: ReducedNeutral.Auto, reducedNeutralSizeId: null },
+        },
+        {
+          id: 'cable-neutral-2',
+          name: 'Cable Neutral 2',
+          cableNeutralSettingDisplayName: { available: true },
+          cableNeutralSetting: { reducedNeutral: ReducedNeutral.Auto, reducedNeutralSizeId: null },
+        },
+      ] as any);
+
+      component.selectedRowKeys.set(['cable-neutral-1', 'cable-neutral-2']);
+
+      component.onRowUpdating({
+        key: 'cable-neutral-1',
+        newData: { cableNeutralSettingValue: 'size:102' },
+      });
+
+      expect(bulkEditFacadeStub.batchUpdateCables).toHaveBeenCalledWith(
+        'test-project-id',
+        [expect.objectContaining({ id: 'cable-neutral-1' }), expect.objectContaining({ id: 'cable-neutral-2' })],
+        expect.objectContaining({
+          cableNeutralSetting: {
+            reducedNeutral: ReducedNeutral.Manual,
+            reducedNeutralSizeId: 102,
+          },
+        })
+      );
+    });
+
+    it('should fall back to Auto label or cableNeutralSettingDisplay when rowOptionsSignal has no entry for the row', () => {
+      bulkEditFacadeStub.rowOptionsSignal.set({} as any);
+
+      const neutralColumn = component
+        .gridOptions()
+        .columns.find((column) => column.dataField === 'cableNeutralSettingValue');
+
+      // 1. Falls through to final fallback when no options exist for the row
+      const autoResult = neutralColumn?.calculateDisplayValue?.({
+        id: 'cable-no-options',
+        cableNeutralSettingAvailable: true,
+        cableNeutralSettingValue: `type:${ReducedNeutral.Auto}`,
+        cableNeutralSettingDisplay: 'Auto (16 mm²)',
+        calculatedNeutralSizeDisplay: '16 mm²',
+      } as any);
+      expect(autoResult).toBe('Auto (16 mm²)');
+
+      // 2. Falls through to final fallback when no options exist and value is non-Auto
+      const manualResult = neutralColumn?.calculateDisplayValue?.({
+        id: 'cable-no-options',
+        cableNeutralSettingAvailable: true,
+        cableNeutralSettingValue: 'size:102',
+        cableNeutralSettingDisplay: '25 mm² Backend Display',
+        calculatedNeutralSizeDisplay: '16 mm²',
+      } as any);
+      expect(manualResult).toBe('25 mm² Backend Display');
+    });
+
+    it('should skip option lookup and use fallbacks when cableId is missing or undefined', () => {
+      const neutralColumn = component
+        .gridOptions()
+        .columns.find((column) => column.dataField === 'cableNeutralSettingValue');
+
+      // 1. Final fallback without an id
+      const autoResult = neutralColumn?.calculateDisplayValue?.({
+        id: undefined,
+        cableNeutralSettingAvailable: true,
+        cableNeutralSettingValue: `type:${ReducedNeutral.Auto}`,
+        cableNeutralSettingDisplay: 'Auto',
+        calculatedNeutralSizeDisplay: '10 mm²',
+      } as any);
+      expect(autoResult).toBe('Auto');
+
+      // 2. Final fallback without an id for non-Auto value
+      const manualResult = neutralColumn?.calculateDisplayValue?.({
+        id: undefined,
+        cableNeutralSettingAvailable: true,
+        cableNeutralSettingValue: 'size:102',
+        cableNeutralSettingDisplay: 'Existing Backend Display',
+      } as any);
+      expect(manualResult).toBe('Existing Backend Display');
+    });
+
+    it('should return cableNeutralSettingDisplay when compositeValue is non-Auto and no matching option is found', () => {
+      bulkEditFacadeStub.rowOptionsSignal.set({
+        'cable-unmatched': {
+          loading: false,
+          options: {
+            cableNeutralSetting: {
+              reducedNeutral: { availableOptions: [] },
+              reducedNeutralSizeId: {
+                availableOptions: [{ value: 101, displayValue: '10 mm²', available: true }],
+              },
+            },
+          },
+        },
+      } as any);
+
+      const neutralColumn = component
+        .gridOptions()
+        .columns.find((column) => column.dataField === 'cableNeutralSettingValue');
+
+      // compositeValue 'size:999' does not exist in availableOptions (only 101 exists)
+      const displayResult = neutralColumn?.calculateDisplayValue?.({
+        id: 'cable-unmatched',
+        cableNeutralSettingAvailable: true,
+        cableNeutralSettingValue: 'size:999',
+        cableNeutralSettingDisplay: 'Unmatched Backend Display',
+      } as any);
+
+      expect(displayResult).toBe('Unmatched Backend Display');
+    });
+
+    it('should return doubleOpt.displayValue when cableNeutralSettingValue is ReducedNeutral.Double ("type:1")', () => {
+      bulkEditFacadeStub.rowOptionsSignal.set({
+        'cable-double': {
+          loading: false,
+          options: {
+            cableNeutralSetting: {
+              reducedNeutral: {
+                availableOptions: [
+                  { value: ReducedNeutral.Auto, displayValue: 'Auto', available: true },
+                  { value: ReducedNeutral.Double, displayValue: 'Double', available: true },
+                ],
+              },
+              reducedNeutralSizeId: { availableOptions: [] },
+            },
+          },
+        },
+      } as any);
+
+      const neutralColumn = component
+        .gridOptions()
+        .columns.find((column) => column.dataField === 'cableNeutralSettingValue');
+
+      const doubleResult = neutralColumn?.calculateDisplayValue?.({
+        id: 'cable-double',
+        cableNeutralSettingAvailable: true,
+        cableNeutralSettingValue: `type:${ReducedNeutral.Double}`,
+        cableNeutralSettingDisplay: 'Double',
+      } as any);
+
+      expect(doubleResult).toBe('Double');
+    });
+
+    it('should fall through to manual size lookup and return fallback when ReducedNeutral.Double option is not found', () => {
+      bulkEditFacadeStub.rowOptionsSignal.set({
+        'cable-double-missing': {
+          loading: false,
+          options: {
+            cableNeutralSetting: {
+              reducedNeutral: {
+                // Lacks a Double entry in availableOptions
+                availableOptions: [{ value: ReducedNeutral.Auto, displayValue: 'Auto', available: true }],
+              },
+              reducedNeutralSizeId: { availableOptions: [] },
+            },
+          },
+        },
+      } as any);
+
+      const neutralColumn = component
+        .gridOptions()
+        .columns.find((column) => column.dataField === 'cableNeutralSettingValue');
+
+      const fallthroughResult = neutralColumn?.calculateDisplayValue?.({
+        id: 'cable-double-missing',
+        cableNeutralSettingAvailable: true,
+        cableNeutralSettingValue: `type:${ReducedNeutral.Double}`,
+        cableNeutralSettingDisplay: 'Fallback Double Backend Display',
+      } as any);
+
+      expect(fallthroughResult).toBe('Fallback Double Backend Display');
     });
   });
 });

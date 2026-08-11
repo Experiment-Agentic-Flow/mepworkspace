@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy } from '@angular/core';
+import { Component, Input, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { LibraryTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { Observable, Subject } from 'rxjs';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
@@ -8,6 +8,7 @@ import { HcuiTakeoffLibraryFeatureStateService } from '../../application-service
   templateUrl: './library-takeoff-panel.component.html',
   styleUrls: ['./library-takeoff-panel.component.scss'],
   providers: [LibraryTakeoffPanelFacade],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class LibraryTakeoffPanelComponent implements OnDestroy {

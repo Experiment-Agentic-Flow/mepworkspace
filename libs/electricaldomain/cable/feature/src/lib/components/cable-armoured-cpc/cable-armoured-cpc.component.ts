@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   CableFacade,
@@ -19,6 +19,7 @@ defineCustomElements();
   imports: [CommonModule, FormsModule, TranslocoDirective],
   templateUrl: './cable-armoured-cpc.component.html',
   styleUrls: ['./cable-armoured-cpc.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CableArmouredCpcComponent {

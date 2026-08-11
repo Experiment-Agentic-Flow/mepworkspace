@@ -60,5 +60,22 @@
         color: $col_neutral_white;
       }
     }
+
+    &.critical-tag {
+      background: rgba($col_red_pale, 0.8);
+      color: $col_red_dark;
+      display: flex;
+      align-items: center;
+
+      ::ng-deep modus-wc-icon .modus-icons.modus-wc-icon--xs {
+        font-size: $font-size-10;
+        margin-right: 4px;
+      }
+
+      &.active {
+        background: $col_red_dark;
+        color: $col_neutral_white;
+      }
+    }
   }
 }

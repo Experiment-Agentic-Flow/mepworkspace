@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { PersonToInvite } from './person-to-invite';
 import { InvitePersonsLogic } from './invite-persons-logic';
 
@@ -6,6 +6,7 @@ import { InvitePersonsLogic } from './invite-persons-logic';
   selector: 'invite-persons',
   templateUrl: './InvitePersonsComponent.html',
   styleUrls: ['./InvitePersonsComponent.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class InvitePersonsComponent {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { AlertsService } from '../../services/alerts.service';
 import { ErrorService } from '../../services/error.service';
@@ -24,6 +24,7 @@ import { RegionalViewModel } from '../../models/regional-view-model';
   selector: 'app-alert-setup',
   templateUrl: './alert-setup.component.html',
   styleUrls: ['./alert-setup.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AlertSetupComponent implements OnInit, OnDestroy {

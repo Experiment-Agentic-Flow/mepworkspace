@@ -1,4 +1,14 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import {
   MEPColumnOptions,
@@ -28,6 +38,7 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
   templateUrl: './manage-extended-wbs.component.html',
   styleUrls: ['./manage-extended-wbs.component.scss'],
   providers: [ManageExtendedWbsGridColumnDefinition],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges {

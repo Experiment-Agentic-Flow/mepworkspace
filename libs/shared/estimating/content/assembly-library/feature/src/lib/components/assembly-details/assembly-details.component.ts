@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AssemblyDetailsGridComponent } from '../assembly-details-grid/assembly-details-grid.component';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
@@ -19,6 +19,7 @@ export interface IAssemblyDetailsChange {
   templateUrl: './assembly-details.component.html',
   styleUrls: ['./assembly-details.component.scss'],
   imports: [TranslocoDirective, FormsModule, ReactiveFormsModule, SharedLegacyUiModule, AssemblyDetailsGridComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

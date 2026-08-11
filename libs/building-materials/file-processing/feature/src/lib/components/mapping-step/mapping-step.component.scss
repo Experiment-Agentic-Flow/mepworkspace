@@ -2,6 +2,10 @@
 @use 'trimbleThemes/core/font.scss' as *;
 
 .source-field-header {
+  span {
+    font-size: $font-size-14;
+  }
+
   .source-field-count {
     color: $col_neutral_gray_6;
     margin-left: 4px;

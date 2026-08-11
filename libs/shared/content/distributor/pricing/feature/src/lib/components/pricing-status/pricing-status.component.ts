@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
@@ -10,6 +10,7 @@ import { PricingStatusService } from '../../services/pricing-status.service';
   selector: 'mep-pricing-status',
   templateUrl: './pricing-status.component.html',
   styleUrls: ['./pricing-status.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class PricingStatusComponent implements OnInit, OnDestroy {

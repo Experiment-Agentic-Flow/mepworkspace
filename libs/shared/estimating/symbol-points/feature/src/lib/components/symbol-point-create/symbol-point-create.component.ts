@@ -1,4 +1,4 @@
-import { Component, effect, signal } from '@angular/core';
+import { Component, effect, signal, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { PATTERN_IMAGE_DPI, PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
@@ -10,6 +10,7 @@ import { PdfLoader, PdfRenderer } from '@hcworkspace/shared/utilities/pdf';
   selector: 'mep-symbol-point-create',
   templateUrl: './symbol-point-create.component.html',
   styleUrls: ['./symbol-point-create.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SymbolPointCreateComponent {

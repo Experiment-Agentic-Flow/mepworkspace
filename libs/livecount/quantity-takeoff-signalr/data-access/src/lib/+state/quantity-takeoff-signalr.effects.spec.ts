@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
 import {
@@ -31,6 +32,7 @@ describe(QuantityTakeoffSignalREffects.name, () => {
   let estimatesApi: EstimatesApi;
   let authenticateApi: AuthenticateApi;
   let customerApi: CustomerApi;
+  let featureFlagsApi: FeatureFlagsApi;
   let modelsApi: ModelsApi;
   let quantityTakeoffApi: QuantityTakeoffApi;
 
@@ -48,6 +50,7 @@ describe(QuantityTakeoffSignalREffects.name, () => {
     estimatesApi = MockService(EstimatesApi, { selectedEstimateId$: of('estimateId') });
     authenticateApi = MockService(AuthenticateApi, { userId: signal('userId') });
     customerApi = MockService(CustomerApi, { selectedCustomerId: signal('customerId') });
+    featureFlagsApi = MockService(FeatureFlagsApi, { getFlagStatus: jest.fn().mockReturnValue(signal(true)) });
     modelsApi = MockService(ModelsApi, {
       handleDeleteModelsSignalRSuccess: jest.fn(),
       handleDeleteModelsSignalRFailure: jest.fn(),
@@ -69,6 +72,7 @@ describe(QuantityTakeoffSignalREffects.name, () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: CustomerApi, useValue: customerApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: ModelsApi, useValue: modelsApi },
         { provide: QuantityTakeoffApi, useValue: quantityTakeoffApi },
         { provide: QUANTITY_TAKEOFF_BASE_URI, useValue: 'https://test-qto' },
@@ -159,6 +163,19 @@ describe(QuantityTakeoffSignalREffects.name, () => {
     it('should not dispatch any actions when estimateId is empty', () => {
       // Arrange
       estimatesApi.selectedEstimateId$ = of('');
+      const effects = TestBed.inject(QuantityTakeoffSignalREffects);
+      effects.manageHubLifecycle$.subscribe();
+
+      // Act
+      TestBed.flushEffects();
+
+      // Assert
+      expect(ngrxSignalr.createSignalRHub).not.toHaveBeenCalled();
+    });
+
+    it('should not dispatch any actions when the 3D takeoff license feature flag is disabled', () => {
+      // Arrange
+      (featureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(false));
       const effects = TestBed.inject(QuantityTakeoffSignalREffects);
       effects.manageHubLifecycle$.subscribe();
 

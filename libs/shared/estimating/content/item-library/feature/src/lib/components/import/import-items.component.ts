@@ -12,6 +12,7 @@ import {
   SimpleChanges,
   viewChild,
   viewChildren,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import {
   ImportItemsFacade,
@@ -33,6 +34,7 @@ import { NgSelectComponent } from '@ng-select/ng-select';
   selector: 'mep-import-items',
   templateUrl: './import-items.component.html',
   styleUrls: ['./import-items.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ImportItemsComponent implements OnChanges {

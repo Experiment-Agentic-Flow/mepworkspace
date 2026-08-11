@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 
@@ -6,6 +6,7 @@ import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
   selector: 'twineworkspace-estimate-wbs-item-row',
   templateUrl: './estimate-wbs-item-row.component.html',
   styleUrls: ['./estimate-wbs-item-row.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EstimateWbsItemRowComponent implements OnInit {

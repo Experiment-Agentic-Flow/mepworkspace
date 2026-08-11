@@ -143,6 +143,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
           arrow: { key: '', triggerOption: '' },
           rectangle: { key: '', triggerOption: '' },
           circle: { key: '', triggerOption: '' },
+          pen: { key: '', triggerOption: '' },
+          dimension: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
           polar: { key: '', triggerOption: '' },
@@ -204,6 +206,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
           arrow: { key: '', triggerOption: '' },
           rectangle: { key: '', triggerOption: '' },
           circle: { key: '', triggerOption: '' },
+          pen: { key: '', triggerOption: '' },
+          dimension: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
           polar: { key: '', triggerOption: '' },
@@ -264,6 +268,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
           arrow: { key: '', triggerOption: '' },
           rectangle: { key: '', triggerOption: '' },
           circle: { key: '', triggerOption: '' },
+          pen: { key: '', triggerOption: '' },
+          dimension: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
           polar: { key: '', triggerOption: '' },
@@ -322,6 +328,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
           arrow: { key: '', triggerOption: '' },
           rectangle: { key: '', triggerOption: '' },
           circle: { key: '', triggerOption: '' },
+          pen: { key: '', triggerOption: '' },
+          dimension: { key: '', triggerOption: '' },
         },
         duringActiveTakeoff: {
           polar: { key: '', triggerOption: '' },
@@ -571,7 +579,9 @@ describe('KeyboardShortcutsManagementComponent', () => {
         [KEY_BINDING_ACTION.rectangle]: { key: 'alt+r', triggerOption: KeyboardShortcutTriggerOption.press },
         [KEY_BINDING_ACTION.circle]: { key: 'alt+c', triggerOption: KeyboardShortcutTriggerOption.press },
         [KEY_BINDING_ACTION.actualSize]: { key: 'ctrl+0', triggerOption: KeyboardShortcutTriggerOption.press },
-        [KEY_BINDING_ACTION.textSearch]: { key: '', triggerOption: '' },
+        [KEY_BINDING_ACTION.textSearch]: { key: '', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.pen]: { key: '', triggerOption: KeyboardShortcutTriggerOption.press },
+        [KEY_BINDING_ACTION.dimension]: { key: '', triggerOption: KeyboardShortcutTriggerOption.press },
       };
       sharedUserCompanySettingsFacade.userCompanySettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,

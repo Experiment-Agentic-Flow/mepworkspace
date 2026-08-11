@@ -13,6 +13,7 @@ import {
   AfterViewInit,
   OnChanges,
   AfterViewChecked,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { KeyboardEventKey } from '../common/keyboard';
 
@@ -36,6 +37,7 @@ export const ChipWbsBoxConsts = {
   selector: 'chip-wbsbox',
   templateUrl: './chip-wbsbox.component.html',
   styleUrls: ['./chip-wbsbox.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ChipComponent, FormsModule, TextInputErrorComponent, TranslocoPipe],
 })
 export class ChipWbsBoxComponent implements OnInit, AfterViewInit, OnChanges, AfterViewChecked {

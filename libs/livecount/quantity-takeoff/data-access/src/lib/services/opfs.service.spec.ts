@@ -881,6 +881,27 @@ describe('OPFSService', () => {
       );
       consoleErrorSpy.mockRestore();
     });
+
+    it('should reuse the cached estimates directory handle on subsequent calls', async () => {
+      const estimateId = 'test-estimate-id';
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemDescription: 'M_RPC Beetle',
+          itemType: ArchitecturalItemTypes.objectType,
+          connectFileId: 'test-reference-id',
+          jobModelId: 'model-id',
+          origin: OriginType.model3D,
+          count: { value: 10 },
+        },
+      ];
+
+      await service.saveEstimateItems(estimateId, items);
+      await service.saveEstimateItems(estimateId, items);
+
+      // The root directory's "estimates" directory should only be resolved once and cached thereafter
+      expect(rootDirectoryHandle.getDirectoryHandle).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('loadEstimateItems and loadEstimateElements', () => {
@@ -1173,6 +1194,297 @@ describe('OPFSService', () => {
       expect(result).toEqual(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to write failing context:', expect.any(Error));
       consoleErrorSpy.mockRestore();
+    });
+  });
+
+  describe('writeToFile - sync access handle fast path', () => {
+    let accessHandle: { write: jest.Mock; truncate: jest.Mock; flush: jest.Mock; close: jest.Mock };
+    let syncFileHandle: jest.Mocked<FileSystemFileHandle> & { createSyncAccessHandle: jest.Mock };
+
+    beforeEach(() => {
+      accessHandle = {
+        write: jest.fn().mockReturnValue(0),
+        truncate: jest.fn(),
+        flush: jest.fn(),
+        close: jest.fn(),
+      };
+      syncFileHandle = {
+        ...fileHandle,
+        createSyncAccessHandle: jest.fn().mockResolvedValue(accessHandle),
+      } as unknown as jest.Mocked<FileSystemFileHandle> & { createSyncAccessHandle: jest.Mock };
+    });
+
+    it('should use the sync access handle instead of createWritable when supported', async () => {
+      const result = await (service as any).writeToFile(syncFileHandle, { id: '1' }, 'sync context', false);
+
+      expect(syncFileHandle.createSyncAccessHandle).toHaveBeenCalled();
+      expect(fileHandle.createWritable).not.toHaveBeenCalled();
+      expect(accessHandle.truncate).toHaveBeenCalled();
+      expect(accessHandle.flush).toHaveBeenCalled();
+      expect(accessHandle.close).toHaveBeenCalled();
+      expect(result).toEqual(true);
+    });
+
+    it('should pipe through gzip compression before writing when compress is true', async () => {
+      const compressSpy = jest.spyOn(MockReadableStream.prototype, 'pipeThrough');
+
+      const result = await (service as any).writeToFile(syncFileHandle, { id: '1' }, 'sync compressed context', true);
+
+      expect(compressSpy).toHaveBeenCalled();
+      expect(result).toEqual(true);
+      compressSpy.mockRestore();
+    });
+
+    it('should skip gzip compression when compress is false', async () => {
+      const compressSpy = jest.spyOn(MockReadableStream.prototype, 'pipeThrough');
+
+      const result = await (service as any).writeToFile(
+        syncFileHandle,
+        { id: '1' },
+        'sync uncompressed context',
+        false
+      );
+
+      expect(compressSpy).not.toHaveBeenCalled();
+      expect(result).toEqual(true);
+      compressSpy.mockRestore();
+    });
+
+    it('should write each streamed chunk at an increasing offset', async () => {
+      const readMock = jest
+        .fn()
+        .mockResolvedValueOnce({ done: false, value: new Uint8Array([1, 2, 3]) })
+        .mockResolvedValueOnce({ done: false, value: new Uint8Array([4, 5]) })
+        .mockResolvedValueOnce({ done: true, value: undefined });
+      jest.spyOn(MockReadableStream.prototype, 'getReader').mockReturnValueOnce({
+        read: readMock,
+        releaseLock: jest.fn(),
+      } as any);
+      accessHandle.write.mockReturnValueOnce(3).mockReturnValueOnce(2);
+
+      const result = await (service as any).writeToFile(syncFileHandle, { id: '1' }, 'chunked context', false);
+
+      expect(accessHandle.write).toHaveBeenNthCalledWith(1, new Uint8Array([1, 2, 3]), { at: 0 });
+      expect(accessHandle.write).toHaveBeenNthCalledWith(2, new Uint8Array([4, 5]), { at: 3 });
+      expect(accessHandle.truncate).toHaveBeenCalledWith(5);
+      expect(result).toEqual(true);
+    });
+
+    it('should loop and re-write the remainder when a single chunk is only partially written', async () => {
+      jest.spyOn(MockReadableStream.prototype, 'getReader').mockReturnValueOnce({
+        read: jest
+          .fn()
+          .mockResolvedValueOnce({ done: false, value: new Uint8Array([1, 2, 3, 4, 5]) })
+          .mockResolvedValueOnce({ done: true, value: undefined }),
+        releaseLock: jest.fn(),
+      } as any);
+      accessHandle.write.mockReturnValueOnce(2).mockReturnValueOnce(3);
+
+      const result = await (service as any).writeToFile(syncFileHandle, { id: '1' }, 'short write context', false);
+
+      expect(accessHandle.write).toHaveBeenNthCalledWith(1, new Uint8Array([1, 2, 3, 4, 5]), { at: 0 });
+      expect(accessHandle.write).toHaveBeenNthCalledWith(2, new Uint8Array([3, 4, 5]), { at: 2 });
+      expect(accessHandle.truncate).toHaveBeenCalledWith(5);
+      expect(result).toEqual(true);
+    });
+
+    it('should stop retrying a chunk if write returns 0 and not spin forever', async () => {
+      jest.spyOn(MockReadableStream.prototype, 'getReader').mockReturnValueOnce({
+        read: jest
+          .fn()
+          .mockResolvedValueOnce({ done: false, value: new Uint8Array([1, 2, 3]) })
+          .mockResolvedValueOnce({ done: true, value: undefined }),
+        releaseLock: jest.fn(),
+      } as any);
+      accessHandle.write.mockReturnValueOnce(1).mockReturnValueOnce(0);
+
+      const result = await (service as any).writeToFile(syncFileHandle, { id: '1' }, 'stalled write context', false);
+
+      expect(accessHandle.write).toHaveBeenCalledTimes(2);
+      expect(accessHandle.truncate).toHaveBeenCalledWith(1);
+      expect(result).toEqual(true);
+    });
+
+    it('should return false, log, and still close the handle when createSyncAccessHandle fails', async () => {
+      syncFileHandle.createSyncAccessHandle.mockRejectedValueOnce(new Error('createSyncAccessHandle failed'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await (service as any).writeToFile(syncFileHandle, { id: '1' }, 'sync failure context', false);
+
+      expect(result).toEqual(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Error saving sync failure context:', expect.any(Error));
+      expect(accessHandle.close).not.toHaveBeenCalled();
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should return false, log, and close the handle when a write fails', async () => {
+      jest.spyOn(MockReadableStream.prototype, 'getReader').mockReturnValueOnce({
+        read: jest.fn().mockResolvedValueOnce({ done: false, value: new Uint8Array([1]) }),
+        releaseLock: jest.fn(),
+      } as any);
+      accessHandle.write.mockImplementationOnce(() => {
+        throw new Error('write failed');
+      });
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await (service as any).writeToFile(syncFileHandle, { id: '1' }, 'write failure context', false);
+
+      expect(result).toEqual(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Error saving write failure context:', expect.any(Error));
+      expect(accessHandle.close).toHaveBeenCalled();
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should swallow errors thrown while closing the handle during cleanup', async () => {
+      accessHandle.close.mockImplementationOnce(() => {
+        throw new Error('close failed');
+      });
+
+      const result = await (service as any).writeToFile(syncFileHandle, { id: '1' }, 'close failure context', false);
+
+      expect(result).toEqual(true);
+    });
+  });
+
+  describe('readJsonFromFile - sync access handle fast path', () => {
+    let readAccessHandle: { read: jest.Mock; getSize: jest.Mock; close: jest.Mock };
+    let syncFileHandle: jest.Mocked<FileSystemFileHandle> & { createSyncAccessHandle: jest.Mock };
+
+    beforeEach(() => {
+      readAccessHandle = {
+        read: jest.fn(),
+        getSize: jest.fn().mockReturnValue(0),
+        close: jest.fn(),
+      };
+      syncFileHandle = {
+        ...fileHandle,
+        createSyncAccessHandle: jest.fn().mockResolvedValue(readAccessHandle),
+      } as unknown as jest.Mocked<FileSystemFileHandle> & { createSyncAccessHandle: jest.Mock };
+    });
+
+    it('should use the sync access handle instead of getFile when supported', async () => {
+      const mockData = { id: '1', name: 'Test Item' };
+      const bytes = new TextEncoder().encode(JSON.stringify(mockData));
+      readAccessHandle.getSize.mockReturnValue(bytes.length);
+      readAccessHandle.read.mockImplementation((buffer: Uint8Array) => {
+        buffer.set(bytes);
+        return bytes.length;
+      });
+
+      const result = await (service as any).readJsonFromFile(syncFileHandle, 'sync read context', {});
+
+      expect(syncFileHandle.createSyncAccessHandle).toHaveBeenCalled();
+      expect(fileHandle.getFile).not.toHaveBeenCalled();
+      expect(readAccessHandle.close).toHaveBeenCalled();
+      expect(result).toEqual(mockData);
+    });
+
+    it('should decompress gzip data read through the sync access handle', async () => {
+      const mockData = { id: '1', name: 'Compressed Item' };
+      const gzipBytes = new Uint8Array([0x1f, 0x8b, 1, 2, 3]);
+      readAccessHandle.getSize.mockReturnValue(gzipBytes.length);
+      readAccessHandle.read.mockImplementation((buffer: Uint8Array) => {
+        buffer.set(gzipBytes);
+        return gzipBytes.length;
+      });
+      const pipeThroughSpy = jest.spyOn(MockReadableStream.prototype, 'pipeThrough').mockReturnValue(mockData as any);
+
+      const result = await (service as any).readJsonFromFile(syncFileHandle, 'sync compressed context', {});
+
+      expect(pipeThroughSpy).toHaveBeenCalled();
+      expect(result).toEqual(mockData);
+      pipeThroughSpy.mockRestore();
+    });
+
+    it('should return the default value without reading when the file is empty', async () => {
+      readAccessHandle.getSize.mockReturnValue(0);
+
+      const result = await (service as any).readJsonFromFile(syncFileHandle, 'sync empty context', { default: true });
+
+      expect(readAccessHandle.read).not.toHaveBeenCalled();
+      expect(readAccessHandle.close).toHaveBeenCalled();
+      expect(result).toEqual({ default: true });
+    });
+
+    it('should loop to assemble the full buffer when read() returns fewer bytes than requested', async () => {
+      const mockData = { id: '1', name: 'Chunked Item' };
+      const bytes = new TextEncoder().encode(JSON.stringify(mockData));
+      readAccessHandle.getSize.mockReturnValue(bytes.length);
+      const firstChunkSize = 3;
+      readAccessHandle.read
+        .mockImplementationOnce((buffer: Uint8Array) => {
+          buffer.set(bytes.subarray(0, firstChunkSize));
+          return firstChunkSize;
+        })
+        .mockImplementationOnce((buffer: Uint8Array) => {
+          buffer.set(bytes.subarray(firstChunkSize));
+          return bytes.length - firstChunkSize;
+        });
+
+      const result = await (service as any).readJsonFromFile(syncFileHandle, 'sync partial read context', {});
+
+      expect(readAccessHandle.read).toHaveBeenNthCalledWith(1, expect.any(Uint8Array), { at: 0 });
+      expect(readAccessHandle.read).toHaveBeenNthCalledWith(2, expect.any(Uint8Array), { at: firstChunkSize });
+      expect(result).toEqual(mockData);
+    });
+
+    it('should return false, log, and still close the handle when createSyncAccessHandle fails', async () => {
+      syncFileHandle.createSyncAccessHandle.mockRejectedValueOnce(new Error('createSyncAccessHandle failed'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await (service as any).readJsonFromFile(syncFileHandle, 'sync read failure context', []);
+
+      expect(result).toEqual([]);
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to read sync read failure context:', expect.any(Error));
+      expect(readAccessHandle.close).not.toHaveBeenCalled();
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should log error and return default value when reading fails', async () => {
+      readAccessHandle.getSize.mockReturnValue(5);
+      readAccessHandle.read.mockImplementation(() => {
+        throw new Error('read failed');
+      });
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await (service as any).readJsonFromFile(syncFileHandle, 'sync read error context', []);
+
+      expect(result).toEqual([]);
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to read sync read error context:', expect.any(Error));
+      expect(readAccessHandle.close).toHaveBeenCalled();
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should log error and return default value when parsed data is invalid JSON', async () => {
+      const bytes = new TextEncoder().encode('not json');
+      readAccessHandle.getSize.mockReturnValue(bytes.length);
+      readAccessHandle.read.mockImplementation((buffer: Uint8Array) => {
+        buffer.set(bytes);
+        return bytes.length;
+      });
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await (service as any).readJsonFromFile(syncFileHandle, 'sync invalid json context', []);
+
+      expect(result).toEqual([]);
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to read sync invalid json context:', expect.any(Error));
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should swallow errors thrown while closing the handle during cleanup', async () => {
+      const bytes = new TextEncoder().encode(JSON.stringify({ id: '1' }));
+      readAccessHandle.getSize.mockReturnValue(bytes.length);
+      readAccessHandle.read.mockImplementation((buffer: Uint8Array) => {
+        buffer.set(bytes);
+        return bytes.length;
+      });
+      readAccessHandle.close.mockImplementationOnce(() => {
+        throw new Error('close failed');
+      });
+
+      const result = await (service as any).readJsonFromFile(syncFileHandle, 'sync close failure context', {});
+
+      expect(result).toEqual({ id: '1' });
     });
   });
 
@@ -1493,6 +1805,16 @@ describe('OPFSService', () => {
       expect(mockEstimateSubDirHandle.getDirectoryHandle).toHaveBeenCalledWith('elements', { create: true });
       expect(result).toEqual(true);
     });
+
+    it('should reuse cached estimate/elements directory handles and parentId hash on subsequent saves for the same estimate', async () => {
+      await service.saveEstimateElementsForParent(mockEstimateId, mockParentId, mockElements);
+      await service.saveEstimateElementsForParent(mockEstimateId, mockParentId, mockElements);
+
+      // Directory chain and the parentId hash should only be computed once and reused thereafter
+      expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledTimes(1);
+      expect(mockEstimateSubDirHandle.getDirectoryHandle).toHaveBeenCalledTimes(1);
+      expect(global.crypto.subtle.digest).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('loadEstimateElementsForParent', () => {
@@ -1542,7 +1864,7 @@ describe('OPFSService', () => {
     it('should load elements for a parent successfully', async () => {
       const result = await service.loadEstimateElementsForParent(mockEstimateId, mockParentId);
 
-      expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(mockEstimateId);
+      expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(mockEstimateId, { create: false });
       expect(mockEstimateSubDirHandle.getDirectoryHandle).toHaveBeenCalledWith('elements', { create: true });
       expect(mockElementsSubDirHandle.getFileHandle).toHaveBeenCalledWith(expect.any(String));
       expect(fileHandle.getFile).toHaveBeenCalled();
@@ -1681,6 +2003,16 @@ describe('OPFSService', () => {
       expect(result1).toEqual(mockElements);
       expect(result2).toEqual([]);
       consoleDebugSpy.mockRestore();
+    });
+
+    it('should reuse cached estimate/elements directory handles and parentId hash on subsequent loads for the same parent', async () => {
+      await service.loadEstimateElementsForParent(mockEstimateId, mockParentId);
+      await service.loadEstimateElementsForParent(mockEstimateId, mockParentId);
+
+      // Directory chain and the parentId hash should only be computed once and reused thereafter
+      expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledTimes(1);
+      expect(mockEstimateSubDirHandle.getDirectoryHandle).toHaveBeenCalledTimes(1);
+      expect(global.crypto.subtle.digest).toHaveBeenCalledTimes(1);
     });
   });
 

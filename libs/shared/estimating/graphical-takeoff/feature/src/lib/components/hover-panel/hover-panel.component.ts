@@ -1,4 +1,4 @@
-import { Component, effect, untracked } from '@angular/core';
+import { Component, effect, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -20,6 +20,7 @@ interface HoverInfo {
   selector: 'mep-hover-panel',
   templateUrl: './hover-panel.component.html',
   styleUrls: ['./hover-panel.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class HoverPanelComponent {

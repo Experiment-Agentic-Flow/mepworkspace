@@ -1,4 +1,4 @@
-import { Component, input, output, computed, signal, OnInit, OnDestroy } from '@angular/core';
+import { Component, input, output, computed, signal, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 import {
@@ -57,6 +57,7 @@ export { MOBILE_BREAKPOINT } from '../component-interfaces';
   standalone: true,
   imports: [CommonModule, ModusWcIcon],
   templateUrl: './floating-toolbar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./floating-toolbar.component.scss'],
 })
 export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {

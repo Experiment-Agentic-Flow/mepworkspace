@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SampleValuesOverflowDirective } from './sample-values-overflow.directive';
@@ -21,6 +21,7 @@ import { SampleValuesOverflowDirective } from './sample-values-overflow.directiv
     </div>
   `,
   imports: [SampleValuesOverflowDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 class TestHostComponent {

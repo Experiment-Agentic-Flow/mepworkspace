@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { setMepSessionToken, setTidAccessToken, setTidIdToken } from '../utils/access';
 import {
@@ -22,6 +22,7 @@ import {
       <i>Login in progress | Creating session...</i>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     :host {
       display: block;

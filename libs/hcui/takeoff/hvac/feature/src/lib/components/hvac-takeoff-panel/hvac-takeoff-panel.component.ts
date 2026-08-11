@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
@@ -10,6 +10,7 @@ import { HvacTakeoffToolbarOptions } from '../../models/HvacTakeoffToolbarOption
   selector: 'mep-hvac-takeoff-panel',
   templateUrl: './hvac-takeoff-panel.component.html',
   styleUrls: ['./hvac-takeoff-panel.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class HvacTakeoffPanelComponent {

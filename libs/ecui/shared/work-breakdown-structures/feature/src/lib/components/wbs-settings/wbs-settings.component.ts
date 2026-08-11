@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { FormatDatePipe, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Subject } from 'rxjs';
@@ -36,6 +36,7 @@ import { WbsSettingsLevelComponent } from './wbs-settings-level/wbs-settings-lev
   selector: 'twineworkspace-wbssettings',
   templateUrl: './wbs-settings.component.html',
   styleUrls: ['./wbs-settings.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslocoDirective,
     TextInputComponent,

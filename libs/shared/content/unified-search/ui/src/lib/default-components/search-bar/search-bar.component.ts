@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input } from '@angular/core';
+import { Component, EventEmitter, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ISearchPanelComponent } from '../../models/search-panel-component';
 import { SearchComponentConfig } from '../../models/search-component-config';
 import { TranslocoService } from '@jsverse/transloco';
@@ -8,6 +8,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
   selector: 'mep-content-search-search-bar',
   templateUrl: './search-bar.component.html',
   styleUrls: ['./search-bar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SearchBarComponent implements ISearchPanelComponent {

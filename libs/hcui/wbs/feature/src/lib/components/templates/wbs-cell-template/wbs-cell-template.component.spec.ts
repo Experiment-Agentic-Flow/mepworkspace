@@ -1,4 +1,4 @@
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { DxDataGridModule, DxTemplateDirective, DxTemplateModule } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
@@ -15,6 +15,8 @@ validateDevExtremeLicense();
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-wbs-cell [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied"> </mep-wbs-cell>
   </dx-data-grid>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class WrapperComponent {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { ConfirmDownloadPopupDescription, PopupResponse, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { Subject, takeUntil } from 'rxjs';
@@ -7,6 +7,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-confirm-download-popup',
   templateUrl: './confirm-download-popup.component.html',
   styleUrl: './confirm-download-popup.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ConfirmDownloadPopupComponent implements OnInit {

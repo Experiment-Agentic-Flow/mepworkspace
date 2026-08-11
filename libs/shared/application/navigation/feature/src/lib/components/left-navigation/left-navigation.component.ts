@@ -1,4 +1,4 @@
-import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Inject, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationConfig, NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { Observable, of, Subject } from 'rxjs';
@@ -8,6 +8,7 @@ import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-servic
   selector: 'mep-left-navigation',
   templateUrl: './left-navigation.component.html',
   styleUrls: ['./left-navigation.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class LeftNavigationComponent implements OnInit, OnDestroy {

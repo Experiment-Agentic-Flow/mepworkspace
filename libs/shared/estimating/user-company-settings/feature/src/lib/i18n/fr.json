@@ -91,6 +91,8 @@
     "arrow": "Flèche",
     "lineHighlighter": "Surligneur de ligne",
     "freehandHighlighter": "Surligneur à main levée",
+    "pen": "Stylo",
+    "dimension": "Dimension",
     "search": "Nouvelle recherche de comptage automatique",
     "disconnect": "Mesure de longueur déconnectée",
     "uncount": "Points non comptés",

@@ -1,4 +1,14 @@
-import { Component, DestroyRef, inject, OnInit, QueryList, Signal, ViewChild, ViewChildren } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  QueryList,
+  Signal,
+  ViewChild,
+  ViewChildren,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
@@ -14,6 +24,7 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
   selector: 'mep-quantity-takeoff-container',
   templateUrl: './quantity-takeoff-container.component.html',
   styleUrls: ['./quantity-takeoff-container.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class TakeoffContainerComponent implements OnInit {

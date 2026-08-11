@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, signal, input } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal, input, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import {
@@ -38,6 +38,7 @@ import { WorkPackageListComponent, WorkPackageListControlsComponent } from '@hcw
     },
   ],
   templateUrl: './work-packages-tab.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./work-packages-tab.component.scss'],
 })
 export class WorkPackagesTabComponent {

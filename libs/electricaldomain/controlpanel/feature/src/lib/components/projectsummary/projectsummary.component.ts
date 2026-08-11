@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
   ProjectFacade,
   Project,
@@ -18,6 +18,7 @@ import * as ProjectActions from 'libs/electricaldomain/controlpanel/data-access/
   selector: 'mep-projectsummary',
   templateUrl: './projectsummary.component.html',
   styleUrls: ['./projectsummary.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ProjectSummaryComponent implements OnInit, OnDestroy {

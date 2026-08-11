@@ -1,4 +1,4 @@
-import { Component, ViewChild, provideZoneChangeDetection } from '@angular/core';
+import { Component, ViewChild, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TabComponent, TabsComponent } from './tabs.component';
@@ -282,6 +282,7 @@ describe(TabsComponent.name, () => {
       </twn-tab>
     </twn-tabs>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TabsComponent, TabComponent],
 })
 class TestTabsComponent {

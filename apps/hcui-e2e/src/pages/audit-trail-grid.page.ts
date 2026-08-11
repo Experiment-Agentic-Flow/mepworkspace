@@ -48,6 +48,15 @@ export interface ParentRowFingerprint {
    * to `"No drawing"`. When `false` (default), `drawingId` is not checked.
    */
   readonly requiresDrawing?: boolean;
+  /**
+   * When `true`, the row's `length` cell must parse to a positive number
+   * (i.e. a real-world measurement > 0). When `false` (default), `length`
+   * is not checked.
+   *
+   * Used by graphical length-based assembly takeoff specs where the canvas
+   * produces a non-zero calibrated segment length in the audit trail.
+   */
+  readonly requiresLength?: boolean;
 }
 
 /**
@@ -393,6 +402,25 @@ export class AuditTrailGridPage extends BasePage {
    */
   rowByDescription(description: string): Locator {
     return this.itemDescriptionCells.filter({ hasText: description });
+  }
+
+  /**
+   * Return the `length` cell value (as a number) for every row whose
+   * `itemDescription` exactly matches `description`. Empty cells are
+   * normalised to `0`.
+   *
+   * Uses a single `evaluateAll` browser pass to read both the description
+   * and the length from the same row snapshot, eliminating the microtask-gap
+   * race that sequential per-row awaits would introduce.
+   */
+  async getLengthsForDescription(description: string): Promise<number[]> {
+    const rows = await this.grid.locator('.dx-data-row').evaluateAll((rowEls: Element[]) =>
+      rowEls.map((row) => ({
+        description: (row.querySelector('[data-test-field="itemDescription"]')?.textContent ?? '').trim(),
+        value: (row.querySelector('[data-test-field="length"]')?.textContent ?? '').trim(),
+      }))
+    );
+    return rows.filter((r) => r.description === description).map((r) => (r.value === '' ? 0 : Number(r.value)));
   }
 
   /**
@@ -919,40 +947,34 @@ export class AuditTrailGridPage extends BasePage {
           `concurrent re-renders.`
       );
     }
-    const targetCell = this.itemDescriptionCells.nth(rowIndex);
+    await this.expandAtIndex(rowIndex, 'expandRowByDescription');
+  }
 
-    // Climb to the enclosing data row. DevExtreme renders each data
-    // row as a `<tr class="dx-row dx-data-row ...">` so `ancestor::tr`
-    // resolves to it. The cardinality check above guarantees a
-    // single match, so there is no `.first()` ambiguity at this
-    // stage — the locator chain points at exactly one row.
+  /** Expands the DevExtreme master-detail row at the given 0-based index. */
+  async expandRowByIndex(rowIndex: number): Promise<void> {
+    if (rowIndex < 0) {
+      throw new Error(`[AuditTrailGridPage.expandRowByIndex] rowIndex must be >= 0. Received: ${rowIndex}.`);
+    }
+    await this.expandAtIndex(rowIndex, 'expandRowByIndex');
+  }
+
+  /** Shared DevExtreme master-detail expand sequence used by both public expand methods. */
+  private async expandAtIndex(rowIndex: number, context: string): Promise<void> {
+    const targetCell = this.itemDescriptionCells.nth(rowIndex);
     const parentRow = targetCell.locator("xpath=ancestor::tr[contains(@class, 'dx-data-row')][1]");
     const expandCell = parentRow.locator('.dx-command-expand');
     await expect(expandCell, {
       message:
-        `[AuditTrailGridPage.expandRowByDescription] Could not find the ` +
-        `master-detail expand chevron (.dx-command-expand) on the row ` +
-        `for description="${description}". Either the row is not ` +
-        `expandable (check the grid's masterDetail.enabled config) or ` +
+        `[AuditTrailGridPage.${context}] Could not find .dx-command-expand at row index ${rowIndex}. ` +
+        `Either the row is not expandable (check masterDetail.enabled config) or ` +
         `DevExtreme renamed the command-cell class.`,
     }).toBeVisible({ timeout: 5_000 });
-
     await expandCell.click();
-
-    // Wait for the detail container to mount. The container's id is
-    // stamped synchronously when the `expandedRowTemplate` instantiates
-    // the assembly detail grid component — visibility ≈ "template
-    // mounted". The grid's actual data may still be loading at this
-    // point (the lazy `getAssemblyContents` round-trip); per-row reads
-    // should be wrapped in `expect.poll` to absorb that latency.
     await expect(this.assemblyDetailGrid, {
       message:
-        `[AuditTrailGridPage.expandRowByDescription] Expanding the row ` +
-        `for description="${description}" did not mount the assembly ` +
-        `detail grid (#takeoff-audit-trail-assembly-detail-grid-container). ` +
-        `The expanded item may not be an assembly — the master-detail ` +
-        `factory dispatches to a TYPICAL detail grid for non-assembly ` +
-        `rows, which has a different container id.`,
+        `[AuditTrailGridPage.${context}] Assembly detail grid did not mount after expanding row ${rowIndex}. ` +
+        `The expanded item may not be an assembly — the master-detail factory dispatches to a ` +
+        `TYPICAL detail grid for non-assembly rows, which has a different container id.`,
     }).toBeVisible({ timeout: 15_000 });
   }
 
@@ -1278,6 +1300,7 @@ export class AuditTrailGridPage extends BasePage {
         catalog: (row.querySelector('[data-test-field="catalog"]')?.textContent ?? '').trim(),
         count: (row.querySelector('[data-test-field="count"]')?.textContent ?? '').trim(),
         drawingId: (row.querySelector('[data-test-field="drawingId"]')?.textContent ?? '').trim(),
+        length: (row.querySelector('[data-test-field="length"]')?.textContent ?? '').trim(),
       }))
     );
 
@@ -1286,13 +1309,15 @@ export class AuditTrailGridPage extends BasePage {
       const catalog = AuditTrailGridPage.normalizeCellText(rows[i].catalog);
       const drawingId = AuditTrailGridPage.normalizeCellText(rows[i].drawingId);
       const count = rows[i].count === '' ? 0 : Number(rows[i].count.replace(/,/g, ''));
+      const lengthVal = rows[i].length === '' ? 0 : Number(rows[i].length.replace(/,/g, ''));
 
       const descriptionMatch = description === AuditTrailGridPage.normalizeCellText(fingerprint.description);
       const catalogMatch = catalog === fingerprint.catalog;
       const countMatch = Number.isFinite(count) && count === fingerprint.count;
       const drawingMatch = !fingerprint.requiresDrawing || (drawingId !== '' && drawingId !== 'No drawing');
+      const lengthMatch = !fingerprint.requiresLength || (Number.isFinite(lengthVal) && lengthVal > 0);
 
-      if (descriptionMatch && catalogMatch && countMatch && drawingMatch) return i;
+      if (descriptionMatch && catalogMatch && countMatch && drawingMatch && lengthMatch) return i;
     }
     return -1;
   }

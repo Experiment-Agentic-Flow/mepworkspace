@@ -10,6 +10,7 @@ import {
 import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   MEPGridComponent,
@@ -34,6 +35,8 @@ describe('AssemblyItemsGridComponent', () => {
   let itemsFacadeStub: AssemblyItemsFacade;
   let mepGridHelperService: MEPGridHelperService;
   let CoreTakeoffApiStub: CoreTakeoffApi;
+  let userSettingsApiStub: UserSettingsApi;
+  let userSettingsState: Record<string, any>;
   let assemblyFacadeStub: AssemblyFacade;
   let assemblyItemsGridDefinitionStub: AssemblyItemsGridDefinition;
 
@@ -82,6 +85,15 @@ describe('AssemblyItemsGridComponent', () => {
       assemblyType$: assemblyTypeSubject.asObservable(),
     });
 
+    userSettingsState = {};
+
+    userSettingsApiStub = {
+      updateUserSettings: jest.fn(),
+      userSettings: (() => userSettingsState) as any,
+      loadedPromise: jest.fn() as any,
+      linkedSetting: jest.fn() as any,
+    } as jest.Mocked<UserSettingsApi>;
+
     assemblyItemsGridDefinitionStub = <AssemblyItemsGridDefinition>{
       itemDescription: { dataField: 'itemDescription' },
       sizeString: { dataField: 'size' },
@@ -113,6 +125,7 @@ describe('AssemblyItemsGridComponent', () => {
           provide: AssemblyItemsGridDefinition,
           useValue: assemblyItemsGridDefinitionStub,
         },
+        { provide: UserSettingsApi, useValue: userSettingsApiStub },
         { provide: MepDialogService, useValue: MockService(MepDialogService) },
         provideZoneChangeDetection(),
       ],
@@ -509,7 +522,65 @@ describe('AssemblyItemsGridComponent', () => {
       expect(component.gridOptions.selection.showRowSelector).toEqual(true);
       expect(component.gridOptions.repaintChangesOnly).toEqual(true);
       expect(component.gridOptions.allowColumnReordering).toEqual(false);
+      expect(component.gridOptions.stateStoring.enabled).toEqual(true);
+      expect(component.gridOptions.stateStoring.type).toEqual('custom');
+      expect(component.gridOptions.stateStoring.customSave).toBeDefined();
+      expect(component.gridOptions.stateStoring.customLoad).toBeDefined();
       expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
+    });
+
+    it('should save and load state through user settings for specialized assembly items grid', () => {
+      fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const savedState = {
+        columns: [
+          { dataField: 'itemDescription', visibleIndex: 0, visible: true, width: 100 },
+          { dataField: 'size', visibleIndex: 1, visible: true, width: 100 },
+          { dataField: 'calculationBase', visibleIndex: 2, visible: true, width: 100 },
+          { dataField: 'quantity', visibleIndex: 3, visible: true, width: 100 },
+          { dataField: 'frequency', visibleIndex: 4, visible: true, width: 100 },
+          { dataField: 'totalQuantity', visibleIndex: 5, visible: true, width: 100 },
+        ],
+        filterValues: ['itemDescription', 'contains', 'test'],
+      };
+
+      userSettingsState = {
+        specializedAssemblyItemsGrid: savedState,
+      };
+
+      component.gridOptions.stateStoring.customSave({
+        ...savedState,
+        selectedRowKeys: ['1'],
+        searchText: 'a',
+        pageIndex: 1,
+      } as any);
+
+      const loadedState = component.gridOptions.stateStoring.customLoad();
+
+      expect(userSettingsApiStub.updateUserSettings).toHaveBeenCalledWith('specializedAssemblyItemsGrid', {
+        columns: savedState.columns,
+      });
+      expect(loadedState).toEqual(savedState);
+    });
+
+    it('should load saved state when passing live grid columns into customLoad', () => {
+      fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.gridOptions.columns.push({ dataField: 'extraColumn' } as any);
+
+      userSettingsState = {
+        specializedAssemblyItemsGrid: {
+          columns: [{ dataField: 'itemDescription', visibleIndex: 0, visible: true, width: 100 }],
+        },
+      };
+
+      const loadedState = component.gridOptions.stateStoring.customLoad();
+
+      expect(loadedState).toEqual(userSettingsState.specializedAssemblyItemsGrid);
     });
 
     it('should hide the toolbar when a designation', () => {

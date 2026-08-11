@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@jsverse/transloco';
@@ -22,6 +22,7 @@ import { EstimateValidator } from './estimate-validator';
   selector: 'twineworkspace-create-estimate',
   templateUrl: './create-estimate.component.html',
   styleUrls: ['./create-estimate.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CreateEstimateComponent implements OnInit, OnDestroy {

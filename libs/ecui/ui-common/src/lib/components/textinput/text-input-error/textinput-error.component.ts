@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { TextInputLogic } from '../logic/text-input-logic';
 
@@ -6,6 +6,7 @@ import { TextInputLogic } from '../logic/text-input-logic';
   selector: 'text-input-error',
   templateUrl: './textinput-error.component.html',
   styleUrls: ['./textinput-error.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [],
 })
 export class TextInputErrorComponent {

@@ -7,6 +7,7 @@ import { signal } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
 import {
@@ -22,6 +23,7 @@ describe('QuantityTakeoffSignalRDataAccessModule', () => {
       providers: [
         provideMockActions(() => new ReplaySubject(1)),
         { provide: CustomerApi, useValue: { selectedCustomerId: signal('') } },
+        { provide: FeatureFlagsApi, useValue: { getFlagStatus: () => signal(true) } },
         { provide: AuthenticateApi, useValue: { userId: signal('') } },
         { provide: EstimatesApi, useValue: { selectedEstimateId$: of('') } },
         { provide: ModelsApi, useValue: {} },

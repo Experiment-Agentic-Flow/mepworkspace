@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, Output, EventEmitter, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { DxFormComponent } from 'devextreme-angular';
 import { takeWhile, take } from 'rxjs/operators';
@@ -16,6 +16,7 @@ export class LocalizedBreakdownType {
   selector: 'mep-breakpanel',
   templateUrl: './breakpanel.component.html',
   styleUrls: ['./breakpanel.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class BreakpanelComponent implements OnInit, OnDestroy {

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { HangersState } from '../../+state/hangers.reducer';
@@ -23,6 +23,7 @@ import { from } from 'rxjs';
   selector: 'mep-hangers-footer',
   templateUrl: './footer.component.html',
   styleUrls: ['./footer.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FooterComponent implements OnInit {

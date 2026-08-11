@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DropdownDismissDirective } from './dropdown-dismiss.directive';
@@ -6,6 +6,7 @@ import { DropdownDismissDirective } from './dropdown-dismiss.directive';
 @Component({
   standalone: true,
   imports: [DropdownDismissDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div [fabDropdownDismiss]="open" (dismissed)="onDismiss()">
       <button type="button" class="trigger">Toggle</button>

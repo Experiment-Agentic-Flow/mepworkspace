@@ -3,7 +3,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { Component, OnInit, Input, HostListener } from '@angular/core';
+import { Component, OnInit, Input, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { diff } from 'deep-object-diff';
 import { takeWhile } from 'rxjs/operators';
@@ -20,6 +20,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   selector: 'mep-subgrouplist',
   templateUrl: './subgrouplist.component.html',
   styleUrls: ['./subgrouplist.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SubgrouplistComponent implements OnInit {

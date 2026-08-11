@@ -1,4 +1,13 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { fromEvent, Observable, Subject, takeUntil, tap } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -19,6 +28,7 @@ import { Router } from '@angular/router';
   selector: 'mep-purchase-list-details',
   templateUrl: './purchase-list-details.component.html',
   styleUrl: './purchase-list-details.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDestroy {

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, ElementRef, ViewChild, inject } from '@angular/core';
+import { Component, effect, ElementRef, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
 import { ApiMessage } from '@hcworkspace/fabui/shared/api-messages/models';
 import { ApiMessagesPresenterService } from '../../services/api-messages-presenter.service';
@@ -9,6 +9,7 @@ import { ApiMessagesPresenterService } from '../../services/api-messages-present
   standalone: true,
   imports: [CommonModule, ModusWcButton],
   templateUrl: './api-messages-alert.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./api-messages-alert.component.scss'],
 })
 export class ApiMessagesAlertComponent {

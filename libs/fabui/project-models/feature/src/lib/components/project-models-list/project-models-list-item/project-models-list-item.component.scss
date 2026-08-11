@@ -2,31 +2,41 @@
   display: block;
   width: 100%;
   min-width: 0;
-  // overflow:hidden clips the row fabui-layout's white-space:nowrap text before it
-  // can contribute max-content width to the parent layout chain.
-  overflow: hidden;
+  overflow: visible;
 
   & fabui-layout.project-models--list-item {
+    position: relative;
+    width: 100%;
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem;
-    cursor: pointer;
+    cursor: default;
     background-color: var(--fab-color-surface-primary);
+    min-width: 0;
+    overflow: visible;
+
+    &.project-models--list-item-clickable {
+      cursor: pointer;
+    }
 
     &:hover {
       background-color: var(--fab-color-surface-secondary);
+    }
 
-      & .project-models--list-item-actions {
-        & .project-models--list-item-action-link {
-          visibility: visible;
-        }
-        & .project-models--list-item-action-load {
-          visibility: visible;
-        }
-        & .project-models--list-item-action-unload {
-          visibility: visible;
-        }
-      }
+    & .project-models--list-item-content {
+      min-width: 0;
+      flex: 1 1 0%;
+      overflow: hidden;
+    }
+
+    & .project-models--list-item-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex: 0 0 auto;
+      min-width: var(--modus-wc-size-sm);
+      margin-left: auto;
+      overflow: visible;
     }
 
     & .project-models--list-item-icon {
@@ -96,18 +106,38 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 0.2rem;
-      flex-grow: 1;
+      flex: 1 1 0%;
+      min-width: 0;
       overflow: hidden;
 
       & .project-models--list-item-name {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        width: 100%;
+        min-width: 0;
         font-size: 0.875rem;
         font-weight: 500;
         color: var(--fab-color-text-primary);
+      }
+
+      & .project-models--list-item-name-main {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      & .project-models--list-item-name-text {
+        min-width: 0;
         text-overflow: ellipsis;
-        max-width: 100%;
         overflow: hidden;
         white-space: nowrap;
       }
+
       & .project-models--list-item-description {
         font-size: 0.75rem;
         font-weight: 400;
@@ -117,16 +147,100 @@
         overflow: hidden;
         white-space: nowrap;
       }
+
+      & .classification-badge {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        font-size: 0.625rem;
+        line-height: 1;
+        padding: 0.2rem 0.4rem;
+        font-weight: 600;
+      }
+
+      & .badge-ingesting {
+        color: var(--modus-white, #fff);
+        background: var(--modus-highlight-blue-color, #0063a3);
+        letter-spacing: 0.04em;
+      }
+
+      & .triage-ingesting {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        margin-top: 0.125rem;
+        width: 100%;
+      }
+
+      & .triage-ingesting__text {
+        font-size: var(--modus-font-size-xs, 0.75rem);
+        color: var(--modus-highlight-blue-color, #0063a3);
+        font-weight: 600;
+      }
+
+      & .triage-ingesting__bar {
+        position: relative;
+        width: 100%;
+        height: 4px;
+        background: var(--modus-gray-2, #e0e1e9);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      & .triage-ingesting__bar-fill {
+        display: block;
+        height: 100%;
+        width: 0%;
+        background: var(--modus-highlight-blue-color, #0063a3);
+        border-radius: inherit;
+        transition: width 200ms linear;
+      }
+
+      & .project-models--list-item-import-prompt {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+        padding-top: 0.25rem;
+
+        & .project-models--list-item-import-prompt-text {
+          font-size: 0.75rem;
+          font-weight: 400;
+          color: var(--fab-color-text-secondary);
+        }
+
+        & .project-models--list-item-import-prompt-actions {
+          display: flex;
+          flex-direction: row;
+          flex-wrap: wrap;
+          gap: 0.375rem;
+          justify-content: flex-start;
+        }
+      }
     }
 
     & .project-models--list-item-actions {
       display: flex;
       align-items: center;
       gap: 0;
+      flex: 0 0 auto;
+      justify-content: flex-end;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      min-width: var(--modus-wc-size-sm);
+      padding-left: 0.25rem;
+
+      & > * {
+        flex: 0 0 auto;
+      }
 
       & modus-wc-dropdown-menu.modus-wc-dropdown-menu.project-models--list-item-action-menu {
         background-color: transparent;
         cursor: default;
+        margin-right: 0.25rem;
+      }
+
+      & .project-models--list-item-menu-content {
+        padding-top: 0.25rem;
       }
 
       //--- match modus button sm styles (modus-wc-link will become available in the future)
@@ -139,10 +253,6 @@
         width: var(--modus-wc-size-sm);
         height: var(--modus-wc-size-sm);
         color: var(--fab-color-text-primary);
-        visibility: hidden;
-        @media (hover: none) {
-          visibility: visible;
-        }
         cursor: pointer;
         &:hover {
           color: var(--fab-color-interactive-primary);
@@ -150,20 +260,53 @@
       }
 
       & .project-models--list-item-action-load {
+        display: inline-flex;
         visibility: hidden;
-        @media (hover: none) {
-          visibility: visible;
-        }
+        pointer-events: none;
+        min-width: var(--modus-wc-size-sm);
+        width: var(--modus-wc-size-sm);
       }
 
       & .project-models--list-item-action-unload {
-        //visibility: hidden;
-        //--- for now, we will keep the unload button visible, we don't have a "loaded" visual state just yet
-        visibility: visible;
-        @media (hover: none) {
+        display: inline-flex;
+        pointer-events: auto;
+        min-width: var(--modus-wc-size-sm);
+        width: var(--modus-wc-size-sm);
+      }
+
+      & :is(.project-models--list-item-action-load, .project-models--list-item-action-unload) modus-wc-button {
+        flex: 0 0 auto;
+        min-width: var(--modus-wc-size-sm);
+        width: var(--modus-wc-size-sm);
+      }
+    }
+
+    &:hover,
+    &:focus-within {
+      & .project-models--list-item-actions {
+        & .project-models--list-item-action-load {
           visibility: visible;
+          pointer-events: auto;
         }
       }
     }
+
+    & .project-models--list-item-ingesting-loader-overlay {
+      position: absolute;
+      right: 0.125rem;
+      top: 0.625rem;
+      pointer-events: none;
+    }
+  }
+}
+
+:host ::ng-deep .project-models--list-item-actions {
+  .project-models--list-item-action-load .modus-wc-btn,
+  .project-models--list-item-action-unload .modus-wc-btn {
+    width: var(--modus-wc-size-sm);
+    min-width: var(--modus-wc-size-sm);
+    height: var(--modus-wc-size-sm);
+    min-height: var(--modus-wc-size-sm);
+    padding: 0;
   }
 }

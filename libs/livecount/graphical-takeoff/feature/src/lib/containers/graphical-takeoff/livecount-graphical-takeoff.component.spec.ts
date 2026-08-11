@@ -1,4 +1,11 @@
-import { Component, EventEmitter, Output, signal, provideZoneChangeDetection } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Output,
+  signal,
+  provideZoneChangeDetection,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { LiveCountMessageApi } from '@hcworkspace/livecount/message/api';
@@ -16,7 +23,12 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Subject } from 'rxjs';
 import { LiveCountGraphicalTakeoffComponent } from './livecount-graphical-takeoff.component';
 
-@Component({ selector: 'mep-drawing-compare-align-v2-container', template: '', standalone: false })
+@Component({
+  selector: 'mep-drawing-compare-align-v2-container',
+  template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
+})
 class DrawingCompareAlignV2ContainerStubComponent {
   @Output() deactivateDrawingCompare = new EventEmitter();
   @Output() toggleSpinner = new EventEmitter();

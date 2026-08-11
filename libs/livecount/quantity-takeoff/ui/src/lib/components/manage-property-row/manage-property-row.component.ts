@@ -11,6 +11,7 @@ import {
   SimpleChanges,
   ViewChild,
   ViewChildren,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -35,6 +36,7 @@ type DxoItemDraggingProperties = DxSortableTypes.Properties;
     DxTooltipModule,
     MultiSelectDropdownComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class ManagePropertyRowComponent implements OnChanges {
@@ -55,6 +57,8 @@ export class ManagePropertyRowComponent implements OnChanges {
   @Input() allowItemReordering: boolean;
   @Input() showHideColumnCheckbox: boolean;
   @Input() isActiveList: boolean;
+  /** Delegates scrolling to an ancestor container instead of the dx-list's own scroll view (e.g. merge conflict modal). */
+  @Input() disableListScrolling = false;
   @Input() modelList: FilterableItem[] = [];
   @Input() propertySetsList: FilterableItem[] = [];
   @Input() propertyTypesList: FilterableItem[] = [];

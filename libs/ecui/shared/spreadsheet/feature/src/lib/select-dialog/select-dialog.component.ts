@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { selectionInfo } from './selection-info';
 import { SourceInfo } from './source-info';
@@ -16,6 +16,7 @@ import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
   selector: 'twineworkspace-select-dialogue',
   templateUrl: './select-dialog.component.html',
   styleUrls: ['./select-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslocoDirective,
     IconButtonComponent,

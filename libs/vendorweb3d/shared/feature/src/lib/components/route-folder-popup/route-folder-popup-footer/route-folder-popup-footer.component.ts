@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 import { PopupControlService } from '../../../services/popup/popup-control.service';
@@ -7,6 +7,7 @@ import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/
   selector: 'mep-route-folder-popup-footer',
   templateUrl: './route-folder-popup-footer.component.html',
   styleUrl: './route-folder-popup-footer.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class RouteFolderPopupFooterComponent {

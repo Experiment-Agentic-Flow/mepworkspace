@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedEstimatingGraphicalTakeoffFeatureApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -8,6 +8,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-export-overlay-popup',
   templateUrl: './export-overlay-popup.component.html',
   styleUrls: ['./export-overlay-popup.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ExportOverlayPopupComponent {

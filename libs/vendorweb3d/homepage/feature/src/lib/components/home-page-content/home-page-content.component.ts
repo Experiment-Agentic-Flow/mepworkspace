@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
 import { Category } from '@hcworkspace/vendorweb3d/homepage/model';
 
@@ -6,6 +6,7 @@ import { Category } from '@hcworkspace/vendorweb3d/homepage/model';
   selector: 'mep-home-page-content',
   templateUrl: './home-page-content.component.html',
   styleUrl: './home-page-content.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class HomePageContentComponent {

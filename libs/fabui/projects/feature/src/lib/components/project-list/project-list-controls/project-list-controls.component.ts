@@ -1,4 +1,4 @@
-import { Component, InputSignal, computed, input, output } from '@angular/core';
+import { Component, InputSignal, computed, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import {
   KeywordSearchField,
@@ -34,6 +34,7 @@ import { featureScopeFactory } from '../../../transloco.scope';
     },
   ],
   templateUrl: './project-list-controls.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./project-list-controls.component.scss'],
 })
 export class ProjectListControlsComponent {

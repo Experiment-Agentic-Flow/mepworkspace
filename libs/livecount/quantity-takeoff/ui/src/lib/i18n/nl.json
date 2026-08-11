@@ -50,6 +50,7 @@
     "propertyNameRequired": "Eigenschapsnaam is vereist",
     "cancel": "Annuleren",
     "merge": "Samenvoegen",
+    "customPropertyTooltip": "Aangepaste eigenschap",
     "propertyTypeLabels": {
       "descriptive": "Beschrijvend",
       "count": "Aantal",

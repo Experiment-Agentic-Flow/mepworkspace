@@ -1,4 +1,4 @@
-import { Component, effect, inject, Input, OnDestroy, Signal, ViewChild } from '@angular/core';
+import { Component, effect, inject, Input, OnDestroy, Signal, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -15,6 +15,7 @@ import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assem
   templateUrl: './edit-assembly-panel.component.html',
   styleUrls: ['./edit-assembly-panel.component.scss'],
   providers: [AssemblyFacade],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EditAssemblyPanelComponent implements OnDestroy {

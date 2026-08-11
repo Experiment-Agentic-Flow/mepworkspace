@@ -1,4 +1,4 @@
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { DxDataGridModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { EmailAddressesCellTemplateComponent } from './email-addresses-cell-template.component';
@@ -14,6 +14,7 @@ validateDevExtremeLicense();
     <dxi-data-grid-column dataField="emailAddresses" cellTemplate="emailAddressesTemplate"></dxi-data-grid-column>
     <mep-email-addresses-template></mep-email-addresses-template>
   </dx-data-grid>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class WrapperComponent {

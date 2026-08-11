@@ -1,4 +1,12 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { PerformanceLevels, PerformanceSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -7,6 +15,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
   selector: 'mep-performance-settings',
   templateUrl: './performance-settings.component.html',
   styleUrls: ['./performance-settings.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class PerformanceSettingsComponent implements OnChanges {

@@ -1,4 +1,13 @@
-import { Component, OnDestroy, AfterViewInit, inject, Signal, signal, effect } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  AfterViewInit,
+  inject,
+  Signal,
+  signal,
+  effect,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { take, takeUntil } from 'rxjs/operators';
@@ -34,6 +43,7 @@ class SystemTable {
     './systemlevel-tables.component.scss',
     '../cost-libraries/viewcostlibraries/viewcostlibraries.component.scss',
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SystemlevelTablesComponent implements OnDestroy, AfterViewInit {

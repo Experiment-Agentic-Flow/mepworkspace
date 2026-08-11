@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { ComponentCreatorService } from './component-creator.service';
 import { ComponentRegistryService } from './component-registry.service';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'mep-mock-component',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class MockComponent {}

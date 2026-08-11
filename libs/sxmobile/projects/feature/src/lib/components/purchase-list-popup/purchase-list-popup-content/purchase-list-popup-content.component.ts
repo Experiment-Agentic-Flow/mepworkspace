@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { EMPTY_DETAILS_DASH } from '../../../assets/constants/product-info.contstans';
 
@@ -6,6 +6,7 @@ import { EMPTY_DETAILS_DASH } from '../../../assets/constants/product-info.conts
   selector: 'mep-purchase-list-popup-content',
   templateUrl: './purchase-list-popup-content.component.html',
   styleUrl: './purchase-list-popup-content.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class PurchaseListPopupContentComponent {

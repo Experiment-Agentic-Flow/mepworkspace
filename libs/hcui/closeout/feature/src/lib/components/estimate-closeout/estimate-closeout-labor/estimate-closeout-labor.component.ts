@@ -2,7 +2,7 @@ import { map, take } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { diff } from 'deep-object-diff';
 import { Observable } from 'rxjs';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CloseoutFacade, LaborPayloadModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
@@ -14,6 +14,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   selector: 'mep-estimate-closeout-labor',
   templateUrl: './estimate-closeout-labor.component.html',
   styleUrls: ['./estimate-closeout-labor.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EstimateCloseoutLaborComponent implements OnInit {

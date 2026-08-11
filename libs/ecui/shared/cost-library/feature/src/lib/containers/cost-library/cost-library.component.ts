@@ -1,4 +1,13 @@
-import { Component, OnDestroy, OnInit, AfterViewChecked, ViewChild, Input, ElementRef } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  AfterViewChecked,
+  ViewChild,
+  Input,
+  ElementRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import { cloneDeep } from 'lodash';
@@ -88,6 +97,7 @@ export enum ItemsOrAssembliesRadio {
   templateUrl: './cost-library.component.html',
   styleUrls: ['./cost-library.component.scss'],
   host: { class: 'h-100' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked {

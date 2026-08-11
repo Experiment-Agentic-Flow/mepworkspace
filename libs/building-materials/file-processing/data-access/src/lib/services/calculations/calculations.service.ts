@@ -3,6 +3,8 @@ import { inject, Injectable } from '@angular/core';
 import {
   CalculationChangesResponse,
   FileCalculationResponse,
+  FormulaValidationRequest,
+  FormulaValidationResponse,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { CONTENT_BASE_URI } from '@hcworkspace/building-materials/file-processing/tokens';
 import { Observable } from 'rxjs';
@@ -37,5 +39,9 @@ export class CalculationsService {
     return this.httpClient.delete<void>(`${this.baseUri}/Calculations/Variant`, {
       body: { fileId, targetField, formula },
     });
+  }
+
+  validateFormula(request: FormulaValidationRequest): Observable<FormulaValidationResponse> {
+    return this.httpClient.post<FormulaValidationResponse>(`${this.baseUri}/Calculations/Validate`, request);
   }
 }

@@ -1,4 +1,4 @@
-import { Component, Signal, computed, inject } from '@angular/core';
+import { Component, Signal, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService } from '@jsverse/transloco';
@@ -9,6 +9,7 @@ import { featureScopeName } from '../../transloco.scope';
   selector: 'mep-models-container',
   templateUrl: './models-container.component.html',
   styleUrls: ['./models-container.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ModelsContainerComponent {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { SelectionOptions, SelectionService } from './selection.service';
 import { Store } from '@ngrx/store';
@@ -10,6 +10,7 @@ import { from } from 'rxjs';
   selector: 'mep-hangers-selection',
   templateUrl: './selection.component.html',
   styleUrls: ['./selection.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SelectionComponent implements OnInit {

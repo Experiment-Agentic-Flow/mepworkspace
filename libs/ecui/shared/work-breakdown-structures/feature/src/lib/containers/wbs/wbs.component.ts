@@ -8,6 +8,7 @@ import {
   EventEmitter,
   AfterViewChecked,
   Injectable,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { WbsTypeClients, WbsLoadSaveService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EditingWbsRow } from '../../editing-wbs-row';
@@ -64,6 +65,7 @@ import { WbsItemsContainerComponent } from '../../components/wbs-items-container
   selector: 'twineworkspace-wbs',
   templateUrl: './wbs.component.html',
   styleUrls: ['./wbs.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslocoDirective,
     ComboTitleComponent,

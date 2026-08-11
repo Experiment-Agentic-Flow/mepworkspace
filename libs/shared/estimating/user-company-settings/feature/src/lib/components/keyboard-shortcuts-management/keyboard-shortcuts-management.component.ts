@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, ChangeDetectionStrategy } from '@angular/core';
 import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import {
   defaultKeyboardShortcuts,
@@ -14,6 +14,7 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mep-keyboard-shortcuts-management',
   templateUrl: './keyboard-shortcuts-management.component.html',
   styleUrls: ['./keyboard-shortcuts-management.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class KeyboardShortcutsManagementComponent {
@@ -44,6 +45,8 @@ export class KeyboardShortcutsManagementComponent {
       arrow: { key: '', triggerOption: '' },
       lineHighlighter: { key: '', triggerOption: '' },
       freehandHighlighter: { key: '', triggerOption: '' },
+      pen: { key: '', triggerOption: '' },
+      dimension: { key: '', triggerOption: '' },
     },
     duringActiveTakeoff: {
       polar: { key: '', triggerOption: '' },
@@ -292,6 +295,8 @@ export class KeyboardShortcutsManagementComponent {
       arrow: { key: '' },
       lineHighlighter: { key: '' },
       freehandHighlighter: { key: '' },
+      pen: { key: '' },
+      dimension: { key: '' },
     };
 
     Object.values(this.clientKeyboardShortcutsByCategory).forEach((category) => {

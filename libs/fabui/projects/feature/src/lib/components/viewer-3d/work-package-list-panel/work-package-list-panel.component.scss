@@ -1,0 +1,84 @@
+.work-packages--layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 1rem;
+  @media (max-width: 768px) {
+    gap: 0.5rem;
+  }
+
+  & .work-packages--header {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    padding-bottom: 0;
+    & .work-packages--header-divider {
+      flex: 0 0 auto;
+      height: 1px;
+      width: 100%;
+      background-color: var(--fab-color-border-default);
+    }
+    & .work-packages--header-title {
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.5rem;
+    }
+    & .work-packages--sort {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0;
+      min-height: 100%;
+    }
+  }
+
+  & .work-packages--content {
+    flex: 1 1 auto;
+    height: 100%;
+    width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  & .work-packages--footer {
+    display: none; //--- enable this when footer is needed
+    padding: 1rem;
+    padding-top: 0;
+
+    & .work-packages--footer-container {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      border-radius: var(--fab-radius-md);
+      background-color: var(--fab-color-surface-secondary);
+    }
+  }
+
+  & .work-packages--editor {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    background-color: var(--fab-color-surface-primary);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1000;
+    display: none;
+    &.show {
+      display: flex;
+    }
+  }
+}
+
+.modal-actions {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}

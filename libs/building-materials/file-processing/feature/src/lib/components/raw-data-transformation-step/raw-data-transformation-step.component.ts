@@ -1,4 +1,13 @@
-import { Component, computed, DestroyRef, inject, OnInit, OnDestroy, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  OnDestroy,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -22,6 +31,7 @@ import { ModusWcAlert, ModusWcButton, ModusWcIcon, ModusWcToast } from '@trimble
   selector: 'mep-raw-data-transformation-step',
   imports: [DecimalPipe, SharedUserInterfaceMepSpinnerModule, ModusWcAlert, ModusWcButton, ModusWcIcon, ModusWcToast],
   templateUrl: './raw-data-transformation-step.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./raw-data-transformation-step.component.scss'],
 })
 export class RawDataTransformationStepComponent implements FileProcessingStepStrategy, OnInit, OnDestroy {

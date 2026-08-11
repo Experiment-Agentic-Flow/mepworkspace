@@ -1,6 +1,6 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, Signal, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridOptions, RowMove } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateTagsGridConfig } from './configuration/estimate-tags-grid-config';
 import {
   WbsTagsGridColumnDefinition,
@@ -15,12 +15,14 @@ import CustomStore from 'devextreme/data/custom_store';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsTagsService } from '../../services/wbs-tags.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-estimate-tags',
   templateUrl: './estimate-tags.component.html',
   styleUrls: ['./estimate-tags.component.scss'],
   imports: [WbsTagsGridComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     EstimateTagsGridConfig,
     WbsTagsGridColumnDefinition,
@@ -33,10 +35,13 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
   ],
 })
 export class EstimateTagsComponent {
+  @ViewChild('wbsTagsGrid') private wbsTagsGrid: WbsTagsGridComponent;
+
   gridOptions: MEPGridOptions;
   categoryDetails: { id: string; name: string; treeName: string; forestId: string };
   translationScope: ProviderScope;
   isTranslationLoaded$: Observable<boolean> = of(false);
+  readonly reorderEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus('TruEst_WbsTagOrdering');
 
   constructor(
     private estimateTagsGridConfig: EstimateTagsGridConfig,
@@ -44,7 +49,8 @@ export class EstimateTagsComponent {
     private translocoService: TranslocoService,
     private wbsTagsService: WbsTagsService,
     private toastService: MepToastService,
-    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]
+    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
 
@@ -110,6 +116,16 @@ export class EstimateTagsComponent {
     this.gridOptions.dataSource = dataSource;
   }
 
+  onRowMoved(rowMove: RowMove) {
+    this.wbsFacade.reorderTag(
+      rowMove.itemToMove?.id,
+      rowMove.lowerBoundKey,
+      rowMove.upperBoundKey,
+      this.categoryDetails.forestId,
+      this.categoryDetails.id
+    );
+  }
+
   private handleSuccessEvents() {
     this.wbsFacade.tagCreatedSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.toastService.success(
@@ -121,6 +137,10 @@ export class EstimateTagsComponent {
       this.toastService.success(
         this.translocoService.translate('workBreakdownStructure.workBreakdownData.deleteTagSuccess')
       );
+    });
+
+    this.wbsFacade.tagReorderedSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.wbsTagsGrid?.refreshDataSource();
     });
   }
 }

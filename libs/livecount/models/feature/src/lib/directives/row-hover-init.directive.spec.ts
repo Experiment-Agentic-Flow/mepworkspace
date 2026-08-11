@@ -1,4 +1,4 @@
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RowHoverInitDirective } from './row-hover-init.directive';
@@ -6,6 +6,7 @@ import { RowHoverInitDirective } from './row-hover-init.directive';
 @Component({
   standalone: true,
   imports: [RowHoverInitDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="ancestor-row">
       <button mepRowHoverInit ancestorSelector=".ancestor-row" (rowHoverChange)="hovered = $event"></button>
@@ -19,6 +20,7 @@ class TestHostComponent {
 @Component({
   standalone: true,
   imports: [RowHoverInitDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="ancestor-row">
       <button mepRowHoverInit ancestorSelector=".no-such-ancestor" (rowHoverChange)="hovered = $event"></button>

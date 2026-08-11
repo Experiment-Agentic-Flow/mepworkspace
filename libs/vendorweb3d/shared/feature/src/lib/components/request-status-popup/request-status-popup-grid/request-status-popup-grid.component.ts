@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { DxDataGridComponent, DxDateRangeBoxComponent } from 'devextreme-angular';
 import { DatePipe } from '@angular/common';
 import { ContentReadyEvent } from 'devextreme/ui/data_grid';
@@ -10,6 +10,7 @@ import { IssueTypesList, ReportFittingIssues, ReportIssueTypeFilter } from '@hcw
   templateUrl: './request-status-popup-grid.component.html',
   styleUrl: './request-status-popup-grid.component.scss',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [DatePipe],
 })
 export class RequestStatusPopupGridComponent implements OnChanges {

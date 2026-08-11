@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 import { DistributionboardNoofwaysComponent } from '../distributionboard-noofways/distributionboard-noofways.component';
 import { DistributionboardCircuitlistComponent } from '../distributionboard-circuitlist/distributionboard-circuitlist.component';
@@ -12,6 +12,7 @@ import { DistributionboardConnectionTypeComponent } from '../distributionboard-c
     DistributionboardConnectionTypeComponent,
   ],
   templateUrl: './distributionboard-details.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./distributionboard-details.component.scss'],
 })
 export class DistributionBoardDetailsComponent {}

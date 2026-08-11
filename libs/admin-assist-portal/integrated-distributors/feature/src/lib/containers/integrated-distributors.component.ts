@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { StateService } from '../application-services/state.service';
 import {
   ExtractReport as ExtractReportRequest,
@@ -15,6 +15,7 @@ import { IntegratedDistributorsGridComponent } from '../components/integrated-di
   selector: 'mep-integrated-distributors',
   templateUrl: './integrated-distributors.component.html',
   styleUrl: './integrated-distributors.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class IntegratedDistributorsComponent implements OnInit, OnDestroy {

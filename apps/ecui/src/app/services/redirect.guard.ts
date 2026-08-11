@@ -1,9 +1,10 @@
 import { ActivatedRouteSnapshot, RouterStateSnapshot, CanActivate } from '@angular/router';
-import { Injectable, Component } from '@angular/core';
+import { Injectable, Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Injectable()
 @Component({
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class RedirectGuard implements CanActivate {

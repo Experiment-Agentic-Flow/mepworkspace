@@ -1,10 +1,11 @@
-import { Component, Input, provideZoneChangeDetection } from '@angular/core';
+import { Component, Input, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { MEPExtensionMethods } from '../../extensions/extension-methods';
 import { BaseCellTemplateComponent } from './base-cell-template.component';
 
 @Component({
   selector: 'mock-cell-template',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class MockCellTemplate extends BaseCellTemplateComponent {

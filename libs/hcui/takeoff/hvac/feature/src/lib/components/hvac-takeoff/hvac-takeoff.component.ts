@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Observable, of } from 'rxjs';
@@ -9,6 +9,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   selector: 'mep-hvac-takeoff',
   templateUrl: './hvac-takeoff.component.html',
   styleUrls: ['./hvac-takeoff.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class HvacTakeoffComponent implements OnInit {

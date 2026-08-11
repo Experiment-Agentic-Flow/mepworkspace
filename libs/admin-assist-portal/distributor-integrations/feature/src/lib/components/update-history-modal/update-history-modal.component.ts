@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
   Activity,
   DistributorOnboardingFacade,
@@ -11,6 +11,7 @@ import { filter, take } from 'rxjs';
   standalone: false,
   selector: 'mep-update-history',
   templateUrl: './update-history-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./update-history-modal.component.scss'],
 })
 export class UpdateHistoryModalComponent implements OnInit {

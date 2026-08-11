@@ -1,4 +1,4 @@
-import { Component, output, signal } from '@angular/core';
+import { Component, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -17,6 +17,7 @@ import { DrawingFileUploaderComponent } from '../drawing-file-uploader/drawing-f
     TranslocoDirective,
   ],
   templateUrl: './add-drawings-without-connect.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./add-drawings-without-connect.component.scss'],
 })
 export class AddDrawingsWithoutConnectComponent {

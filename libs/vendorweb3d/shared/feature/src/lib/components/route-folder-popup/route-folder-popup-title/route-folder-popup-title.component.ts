@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Output, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { folderPopupDescription, SkeletonImageLoaderTypesEnum } from '@hcworkspace/vendorweb3d/shared/model';
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 
@@ -6,6 +6,7 @@ import { DownloadFilesService } from '../../../services/download-files/download-
   selector: 'mep-route-folder-popup-title',
   templateUrl: './route-folder-popup-title.component.html',
   styleUrl: './route-folder-popup-title.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class RouteFolderPopupTitleComponent implements OnInit {

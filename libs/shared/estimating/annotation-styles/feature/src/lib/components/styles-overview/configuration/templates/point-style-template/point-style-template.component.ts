@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   template: `
@@ -18,6 +18,7 @@ import { Component } from '@angular/core';
       ></mep-point-style-viewer>
     </ng-container>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class PointStyleTemplateComponent {}

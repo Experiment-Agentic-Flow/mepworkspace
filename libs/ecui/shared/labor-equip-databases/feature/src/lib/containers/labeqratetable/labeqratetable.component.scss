@@ -6,7 +6,7 @@
   display: none;
 }
 
-// Without this, the columnOperationsPending spinner rendered inside #gridDiv would cover 
+// Without this, the columnOperationsPending spinner rendered inside #gridDiv would cover
 // the entire viewport - including the Add Base/User Rate Column toolbar buttons above the grid.
 .column-ops-spinner-scope {
   position: relative;
@@ -231,6 +231,16 @@
 
 .side-panel-open {
   width: 83% !important;
+}
+
+.column-properties-empty-state {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  min-height: 160px;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
 }
 
 .dialog {

@@ -3,6 +3,9 @@ import { Model3D } from '@hcworkspace/livecount/models/model';
 import {
   ConnectFilePsetDefinition,
   ElementCustomPropertyValues,
+  MergedPropertySourceDetail,
+  MergePropertiesDetail,
+  IMergedTakeoffItem,
   PropertyDetail,
   PsetDefinition,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -15,7 +18,10 @@ export enum DataProcessorMessageType {
   GroupItems = 'GroupItems',
   ProjectFields = 'ProjectFields', // For field projection
   RecomputeItemProperties = 'RecomputeItemProperties', // For recomputing item properties from elements
+  ApplyMergePropertyToExistingItems = 'ApplyMergePropertyToExistingItems', // Worker loads, computes, and persists a merge property across every existing item/element itself
+  CheckMergePropertyConflicts = 'CheckMergePropertyConflicts', // Worker loads every item/element itself and checks whether candidate merge source properties conflict on any of them
 
+  AssembleMergedItem = 'AssembleMergedItem', // Worker assembles a merged takeoff item's header + renumbered children from its claimed elements
   // Response Types
   Error = 'Error',
   Success = 'Success',
@@ -65,6 +71,7 @@ export interface DownloadAndProcessConnectFileDataRequest {
   customPropertiesData: ElementCustomPropertyValues[]; // Custom property values loaded on the main thread
   baseUrl: string; // QTO service base URL for API calls (e.g. https://host/quantitytakeoff)
   accessToken: string; // Bearer token for authenticated API calls
+  mergeProperties: MergePropertiesDetail[]; // Merge property definitions loaded from NgRx state
 }
 
 // Project Fields Request
@@ -86,6 +93,48 @@ export interface RecomputeItemPropertiesRequest {
 // Recompute Item Properties Response
 export interface RecomputeItemPropertiesResponse {
   recomputedValues: RecomputedPropertyValues; // The simplified recomputed property values
+}
+
+// Apply Merge Property To Existing Items Request
+// The worker loads every item and element itself (via its own OPFSService instance), computes the
+// merge property's values, and persists the results back to OPFS — nothing but this small request
+// and a boolean response ever crosses the postMessage boundary, regardless of estimate size.
+export interface ApplyMergePropertyToExistingItemsRequest {
+  estimateId: string; // Estimate to load items/elements from and persist results back to
+  mergeProperty: MergePropertiesDetail; // The newly saved merge property definition to apply
+}
+
+// Apply Merge Property To Existing Items Response
+export interface ApplyMergePropertyToExistingItemsResponse {
+  success: boolean; // Whether the update succeeded
+}
+
+// Check Merge Property Conflicts Request
+// The worker loads every item and element itself (via its own OPFSService instance) and scans them
+// for a conflict, so only this small request and a boolean response cross the postMessage boundary.
+export interface CheckMergePropertyConflictsRequest {
+  estimateId: string; // Estimate to load items/elements from
+  sources: MergedPropertySourceDetail[]; // Candidate merge source properties being checked (not yet saved)
+}
+
+// Check Merge Property Conflicts Response
+export interface CheckMergePropertyConflictsResponse {
+  hasConflict: boolean; // True if any element has present values on more than one of the given sources
+}
+
+// Assemble Merged Item Request
+// Assembles a merged takeoff item's header row and re-parented child elements from its claimed
+// elements. Shared by the worker's reprocess path and the merge effect's surgical OPFS patch.
+export interface AssembleMergedItemRequest {
+  record: IMergedTakeoffItem; // The persisted merged takeoff item (owns id, description, itemType, snapshot)
+  claimedChildren: ConnectFileItem[]; // The claimed 3D elements (worker-prefixed IDs, jobModelId stamped)
+  renamedChildIds: string[]; // Worker-prefixed child IDs carrying a manual `itemDescription` changeset
+}
+
+// Assemble Merged Item Response
+export interface AssembleMergedItemResponse {
+  header: ConnectFileItem; // The merged header record
+  children: ConnectFileItem[]; // The renumbered child elements re-parented under the merged item
 }
 
 // Response Payloads
@@ -138,6 +187,20 @@ export interface ConnectFileProcessingRequest {
   changeSetDetails: ChangeSetDetails[];
   customPropertiesData: ElementCustomPropertyValues[];
   customPropertyDefinitions: PsetDefinition[];
+  mergeProperties: MergePropertiesDetail[];
+}
+
+/**
+ * Cross-model context threaded through per-model aggregation so that 3D elements claimed by a
+ * merged takeoff item are diverted out of their natural model group and collected into a shared
+ * bucket. Because a merged item can span multiple models, the buckets accumulate across every
+ * per-model `convertAndAggregateItemsByGroup` call and are assembled once all models are processed.
+ */
+export interface MergedItemClaimContext {
+  /** Key `${jobModelId}::${rawElementId}` → id of the merged item that claims the element. */
+  claimMap: Map<string, string>;
+  /** mergedItemId → claimed child elements collected across all models. */
+  buckets: Map<string, ConnectFileItem[]>;
 }
 
 /**
@@ -156,4 +219,6 @@ export interface ConnectFileDataProcessingRequest {
   manualTakeoffData: ConnectFileItem[]; // Manual takeoff data for the estimate
   customPropertiesData: ElementCustomPropertyValues[]; // Custom properties values for elements
   customPropertyDefinitions: PsetDefinition[]; // Custom property definitions for type info
+  mergeProperties: MergePropertiesDetail[]; // Merge property definitions for type/source resolution
+  mergedItems: IMergedTakeoffItem[]; // Merged takeoff item records whose claimed 3D elements survive reprocessing
 }

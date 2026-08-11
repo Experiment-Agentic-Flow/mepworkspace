@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { createMEPCellNotification } from '../options/mep-cell-notification-options';
@@ -7,6 +7,7 @@ import { MEPCellNotificationDirective } from './mep-cell-notification.directive'
 
 @Component({
   template: ` <div mepCellNotification [notificationOption]="notificationOption">0.000</div> `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class WrapperComponent {

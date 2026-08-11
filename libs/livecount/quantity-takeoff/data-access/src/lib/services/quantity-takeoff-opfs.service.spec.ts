@@ -10,22 +10,31 @@ import { TestBed } from '@angular/core/testing';
 import { QuantityTakeoffOPFSService } from './quantity-takeoff-opfs.service';
 import { OPFSService } from './opfs.service';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
-import { ArchitecturalItemTypes, OriginType, PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ArchitecturalItemTypes,
+  MergedPropertySourceDetail,
+  MergePropertiesDetail,
+  MergePropertiesSourceType,
+  IMergedTakeoffItem,
+  OriginType,
+  PropertyDetail,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { of, throwError, Subject, firstValueFrom } from 'rxjs';
+import { of, throwError, Subject } from 'rxjs';
 import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
 import { DataProcessorMessage, DataProcessorMessageType, RecomputedPropertyValues } from '../models/data-processor';
 import * as workerUtil from '../utils/data-processor-worker.util';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/connect-file.constants';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { signal, Signal } from '@angular/core';
+import { signal } from '@angular/core';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { CustomPropertiesService } from './custom-properties.service';
 import { CustomPropertiesFacade } from '../+state/custom-properties/custom-properties.facade';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ElementCustomPropertyValues } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { MergePropertiesFacade } from '../+state/merge-properties/merge-properties.facade';
 
 describe('QuantityTakeoffOPFSService', () => {
   let quantityTakeoffOPFSService: QuantityTakeoffOPFSService;
@@ -35,6 +44,7 @@ describe('QuantityTakeoffOPFSService', () => {
   let customPropertiesServiceMock: jest.Mocked<CustomPropertiesService>;
   let authenticateApiMock: jest.Mocked<AuthenticateApi>;
   let customPropertiesFacadeMock: { customProperties: ReturnType<typeof signal<unknown[]>> };
+  let mergePropertiesFacadeMock: { mergedProperties: ReturnType<typeof signal<unknown[]>> };
   const quantityTakeoffBaseUri = 'http://test-quantity-takeoff-api';
   let originalConsoleError: typeof console.error;
   let originalConsoleWarn: typeof console.warn;
@@ -105,6 +115,7 @@ describe('QuantityTakeoffOPFSService', () => {
       getEstimateElement: jest.fn().mockResolvedValue(mockConnectFileItems[0]),
       getEstimateItemById: jest.fn(),
       replaceEstimateItem: jest.fn().mockResolvedValue(true),
+      replaceEstimateItems: jest.fn().mockResolvedValue(true),
       loadProcessingMetadata: jest.fn().mockResolvedValue(null),
       saveProcessingMetadata: jest.fn().mockResolvedValue(true),
       cleanupEstimateDirectory: jest.fn().mockResolvedValue(true),
@@ -132,6 +143,7 @@ describe('QuantityTakeoffOPFSService', () => {
     } as unknown as jest.Mocked<AuthenticateApi>;
 
     customPropertiesFacadeMock = { customProperties: signal([]) };
+    mergePropertiesFacadeMock = { mergedProperties: signal([]) };
 
     TestBed.configureTestingModule({
       providers: [
@@ -143,6 +155,7 @@ describe('QuantityTakeoffOPFSService', () => {
         { provide: AuthenticateApi, useValue: authenticateApiMock },
         { provide: CustomPropertiesService, useValue: customPropertiesServiceMock },
         { provide: CustomPropertiesFacade, useValue: customPropertiesFacadeMock },
+        { provide: MergePropertiesFacade, useValue: mergePropertiesFacadeMock },
       ],
     });
 
@@ -177,8 +190,9 @@ describe('QuantityTakeoffOPFSService', () => {
             featureFlagsApiMock,
             quantityTakeoffBaseUri,
             authenticateApiMock,
+            customPropertiesServiceMock,
             customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
-            customPropertiesServiceMock
+            mergePropertiesFacadeMock as unknown as MergePropertiesFacade
           )
       );
 
@@ -205,8 +219,9 @@ describe('QuantityTakeoffOPFSService', () => {
               featureFlagsApiMock,
               quantityTakeoffBaseUri,
               authenticateApiMock,
+              customPropertiesServiceMock,
               customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
-              customPropertiesServiceMock
+              mergePropertiesFacadeMock as unknown as MergePropertiesFacade
             )
         );
 
@@ -256,8 +271,9 @@ describe('QuantityTakeoffOPFSService', () => {
               featureFlagsApiMock,
               quantityTakeoffBaseUri,
               authenticateApiMock,
+              customPropertiesServiceMock,
               customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
-              customPropertiesServiceMock
+              mergePropertiesFacadeMock as unknown as MergePropertiesFacade
             )
         );
 
@@ -305,8 +321,9 @@ describe('QuantityTakeoffOPFSService', () => {
             disabledFeatureFlagsMock,
             quantityTakeoffBaseUri,
             authenticateApiMock,
+            customPropertiesServiceMock,
             customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
-            customPropertiesServiceMock
+            mergePropertiesFacadeMock as unknown as MergePropertiesFacade
           )
       );
 
@@ -331,8 +348,9 @@ describe('QuantityTakeoffOPFSService', () => {
             testFeatureFlagsMock,
             quantityTakeoffBaseUri,
             authenticateApiMock,
+            customPropertiesServiceMock,
             customPropertiesFacadeMock as unknown as CustomPropertiesFacade,
-            customPropertiesServiceMock
+            mergePropertiesFacadeMock as unknown as MergePropertiesFacade
           )
       );
 
@@ -1484,6 +1502,42 @@ describe('QuantityTakeoffOPFSService', () => {
     });
   });
 
+  describe('assembleMergedItem$', () => {
+    const record = {
+      id: 'merged-1',
+      estimateId: 'est-1',
+      description: 'Merged Item',
+      childDescriptionSnapshot: 'Merged Item',
+      itemType: 'wall',
+      claimedElements: [],
+    } as unknown as IMergedTakeoffItem;
+
+    const claimedChildren: ConnectFileItem[] = [
+      { id: 'model-1_element-a', parentId: 'parent-a', jobModelId: 'model-1' } as unknown as ConnectFileItem,
+    ];
+
+    it('should send an AssembleMergedItem message with the renamed child IDs as an array', (done) => {
+      // Arrange
+      const response = { header: { id: 'merged-1' }, children: claimedChildren };
+      // @ts-ignore - Mock private method
+      const sendSpy = jest.spyOn(quantityTakeoffOPFSService, 'sendToDataProcessor').mockReturnValue(of(response));
+
+      // Act
+      quantityTakeoffOPFSService
+        .assembleMergedItem$(record, claimedChildren, new Set(['model-1_element-a']))
+        .subscribe((result) => {
+          // Assert
+          expect(sendSpy).toHaveBeenCalledWith(DataProcessorMessageType.AssembleMergedItem, {
+            record,
+            claimedChildren,
+            renamedChildIds: ['model-1_element-a'],
+          });
+          expect(result).toEqual(response);
+          done();
+        });
+    });
+  });
+
   describe('getEstimateElementById', () => {
     const mockEstimateId = 'test-estimate-id';
     const mockElement: ConnectFileItem = {
@@ -1791,6 +1845,29 @@ describe('QuantityTakeoffOPFSService', () => {
   });
 
   // ---------------------------------------------------------------------------
+  // ---------------------------------------------------------------------------
+  // saveElementsForParent
+  // ---------------------------------------------------------------------------
+  describe('saveElementsForParent', () => {
+    it('should delegate to opfsService.saveEstimateElementsForParent with current estimateId, parentId, and elements', async () => {
+      const parentId = 'merged-1';
+      const elements = [{ id: 'element-a', parentId } as any];
+
+      const result = await quantityTakeoffOPFSService.saveElementsForParent(parentId, elements);
+
+      expect(opfsServiceMock.saveEstimateElementsForParent).toHaveBeenCalledWith(mockEstimateId, parentId, elements);
+      expect(result).toBe(true);
+    });
+
+    it('should return false when opfsService returns false', async () => {
+      opfsServiceMock.saveEstimateElementsForParent.mockResolvedValueOnce(false);
+
+      const result = await quantityTakeoffOPFSService.saveElementsForParent('merged-1', []);
+
+      expect(result).toBe(false);
+    });
+  });
+
   // deleteElementsByParentIds
   // ---------------------------------------------------------------------------
   describe('deleteElementsByParentIds', () => {
@@ -2418,18 +2495,102 @@ describe('QuantityTakeoffOPFSService', () => {
       });
     });
   });
-});
-// Helper to create a mock Signal that satisfies Angular's interface requirements
-function createMockSignal<T>(value: T): Signal<T> {
-  // Create a function that returns the value
-  const signal = () => value;
 
-  // Add the SIGNAL symbol property that Angular checks for
-  Object.defineProperty(signal, Symbol.for('SIGNAL'), {
-    value: {},
-    enumerable: false,
+  describe('checkMergePropertyConflicts', () => {
+    const mockSources: MergedPropertySourceDetail[] = [
+      { propName: 'propA', sourceType: MergePropertiesSourceType.Default, order: 0 },
+      { propName: 'propB', sourceType: MergePropertiesSourceType.Default, order: 1 },
+    ];
+
+    it('should send estimateId and sources to the worker and return true when a conflict is found', (done) => {
+      const sendToDataProcessorSpy = jest
+        .spyOn(quantityTakeoffOPFSService as any, 'sendToDataProcessor')
+        .mockReturnValue(of({ hasConflict: true }));
+
+      quantityTakeoffOPFSService.checkMergePropertyConflicts(mockSources).subscribe((result) => {
+        expect(result).toBe(true);
+        expect(sendToDataProcessorSpy).toHaveBeenCalledWith(DataProcessorMessageType.CheckMergePropertyConflicts, {
+          estimateId: mockEstimateId,
+          sources: mockSources,
+        });
+        done();
+      });
+    });
+
+    it('should return false when the worker reports no conflict', (done) => {
+      jest.spyOn(quantityTakeoffOPFSService as any, 'sendToDataProcessor').mockReturnValue(of({ hasConflict: false }));
+
+      quantityTakeoffOPFSService.checkMergePropertyConflicts(mockSources).subscribe((result) => {
+        expect(result).toBe(false);
+        done();
+      });
+    });
+
+    it('should propagate errors from the worker without swallowing them', (done) => {
+      const workerError = new Error('Worker failed');
+      jest
+        .spyOn(quantityTakeoffOPFSService as any, 'sendToDataProcessor')
+        .mockReturnValue(throwError(() => workerError));
+
+      quantityTakeoffOPFSService.checkMergePropertyConflicts(mockSources).subscribe({
+        next: () => fail('Expected an error to be thrown'),
+        error: (error) => {
+          expect(error).toBe(workerError);
+          done();
+        },
+      });
+    });
   });
 
-  // Cast to Signal<T> to satisfy TypeScript
-  return signal as Signal<T>;
-}
+  describe('applyMergePropertyToExistingItems', () => {
+    const mergedProperty: MergePropertiesDetail = {
+      id: 'mp1',
+      jobId: 'job-1',
+      name: 'Merged Property',
+      isActive: true,
+      dataType: 'StringValue',
+      activatedDate: new Date(),
+      sources: [{ propName: 'propA', sourceType: MergePropertiesSourceType.Default, order: 0 }],
+    };
+
+    it('should send estimateId and mergeProperty to the worker and return the reported success', (done) => {
+      const sendToDataProcessorSpy = jest
+        .spyOn(quantityTakeoffOPFSService as any, 'sendToDataProcessor')
+        .mockReturnValue(of({ success: true }));
+
+      quantityTakeoffOPFSService.applyMergePropertyToExistingItems(mergedProperty).subscribe((result) => {
+        expect(result).toBe(true);
+        expect(sendToDataProcessorSpy).toHaveBeenCalledWith(
+          DataProcessorMessageType.ApplyMergePropertyToExistingItems,
+          { estimateId: mockEstimateId, mergeProperty: mergedProperty }
+        );
+        done();
+      });
+    });
+
+    it('should return false when the worker reports failure', (done) => {
+      jest.spyOn(quantityTakeoffOPFSService as any, 'sendToDataProcessor').mockReturnValue(of({ success: false }));
+
+      quantityTakeoffOPFSService.applyMergePropertyToExistingItems(mergedProperty).subscribe((result) => {
+        expect(result).toBe(false);
+        done();
+      });
+    });
+
+    it('should catch errors, log them, and return false', (done) => {
+      const workerError = new Error('Worker failed');
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+      jest
+        .spyOn(quantityTakeoffOPFSService as any, 'sendToDataProcessor')
+        .mockReturnValue(throwError(() => workerError));
+
+      quantityTakeoffOPFSService.applyMergePropertyToExistingItems(mergedProperty).subscribe((result) => {
+        expect(result).toBe(false);
+        expect(consoleErrorSpy).toHaveBeenCalledWith('Error applying merge property to existing items:', workerError);
+        consoleErrorSpy.mockRestore();
+        done();
+      });
+    });
+  });
+});

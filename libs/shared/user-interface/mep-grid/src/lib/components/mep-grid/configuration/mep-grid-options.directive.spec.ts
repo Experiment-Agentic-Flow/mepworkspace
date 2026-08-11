@@ -1,4 +1,4 @@
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -9,6 +9,7 @@ import { MEPGridOptionsDirective } from './mep-grid-options.directive';
 
 @Component({
   template: ` <dx-data-grid [mepGridOptions]="gridOptions"></dx-data-grid> `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class WrapperComponent {

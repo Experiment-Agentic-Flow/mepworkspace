@@ -1,10 +1,11 @@
-import { Component, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
+import { Component, Output, EventEmitter, Input, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { DownloadOptions } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-product-popup-actions',
   templateUrl: './product-popup-actions.component.html',
   styleUrl: './product-popup-actions.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ProductPopupActionsComponent {

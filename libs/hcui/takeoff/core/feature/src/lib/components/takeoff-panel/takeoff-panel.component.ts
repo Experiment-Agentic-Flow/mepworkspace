@@ -9,6 +9,7 @@ import {
   model,
   signal,
   output,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
@@ -27,6 +28,7 @@ import { toObservable } from '@angular/core/rxjs-interop';
   templateUrl: './takeoff-panel.component.html',
   styleUrls: ['./takeoff-panel.component.scss'],
   providers: [TakeoffPanelFacade],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class TakeoffPanelComponent implements OnInit, OnDestroy {
@@ -36,6 +38,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @Input() title: string = '';
   @Input() showCloseBtn = true;
   @Input() confirmCancelEnabled = false;
+  @Input() abortCommit: () => boolean = () => false;
 
   committed = output();
   linkedMeasureCommitted = output();
@@ -158,8 +161,12 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
   private validateAndCommit() {
     if (this.takeoffPanelForm.valid) {
-      this.takeoffPanelFacade.takeoffPanelCommit();
       this.committed.emit();
+      if (this.abortCommit()) {
+        // scenario where the commit is aborted from other consumers of the committed event
+        return;
+      }
+      this.takeoffPanelFacade.takeoffPanelCommit();
     } else {
       this.forceValidateAllFormFields(this.takeoffPanelForm);
     }

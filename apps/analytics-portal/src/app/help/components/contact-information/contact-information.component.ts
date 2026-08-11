@@ -16,12 +16,13 @@
  * Trimble Inc.
  */
 
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-contact-information',
   templateUrl: './contact-information.component.html',
   styleUrls: ['./contact-information.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ContactInformationComponent implements OnInit {

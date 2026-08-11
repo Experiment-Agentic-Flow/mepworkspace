@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FieldType, FieldTypeConfig } from '@ngx-formly/core';
 
 @Component({
   selector: 'mep-dynamic-number-input',
   templateUrl: './number-input.component.html',
   styleUrls: ['./number-input.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CustomNumberInputFieldTypeComponent extends FieldType<FieldTypeConfig> {

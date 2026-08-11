@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { ProjectWizardIntegrationsComponent } from '../../project-wizard/project-wizard-integrations/project-wizard-integrations.component';
 import { Project } from '@hcworkspace/fabui/projects/models';
 
@@ -7,6 +7,7 @@ import { Project } from '@hcworkspace/fabui/projects/models';
   selector: 'fabui-project-editor-integrations',
   standalone: true,
   imports: [CommonModule, ProjectWizardIntegrationsComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './project-editor-integrations.component.html',
 })
 export class ProjectEditorIntegrationsComponent {

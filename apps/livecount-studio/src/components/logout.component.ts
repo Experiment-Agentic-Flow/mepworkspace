@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { template } from 'lodash-es';
 import { tidUrl } from '../utils/studio-env';
 import { tidIdToken } from '../utils/access';
 
 @Component({
   template: ` <i>Logout in progress...</i> `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     :host {
       display: block;

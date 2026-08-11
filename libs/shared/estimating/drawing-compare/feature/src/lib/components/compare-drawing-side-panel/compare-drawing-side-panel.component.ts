@@ -1,4 +1,13 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingCompareManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -15,6 +24,7 @@ import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-com
   selector: 'mep-drawing-compare-side-panel',
   templateUrl: './compare-drawing-side-panel.component.html',
   styleUrls: ['./compare-drawing-side-panel.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {

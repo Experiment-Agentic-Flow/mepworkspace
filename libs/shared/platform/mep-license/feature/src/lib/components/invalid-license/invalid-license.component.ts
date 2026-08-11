@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation } from '@angular/core';
+import { Component, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
@@ -6,6 +6,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
   templateUrl: './invalid-license.component.html',
   styleUrls: ['./invalid-license.component.scss'],
   encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class InvalidLicenseComponent {

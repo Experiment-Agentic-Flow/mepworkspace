@@ -50,6 +50,7 @@
     "propertyNameRequired": "Property name is required",
     "cancel": "Cancel",
     "merge": "Merge",
+    "customPropertyTooltip": "Custom property",
     "propertyTypeLabels": {
       "descriptive": "Descriptive",
       "count": "Count",

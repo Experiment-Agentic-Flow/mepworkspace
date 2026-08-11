@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { takeWhile, map, take } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
@@ -12,6 +12,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   selector: 'mep-blendedrate',
   templateUrl: './blendedrate.component.html',
   styleUrls: ['./blendedrate.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class BlendedrateComponent implements OnInit, OnDestroy {

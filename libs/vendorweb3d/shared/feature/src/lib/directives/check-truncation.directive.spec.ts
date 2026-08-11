@@ -1,4 +1,4 @@
-import { Component, DebugElement, provideZoneChangeDetection } from '@angular/core';
+import { Component, DebugElement, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { CheckTruncationDirective } from './check-truncation.directive';
@@ -9,6 +9,7 @@ import { CheckTruncationDirective } from './check-truncation.directive';
       This is a long text that should be truncated
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class TestComponent {

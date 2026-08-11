@@ -1,4 +1,12 @@
-import { Component, Output, Input, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  Output,
+  Input,
+  EventEmitter,
+  OnChanges,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { MAX_SELECTION_LIMIT_MESSAGE } from '@hcworkspace/vendorweb3d/shared/model';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
@@ -6,6 +14,7 @@ import { ValueChangedEvent } from 'devextreme/ui/check_box';
   selector: 'mep-multi-select-checkbox',
   templateUrl: './multi-select-checkbox.component.html',
   styleUrl: './multi-select-checkbox.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class MultiSelectCheckboxComponent implements OnChanges {

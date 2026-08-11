@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, ViewEncapsulation, Input } from '@angular/core';
+import { Component, Output, EventEmitter, ViewEncapsulation, Input, ChangeDetectionStrategy } from '@angular/core';
 import { KeyboardEventKey } from '../../common/keyboard';
 import { ChipLiteComponent } from '../chip-lite.component/chip-lite.component';
 import { NgStyle } from '@angular/common';
@@ -11,6 +11,7 @@ import { NgStyle } from '@angular/common';
   templateUrl: './chip-lite-delete.component.html',
   styleUrls: ['./../chip-lite.component/chip-lite.component.css', './chip-lite-delete.component.css'],
   encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgStyle],
 })
 export class ChipLiteDeleteComponent extends ChipLiteComponent {

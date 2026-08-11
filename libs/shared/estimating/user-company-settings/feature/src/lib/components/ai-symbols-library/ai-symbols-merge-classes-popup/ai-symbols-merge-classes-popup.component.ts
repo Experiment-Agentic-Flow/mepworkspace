@@ -1,5 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AISymbolClass } from '@hcworkspace/shared/estimating/autocount/model';
@@ -10,6 +21,7 @@ import { DxPopupModule } from 'devextreme-angular';
   selector: 'mep-ai-symbols-merge-classes-popup',
   imports: [CommonModule, FormsModule, TranslocoModule, DxPopupModule],
   templateUrl: './ai-symbols-merge-classes-popup.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ai-symbols-merge-classes-popup.component.scss',
 })
 export class AiSymbolsMergeClassesPopupComponent {

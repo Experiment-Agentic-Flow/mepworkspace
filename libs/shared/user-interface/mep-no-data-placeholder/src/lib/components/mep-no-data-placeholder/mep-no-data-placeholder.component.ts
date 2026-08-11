@@ -1,10 +1,11 @@
-import { Component, computed, input, SecurityContext, Signal } from '@angular/core';
+import { Component, computed, input, SecurityContext, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 @Component({
   selector: 'mep-no-data-placeholder',
   templateUrl: './mep-no-data-placeholder.component.html',
   styleUrls: ['./mep-no-data-placeholder.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class MepNoDataPlaceholderComponent {

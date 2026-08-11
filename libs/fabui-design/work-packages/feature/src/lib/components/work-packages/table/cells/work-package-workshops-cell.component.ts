@@ -7,6 +7,7 @@ import { WorkshopAssignment, Workshop } from '@hcworkspace/fabui-design/work-pac
   standalone: true,
   imports: [CommonModule],
   templateUrl: './work-package-workshops-cell.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./work-package-workshops-cell.component.scss'],
 })
 export class WorkPackageWorkshopsCellComponent {

@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { Store } from '@ngrx/store';
@@ -18,6 +18,7 @@ import { setDisconnectionTime } from '../../../../../../cable/data-access/src/li
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [EarthFaultDisconnectionLimitComponent],
   templateUrl: './cable-earth-fault-disconnection-limit.ui.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./cable-earth-fault-disconnection-limit.ui.scss', '../../../../../../common/styles/common.styles.scss'],
 })
 export class CableEarthFaultDisconnectionLimitUiComponent {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { GroupingSelectionModel } from './grouping-selection.model';
 import { GroupItemChange } from './group-item-selector/group-item-selector.component';
 import { DxSelectBoxComponent } from 'devextreme-angular';
@@ -7,6 +7,7 @@ import { DxSelectBoxComponent } from 'devextreme-angular';
   selector: 'mep-grouping-selection',
   templateUrl: './grouping-selection.component.html',
   styleUrls: ['./grouping-selection.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class GroupingSelectionComponent implements OnInit {

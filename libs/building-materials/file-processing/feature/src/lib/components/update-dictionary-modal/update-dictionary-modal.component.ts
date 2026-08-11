@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CalculationChangesResponse, TargetField } from '@hcworkspace/building-materials/file-processing/model';
 import { DxDataGridModule } from 'devextreme-angular';
 import { ModusWcButton, ModusWcIcon, ModusWcModal } from '@trimble-oss/moduswebcomponents-angular';
@@ -7,6 +7,7 @@ import { ModusWcButton, ModusWcIcon, ModusWcModal } from '@trimble-oss/moduswebc
   selector: 'mep-update-dictionary-modal',
   imports: [ModusWcButton, ModusWcIcon, ModusWcModal, DxDataGridModule],
   templateUrl: './update-dictionary-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./update-dictionary-modal.component.scss'],
 })
 export class UpdateDictionaryModalComponent {

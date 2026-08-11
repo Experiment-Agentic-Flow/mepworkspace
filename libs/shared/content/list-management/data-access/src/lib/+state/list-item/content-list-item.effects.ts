@@ -127,18 +127,16 @@ export class ContentListItemEffects {
     )
   );
 
-  loadSanitizedItems$ = createEffect(() =>
+  loadPaginatedSanitizedItems$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContextActions.showSanitizedContent),
-      withLatestFrom(this.store.select(ContextSelectors.getIsSanitizedContentShown)),
-      filter(([_, isSanitizedContentShown]) => isSanitizedContentShown),
-      switchMap(() =>
-        this.contentListManagementService.loadSanitizedListItems().pipe(
-          map((items) => {
-            return ListItemActions.loadItemsSuccess({ items: items });
+      ofType(ListItemActions.loadSanitizedItems),
+      switchMap((action) =>
+        this.contentListManagementService.loadSanitizedListItems(action.pageNumber, action.pageSize).pipe(
+          map((response) => {
+            return ListItemActions.loadSanitizedItemsSuccess({ items: response.data, totalCount: response.totalCount });
           }),
           catchError(() => {
-            return of(ListItemActions.loadItemsFailure());
+            return of(ListItemActions.loadSanitizedItemsFailure());
           })
         )
       )

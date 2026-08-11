@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, ViewChild } from '@angular/core';
+import { Component, Inject, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
@@ -25,6 +25,7 @@ import { Observable } from 'rxjs/internal/Observable';
   templateUrl: './distributors-grid.component.html',
   styleUrls: ['./distributors-grid.component.scss'],
   providers: [DistributorsGridConfig, DistributorsGridColumnDefinition],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DistributorsGridComponent implements OnInit {

@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { BasePopupConfig } from '@hcworkspace/sxmobile/shared/model';
 
 @Component({
   selector: 'mep-mobile-base-popup',
   templateUrl: './base-popup.component.html',
   styleUrl: './base-popup.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class BasePopupComponent {

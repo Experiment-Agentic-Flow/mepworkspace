@@ -1,4 +1,4 @@
-import { Component, computed, effect, ElementRef, input, ViewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NetworkService } from '../../services/network.service';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
@@ -8,6 +8,7 @@ import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
   templateUrl: './connection-interrupted.component.html',
   styleUrl: './connection-interrupted.component.scss',
   imports: [TranslocoDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

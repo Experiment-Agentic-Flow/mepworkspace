@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 import { Router } from '@angular/router';
 import { combineLatest, Subject, takeUntil } from 'rxjs';
@@ -8,6 +8,7 @@ import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-acce
   selector: 'mep-navigation-bar',
   templateUrl: './navigation-bar.component.html',
   styleUrl: './navigation-bar.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class NavigationBarComponent {

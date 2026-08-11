@@ -8,6 +8,7 @@ import {
   OnInit,
   OnChanges,
   AfterContentChecked,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { BaseDropdown } from '../../bs-dropdown/base-dropdown/base-dropdown';
 import { BsBaseItem } from '../../bs-dropdown/base-dropdown/bs-base-item';
@@ -26,6 +27,7 @@ import { SelectAllCheckbox } from './select-all-checkbox';
     './../bs-combobox.component.css',
     './bs-checkbox-combobox.component.css',
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass, CustomCheckBoxComponent],
 })
 export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit, OnChanges, AfterContentChecked {

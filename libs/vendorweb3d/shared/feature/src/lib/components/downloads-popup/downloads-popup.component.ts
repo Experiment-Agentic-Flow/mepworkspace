@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
@@ -28,6 +28,7 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
   selector: 'mep-downloads-popup',
   templateUrl: './downloads-popup.component.html',
   styleUrls: ['./downloads-popup.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DownloadsPopupComponent implements OnInit, OnDestroy {

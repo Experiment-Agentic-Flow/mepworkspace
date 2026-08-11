@@ -8,6 +8,7 @@ import {
   Output,
   EventEmitter,
   AfterViewChecked,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import {
@@ -49,6 +50,7 @@ import { NgStyle, NgClass } from '@angular/common';
   selector: 'wbs-item-row',
   templateUrl: './wbs-item-row.component.html',
   styleUrls: ['./wbs-item-row.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslocoDirective,
     NgStyle,

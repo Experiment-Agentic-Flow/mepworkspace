@@ -46,6 +46,7 @@ import { TakeoffContainerComponent } from './containers/takeoff-container/quanti
 import { TakeoffManagerOverviewComponent } from './containers/takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { featureScopeFactory } from './transloco.scope';
 import { MergeTakeoffItemsButtonComponent } from './components/merge-takeoff-items/merge-takeoff-items-button/merge-takeoff-items-button.component';
+import { MergePropertiesConflictModalComponent } from './components/merge-properties-conflict-modal/merge-properties-conflict-modal.component';
 
 export const takeoffRoutes: Route[] = [
   {
@@ -97,6 +98,7 @@ export const takeoffRoutes: Route[] = [
     SharedEstimatingGraphicalTakeoffMainFeatureModule,
     SharedUserInterfaceMepChipsModule,
     MergeTakeoffItemsButtonComponent,
+    MergePropertiesConflictModalComponent,
   ],
   declarations: [
     TakeoffManagerOverviewComponent,

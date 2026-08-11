@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { SharedMepChatBotFeatureModule } from '@hcworkspace/shared-platform-mep-chat-bot-feature';
 import { AngularDraggableModule } from 'angular2-draggable';
 import { AiAssistantResizeService, AiPanelSize } from '../../services/ai-assistant-resize.service';
@@ -9,6 +9,7 @@ import { IResizeEvent } from '@hcworkspace/shared/application/navigation/model';
   templateUrl: './ai-assistant.component.html',
   styleUrls: ['./ai-assistant.component.scss'],
   imports: [SharedMepChatBotFeatureModule, AngularDraggableModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class AiAssistantComponent {

@@ -1,4 +1,12 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   Annotation,
@@ -15,6 +23,7 @@ import { map } from 'rxjs';
   selector: 'mep-symbol-point-selector',
   templateUrl: './symbol-point-selector.component.html',
   styleUrls: ['./symbol-point-selector.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SymbolPointSelectorComponent implements OnChanges {

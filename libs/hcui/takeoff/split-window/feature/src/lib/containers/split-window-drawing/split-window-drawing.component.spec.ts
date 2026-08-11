@@ -1,4 +1,11 @@
-import { Component, EventEmitter, Output, provideZoneChangeDetection, signal } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Output,
+  provideZoneChangeDetection,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -46,7 +53,12 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 import { SplitWindowDrawingComponent } from './split-window-drawing.component';
 
-@Component({ selector: 'mep-drawing-compare-align-v2-container', template: '', standalone: false })
+@Component({
+  selector: 'mep-drawing-compare-align-v2-container',
+  template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
+})
 class DrawingCompareAlignV2ContainerStubComponent {
   @Output() deactivateDrawingCompare = new EventEmitter();
   @Output() toggleSpinner = new EventEmitter();
@@ -688,7 +700,8 @@ describe('SplitWindowDrawingComponent', () => {
           })
         );
 
-        const { onDrawAndClose, onDrawAndContinue } = (autocountApi.registerReviewPanelTemplate as jest.Mock).mock.calls[0][0];
+        const { onDrawAndClose, onDrawAndContinue } = (autocountApi.registerReviewPanelTemplate as jest.Mock).mock
+          .calls[0][0];
         expect(() => onDrawAndClose({ items: [] })).not.toThrow();
         expect(() => onDrawAndContinue({ items: [] })).not.toThrow();
       });

@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 
 import { TranslocoModule } from '@jsverse/transloco';
 
@@ -6,6 +6,7 @@ import { TranslocoModule } from '@jsverse/transloco';
   selector: 'mep-grid-items-count',
   templateUrl: './grid-items-count.component.html',
   styleUrls: ['./grid-items-count.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoModule],
 })
 export class GridItemsCountComponent {

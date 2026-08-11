@@ -1,4 +1,13 @@
-import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnChanges,
+  OnDestroy,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { DataTypeUtils } from '@hcworkspace/ecui/utils-common';
 import { DataType, ValueToText } from '@hcworkspace/ecui/utils-common-model';
@@ -34,6 +43,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   selector: 'item-form-cost-row',
   templateUrl: './item-form-cost-row.component.html',
   styleUrls: ['./item-form-cost-row.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ItemFormCostRowComponent implements OnChanges, OnDestroy {

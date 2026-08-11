@@ -50,6 +50,11 @@
   font-size: 14px;
 }
 
+.item-lookup-table-container {
+  height: calc(100vh - 500px);
+  overflow-y: auto;
+}
+
 .container {
   overflow-y: auto;
   overflow-x: hidden;

@@ -1,4 +1,15 @@
-import { Component, DestroyRef, HostListener, Inject, computed, inject, Input, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  HostListener,
+  Inject,
+  computed,
+  inject,
+  Input,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -14,6 +25,7 @@ import { FeatureFlags } from '../../flags';
   selector: 'mep-user-settings-menu',
   templateUrl: './user-settings-menu.component.html',
   styleUrls: ['./user-settings-menu.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class UserSettingsMenuComponent implements OnInit {

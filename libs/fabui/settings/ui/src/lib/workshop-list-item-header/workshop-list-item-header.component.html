@@ -1,0 +1,110 @@
+<div class="workshop-header" [class.workshop-header--editing]="editing()">
+  <div class="workshop-header__left">
+    <modus-wc-icon
+      cdkDragHandle
+      name="drag_indicator"
+      size="sm"
+      class="workshop-header__drag-handle"
+      (click)="$event.stopPropagation()"
+    ></modus-wc-icon>
+    <modus-wc-icon name="warehouse" size="sm" class="workshop-header__icon"></modus-wc-icon>
+
+    @if (editing()) {
+      <input
+        type="text"
+        class="workshop-header__name-input"
+        [value]="draftName()"
+        [attr.aria-label]="'Shop name'"
+        [disabled]="disabled()"
+        (click)="$event.stopPropagation()"
+        (input)="onDraftInput($event)"
+        (keydown.enter)="renameCommit.emit()"
+        (keydown.escape)="renameCancel.emit()"
+      />
+    } @else {
+      <span class="workshop-header__name">{{ workshop().name }}</span>
+    }
+
+    <modus-wc-badge
+      color="primary"
+      size="sm"
+      variant="counter"
+      [attr.aria-label]="workshop().workAreaCount + ' work areas'"
+    >
+      {{ workshop().workAreaCount }}
+    </modus-wc-badge>
+  </div>
+
+  <div class="workshop-header__right">
+    @if (editing()) {
+      <div class="workshop-header__edit-actions">
+        <modus-wc-button
+          variant="filled"
+          color="primary"
+          size="sm"
+          [disabled]="disabled()"
+          [attr.aria-label]="'Save shop changes'"
+          (click)="$event.stopPropagation()"
+          (buttonClick)="renameCommit.emit()"
+        >
+          Save
+        </modus-wc-button>
+        <modus-wc-button
+          variant="outlined"
+          color="tertiary"
+          size="sm"
+          [disabled]="disabled()"
+          [attr.aria-label]="'Cancel shop changes'"
+          (click)="$event.stopPropagation()"
+          (buttonClick)="renameCancel.emit()"
+        >
+          Cancel
+        </modus-wc-button>
+      </div>
+    } @else {
+      <modus-wc-tooltip content="Active shops appear on the Prioritize board">
+        <div class="workshop-header__active-toggle" (click)="$event.stopPropagation()">
+          <modus-wc-switch
+            size="sm"
+            [value]="workshop().status === 'active'"
+            [disabled]="disabled()"
+            [attr.aria-label]="workshop().name + ' active'"
+            (inputChange)="onActiveToggle($event)"
+          ></modus-wc-switch>
+          <span class="workshop-header__active-label">{{ workshop().activeLabel }}</span>
+        </div>
+      </modus-wc-tooltip>
+
+      <div class="workshop-header__divider" aria-hidden="true"></div>
+
+      <div class="workshop-header__row-actions" (click)="$event.stopPropagation()">
+        <modus-wc-tooltip content="Rename shop">
+          <modus-wc-button
+            variant="borderless"
+            color="tertiary"
+            size="xs"
+            shape="square"
+            [disabled]="disabled()"
+            [attr.aria-label]="'Rename ' + workshop().name"
+            (buttonClick)="editStart.emit()"
+          >
+            <modus-wc-icon name="pencil" size="sm"></modus-wc-icon>
+          </modus-wc-button>
+        </modus-wc-tooltip>
+        <modus-wc-tooltip content="Delete shop">
+          <modus-wc-button
+            variant="borderless"
+            color="danger"
+            size="xs"
+            shape="square"
+            [disabled]="disabled()"
+            [attr.aria-label]="'Delete ' + workshop().name"
+            (buttonClick)="deleteWorkshop.emit()"
+          >
+            <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+          </modus-wc-button>
+        </modus-wc-tooltip>
+      </div>
+    }
+  </div>
+</div>

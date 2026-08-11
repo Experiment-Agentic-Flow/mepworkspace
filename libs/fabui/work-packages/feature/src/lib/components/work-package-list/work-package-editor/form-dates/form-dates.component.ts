@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, inject, input, output } from '@angular/core';
+import { Component, effect, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { filter } from 'rxjs';
@@ -32,6 +32,7 @@ type DatesFormGroup = FormGroup<{
     },
   ],
   templateUrl: './form-dates.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./form-dates.component.scss'],
 })
 export class WpFormDatesComponent {

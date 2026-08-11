@@ -1,4 +1,13 @@
-import { Component, Input, Output, OnChanges, SimpleChanges, EventEmitter, OnDestroy } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  OnChanges,
+  SimpleChanges,
+  EventEmitter,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Subject } from 'rxjs';
 import { OverlaySettingsService } from '../../services/overlay-settings.service';
 
@@ -7,6 +16,7 @@ import { OverlaySettingsService } from '../../services/overlay-settings.service'
   templateUrl: './overlay-settings.component.html',
   styleUrls: ['./overlay-settings.component.scss'],
   providers: [OverlaySettingsService],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class OverlaySettingsComponent implements OnChanges, OnDestroy {

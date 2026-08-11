@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { DrawingVersioningResults } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxPopupModule } from 'devextreme-angular';
@@ -7,6 +7,7 @@ import { DxPopupModule } from 'devextreme-angular';
   selector: 'mep-version-drawings-failures-dialog',
   imports: [TranslocoDirective, DxPopupModule],
   templateUrl: './version-drawings-failures-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./version-drawings-failures-dialog.component.scss'],
 })
 export class VersionDrawingsFailuresDialogComponent {

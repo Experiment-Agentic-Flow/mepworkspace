@@ -1,9 +1,10 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'trimble-input-field',
   templateUrl: './trimble-input-field.component.html',
   styleUrls: ['./trimble-input-field.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [],
 })
 export class TrimbleInputFieldComponent implements OnInit {

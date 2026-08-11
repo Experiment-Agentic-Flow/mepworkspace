@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails } from '@hcworkspace/livecount/models/model';
@@ -18,6 +18,7 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   templateUrl: './manage-models.component.html',
   styleUrls: ['./manage-models.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CommonModule,
     DxPopupModule,

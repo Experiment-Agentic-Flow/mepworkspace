@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
@@ -24,6 +24,7 @@ import { setIsDuty } from '../../../../../../load/data-access/src/lib/+state/loa
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [CommonModule, FormsModule, MatChipsModule, MatInputModule, TranslocoDirective],
   templateUrl: './load-diversity.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./load-diversity.component.scss', '../../../../../../common/styles/common.styles.scss'],
 })
 export class LoadDiversityComponent implements OnInit {

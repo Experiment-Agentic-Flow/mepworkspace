@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -10,6 +10,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-new-layer',
   templateUrl: './new-layer.component.html',
   styleUrls: ['./new-layer.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class NewLayerComponent implements OnInit {

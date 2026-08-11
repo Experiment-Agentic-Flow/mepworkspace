@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ElectricalConnectionType,
@@ -14,6 +14,7 @@ import { FormsModule } from '@angular/forms';
   imports: [CommonModule, FormsModule, ConnectionTypeComponent],
   templateUrl: './load-connection-type.component.html',
   styleUrl: './load-connection-type.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class LoadConnectionTypeComponent {

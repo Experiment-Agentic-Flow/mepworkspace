@@ -8,6 +8,7 @@ import {
   SimpleChange,
   SimpleChanges,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -28,6 +29,7 @@ import { LinkedDrawingsCellTemplateComponent } from './templates/linked-drawings
   imports: [SharedUserInterfaceMepGridModule, TranslocoDirective],
   templateUrl: './version-drawings-linked-grid.component.html',
   styleUrls: ['./version-drawings-linked-grid.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     VersionDrawingsLinkedGridColumnDefinition,
     VersionDrawingsLinkedGridConfig,

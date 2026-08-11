@@ -5,6 +5,7 @@ import {
 } from './quantity-takeoff-manager.reducer';
 import { cloneDeep } from 'lodash';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
+import * as mergePropertiesAction from '../merge-properties/merge-properties.actions';
 import {
   ArchitecturalItemTypes,
   OriginType,
@@ -283,6 +284,85 @@ describe('QuantityTakeoffItemDetailReducer', () => {
       const result = quantityTakeoffManagerReducer(
         state,
         quantityTakeoffManagerAction.deleteTakeoffEntriesFailure({ error })
+      );
+
+      expect(result.isQuantityTakeoffLoading).toBe(false);
+    });
+  });
+
+  describe('checkMergePropertyConflicts', () => {
+    it('should set isQuantityTakeoffLoading to true', () => {
+      state.isQuantityTakeoffLoading = false;
+
+      const result = quantityTakeoffManagerReducer(
+        state,
+        mergePropertiesAction.checkMergePropertyConflicts({ sources: [] })
+      );
+
+      expect(result.isQuantityTakeoffLoading).toBe(true);
+    });
+  });
+
+  describe('checkMergePropertyConflictsSuccess', () => {
+    it('should set isQuantityTakeoffLoading to false', () => {
+      state.isQuantityTakeoffLoading = true;
+
+      const result = quantityTakeoffManagerReducer(
+        state,
+        mergePropertiesAction.checkMergePropertyConflictsSuccess({ hasConflict: true })
+      );
+
+      expect(result.isQuantityTakeoffLoading).toBe(false);
+    });
+  });
+
+  describe('checkMergePropertyConflictsFailure', () => {
+    it('should set isQuantityTakeoffLoading to false', () => {
+      state.isQuantityTakeoffLoading = true;
+      const error = new Error('Conflict check failed');
+
+      const result = quantityTakeoffManagerReducer(
+        state,
+        mergePropertiesAction.checkMergePropertyConflictsFailure({ error })
+      );
+
+      expect(result.isQuantityTakeoffLoading).toBe(false);
+    });
+  });
+
+  describe('mergeTakeoffItems', () => {
+    it('should set isQuantityTakeoffLoading to true', () => {
+      state.isQuantityTakeoffLoading = false;
+      const payload = { description: 'Merged Item', itemType: 'other' } as any;
+
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.mergeTakeoffItems({ payload }));
+
+      expect(result.isQuantityTakeoffLoading).toBe(true);
+    });
+  });
+
+  describe('mergeTakeoffItemsSuccess', () => {
+    it('should set isQuantityTakeoffLoading to false', () => {
+      state.isQuantityTakeoffLoading = true;
+      const mergedItem = { id: 'merged-1' } as any;
+
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.mergeTakeoffItemsSuccess({ mergedItem })
+      );
+
+      expect(result.isQuantityTakeoffLoading).toBe(false);
+    });
+  });
+
+  describe('mergeTakeoffItemsFailure', () => {
+    it('should set isQuantityTakeoffLoading to false', () => {
+      state.isQuantityTakeoffLoading = true;
+      const error = new Error('Merge failed');
+
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.mergeTakeoffItemsFailure({ error })
       );
 
       expect(result.isQuantityTakeoffLoading).toBe(false);

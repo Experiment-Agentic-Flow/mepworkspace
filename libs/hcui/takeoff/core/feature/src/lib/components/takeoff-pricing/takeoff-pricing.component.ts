@@ -1,5 +1,5 @@
 import { getCurrencySymbol } from '@angular/common';
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, NG_VALIDATORS, ValidationErrors, Validator, ValidatorFn } from '@angular/forms';
 import { TakeoffPricingFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import {
@@ -28,6 +28,7 @@ import { TakeoffPricingGridColumnDefinition } from './configuration/takeoff-pric
       multi: true,
     },
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {

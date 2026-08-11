@@ -7,6 +7,7 @@ import {
   SimpleChanges,
   OnChanges,
   AfterViewChecked,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import {
   NameSearchProvider,
@@ -25,6 +26,7 @@ import { TotalsPageItem } from '../../../../data/totalspageitem';
   selector: 'twineworkspace-edit-subtotal',
   templateUrl: './edit-subtotal.component.html',
   styleUrls: ['./edit-subtotal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EditSubtotalComponent implements OnInit, OnChanges, AfterViewChecked {

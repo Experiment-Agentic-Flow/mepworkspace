@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -19,6 +19,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       }
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class MeasureTypeCellTemplateComponent extends BaseCellTemplateComponent {

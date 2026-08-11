@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerMetadata, LayerTemplate, LayerToImport } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -12,6 +12,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-import-layers-from-layer-template',
   templateUrl: './import-layers-from-layer-template.component.html',
   styleUrls: ['./import-layers-from-layer-template.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ImportLayersFromLayerTemplateComponent implements OnDestroy {

@@ -9,6 +9,7 @@ import {
   OnDestroy,
   OnChanges,
   SimpleChanges,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject, of } from 'rxjs';
@@ -39,6 +40,7 @@ import { HttpErrorResponse } from '@angular/common/http';
   selector: 'twineworkspace-choose-wbsitem',
   templateUrl: './choose-wbsitem.component.html',
   styleUrls: ['./choose-wbsitem.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, ModalAdapterComponent {

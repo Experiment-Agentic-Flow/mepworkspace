@@ -5,12 +5,14 @@ import {
   DownloadAndProcessConnectFileDataRequest,
   ProjectFieldsRequest,
   DataProcessorMessage,
-  ConnectFileDataProcessingRequest,
+  CheckMergePropertyConflictsRequest,
 } from '../models/data-processor';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import {
   ArchitecturalItemTypes,
   ConnectFilePsetDefinition,
+  MergedPropertySourceDetail,
+  MergePropertiesSourceType,
   OriginType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
@@ -219,6 +221,9 @@ describe('Data Processor Worker', () => {
           }
           return Promise.resolve(true);
         }),
+        loadEstimateItems: jest.fn().mockResolvedValue([]),
+        loadEstimateElementsForParent: jest.fn().mockResolvedValue([]),
+        replaceEstimateItems: jest.fn().mockResolvedValue(true),
       };
       const mockOPFSService = jest.fn().mockImplementation(() => mockOPFSServiceFunctions);
       return {
@@ -305,6 +310,23 @@ describe('Data Processor Worker', () => {
       payload: {
         message: 'Data Processor not initialized. Call Init first.',
         operation: DataProcessorMessageType.ProjectFields,
+      },
+      requestId,
+    });
+  });
+
+  it('should route valid-but-unhandled message types to the default error path', async () => {
+    const requestId = 'group-items-req';
+    await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: 'init-for-unhandled' });
+    postMessageSpy.mockClear();
+
+    await simulateWorkerMessage({ type: DataProcessorMessageType.GroupItems, requestId });
+
+    expect(postMessageSpy).toHaveBeenCalledWith({
+      type: DataProcessorMessageType.Error,
+      payload: {
+        message: `Unknown message type: ${DataProcessorMessageType.GroupItems}`,
+        operation: DataProcessorMessageType.GroupItems,
       },
       requestId,
     });
@@ -641,6 +663,59 @@ describe('Data Processor Worker', () => {
     });
   });
 
+  describe('AssembleMergedItem', () => {
+    beforeEach(async () => {
+      await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: 'init-for-assemble' });
+      postMessageSpy.mockClear();
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('should assemble the merged header and children and post them back', async () => {
+      const requestId = 'assemble-req-1';
+      const record = {
+        id: 'merged-1',
+        estimateId: 'est-1',
+        description: 'Merged Item',
+        childDescriptionSnapshot: 'Merged Item',
+        itemType: 'wall',
+        claimedElements: [],
+      };
+      const claimedChildren = [
+        { id: 'model-1_element-a', parentId: 'parent-a', jobModelId: 'model-1', origin: 'model3D' },
+        { id: 'model-1_element-b', parentId: 'parent-b', jobModelId: 'model-1', origin: 'model3D' },
+      ];
+      const request = {
+        record,
+        claimedChildren,
+        renamedChildIds: ['model-1_element-a'],
+      };
+
+      // The worker runs its own isolated ConnectFileProcessor; reproduce the deterministic
+      // assembly here to assert the posted header/children match byte-for-byte.
+      const expected = new ConnectFileProcessor().assembleMergedItem(
+        request.record as any,
+        request.claimedChildren as any,
+        new Set(request.renamedChildIds)
+      );
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.AssembleMergedItem,
+        payload: request,
+        requestId,
+      });
+
+      expect(postMessageSpy).toHaveBeenCalledTimes(1);
+      expect(postMessageSpy).toHaveBeenCalledWith({
+        type: DataProcessorMessageType.Success,
+        payload: { header: expected.header, children: expected.children },
+        requestId,
+      });
+    });
+  });
+
   describe('DownloadAndProcessConnectFileData', () => {
     const mockModelsList: Model3D[] = [
       {
@@ -958,6 +1033,7 @@ describe('Data Processor Worker', () => {
         customPropertiesData: [],
         baseUrl: 'https://host/quantitytakeoff',
         accessToken: 'test-token',
+        mergeProperties: [],
       };
 
       // Process the message
@@ -1043,6 +1119,7 @@ describe('Data Processor Worker', () => {
         customPropertiesData: [],
         baseUrl: 'https://host/quantitytakeoff',
         accessToken: 'test-token',
+        mergeProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1109,6 +1186,7 @@ describe('Data Processor Worker', () => {
         customPropertiesData: [],
         baseUrl: 'https://host/quantitytakeoff',
         accessToken: 'test-token',
+        mergeProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1215,6 +1293,7 @@ describe('Data Processor Worker', () => {
         customPropertiesData: [],
         baseUrl: 'https://host/quantitytakeoff',
         accessToken: 'test-token',
+        mergeProperties: [],
       };
 
       const segregateSpy = jest.spyOn(ConnectFileProcessor.prototype, 'segregateItemsByParentId');
@@ -1340,6 +1419,7 @@ describe('Data Processor Worker', () => {
         customPropertiesData: [],
         baseUrl: 'https://host/quantitytakeoff',
         accessToken: 'test-token',
+        mergeProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1429,6 +1509,7 @@ describe('Data Processor Worker', () => {
         customPropertiesData: [],
         baseUrl: 'https://host/quantitytakeoff',
         accessToken: 'test-token',
+        mergeProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1501,6 +1582,7 @@ describe('Data Processor Worker', () => {
         customPropertiesData: [],
         baseUrl: 'https://host/quantitytakeoff',
         accessToken: 'test-token',
+        mergeProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1551,6 +1633,7 @@ describe('Data Processor Worker', () => {
         customPropertiesData: [],
         baseUrl: 'https://host/quantitytakeoff',
         accessToken: 'test-token',
+        mergeProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1609,6 +1692,7 @@ describe('Data Processor Worker', () => {
         customPropertiesData: [],
         baseUrl: 'https://host/quantitytakeoff',
         accessToken: 'test-token',
+        mergeProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1669,6 +1753,7 @@ describe('Data Processor Worker', () => {
         customPropertiesData: [],
         baseUrl: 'https://host/quantitytakeoff',
         accessToken: 'test-token',
+        mergeProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1707,6 +1792,7 @@ describe('Data Processor Worker', () => {
         customPropertiesData: [],
         baseUrl: 'https://host/quantitytakeoff',
         accessToken: 'test-token',
+        mergeProperties: [],
       };
       await simulateWorkerMessage({
         type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
@@ -1734,6 +1820,7 @@ describe('Data Processor Worker', () => {
         customPropertiesData: [],
         baseUrl: 'https://host/quantitytakeoff',
         accessToken: 'test-token',
+        mergeProperties: [],
       };
       await simulateWorkerMessage({
         type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
@@ -1761,6 +1848,7 @@ describe('Data Processor Worker', () => {
         customPropertiesData: [],
         baseUrl: 'https://host/quantitytakeoff',
         accessToken: 'test-token',
+        mergeProperties: [],
       };
 
       // Mock console.error to prevent the error from showing in test output
@@ -1833,6 +1921,7 @@ describe('Data Processor Worker', () => {
         customPropertiesData: [],
         baseUrl: 'https://host/quantitytakeoff',
         accessToken: 'test-token',
+        mergeProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1886,6 +1975,7 @@ describe('Data Processor Worker', () => {
         customPropertiesData: [],
         baseUrl: 'https://host/quantitytakeoff',
         accessToken: 'test-token',
+        mergeProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -1955,6 +2045,7 @@ describe('Data Processor Worker', () => {
         customPropertiesData: [],
         baseUrl: 'https://host/quantitytakeoff',
         accessToken: 'test-token',
+        mergeProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -2096,6 +2187,7 @@ describe('Data Processor Worker', () => {
         customPropertiesData: [],
         baseUrl: 'https://host/quantitytakeoff',
         accessToken: 'test-token',
+        mergeProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -2146,6 +2238,7 @@ describe('Data Processor Worker', () => {
         customPropertiesData: [],
         baseUrl: 'https://host/quantitytakeoff',
         accessToken: 'test-token',
+        mergeProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -2184,6 +2277,7 @@ describe('Data Processor Worker', () => {
         customPropertiesData: [],
         baseUrl: 'https://host/quantitytakeoff',
         accessToken: 'test-token',
+        mergeProperties: [],
       };
 
       await simulateWorkerMessage({
@@ -2213,6 +2307,147 @@ describe('Data Processor Worker', () => {
           type: DataProcessorMessageType.Success,
           payload: expect.objectContaining({ success: true }),
         })
+      );
+    });
+
+    it('should fetch merged takeoff items and persist a mergedItemsChecksum in processing metadata', async () => {
+      const mergedRecords = [
+        {
+          id: 'merged-1',
+          estimateId: 'merged-estimate-id',
+          description: 'Merged',
+          childDescriptionSnapshot: 'Snap',
+          itemType: 'wall',
+          claimedElements: [{ elementId: 'e1', jobModelId: 'model1' }],
+        },
+      ];
+      global.fetch = jest.fn().mockImplementation((url: string) => {
+        const data = typeof url === 'string' && url.includes('/MergedTakeoffItem/') ? mergedRecords : [];
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(data) });
+      }) as unknown as typeof fetch;
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
+        payload: {
+          modelsList: mockModelsList,
+          isMetricJob: false,
+          estimateId: 'merged-estimate-id',
+          estimateIndustry: Industry.Electrical,
+          customPropertyDefinitions: [],
+          customPropertiesData: [],
+          baseUrl: 'https://host/quantitytakeoff',
+          accessToken: 'test-token',
+        } as DownloadAndProcessConnectFileDataRequest,
+        requestId: 'merged-fetch-req',
+      });
+
+      expect(global.fetch).toHaveBeenCalledWith(
+        'https://host/quantitytakeoff/MergedTakeoffItem/merged-estimate-id',
+        expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer test-token' }) })
+      );
+      const savedMetadata = mockOPFSServiceFunctions.saveProcessingMetadata.mock.calls.at(-1)[1];
+      expect(savedMetadata).toEqual(expect.objectContaining({ mergedItemsChecksum: expect.any(String) }));
+    });
+
+    it('should reprocess (not fast-path) when only the merged items checksum changes', async () => {
+      mockManualTakeoffData = [];
+      const request: DownloadAndProcessConnectFileDataRequest = {
+        modelsList: mockModelsList,
+        isMetricJob: false,
+        estimateId: 'merged-reprocess-id',
+        estimateIndustry: Industry.Electrical,
+        customPropertyDefinitions: [],
+        customPropertiesData: [],
+        baseUrl: 'https://host/quantitytakeoff',
+        accessToken: 'test-token',
+      };
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
+        payload: request,
+        requestId: 'merged-reprocess-first',
+      });
+      const baseline = mockOPFSServiceFunctions.saveProcessingMetadata.mock.calls.at(-1)[1];
+
+      // Existing metadata matches everything except a stale merged items checksum → must reprocess.
+      mockOPFSServiceFunctions.loadProcessingMetadata.mockResolvedValue({
+        ...baseline,
+        mergedItemsChecksum: 'stale-checksum',
+      });
+      mockOPFSServiceFunctions.saveProcessingMetadata.mockClear();
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
+        payload: request,
+        requestId: 'merged-reprocess-second',
+      });
+
+      expect(mockOPFSServiceFunctions.saveProcessingMetadata).toHaveBeenCalled();
+    });
+
+    it('should re-assemble merged takeoff items from claimed elements and hand them to segregation', async () => {
+      // Force a reprocess (no prior metadata) so the full processing path runs.
+      mockOPFSServiceFunctions.loadProcessingMetadata.mockResolvedValue(null);
+      // Keep manual data out of the way so the only header/child pair asserted below is the merged one.
+      mockManualTakeoffData = [];
+
+      // A merged takeoff item that claims the raw 3D element `item1` (from mockConnectFilesData) on model1.
+      // The real per-model pass diverts that element into the merged item's cross-model bucket, then the
+      // worker re-assembles a merged header + child after all models finish.
+      const mergedRecords = [
+        {
+          id: 'merged-1',
+          estimateId: 'merged-assembly-id',
+          description: 'Merged Wall',
+          childDescriptionSnapshot: 'Wall',
+          itemType: ArchitecturalItemTypes.objectType,
+          claimedElements: [{ elementId: 'item1', jobModelId: 'model1' }],
+        },
+      ];
+      global.fetch = jest.fn().mockImplementation((url: string) => {
+        let data: unknown = [];
+        if (typeof url === 'string') {
+          if (url.includes('/MergedTakeoffItem/')) {
+            data = mergedRecords;
+          } else if (url.includes('/connect3DModel/Properties')) {
+            data = mockPsetDefinitions;
+          }
+        }
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(data) });
+      }) as unknown as typeof fetch;
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.DownloadAndProcessConnectFileData,
+        payload: {
+          modelsList: mockModelsList,
+          isMetricJob: false,
+          estimateId: 'merged-assembly-id',
+          estimateIndustry: Industry.Electrical,
+          customPropertyDefinitions: [],
+          customPropertiesData: [],
+          baseUrl: 'https://host/quantitytakeoff',
+          accessToken: 'test-token',
+        } as DownloadAndProcessConnectFileDataRequest,
+        requestId: 'merged-assembly-req',
+      });
+
+      // The re-assembled merged header is persisted as a parent item, flagged as a merged item.
+      const savedParents = (mockOPFSServiceFunctions.saveEstimateItems as jest.Mock).mock
+        .calls[0][1] as ConnectFileItem[];
+      expect(savedParents).toEqual(
+        expect.arrayContaining([expect.objectContaining({ id: 'merged-1', parentId: null, isMergedItem: true })])
+      );
+
+      // Merged items are prepended so their header sits at the very top of the grid, ahead of the 3D items.
+      expect(savedParents[0]).toEqual(expect.objectContaining({ id: 'merged-1', isMergedItem: true }));
+
+      // Its claimed element is persisted as a child under the merged header (worker-prefixed id, reparented).
+      const mergedChildCall = (mockOPFSServiceFunctions.saveEstimateElementsForParent as jest.Mock).mock.calls.find(
+        (call) => call[1] === 'merged-1'
+      );
+      expect(mergedChildCall).toBeDefined();
+      expect(mergedChildCall[2]).toEqual(
+        expect.arrayContaining([expect.objectContaining({ id: 'model1_item1', parentId: 'merged-1' })])
       );
     });
 
@@ -2314,7 +2549,9 @@ describe('Data Processor Worker', () => {
       global.fetch = jest.fn().mockImplementation((url: string) => {
         if (url === 'https://files.example.com/model-gz.json.gz') {
           const rawBody = new Response(JSON.stringify(mockConnectFilesData)).body as ReadableStream<Uint8Array>;
-          const gzBody = rawBody.pipeThrough(new CompressionStream('gzip'));
+          const gzBody = rawBody.pipeThrough(
+            new CompressionStream('gzip') as unknown as ReadableWritablePair<Uint8Array, Uint8Array>
+          );
           return Promise.resolve(
             new Response(gzBody as unknown as BodyInit, {
               status: 200,
@@ -2442,6 +2679,237 @@ describe('Data Processor Worker', () => {
           payload: expect.objectContaining({ success: true }),
         })
       );
+    });
+  });
+
+  describe('CheckMergePropertyConflicts', () => {
+    beforeEach(async () => {
+      await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: 'init-for-apply-merge' });
+      postMessageSpy.mockClear();
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    const mockMergeProperty = {
+      id: 'merge-prop-1',
+      jobId: 'job-1',
+      name: 'Merged Property',
+      isActive: true,
+      dataType: 'StringValue',
+      activatedDate: new Date(),
+      sources: [{ propName: 'propA', sourceType: MergePropertiesSourceType.Default, order: 0 }],
+    };
+
+    it('should stop checking further items once an earlier item is found to conflict', async () => {
+      const requestId = 'check-conflicts-req-3';
+      const mockSources: MergedPropertySourceDetail[] = [
+        { propName: 'propA', sourceType: MergePropertiesSourceType.Default, order: 0 },
+        { propName: 'propB', sourceType: MergePropertiesSourceType.Default, order: 1 },
+      ];
+      const conflictingElements: ConnectFileItem[] = [
+        {
+          id: 'el-conflict',
+          parentId: 'item-1',
+          origin: 'origin1',
+          propA: { value: 'value-a', propertyType: 5 },
+          propB: { value: 'value-b', propertyType: 5 },
+        },
+      ];
+
+      mockOPFSServiceFunctions.loadEstimateItems.mockResolvedValue([
+        { id: 'item-1' } as ConnectFileItem,
+        { id: 'item-2' } as ConnectFileItem,
+      ]);
+      mockOPFSServiceFunctions.loadEstimateElementsForParent.mockImplementation(
+        (estimateId: string, parentId: string) => Promise.resolve(parentId === 'item-1' ? conflictingElements : [])
+      );
+
+      const request: CheckMergePropertyConflictsRequest = { estimateId: 'estimate-1', sources: mockSources };
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.CheckMergePropertyConflicts,
+        payload: request,
+        requestId,
+      });
+
+      expect(mockOPFSServiceFunctions.loadEstimateElementsForParent).not.toHaveBeenCalledWith('estimate-1', 'item-2');
+      expect(postMessageSpy).toHaveBeenCalledWith({
+        type: DataProcessorMessageType.Success,
+        payload: { hasConflict: true },
+        requestId,
+      });
+    });
+
+    it('should propagate errors from the OPFS load without swallowing them', async () => {
+      const requestId = 'check-conflicts-req-4';
+      const loadError = new Error('Failed to load items');
+      mockOPFSServiceFunctions.loadEstimateItems.mockRejectedValue(loadError);
+
+      const request: CheckMergePropertyConflictsRequest = { estimateId: 'estimate-1', sources: [] };
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.CheckMergePropertyConflicts,
+        payload: request,
+        requestId,
+      });
+
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: DataProcessorMessageType.Error,
+          requestId,
+        })
+      );
+    });
+  });
+
+  describe('ApplyMergePropertyToExistingItems', () => {
+    beforeEach(async () => {
+      await simulateWorkerMessage({ type: DataProcessorMessageType.Init, requestId: 'init-for-apply-merge' });
+      postMessageSpy.mockClear();
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    const mockMergeProperty = {
+      id: 'merge-prop-1',
+      jobId: 'job-1',
+      name: 'Merged Property',
+      isActive: true,
+      dataType: 'StringValue',
+      activatedDate: new Date(),
+      sources: [{ propName: 'propA', sourceType: MergePropertiesSourceType.Default, order: 0 }],
+    };
+
+    it('should load items/elements itself, compute, persist, and post a success response', async () => {
+      const requestId = 'apply-merge-req-1';
+      const item = { id: 'item-1' } as ConnectFileItem;
+      const elements: ConnectFileItem[] = [
+        { id: 'el-1', parentId: 'item-1', origin: 'origin1', propA: { value: 'value-a', propertyType: 5 } },
+      ];
+
+      mockOPFSServiceFunctions.loadEstimateItems.mockResolvedValue([item]);
+      mockOPFSServiceFunctions.loadEstimateElementsForParent.mockResolvedValue(elements);
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.ApplyMergePropertyToExistingItems,
+        payload: { estimateId: 'estimate-1', mergeProperty: mockMergeProperty },
+        requestId,
+      });
+
+      expect(mockOPFSServiceFunctions.loadEstimateItems).toHaveBeenCalledWith('estimate-1');
+      expect(mockOPFSServiceFunctions.loadEstimateElementsForParent).toHaveBeenCalledWith('estimate-1', 'item-1');
+      expect(mockOPFSServiceFunctions.saveEstimateElementsForParent).toHaveBeenCalledWith('estimate-1', 'item-1', [
+        expect.objectContaining({
+          id: 'el-1',
+          [mockMergeProperty.id]: expect.objectContaining({ value: 'value-a' }),
+        }),
+      ]);
+      expect(item[mockMergeProperty.id]).toEqual(expect.objectContaining({ value: 'value-a' }));
+      expect(mockOPFSServiceFunctions.saveEstimateItems).toHaveBeenCalledWith('estimate-1', [item]);
+      expect(postMessageSpy).toHaveBeenCalledWith({
+        type: DataProcessorMessageType.Success,
+        payload: { success: true },
+        requestId,
+      });
+    });
+
+    it('should skip persisting elements for items that got no value for the merge property', async () => {
+      const requestId = 'apply-merge-req-1b';
+      const itemWithValue = { id: 'item-with-value' } as ConnectFileItem;
+      const itemWithoutValue = { id: 'item-without-value' } as ConnectFileItem;
+      const elementsByParent: Record<string, ConnectFileItem[]> = {
+        'item-with-value': [
+          { id: 'el-1', parentId: 'item-with-value', origin: 'origin1', propA: { value: 'value-a', propertyType: 5 } },
+        ],
+        'item-without-value': [{ id: 'el-2', parentId: 'item-without-value', origin: 'origin1' }],
+      };
+
+      mockOPFSServiceFunctions.loadEstimateItems.mockResolvedValue([itemWithValue, itemWithoutValue]);
+      mockOPFSServiceFunctions.loadEstimateElementsForParent.mockImplementation(
+        (estimateId: string, parentId: string) => Promise.resolve(elementsByParent[parentId])
+      );
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.ApplyMergePropertyToExistingItems,
+        payload: { estimateId: 'estimate-1', mergeProperty: mockMergeProperty },
+        requestId,
+      });
+
+      expect(mockOPFSServiceFunctions.saveEstimateElementsForParent).toHaveBeenCalledWith(
+        'estimate-1',
+        'item-with-value',
+        expect.anything()
+      );
+      expect(mockOPFSServiceFunctions.saveEstimateElementsForParent).not.toHaveBeenCalledWith(
+        'estimate-1',
+        'item-without-value',
+        expect.anything()
+      );
+      expect(postMessageSpy).toHaveBeenCalledWith({
+        type: DataProcessorMessageType.Success,
+        payload: { success: true },
+        requestId,
+      });
+    });
+
+    it('should post success:true without persisting when there are no items', async () => {
+      const requestId = 'apply-merge-req-2';
+      mockOPFSServiceFunctions.loadEstimateItems.mockResolvedValue([]);
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.ApplyMergePropertyToExistingItems,
+        payload: { estimateId: 'estimate-1', mergeProperty: mockMergeProperty },
+        requestId,
+      });
+
+      expect(mockOPFSServiceFunctions.saveEstimateElementsForParent).not.toHaveBeenCalled();
+      expect(postMessageSpy).toHaveBeenCalledWith({
+        type: DataProcessorMessageType.Success,
+        payload: { success: true },
+        requestId,
+      });
+    });
+
+    it('should post success:true without persisting when items have no elements', async () => {
+      const requestId = 'apply-merge-req-3';
+      mockOPFSServiceFunctions.loadEstimateItems.mockResolvedValue([{ id: 'item-1' }]);
+      mockOPFSServiceFunctions.loadEstimateElementsForParent.mockResolvedValue([]);
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.ApplyMergePropertyToExistingItems,
+        payload: { estimateId: 'estimate-1', mergeProperty: mockMergeProperty },
+        requestId,
+      });
+
+      expect(mockOPFSServiceFunctions.saveEstimateElementsForParent).not.toHaveBeenCalled();
+      expect(postMessageSpy).toHaveBeenCalledWith({
+        type: DataProcessorMessageType.Success,
+        payload: { success: true },
+        requestId,
+      });
+    });
+
+    it('should catch errors, log them, and post success:false rather than an Error response', async () => {
+      const requestId = 'apply-merge-req-4';
+      const loadError = new Error('Failed to load items');
+      mockOPFSServiceFunctions.loadEstimateItems.mockRejectedValue(loadError);
+
+      await simulateWorkerMessage({
+        type: DataProcessorMessageType.ApplyMergePropertyToExistingItems,
+        payload: { estimateId: 'estimate-1', mergeProperty: mockMergeProperty },
+        requestId,
+      });
+
+      expect(console.error).toHaveBeenCalledWith('Error applying merge property to existing items:', loadError);
+      expect(postMessageSpy).toHaveBeenCalledWith({
+        type: DataProcessorMessageType.Success,
+        payload: { success: false },
+        requestId,
+      });
     });
   });
 });

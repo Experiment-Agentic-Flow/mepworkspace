@@ -19,7 +19,7 @@
  */
 
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { LifeCycleService } from './services/life-cycle.service';
 import moment from 'moment';
@@ -40,6 +40,7 @@ declare let gtag: Function;
   selector: ROOT_SELECTOR,
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AppComponent implements OnInit, OnDestroy {

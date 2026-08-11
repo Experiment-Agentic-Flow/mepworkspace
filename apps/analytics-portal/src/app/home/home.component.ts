@@ -16,7 +16,7 @@
  * Trimble Inc.
  */
 
-import { Component, OnInit, HostBinding, OnDestroy } from '@angular/core';
+import { Component, OnInit, HostBinding, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CustomerRole } from '../models/customer-role';
@@ -29,6 +29,7 @@ import { CustomerFeatureType } from '../models/customer-feature-type';
   selector: 'app-home-component',
   templateUrl: 'home.component.html',
   styleUrls: ['./home.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class HomeComponent implements OnInit, OnDestroy {

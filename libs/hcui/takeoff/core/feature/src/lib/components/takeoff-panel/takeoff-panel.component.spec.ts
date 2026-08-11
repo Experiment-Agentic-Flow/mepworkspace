@@ -424,6 +424,23 @@ describe('TakeoffPanelComponent', () => {
         expect(component.committed.emit).toHaveBeenCalled();
       });
 
+      it('should emit the action but not commit when form is valid but commit was aborted', () => {
+        const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+        (takeoffPanelFacade.isMeasureLinked as any).set(false);
+        jest.spyOn(takeoffPanelFacade, 'takeoffPanelCommit');
+
+        const fixture = TestBed.createComponent(TakeoffPanelComponent);
+        const component = fixture.componentInstance;
+        jest.spyOn(component.takeoffPanelForm, 'valid', 'get').mockReturnValue(true);
+        jest.spyOn(component.committed, 'emit');
+        component.abortCommit = () => true;
+        fixture.detectChanges();
+        component.onCommitButtonClicked();
+
+        expect(takeoffPanelFacade.takeoffPanelCommit).not.toHaveBeenCalled();
+        expect(component.committed.emit).toHaveBeenCalled();
+      });
+
       it('should revalidate all fields when form is invalid', () => {
         const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
         (takeoffPanelFacade.isMeasureLinked as any).set(false);

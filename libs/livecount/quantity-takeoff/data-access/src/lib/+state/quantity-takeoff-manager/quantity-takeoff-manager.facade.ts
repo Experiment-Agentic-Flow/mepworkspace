@@ -6,7 +6,11 @@ import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selecto
 import { map, merge } from 'rxjs';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
-import { PropertyResetRequest, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  IMergeTakeoffItemsPayload,
+  PropertyResetRequest,
+  QuantityTakeoffItem,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Injectable()
 export class QuantityTakeoffManagerFacade {
@@ -65,6 +69,16 @@ export class QuantityTakeoffManagerFacade {
       map(() => ({ isSuccess: false }))
     )
   );
+  mergeTakeoffItemsResponse$ = merge(
+    this.actions$.pipe(
+      ofType(quantityTakeoffManagerAction.mergeTakeoffItemsSuccess),
+      map(() => ({ isSuccess: true }))
+    ),
+    this.actions$.pipe(
+      ofType(quantityTakeoffManagerAction.mergeTakeoffItemsFailure),
+      map(() => ({ isSuccess: false }))
+    )
+  );
 
   loadTakeoffManager$ = this.actions$.pipe(ofType(quantityTakeoffManagerAction.loadTakeoffManager));
 
@@ -111,6 +125,10 @@ export class QuantityTakeoffManagerFacade {
 
   deleteTakeoffEntries(entriesToDelete: ConnectFileItem[], updatedParents: ConnectFileItem[]) {
     this.store.dispatch(quantityTakeoffManagerAction.deleteTakeoffEntries({ entriesToDelete, updatedParents }));
+  }
+
+  mergeTakeoffItems(payload: IMergeTakeoffItemsPayload) {
+    this.store.dispatch(quantityTakeoffManagerAction.mergeTakeoffItems({ payload }));
   }
 
   handleDeleteTakeoffEntriesSignalRSuccess(transactionId: string) {

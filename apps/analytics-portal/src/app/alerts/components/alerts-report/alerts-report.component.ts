@@ -10,6 +10,7 @@ import {
   Output,
   SimpleChanges,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
@@ -31,6 +32,7 @@ import { ConfirmDeleteComponent } from './confirm-delete/confirm-delete.componen
   selector: 'app-alerts-report',
   templateUrl: './alerts-report.component.html',
   styleUrls: ['./alerts-report.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, OnChanges {

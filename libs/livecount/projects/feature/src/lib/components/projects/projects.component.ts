@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, ViewChild } from '@angular/core';
+import { Component, DestroyRef, inject, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -11,6 +11,7 @@ import { featureScopeName } from '../../transloco.scope';
   selector: 'mep-estimation-projects',
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ProjectsComponent {

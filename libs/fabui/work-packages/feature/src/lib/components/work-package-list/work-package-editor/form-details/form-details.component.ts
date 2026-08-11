@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
@@ -56,6 +56,7 @@ type DetailsFormGroup = FormGroup<{
     },
   ],
   templateUrl: './form-details.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./form-details.component.scss'],
 })
 export class WpFormDetailsComponent {
@@ -132,6 +133,11 @@ export class WpFormDetailsComponent {
           { prefix: defaults.lastPrefix ?? null, number: defaults.nextNumber ?? null },
           { emitEvent: false }
         );
+        this.valueChange.emit({
+          prefix: defaults.lastPrefix ?? null,
+          number: defaults.nextNumber ?? null,
+        });
+        this.validityChange.emit(this.form.valid);
       });
 
     // In create mode, re-fetch defaults when prefix changes to update the number
@@ -174,7 +180,16 @@ export class WpFormDetailsComponent {
       this.form.markAsPristine();
       if (!wp) {
         if (this.isCreating()) {
-          this.form.patchValue({ status: 'draft' }, { emitEvent: false });
+          this.form.patchValue(
+            {
+              prefix: null,
+              number: null,
+              description: null,
+              status: 'draft',
+              workshopId: null,
+            },
+            { emitEvent: false }
+          );
           this.validityChange.emit(this.form.valid);
         }
         return;

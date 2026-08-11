@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild } from '@angular/core';
+import { Component, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { ChangeHelper } from '@hcworkspace/ecui/utils-common';
 import { TabsComponent, TabComponent } from '../tabs/tabs.component';
@@ -11,6 +11,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
   selector: 'twineworkspace-change-history',
   templateUrl: './change-history.component.html',
   styleUrls: ['./change-history.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TabsComponent,
     TabComponent,

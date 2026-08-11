@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 
@@ -6,6 +6,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'alternates-grouping-template',
   templateUrl: './alternates-grouping-template.component.html',
   styleUrls: ['./alternates-grouping-template.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AlternatesGroupingTemplateComponent extends BaseCellTemplateComponent {

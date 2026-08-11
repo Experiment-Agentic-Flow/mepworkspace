@@ -1,0 +1,135 @@
+<div class="wp-secondary-list" *transloco="let t; prefix: 'workPackages'">
+  <dx-list
+    class="fabui-data-grid-secondary vmode--list"
+    [dataSource]="workPackagesDataSource"
+    keyExpr="id"
+    height="100%"
+    width="100%"
+    [pageLoadMode]="'scrollBottom'"
+    [selectionMode]="'single'"
+    [activeStateEnabled]="true"
+    [focusStateEnabled]="true"
+    [noDataText]="''"
+    (onSelectionChanged)="onSelectionChanged($event)"
+    (onItemClick)="onItemClick($event)"
+  >
+    <div *dxTemplate="let item of 'item'">
+      <div class="wp-item">
+        <div class="wp-item--flex-layout">
+          <div class="wp-item--container">
+            <div class="wp-color-indicator" [style.backgroundColor]="getWorkPackageColor(item)"></div>
+          </div>
+          <div class="wp-item--container wp-item--container-flex">
+            <div class="wp-content-container">
+              <div class="wp-name">
+                <div class="wp-name-text">{{ item.name }}</div>
+                <div class="wp-sub-text"></div>
+              </div>
+            </div>
+            <div class="wp-content-container wp-content-container-flex">
+              <div class="wp-due-date">
+                <modus-wc-icon
+                  name="calendar"
+                  decorative
+                  size="sm"
+                  variant="outlined"
+                  customClass="wp-due-date-icon"
+                ></modus-wc-icon>
+                <span class="wp-due-date-text" [class.past-due]="isPastDue(item.dueDate)">{{
+                  formatDate(item.dueDate)
+                }}</span>
+              </div>
+            </div>
+            <div class="wp-content-container">
+              <div class="wp-quantity">
+                <span class="wp-quantity-assemblies">{{
+                  t('secondaryList.assembliesCount', { count: item?.assemblies?.length })
+                }}</span>
+                <span class="wp-quantity-loose-parts">{{
+                  t('secondaryList.looseCount', { count: item?.looseParts?.length })
+                }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="wp-item--status-layout">
+          <modus-wc-badge size="sm" color="{{ getStatusColor(item.status) }}" variant="filled">
+            <span class="pn-txt-ellipsis">{{ getStatusLabel(item.status) }}</span>
+          </modus-wc-badge>
+        </div>
+        <div
+          class="wp-item--toolbar-layout"
+          [class.wp-item-toolbar-active]="selectedItem() && selectedItem()?.id === item.id"
+        >
+          <modus-wc-button
+            [color]="'tertiary'"
+            [size]="'sm'"
+            [shape]="'square'"
+            [variant]="'borderless'"
+            [title]="t('actions.focus')"
+            (buttonClick)="onFocusClick(item)"
+          >
+            <modus-wc-icon [name]="'expand'" size="sm"></modus-wc-icon>
+          </modus-wc-button>
+          <modus-wc-button
+            [color]="'tertiary'"
+            [size]="'sm'"
+            [shape]="'square'"
+            [variant]="'borderless'"
+            [title]="t('actions.edit')"
+            (buttonClick)="onEditClick(item)"
+          >
+            <modus-wc-icon [name]="'pencil'" size="sm"></modus-wc-icon>
+          </modus-wc-button>
+          <modus-wc-button
+            [color]="'danger'"
+            [size]="'sm'"
+            [shape]="'square'"
+            [variant]="'borderless'"
+            [title]="t('actions.delete')"
+            (buttonClick)="onDeleteClick(item)"
+          >
+            <modus-wc-icon [name]="'delete'" decorative size="sm"></modus-wc-icon>
+          </modus-wc-button>
+        </div>
+      </div>
+      <div class="wp-assemblies" [class.wp-assemblies-active]="selectedItem() && selectedItem()?.id === item.id">
+        <div class="wp-assemblies--flex-layout">
+          <div class="wp-assemblies--header">{{ t('secondaryList.assemblies') }}</div>
+          <div class="wp-assemblies--divider"></div>
+          <div class="wp-assemblies--list">
+            <!-- assemblies... -->
+          </div>
+          <div class="wp-assemblies--header">{{ t('secondaryList.loose') }}</div>
+          <div class="wp-assemblies--divider"></div>
+          <div class="wp-assemblies--loose">
+            <!-- loose... -->
+          </div>
+          <div class="wp-assemblies--footer">
+            <!-- footer/actions... -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </dx-list>
+
+  @if (error() && totalCount() === 0) {
+    <div class="error-state-overlay">
+      <h3>{{ t('errorState.title') }}</h3>
+      <p>{{ error() }}</p>
+      <modus-wc-button color="primary" size="md" (buttonClick)="onRetryClick()">
+        {{ t('errorState.retry') }}
+      </modus-wc-button>
+    </div>
+  }
+
+  @if (!loading() && !error() && totalCount() === 0) {
+    <div class="empty-state-overlay">
+      <h3>{{ t('emptyState.title') }}</h3>
+      <p>{{ t('emptyState.subtitle') }}</p>
+      <modus-wc-button color="primary" size="md" (buttonClick)="onCreateClick()">
+        {{ t('page.newButton') }}
+      </modus-wc-button>
+    </div>
+  }
+</div>

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import {
   DEFAULT_IMAGE,
   DownloadsPopupContentType,
@@ -17,6 +17,7 @@ import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/
   selector: 'mep-downloads-files',
   templateUrl: './downloads-files.component.html',
   styleUrl: './downloads-files.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DownloadsFilesComponent {

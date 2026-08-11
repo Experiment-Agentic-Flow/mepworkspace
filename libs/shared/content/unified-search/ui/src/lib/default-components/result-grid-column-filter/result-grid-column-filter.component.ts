@@ -1,4 +1,12 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 import { Position } from 'devextreme/common';
 import { Guid } from 'guid-typescript';
@@ -8,6 +16,7 @@ import { Observable } from 'rxjs';
   selector: 'mep-results-grid-column-filter',
   templateUrl: './result-grid-column-filter.component.html',
   styleUrl: './result-grid-column-filter.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ResultsGridColumnFilterComponent implements OnChanges {

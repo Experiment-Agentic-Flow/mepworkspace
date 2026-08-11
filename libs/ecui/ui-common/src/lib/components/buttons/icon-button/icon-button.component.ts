@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges, input } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, input, ChangeDetectionStrategy } from '@angular/core';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { KeyboardEventKey } from '../../common/keyboard';
 import { BaseButton } from '../base-button';
@@ -27,6 +27,7 @@ class RenderState {
   selector: 'icon-button',
   templateUrl: './icon-button.component.html',
   styleUrls: ['./icon-button.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass, NgStyle, DxTooltipModule],
 })
 export class IconButtonComponent extends BaseButton implements OnChanges {

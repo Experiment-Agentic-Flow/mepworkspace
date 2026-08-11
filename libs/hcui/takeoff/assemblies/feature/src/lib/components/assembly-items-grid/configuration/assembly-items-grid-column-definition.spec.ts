@@ -30,7 +30,7 @@ describe('AssemblyItemsGridDefinition', () => {
         expected: {
           alignment: 'left',
           allowEditing: false,
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
           allowReordering: false,
           dataField: 'itemDescription',
@@ -42,7 +42,7 @@ describe('AssemblyItemsGridDefinition', () => {
         expected: {
           alignment: 'left',
           allowEditing: false,
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
           allowReordering: false,
           dataField: 'size',
@@ -54,7 +54,7 @@ describe('AssemblyItemsGridDefinition', () => {
         expected: {
           alignment: 'left',
           allowEditing: true,
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
           allowReordering: false,
           dataField: 'calculationBase',
@@ -66,7 +66,7 @@ describe('AssemblyItemsGridDefinition', () => {
         expected: {
           alignment: 'right',
           allowEditing: true,
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
           allowReordering: false,
           dataField: 'quantity',
@@ -86,7 +86,7 @@ describe('AssemblyItemsGridDefinition', () => {
         expected: {
           alignment: 'right',
           allowEditing: true,
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
           allowReordering: false,
           dataField: 'frequency',
@@ -107,7 +107,7 @@ describe('AssemblyItemsGridDefinition', () => {
         expected: {
           alignment: 'right',
           allowEditing: false,
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
           allowReordering: false,
           cellTemplate: 'precisionOneCell',

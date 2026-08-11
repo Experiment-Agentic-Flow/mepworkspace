@@ -1,4 +1,10 @@
-import { ChangeDetectorRef, Component, getDebugNode, provideZoneChangeDetection } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  getDebugNode,
+  provideZoneChangeDetection,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { AlternateItemsFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { AlternateDialogComponent } from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
@@ -18,6 +24,7 @@ validateDevExtremeLicense();
     <dxi-data-grid-column dataField="itemDescription" cellTemplate="summaryDescriptionTemplate"></dxi-data-grid-column>
     <mep-summary-description-template></mep-summary-description-template>
   </dx-data-grid>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class WrapperComponent {

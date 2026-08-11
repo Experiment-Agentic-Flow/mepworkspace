@@ -1,4 +1,6 @@
 export interface BidBreakdownView {
+  id: string;
+  parentId?: string | null;
   description: string;
   totalCost: number;
   totalPerQty: number;
@@ -22,10 +24,11 @@ export interface BidBreakdownView {
   materialPerQty: number;
   totalLaborPerQty: number;
   equipmentPerQty: number;
-  genExpPerQty: number;
-  subcontractorsPerQty: number;
+  generalExpensesPerQty: number;
+  subContractorsPerQty: number;
   quotesPerQty: number;
   overheadPerQty: number;
   markupPerQty: number;
   adjustmentsPerQty: number;
+  laborFactPerQty: number;
 }

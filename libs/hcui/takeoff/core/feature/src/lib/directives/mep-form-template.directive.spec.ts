@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MEPFormTemplateDirective } from './mep-form-template.directive';
 
 @Component({
   template: ` <div *mepFormTemplate="let data of 'test'"></div> `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class WrapperComponent {}

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Category } from '@hcworkspace/vendorweb3d/homepage/model';
 import { DEFAULT_IMAGE, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 
@@ -6,6 +6,7 @@ import { DEFAULT_IMAGE, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/
   selector: 'mep-categories-item',
   templateUrl: './categories-item.component.html',
   styleUrl: './categories-item.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CategoriesItemComponent {

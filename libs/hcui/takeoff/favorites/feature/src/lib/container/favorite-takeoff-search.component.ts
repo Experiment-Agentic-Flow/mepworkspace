@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
@@ -13,6 +13,7 @@ import { TakeoffFavoritesFeatureStateServiceInterface } from '../application-ser
   selector: 'mep-favorite-takeoff',
   templateUrl: './favorite-takeoff-search.component.html',
   styleUrls: ['./favorite-takeoff-search.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {

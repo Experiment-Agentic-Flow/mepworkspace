@@ -5,15 +5,17 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  overflow: visible !important;
 
   .merge-takeoff-items-body {
     font-size: $font-size-14;
     font-family: $primary-font;
-    color: $col_neutral_gray_9;
+    color: $col_neutral_gray_8;
+    overflow: visible !important;
 
     .merge-takeoff-items-into-label {
       display: block;
-      margin-bottom: 8px;
+      margin-bottom: 16px;
       font-weight: 700;
       line-height: 18px;
       letter-spacing: 0.15px;
@@ -30,17 +32,90 @@
     .merge-option-container {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 16px;
     }
 
     .merge-radio-option {
       display: flex;
-      align-items: center;
       gap: 8px;
     }
-    
+
+    .existing-item-option,
+    .new-item-option {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 432px;
+      height: 86px;
+    }
+
     .radio-label-text {
       margin: 0;
+      line-height: 21px;
+    }
+
+    .new-item-fields {
+      display: flex;
+      gap: 8px;
+      margin-left: 20px;
+
+      .new-item-field {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .new-item-description-field {
+        flex: 0 0 268px;
+      }
+
+      .field-label {
+        margin: 0;
+        font-weight: 700;
+        line-height: 18px;
+        letter-spacing: 0.15px;
+        font-size: $font-size-12;
+      }
+
+      .new-item-description-input {
+        height: 32px;
+        padding: 7px 8px;
+        font-size: $font-size-12;
+        background-color: $col_neutral_white;
+        border: 1px solid $col_neutral_gray_1;
+        border-radius: 4px;
+        outline: none;
+
+        &:disabled {
+          color: $col_neutral_gray_1;
+        }
+
+        &:not(:disabled) {
+          border: 1px solid $col_neutral_gray_6;
+        }
+
+        &:focus {
+          border: 2px solid $col_blue;
+        }
+      }
+
+      .new-item-type-field {
+        ::ng-deep dx-select-box.dx-texteditor.dx-editor-outlined {
+          width: 120px;
+          height: 32px;
+          border: 1px solid $col_neutral_gray_1;
+          border-radius: 4px;
+          outline: none;
+
+          &:not(.dx-state-disabled) {
+            border: 1px solid $col_neutral_gray_6;
+          }
+
+          &.dx-state-focused {
+            border-bottom: 2px solid $col_blue;
+          }
+        }
+      }
     }
   }
 
@@ -60,19 +135,37 @@
   }
 }
 
-.merge-into-select-box {
-  width: 396px;
-  margin-left: 20px;
+.existing-item-option {
+  ::ng-deep dx-select-box.dx-texteditor.dx-editor-outlined {
+    width: 396px;
+    height: 32px;
+    margin-left: 20px;
+    border-radius: 4px !important;
+    outline: none;
+
+    .dx-texteditor-container {
+      border: none !important;
+    }
+
+    &:not(.dx-state-disabled) {
+      border: 1px solid $col_neutral_gray_6;
+    }
+
+    &.dx-state-focused {
+      border-bottom: 2px solid $col_blue;
+    }
+  }
 
   ::ng-deep .dx-dropdowneditor-field-template-wrapper {
     min-width: 0;
   }
 
-  .selected-field {
+  ::ng-deep .selected-field {
     overflow: hidden;
+    pointer-events: none;
   }
 
-  .dx-texteditor-input {
+  ::ng-deep .dx-texteditor-input {
     overflow: hidden;
     white-space: nowrap;
     font-style: normal;
@@ -88,20 +181,17 @@
 }
 
 ::ng-deep .merge-into-select-dropdown {
-
   .dx-popup-normal {
-    padding: 8px 0px !important;
+    padding: 8px 0px;
   }
 
   .dx-list-item {
-
     .dx-item-content,
     .dx-list-item-content {
       padding: 8px !important;
     }
 
     &.dx-list-item-selected {
-      
       .dx-item-content,
       .dx-list-item-content {
         background-color: $col_blue_pale;
@@ -118,7 +208,7 @@
 
     &.dx-list-item-selected:hover,
     &.dx-list-item-selected.dx-state-hover {
-      background-color: $col_blue_pale !important;
+      background-color: $col_blue_pale;
     }
   }
 
@@ -151,6 +241,20 @@
       width: 16px;
       height: 16px;
       font-size: 16px;
+    }
+  }
+}
+
+::ng-deep .new-item-type-select-dropdown {
+  .dx-overlay-content {
+    max-height: 250px !important;
+    padding: 4px;
+  }
+
+  .dx-list-item.dx-list-item-selected {
+    .dx-item-content,
+    .dx-list-item-content {
+      background-color: $col_blue_pale;
     }
   }
 }

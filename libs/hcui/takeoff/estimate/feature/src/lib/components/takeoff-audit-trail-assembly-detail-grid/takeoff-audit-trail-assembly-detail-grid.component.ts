@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { cloneDeep } from 'lodash';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -11,6 +11,7 @@ import { TakeoffAuditTrailAssemblyDetailGridConfig } from './configuration/takeo
   templateUrl: './takeoff-audit-trail-assembly-detail-grid.component.html',
   styleUrl: './takeoff-audit-trail-assembly-detail-grid.component.scss',
   providers: [TakeoffAuditTrailAssemblyDetailGridColumnDefinition, TakeoffAuditTrailAssemblyDetailGridConfig],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnDestroy {

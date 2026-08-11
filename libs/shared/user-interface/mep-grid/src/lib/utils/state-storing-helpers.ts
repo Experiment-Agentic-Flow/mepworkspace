@@ -37,6 +37,7 @@ export function createCustomSave(options: GridStateStoringOptions) {
         visibleIndex: col.visibleIndex,
         visible: col.visible,
         width: col.width,
+        ...(col.groupIndex !== undefined && { groupIndex: col.groupIndex }),
       }));
     }
 

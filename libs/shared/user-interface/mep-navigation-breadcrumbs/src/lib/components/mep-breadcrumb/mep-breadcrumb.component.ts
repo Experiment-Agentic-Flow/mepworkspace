@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { Breadcrumb } from './breadcrumb.model';
 import { Router } from '@angular/router';
 @Component({
   selector: 'mep-breadcrumb',
   templateUrl: './mep-breadcrumb.component.html',
   styleUrls: ['./mep-breadcrumb.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class MepBreadcrumbComponent {

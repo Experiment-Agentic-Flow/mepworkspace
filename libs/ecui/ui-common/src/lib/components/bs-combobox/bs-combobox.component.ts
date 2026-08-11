@@ -10,6 +10,7 @@ import {
   OnInit,
   OnChanges,
   AfterContentChecked,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { BaseDropdown } from '../bs-dropdown/base-dropdown/base-dropdown';
 import { BsBaseItem } from '../bs-dropdown/base-dropdown/bs-base-item';
@@ -26,6 +27,7 @@ import { TextInputErrorComponent } from '../textinput/text-input-error/textinput
   selector: 'bs-combo-box',
   templateUrl: './bs-combobox.component.html',
   styleUrls: ['./../bs-dropdown/base-dropdown/base-dropdown.css', './bs-combobox.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass, NgTemplateOutlet, TextInputErrorComponent],
 })
 export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChanges, AfterContentChecked {

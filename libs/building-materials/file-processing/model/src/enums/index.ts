@@ -9,3 +9,4 @@ export * from './mapping-origin.enum';
 export * from './mapping-step-status.enum';
 export * from './toast-notification-type.enum';
 export * from './comparison-product-status.enum';
+export * from './comparison-anomaly-label.enum';

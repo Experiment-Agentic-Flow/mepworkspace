@@ -2,11 +2,13 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'dx-drop-down-box',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxDropDownBoxTestDoubleComponent {
@@ -17,6 +19,8 @@ export class DxDropDownBoxTestDoubleComponent {
 @Component({
   selector: 'dx-drop-down-button',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxDropDownButtonTestDoubleComponent {

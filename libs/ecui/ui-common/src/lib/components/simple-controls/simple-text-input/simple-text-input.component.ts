@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, Input, ViewChild, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { TextInputOnInputValidatorDirective } from '@hcworkspace/ecui/utils-common';
 import { TextInputOnChangeValidatorDirective } from '@hcworkspace/ecui/utils-common';
@@ -13,6 +13,7 @@ import { TextInputOnChangeValidatorDirective } from '@hcworkspace/ecui/utils-com
   selector: 'simple-text-input',
   templateUrl: './simple-text-input.component.html',
   styleUrls: ['./simple-text-input.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TextInputOnInputValidatorDirective, TextInputOnChangeValidatorDirective],
 })
 export class SimpleTextInputComponent {

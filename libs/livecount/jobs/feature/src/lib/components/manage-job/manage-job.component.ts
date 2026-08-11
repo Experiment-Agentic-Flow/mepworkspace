@@ -9,6 +9,7 @@ import {
   ViewChild,
   computed,
   inject,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
@@ -31,6 +32,7 @@ import { EstimationStatusTypes } from '../../containers/jobs/configuration/proje
   selector: 'mep-manage-job',
   templateUrl: './manage-job.component.html',
   styleUrls: ['./manage-job.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ManageJobComponent implements OnInit {

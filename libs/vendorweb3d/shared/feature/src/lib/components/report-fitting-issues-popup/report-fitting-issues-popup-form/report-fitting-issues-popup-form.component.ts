@@ -1,4 +1,13 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ChallengeService, Vendorweb3dFittingIssuesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { IssueTypesList, ReportFittingIssueProductInfo } from '@hcworkspace/vendorweb3d/shared/model';
@@ -7,6 +16,7 @@ import { IssueTypesList, ReportFittingIssueProductInfo } from '@hcworkspace/vend
   selector: 'mep-report-fitting-issues-popup-form',
   templateUrl: './report-fitting-issues-popup-form.component.html',
   styleUrl: './report-fitting-issues-popup-form.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ReportFittingIssuesPopupFormComponent implements OnInit {

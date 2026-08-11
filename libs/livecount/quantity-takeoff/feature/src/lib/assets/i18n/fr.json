@@ -98,8 +98,13 @@
     "existingItem": "Élément existant",
     "selectAnItem": "Sélectionner un élément",
     "customItem": "Élément personnalisé",
+    "newItem": "Nouvel élément",
+    "newItemDescriptionLabel": "Description",
+    "newItemTypeLabel": "Taper",
     "cancel": "Annuler",
-    "merge": "Fusionner"
+    "merge": "Fusionner",
+    "mergeSuccess": "Éléments de métré fusionnés avec succès",
+    "mergeFailure": "Échec de la fusion des éléments de métré"
   },
   "deleteTakeoff": {
     "deleteEnabled": "Supprimer les composantes ou éléments",
@@ -146,6 +151,15 @@
   },
   "mergeProperties": {
     "saveSuccessful": "La propriété fusionnée a été ajoutée avec succès",
-    "saveFailed": "Échec de l'ajout de la propriété fusionnée"
+    "saveFailed": "Échec de l'ajout de la propriété fusionnée",
+    "conflict": {
+      "title": "Conflit de fusion de données",
+      "descriptionLine1": "Les propriétés à fusionner contiennent des données en conflit.",
+      "descriptionLine2": "Définissez l'ordre de priorité pour déterminer les données à conserver (la priorité la plus élevée l'emporte).",
+      "priorityHeader": "Priorité",
+      "propertiesHeader": "Propriétés",
+      "cancel": "Annuler",
+      "confirmMerge": "Confirmer & fusionner"
+    }
   }
 }

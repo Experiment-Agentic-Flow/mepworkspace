@@ -2411,13 +2411,10 @@
         "itemCaption": "nl - Equipment",
         "panelTitle": "nl - Equipment"
       },
-      "userRates": {
-        "itemCaption": "nl - Custom Rates",
-        "panelTitle": "nl - Custom Rate Column Settings"
-      },
-      "baseRates": {
-        "itemCaption": "nl - Base Rates",
-        "panelTitle": "nl - Base Rates"
+      "columnProperties": {
+        "itemCaption": "nl - Column Properties",
+        "panelTitle": "nl - Column Properties",
+        "emptyState": "nl - Select a Base Rate or Custom Rate column to manage its properties"
       }
     },
     "fieldNames": {

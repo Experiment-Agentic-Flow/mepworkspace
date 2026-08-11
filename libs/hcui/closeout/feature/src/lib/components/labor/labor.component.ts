@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { CloseoutFacade, LaborPayloadModel, LaborSection } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable } from 'rxjs';
@@ -11,6 +11,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   selector: 'mep-labor',
   templateUrl: './labor.component.html',
   styleUrls: ['./labor.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class LaborComponent implements OnInit, OnDestroy {

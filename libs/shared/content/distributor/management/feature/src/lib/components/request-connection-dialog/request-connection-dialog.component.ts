@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subject, take } from 'rxjs';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -11,6 +11,7 @@ import { SearchedDistributor } from '@hcworkspace/shared/content/distributor/man
   selector: 'mep-request-connection-dialog',
   templateUrl: './request-connection-dialog.component.html',
   styleUrls: ['./request-connection-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class RequestConnectionDialogComponent implements OnInit, OnDestroy {

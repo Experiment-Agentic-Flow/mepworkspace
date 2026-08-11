@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -23,6 +23,7 @@ import { ContactsPanelComponent } from '../contacts-panel/contacts-panel.compone
   selector: 'mep-contacts',
   templateUrl: './contacts.component.html',
   styleUrls: ['./contacts.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDestroy {

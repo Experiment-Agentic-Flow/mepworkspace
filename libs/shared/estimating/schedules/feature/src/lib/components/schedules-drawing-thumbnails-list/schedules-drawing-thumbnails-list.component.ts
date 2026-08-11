@@ -1,4 +1,4 @@
-import { Component, effect, EventEmitter, Output, ViewChild } from '@angular/core';
+import { Component, effect, EventEmitter, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxListComponent, DxListModule } from 'devextreme-angular';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -16,6 +16,7 @@ import { TranslocoModule } from '@jsverse/transloco';
   styleUrls: ['./schedules-drawing-thumbnails-list.component.scss'],
   imports: [DxListModule, CommonModule, TranslocoModule],
   providers: [],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class SchedulesDrawingThumbnailsListComponent {

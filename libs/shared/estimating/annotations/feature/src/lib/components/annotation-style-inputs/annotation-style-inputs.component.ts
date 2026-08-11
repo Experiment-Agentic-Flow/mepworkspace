@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -25,6 +25,7 @@ import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
   selector: 'mep-annotation-style-inputs',
   templateUrl: './annotation-style-inputs.component.html',
   styleUrls: ['./annotation-style-inputs.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit {

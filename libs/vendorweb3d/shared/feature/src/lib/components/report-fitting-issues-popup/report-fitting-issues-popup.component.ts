@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { PopupResponse, PopupType, ReportFittingIssueProductInfo } from '@hcworkspace/vendorweb3d/shared/model';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { Vendorweb3dFittingIssuesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -8,6 +8,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-report-fitting-issues-popup',
   templateUrl: './report-fitting-issues-popup.component.html',
   styleUrl: './report-fitting-issues-popup.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ReportFittingIssuesPopupComponent implements OnInit, OnDestroy {

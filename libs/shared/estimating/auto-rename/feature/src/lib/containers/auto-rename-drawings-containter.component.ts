@@ -1,4 +1,4 @@
-import { Component, effect, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
+import { Component, effect, OnDestroy, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AutoRenameDrawingsContainerFacade,
@@ -16,6 +16,7 @@ import { map } from 'rxjs/operators';
   templateUrl: './auto-rename-drawings-container.component.html',
   styleUrls: ['./auto-rename-drawings-container.component.scss'],
   providers: [AutoRenameDrawingsContainerFacade, AutoRenameSnapshotSelectionPanelFacade],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AutoRenameDrawingsContainerComponent implements OnDestroy {

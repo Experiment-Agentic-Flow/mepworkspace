@@ -10,6 +10,7 @@ import {
   inject,
   signal,
   untracked,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -41,6 +42,7 @@ import { EVENT_ED_PD_EDITOR } from '../../../../../data-access/src/lib/common.co
   templateUrl: './device.component.html',
   styleUrl: './device.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     provideTranslocoScope({
       scope: 'common',

@@ -1,7 +1,7 @@
 import { cloneDeep } from 'lodash';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CloseoutFacade, EquipmentPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { diff } from 'deep-object-diff';
 import { map, take } from 'rxjs/operators';
@@ -14,6 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   selector: 'mep-estimate-closeout-rental-equipment',
   templateUrl: './estimate-closeout-rental-equipment.component.html',
   styleUrls: ['./estimate-closeout-rental-equipment.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestroy {

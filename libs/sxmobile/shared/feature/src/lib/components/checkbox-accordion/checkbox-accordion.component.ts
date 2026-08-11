@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FacetsItem, FilterConfig } from '@hcworkspace/sxmobile/projects/model';
 
 @Component({
   selector: 'mep-checkbox-accordion',
   templateUrl: './checkbox-accordion.component.html',
   styleUrl: './checkbox-accordion.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CheckboxAccordionComponent {

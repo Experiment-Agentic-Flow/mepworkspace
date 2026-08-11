@@ -1,4 +1,13 @@
-import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnChanges,
+  OnDestroy,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ColorPickerInputComponent } from '../color-picker-input/color-picker-input.component';
@@ -8,6 +17,7 @@ import { ColorPickerInputComponent } from '../color-picker-input/color-picker-in
   templateUrl: './overlay-canvas-controls.component.html',
   styleUrls: ['./overlay-canvas-controls.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [FormsModule, TranslocoModule, ColorPickerInputComponent],
 })
 export class OverlayCanvasControlsComponent implements OnChanges, OnDestroy {

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, OnDestroy, OnInit, Output, computed } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, computed, ChangeDetectionStrategy } from '@angular/core';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import {
@@ -36,6 +36,7 @@ import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
     HcuiTakeoffEstimateUiModule,
     HcuiTakeoffCustomItemsFeatureModule,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class AssemblyItemSearchComponent implements OnInit, OnDestroy {

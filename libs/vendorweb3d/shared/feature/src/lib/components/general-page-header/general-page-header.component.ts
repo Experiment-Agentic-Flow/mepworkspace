@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { PopupControlService } from '../../services/popup/popup-control.service';
@@ -9,6 +9,7 @@ import { UserAccessLevelFacade, Vendorweb3dDownloadFilesFacade } from '@hcworksp
   selector: 'mep-general-page-header',
   templateUrl: './general-page-header.component.html',
   styleUrl: './general-page-header.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class GeneralPageHeaderComponent implements OnInit, OnDestroy {

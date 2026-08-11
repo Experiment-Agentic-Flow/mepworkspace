@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import {
   ConnectFileOrFolderItem,
   Drawing,
@@ -15,6 +15,7 @@ import { TranslocoService } from '@jsverse/transloco';
   templateUrl: './compare-drawings-list.component.html',
   styleUrls: ['./compare-drawings-list.component.scss'],
   providers: [CompareDrawingsListGridConfig],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CompareDrawingsListComponent implements OnInit, OnDestroy {

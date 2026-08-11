@@ -8,6 +8,7 @@ import {
   Output,
   SimpleChanges,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import {
   DEFAULT_IMAGE,
@@ -25,6 +26,7 @@ import { RowClickEvent } from 'devextreme/ui/data_grid';
   selector: 'mep-product-popup-files',
   templateUrl: './product-popup-files.component.html',
   styleUrl: './product-popup-files.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges {

@@ -5,7 +5,8 @@ import { Observable } from 'rxjs';
 export abstract class AssembliesTakeoffApi {
   abstract getAssembly(estimateId: string, lineId: string): Observable<AssemblyView>;
 
-  abstract calculateLengthCountAssemblyPriceLabor(
+  abstract calculateAssembly(
+    estimateId: string,
     assemblyLength: number,
     assemblyCount: number,
     assemblyItems: any[]

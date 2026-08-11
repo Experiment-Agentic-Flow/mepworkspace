@@ -23,4 +23,12 @@
   >
     Unchanged: {{ summary()?.unchangedProducts | number: '1.0-0' }}
   </button>
+  <button
+    class="summary-tag critical-tag"
+    [class.active]="isCriticalFilterActive()"
+    (click)="onStatusClick(ComparisonProductStatus.Critical)"
+  >
+    <modus-wc-icon name="warning_circle" size="xs"></modus-wc-icon>
+    Critical: {{ summary()?.criticalProducts | number: '1.0-0' }}
+  </button>
 </div>

@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, Output, ChangeDetectionStrategy } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 
 @Component({
   selector: 'mep-autocount-review-on-drawing',
   templateUrl: './autocount-review-on-drawing.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AutocountReviewOnDrawingComponent implements OnDestroy {

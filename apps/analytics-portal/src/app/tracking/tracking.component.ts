@@ -16,7 +16,7 @@
  */
 
 import { DOCUMENT } from '@angular/common';
-import { Component, ElementRef, Inject, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, Inject, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { environment } from '../../../src/environments/environment';
 import { StateService } from '../services/state.service';
 
@@ -24,6 +24,7 @@ import { StateService } from '../services/state.service';
   selector: 'app-tracking',
   templateUrl: './tracking.component.html',
   styleUrls: ['./tracking.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class TrackingComponent implements OnInit {

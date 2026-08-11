@@ -12,6 +12,7 @@ import {
   signal,
   ViewChildren,
   QueryList,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Formula, FormulaResult, FormulaTools, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
@@ -67,6 +68,7 @@ export enum TakeoffCalculatorStatus {
   selector: 'twineworkspace-takeoff-calculator',
   templateUrl: './takeoff-calculator.component.html',
   styleUrls: ['./takeoff-calculator.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, OnInit {
@@ -356,7 +358,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     // Get total quantity for all passes, use the takeoff unit of the estimate item if any
     const total = this.passTable.getTotal(
       this.takeoffCalculatorEstimateItem?.takeoffUnit ?? '',
-      (value: number, fromUnit: string, toUnit: string) => this.unitRepository.doUnitConversion(value, fromUnit, toUnit)
+      this.totalUnitConversion
     );
     this.takeoffQuantityLogic.setValueDirect(total);
 
@@ -1816,12 +1818,18 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       // Get total quantity for all passes, use the takeoff unit of the estimate item if any
       const total = this.passTable.getTotal(
         this.takeoffCalculatorEstimateItem?.takeoffUnit ?? '',
-        (value: number, fromUnit: string, toUnit: string) =>
-          this.unitRepository.doUnitConversion(value, fromUnit, toUnit)
+        this.totalUnitConversion
       );
       this.takeoffQuantityLogic.setValueDirect(total);
     }
   }
+
+  // A unitless item (empty takeoff unit) has no dimensional unit to convert pass results into;
+  // its takeoff quantity simply accumulates the raw pass values. Handle that here, at the
+  // caller, so the general-purpose unitRepository.doUnitConversion keeps pure conversion
+  // semantics (converting a dimensioned unit into "no unit" is correctly not convertible there).
+  private readonly totalUnitConversion = (value: number, fromUnit: string, toUnit: string): number =>
+    toUnit ? this.unitRepository.doUnitConversion(value, fromUnit, toUnit) : value;
 
   setupCalcControlsFromPass(pass: Pass) {
     this.calculationResultLabel = pass.type === PassType.Edit ? this.enteredValueLabel : this.quantityResultLabel;

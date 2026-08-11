@@ -25,8 +25,8 @@ export class BidBreakdownGridConfig {
   private readonly router = inject(Router);
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
 
-  private readonly bidBreakdownUnitPricingEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_BidBreakdown_UnitPricing
+  private readonly bidBreakdownEditSettingsPhase2Enabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_EditBidBreakdownSettings_Phase2
   );
 
   getDefaultView(): View {
@@ -80,6 +80,9 @@ export class BidBreakdownGridConfig {
     if (customLoad && customSave) {
       options.stateStoring = { enabled: true, type: 'custom', customLoad, customSave };
     }
+
+    options.masterDetail = { enabled: true, template: 'bidBreakdownItemGridTemplate' };
+    options.keyExpr = 'id';
     return options;
   }
 
@@ -87,9 +90,11 @@ export class BidBreakdownGridConfig {
     const columns = this.columnDefinitions.getColumns();
     const numericColumns = columns.filter((column) => column.dataField && column.dataType === 'number');
 
-    const summaryItems = [...this.buildSummaryRow('totals', numericColumns, currencySymbol)];
+    const phase2Enabled = this.bidBreakdownEditSettingsPhase2Enabled();
+    const totalsRowKey = phase2Enabled ? 'revisedTotals' : 'totals';
+    const summaryItems = [...this.buildSummaryRow(totalsRowKey, numericColumns, currencySymbol)];
 
-    if (this.bidBreakdownUnitPricingEnabled()) {
+    if (phase2Enabled) {
       summaryItems.push(...this.buildSummaryRow('remainder', numericColumns, currencySymbol));
       summaryItems.push(...this.buildSummaryRow('finalPrice', numericColumns, currencySymbol));
     }
@@ -97,7 +102,7 @@ export class BidBreakdownGridConfig {
   }
 
   private buildSummaryRow(
-    summaryRowKey: 'totals' | 'remainder' | 'finalPrice',
+    summaryRowKey: 'totals' | 'revisedTotals' | 'remainder' | 'finalPrice',
     numericColumns: MEPColumnOptions[],
     currencySymbol: string
   ) {

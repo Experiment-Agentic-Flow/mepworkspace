@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@jsverse/transloco';
 import { DxListModule, DxTooltipModule } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
@@ -15,6 +15,7 @@ import { ItemClickEvent } from 'devextreme/ui/list';
   styleUrls: ['./typical-selection-base.component.scss'],
   standalone: true,
   imports: [DxListModule, DxTooltipModule, TranslocoDirective, TranslocoModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable } from 'rxjs';
 import {
@@ -16,6 +16,7 @@ defineCustomElements();
   imports: [CommonModule, FormsModule, TranslocoDirective],
   templateUrl: './cable-sheathed-cpc.component.html',
   styleUrls: ['./cable-sheathed-cpc.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CableSheathedCpcComponent {

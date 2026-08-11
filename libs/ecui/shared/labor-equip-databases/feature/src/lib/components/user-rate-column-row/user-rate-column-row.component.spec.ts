@@ -1,8 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { LabEqUserRateColumnRowComponent } from './user-rate-column-row.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StoreModule, Store } from '@ngrx/store';
-import { UiCommonModule, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { BaseRateColumnRow } from '../../containers/labeqratetable/base-rate-column-row';
 import { UserRateColumnRow } from '../../containers/labeqratetable/user-rate-column-row';
 import {
@@ -172,44 +174,6 @@ describe('LabEqUserRateColumnRowComponent', () => {
 
       expect(component.userRateColumnRow).toBe(parentOwnedRow);
       expect(emitSpy).toHaveBeenCalledWith(expect.objectContaining({ row: parentOwnedRow }));
-    });
-  });
-
-  describe('onExpandOrCollapseRowKeypress', () => {
-    it('should not call stopPropagation or preventDefault when a non-space key is pressed', () => {
-      const stopPropSpy = jest.fn();
-      const preventDefaultSpy = jest.fn();
-
-      component.onExpandOrCollapseRowKeypress({
-        key: KeyboardEventKey.ArrowUp,
-        stopPropagation: stopPropSpy,
-        preventDefault: preventDefaultSpy,
-      } as unknown as KeyboardEvent);
-      expect(component.userRateColumnRow.isExpanded).toBeFalsy();
-      expect(stopPropSpy).not.toHaveBeenCalled();
-      expect(preventDefaultSpy).not.toHaveBeenCalled();
-    });
-
-    it('should call stopPropagation and preventDefault when Space key is pressed', () => {
-      const stopPropSpy = jest.fn();
-      const preventDefaultSpy = jest.fn();
-
-      component.onExpandOrCollapseRowKeypress({
-        key: KeyboardEventKey.Space,
-        stopPropagation: stopPropSpy,
-        preventDefault: preventDefaultSpy,
-      } as unknown as KeyboardEvent);
-      expect(stopPropSpy).toHaveBeenCalledTimes(1);
-      expect(preventDefaultSpy).toHaveBeenCalledTimes(1);
-      expect(component.userRateColumnRow.isExpanded).toBeFalsy();
-    });
-
-    it('should toggle isExpanded when expandOrCollapseRow is called', () => {
-      expect(component.userRateColumnRow.isExpanded).toBeFalsy();
-      component.expandOrCollapseRow();
-      expect(component.userRateColumnRow.isExpanded).toBe(true);
-      component.expandOrCollapseRow();
-      expect(component.userRateColumnRow.isExpanded).toBe(false);
     });
   });
 
@@ -461,6 +425,41 @@ describe('LabEqUserRateColumnRowComponent', () => {
   });
 
   describe('columnPercentChanged', () => {
+    it('should render the percentage input for Percent columns and hide it for Amount columns', () => {
+      // Arrange
+      const emitSpy = jest.spyOn(component.rowUpdated, 'emit');
+      component.userRateColumnRow.userRateColumn.valueType = LabEqUserRateColumnType.Percent;
+      component.selectedType = component.customRateColumnValueType[1];
+      fixture.detectChanges();
+
+      // Act
+      const percentInput = fixture.debugElement
+        .queryAll(By.directive(TextInputComponent))
+        .find(
+          (input) => input.componentInstance.id === component.percentRateInputPrefix + component.userRateColumnRow.id
+        );
+      expect(percentInput).toBeTruthy();
+      percentInput.componentInstance.textInput.value = '20';
+      percentInput.componentInstance.editingComplete.emit(true);
+
+      // Assert
+      expect(component.userRateColumnRow.userRateColumn.value).toBe(20);
+      expect(emitSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ row: component.userRateColumnRow, fieldName: 'value' })
+      );
+
+      component.typeChanged(LabEqUserRateColumnType.Amount);
+      fixture.detectChanges();
+
+      expect(
+        fixture.debugElement
+          .queryAll(By.directive(TextInputComponent))
+          .find(
+            (input) => input.componentInstance.id === component.percentRateInputPrefix + component.userRateColumnRow.id
+          )
+      ).toBeUndefined();
+    });
+
     it('should emit rowUpdated with fieldName "value" when the parsed value changes', () => {
       // Arrange
       const emitSpy = jest.spyOn(component.rowUpdated, 'emit');

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
 import { DataSharingService } from '../services/data-sharing.service';
@@ -9,6 +9,7 @@ import { StateService } from '../services/state.service';
   selector: 'app-data-sharing-wrapper',
   templateUrl: './data-sharing-wrapper.component.html',
   styleUrls: ['./data-sharing-wrapper.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DataSharingWrapperComponent implements OnInit {

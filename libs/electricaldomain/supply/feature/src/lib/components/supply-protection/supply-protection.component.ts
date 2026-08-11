@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, Signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
@@ -18,6 +18,7 @@ import { Observable, Subscription } from 'rxjs';
   selector: 'mep-supply-protection',
   templateUrl: './supply-protection.component.html',
   styleUrl: './supply-protection.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule, FormsModule, ProtectionComponent, UiconfigDirective],
 })
 export class SupplyProtectionComponent implements OnInit, OnDestroy {

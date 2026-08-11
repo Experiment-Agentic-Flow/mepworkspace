@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Signal } from '@angular/core';
+import { Component, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule, NgModel, ValidationErrors } from '@angular/forms';
 import { Observable } from 'rxjs/internal/Observable';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -21,6 +21,7 @@ import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/
   selector: 'mep-db-noofways',
   imports: [CommonModule, FormsModule, TranslocoDirective],
   templateUrl: './distributionboard-noofways.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./distributionboard-noofways.component.scss'],
 })
 export class DistributionboardNoofwaysComponent {

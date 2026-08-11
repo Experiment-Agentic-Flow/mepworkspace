@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 // TODO:  This EstimateWbsItemContainerComponent component is not really named correctly.
@@ -12,6 +12,7 @@ import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-stru
   selector: 'twineworkspace-estimate-wbs-item-container',
   templateUrl: './estimate-wbs-item-container.component.html',
   styleUrls: ['./estimate-wbs-item-container.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EstimateWbsItemContainerComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, ViewEncapsulation } from '@angular/core';
+import { Component, Output, EventEmitter, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import { ChipLiteComponent } from '../chip-lite.component/chip-lite.component';
 
 /**
@@ -8,6 +8,7 @@ import { ChipLiteComponent } from '../chip-lite.component/chip-lite.component';
   selector: 'chip-lite-select',
   templateUrl: './chip-lite-select.component.html',
   styleUrls: ['./../chip-lite.component/chip-lite.component.css', './chip-lite-select.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   encapsulation: ViewEncapsulation.None,
 })
 export class ChipLiteSelectComponent extends ChipLiteComponent {

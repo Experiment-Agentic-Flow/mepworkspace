@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ConvertedDrawingStatus } from '@hcworkspace/shared/estimating/drawings/model';
@@ -11,6 +11,7 @@ import { DrawingConversionSummaryComponent } from '../drawings-conversion-summar
   selector: 'mep-drawings-converted-progress',
   imports: [TranslocoDirective, DrawingConversionSummaryComponent, DxPopoverModule],
   templateUrl: './drawings-converted-progress.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./drawings-converted-progress.component.scss'],
 })
 export class DrawingsConvertedProgressComponent implements OnDestroy {

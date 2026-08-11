@@ -12,6 +12,7 @@ import {
   computed,
   effect,
   inject,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -27,6 +28,7 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
   styleUrls: ['./company-details.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CommonModule,
     FormsModule,

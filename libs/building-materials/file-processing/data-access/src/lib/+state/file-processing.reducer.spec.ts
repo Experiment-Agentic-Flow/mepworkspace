@@ -1570,4 +1570,130 @@ describe('FileProcessing Reducer', () => {
       expect(result.error).toBe('Failed');
     });
   });
+
+  describe('validateFormula', () => {
+    it('should set isValidating to true and reset validation state', () => {
+      const action = FileProcessingActions.validateFormula({ formula: 'A + B', sourceFields: ['A', 'B'] });
+
+      const result = fileProcessingReducer(initialFileProcessingState, action);
+
+      expect(result.formulaValidation.isValidating).toBe(true);
+      expect(result.formulaValidation.isValid).toBe(false);
+      expect(result.formulaValidation.errorMessage).toBeNull();
+    });
+
+    it('should reset previous validation state when starting new validation', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        formulaValidation: {
+          isValidating: false,
+          isValid: true,
+          errorMessage: null,
+        },
+      };
+      const action = FileProcessingActions.validateFormula({ formula: 'C * D', sourceFields: ['C', 'D'] });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.formulaValidation.isValidating).toBe(true);
+      expect(result.formulaValidation.isValid).toBe(false);
+    });
+  });
+
+  describe('validateFormulaSuccess', () => {
+    it('should set isValid to true and clear validating flag when formula is valid', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        formulaValidation: {
+          isValidating: true,
+          isValid: false,
+          errorMessage: null,
+        },
+      };
+      const action = FileProcessingActions.validateFormulaSuccess({ isValid: true, errorMessage: null });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.formulaValidation.isValidating).toBe(false);
+      expect(result.formulaValidation.isValid).toBe(true);
+      expect(result.formulaValidation.errorMessage).toBeNull();
+    });
+
+    it('should set isValid to false and error message when formula is invalid', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        formulaValidation: {
+          isValidating: true,
+          isValid: false,
+          errorMessage: null,
+        },
+      };
+      const action = FileProcessingActions.validateFormulaSuccess({
+        isValid: false,
+        errorMessage: 'Invalid syntax at position 5',
+      });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.formulaValidation.isValidating).toBe(false);
+      expect(result.formulaValidation.isValid).toBe(false);
+      expect(result.formulaValidation.errorMessage).toBe('Invalid syntax at position 5');
+    });
+  });
+
+  describe('validateFormulaFailure', () => {
+    it('should set error message and clear validating flag', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        formulaValidation: {
+          isValidating: true,
+          isValid: false,
+          errorMessage: null,
+        },
+      };
+      const action = FileProcessingActions.validateFormulaFailure({ error: 'Validation service unavailable' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.formulaValidation.isValidating).toBe(false);
+      expect(result.formulaValidation.isValid).toBe(false);
+      expect(result.formulaValidation.errorMessage).toBe('Validation service unavailable');
+    });
+  });
+
+  describe('resetFormulaValidation', () => {
+    it('should reset formulaValidation to initial state', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        formulaValidation: {
+          isValidating: false,
+          isValid: true,
+          errorMessage: null,
+        },
+      };
+      const action = FileProcessingActions.resetFormulaValidation();
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.formulaValidation.isValidating).toBe(false);
+      expect(result.formulaValidation.isValid).toBe(false);
+      expect(result.formulaValidation.errorMessage).toBeNull();
+    });
+
+    it('should clear error message when resetting', () => {
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        formulaValidation: {
+          isValidating: false,
+          isValid: false,
+          errorMessage: 'Previous error',
+        },
+      };
+      const action = FileProcessingActions.resetFormulaValidation();
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.formulaValidation.errorMessage).toBeNull();
+    });
+  });
 });

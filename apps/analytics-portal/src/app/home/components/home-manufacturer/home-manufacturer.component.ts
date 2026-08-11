@@ -8,6 +8,7 @@ import {
   QueryList,
   ViewChild,
   ViewChildren,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { ReportsService } from '../../../services/reports.service';
 import { StateService } from '../../../services/state.service';
@@ -27,6 +28,7 @@ import { PortalPageName } from '../../../models/portal-page-name';
   selector: 'app-home-manufacturer',
   templateUrl: './home-manufacturer.component.html',
   styleUrls: ['./home-manufacturer.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewInit {

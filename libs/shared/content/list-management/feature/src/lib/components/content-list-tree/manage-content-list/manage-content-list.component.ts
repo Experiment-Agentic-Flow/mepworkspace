@@ -1,4 +1,13 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, Validators } from '@angular/forms';
 import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
@@ -9,6 +18,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-manage-content-list',
   templateUrl: './manage-content-list.component.html',
   styleUrls: ['./manage-content-list.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ManageContentListComponent implements OnInit {

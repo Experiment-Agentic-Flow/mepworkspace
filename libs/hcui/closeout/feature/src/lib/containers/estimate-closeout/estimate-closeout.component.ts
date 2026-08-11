@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { BreakdownType, CloseoutFacade, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiEstimateExportApi } from '@hcworkspace/hcui/estimate-export/api';
@@ -15,6 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   selector: 'mep-estimate-closeout',
   templateUrl: './estimate-closeout.component.html',
   styleUrls: ['./estimate-closeout.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EstimateCloseoutComponent implements OnInit, OnDestroy {

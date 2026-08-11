@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Observable, combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 
@@ -10,6 +10,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
   templateUrl: './auto-rename-drawings-selection.component.html',
   styleUrls: ['./auto-rename-drawings-selection.component.scss'],
   providers: [AutoRenameDrawingsSelectionFacade],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AutoRenameDrawingsSelectionComponent {

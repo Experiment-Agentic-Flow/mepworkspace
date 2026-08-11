@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import {
@@ -14,6 +14,7 @@ import { ConnectionTypeComponent } from 'connection-type';
   imports: [CommonModule, FormsModule, ConnectionTypeComponent],
   templateUrl: './cable-connection-type.component.html',
   styleUrl: './cable-connection-type.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CableConnectionTypeComponent {

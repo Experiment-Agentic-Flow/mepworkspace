@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 
@@ -6,6 +6,7 @@ import { AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automat
   selector: 'mep-auto-fittings',
   templateUrl: './auto-fittings.component.html',
   styleUrls: ['./auto-fittings.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AutoFittingsComponent implements OnInit {

@@ -1,5 +1,5 @@
 import { cloneDeep } from 'lodash';
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CloseoutFacade, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -11,6 +11,7 @@ import { map, take } from 'rxjs/operators';
   selector: 'mep-estimate-closeout-sub-contractors',
   templateUrl: './estimate-closeout-sub-contractors.component.html',
   styleUrls: ['./estimate-closeout-sub-contractors.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EstimateCloseoutSubContractorsComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationSkipped, Router } from '@angular/router';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
@@ -14,6 +14,7 @@ import { distinctUntilChanged, filter } from 'rxjs/operators';
   templateUrl: './estimate-takeoff.component.html',
   styleUrls: ['./estimate-takeoff.component.scss'],
   providers: [TakeoffPanelFacade],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EstimateTakeoffComponent {

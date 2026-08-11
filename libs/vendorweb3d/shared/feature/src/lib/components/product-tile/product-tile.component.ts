@@ -1,4 +1,13 @@
-import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { DEFAULT_IMAGE, MAX_SELECTION_LIMIT_MESSAGE, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
@@ -6,6 +15,7 @@ import { ValueChangedEvent } from 'devextreme/ui/check_box';
   selector: 'mep-product-tile',
   templateUrl: './product-tile.component.html',
   styleUrl: './product-tile.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ProductTileComponent implements OnChanges {

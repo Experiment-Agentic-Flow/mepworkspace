@@ -70,6 +70,12 @@ export class FileProcessingFacade {
   deleteBusinessRuleSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.deleteBusinessRuleSuccess));
   deleteBusinessRuleFailure$ = this.actions$.pipe(ofType(FileProcessingActions.deleteBusinessRuleFailure));
 
+  isFormulaValidating$ = this.store.pipe(select(FileProcessingSelectors.selectIsFormulaValidating));
+  isFormulaValid$ = this.store.pipe(select(FileProcessingSelectors.selectIsFormulaValid));
+  formulaValidationError$ = this.store.pipe(select(FileProcessingSelectors.selectFormulaValidationError));
+  validateFormulaSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.validateFormulaSuccess));
+  validateFormulaFailure$ = this.actions$.pipe(ofType(FileProcessingActions.validateFormulaFailure));
+
   private readonly _comparisonApproved$ = new BehaviorSubject<boolean>(false);
   readonly comparisonApproved$ = this._comparisonApproved$.asObservable();
 
@@ -227,5 +233,13 @@ export class FileProcessingFacade {
 
   deleteBusinessRule(fileId: string, targetField: string, formula: string): void {
     this.store.dispatch(FileProcessingActions.deleteBusinessRule({ fileId, targetField, formula }));
+  }
+
+  validateFormula(formula: string, sourceFields: string[]): void {
+    this.store.dispatch(FileProcessingActions.validateFormula({ formula, sourceFields }));
+  }
+
+  resetFormulaValidation(): void {
+    this.store.dispatch(FileProcessingActions.resetFormulaValidation());
   }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, ElementRef } from '@angular/core';
+import { Component, OnInit, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ClientVersion } from './client-version.interface';
 import { Ping } from './ping.interface';
@@ -10,6 +10,7 @@ import { WindowBannerLocationProvider } from './window-banner-location-provider'
   templateUrl: './ui-version-banner.component.html',
   styleUrls: ['./ui-version-banner.component.scss'],
   // Is this the right way to do this?  Relies on window which may not be available if pre-compiled.
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [{ provide: BannerLocationProvider, useClass: WindowBannerLocationProvider }],
 })
 export class UiVersionBannerComponent implements OnInit {

@@ -1,4 +1,14 @@
-import { Component, OnInit, OnDestroy, inject, signal, viewChild, computed, DestroyRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  inject,
+  signal,
+  viewChild,
+  computed,
+  DestroyRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BulkEditFacade } from 'libs/electricaldomain/bulkedit/data-access/src/lib/+state/bulkedit.facade';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -29,6 +39,7 @@ import { noOfWays } from '@hcworkspace/electricaldomain/distributionboard/data-a
   selector: 'ed-bulkedit-distributionboard',
   imports: [CommonModule, TranslocoDirective, BulkEditGridComponent],
   templateUrl: './bulkedit-distributionboard.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./bulkedit-distributionboard.component.scss'],
 })
 export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
@@ -108,7 +119,7 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
     mapExtraColumnsToGridOptions(this.extraColumnsSignal())
   );
   private readonly multiEditColumns = [
-    'description', 
+    'description',
     'connectionType',
     'noOfWays',
     'manualDiversityL1',
@@ -573,7 +584,6 @@ export class BulkEditDistributionBoardComponent implements OnInit, OnDestroy {
       this.bulkEditFacade.batchUpdateDistributionBoards(this.projectId, allPreEditViewDistributionBoards, patch);
     }
   }
-  
 
   private buildManualDiversityBreakdownPatch(
     distributionBoard: DisplayableViewDistributionBoard | undefined,

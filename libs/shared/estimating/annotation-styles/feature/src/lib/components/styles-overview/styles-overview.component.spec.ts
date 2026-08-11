@@ -1,4 +1,4 @@
-import { Component, Input, provideZoneChangeDetection } from '@angular/core';
+import { Component, Input, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
@@ -19,6 +19,7 @@ import { StylesOverviewComponent } from './styles-overview.component';
 @Component({
   selector: 'modus-tabs',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ModusTabsComponentStub {

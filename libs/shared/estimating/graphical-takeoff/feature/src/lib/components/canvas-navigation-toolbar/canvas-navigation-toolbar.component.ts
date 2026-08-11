@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationToolbarButtonsConfig } from './navigation-toolbar-buttons.config';
 import { ToolbarButtonData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
@@ -6,6 +6,7 @@ import { ToolbarButtonData } from '@hcworkspace/shared/estimating/graphical-take
   selector: 'mep-canvas-navigation-toolbar',
   templateUrl: './canvas-navigation-toolbar.component.html',
   styleUrls: ['./canvas-navigation-toolbar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CanvasNavigationToolbarComponent {

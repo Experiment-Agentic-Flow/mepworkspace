@@ -1,5 +1,15 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { AfterViewInit, Component, computed, effect, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  computed,
+  effect,
+  Input,
+  OnChanges,
+  SimpleChanges,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -10,6 +20,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
   selector: 'mep-drawings-list-panel',
   templateUrl: './drawings-list-panel.component.html',
   styleUrls: ['./drawings-list-panel.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DrawingsListPanelComponent implements AfterViewInit, OnChanges {

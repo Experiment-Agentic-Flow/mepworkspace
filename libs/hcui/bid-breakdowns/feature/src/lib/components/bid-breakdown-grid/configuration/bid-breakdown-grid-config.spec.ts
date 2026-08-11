@@ -22,7 +22,7 @@ describe('BidBreakdownGridConfig', () => {
   let mockTranslocoLocaleService: TranslocoLocaleService;
   let mockRouter: Router;
   let mockFeatureFlagsApi: FeatureFlagsApi;
-  let unitPricingEnabledSignal: WritableSignal<boolean>;
+  let phase2EnabledSignal: WritableSignal<boolean>;
 
   const nonCurrencyFields = new Set([
     'quantity',
@@ -92,9 +92,14 @@ describe('BidBreakdownGridConfig', () => {
       dataType: 'number',
       headerCellTemplate: 'currencyHeaderCell',
     },
-    { dataField: 'genExpPerQty', caption: 'Gen Exp/Qty', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
     {
-      dataField: 'subcontractorsPerQty',
+      dataField: 'generalExpensesPerQty',
+      caption: 'Gen Exp/Qty',
+      dataType: 'number',
+      headerCellTemplate: 'currencyHeaderCell',
+    },
+    {
+      dataField: 'subContractorsPerQty',
       caption: 'Subcontractors/Qty',
       dataType: 'number',
       headerCellTemplate: 'currencyHeaderCell',
@@ -149,9 +154,9 @@ describe('BidBreakdownGridConfig', () => {
     mockRouter = MockService(Router);
     spyOnAllFunctions(mockRouter);
 
-    unitPricingEnabledSignal = signal(true);
+    phase2EnabledSignal = signal(true);
     mockFeatureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: jest.fn(() => unitPricingEnabledSignal),
+      getFlagStatus: jest.fn(() => phase2EnabledSignal),
     });
     spyOnAllFunctions(mockFeatureFlagsApi);
 
@@ -206,6 +211,13 @@ describe('BidBreakdownGridConfig', () => {
       expect(gridOptions.scrolling?.mode).toBe('virtual');
       expect(gridOptions.stateStoring?.enabled).toBe(true);
       expect(gridOptions.stateStoring?.type).toBe('custom');
+    });
+
+    it('should configure master-detail template and keyExpr for hierarchical rows', () => {
+      const gridOptions = service.getGridOptions();
+
+      expect(gridOptions.masterDetail).toEqual({ enabled: true, template: 'bidBreakdownItemGridTemplate' });
+      expect(gridOptions.keyExpr).toBe('id');
     });
 
     it('should wire custom load and save callbacks when provided', async () => {
@@ -309,9 +321,9 @@ describe('BidBreakdownGridConfig', () => {
       expect(gridOptions.summary?.totalItems).toBeDefined();
     });
 
-    describe('when TruEst_BidBreakdown_UnitPricing feature flag is enabled', () => {
+    describe('when TruEst_EditBidBreakdownSettings_Phase2 feature flag is enabled', () => {
       beforeEach(() => {
-        unitPricingEnabledSignal.set(true);
+        phase2EnabledSignal.set(true);
       });
 
       const getDataField = (itemName: string) => itemName.substring(itemName.indexOf('_') + 1);
@@ -379,22 +391,34 @@ describe('BidBreakdownGridConfig', () => {
         });
       });
 
-      it('should use translated labels for totals, remainder and final price', () => {
+      it('should use translated labels for revised totals, remainder and final price', () => {
         jest.spyOn(mockTranslocoService, 'translate').mockImplementation((key: any) => key as string);
         const gridOptions = service.getGridOptions();
 
         const labelItems = gridOptions.summary?.totalItems?.filter((item) => item.name?.endsWith('Label')) ?? [];
 
         expect(labelItems).toHaveLength(3);
-        expect(labelItems[0].customizeText?.({})).toBe('bidBreakdownFeature.bidBreakdownGrid.totals.totals');
+        expect(labelItems[0].customizeText?.({})).toBe('bidBreakdownFeature.bidBreakdownGrid.totals.revisedTotals');
         expect(labelItems[1].customizeText?.({})).toBe('bidBreakdownFeature.bidBreakdownGrid.totals.remainder');
         expect(labelItems[2].customizeText?.({})).toBe('bidBreakdownFeature.bidBreakdownGrid.totals.finalPrice');
       });
+
+      it.each(['revisedTotals', 'remainder', 'finalPrice'])(
+        'should name the %s row value items with the %s_ prefix',
+        (rowKey) => {
+          const gridOptions = service.getGridOptions();
+          const valueItems =
+            gridOptions.summary?.totalItems?.filter((item) => item.name?.startsWith(`${rowKey}_`)) ?? [];
+          const numericColumns = mockColumns.filter((column) => column.dataType === 'number');
+
+          expect(valueItems).toHaveLength(numericColumns.length);
+        }
+      );
     });
 
-    describe('when TruEst_BidBreakdown_UnitPricing feature flag is disabled', () => {
+    describe('when TruEst_EditBidBreakdownSettings_Phase2 feature flag is disabled', () => {
       beforeEach(() => {
-        unitPricingEnabledSignal.set(false);
+        phase2EnabledSignal.set(false);
       });
 
       it('should create only one summary row for each numeric column plus one label', () => {
@@ -424,6 +448,14 @@ describe('BidBreakdownGridConfig', () => {
 
         expect(remainderItems).toHaveLength(0);
         expect(finalPriceItems).toHaveLength(0);
+      });
+
+      it('should name the totals row value items with the totals_ prefix', () => {
+        const gridOptions = service.getGridOptions();
+        const valueItems = gridOptions.summary?.totalItems?.filter((item) => item.name?.startsWith('totals_')) ?? [];
+        const numericColumns = mockColumns.filter((column) => column.dataType === 'number');
+
+        expect(valueItems).toHaveLength(numericColumns.length);
       });
     });
   });
@@ -520,6 +552,10 @@ describe('BidBreakdownGridConfig', () => {
   });
 
   describe('Number formatting through summary customizeText', () => {
+    beforeEach(() => {
+      phase2EnabledSignal.set(false);
+    });
+
     [
       {
         description: 'should format number with comma separator',

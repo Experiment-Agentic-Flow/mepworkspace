@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
@@ -17,6 +17,7 @@ import { catchError, debounceTime, filter, take, withLatestFrom } from 'rxjs/ope
   selector: 'mep-set-job',
   templateUrl: './set-job.component.html',
   styleUrls: ['./set-job.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SetJobComponent {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
   ProjectFacade,
   Project,
@@ -18,6 +18,7 @@ import { createChat } from '@n8n/chat';
   selector: 'hcworkspace-singlelinediagram',
   templateUrl: './singlelinediagram.component.html',
   styleUrls: ['./singlelinediagram.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SingleLineDiagramComponent implements OnInit {

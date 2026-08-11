@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ReportsBaseComponent } from './reports-base.component';
 import { ReportsService } from '../services/reports.service';
 import { CustomerService } from '../services/customer.service';
@@ -22,6 +22,7 @@ import { CustomerViewModel } from '../models/customer-view-model';
   selector: 'app-contractor-reports',
   templateUrl: './contractor-reports.component.html',
   styleUrls: ['./contractor-reports.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ContractorReportsComponent extends ReportsBaseComponent {

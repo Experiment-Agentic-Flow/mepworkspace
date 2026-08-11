@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, input } from '@angular/core';
+import { Component, EventEmitter, Input, Output, input, ChangeDetectionStrategy } from '@angular/core';
 import { KeyboardEventKey } from '../../components/common/keyboard';
 import { IconButtonComponent } from '../buttons/icon-button/icon-button.component';
 import { NgClass } from '@angular/common';
@@ -9,6 +9,7 @@ import { PanelToolbarItem } from './panel-toolbar-item';
   selector: 'panel-toolbar',
   templateUrl: './panel-toolbar.component.html',
   styleUrls: ['./panel-toolbar.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [IconButtonComponent, NgClass],
 })
 export class PanelToolbarComponent {

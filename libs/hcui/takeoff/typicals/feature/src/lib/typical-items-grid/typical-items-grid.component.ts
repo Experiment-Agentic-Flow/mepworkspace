@@ -9,6 +9,7 @@ import {
   OnInit,
   Output,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -53,6 +54,7 @@ import { TypicalItemsGridConfig } from './configuration/typical-items-grid-confi
       multi: true,
     },
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class TypicalItemsGridComponent implements OnInit, OnDestroy {

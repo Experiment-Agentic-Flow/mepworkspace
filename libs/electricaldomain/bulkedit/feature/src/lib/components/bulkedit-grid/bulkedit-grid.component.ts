@@ -11,6 +11,7 @@ import {
   Signal,
   inject,
   PLATFORM_ID,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule, DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
@@ -55,6 +56,7 @@ import DataSource from 'devextreme/data/data_source';
   templateUrl: './bulkedit-grid.component.html',
   styleUrl: './bulkedit-grid.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class BulkEditGridComponent implements OnDestroy {
@@ -409,7 +411,7 @@ export class BulkEditGridComponent implements OnDestroy {
       };
     }
 
-    // 1. Let the parent component apply its specific configuration first 
+    // 1. Let the parent component apply its specific configuration first
     this.gridOptions()?.onEditorPreparing?.(event);
 
     // 2. Apply dropdown auto-close logic after custom options are prepared

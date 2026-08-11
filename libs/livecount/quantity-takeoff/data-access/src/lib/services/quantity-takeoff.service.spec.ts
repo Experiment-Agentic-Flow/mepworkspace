@@ -6,7 +6,11 @@ import { BehaviorSubject } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  MergePropertiesDetail,
+  MergePropertiesSourceType,
+  QuantityTakeoffItem,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Guid } from 'guid-typescript';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -431,6 +435,186 @@ describe('QuantityTakeoffService', () => {
 
       expect(actualError).toBeDefined();
       expect(actualError.status).toBe(500);
+    });
+  });
+
+  describe('loadMergedProperties', () => {
+    const mockMergedProperty: MergePropertiesDetail = {
+      id: 'mp-001',
+      jobId: 'job-123',
+      name: 'Combined Length',
+      isActive: true,
+      dataType: 'Length',
+      activatedDate: '2026-01-15T00:00:00.000Z',
+      sources: [
+        {
+          id: 'src-1',
+          modelId: 'model-1',
+          propertySetName: 'Dimensions',
+          propName: 'Length',
+          sourceType: MergePropertiesSourceType.Model3D,
+          order: 0,
+        },
+      ],
+    };
+
+    it('should send a GET request with jobId query parameter and return merged properties', (done) => {
+      const expectedProperties: MergePropertiesDetail[] = [mockMergedProperty];
+      const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      service.loadMergedProperties('job-123').subscribe((result) => {
+        expect(result).toEqual(expectedProperties);
+        done();
+      });
+
+      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/mergedProperties?jobId=job-123`);
+      expect(req.request.method).toBe('GET');
+      req.flush(expectedProperties);
+    });
+
+    it('should propagate HTTP errors', (done) => {
+      const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      service.loadMergedProperties('job-123').subscribe({
+        next: () => fail('expected error'),
+        error: (err) => {
+          expect(err.status).toBe(500);
+          done();
+        },
+      });
+
+      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/mergedProperties?jobId=job-123`);
+      req.flush('Server Error', { status: 500, statusText: 'Internal Server Error' });
+    });
+  });
+
+  describe('saveMergedProperty', () => {
+    const mockMergedProperty: MergePropertiesDetail = {
+      id: 'mp-001',
+      jobId: 'job-123',
+      name: 'Combined Length',
+      isActive: true,
+      dataType: 'Length',
+      activatedDate: '2026-01-15T00:00:00.000Z',
+      sources: [
+        {
+          id: 'src-1',
+          modelId: 'model-1',
+          propertySetName: 'Dimensions',
+          propName: 'Length',
+          sourceType: MergePropertiesSourceType.Model3D,
+          order: 0,
+        },
+      ],
+    };
+
+    it('should send a POST request with the merged property as body and return the saved result', (done) => {
+      const savedProperty: MergePropertiesDetail = { ...mockMergedProperty, id: 'mp-saved' };
+      const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      service.saveMergedProperty(mockMergedProperty).subscribe((result) => {
+        expect(result).toEqual(savedProperty);
+        done();
+      });
+
+      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/mergedProperties`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual(mockMergedProperty);
+      req.flush(savedProperty);
+    });
+
+    it('should propagate HTTP errors', (done) => {
+      const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      service.saveMergedProperty(mockMergedProperty).subscribe({
+        next: () => fail('expected error'),
+        error: (err) => {
+          expect(err.status).toBe(400);
+          done();
+        },
+      });
+
+      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/mergedProperties`);
+      req.flush('Bad Request', { status: 400, statusText: 'Bad Request' });
+    });
+  });
+
+  describe('mergeTakeoffItems', () => {
+    let httpTestingController: HttpTestingController;
+    let quantityTakeoffURI: string;
+
+    beforeEach(() => {
+      httpTestingController = TestBed.inject(HttpTestingController);
+      quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+    });
+
+    afterEach(() => {
+      httpTestingController.verify();
+    });
+
+    it('should make a POST request to MergedTakeoffItem/merge with the request body', () => {
+      const request = {
+        estimateId: 'est-1',
+        description: 'Merged Item',
+        itemType: 'wall',
+        claimedElements: [{ elementId: 'element-a', jobModelId: 'model-1' }],
+      };
+      const mockResponse = { id: 'merged-1', estimateId: 'est-1' };
+
+      let actualResponse: any;
+      service.mergeTakeoffItems(request).subscribe((response) => (actualResponse = response));
+
+      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/MergedTakeoffItem/merge`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual(request);
+      req.flush(mockResponse);
+
+      expect(actualResponse).toEqual(mockResponse);
+    });
+  });
+
+  describe('getMergedItems', () => {
+    let httpTestingController: HttpTestingController;
+    let quantityTakeoffURI: string;
+
+    beforeEach(() => {
+      httpTestingController = TestBed.inject(HttpTestingController);
+      quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+    });
+
+    afterEach(() => {
+      httpTestingController.verify();
+    });
+
+    it('should make a GET request to MergedTakeoffItem/{estimateId}', () => {
+      const estimateId = 'est-1';
+      const mockResponse = [{ id: 'merged-1', estimateId }];
+
+      let actualResponse: any;
+      service.getMergedItems(estimateId).subscribe((response) => (actualResponse = response));
+
+      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/MergedTakeoffItem/${estimateId}`);
+      expect(req.request.method).toBe('GET');
+      req.flush(mockResponse);
+
+      expect(actualResponse).toEqual(mockResponse);
+    });
+
+    it('should encode the estimateId path segment', () => {
+      const estimateId = 'est/1 space';
+      const mockResponse: any[] = [];
+
+      service.getMergedItems(estimateId).subscribe();
+
+      const req = httpTestingController.expectOne(
+        `${quantityTakeoffURI}/MergedTakeoffItem/${encodeURIComponent(estimateId)}`
+      );
+      expect(req.request.method).toBe('GET');
+      req.flush(mockResponse);
     });
   });
 });

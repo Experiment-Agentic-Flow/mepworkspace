@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgModel } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -22,6 +22,7 @@ defineCustomElements();
   imports: [CommonModule, FormsModule, TranslocoDirective],
   templateUrl: './cable-parallel-cables.ui.html',
   styleUrls: ['./cable-parallel-cables.ui.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CableParallelCablesUi implements OnInit {

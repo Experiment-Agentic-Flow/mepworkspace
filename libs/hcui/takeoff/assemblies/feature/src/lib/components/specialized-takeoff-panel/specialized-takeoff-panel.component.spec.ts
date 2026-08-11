@@ -12,6 +12,7 @@ import {
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { NavigationApi } from '@hcworkspace/shared/application/navigation/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSplitModule } from 'angular-split';
@@ -21,6 +22,7 @@ import {
   PREVIEW_SPECIALIZED_ASSEMBLY_CATEGORY_COLORS,
   SpecializedTakeoffStages,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { Subject } from 'rxjs';
 import { MockComponent, MockModule, MockService, ngMocks } from 'ng-mocks';
 import { ItemPreviewGridComponent } from '../item-preview-grid/item-preview-grid.component';
 import { BaseAssemblyComponent } from '../specialized-takeoff-stages/base-assembly/base-assembly.component';
@@ -46,6 +48,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
       specializedAssemblyDescriptionChanged: jest.fn(),
       assemblyCategoryChanged: jest.fn(),
       specializedStageItemDeselected: jest.fn(),
+      previewAssemblyItems: signal([]),
       specializedAssemblyDescription: signal(undefined),
       stageItemLoading: signal(false),
     });
@@ -136,6 +139,108 @@ describe('SpecializedTakeoffPanelComponent', () => {
 
       expect(assemblyFacadeMock.takeoffCommitted).toHaveBeenCalledTimes(1);
     });
+
+    it('should abort commit when parallel runs exceed base runs', () => {
+      assemblyFacadeMock.previewAssemblyItems = signal([
+        {
+          assemblyCategory: AssemblyCategory.SpecializedBase,
+          parallelRuns: 2,
+          runsToFill: 2,
+        },
+        {
+          assemblyCategory: AssemblyCategory.SpecializedAccessories,
+          runsToFill: 3,
+        },
+      ] as any);
+      createComponent();
+
+      component.onTakeoffCommitted();
+
+      expect(component.abortCommit()).toBe(true);
+      expect(assemblyFacadeMock.takeoffCommitted).not.toHaveBeenCalled();
+    });
+
+    it('should not abort commit when preview items list is empty', () => {
+      assemblyFacadeMock.previewAssemblyItems = signal(undefined);
+      createComponent();
+
+      component.onTakeoffCommitted();
+
+      expect(component.abortCommit()).toBe(false);
+      expect(assemblyFacadeMock.takeoffCommitted).toHaveBeenCalled();
+    });
+
+    it('should not show warning dialog if is already open', () => {
+      assemblyFacadeMock.previewAssemblyItems = signal([
+        {
+          assemblyCategory: AssemblyCategory.SpecializedBase,
+          parallelRuns: 2,
+          runsToFill: 2,
+        },
+        {
+          assemblyCategory: AssemblyCategory.SpecializedAccessories,
+          runsToFill: 3,
+        },
+      ] as any);
+      createComponent();
+
+      component.isParallelRunsWarningOpen.set(true);
+
+      component.onTakeoffCommitted();
+
+      expect(assemblyFacadeMock.takeoffCommitted).not.toHaveBeenCalled();
+      expect(component.isParallelRunsWarningOpen()).toBe(true);
+    });
+
+    it('should show warning dialog when parallel runs exceed base runs', () => {
+      assemblyFacadeMock.previewAssemblyItems = signal([
+        {
+          assemblyCategory: AssemblyCategory.SpecializedBase,
+          parallelRuns: 2,
+          runsToFill: 2,
+        },
+        {
+          assemblyCategory: AssemblyCategory.SpecializedAccessories,
+          runsToFill: 3,
+        },
+      ] as any);
+      createComponent();
+
+      component.onTakeoffCommitted();
+
+      expect(component.isParallelRunsWarningOpen()).toBe(true);
+    });
+
+    it('should close the warning dialog and set isParallelRunsWarningOpen to false when the dialog is closed', fakeAsync(() => {
+      assemblyFacadeMock.previewAssemblyItems = signal([
+        {
+          assemblyCategory: AssemblyCategory.SpecializedBase,
+          parallelRuns: 2,
+          runsToFill: 2,
+        },
+        {
+          assemblyCategory: AssemblyCategory.SpecializedAccessories,
+          runsToFill: 3,
+        },
+      ] as any);
+      const dialogClosed$ = new Subject<void>();
+      const mepDialogService = TestBed.inject(MepDialogService);
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
+        afterClosed$: dialogClosed$,
+      } as any);
+
+      createComponent();
+      component.onTakeoffCommitted();
+
+      expect(component.isParallelRunsWarningOpen()).toBe(true);
+
+      dialogClosed$.next();
+      dialogClosed$.complete();
+
+      tick();
+
+      expect(component.isParallelRunsWarningOpen()).toBe(false);
+    }));
 
     it('should expose stage item loading signal from facade', () => {
       const stageItemLoading = assemblyFacadeMock.stageItemLoading as ReturnType<typeof signal<boolean>>;

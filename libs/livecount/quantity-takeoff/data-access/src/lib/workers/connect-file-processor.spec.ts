@@ -3,6 +3,10 @@ import { ConnectFileProcessor } from './connect-file-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import {
   invisibleUnicodeText,
+  MergePropertiesDetail,
+  MergedPropertySourceDetail,
+  MergePropertiesSourceType,
+  IMergedTakeoffItem,
   OriginType,
   PropertyDetail,
   PsetDefinition,
@@ -11,7 +15,7 @@ import { getCovertedPropertyValue } from '../utils/unit-conversion.util';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { getUnitForPropertyType } from '../utils/unit-conversion.util';
 import { ChangeSetDetails } from '../models/change-set-details';
-import { ConnectFileProcessingRequest } from '../models/data-processor';
+import { ConnectFileProcessingRequest, MergedItemClaimContext } from '../models/data-processor';
 
 describe('ConnectFileProcessor', () => {
   let processor: ConnectFileProcessor;
@@ -84,6 +88,9 @@ describe('ConnectFileProcessor', () => {
         isMetricJob: true,
         psetDefinitions: [],
         changeSetDetails: [],
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
       expect(result).toEqual([]);
@@ -150,6 +157,9 @@ describe('ConnectFileProcessor', () => {
         isMetricJob: true,
         psetDefinitions: mockPsetDefinitions,
         changeSetDetails,
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -206,6 +216,9 @@ describe('ConnectFileProcessor', () => {
         isMetricJob: true,
         psetDefinitions: [],
         changeSetDetails: [],
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
       expect(result).toEqual([]);
@@ -220,6 +233,9 @@ describe('ConnectFileProcessor', () => {
         isMetricJob: true,
         psetDefinitions: mockPsetDefinitions,
         changeSetDetails: [],
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
 
@@ -260,6 +276,9 @@ describe('ConnectFileProcessor', () => {
         isMetricJob: true,
         psetDefinitions: mockPsetDefinitions,
         changeSetDetails: [],
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
 
@@ -307,6 +326,9 @@ describe('ConnectFileProcessor', () => {
         isMetricJob: true,
         psetDefinitions: mockPsetDefinitions,
         changeSetDetails: [],
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
 
@@ -373,6 +395,9 @@ describe('ConnectFileProcessor', () => {
         isMetricJob: true,
         psetDefinitions: mockPsetDefinitions,
         changeSetDetails: [],
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
 
@@ -409,6 +434,9 @@ describe('ConnectFileProcessor', () => {
         isMetricJob: true,
         psetDefinitions: mockPsetDefinitions,
         changeSetDetails: [],
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
 
@@ -460,6 +488,9 @@ describe('ConnectFileProcessor', () => {
         isMetricJob: true,
         psetDefinitions: mockPsetDefinitions,
         changeSetDetails: [],
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -518,6 +549,9 @@ describe('ConnectFileProcessor', () => {
         isMetricJob: true, // This causes 300 -> 0.3
         psetDefinitions: psetWithHeight,
         changeSetDetails: [],
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -565,6 +599,9 @@ describe('ConnectFileProcessor', () => {
         isMetricJob: false,
         psetDefinitions: mockPsetDefinitions,
         changeSetDetails: [],
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
       const header = result.find((h) => h.parentId === null);
@@ -640,6 +677,9 @@ describe('ConnectFileProcessor', () => {
         isMetricJob: false,
         psetDefinitions: mockPsetDefinitions,
         changeSetDetails: [],
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
       const header = result.find((h) => h.parentId === null);
@@ -816,6 +856,103 @@ describe('ConnectFileProcessor', () => {
     it('should handle undefined elements', () => {
       const result = processor.recomputeItemPropertiesFromElements(undefined);
       expect(result).toEqual({ propertyValues: {} });
+    });
+  });
+
+  describe('checkMergePropertyConflicts', () => {
+    const sourceA: MergedPropertySourceDetail = {
+      propName: 'propA',
+      sourceType: MergePropertiesSourceType.Default,
+      order: 0,
+    };
+    const sourceB: MergedPropertySourceDetail = {
+      propName: 'propB',
+      sourceType: MergePropertiesSourceType.Default,
+      order: 1,
+    };
+
+    it('should return false when fewer than 2 sources are provided', () => {
+      const elements: ConnectFileItem[] = [
+        { id: '1', origin: OriginType.model3D, propA: 'value-a', propB: 'value-b' } as ConnectFileItem,
+      ];
+
+      const result = processor.checkMergePropertyConflicts(elements, [sourceA]);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when no elements are provided', () => {
+      const result = processor.checkMergePropertyConflicts([], [sourceA, sourceB]);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when no element has present values on 2 or more sources', () => {
+      const elements: ConnectFileItem[] = [
+        { id: '1', origin: OriginType.model3D, propA: 'value-a' } as ConnectFileItem,
+        { id: '2', origin: OriginType.model3D, propB: 'value-b' } as ConnectFileItem,
+      ];
+
+      const result = processor.checkMergePropertyConflicts(elements, [sourceA, sourceB]);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return true when an element has present values on 2 or more sources', () => {
+      const elements: ConnectFileItem[] = [
+        { id: '1', origin: OriginType.model3D, propA: 'value-a', propB: 'value-b' } as ConnectFileItem,
+      ];
+
+      const result = processor.checkMergePropertyConflicts(elements, [sourceA, sourceB]);
+
+      expect(result).toBe(true);
+    });
+
+    it('should detect a conflict on a later element, not just the first', () => {
+      const elements: ConnectFileItem[] = [
+        { id: '1', origin: OriginType.model3D, propA: 'value-a' } as ConnectFileItem,
+        { id: '2', origin: OriginType.model3D, propA: 'value-a', propB: 'value-b' } as ConnectFileItem,
+      ];
+
+      const result = processor.checkMergePropertyConflicts(elements, [sourceA, sourceB]);
+
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('applyRecomputedMergePropertyToItem', () => {
+    const mergeProperty: MergePropertiesDetail = {
+      id: 'merge-prop-1',
+      jobId: 'job-1',
+      name: 'Merged Property',
+      isActive: true,
+      dataType: 'LengthMeasure',
+      activatedDate: new Date(),
+      sources: [],
+    };
+
+    it('should set the merge property field when an aggregated value is present', () => {
+      const item: ConnectFileItem = { id: '1', origin: OriginType.model3D } as ConnectFileItem;
+
+      processor.applyRecomputedMergePropertyToItem(item, mergeProperty, {
+        propertyValues: { [mergeProperty.id]: 42 },
+      });
+
+      expect(item[mergeProperty.id]).toEqual(
+        expect.objectContaining({ value: 42, propertyType: PropertyType.LengthMeasure, isManuallyEdited: false })
+      );
+    });
+
+    it('should remove the merge property field when no aggregated value is present', () => {
+      const item: ConnectFileItem = {
+        id: '1',
+        origin: OriginType.model3D,
+        [mergeProperty.id]: { value: 42, propertyType: PropertyType.LengthMeasure, isManuallyEdited: false },
+      } as ConnectFileItem;
+
+      processor.applyRecomputedMergePropertyToItem(item, mergeProperty, { propertyValues: {} });
+
+      expect(item[mergeProperty.id]).toBeUndefined();
     });
   });
 
@@ -1396,6 +1533,9 @@ describe('ConnectFileProcessor', () => {
           { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
         ],
         changeSetDetails: [],
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -1434,6 +1574,9 @@ describe('ConnectFileProcessor', () => {
           { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
         ],
         changeSetDetails,
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -1472,6 +1615,9 @@ describe('ConnectFileProcessor', () => {
           { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
         ],
         changeSetDetails,
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -1510,6 +1656,9 @@ describe('ConnectFileProcessor', () => {
           { propertyType: PropertyType.LengthMeasure, propertyName: 'Length', pSetName: 'Product' },
         ],
         changeSetDetails,
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -1603,6 +1752,9 @@ describe('ConnectFileProcessor', () => {
           { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
         ],
         changeSetDetails,
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -1646,6 +1798,9 @@ describe('ConnectFileProcessor', () => {
           { propertyType: PropertyType.LengthMeasure, propertyName: 'Height', pSetName: 'Product' },
         ],
         changeSetDetails,
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -1688,6 +1843,9 @@ describe('ConnectFileProcessor', () => {
           { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
         ],
         changeSetDetails,
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -1726,6 +1884,9 @@ describe('ConnectFileProcessor', () => {
           { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
         ],
         changeSetDetails,
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -1765,6 +1926,9 @@ describe('ConnectFileProcessor', () => {
           { propertyType: PropertyType.StringValue, propertyName: 'Level', pSetName: 'Identity Data' },
         ],
         changeSetDetails,
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -1803,6 +1967,9 @@ describe('ConnectFileProcessor', () => {
           { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
         ],
         changeSetDetails,
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -1842,6 +2009,9 @@ describe('ConnectFileProcessor', () => {
           { propertyType: PropertyType.LengthMeasure, propertyName: 'Length', pSetName: 'Dimensions' },
         ],
         changeSetDetails,
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -1880,6 +2050,9 @@ describe('ConnectFileProcessor', () => {
           { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
         ],
         changeSetDetails,
+        customPropertiesData: [],
+        customPropertyDefinitions: [],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -2124,6 +2297,7 @@ describe('ConnectFileProcessor', () => {
         customPropertyDefinitions: [
           { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure },
         ],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -2152,6 +2326,7 @@ describe('ConnectFileProcessor', () => {
         customPropertyDefinitions: [
           { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure },
         ],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -2177,6 +2352,7 @@ describe('ConnectFileProcessor', () => {
         customPropertyDefinitions: [
           { id: 'cp-001', propertyName: 'Wall Thickness', pSetName: '', propertyType: PropertyType.LengthMeasure },
         ],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -2200,6 +2376,7 @@ describe('ConnectFileProcessor', () => {
         changeSetDetails: [],
         customPropertiesData: [{ elementId: 'elem-001', propertyValues: { 'unknown-cp': 'value' } }],
         customPropertyDefinitions: [], // No definitions
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -2231,6 +2408,7 @@ describe('ConnectFileProcessor', () => {
         customPropertyDefinitions: [
           { id: 'cp-001', propertyName: 'Length', pSetName: '', propertyType: PropertyType.LengthMeasure },
         ],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -2262,6 +2440,7 @@ describe('ConnectFileProcessor', () => {
         customPropertyDefinitions: [
           { id: 'cp-count', propertyName: 'Bolt Count', pSetName: '', propertyType: PropertyType.Count },
         ],
+        mergeProperties: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
@@ -2686,6 +2865,662 @@ describe('ConnectFileProcessor', () => {
       expect(result.length).toEqual(1);
       expect(result[0].id).toEqual('3');
       expect(result[0].itemType).toEqual('wall');
+    });
+  });
+
+  describe('computeMergePropertyValues', () => {
+    const makeMergeProperty = (
+      id: string,
+      dataType: string,
+      sources: MergePropertiesDetail['sources']
+    ): MergePropertiesDetail => ({
+      id,
+      jobId: 'job-1',
+      name: `Merge ${id}`,
+      isActive: true,
+      dataType,
+      activatedDate: new Date(),
+      sources,
+    });
+
+    it('should return defaults when elements array is empty', () => {
+      const mergeProps = [makeMergeProperty('mp1', 'StringValue', [])];
+
+      const result = processor.computeMergePropertyValues([], mergeProps);
+
+      expect(result.elements).toEqual([]);
+      expect(result.itemPropertyValuesByParentId).toEqual({});
+    });
+
+    it('should return defaults when mergeProperties array is empty', () => {
+      const elements: ConnectFileItem[] = [{ id: 'e1', parentId: 'item-1' } as ConnectFileItem];
+
+      const result = processor.computeMergePropertyValues(elements, []);
+
+      expect(result.elements).toEqual(elements);
+      expect(result.itemPropertyValuesByParentId).toEqual({});
+    });
+
+    it('should return defaults when elements is null', () => {
+      const mergeProps = [makeMergeProperty('mp1', 'StringValue', [])];
+
+      const result = processor.computeMergePropertyValues(null as any, mergeProps);
+
+      expect(result.elements).toEqual([]);
+      expect(result.itemPropertyValuesByParentId).toEqual({});
+    });
+
+    it('should return defaults when mergeProperties is null', () => {
+      const elements: ConnectFileItem[] = [{ id: 'e1', parentId: 'item-1' } as ConnectFileItem];
+
+      const result = processor.computeMergePropertyValues(elements, null as any);
+
+      expect(result.elements).toEqual(elements);
+      expect(result.itemPropertyValuesByParentId).toEqual({});
+    });
+
+    it('should resolve merge property value from first non-empty Model3D source', () => {
+      const mergeProps = [
+        makeMergeProperty('mp1', 'StringValue', [
+          {
+            id: 's1',
+            modelId: 'model-1',
+            propertySetName: 'PSet1',
+            propName: 'Material',
+            sourceType: MergePropertiesSourceType.Model3D,
+            order: 1,
+          },
+          {
+            id: 's2',
+            modelId: 'model-1',
+            propertySetName: 'PSet2',
+            propName: 'Material2',
+            sourceType: MergePropertiesSourceType.Model3D,
+            order: 2,
+          },
+        ]),
+      ];
+
+      const elements: ConnectFileItem[] = [
+        {
+          id: 'e1',
+          parentId: 'item-1',
+          count: { value: 1 },
+          'Material,PSet1_model-1': { value: 'Steel', propertyType: PropertyType.StringValue } as PropertyDetail,
+          'Material2,PSet2_model-1': { value: 'Copper', propertyType: PropertyType.StringValue } as PropertyDetail,
+          origin: OriginType.model3D,
+        } as ConnectFileItem,
+      ];
+
+      const result = processor.computeMergePropertyValues(elements, mergeProps);
+
+      expect((result.elements[0]['mp1'] as PropertyDetail).value).toBe('Steel');
+    });
+
+    it('should skip empty sources and use next available source value', () => {
+      const mergeProps = [
+        makeMergeProperty('mp1', 'StringValue', [
+          {
+            id: 's1',
+            modelId: 'model-1',
+            propertySetName: 'PSet1',
+            propName: 'Material',
+            sourceType: MergePropertiesSourceType.Model3D,
+            order: 1,
+          },
+          {
+            id: 's2',
+            modelId: 'model-1',
+            propertySetName: 'PSet2',
+            propName: 'Fallback',
+            sourceType: MergePropertiesSourceType.Model3D,
+            order: 2,
+          },
+        ]),
+      ];
+
+      const elements: ConnectFileItem[] = [
+        {
+          id: 'e1',
+          parentId: 'item-1',
+          count: { value: 1 },
+          'Material,PSet1_model-1': { value: '', propertyType: PropertyType.StringValue } as PropertyDetail,
+          'Fallback,PSet2_model-1': { value: 'Aluminum', propertyType: PropertyType.StringValue } as PropertyDetail,
+          origin: OriginType.model3D,
+        } as ConnectFileItem,
+      ];
+
+      const result = processor.computeMergePropertyValues(elements, mergeProps);
+
+      expect((result.elements[0]['mp1'] as PropertyDetail).value).toBe('Aluminum');
+    });
+
+    it('should resolve CustomProperty source using id as key', () => {
+      const customPropId = 'custom-prop-uuid';
+      const mergeProps = [
+        makeMergeProperty('mp1', 'StringValue', [
+          {
+            id: customPropId,
+            propName: 'MyCustom',
+            sourceType: MergePropertiesSourceType.CustomProperty,
+            order: 1,
+          },
+        ]),
+      ];
+
+      const elements: ConnectFileItem[] = [
+        {
+          id: 'e1',
+          parentId: 'item-1',
+          count: { value: 1 },
+          [customPropId]: { value: 'CustomVal', propertyType: PropertyType.StringValue } as PropertyDetail,
+          origin: OriginType.model3D,
+        } as ConnectFileItem,
+      ];
+
+      const result = processor.computeMergePropertyValues(elements, mergeProps);
+
+      expect((result.elements[0]['mp1'] as PropertyDetail).value).toBe('CustomVal');
+    });
+
+    it('should resolve Default source using propName as key', () => {
+      const mergeProps = [
+        makeMergeProperty('mp1', 'Count', [
+          {
+            propName: 'count',
+            sourceType: MergePropertiesSourceType.Default,
+            order: 1,
+          },
+        ]),
+      ];
+
+      const elements: ConnectFileItem[] = [
+        {
+          id: 'e1',
+          parentId: 'item-1',
+          count: { value: 5 },
+        } as ConnectFileItem,
+      ];
+
+      const result = processor.computeMergePropertyValues(elements, mergeProps);
+
+      expect((result.elements[0]['mp1'] as PropertyDetail).value).toBe(5);
+    });
+
+    it('should delete merge property field when no source has a value', () => {
+      const mergeProps = [
+        makeMergeProperty('mp1', 'StringValue', [
+          {
+            id: 's1',
+            modelId: 'model-1',
+            propertySetName: 'PSet1',
+            propName: 'Missing',
+            sourceType: MergePropertiesSourceType.Model3D,
+            order: 1,
+          },
+        ]),
+      ];
+
+      const elements: ConnectFileItem[] = [
+        {
+          id: 'e1',
+          parentId: 'item-1',
+          count: { value: 1 },
+        } as ConnectFileItem,
+      ];
+
+      const result = processor.computeMergePropertyValues(elements, mergeProps);
+
+      expect(result.elements[0]['mp1']).toBeUndefined();
+    });
+
+    it('should preserve manually edited values on elements', () => {
+      const mergeProps = [
+        makeMergeProperty('mp1', 'StringValue', [
+          {
+            id: 's1',
+            modelId: 'model-1',
+            propertySetName: 'PSet1',
+            propName: 'Material',
+            sourceType: MergePropertiesSourceType.Model3D,
+            order: 1,
+          },
+        ]),
+      ];
+
+      const elements: ConnectFileItem[] = [
+        {
+          id: 'e1',
+          parentId: 'item-1',
+          count: { value: 1 },
+          mp1: {
+            value: 'ManualValue',
+            isManuallyEdited: true,
+            propertyType: PropertyType.StringValue,
+          } as PropertyDetail,
+          'Material,PSet1_model-1': { value: 'Steel', propertyType: PropertyType.StringValue } as PropertyDetail,
+          origin: OriginType.model3D,
+        } as ConnectFileItem,
+      ];
+
+      const result = processor.computeMergePropertyValues(elements, mergeProps);
+
+      expect((result.elements[0]['mp1'] as PropertyDetail).value).toBe('ManualValue');
+      expect((result.elements[0]['mp1'] as PropertyDetail).isManuallyEdited).toBe(true);
+    });
+
+    it('should sum quantitative merge property values across elements in aggregation', () => {
+      const mergeProps = [
+        makeMergeProperty('mp1', 'LengthMeasure', [
+          {
+            id: 's1',
+            modelId: 'model-1',
+            propertySetName: 'PSet1',
+            propName: 'Length',
+            sourceType: MergePropertiesSourceType.Model3D,
+            order: 1,
+          },
+        ]),
+      ];
+
+      const elements: ConnectFileItem[] = [
+        {
+          id: 'e1',
+          parentId: 'item-1',
+          count: { value: 1 },
+          'Length,PSet1_model-1': { value: 10, propertyType: PropertyType.LengthMeasure } as PropertyDetail,
+          origin: OriginType.model3D,
+        } as ConnectFileItem,
+        {
+          id: 'e2',
+          parentId: 'item-1',
+          count: { value: 1 },
+          'Length,PSet1_model-1': { value: 20, propertyType: PropertyType.LengthMeasure } as PropertyDetail,
+          origin: OriginType.model3D,
+        } as ConnectFileItem,
+      ];
+
+      const result = processor.computeMergePropertyValues(elements, mergeProps);
+
+      expect(result.itemPropertyValuesByParentId['item-1'].propertyValues['mp1']).toBe(30);
+    });
+
+    it('should show "Varies" for descriptive merge property when values differ across elements', () => {
+      const mergeProps = [
+        makeMergeProperty('mp1', 'StringValue', [
+          {
+            id: 's1',
+            modelId: 'model-1',
+            propertySetName: 'PSet1',
+            propName: 'Material',
+            sourceType: MergePropertiesSourceType.Model3D,
+            order: 1,
+          },
+        ]),
+      ];
+
+      const elements: ConnectFileItem[] = [
+        {
+          id: 'e1',
+          parentId: 'item-1',
+          count: { value: 1 },
+          'Material,PSet1_model-1': { value: 'Steel', propertyType: PropertyType.StringValue } as PropertyDetail,
+          origin: OriginType.model3D,
+        } as ConnectFileItem,
+        {
+          id: 'e2',
+          parentId: 'item-1',
+          count: { value: 1 },
+          'Material,PSet1_model-1': { value: 'Copper', propertyType: PropertyType.StringValue } as PropertyDetail,
+          origin: OriginType.model3D,
+        } as ConnectFileItem,
+      ];
+
+      const result = processor.computeMergePropertyValues(elements, mergeProps);
+
+      expect(result.itemPropertyValuesByParentId['item-1'].propertyValues['mp1']).toBe('Varies');
+    });
+
+    it('should use consistent value for descriptive merge property when all elements match', () => {
+      const mergeProps = [
+        makeMergeProperty('mp1', 'StringValue', [
+          {
+            id: 's1',
+            modelId: 'model-1',
+            propertySetName: 'PSet1',
+            propName: 'Material',
+            sourceType: MergePropertiesSourceType.Model3D,
+            order: 1,
+          },
+        ]),
+      ];
+
+      const elements: ConnectFileItem[] = [
+        {
+          id: 'e1',
+          parentId: 'item-1',
+          count: { value: 1 },
+          'Material,PSet1_model-1': { value: 'Steel', propertyType: PropertyType.StringValue } as PropertyDetail,
+          origin: OriginType.model3D,
+        } as ConnectFileItem,
+        {
+          id: 'e2',
+          parentId: 'item-1',
+          count: { value: 1 },
+          'Material,PSet1_model-1': { value: 'Steel', propertyType: PropertyType.StringValue } as PropertyDetail,
+          origin: OriginType.model3D,
+        } as ConnectFileItem,
+      ];
+
+      const result = processor.computeMergePropertyValues(elements, mergeProps);
+
+      expect(result.itemPropertyValuesByParentId['item-1'].propertyValues['mp1']).toBe('Steel');
+    });
+
+    it('should group elements by parentId for isolated aggregation', () => {
+      const mergeProps = [
+        makeMergeProperty('mp1', 'LengthMeasure', [
+          {
+            id: 's1',
+            modelId: 'model-1',
+            propertySetName: 'PSet1',
+            propName: 'Length',
+            sourceType: MergePropertiesSourceType.Model3D,
+            order: 1,
+          },
+        ]),
+      ];
+
+      const elements: ConnectFileItem[] = [
+        {
+          id: 'e1',
+          parentId: 'item-1',
+          count: { value: 1 },
+          'Length,PSet1_model-1': { value: 10, propertyType: PropertyType.LengthMeasure } as PropertyDetail,
+          origin: OriginType.model3D,
+        } as ConnectFileItem,
+        {
+          id: 'e2',
+          parentId: 'item-1',
+          count: { value: 1 },
+          'Length,PSet1_model-1': { value: 20, propertyType: PropertyType.LengthMeasure } as PropertyDetail,
+          origin: OriginType.model3D,
+        } as ConnectFileItem,
+        {
+          id: 'e3',
+          parentId: 'item-2',
+          count: { value: 1 },
+          'Length,PSet1_model-1': { value: 100, propertyType: PropertyType.LengthMeasure } as PropertyDetail,
+          origin: OriginType.model3D,
+        } as ConnectFileItem,
+      ];
+
+      const result = processor.computeMergePropertyValues(elements, mergeProps);
+
+      expect(result.itemPropertyValuesByParentId['item-1'].propertyValues['mp1']).toBe(30);
+      expect(result.itemPropertyValuesByParentId['item-2'].propertyValues['mp1']).toBe(100);
+      expect(result.elements).toHaveLength(3);
+    });
+
+    it('should resolve source value from raw non-object property on element', () => {
+      const mergeProps = [
+        makeMergeProperty('mp1', 'StringValue', [
+          {
+            id: 's1',
+            modelId: 'model-1',
+            propertySetName: 'PSet1',
+            propName: 'RawProp',
+            sourceType: MergePropertiesSourceType.Model3D,
+            order: 1,
+          },
+        ]),
+      ];
+
+      const elements: ConnectFileItem[] = [
+        {
+          id: 'e1',
+          parentId: 'item-1',
+          count: { value: 1 },
+          'RawProp,PSet1_model-1': 'RawStringValue',
+          origin: OriginType.model3D,
+        } as ConnectFileItem,
+      ];
+
+      const result = processor.computeMergePropertyValues(elements, mergeProps);
+
+      expect((result.elements[0]['mp1'] as PropertyDetail).value).toBe('RawStringValue');
+    });
+
+    it('should handle Model3D source key without modelId', () => {
+      const mergeProps = [
+        makeMergeProperty('mp1', 'StringValue', [
+          {
+            id: 's1',
+            propertySetName: 'PSet1',
+            propName: 'Material',
+            sourceType: MergePropertiesSourceType.Model3D,
+            order: 1,
+          },
+        ]),
+      ];
+
+      const elements: ConnectFileItem[] = [
+        {
+          id: 'e1',
+          parentId: 'item-1',
+          count: { value: 1 },
+          'Material,PSet1': { value: 'Bronze', propertyType: PropertyType.StringValue } as PropertyDetail,
+          origin: OriginType.model3D,
+        } as ConnectFileItem,
+      ];
+
+      const result = processor.computeMergePropertyValues(elements, mergeProps);
+
+      expect((result.elements[0]['mp1'] as PropertyDetail).value).toBe('Bronze');
+    });
+
+    it('should skip null source value and try next source', () => {
+      const mergeProps = [
+        makeMergeProperty('mp1', 'StringValue', [
+          {
+            id: 's1',
+            modelId: 'model-1',
+            propertySetName: 'PSet1',
+            propName: 'NullProp',
+            sourceType: MergePropertiesSourceType.Model3D,
+            order: 1,
+          },
+          {
+            id: 's2',
+            modelId: 'model-1',
+            propertySetName: 'PSet2',
+            propName: 'ValidProp',
+            sourceType: MergePropertiesSourceType.Model3D,
+            order: 2,
+          },
+        ]),
+      ];
+
+      const elements: ConnectFileItem[] = [
+        {
+          id: 'e1',
+          parentId: 'item-1',
+          count: { value: 1 },
+          'NullProp,PSet1_model-1': { value: null, propertyType: PropertyType.StringValue } as PropertyDetail,
+          'ValidProp,PSet2_model-1': { value: 'Found', propertyType: PropertyType.StringValue } as PropertyDetail,
+          origin: OriginType.model3D,
+        } as ConnectFileItem,
+      ];
+
+      const result = processor.computeMergePropertyValues(elements, mergeProps);
+
+      expect((result.elements[0]['mp1'] as PropertyDetail).value).toBe('Found');
+    });
+
+    it('should handle merge property with empty sources array', () => {
+      const mergeProps = [makeMergeProperty('mp1', 'StringValue', [])];
+
+      const elements: ConnectFileItem[] = [
+        {
+          id: 'e1',
+          parentId: 'item-1',
+          count: { value: 1 },
+        } as ConnectFileItem,
+      ];
+
+      const result = processor.computeMergePropertyValues(elements, mergeProps);
+
+      expect(result.elements[0]['mp1']).toBeUndefined();
+    });
+  });
+
+  describe('assembleMergedItem', () => {
+    const record: IMergedTakeoffItem = {
+      id: 'merged-1',
+      estimateId: 'est-1',
+      description: 'Merged Wall',
+      childDescriptionSnapshot: 'Wall Group',
+      itemType: 'wall',
+      claimedElements: [],
+    };
+
+    const buildChild = (id: string, overrides: Partial<ConnectFileItem> = {}): ConnectFileItem =>
+      ({
+        id,
+        parentId: 'old-parent',
+        itemDescription: 'Original',
+        itemType: 'wall',
+        origin: OriginType.model3D,
+        estimateId: 'est-1',
+        jobModelId: 'model-1',
+        connectFileId: 'ref-1',
+        count: { value: 1, propertyType: PropertyType.NumberValue },
+        ...overrides,
+      }) as unknown as ConnectFileItem;
+
+    it('re-parents children under the merged record and renumbers them against the snapshot', () => {
+      const children = [buildChild('model-1_a'), buildChild('model-2_b')];
+
+      const { children: result } = processor.assembleMergedItem(record, children, new Set());
+
+      expect(result[0]).toEqual(expect.objectContaining({ parentId: 'merged-1', itemDescription: 'Wall Group (1)' }));
+      expect(result[1]).toEqual(expect.objectContaining({ parentId: 'merged-1', itemDescription: 'Wall Group (2)' }));
+    });
+
+    it('preserves a manually-renamed child (one carrying an itemDescription changeset) while renumbering the rest', () => {
+      const children = [buildChild('model-1_a', { itemDescription: 'Renamed' }), buildChild('model-2_b')];
+
+      const { children: result } = processor.assembleMergedItem(record, children, new Set(['model-1_a']));
+
+      expect(result[0].itemDescription).toBe('Renamed');
+      expect(result[1].itemDescription).toBe('Wall Group (2)');
+    });
+
+    it('builds a merged header with the record identity, a null connectFileId, and the merged flag', () => {
+      const children = [buildChild('model-1_a')];
+
+      const { header } = processor.assembleMergedItem(record, children, new Set());
+
+      expect(header).toEqual(
+        expect.objectContaining({
+          id: 'merged-1',
+          parentId: null,
+          itemDescription: 'Merged Wall',
+          itemType: 'wall',
+          connectFileId: null,
+          estimateId: 'est-1',
+          isMergedItem: true,
+        })
+      );
+    });
+
+    it('marks the header origin as varies when its children have different origins', () => {
+      const children = [
+        buildChild('model-1_a', { origin: OriginType.model3D }),
+        buildChild('model-2_b', { origin: OriginType.manual }),
+      ];
+
+      const { header } = processor.assembleMergedItem(record, children, new Set());
+
+      expect(header.origin).toBe(OriginType.varies);
+    });
+
+    it('keeps the shared child origin on the header when all children agree', () => {
+      const children = [buildChild('model-1_a'), buildChild('model-2_b')];
+
+      const { header } = processor.assembleMergedItem(record, children, new Set());
+
+      expect(header.origin).toBe(OriginType.model3D);
+    });
+  });
+
+  describe('convertAndAggregateItemsByGroup — merged item claim diversion', () => {
+    it('diverts a claimed 3D element into the shared bucket and out of its natural group header', () => {
+      const claimContext: MergedItemClaimContext = {
+        claimMap: new Map([['model-1::1', 'merged-1']]),
+        buckets: new Map(),
+      };
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: [
+          {
+            id: '1',
+            connectFileId: 'ref1',
+            origin: OriginType.model3D,
+            count: { value: 1 },
+            'Product Name,Product_model-1': 'Group A',
+          },
+          {
+            id: '2',
+            connectFileId: 'ref2',
+            origin: OriginType.model3D,
+            count: { value: 1 },
+            'Product Name,Product_model-1': 'Group A',
+          },
+        ] as ConnectFileItem[],
+        groupBy: ['Product Name,Product_model-1'],
+        modelId: 'model-1',
+        estimateId: 'est-1',
+        isMetricJob: true,
+        psetDefinitions: mockPsetDefinitions,
+        changeSetDetails: [],
+      } as ConnectFileProcessingRequest;
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest, claimContext);
+
+      // The claimed element (id 1) is prefixed, diverted to the bucket, and stamped with job/estimate IDs.
+      const bucket = claimContext.buckets.get('merged-1');
+      expect(bucket).toHaveLength(1);
+      expect(bucket[0]).toEqual(
+        expect.objectContaining({ id: 'model-1_1', jobModelId: 'model-1', estimateId: 'est-1' })
+      );
+
+      // It no longer appears in the normal grouped output; only the unclaimed sibling and its header remain.
+      expect(result.some((item) => item.id === 'model-1_1')).toBe(false);
+      expect(result.some((item) => item.id === 'model-1_2')).toBe(true);
+    });
+
+    it('leaves grouping unchanged when no claim context is supplied', () => {
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: [
+          {
+            id: '1',
+            connectFileId: 'ref1',
+            origin: OriginType.model3D,
+            count: { value: 1 },
+            'Product Name,Product_model-1': 'Group A',
+          },
+        ] as ConnectFileItem[],
+        groupBy: ['Product Name,Product_model-1'],
+        modelId: 'model-1',
+        estimateId: 'est-1',
+        isMetricJob: true,
+        psetDefinitions: mockPsetDefinitions,
+        changeSetDetails: [],
+      } as ConnectFileProcessingRequest;
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+
+      expect(result.some((item) => item.id === 'model-1_1')).toBe(true);
     });
   });
 });

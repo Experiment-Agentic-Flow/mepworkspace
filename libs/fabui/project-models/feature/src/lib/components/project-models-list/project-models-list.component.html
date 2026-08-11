@@ -8,9 +8,7 @@
     <fabui-layout [direction]="'row'" [fill]="'content'" class="models--header-layout">
       <div fabuiLeft class="slot-title">{{ t('header.title') }}</div>
       <div fabuiContent>
-        <modus-wc-badge [color]="'primary'" [size]="'md'" [variant]="'counter'">{{
-          modelCountsLabel()
-        }}</modus-wc-badge>
+        <modus-wc-badge color="primary" size="md" variant="counter">{{ modelCountsLabel() }}</modus-wc-badge>
       </div>
       <div fabuiRight></div>
     </fabui-layout>
@@ -93,47 +91,147 @@
       <p>{{ t('list.loading') }}</p>
     }
     <modus-wc-accordion [customClass]="'project-models--accordion'">
+      @if (newModels().length > 0) {
+        <modus-wc-collapse [expanded]="activeGroup() === 'new'" (expandedChange)="expandCollapseChange('new', $event)">
+          <div slot="header" class="project-models--collapse-header">
+            <modus-wc-icon [name]="activeGroup() === 'new' ? 'expand_more' : 'chevron_right'" size="sm"></modus-wc-icon>
+            <span class="project-models--collapse-header-new">{{ t('list.new.title') }}</span>
+            @if (filteredNewModels().length > 0) {
+              <modus-wc-badge [customClass]="'project-models--badge-new'" color="primary" size="sm" variant="counter">
+                {{ filteredNewModels().length }}
+              </modus-wc-badge>
+            }
+          </div>
+          <div slot="content">
+            @if (filteredNewModels().length > 0) {
+              <ul class="project-models--list">
+                @for (model of filteredNewModels(); track model.id) {
+                  <li [attr.data-model-row-id]="model.id ?? ''" [attr.data-model-group]="'new'">
+                    <fabui-project-models-list-item
+                      [projectId]="projectId()"
+                      [model]="model"
+                      [isClickable]="context() === 'project-dashboard'"
+                      [ingesting]="isIngesting(model.id)"
+                      [ingestionPercent]="getIngestionPercent(model.id)"
+                      [menuVisible]="openMoreActionsModelId() === (model.id ?? null)"
+                      [thumbnailUrl]="getThumbnailUrl(model.modelId)"
+                      [configActions]="getItemActions(model.id ?? '', newGroupActions())"
+                      [showImportPrompt]="context() === 'project-viewer-3d'"
+                      (selected)="onModelSelected(model)"
+                      (actionTriggered)="onModelAction($event)"
+                      (menuVisibilityChanged)="onMoreActionsMenuVisibilityChange(model.id, $event)"
+                    ></fabui-project-models-list-item>
+                  </li>
+                }
+              </ul>
+              @if (newStore.hasMore()) {
+                <modus-wc-button
+                  [customClass]="'project-models--load-more'"
+                  [color]="'tertiary'"
+                  [size]="'sm'"
+                  [variant]="'filled'"
+                  [fullWidth]="true"
+                  [disabled]="newStore.loading()"
+                  (buttonClick)="newStore.loadMore()"
+                >
+                  {{ newStore.loading() ? t('list.loadingMore') : t('list.loadMore') }}
+                </modus-wc-button>
+              }
+            } @else if (!newStore.loading()) {
+              <p class="project-models--empty">
+                {{ searchQuery() ? t('list.new.emptyFiltered') : t('list.new.empty') }}
+              </p>
+            }
+          </div>
+        </modus-wc-collapse>
+      }
       <modus-wc-collapse
-        [options]="{
-          title:
-            t('list.fabrication.title') +
-            (filteredFabricationModels().length > 0 ? ' (' + filteredFabricationModels().length + ')' : ''),
-          description: '',
-          icon: '',
-        }"
         [expanded]="activeGroup() === 'fabrication'"
         (expandedChange)="expandCollapseChange('fabrication', $event)"
       >
-        <div slot="content">
+        <div slot="header" class="project-models--collapse-header">
+          <modus-wc-icon
+            [name]="activeGroup() === 'fabrication' ? 'expand_more' : 'chevron_right'"
+            size="sm"
+          ></modus-wc-icon>
+          <span>{{ t('list.fabrication.title') }}</span>
           @if (filteredFabricationModels().length > 0) {
+            <modus-wc-badge color="primary" size="sm" variant="counter">
+              {{ filteredFabricationModels().length }}
+            </modus-wc-badge>
+          }
+          @if (fabricationModelsWithUpdate().length > 0) {
+            <span class="project-models--update-badge" [attr.title]="t('list.fabrication.newVersionAvailableTooltip')">
+              <modus-wc-icon name="warning" [decorative]="true" size="xs"></modus-wc-icon>
+              {{ fabricationModelsWithUpdate().length }}
+            </span>
+          }
+        </div>
+        <div slot="content">
+          @if (fabricationModelsWithUpdate().length > 0) {
+            <div class="project-models--new-version-subsection">
+              <div class="project-models--new-version-header">
+                <span>{{ t('list.fabrication.newVersionAvailableTitle') }}</span>
+                <modus-wc-badge [customClass]="'project-models--badge-new'" color="primary" size="sm" variant="counter">
+                  {{ fabricationModelsWithUpdate().length }}
+                </modus-wc-badge>
+              </div>
+              <ul class="project-models--list">
+                @for (model of fabricationModelsWithUpdate(); track model.id) {
+                  <li [attr.data-model-row-id]="model.id ?? ''" [attr.data-model-group]="'fabrication'">
+                    <fabui-project-models-list-item
+                      [projectId]="projectId()"
+                      [model]="model"
+                      [isClickable]="context() === 'project-dashboard'"
+                      [ingesting]="isIngesting(model.id)"
+                      [ingestionPercent]="getIngestionPercent(model.id)"
+                      [menuVisible]="openMoreActionsModelId() === (model.id ?? null)"
+                      [thumbnailUrl]="getThumbnailUrl(model.modelId)"
+                      [configActions]="getItemActions(model.id ?? '', fabricationGroupActionsWithUpdate())"
+                      (selected)="onModelSelected(model)"
+                      (actionTriggered)="onModelAction($event)"
+                      (menuVisibilityChanged)="onMoreActionsMenuVisibilityChange(model.id, $event)"
+                    ></fabui-project-models-list-item>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+          @if (fabricationModelsWithoutUpdate().length > 0) {
             <ul class="project-models--list">
-              @for (model of filteredFabricationModels(); track model.id) {
-                <li>
+              @for (model of fabricationModelsWithoutUpdate(); track model.id) {
+                <li [attr.data-model-row-id]="model.id ?? ''" [attr.data-model-group]="'fabrication'">
                   <fabui-project-models-list-item
                     [projectId]="projectId()"
                     [model]="model"
+                    [isClickable]="context() === 'project-dashboard'"
+                    [ingesting]="isIngesting(model.id)"
+                    [ingestionPercent]="getIngestionPercent(model.id)"
+                    [menuVisible]="openMoreActionsModelId() === (model.id ?? null)"
                     [thumbnailUrl]="getThumbnailUrl(model.modelId)"
                     [configActions]="getItemActions(model.id ?? '', fabricationGroupActions())"
                     (selected)="onModelSelected(model)"
                     (actionTriggered)="onModelAction($event)"
+                    (menuVisibilityChanged)="onMoreActionsMenuVisibilityChange(model.id, $event)"
                   ></fabui-project-models-list-item>
                 </li>
               }
             </ul>
-            @if (fabricationStore.hasMore()) {
-              <modus-wc-button
-                [customClass]="'project-models--load-more'"
-                [color]="'tertiary'"
-                [size]="'sm'"
-                [variant]="'filled'"
-                [fullWidth]="true"
-                [disabled]="fabricationStore.loading()"
-                (buttonClick)="fabricationStore.loadMore()"
-              >
-                {{ fabricationStore.loading() ? t('list.loadingMore') : t('list.loadMore') }}
-              </modus-wc-button>
-            }
-          } @else if (!fabricationStore.loading()) {
+          }
+          @if (fabricationStore.hasMore()) {
+            <modus-wc-button
+              [customClass]="'project-models--load-more'"
+              [color]="'tertiary'"
+              [size]="'sm'"
+              [variant]="'filled'"
+              [fullWidth]="true"
+              [disabled]="fabricationStore.loading()"
+              (buttonClick)="fabricationStore.loadMore()"
+            >
+              {{ fabricationStore.loading() ? t('list.loadingMore') : t('list.loadMore') }}
+            </modus-wc-button>
+          }
+          @if (filteredFabricationModels().length === 0 && !fabricationStore.loading()) {
             <p class="project-models--empty">
               {{ searchQuery() ? t('list.fabrication.emptyFiltered') : t('list.fabrication.empty') }}
             </p>
@@ -141,27 +239,35 @@
         </div>
       </modus-wc-collapse>
       <modus-wc-collapse
-        [options]="{
-          title:
-            t('list.other.title') + (filteredOtherModels().length > 0 ? ' (' + filteredOtherModels().length + ')' : ''),
-          description: '',
-          icon: '',
-        }"
         [expanded]="activeGroup() === 'other'"
         (expandedChange)="expandCollapseChange('other', $event)"
       >
+        <div slot="header" class="project-models--collapse-header">
+          <modus-wc-icon [name]="activeGroup() === 'other' ? 'expand_more' : 'chevron_right'" size="sm"></modus-wc-icon>
+          <span>{{ t('list.other.title') }}</span>
+          @if (filteredOtherModels().length > 0) {
+            <modus-wc-badge color="primary" size="sm" variant="counter">
+              {{ filteredOtherModels().length }}
+            </modus-wc-badge>
+          }
+        </div>
         <div slot="content">
           @if (filteredOtherModels().length > 0) {
             <ul class="project-models--list">
               @for (model of filteredOtherModels(); track model.id) {
-                <li>
+                <li [attr.data-model-row-id]="model.id ?? ''" [attr.data-model-group]="'other'">
                   <fabui-project-models-list-item
                     [projectId]="projectId()"
                     [model]="model"
+                    [isClickable]="context() === 'project-dashboard'"
+                    [ingesting]="isIngesting(model.id)"
+                    [ingestionPercent]="getIngestionPercent(model.id)"
+                    [menuVisible]="openMoreActionsModelId() === (model.id ?? null)"
                     [thumbnailUrl]="getThumbnailUrl(model.modelId)"
                     [configActions]="getItemActions(model.id ?? '', otherGroupActions())"
                     (selected)="onModelSelected(model)"
                     (actionTriggered)="onModelAction($event)"
+                    (menuVisibilityChanged)="onMoreActionsMenuVisibilityChange(model.id, $event)"
                   ></fabui-project-models-list-item>
                 </li>
               }

@@ -1,4 +1,13 @@
-import { Component, inject, NgZone, OnInit, OnDestroy, Renderer2, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  inject,
+  NgZone,
+  OnInit,
+  OnDestroy,
+  Renderer2,
+  ChangeDetectorRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { cloneDeep } from 'lodash';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
@@ -29,6 +38,7 @@ validateWijmoLicense();
   selector: 'twine-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AppComponent implements OnInit, OnDestroy {

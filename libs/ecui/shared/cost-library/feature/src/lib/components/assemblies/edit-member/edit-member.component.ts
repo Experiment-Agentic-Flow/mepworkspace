@@ -13,6 +13,7 @@ import {
   inject,
   SimpleChanges,
   OnChanges,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -63,6 +64,7 @@ import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model
   selector: 'edit-assembly-member',
   templateUrl: './edit-member.component.html',
   styleUrls: ['./edit-member.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CommonModule,
     TranslocoModule,

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
 import { ViewInfo, ViewInfoType, ViewOperationData, ViewInfoOperations, ViewInfoKeys } from '../../view/view-info';
@@ -20,6 +20,7 @@ import { PrimaryButtonComponent } from '../buttons/primary-button/primary-button
   selector: 'view-popup',
   templateUrl: './view-popup.component.html',
   styleUrls: ['../modals/bs-modal.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslocoDirective,
     TextInputComponent,

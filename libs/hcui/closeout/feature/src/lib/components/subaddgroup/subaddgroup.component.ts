@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import {
   CloseoutFacade,
   ContractPayloadModel,
@@ -14,6 +14,7 @@ import { takeWhile } from 'rxjs/operators';
   selector: 'mep-subaddgroup',
   templateUrl: './subaddgroup.component.html',
   styleUrls: ['./subaddgroup.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SubaddgroupComponent implements OnInit, OnDestroy {

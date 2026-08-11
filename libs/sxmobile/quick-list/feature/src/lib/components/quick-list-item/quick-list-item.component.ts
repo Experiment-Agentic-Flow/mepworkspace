@@ -1,4 +1,12 @@
-import { AfterViewChecked, Component, ElementRef, Input, OnDestroy, ViewChild } from '@angular/core';
+import {
+  AfterViewChecked,
+  Component,
+  ElementRef,
+  Input,
+  OnDestroy,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Subject } from 'rxjs';
 import { CustomToastTypesEnum, ProcurementProject, ProductItem, QuantityUom } from '@hcworkspace/sxmobile/shared/model';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
@@ -8,6 +16,7 @@ import { CustomToastControlService } from '@hcworkspace/sxmobile/shared/feature'
   selector: 'mep-quick-list-item',
   templateUrl: './quick-list-item.component.html',
   styleUrl: './quick-list-item.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class QuickListItemComponent implements AfterViewChecked, OnDestroy {

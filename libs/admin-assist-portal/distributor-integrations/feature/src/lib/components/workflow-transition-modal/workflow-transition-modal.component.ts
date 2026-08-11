@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import {
@@ -21,6 +21,7 @@ import { WorkflowPipe } from '../../assets/pipes/workflow.pipe';
   standalone: false,
   selector: 'mep-workflow-transition',
   templateUrl: './workflow-transition-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./workflow-transition-modal.component.scss'],
 })
 export class WorkflowTransitionModalComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subject, take, takeUntil, tap, withLatestFrom } from 'rxjs';
 import { Paginated, RequisitionDetails, RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
@@ -10,6 +10,7 @@ import { ProcurementProject, requisitionTabsConst, allProjectConst } from '@hcwo
   selector: 'mep-requisitions',
   templateUrl: './requisitions.component.html',
   styleUrl: './requisitions.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class RequisitionsComponent implements OnDestroy, OnInit {

@@ -1,4 +1,4 @@
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -20,6 +20,7 @@ validateDevExtremeLicense();
       [isGroupingApplied]="isGroupingApplied"
     ></mep-auto-rename-result-cell-template>
   </dx-data-grid> `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class WrapperComponent {

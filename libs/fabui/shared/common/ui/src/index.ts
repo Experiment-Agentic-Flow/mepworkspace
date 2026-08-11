@@ -6,9 +6,15 @@
 
 // ----- Components -----
 export { FabuiPanelComponent } from './lib/components/panel/panel.component';
+export { FabuiDropdownListSortComponent } from './lib/components/dropdown-list-sort/dropdown-list-sort.component';
 
 // ----- Type Exports -----
 export type { FabuiPanelPosition, FabuiPanelDock } from './lib/components/panel/panel.component';
+export type {
+  FabuiSortDirection,
+  IFabuiSortField,
+  IFabuiSortStateItem,
+} from './lib/components/dropdown-list-sort/dropdown-list-sort.component';
 
 // ----- Toolbar Component -----
 export { FabuiToolbarComponent } from './lib/components/toolbar/toolbar.component';

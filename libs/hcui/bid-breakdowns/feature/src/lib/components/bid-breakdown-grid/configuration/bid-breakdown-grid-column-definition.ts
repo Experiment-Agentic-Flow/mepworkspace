@@ -1,14 +1,18 @@
 import { inject, Injectable } from '@angular/core';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable()
 export class BidBreakdownGridColumnDefinition {
   private readonly translocoService = inject(TranslocoService);
 
-  getColumns(): MEPColumnOptions[] {
+  /** Non-breaking spaces prepended to the description for each hierarchy level (4 per level). */
+  private static readonly DESCRIPTION_INDENT_UNIT = '\u00A0\u00A0\u00A0\u00A0';
+
+  getColumns(level = 0): MEPColumnOptions[] {
     return [
-      this.getDescriptionColumn(),
+      this.getDescriptionColumn(level),
       this.getTotalColumn(),
       this.getTotalPerQtyColumn(),
       this.getQuantityColumn(),
@@ -37,10 +41,11 @@ export class BidBreakdownGridColumnDefinition {
       this.getOverheadPerQtyColumn(),
       this.getMarkupPerQtyColumn(),
       this.getAdjustmentsPerQtyColumn(),
+      this.getLaborFactPerQtyColumn(),
     ];
   }
 
-  private getDescriptionColumn(): MEPColumnOptions {
+  private getDescriptionColumn(level: number): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'description',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.description'),
@@ -50,6 +55,10 @@ export class BidBreakdownGridColumnDefinition {
       alignment: 'left',
       allowReordering: false,
       allowHiding: false,
+      // Indent the displayed description by the row's hierarchy level (4 spaces per level).
+      // Sorting/filtering continue to use the raw description value.
+      calculateDisplayValue: (rowData: BidBreakdownView) =>
+        BidBreakdownGridColumnDefinition.DESCRIPTION_INDENT_UNIT.repeat(level) + (rowData.description ?? ''),
       sortingMethod: (value1, value2) => this.descriptionSorter(value1, value2),
     });
   }
@@ -331,7 +340,7 @@ export class BidBreakdownGridColumnDefinition {
 
   private getGenExpPerQtyColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'genExpPerQty',
+      dataField: 'generalExpensesPerQty',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.genExpQty'),
       dataType: 'number',
       allowSorting: true,
@@ -343,7 +352,7 @@ export class BidBreakdownGridColumnDefinition {
 
   private getSubcontractorsPerQtyColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'subcontractorsPerQty',
+      dataField: 'subContractorsPerQty',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.subContractorsQty'),
       dataType: 'number',
       allowSorting: true,
@@ -393,6 +402,18 @@ export class BidBreakdownGridColumnDefinition {
     return createColumnOptions({
       dataField: 'adjustmentsPerQty',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.adjustmentsQty'),
+      dataType: 'number',
+      allowSorting: true,
+      headerCellTemplate: 'currencyHeaderCell',
+      alignment: 'right',
+      cellTemplate: 'precisionTwoCell',
+    });
+  }
+
+  private getLaborFactPerQtyColumn(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'laborFactPerQty',
+      caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.laborFactPerQty'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',

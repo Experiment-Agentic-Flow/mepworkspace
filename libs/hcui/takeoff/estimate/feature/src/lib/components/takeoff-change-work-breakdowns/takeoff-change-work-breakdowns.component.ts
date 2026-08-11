@@ -1,4 +1,15 @@
-import { Component, computed, DestroyRef, effect, inject, input, output, signal, ViewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -24,6 +35,7 @@ import { DxPopupModule } from 'devextreme-angular';
     ReactiveFormsModule,
   ],
   templateUrl: './takeoff-change-work-breakdowns.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './takeoff-change-work-breakdowns.component.scss',
 })
 export class TakeoffChangeWorkBreakdownsComponent {

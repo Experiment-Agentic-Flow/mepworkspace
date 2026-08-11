@@ -2,12 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { NEVER, Observable, of } from 'rxjs';
 import { EstimateCloseoutFinalPricingComponent } from './estimate-closeout-final-pricing.component';
 import { MockService } from 'ng-mocks';
-import { Component, Input, provideZoneChangeDetection } from '@angular/core';
+import { Component, Input, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-finalmaster',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class DirectLaborMockComponent {

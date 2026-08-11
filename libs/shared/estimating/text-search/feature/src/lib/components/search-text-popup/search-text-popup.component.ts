@@ -10,6 +10,7 @@ import {
   signal,
   untracked,
   viewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -28,6 +29,8 @@ import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { EMPTY, Subject, firstValueFrom } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
@@ -35,6 +38,7 @@ import { featureScopeFactory } from '../../transloco.scope';
   templateUrl: './search-text-popup.component.html',
   styleUrls: ['./search-text-popup.component.scss'],
   imports: [AngularSvgIconModule, FormsModule, TranslocoModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -51,6 +55,8 @@ export class SearchTextPopupComponent {
   private readonly drawingsFacade = inject(DrawingsFacade);
   private readonly textSearchFacade = inject(TextSearchFacade);
   private readonly sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
+  private readonly logger = inject(Logger);
+  private readonly mepAuthenticateFacade = inject(MepAuthenticateFacade);
   private readonly allActiveDrawings = toSignal(this.drawingsFacade.allActiveDrawings$, {
     initialValue: [] as Drawing[],
   });
@@ -190,6 +196,7 @@ export class SearchTextPopupComponent {
       .pipe(
         switchMap(({ drawingId, fileKey, pdfPath, query }) =>
           this.textSearchFacade.searchDrawing(drawingId, fileKey, query, pdfPath).pipe(
+            map((matches) => ({ matches, drawingId, query })),
             catchError(() => {
               this.isTextSearchInProgress.set(false);
               this.allFilesSearchResult.set(0);
@@ -200,11 +207,12 @@ export class SearchTextPopupComponent {
         ),
         takeUntilDestroyed()
       )
-      .subscribe((matches) => {
+      .subscribe(({ matches, drawingId, query }) => {
         if (!this.searchAborted) {
           this.searchResultMatches.set(matches);
           this.allFilesSearchResult.set(matches.length);
           this.currentFileSearchResultIndex.set(matches.length > 0 ? 1 : 0);
+          this.trackTextSearch(drawingId, query, matches.length);
         }
         this.isTextSearchInProgress.set(false);
       });
@@ -310,6 +318,18 @@ export class SearchTextPopupComponent {
     this.isTextSearchInProgress.set(true);
     this.resetAllDrawingsSearch(true);
     this.searchTrigger$.next({ drawingId, fileKey, pdfPath, query: this.searchText() });
+  }
+
+  // Sends TextSearchPerformed telemetry to LogRocket
+  private trackTextSearch(drawingId: string, searchTerm: string, numberOfResults: number): void {
+    this.logger.track('TextSearchPerformed', {
+      userEmail: this.mepAuthenticateFacade.userEmail(),
+      timestamp: new Date().toISOString(),
+      drawingId,
+      searchTerm,
+      numberOfResults,
+      searchTermLength: searchTerm.length,
+    });
   }
 
   selectDrawingFromResults(result: DrawingSearchResult): void {

@@ -3,7 +3,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of, throwError } from 'rxjs';
 import { IModel, SearchModelsResponse } from '@hcworkspace/fabui/project-models/models';
 import { ProjectModelsService } from '../services/project-models.service';
-import { FabricationModelsStore, OtherModelsStore } from './project-models-list.store';
+import { FabricationModelsStore, NewModelsStore, OtherModelsStore } from './project-models-list.store';
 
 const makeModel = (id: string) => ({ id }) as unknown as IModel;
 
@@ -286,7 +286,7 @@ describe('OtherModelsStore', () => {
     subject = TestBed.inject(OtherModelsStore);
   });
 
-  it('should send status!=ingestionCompleted filter to service', () => {
+  it('should send status!=ingestionCompleted AND status!=new filters to service', () => {
     jest.spyOn(serviceMock, 'searchModelsByProject').mockReturnValue(of(makeResponse()));
 
     subject.loadPage('proj-1', 0);
@@ -297,11 +297,111 @@ describe('OtherModelsStore', () => {
         search: {
           filters: {
             group: 'AND',
-            conditions: [{ field: 'status', operator: 'ne', values: ['ingestionCompleted'] }],
+            conditions: [
+              { field: 'status', operator: 'ne', values: ['ingestionCompleted'] },
+              { field: 'status', operator: 'ne', values: ['new'] },
+            ],
           },
         },
       }),
       'project-models-list'
     );
+  });
+});
+
+describe('NewModelsStore', () => {
+  let subject: InstanceType<typeof NewModelsStore>;
+  let serviceMock: ProjectModelsService;
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    TestBed.resetTestingModule();
+    serviceMock = MockService(ProjectModelsService, {
+      searchModelsByProject: jest.fn().mockReturnValue(EMPTY),
+    });
+    TestBed.configureTestingModule({
+      providers: [NewModelsStore, { provide: ProjectModelsService, useValue: serviceMock }],
+    });
+    subject = TestBed.inject(NewModelsStore);
+  });
+
+  describe('initial state', () => {
+    it('should have empty models when instantiated', () => {
+      expect(subject.models()).toEqual([]);
+    });
+
+    it('should have loading false when instantiated', () => {
+      expect(subject.loading()).toBe(false);
+    });
+
+    it('should have hasMore false when instantiated', () => {
+      expect(subject.hasMore()).toBe(false);
+    });
+
+    it('should have null error when instantiated', () => {
+      expect(subject.error()).toBeNull();
+    });
+
+    it('should have null projectId when instantiated', () => {
+      expect(subject.projectId()).toBeNull();
+    });
+  });
+
+  it('should send status=new filter to service', () => {
+    jest.spyOn(serviceMock, 'searchModelsByProject').mockReturnValue(of(makeResponse()));
+
+    subject.loadPage('proj-1', 0);
+
+    expect(serviceMock.searchModelsByProject).toHaveBeenCalledWith(
+      'proj-1',
+      expect.objectContaining({
+        search: {
+          filters: {
+            group: 'AND',
+            conditions: [{ field: 'status', operator: 'eq', values: ['new'] }],
+          },
+        },
+      }),
+      'project-models-list'
+    );
+  });
+
+  it('should replace models on successful page 0 response', () => {
+    const model1 = makeModel('m1');
+    jest.spyOn(serviceMock, 'searchModelsByProject').mockReturnValue(of(makeResponse({ data: [model1] })));
+
+    subject.loadPage('proj-1', 0);
+
+    expect(subject.models()).toEqual([model1]);
+    expect(subject.loading()).toBe(false);
+  });
+
+  it('should set error message and clear loading when service call fails', () => {
+    jest.spyOn(serviceMock, 'searchModelsByProject').mockReturnValue(throwError(() => new Error('Network error')));
+
+    subject.loadPage('proj-1', 0);
+
+    expect(subject.loading()).toBe(false);
+    expect(subject.error()).toBe('Failed to load models');
+  });
+
+  describe('reset', () => {
+    it('should restore all state to initial values', () => {
+      const model = makeModel('m1');
+      jest
+        .spyOn(serviceMock, 'searchModelsByProject')
+        .mockReturnValue(
+          of(makeResponse({ data: [model], pagination: { pageIndex: 0, pageSize: 20, hasNext: true } }))
+        );
+      subject.loadPage('proj-1', 0);
+
+      subject.reset();
+
+      expect(subject.models()).toEqual([]);
+      expect(subject.loading()).toBe(false);
+      expect(subject.error()).toBeNull();
+      expect(subject.projectId()).toBeNull();
+      expect(subject.hasMore()).toBe(false);
+    });
   });
 });

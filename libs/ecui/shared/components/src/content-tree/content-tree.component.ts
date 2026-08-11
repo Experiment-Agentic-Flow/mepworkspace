@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { ContentTreeItem } from './content-tree-item';
 
 // A basic content tree component based on Modus': https://modus.trimble.com/components/content-tree/
@@ -7,6 +7,7 @@ import { ContentTreeItem } from './content-tree-item';
   selector: 'twineworkspace-content-tree',
   templateUrl: './content-tree.component.html',
   styleUrls: ['./content-tree.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ContentTreeComponent {

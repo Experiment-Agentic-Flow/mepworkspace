@@ -10,6 +10,7 @@ import {
   ViewContainerRef,
   WritableSignal,
   signal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
@@ -51,6 +52,7 @@ import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimat
   templateUrl: './assembly-details-grid.component.html',
   styleUrls: ['./assembly-details-grid.component.scss'],
   providers: [AssemblyDetailsGridConfig, AssemblyDetailsGridColumnDefinition],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SharedUserInterfaceMepGridModule, DataLoadErrorComponent],
 })
 export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {

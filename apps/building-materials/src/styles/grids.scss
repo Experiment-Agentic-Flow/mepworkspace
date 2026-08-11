@@ -181,6 +181,28 @@
           color: $col_neutral_white;
         }
       }
+
+      .dx-navigate-button {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+
+        &::before {
+          font-family: 'modus-icons';
+        }
+
+        &.dx-prev-button::before {
+          content: 'chevron_left';
+        }
+        &.dx-next-button::before {
+          content: 'chevron_right';
+        }
+
+        &.dx-button-disable {
+          color: $col_neutral_gray_4;
+          cursor: default;
+        }
+      }
     }
   }
 }

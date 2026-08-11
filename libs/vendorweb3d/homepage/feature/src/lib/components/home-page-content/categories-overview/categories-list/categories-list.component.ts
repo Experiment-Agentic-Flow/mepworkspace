@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import {
   Category,
   categoriesTitleText,
@@ -11,6 +11,7 @@ import {
   selector: 'mep-categories-list',
   templateUrl: './categories-list.component.html',
   styleUrl: './categories-list.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CategoriesListComponent {

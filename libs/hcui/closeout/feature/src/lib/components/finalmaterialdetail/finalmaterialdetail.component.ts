@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -7,6 +7,7 @@ import { Observable } from 'rxjs';
   selector: 'mep-finalmaterialdetail',
   templateUrl: './finalmaterialdetail.component.html',
   styleUrls: ['./finalmaterialdetail.component.scss', '../finalmaster/finalmaster.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FinalmaterialdetailComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { EMAIL_PATTERN, FormValidTypes } from '@hcworkspace/vendorweb3d/shared/model';
 import { ContactUsService } from '../../../services/contact-us/contact-us.service';
@@ -11,6 +11,7 @@ import { ChallengeService } from '@hcworkspace/vendorweb3d/shared/data-access';
   selector: 'mep-contact-us-form',
   templateUrl: './contact-us-form.component.html',
   styleUrl: './contact-us-form.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ContactUsFormComponent implements OnInit {

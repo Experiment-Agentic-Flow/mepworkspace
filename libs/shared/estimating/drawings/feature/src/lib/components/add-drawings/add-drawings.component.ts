@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, EventEmitter, Inject, OnDestroy, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Inject, OnDestroy, Output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
 import {
@@ -39,6 +39,7 @@ import { DrawingFileUploaderComponent } from '../drawing-file-uploader/drawing-f
     TranslocoDirective,
   ],
   templateUrl: './add-drawings.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./add-drawings.component.scss'],
 })
 export class AddDrawingsComponent implements OnDestroy {

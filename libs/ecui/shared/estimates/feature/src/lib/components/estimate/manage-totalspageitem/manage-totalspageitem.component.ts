@@ -8,6 +8,7 @@ import {
   ViewChild,
   AfterViewChecked,
   OnChanges,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import {
@@ -61,6 +62,7 @@ export enum BreadcrumbAction {
   selector: 'twineworkspace-manage-totalspageitem',
   templateUrl: './manage-totalspageitem.component.html',
   styleUrls: ['./manage-totalspageitem.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, OnChanges, AfterViewChecked {

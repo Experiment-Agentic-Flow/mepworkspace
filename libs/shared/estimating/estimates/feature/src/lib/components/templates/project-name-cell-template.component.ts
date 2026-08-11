@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'mep-project-name-cell-template',
@@ -18,6 +18,7 @@ import { Component } from '@angular/core';
       {{ cell.text }}
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ProjectNameCellTemplateComponent {}

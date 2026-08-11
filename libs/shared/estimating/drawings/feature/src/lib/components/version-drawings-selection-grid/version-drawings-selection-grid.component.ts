@@ -8,6 +8,7 @@ import {
   SimpleChange,
   SimpleChanges,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -24,6 +25,7 @@ import { VersionDrawingsSelectionGridConfig } from './configuration/version-draw
   imports: [SharedUserInterfaceMepGridModule, TranslocoDirective],
   templateUrl: './version-drawings-selection-grid.component.html',
   styleUrls: ['./version-drawings-selection-grid.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [VersionDrawingsSelectionGridColumnDefinition, VersionDrawingsSelectionGridConfig],
 })
 export class VersionDrawingsSelectionGridComponent implements OnInit, OnChanges {

@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, OnDestroy, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { takeWhile } from 'rxjs/operators';
 import { Breakdown, BreakdownPayloadModel, BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
@@ -9,6 +9,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   selector: 'mep-breakmaster',
   templateUrl: './breakmaster.component.html',
   styleUrls: ['./breakmaster.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class BreakmasterComponent implements OnInit, OnDestroy {

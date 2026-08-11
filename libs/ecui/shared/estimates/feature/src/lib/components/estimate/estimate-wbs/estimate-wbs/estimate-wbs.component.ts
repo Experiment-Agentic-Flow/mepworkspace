@@ -8,6 +8,7 @@ import {
   OnDestroy,
   Input,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
@@ -32,6 +33,7 @@ import { EstimateChangeHelper } from '../../helpers/EstimateChangeHelper';
   selector: 'twineworkspace-estimate-wbs',
   templateUrl: './estimate-wbs.component.html',
   styleUrls: ['./estimate-wbs.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EstimateWbsComponent implements OnInit, OnDestroy {

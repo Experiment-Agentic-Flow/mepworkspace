@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { DxTreeViewComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
@@ -9,6 +9,7 @@ import { ExpandEvent } from './models/expand-event.enum';
   selector: 'mep-tree',
   templateUrl: './mep-tree.component.html',
   styleUrls: ['./mep-tree.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class MepTreeComponent {

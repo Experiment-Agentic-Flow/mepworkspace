@@ -1,4 +1,13 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { ErpVendorResponse, UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
@@ -13,6 +22,7 @@ import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contact
   selector: 'mep-edit-relationship-dialog',
   templateUrl: './edit-relationship-dialog.component.html',
   styleUrls: ['./edit-relationship-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EditRelationshipComponent implements OnInit, OnDestroy {

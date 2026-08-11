@@ -16,7 +16,7 @@
  * Trimble Inc.
  */
 
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { ProfileComponent } from '../../../shared/profile/profile.component';
 import { IdentityService } from '../../../../../src/app/services/identity.service';
@@ -30,6 +30,7 @@ import { CustomerRole } from '../../../models/customer-role';
   selector: 'app-authenticated-header',
   templateUrl: './authenticated-header.component.html',
   styleUrls: ['./authenticated-header.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AuthenticatedHeaderComponent implements OnInit {

@@ -38,6 +38,7 @@
       [dataSource]="listDataSource"
       keyExpr="id"
       pageLoadMode="scrollBottom"
+      [scrollingEnabled]="!disableListScrolling"
       [searchEnabled]="!isActiveList"
       [searchExpr]="['name', 'setName']"
       [noDataText]="!isActiveList ? t('noItemsToDisplay') : ''"
@@ -66,7 +67,7 @@
               <span
                 #propertyNameTooltipRef
                 class="property-name-text"
-                [ngClass]="{ 'hidden-property': item.isHidden && isActiveList }"
+                [ngClass]="{ 'hidden-property': item.isHidden && isActiveList && showHideColumnCheckbox }"
               >
                 {{ item.name }}
               </span>
@@ -84,7 +85,7 @@
                 <span
                   #customPropertyIcon
                   class="custom-property-icon"
-                  [ngClass]="{ 'hidden-property': item.isHidden && isActiveList }"
+                  [ngClass]="{ 'hidden-property': item.isHidden && isActiveList && showHideColumnCheckbox }"
                   ><i class="modus-icons">person</i></span
                 >
                 <dx-tooltip [target]="customPropertyIcon" showEvent="mouseenter" hideEvent="mouseleave" position="top">
@@ -92,7 +93,10 @@
                 </dx-tooltip>
               }
               @if (item.setName) {
-                <span class="setNameStyle" [ngClass]="{ 'hidden-property': item.isHidden && isActiveList }">
+                <span
+                  class="setNameStyle"
+                  [ngClass]="{ 'hidden-property': item.isHidden && isActiveList && showHideColumnCheckbox }"
+                >
                   {{ item.setName }}
                 </span>
               }

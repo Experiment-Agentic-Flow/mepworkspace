@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, DestroyRef, inject } from '@angular/core';
+import { Component, HostListener, OnInit, DestroyRef, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
 import { combineLatest, filter, map, startWith } from 'rxjs';
 import jwt_decode from 'jwt-decode';
@@ -24,6 +24,7 @@ validateDevExtremeLicense();
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     RouterModule,
     CommonModule,

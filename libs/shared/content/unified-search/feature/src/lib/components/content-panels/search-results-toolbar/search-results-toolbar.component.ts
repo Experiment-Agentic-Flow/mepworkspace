@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
   SearchFacade,
   ResultFilterFacade,
@@ -12,6 +12,7 @@ import { AppliedResultFilter } from '@hcworkspace/shared/content/unified-search/
   selector: 'mep-content-search-results-toolbar',
   templateUrl: './search-results-toolbar.component.html',
   styleUrls: ['./search-results-toolbar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SearchResultsToobarComponent implements OnInit, OnDestroy {

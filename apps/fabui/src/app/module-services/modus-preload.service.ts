@@ -18,6 +18,7 @@ export type ModusComponentName =
   | 'inputLabel'
   | 'menu'
   | 'menuItem'
+  | 'dropdownMenu'
   | 'modal'
   | 'numberInput'
   | 'progress'
@@ -53,6 +54,7 @@ const MODUS_COMPONENT_TAGS: Record<ModusComponentName, string> = {
   menu: 'modus-wc-menu',
   menuItem: 'modus-wc-menu-item',
   modal: 'modus-wc-modal',
+  dropdownMenu: 'modus-wc-dropdown-menu',
   numberInput: 'modus-wc-number-input',
   progress: 'modus-wc-progress',
   radio: 'modus-wc-radio',

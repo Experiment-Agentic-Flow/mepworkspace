@@ -1,4 +1,15 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, inject, signal, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  inject,
+  signal,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { AngularSplitModule } from 'angular-split';
@@ -21,6 +32,7 @@ import { AddCustomPropertyComponent } from '../add-custom-property/add-custom-pr
   templateUrl: './manage-property-container.component.html',
   styleUrls: ['./manage-property-container.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CommonModule,
     TranslocoModule,

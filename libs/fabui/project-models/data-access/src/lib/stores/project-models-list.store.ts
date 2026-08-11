@@ -1,5 +1,11 @@
 import { computed, inject } from '@angular/core';
-import { FilterGroup, IModel, PaginationMetadata, SearchModelsRequest } from '@hcworkspace/fabui/project-models/models';
+import {
+  FilterElement,
+  FilterGroup,
+  IModel,
+  PaginationMetadata,
+  SearchModelsRequest,
+} from '@hcworkspace/fabui/project-models/models';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { EMPTY, pipe } from 'rxjs';
@@ -8,6 +14,7 @@ import { ProjectModelsService } from '../services/project-models.service';
 
 const PAGE_SIZE = 20;
 const INGESTION_COMPLETED_STATUS = 'ingestionCompleted';
+const NEW_STATUS = 'new';
 
 interface PaginatedModelsState {
   models: IModel[];
@@ -25,7 +32,7 @@ const initialState: PaginatedModelsState = {
   projectId: null,
 };
 
-function createPaginatedModelsStore(ingestedValue: boolean) {
+function createPaginatedModelsStore(conditions: FilterElement[]) {
   return signalStore(
     withState<PaginatedModelsState>(initialState),
     withComputed(({ pagination }) => ({
@@ -46,13 +53,7 @@ function createPaginatedModelsStore(ingestedValue: boolean) {
           switchMap(({ projectId, pageIndex }) => {
             const statusFilter: FilterGroup = {
               group: 'AND',
-              conditions: [
-                {
-                  field: 'status',
-                  operator: ingestedValue ? 'eq' : 'ne',
-                  values: [INGESTION_COMPLETED_STATUS],
-                },
-              ],
+              conditions,
             };
             const request: SearchModelsRequest = {
               pagination: { pageIndex, pageSize: PAGE_SIZE },
@@ -93,5 +94,11 @@ function createPaginatedModelsStore(ingestedValue: boolean) {
   );
 }
 
-export const FabricationModelsStore = createPaginatedModelsStore(true);
-export const OtherModelsStore = createPaginatedModelsStore(false);
+export const FabricationModelsStore = createPaginatedModelsStore([
+  { field: 'status', operator: 'eq', values: [INGESTION_COMPLETED_STATUS] },
+]);
+export const NewModelsStore = createPaginatedModelsStore([{ field: 'status', operator: 'eq', values: [NEW_STATUS] }]);
+export const OtherModelsStore = createPaginatedModelsStore([
+  { field: 'status', operator: 'ne', values: [INGESTION_COMPLETED_STATUS] },
+  { field: 'status', operator: 'ne', values: [NEW_STATUS] },
+]);

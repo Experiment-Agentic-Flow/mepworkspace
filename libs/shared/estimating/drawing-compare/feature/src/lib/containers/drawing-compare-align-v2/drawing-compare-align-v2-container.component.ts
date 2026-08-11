@@ -1,4 +1,13 @@
-import { AfterViewInit, Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  EventEmitter,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { DrawingCompareServiceConfig } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
@@ -26,6 +35,7 @@ import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api'
   selector: 'mep-drawing-compare-align-v2-container',
   templateUrl: './drawing-compare-align-v2-container.component.html',
   styleUrls: ['./drawing-compare-align-v2-container.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DrawingCompareAlignV2ContainerComponent implements OnInit, OnDestroy, AfterViewInit {

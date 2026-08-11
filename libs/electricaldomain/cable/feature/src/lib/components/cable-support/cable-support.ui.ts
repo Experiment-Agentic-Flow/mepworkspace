@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, Signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
@@ -15,6 +15,7 @@ defineCustomElements();
   imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
   templateUrl: './cable-support.ui.html',
   styleUrls: ['./cable-support.ui.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CableSupportUi {

@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { combineLatest, filter, first, Subject, takeUntil } from 'rxjs';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { PopupControlService } from '../../services/popup/popup-control.service';
@@ -26,6 +26,7 @@ import { GuestTermsService } from '../../services/guest-terms/guest-terms.servic
   selector: 'mep-product-popup',
   templateUrl: './product-popup.component.html',
   styleUrl: './product-popup.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ProductPopupComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import {
   AuthorizationClaims,
@@ -13,6 +13,7 @@ import { UserAccessLevelFacade } from '@hcworkspace/vendorweb3d/shared/data-acce
   selector: 'mep-user-settings',
   templateUrl: './user-settings.component.html',
   styleUrl: './user-settings.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class UserSettingsComponent implements OnInit, OnDestroy {

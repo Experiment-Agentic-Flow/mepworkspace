@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, ChangeDetectionStrategy } from '@angular/core';
 import { PrimaryButtonComponent, SortingColumnHeadersLogic } from '@hcworkspace/ecui/ui-common';
 import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 
@@ -8,6 +8,7 @@ import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
   selector: 'table-popup',
   templateUrl: './table-popup.component.html',
   styleUrls: ['./table-popup.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ClickOnEnterOrSpaceDirective, PrimaryButtonComponent],
 })
 export class TablePopupComponent {

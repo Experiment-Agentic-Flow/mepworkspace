@@ -1,4 +1,4 @@
-import { ViewChild, Component } from '@angular/core';
+import { ViewChild, Component, ChangeDetectionStrategy } from '@angular/core';
 import { ContentHostDirective } from '../../directives/content-host.directive';
 import { ContentPanelComponentKey } from './content-panel-component-keys';
 import { ComponentCreatorService } from '../../services/component-creator.service';
@@ -6,6 +6,7 @@ import { ComponentCreatorService } from '../../services/component-creator.servic
 @Component({
   selector: 'mep-content-panel-base',
   template: '<div></div>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export abstract class ContentPanelBase<T> {

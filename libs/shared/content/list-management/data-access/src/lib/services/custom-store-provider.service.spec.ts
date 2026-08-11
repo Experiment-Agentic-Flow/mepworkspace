@@ -17,6 +17,8 @@ describe('CustomStoreProviderService', () => {
       itemUpdatedFailure$: new Subject<any>(),
       itemsLoadedSuccess$: new Subject<any>(),
       itemsLoadedFailure$: new Subject<any>(),
+      sanitizedItemsLoadedSuccess$: new Subject<any>(),
+      sanitizedItemsLoadedFailure$: new Subject<any>(),
       itemDeletedSuccess$: new Subject<any>(),
       itemDeletedFailure$: new Subject<any>(),
     });
@@ -143,16 +145,28 @@ describe('CustomStoreProviderService', () => {
 
       it('should request to load the sanitized items', () => {
         const listItemFacade = TestBed.inject(ContentListItemFacade);
-        listItemFacade.loadListItems = jest.fn();
+        listItemFacade.loadSanitizedItems = jest.fn();
         const contextFacade = TestBed.inject(ContextFacade);
-        jest.spyOn(contextFacade, 'showSanitizedContent');
         contextFacade.isSanitizedContentShown = signal(true);
 
         const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
         const store = customStoreProviderService.createCustomStore(signal('test'));
         store.load({});
 
-        expect(contextFacade.showSanitizedContent).toHaveBeenCalled();
+        expect(listItemFacade.loadSanitizedItems).toHaveBeenCalled();
+      });
+
+      it('should request to load sanitized items with paging values from load options', () => {
+        const listItemFacade = TestBed.inject(ContentListItemFacade);
+        listItemFacade.loadSanitizedItems = jest.fn();
+        const contextFacade = TestBed.inject(ContextFacade);
+        contextFacade.isSanitizedContentShown = signal(true);
+
+        const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
+        const store = customStoreProviderService.createCustomStore(signal('test'));
+        store.load({ skip: 30, take: 10 } as any);
+
+        expect(listItemFacade.loadSanitizedItems).toHaveBeenCalledWith(4, 10);
       });
 
       it('should provide a success response when the items have been loaded', fakeAsync(() => {
@@ -204,6 +218,61 @@ describe('CustomStoreProviderService', () => {
         tick(100);
 
         // Failure for loading items, promise should resolve
+        expect(result).rejects.toThrow();
+      }));
+
+      it('should provide a sanitized success response when sanitized content is shown', fakeAsync(() => {
+        const listItems: ContentListItem[] = [
+          {
+            id: 'id',
+            listId: 'listId',
+            description: 'item',
+            source: 'source',
+            sourceIdentifier: 'source-identifier',
+            itemProps: {},
+          },
+        ];
+        const response = { items: listItems, totalCount: 35 };
+
+        const listItemFacade = TestBed.inject(ContentListItemFacade);
+        const sanitizedItemsLoadedSubject = new Subject<any>();
+        listItemFacade.sanitizedItemsLoadedSuccess$ = sanitizedItemsLoadedSubject.asObservable();
+        listItemFacade.sanitizedItemsLoadedFailure$ = new Subject();
+        listItemFacade.loadSanitizedItems = jest.fn();
+
+        const contextFacade = TestBed.inject(ContextFacade);
+        contextFacade.isSanitizedContentShown = signal(true);
+
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const customStore = subject.createCustomStore(signal(''));
+
+        const result = customStore.load({ skip: 10, take: 20 } as any);
+        tick(100);
+
+        expect((result as any).state()).toEqual('pending');
+
+        sanitizedItemsLoadedSubject.next(response);
+        tick();
+
+        expect(listItemFacade.loadSanitizedItems).toHaveBeenCalledWith(1, 20);
+        expect(result).resolves.toStrictEqual({ data: listItems, totalCount: 35 });
+      }));
+
+      it('should provide a sanitized failure response when sanitized items could not be loaded', fakeAsync(() => {
+        const listItemFacade = TestBed.inject(ContentListItemFacade);
+        const sanitizedItemsLoadedFailureSubject = new BehaviorSubject({} as any);
+        listItemFacade.sanitizedItemsLoadedFailure$ = sanitizedItemsLoadedFailureSubject.asObservable();
+        listItemFacade.loadSanitizedItems = jest.fn();
+
+        const contextFacade = TestBed.inject(ContextFacade);
+        contextFacade.isSanitizedContentShown = signal(true);
+
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const store = subject.createCustomStore(signal('list-id'));
+
+        const result = store.load({});
+        tick(100);
+
         expect(result).rejects.toThrow();
       }));
 
@@ -368,7 +437,7 @@ describe('CustomStoreProviderService', () => {
         // No failure for item, promise still pending
         expect((result as any).state()).toEqual('pending');
 
-        itemDeletedFailureSubject.next('deleted failure');
+        itemDeletedFailureSubject.next('item-id');
         tick();
 
         // Failure for item, promise should resolve

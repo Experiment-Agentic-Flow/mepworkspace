@@ -8,6 +8,7 @@ import {
   OnDestroy,
   Output,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CostLibraryDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { DisplayCategory, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
@@ -22,6 +23,7 @@ import { ModalAdapterComponent } from '@hcworkspace/ecui/ui-common';
   selector: 'twineworkspace-reprice',
   templateUrl: './reprice.component.html',
   styleUrls: ['./reprice.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class RepriceComponent implements OnInit, AfterViewChecked, OnDestroy, ModalAdapterComponent {

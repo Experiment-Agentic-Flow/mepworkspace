@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Inject, Signal } from '@angular/core';
+import { Component, Inject, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
@@ -25,6 +25,7 @@ import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings
   templateUrl: './company-wbs.component.html',
   styleUrls: ['./company-wbs.component.scss'],
   imports: [CommonModule, TranslocoModule, SharedUserInterfaceMepGridModule, WbsCategoryGridComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     CompanyCategoryGridConfig,
     WbsGridColumnDefinition,

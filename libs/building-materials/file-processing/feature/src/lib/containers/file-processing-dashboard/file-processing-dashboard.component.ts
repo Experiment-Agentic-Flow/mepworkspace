@@ -1,4 +1,15 @@
-import { Component, computed, DestroyRef, effect, inject, Injector, OnDestroy, OnInit, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  Injector,
+  OnDestroy,
+  OnInit,
+  viewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -35,6 +46,7 @@ import { ModusWcAlert, ModusWcButton, ModusWcIcon, ModusWcToast } from '@trimble
   ],
   providers: [FileProcessingStatusPollingService],
   templateUrl: './file-processing-dashboard.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./file-processing-dashboard.component.scss'],
 })
 export class FileProcessingDashboardComponent implements OnInit, OnDestroy {

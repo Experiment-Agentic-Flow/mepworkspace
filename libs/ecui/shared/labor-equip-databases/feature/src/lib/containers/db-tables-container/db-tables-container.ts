@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   BaseRateColumn,
@@ -34,6 +34,7 @@ import { cloneDeep } from 'lodash';
   selector: 'twineworkspace-labeqdb-tables',
   templateUrl: './db-tables-container.html',
   styleUrls: ['./db-tables-container.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, BreadcrumbComponent, TextInputComponent, LabEqDbTableComponent, SpinnerComponent],
 })
 export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {

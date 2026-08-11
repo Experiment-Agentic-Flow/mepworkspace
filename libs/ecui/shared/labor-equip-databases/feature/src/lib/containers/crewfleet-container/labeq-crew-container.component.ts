@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BreadcrumbItem, NameSearchProvider, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import {
@@ -21,6 +21,7 @@ import { LabEqCrewFleetComponent } from '../../components/labeq-crewfleet/labeq-
   selector: 'twineworkspace-labeqdb-crew-container',
   templateUrl: './labeq-crew-container.component.html',
   styleUrls: ['./labeq-crew-container.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [LabEqCrewFleetComponent],
 })
 export class LabEqCrewContainerComponent implements OnDestroy, OnInit {

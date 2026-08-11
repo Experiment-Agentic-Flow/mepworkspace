@@ -95,6 +95,21 @@ describe('FabuiModusWcSwitch', () => {
   });
 
   // ---------------------------------------------------------------------------
+  // value input
+  // ---------------------------------------------------------------------------
+
+  it('should leave currentValue unchanged when value input is not set', () => {
+    expect(component.currentValue).toBe(false);
+  });
+
+  it('should sync currentValue when value input is set', () => {
+    fixture.componentRef.setInput('value', true);
+    fixture.detectChanges();
+
+    expect(component.currentValue).toBe(true);
+  });
+
+  // ---------------------------------------------------------------------------
   // ControlValueAccessor — setDisabledState
   // ---------------------------------------------------------------------------
 

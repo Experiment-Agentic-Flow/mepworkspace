@@ -133,3 +133,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ## [2026.24.0] [08/03/2026]
 
 - Auth component refactor drops profile image and email on token refresh [CONHI-72959](https://jira.trimble.tools/browse/CONHI-72959)
+
+## [2026.25.0] [08/10/2026]
+
+- Branch Search: Status chip vertical alignment bug [CONHI-74467](https://jira.trimble.tools/browse/CONHI-74467)
+- Standalone comment creation date displays incorrect next-day date on Integrations page [CONHI-74476](https://jira.trimble.tools/browse/CONHI-74476)

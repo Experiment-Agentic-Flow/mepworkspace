@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -14,6 +14,7 @@ import { Logger } from '@hcworkspace/shared/utilities/logger';
   selector: 'mep-annotation-style',
   templateUrl: './annotation-style.component.html',
   styleUrls: ['./annotation-style.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AnnotationStyleComponent {

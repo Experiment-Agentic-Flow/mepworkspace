@@ -1,10 +1,20 @@
-import { Component, effect, ElementRef, input, output, signal, ViewChild } from '@angular/core';
+import {
+  Component,
+  effect,
+  ElementRef,
+  input,
+  output,
+  signal,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'mep-editable-field',
   imports: [FormsModule],
   templateUrl: './mep-editable-field.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './mep-editable-field.component.scss',
 })
 export class MepEditableFieldComponent {

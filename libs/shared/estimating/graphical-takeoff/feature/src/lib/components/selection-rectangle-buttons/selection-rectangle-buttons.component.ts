@@ -1,4 +1,4 @@
-import { Component, effect, EventEmitter, input, Output } from '@angular/core';
+import { Component, effect, EventEmitter, input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { SelectionRectangleService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SelectionRectangle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { StyleConstants } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -6,6 +6,7 @@ import { StyleConstants } from '@hcworkspace/shared/estimating/graphical-takeoff
   selector: 'mep-selection-rectangle-buttons',
   templateUrl: './selection-rectangle-buttons.component.html',
   styleUrls: ['./selection-rectangle-buttons.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SelectionRectangleButtonsComponent {

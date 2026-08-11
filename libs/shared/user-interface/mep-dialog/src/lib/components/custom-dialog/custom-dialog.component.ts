@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { DialogRef } from '@ngneat/dialog';
 import { MEPDialogOptions, MEPDialogResult } from './models/dialog-options';
 
@@ -6,6 +6,7 @@ import { MEPDialogOptions, MEPDialogResult } from './models/dialog-options';
   selector: 'mep-custom-dialog',
   templateUrl: './custom-dialog.component.html',
   styleUrls: ['./custom-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CustomDialogComponent implements OnInit, AfterViewInit {

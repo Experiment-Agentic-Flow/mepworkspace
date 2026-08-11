@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Signal } from '@angular/core';
+import { Component, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -24,6 +24,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   selector: 'mep-db-demandthreshold',
   imports: [CommonModule, TranslocoDirective, FormsModule],
   templateUrl: './distributionboard-demandthreshold.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./distributionboard-demandthreshold.component.scss'],
 })
 export class DistributionboardDemandthresholdComponent {

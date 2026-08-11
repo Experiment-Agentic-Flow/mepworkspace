@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -15,6 +15,7 @@ import { cloneDeep } from 'lodash';
   selector: 'twineworkspace-labeqdb-fleet-container',
   templateUrl: './labeq-fleet-container.component.html',
   styleUrls: ['./labeq-fleet-container.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [LabEqCrewFleetComponent],
 })
 export class LabEqFleetContainerComponent implements OnDestroy, OnInit {

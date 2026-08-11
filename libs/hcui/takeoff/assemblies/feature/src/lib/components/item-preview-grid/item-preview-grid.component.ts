@@ -1,6 +1,11 @@
-import { Component, OnInit, computed, Signal } from '@angular/core';
+import { Component, OnInit, computed, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  MEPGridOptions,
+  SharedUserInterfaceMepGridModule,
+  createCustomLoad,
+  createCustomSave,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ItemPreviewGridConfig } from './configuration/item-preview-grid.config';
 import { defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -14,6 +19,9 @@ import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { featureScopeName } from '../../transloco.scope';
 import { CellPreparedEvent } from 'devextreme/ui/data_grid';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
+
+const specializedPreviewGridSettingsKey = 'specializedPreviewGrid';
 
 @Component({
   selector: 'mep-item-preview-grid',
@@ -21,9 +29,12 @@ import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
   styleUrls: ['./item-preview-grid.component.scss'],
   providers: [ItemPreviewGridConfig],
   imports: [CommonModule, SharedUserInterfaceMepGridModule, TranslocoModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class ItemPreviewGridComponent implements OnInit {
+  private readonly rowSelectorDataField = 'rowSelector';
+
   private readonly ASSEMBLY_CATEGORY_TO_STAGE: Partial<Record<AssemblyCategory, SpecializedTakeoffStages>> = {
     [AssemblyCategory.SpecializedBase]: SpecializedTakeoffStages.BaseAssembly,
     [AssemblyCategory.SpecializedAccessories]: SpecializedTakeoffStages.Accessories,
@@ -77,7 +88,8 @@ export class ItemPreviewGridComponent implements OnInit {
     private gridConfig: ItemPreviewGridConfig,
     private translocoService: TranslocoService,
     private assemblyFacade: AssemblyFacade,
-    private coreTakeoffApi: CoreTakeoffApi
+    private coreTakeoffApi: CoreTakeoffApi,
+    private readonly userSettingsApi: UserSettingsApi
   ) {}
 
   ngOnInit(): void {
@@ -96,7 +108,20 @@ export class ItemPreviewGridComponent implements OnInit {
     this.gridOptions.grouping = { autoExpandAll: true, allowCollapsing: false };
     this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.showColumnHeaderTooltips = true;
-    this.gridOptions.allowColumnReordering = false;
+    this.gridOptions.allowColumnReordering = true;
+    this.gridOptions.stateStoring = {
+      enabled: true,
+      type: 'custom',
+      customSave: createCustomSave({
+        userSettingsApi: this.userSettingsApi,
+        storageKey: specializedPreviewGridSettingsKey,
+        stateParts: ['columns'],
+      }),
+      customLoad: createCustomLoad({
+        userSettingsApi: this.userSettingsApi,
+        storageKey: specializedPreviewGridSettingsKey,
+      }),
+    };
     // DevExtreme natively sorts string groups alphabetically.
     // To enforce our custom order (Base -> Accessories -> Wiring), we first calculate
     // a hidden numeric aggregate ('stepOrder') for each group.
@@ -124,20 +149,30 @@ export class ItemPreviewGridComponent implements OnInit {
     this.gridOptions.onCellPrepared = (
       event: CellPreparedEvent<SpecializedPreviewAssemblyItem & { categoryColor: string }, any>
     ) => {
-      if (event.rowType !== 'data' || event.column?.dataField !== 'itemDescription') {
+      if (!event.cellElement) {
         return;
       }
 
-      const cellElement = event.cellElement;
-      const color = event.data?.categoryColor;
+      // Reset so recycled virtualized cells do not keep stale ribbon color.
+      event.cellElement.style.removeProperty('--category-color');
 
-      if (color && cellElement) {
+      if (event.rowType !== 'data') {
+        return;
+      }
+
+      const color = event.data?.categoryColor;
+      const cellElement = event.cellElement;
+      const isRibbonTargetColumn = this.isRibbonTargetColumn(event);
+
+      if (color && isRibbonTargetColumn) {
         cellElement.style.setProperty('--category-color', color);
       }
     };
 
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
+    this.gridOptions.toolbarOptions.showColumnPicker = true;
+    this.gridOptions.toolbarOptions.columnPickerLocation = 'right';
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -146,5 +181,21 @@ export class ItemPreviewGridComponent implements OnInit {
         ...defaultAddToolbarItem,
       },
     ];
+  }
+
+  private isRibbonTargetColumn(
+    event: CellPreparedEvent<SpecializedPreviewAssemblyItem & { categoryColor: string }, any>
+  ): boolean {
+    const visibleColumns = (event.component?.getVisibleColumns?.() ?? (event as any).columns ?? []) as any[];
+
+    const rowSelectorIndex = visibleColumns.findIndex(
+      (column: any) => column?.dataField === this.rowSelectorDataField || column?.type === 'selection'
+    );
+
+    const targetDataColumn = (rowSelectorIndex >= 0 ? visibleColumns.slice(rowSelectorIndex + 1) : visibleColumns).find(
+      (column: any) => Boolean(column?.dataField) && column.dataField !== this.rowSelectorDataField
+    );
+
+    return targetDataColumn?.dataField === event.column?.dataField;
   }
 }

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 import {
@@ -56,6 +56,7 @@ type SectionOption = { value: string; label: string; count: number };
     },
   ],
   templateUrl: './projects-filter-panel-content.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./projects-filter-panel-content.component.scss'],
 })
 export class ProjectsFilterPanelContentComponent {

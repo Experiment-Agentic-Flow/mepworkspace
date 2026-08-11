@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoDirective, provideTranslocoScope } from '@jsverse/transloco';
 import { CircuitProtectionDeviceType, DeviceCombinationEntity } from '../../../../../data-access/src/lib/common.models';
 import { DeviceComponent } from '../../../../device/src/lib/device/device.component';
@@ -14,6 +14,7 @@ import {
   imports: [DeviceComponent, TranslocoDirective],
   templateUrl: './protection.component.html',
   styleUrl: './protection.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     provideTranslocoScope({
       scope: 'common',

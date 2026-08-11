@@ -13,6 +13,7 @@ import {
   OnInit,
   OnChanges,
   AfterContentChecked,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { BaseDropdown } from '../../bs-dropdown/base-dropdown/base-dropdown';
@@ -31,6 +32,7 @@ import { TextInputErrorComponent } from '../../textinput/text-input-error/textin
   selector: 'bs-hierarchical-combo-box',
   templateUrl: './bs-hierarchical-combobox.component.html',
   styleUrls: ['./../../bs-dropdown/base-dropdown/base-dropdown.css', './bs-hierarchical-combobox.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslocoDirective,
     TextInputComponent,

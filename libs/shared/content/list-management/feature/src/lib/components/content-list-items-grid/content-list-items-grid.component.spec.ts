@@ -1154,7 +1154,9 @@ describe('ContentListItemsGridComponent', () => {
           allowDropInsideItem: false,
           allowReordering: false,
           showDragIcons: false,
-          container: '#itemsGrid',
+          scrollSpeed: 60,
+          container: '#contentListGridContainer',
+          boundary: '#contentListSplitContainer',
         })
       );
     });

@@ -8,6 +8,7 @@ import {
   EventEmitter,
   AfterViewChecked,
   AfterViewInit,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { LabEqDbDto, LabEqDbsFacade, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { Subject } from 'rxjs';
@@ -38,6 +39,7 @@ import { cloneDeep } from 'lodash';
   selector: 'twineworkspace-labor-equipment-dbs-table',
   templateUrl: './labeq-db-table.component.html',
   styleUrls: ['./labeq-db-table.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, NgClass, TableComponent, BsConfirmModalComponent],
 })
 export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {

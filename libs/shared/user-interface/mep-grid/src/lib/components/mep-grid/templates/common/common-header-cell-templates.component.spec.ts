@@ -1,4 +1,4 @@
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { CommonHeaderCellTemplatesComponent } from './common-header-cell-templates.component';
@@ -10,6 +10,7 @@ validateDevExtremeLicense();
   template: `<dx-data-grid id="gridContainer" [dataSource]="[]" [columns]="columns">
     <mep-common-header-cell-templates [currencySymbol]="currencySymbol"></mep-common-header-cell-templates>
   </dx-data-grid>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class WrapperComponent {

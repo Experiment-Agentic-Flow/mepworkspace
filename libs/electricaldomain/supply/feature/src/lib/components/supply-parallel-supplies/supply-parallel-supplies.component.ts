@@ -1,5 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnInit, Output, Signal } from '@angular/core';
+import {
+  CUSTOM_ELEMENTS_SCHEMA,
+  Component,
+  EventEmitter,
+  OnInit,
+  Output,
+  Signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel, ValidationErrors } from '@angular/forms';
 import { Store } from '@ngrx/store';
@@ -19,6 +27,7 @@ defineCustomElements();
   templateUrl: './supply-parallel-supplies.component.html',
   styleUrls: ['./supply-parallel-supplies.component.scss'],
   imports: [CommonModule, FormsModule, TranslocoDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SupplyParallelSuppliesComponent {

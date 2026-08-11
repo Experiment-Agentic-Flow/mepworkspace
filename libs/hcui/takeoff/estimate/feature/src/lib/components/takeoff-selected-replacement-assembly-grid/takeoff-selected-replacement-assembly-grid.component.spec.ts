@@ -60,7 +60,7 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
   };
 
   const mockAssembliesTakeoffApi = {
-    calculateLengthCountAssemblyPriceLabor: jest.fn().mockReturnValue(
+    calculateAssembly: jest.fn().mockReturnValue(
       of({
         totalPrice: 200,
         totalLabor: 100,
@@ -150,7 +150,7 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
 
       component.updateDataSource();
 
-      expect(assembliesTakeoffApiService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
+      expect(assembliesTakeoffApiService.calculateAssembly).not.toHaveBeenCalled();
       expect(createDataSourceSpy).toHaveBeenCalledWith([{ id: null }]);
       expect(emitSpy).toHaveBeenCalledWith(false);
     });
@@ -167,7 +167,7 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
 
       component.updateDataSource();
 
-      expect(assembliesTakeoffApiService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
+      expect(assembliesTakeoffApiService.calculateAssembly).not.toHaveBeenCalled();
       expect(createDataSourceSpy).toHaveBeenCalledWith([{ id: null }]);
       expect(emitSpy).toHaveBeenCalledWith(false);
     });
@@ -181,7 +181,7 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
 
       component.updateDataSource();
 
-      expect(assembliesTakeoffApiService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
+      expect(assembliesTakeoffApiService.calculateAssembly).not.toHaveBeenCalled();
       expect(createDataSourceSpy).toHaveBeenCalledWith([{ id: null }]);
       expect(emitSpy).toHaveBeenCalledWith(false);
     });
@@ -206,7 +206,7 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
 
       component.updateDataSource();
 
-      expect(assembliesTakeoffApiService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
+      expect(assembliesTakeoffApiService.calculateAssembly).not.toHaveBeenCalled();
       expect(createDataSourceSpy).toHaveBeenCalledWith([{ id: null }]);
       expect(emitSpy).toHaveBeenCalledWith(false);
     });
@@ -217,6 +217,7 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
 
       component.selectedReplacementAssembly = {
         id: 'assembly1',
+        estimateId: 'estimateId',
         children: [mockChild],
       } as EstimateLineItem;
       component.originalAssemblyLengthAndCount = { length: 10, count: 5 };
@@ -226,7 +227,8 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
       component.updateDataSource();
 
       expect(assemblyMapperService.mapEstimateLineItemToAssemblyItem).toHaveBeenCalledWith(mockChild, 5, 10);
-      expect(assembliesTakeoffApiService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(
+      expect(assembliesTakeoffApiService.calculateAssembly).toHaveBeenCalledWith(
+        'estimateId',
         10,
         5,
         expect.arrayContaining([
@@ -292,6 +294,7 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
 
       component.selectedReplacementAssembly = {
         id: 'assembly1',
+        estimateId: 'estimateId',
         children: [mockChild],
       } as EstimateLineItem;
       component.originalAssemblyLengthAndCount = { length: 10, count: 5 };
@@ -300,7 +303,8 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
 
       component.updateDataSource();
 
-      expect(assembliesTakeoffApiService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(
+      expect(assembliesTakeoffApiService.calculateAssembly).toHaveBeenCalledWith(
+        'estimateId',
         10,
         5,
         expect.arrayContaining([
@@ -320,6 +324,7 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
 
       component.selectedReplacementAssembly = {
         id: 'assembly1',
+        estimateId: 'estimateId',
         children: [mockChild1, mockChild2],
       } as EstimateLineItem;
       component.originalAssemblyLengthAndCount = { length: 10, count: 5 };
@@ -332,7 +337,8 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
 
       expect(assemblyMapperService.mapEstimateLineItemToAssemblyItem).toHaveBeenCalledWith(mockChild1, 5, 10);
       expect(assemblyMapperService.mapEstimateLineItemToAssemblyItem).toHaveBeenCalledWith(mockChild2, 5, 10);
-      expect(assembliesTakeoffApiService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(
+      expect(assembliesTakeoffApiService.calculateAssembly).toHaveBeenCalledWith(
+        'estimateId',
         10,
         5,
         expect.arrayContaining([

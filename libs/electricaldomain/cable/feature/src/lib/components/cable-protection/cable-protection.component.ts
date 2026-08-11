@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Signal } from '@angular/core';
+import { Component, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
@@ -19,6 +19,7 @@ import { filter, Observable, Subscription } from 'rxjs';
   selector: 'mep-cable-protection',
   imports: [CommonModule, FormsModule, ProtectionComponent, TranslocoDirective, UiconfigDirective],
   templateUrl: './cable-protection.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cable-protection.component.scss',
 })
 export class CableProtectionComponent {

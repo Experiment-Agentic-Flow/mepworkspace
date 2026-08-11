@@ -1,4 +1,4 @@
-import { Component, DestroyRef, effect, input } from '@angular/core';
+import { Component, DestroyRef, effect, input, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ExtendedKeyboardEvent, Hotkey, HotkeysService } from 'angular2-hotkeys';
 import { Observable, Subject, takeUntil } from 'rxjs';
@@ -27,6 +27,7 @@ export interface KeyboardShortcutData {
 @Component({
   selector: 'mep-gt-keyboard-shortcuts',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class KeyboardShortcutsComponent {

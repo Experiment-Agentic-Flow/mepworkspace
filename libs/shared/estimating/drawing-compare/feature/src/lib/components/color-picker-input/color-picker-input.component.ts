@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { TranslocoModule } from '@jsverse/transloco';
 
@@ -7,6 +7,7 @@ import { TranslocoModule } from '@jsverse/transloco';
   templateUrl: './color-picker-input.component.html',
   styleUrls: ['./color-picker-input.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ColorPickerModule, TranslocoModule],
 })
 export class ColorPickerInputComponent {

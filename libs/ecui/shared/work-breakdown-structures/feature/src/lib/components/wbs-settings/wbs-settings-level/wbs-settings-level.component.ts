@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, Input, ViewChild, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { HierarchyLevel } from '../../../hierarchy-level';
 import { WbsCreationComponentConsts } from '../../../wbs-creation-component-consts';
@@ -9,6 +9,7 @@ import { FieldUtils } from '@hcworkspace/ecui/utils-common';
   selector: 'twineworkspace-wbssettingslevel',
   templateUrl: './wbs-settings-level.component.html',
   styleUrls: ['./wbs-settings-level.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, TextInputComponent],
 })
 export class WbsSettingsLevelComponent {

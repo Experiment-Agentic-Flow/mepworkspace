@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService } from '@jsverse/transloco';
@@ -8,6 +8,7 @@ import { TranslocoService } from '@jsverse/transloco';
   templateUrl: './libraries.component.html',
   styleUrls: ['./libraries.component.scss'],
   host: { class: 'h-100' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class LibrariesComponent implements OnInit, OnDestroy {

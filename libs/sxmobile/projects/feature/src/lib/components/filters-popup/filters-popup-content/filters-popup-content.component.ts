@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FacetsItem, FilterConfig, FilterItemState, FilterType } from '@hcworkspace/sxmobile/projects/model';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { Subject, takeUntil } from 'rxjs';
@@ -7,6 +7,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-filters-popup-content',
   templateUrl: './filters-popup-content.component.html',
   styleUrl: './filters-popup-content.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FiltersPopupContentComponent {

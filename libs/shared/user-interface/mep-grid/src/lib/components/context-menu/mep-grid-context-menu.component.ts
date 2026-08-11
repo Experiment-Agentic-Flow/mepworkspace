@@ -15,6 +15,7 @@ import {
   Renderer2,
   ViewChildren,
   ViewContainerRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MepGridContextMenu } from '../../models/mep-grid-context-menu';
@@ -24,6 +25,7 @@ import { MepGridContextMenu } from '../../models/mep-grid-context-menu';
   templateUrl: './mep-grid-context-menu.component.html',
   styleUrls: ['./mep-grid-context-menu.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule],
 })
 export class MepGridContextMenuComponent<T> implements AfterViewInit, OnDestroy {

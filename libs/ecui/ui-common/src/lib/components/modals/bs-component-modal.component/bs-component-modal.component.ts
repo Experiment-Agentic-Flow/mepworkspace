@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { Component, Input, OnDestroy, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import $ from 'jquery';
 import { NgClass, NgStyle } from '@angular/common';
 
@@ -6,6 +6,7 @@ import { NgClass, NgStyle } from '@angular/common';
   selector: 'twineworkspace-bs-component-modal',
   templateUrl: './bs-component-modal.component.html',
   styleUrls: ['./bs-component-modal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass, NgStyle],
 })
 export class BsComponentModalComponent implements OnDestroy {

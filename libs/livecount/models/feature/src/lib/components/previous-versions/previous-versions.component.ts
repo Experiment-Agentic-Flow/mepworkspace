@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Model3D, UpdateModelVersionFieldRequest } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
@@ -9,6 +9,7 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
   selector: 'mep-previous-versions',
   templateUrl: './previous-versions.component.html',
   styleUrls: ['./previous-versions.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoLocaleModule, ReactiveFormsModule, TranslocoModule],
 })
 export class PreviousVersionsComponent {

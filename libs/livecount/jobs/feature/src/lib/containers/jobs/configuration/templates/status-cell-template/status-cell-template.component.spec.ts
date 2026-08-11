@@ -1,4 +1,4 @@
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { StatusCellTemplateComponent } from './status-cell-template.component';
@@ -13,6 +13,7 @@ import { MockComponent, MockModule } from 'ng-mocks';
       <mep-status-cell-template></mep-status-cell-template>
     </dx-data-grid>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class WrapperComponent {

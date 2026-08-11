@@ -30,6 +30,7 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
     @Input() debounceMs = 0;
     @Input() showSpinner = false;
     @Input() disabled = false;
+    @Input() readOnly = false;
     @Input() required = false;
     @Input() feedback?: unknown;
 
@@ -97,6 +98,12 @@ describe('FabuiModusWCAutocomplete', () => {
     const component = createComponent();
 
     expect(component).toBeTruthy();
+  });
+
+  it('should default isReadOnly to false', () => {
+    const component = createComponent();
+
+    expect(component.isReadOnly()).toBe(false);
   });
 
   it('should call search function with no filter on focus when empty', () => {

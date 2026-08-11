@@ -7,10 +7,11 @@ import {
   Output,
   Input,
   ViewChild,
-  AfterViewInit,
   signal,
   OnChanges,
   afterNextRender,
+  Injector,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import {
   MEPColumnOptions,
@@ -38,6 +39,7 @@ import { ItemSelection } from '../../../models/item-selection.model';
   selector: 'mep-quantity-takeoff-element-grid',
   templateUrl: './quantity-takeoff-element-grid.component.html',
   styleUrls: ['./quantity-takeoff-element-grid.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class TakeoffElementGridComponent implements OnInit, OnChanges {
@@ -63,6 +65,7 @@ export class TakeoffElementGridComponent implements OnInit, OnChanges {
   private isGridInitialized = signal(false);
   private isParentSelected = signal(false);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -127,10 +130,6 @@ export class TakeoffElementGridComponent implements OnInit, OnChanges {
   // Utility function to deep compare objects
   private isEqual(obj1: any, obj2: any): boolean {
     return JSON.stringify(obj1) === JSON.stringify(obj2);
-  }
-
-  private setGridState() {
-    this.elementGrid.dxGrid?.instance.state(this.gridState);
   }
 
   private scrollToLeft(top: undefined | number = undefined) {
@@ -272,10 +271,13 @@ export class TakeoffElementGridComponent implements OnInit, OnChanges {
   private applyGridStateAndSelection(): void {
     this.doNotTriggerSelectionChange.set(true);
     this.elementGrid.dxGrid?.instance.state(this.gridState);
-    requestAnimationFrame(() => {
-      this.applyPendingSelection();
-      this.doNotTriggerSelectionChange.set(false);
-    });
+    afterNextRender(
+      () => {
+        this.applyPendingSelection();
+        this.doNotTriggerSelectionChange.set(false);
+      },
+      { injector: this.injector }
+    );
   }
 
   private applyPendingSelection(): void {
@@ -324,6 +326,20 @@ export class TakeoffElementGridComponent implements OnInit, OnChanges {
     this.scrollToLeft(0);
     gridInstance.option('editing.mode', 'batch');
     gridInstance.addRow();
+
+    // Clear this item's selection everywhere directly: the grid's own rows, the facade's
+    // selectedRows for this parentId, and the parent item's own checkbox. Done explicitly rather
+    // than relying on the onSelectionChanged cascade (deselectAll -> rowsSelected/parentSelected),
+    // since that handler is gated by isGridInitialized() and misses this update when the element
+    // grid hasn't finished its first render yet — e.g. right after the parent row was expanded in
+    // the same click that triggered Add.
+    this.doNotTriggerSelectionChange.set(true);
+    gridInstance.deselectAll();
+    this.doNotTriggerSelectionChange.set(false);
+
+    this.quantityTakeoffManagerFacade.rowsSelected([], this.parentId);
+    this.isParentSelected.set(false);
+    this.parentSelected.emit({ itemId: this.parentId, isSelected: false });
   }
 
   private setUpAddElementSubscription(): void {

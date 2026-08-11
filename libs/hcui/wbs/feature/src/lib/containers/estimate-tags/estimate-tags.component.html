@@ -1,3 +1,9 @@
 <div id="estimateTagsContainer" class="estimate-tags-container hasBreadcrumbs mep-grid mep-grid-compact">
-  <mep-wbs-tags-grid id="estimateWbsTagsGrid" [gridOptions]="gridOptions"></mep-wbs-tags-grid>
+  <mep-wbs-tags-grid
+    #wbsTagsGrid
+    id="estimateWbsTagsGrid"
+    [gridOptions]="gridOptions"
+    [reorderEnabled]="reorderEnabled()"
+    (onRowMoved)="onRowMoved($event)"
+  ></mep-wbs-tags-grid>
 </div>

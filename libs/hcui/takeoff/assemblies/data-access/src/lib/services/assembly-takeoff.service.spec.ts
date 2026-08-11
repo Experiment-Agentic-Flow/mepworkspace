@@ -74,8 +74,8 @@ describe('AssemblyTakeoffService', () => {
     });
   });
 
-  describe('calculateLengthCountAssemblyPriceLabor', () => {
-    it('should make an API version 2.0 request to calculate price/labor information with the specified assembly line item details', () => {
+  describe('calculateAssembly', () => {
+    it('should make an API version 1.0 request to calculate price/labor information with the specified assembly line item details', () => {
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       let resultResponse: any;
       const assemblyItem = {
@@ -93,17 +93,17 @@ describe('AssemblyTakeoffService', () => {
       } as AssemblyItem;
 
       subject
-        .calculateLengthCountAssemblyPriceLabor(1, 2, [assemblyItem])
+        .calculateAssembly('estimateId', 1, 2, [assemblyItem])
         .subscribe((result) => (resultResponse = result));
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const request = httpTestingController.expectOne(
-        `${estimateLineItemURI}/v2/assemblylineitem/calculate-pricelabor`
+        `${estimateLineItemURI}/v1/${'estimateId'}/assemblies/calculate`
       );
       const expectedRequestModel = {
         assemblyLength: 1,
         assemblyCount: 2,
-        assemblyContents: [
+        components: [
           {
             discountMultiplier: 1,
             quantity: assemblyItem.totalQuantity,
@@ -113,11 +113,9 @@ describe('AssemblyTakeoffService', () => {
             measureType: assemblyItem.measureType,
             priceQuantity: assemblyItem.priceQuantity,
             laborQuantity: assemblyItem.laborQuantity,
-            assemblyProperties: {
-              itemFrequency: assemblyItem.frequency,
-              itemQuantity: assemblyItem.quantity,
-              calculationBase: assemblyItem.calculationBase,
-            },
+            itemFrequency: assemblyItem.frequency,
+            itemQuantity: assemblyItem.quantity,
+            calculationBase: assemblyItem.calculationBase,
           },
         ],
       };
@@ -134,7 +132,7 @@ describe('AssemblyTakeoffService', () => {
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       let resultResponse: any;
       subject
-        .calculateLengthCountAssemblyPriceLabor(1, 2, [
+        .calculateAssembly('estimateId', 1, 2, [
           {
             discountMultiplier: undefined,
             unitPrice: undefined,
@@ -151,7 +149,7 @@ describe('AssemblyTakeoffService', () => {
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const request = httpTestingController.expectOne(
-        `${estimateLineItemURI}/v2/assemblylineitem/calculate-pricelabor`
+        `${estimateLineItemURI}/v1/${'estimateId'}/assemblies/calculate`
       );
       const expectedResult = <AssemblyPriceLabor>{};
       request.flush(expectedResult);
@@ -170,7 +168,7 @@ describe('AssemblyTakeoffService', () => {
         const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
         let resultResponse: AssemblyPriceLabor;
         subject
-          .calculateLengthCountAssemblyPriceLabor(1, 2, [
+          .calculateAssembly('estimateId', 1, 2, [
             {
               unitPrice: 4,
               discountMultiplier: testCase.inputValue,
@@ -185,13 +183,13 @@ describe('AssemblyTakeoffService', () => {
 
         const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
         const request = httpTestingController.expectOne(
-          `${estimateLineItemURI}/v2/assemblylineitem/calculate-pricelabor`
+          `${estimateLineItemURI}/v1/${'estimateId'}/assemblies/calculate`
         );
         const expectedResult = <AssemblyPriceLabor>{};
         request.flush(expectedResult);
 
         expect(resultResponse).toBeDefined();
-        expect(request.request.body.assemblyContents[0].discountMultiplier).toEqual(testCase.expected);
+        expect(request.request.body.components[0].discountMultiplier).toEqual(testCase.expected);
         expect(request.request.method).toEqual('POST');
       });
     });

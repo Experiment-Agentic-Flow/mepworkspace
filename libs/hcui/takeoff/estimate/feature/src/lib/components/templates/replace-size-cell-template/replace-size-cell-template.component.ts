@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -9,6 +9,7 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
   selector: 'mep-replace-size-cell-template',
   templateUrl: './replace-size-cell-template.component.html',
   styleUrls: ['./replace-size-cell-template.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ReplaceSizeCellTemplateComponent extends BaseCellTemplateComponent implements OnInit, OnDestroy {

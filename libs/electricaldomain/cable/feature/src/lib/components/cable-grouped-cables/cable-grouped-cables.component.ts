@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgModel } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -14,6 +14,7 @@ import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/
   imports: [CommonModule, FormsModule, TranslocoDirective],
   templateUrl: './cable-grouped-cables.component.html',
   styleUrls: ['./cable-grouped-cables.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CableGroupedCablesComponent implements OnInit {

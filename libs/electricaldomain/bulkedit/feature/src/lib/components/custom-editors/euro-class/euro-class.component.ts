@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, input, signal, OnDestroy } from '@angular/core';
+import { Component, OnInit, inject, input, signal, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { DxPopupModule, DxButtonModule, DxLoadIndicatorModule } from 'devextreme-angular';
 import {
@@ -39,6 +39,7 @@ import {
     DxLoadIndicatorModule,
   ],
   templateUrl: './euro-class.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './euro-class.component.scss',
 })
 export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Inject, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
@@ -10,6 +10,7 @@ import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-servic
   selector: 'mep-top-navigation',
   templateUrl: './top-navigation.component.html',
   styleUrls: ['./top-navigation.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class TopNavigationComponent implements OnInit, OnDestroy {

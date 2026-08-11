@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -14,6 +14,7 @@ import { WorkBreakdownCategoryColorDirective } from './work-breakdown-category-c
       [selectedBreakdown]="selectedBreakdown"
     ></div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class WrapperComponent {

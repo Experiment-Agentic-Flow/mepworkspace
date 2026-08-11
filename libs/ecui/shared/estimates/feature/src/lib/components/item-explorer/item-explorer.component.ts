@@ -1,4 +1,14 @@
-import { Component, OnInit, Output, EventEmitter, Input, ViewChild, OnDestroy, AfterViewChecked } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Output,
+  EventEmitter,
+  Input,
+  ViewChild,
+  OnDestroy,
+  AfterViewChecked,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { EstimateItem } from '../../data/estimate-item';
 import { CostItem } from '../../data/cost-item';
 import { CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -39,6 +49,7 @@ import {
   selector: 'twineworkspace-item-explorer',
   templateUrl: './item-explorer.component.html',
   styleUrls: ['./item-explorer.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecked, ModalAdapterComponent {

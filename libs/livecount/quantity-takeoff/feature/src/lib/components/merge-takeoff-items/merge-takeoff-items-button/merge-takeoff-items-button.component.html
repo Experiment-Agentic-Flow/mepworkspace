@@ -13,8 +13,8 @@
     <dx-popup
       [title]="t('quantityTakeoffFeature.mergeTakeoff.mergeTakeoffHeader')"
       [visible]="true"
-      [width]="'516px'"
-      [height]="'376px'"
+      [width]="'472px'"
+      [height]="'434px'"
       [minWidth]="'300px'"
       [dragEnabled]="false"
       [showCloseButton]="true"
@@ -23,7 +23,10 @@
       [wrapperAttr]="{ class: 'merge-takeoff-items-dialog' }"
       (onHiding)="closeDialog()"
     >
-      <mep-merge-takeoff-items-dialog (close)="closeDialog()"></mep-merge-takeoff-items-dialog>
+      <mep-merge-takeoff-items-dialog
+        (close)="closeDialog()"
+        (mergeItems)="onMergeItems($event)"
+      ></mep-merge-takeoff-items-dialog>
     </dx-popup>
   }
 </div>

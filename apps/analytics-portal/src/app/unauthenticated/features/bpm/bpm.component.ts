@@ -15,7 +15,7 @@
  * Trimble Inc.
  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { environment } from '../../../../../src/environments/environment';
 
@@ -23,6 +23,7 @@ import { environment } from '../../../../../src/environments/environment';
   selector: 'app-bpm',
   templateUrl: './bpm.component.html',
   styleUrls: ['../features.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class BpmComponent implements OnInit {

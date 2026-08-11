@@ -10,6 +10,7 @@ import { DxPopupModule } from 'devextreme-angular';
   selector: 'mep-restore-drawing',
   imports: [DxPopupModule, FormsModule, TranslocoDirective, SharedUserInterfaceMepSpinnerModule],
   templateUrl: './restore-drawing.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './restore-drawing.component.scss',
 })
 export class RestoreDrawingComponent {

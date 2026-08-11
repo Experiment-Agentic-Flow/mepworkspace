@@ -1,4 +1,4 @@
-import { Component, computed, effect, forwardRef, ViewChild } from '@angular/core';
+import { Component, computed, effect, forwardRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, NG_VALIDATORS, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -18,6 +18,7 @@ import { StateService } from '../../application-services/state.service';
       multi: true,
     },
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AdderElevationPaneComponent {

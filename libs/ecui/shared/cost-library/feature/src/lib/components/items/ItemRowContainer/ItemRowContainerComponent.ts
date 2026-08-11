@@ -8,6 +8,7 @@ import {
   OnDestroy,
   SimpleChanges,
   ElementRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Expanded } from '../ItemsContainer/expanded';
 import { WbsHierarchy } from '../../../wbs-type.interface';
@@ -46,6 +47,7 @@ import { LabEqCrewDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-da
   selector: 'item-row-container',
   templateUrl: './ItemRowContainerComponent.html',
   styleUrls: ['./ItemRowContainerComponent.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ItemRowContainerComponent implements OnChanges, OnDestroy {

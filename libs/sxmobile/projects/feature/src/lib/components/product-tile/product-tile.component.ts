@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { PresetList, ProductTileType, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, ProductItem, CustomToastTypesEnum } from '@hcworkspace/sxmobile/shared/model';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
   selector: 'mep-product-tile',
   templateUrl: './product-tile.component.html',
   styleUrl: './product-tile.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ProductTileComponent implements OnInit, OnDestroy {

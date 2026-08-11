@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
 import {
@@ -43,6 +43,7 @@ import { WebStorageService } from '@hcworkspace/fabui/shared/web-storage/data-ac
     },
   ],
   templateUrl: './project-list-page.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./project-list-page.component.scss'],
 })
 export class ProjectListPageComponent {

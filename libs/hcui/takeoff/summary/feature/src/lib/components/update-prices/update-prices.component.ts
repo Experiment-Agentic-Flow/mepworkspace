@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, ChangeDetectionStrategy } from '@angular/core';
 import { DxPopupModule } from 'devextreme-angular';
 import { TranslocoModule } from '@jsverse/transloco';
 import { FormsModule } from '@angular/forms';
@@ -12,6 +12,7 @@ export interface UpdatePricesSelection {
   selector: 'update-prices-dialog',
   templateUrl: './update-prices.component.html',
   styleUrls: ['./update-prices.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoModule, DxPopupModule, FormsModule],
 })
 export class UpdatePricesComponent {

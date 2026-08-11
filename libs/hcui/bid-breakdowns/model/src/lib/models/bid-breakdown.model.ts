@@ -2,6 +2,7 @@ import { CalculationStatusState } from './bid-breakdown-states.model';
 
 export interface BidBreakdown {
   id: string;
+  parentId?: string | null;
   description: string;
   materialCost: number;
   laborCost: number;
@@ -21,6 +22,17 @@ export interface BidBreakdown {
   markupCost: number;
   totalCost: number;
   quantity: number;
+  totalPerQty: number;
+  materialPerQty: number;
+  totalLaborPerQty: number;
+  equipmentPerQty: number;
+  generalExpensesPerQty: number;
+  subContractorsPerQty: number;
+  quotesPerQty: number;
+  overheadPerQty: number;
+  markupPerQty: number;
+  adjustmentsPerQty: number;
+  laborFactPerQty: number;
 }
 
 export interface BidBreakdownResponse {

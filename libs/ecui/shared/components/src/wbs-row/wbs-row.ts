@@ -1,4 +1,14 @@
-import { Component, Input, SimpleChanges, EventEmitter, Output, OnChanges, OnInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  Input,
+  SimpleChanges,
+  EventEmitter,
+  Output,
+  OnChanges,
+  OnInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Subject, Subscription } from 'rxjs';
 import { AssembliesFacade, AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -17,6 +27,7 @@ import { ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
   selector: 'wbs-row',
   templateUrl: './wbs-row.html',
   styleUrls: ['./wbs-row.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {

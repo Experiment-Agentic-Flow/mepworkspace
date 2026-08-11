@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable } from 'rxjs';
 
@@ -22,6 +22,7 @@ import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
     CableGroupedSpacingComponent,
   ],
   templateUrl: './cable-grouping.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./cable-grouping.component.scss'],
 })
 export class CableGroupingComponent {

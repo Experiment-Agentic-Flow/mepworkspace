@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { LassoToolbarButtonsConfig } from './lasso-toolbar-buttons.config';
 import { ToolbarButtonData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
@@ -6,6 +6,7 @@ import { ToolbarButtonData } from '@hcworkspace/shared/estimating/graphical-take
   selector: 'mep-canvas-lasso-toolbar',
   templateUrl: './canvas-lasso-toolbar.component.html',
   styleUrls: ['./canvas-lasso-toolbar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CanvasLassoToolbarComponent {

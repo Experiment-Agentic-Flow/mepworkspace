@@ -1,4 +1,13 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { DEFAULT_IMAGE, DownloadHistory } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
@@ -10,6 +19,7 @@ import { UserAccessLevelFacade } from '@hcworkspace/vendorweb3d/shared/data-acce
   selector: 'mep-history-files',
   templateUrl: './history-files.component.html',
   styleUrl: './history-files.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class HistoryFilesComponent implements OnInit, OnDestroy {

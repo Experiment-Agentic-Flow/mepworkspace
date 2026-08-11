@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -38,6 +38,7 @@ import { DxNumberBoxModule } from 'devextreme-angular';
     ItemDescriptionComponent,
     SharedEstimatingUserInterfaceContentModule,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {

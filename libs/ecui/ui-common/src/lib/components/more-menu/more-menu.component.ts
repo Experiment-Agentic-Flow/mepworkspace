@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
@@ -10,6 +10,7 @@ import { NgClass, NgTemplateOutlet } from '@angular/common';
   selector: 'more-menu',
   templateUrl: './../bs-dropdown/bs-dropdown.component.html',
   styleUrls: ['./../bs-dropdown/base-dropdown/base-dropdown.css', './more-menu.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass, RouterLink, NgTemplateOutlet],
 })
 export class MoreMenuComponent extends BsDropdownComponent implements OnDestroy {

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -19,6 +19,7 @@ import { UiconfigDirective } from 'electricaldomain-common-directives';
   selector: 'mep-db-circuitlist',
   imports: [CommonModule, TranslocoDirective, UiconfigDirective],
   templateUrl: './distributionboard-circuitlist.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./distributionboard-circuitlist.component.scss'],
 })
 export class DistributionboardCircuitlistComponent implements OnInit {

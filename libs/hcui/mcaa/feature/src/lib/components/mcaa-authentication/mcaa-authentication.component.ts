@@ -1,4 +1,4 @@
-import { Component, ViewChild, AfterViewInit, OnDestroy, OnInit } from '@angular/core';
+import { Component, ViewChild, AfterViewInit, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DxTextBoxComponent } from 'devextreme-angular';
 import { Observable, of } from 'rxjs';
 import { Router } from '@angular/router';
@@ -11,6 +11,7 @@ type WizardState = 'Initial' | 'Authenticating' | 'AuthPassed' | 'AuthFailed';
   selector: 'mep-mcaa-authentication',
   templateUrl: './mcaa-authentication.component.html',
   styleUrls: ['./mcaa-authentication.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class McaaAuthenticationComponent implements OnInit, AfterViewInit, OnDestroy {

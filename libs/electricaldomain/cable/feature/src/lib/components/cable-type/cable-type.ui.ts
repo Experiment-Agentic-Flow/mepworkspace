@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import {
@@ -21,6 +21,7 @@ defineCustomElements();
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [CommonModule, FormsModule, MatSelectModule, MatIconModule, TranslocoDirective, HighlightPipe],
   templateUrl: './cable-type.ui.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./cable-type.ui.scss'],
 })
 export class CableTypeUi {

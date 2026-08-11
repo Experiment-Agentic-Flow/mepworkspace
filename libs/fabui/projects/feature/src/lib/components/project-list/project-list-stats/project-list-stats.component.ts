@@ -1,4 +1,4 @@
-import { Component, computed, input, inject } from '@angular/core';
+import { Component, computed, input, inject, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterModule } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
@@ -18,6 +18,7 @@ import { ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
     },
   ],
   templateUrl: './project-list-stats.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./project-list-stats.component.scss'],
 })
 export class ProjectListStatsComponent {

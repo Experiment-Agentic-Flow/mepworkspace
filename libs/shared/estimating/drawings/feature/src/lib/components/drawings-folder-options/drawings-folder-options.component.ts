@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, ChangeDetectionStrategy } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ConnectFileOrFolderItem, DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
@@ -9,6 +9,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
   selector: 'mep-drawings-folder-options',
   imports: [SharedPlatformProjectFilesFeatureModule, AsyncPipe, TranslocoDirective],
   templateUrl: './drawings-folder-options.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./drawings-folder-options.component.scss'],
 })
 export class DrawingFolderOptionsComponent {

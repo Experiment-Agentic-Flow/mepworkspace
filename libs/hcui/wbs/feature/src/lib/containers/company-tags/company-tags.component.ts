@@ -1,4 +1,4 @@
-import { Component, Inject, Signal, ViewChild } from '@angular/core';
+import { Component, Inject, Signal, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CompanyTagsGridConfig } from './configuration/company-tags-grid-config';
 import { WbsTagsGridColumnDefinition, WbsTagsGridComponent } from '@hcworkspace/shared/estimating/wbs/feature';
@@ -19,6 +19,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   templateUrl: './company-tags.component.html',
   styleUrls: ['./company-tags.component.scss'],
   imports: [CommonModule, WbsTagsGridComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     CompanyTagsGridConfig,
     WbsTagsGridColumnDefinition,

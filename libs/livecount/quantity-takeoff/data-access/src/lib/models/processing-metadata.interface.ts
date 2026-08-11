@@ -31,4 +31,17 @@ export interface ProcessingMetadata {
    * Changes when any element custom property value is added/modified/deleted
    */
   customPropertiesChecksum: string;
+
+  /**
+   * Checksum of merge property definitions to detect modifications
+   * Changes when any merge property is added/modified/deleted
+   */
+  mergePropertiesChecksum: string;
+
+  /**
+   * Checksum of merged takeoff item records to detect modifications
+   * Changes when any merged item is created/updated/deleted, so claimed 3D elements are
+   * re-diverted under their merged header on the next worker reprocess
+   */
+  mergedItemsChecksum: string;
 }

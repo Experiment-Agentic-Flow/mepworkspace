@@ -297,30 +297,39 @@ describe('ContentListManagementService', () => {
   });
 
   describe('loadSanitizedListItems', () => {
-    it('should load sanitized list items', () => {
+    it('should load sanitized list items with pageNumber and pageSize query parameters', () => {
       const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(ContentListManagementService);
       const emits = [];
 
-      const data = [
-        {
-          description: 'item-description',
-          sourceIdentifier: 'item-id',
-          itemProps: { prop: 'item-prop' },
-          source: 'source',
-          sourceName: 'source-name',
-        },
-      ];
+      const response = {
+        data: [
+          {
+            description: 'item-description',
+            sourceIdentifier: 'item-id',
+            itemProps: { prop: 'item-prop' },
+            source: 'source',
+            sourceName: 'source-name',
+          },
+        ],
+        pageNumber: 1,
+        pageSize: 20,
+        totalCount: 25,
+      };
 
-      subject.loadSanitizedListItems().subscribe((response) => emits.push(response));
+      subject.loadSanitizedListItems(1, 20).subscribe((result) => emits.push(result));
 
-      const testRequest = httpTestingController.expectOne(`${listManagementURI}/contentlist/items/sanitized`);
-      testRequest.flush({ data });
+      const testRequest = httpTestingController.expectOne(
+        `${listManagementURI}/contentlist/items/sanitized?pageNumber=1&pageSize=20`
+      );
+      testRequest.flush(response);
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(emits[0]).toEqual(data);
+      expect(testRequest.request.params.get('pageNumber')).toEqual('1');
+      expect(testRequest.request.params.get('pageSize')).toEqual('20');
+      expect(emits[0]).toEqual(response);
     });
   });
 

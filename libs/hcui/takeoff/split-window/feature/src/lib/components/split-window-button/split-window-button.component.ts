@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search/data-access';
@@ -7,6 +7,7 @@ import { TextSearchApiService } from '@hcworkspace/shared/estimating/text-search
   selector: 'mep-split-window-button',
   templateUrl: './split-window-button.component.html',
   styleUrls: ['./split-window-button.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SplitWindowButtonComponent {

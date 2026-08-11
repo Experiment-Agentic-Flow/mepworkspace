@@ -8,6 +8,7 @@ import {
   OnInit,
   Output,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
@@ -32,6 +33,7 @@ import { TakeoffSelectedReplacementAssemblyGridConfig } from './configuration/ta
   styleUrls: ['./takeoff-selected-replacement-assembly-grid.component.scss'],
   standalone: true,
   imports: [SharedUserInterfaceMepGridModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [TakeoffSelectedReplacementAssemblyGridConfig, TakeoffSelectedReplacementAssemblyGridColumnDefinition],
 })
 export class TakeoffSelectedReplacementAssemblyGridComponent implements OnInit, OnChanges {
@@ -86,7 +88,7 @@ export class TakeoffSelectedReplacementAssemblyGridComponent implements OnInit, 
     });
 
     this.assembliesTakeoffApi
-      .calculateLengthCountAssemblyPriceLabor(length, count, assemblyItems)
+      .calculateAssembly(this.selectedReplacementAssembly.estimateId, length, count, assemblyItems)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.showMepBusyChange.emit(false))

@@ -1,4 +1,12 @@
-import { Component, EventEmitter, Output, provideZoneChangeDetection, QueryList, signal } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Output,
+  provideZoneChangeDetection,
+  QueryList,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NavigationStart, Router, UrlTree } from '@angular/router';
@@ -66,7 +74,12 @@ import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './g
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { SplitWindowDrawingApi } from '@hcworkspace/hcui/takeoff/split-window/api';
 
-@Component({ selector: 'mep-drawing-compare-align-v2-container', template: '', standalone: false })
+@Component({
+  selector: 'mep-drawing-compare-align-v2-container',
+  template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
+})
 class DrawingCompareAlignV2ContainerStubComponent {
   @Output() deactivateDrawingCompare = new EventEmitter();
   @Output() toggleSpinner = new EventEmitter();

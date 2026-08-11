@@ -428,6 +428,36 @@ describe('TextSearchHighlightService', () => {
       expect(lastCall).toBeInstanceOf(fabric.Point);
     }));
 
+    it('should animate the pan starting from the negated viewport translate (not the raw vpt offsets)', () => {
+      // The default RAF mock always fires at full progress (eased=1), which makes the animation's
+      // start point irrelevant to the final frame. Fire the callback once at 50% progress instead,
+      // so the resulting pan point is the midpoint of start and target — making it sensitive to the
+      // sign of the start values passed into animatePan(-vpt[4], -vpt[5], ...).
+      let rafCallCount = 0;
+      (window.requestAnimationFrame as jest.Mock).mockImplementation((callback: FrameRequestCallback) => {
+        rafCallCount += 1;
+        if (rafCallCount === 1) {
+          callback(150); // 150ms of the 300ms animation → progress 0.5, eased 0.5
+        }
+        return rafCallCount;
+      });
+
+      // Non-zero translate so a missing negation produces a visibly different pan point.
+      (ActiveCanvas.backgroundCanvas as any).viewportTransform = [1, 0, 0, 1, 100, 50];
+
+      textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);
+      activeTextHighlightIndexSignal.set(0);
+      TestBed.flushEffects();
+
+      // centroid=(130,210), target=(130-400,210-300)=(-270,-90)
+      // correct start=(-vpt[4],-vpt[5])=(-100,-50); at eased=0.5 the pan point is the midpoint:
+      // x = (-100 + -270) / 2 = -185, y = (-50 + -90) / 2 = -70
+      // Without the negation, start would be (100,50), giving x=-85, y=-20 instead.
+      const [{ x, y }] = (ActiveCanvas.absolutePan as jest.Mock).mock.calls[0];
+      expect(x).toBeCloseTo(-185);
+      expect(y).toBeCloseTo(-70);
+    });
+
     it('should not call absolutePan when activeIndex is -1', () => {
       (ActiveCanvas.absolutePan as jest.Mock).mockClear();
       textSearchHighlightsSignal.set([MOCK_HIGHLIGHT]);

@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Subject } from 'rxjs';
@@ -9,6 +9,7 @@ import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config'
   selector: 'mep-detached-graphical-takeoff-toolbar',
   templateUrl: './detached-graphical-takeoff-toolbar.component.html',
   styleUrls: ['./detached-graphical-takeoff-toolbar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DetachedGraphicalTakeoffToolbarComponent implements OnDestroy {

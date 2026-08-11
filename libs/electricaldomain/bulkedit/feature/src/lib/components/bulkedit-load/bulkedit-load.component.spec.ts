@@ -34,11 +34,13 @@ describe('BulkEditLoadComponent', () => {
     batchUpdatingLoadsSignal: signal(false),
     batchApplyingLoadsSignal: signal(false),
     batchUpdateErrorSignal: signal(null),
+    hasValidationErrorsSignal: signal(false),
     getBulkLoads: jest.fn(),
     getRowLoadOptionsWithCurrentState: jest.fn(),
     batchApplyLoads: jest.fn(),
     batchUpdateLoads: jest.fn(),
     updateBulkLoadRow: jest.fn(),
+    setValidationErrors: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -57,6 +59,10 @@ describe('BulkEditLoadComponent', () => {
     bulkEditFacadeMock.batchUpdatingLoadsSignal = signal(false);
     bulkEditFacadeMock.batchApplyingLoadsSignal = signal(false);
     bulkEditFacadeMock.batchUpdateErrorSignal = signal(null);
+    bulkEditFacadeMock.hasValidationErrorsSignal = signal(false);
+    bulkEditFacadeMock.setValidationErrors = jest.fn((hasErrors: boolean) => {
+      bulkEditFacadeMock.hasValidationErrorsSignal.set(hasErrors);
+    });
 
     filterProviderMock = {
       filter$: EMPTY,
@@ -238,7 +244,7 @@ describe('BulkEditLoadComponent', () => {
         expect.objectContaining({
           id: 'load-1',
           loadTypeDisplayName: 'Socket outlet',
-          isDomesticLighting: true,
+          isDomesticLighting: null,
           socketUsedByInstructedOrSkilledPerson: true,
           socketNotInDwelling: true,
           connectionTypeDisplay: 'Single phase',
@@ -246,8 +252,8 @@ describe('BulkEditLoadComponent', () => {
           earthFaultDisplay: 'Auto',
           diversityFactor: 80,
           applyGlobalLimit: false,
-          maxCableSize: 35,
-          voltageDropLimitPercentage: 3,
+          maxCableSize: undefined,
+          voltageDropLimitPercentage: null,
           installedInLocationWhichRequiresAfdd: true,
         }),
       ]);
@@ -398,7 +404,14 @@ describe('BulkEditLoadComponent', () => {
       expect(bulkEditFacadeMock.getRowLoadOptionsWithCurrentState).toHaveBeenCalledWith(
         'proj-1',
         'load-1',
-        JSON.stringify({ loadTypeId: null, connectionType: null }),
+        JSON.stringify({
+          loadTypeId: null,
+          connectionType: null,
+          useGlobalVoltageDropLimit: null,
+          isDomesticLighting: null,
+          socketIsForSpecificEquipment: null,
+          socketUsedUnderSupervision: null,
+        }),
         expect.objectContaining({
           id: 'load-1',
           disconnection: {
@@ -432,7 +445,14 @@ describe('BulkEditLoadComponent', () => {
       expect(bulkEditFacadeMock.getRowLoadOptionsWithCurrentState).toHaveBeenCalledWith(
         'proj-1',
         'load-1',
-        JSON.stringify({ loadTypeId: null, connectionType: null }),
+        JSON.stringify({
+          loadTypeId: null,
+          connectionType: null,
+          useGlobalVoltageDropLimit: null,
+          isDomesticLighting: null,
+          socketIsForSpecificEquipment: null,
+          socketUsedUnderSupervision: null,
+        }),
         expect.objectContaining({
           id: 'load-1',
           disconnection: {
@@ -559,6 +579,346 @@ describe('BulkEditLoadComponent', () => {
 
       // Assert: still not called
       expect(mockRepaint).not.toHaveBeenCalled();
+    });
+  });
+  describe('async design current validation', () => {
+    it('should mark recalculated design current as invalid when it exceeds the validation max', async () => {
+      // Arrange
+      bulkLoadsSignal.set([
+        createBulkLoad({
+          loading: {
+            current: 1666666.67,
+            powerFactor: 0.6,
+            thirdHarmonic: 3,
+          },
+          displayableLoading: {
+            currentValidation: {
+              minValue: 0,
+              minValueInclusive: true,
+              maxValue: 1000000,
+              maxValueInclusive: true,
+              mustBeInteger: false,
+            },
+            currentDecimalPlaces: 2,
+            currentIsCalculated: true,
+            powerFactorValidation: null,
+            thirdHarmonicValidation: null,
+          },
+        }),
+      ] as any);
+      createComponent();
+      const mockRepaint = jest.fn();
+      (component as any).bulkEditGrid = signal({
+        repaint: mockRepaint,
+      });
+
+      // Act
+      bulkEditFacadeMock.batchUpdatingLoadsSignal.set(true);
+      fixture.detectChanges();
+      await Promise.resolve();
+
+      bulkEditFacadeMock.batchUpdatingLoadsSignal.set(false);
+      fixture.detectChanges();
+      await Promise.resolve();
+
+      // Assert
+      expect(bulkEditFacadeMock.setValidationErrors).toHaveBeenCalledWith(true);
+      expect(mockRepaint).toHaveBeenCalledTimes(1);
+      expect((component as any).hasCalculatedDesignCurrentValidationError(component.gridDataSource()[0])).toBe(true);
+    });
+
+    it('should clear calculated validation errors after a later recalculation returns to a valid value', async () => {
+      // Arrange
+      bulkLoadsSignal.set([
+        createBulkLoad({
+          loading: {
+            current: 1666666.67,
+            powerFactor: 0.6,
+            thirdHarmonic: 3,
+          },
+          displayableLoading: {
+            currentValidation: {
+              minValue: 0,
+              minValueInclusive: true,
+              maxValue: 1000000,
+              maxValueInclusive: true,
+              mustBeInteger: false,
+            },
+            currentDecimalPlaces: 2,
+            currentIsCalculated: true,
+            powerFactorValidation: null,
+            thirdHarmonicValidation: null,
+          },
+        }),
+      ] as any);
+      createComponent();
+
+      // Act: first batch update produces an invalid calculated value
+      bulkEditFacadeMock.batchUpdatingLoadsSignal.set(true);
+      fixture.detectChanges();
+      await Promise.resolve();
+
+      bulkEditFacadeMock.batchUpdatingLoadsSignal.set(false);
+      fixture.detectChanges();
+      await Promise.resolve();
+
+      // Arrange: next recalculation returns a valid value
+      bulkLoadsSignal.set([
+        createBulkLoad({
+          loading: {
+            current: 20,
+            powerFactor: 0.6,
+            thirdHarmonic: 3,
+          },
+          displayableLoading: {
+            currentValidation: {
+              minValue: 0,
+              minValueInclusive: true,
+              maxValue: 1000000,
+              maxValueInclusive: true,
+              mustBeInteger: false,
+            },
+            currentDecimalPlaces: 2,
+            currentIsCalculated: true,
+            powerFactorValidation: null,
+            thirdHarmonicValidation: null,
+          },
+        }),
+      ] as any);
+
+      // Act: second batch update should clear the calculated validation error
+      bulkEditFacadeMock.batchUpdatingLoadsSignal.set(true);
+      fixture.detectChanges();
+      await Promise.resolve();
+
+      bulkEditFacadeMock.batchUpdatingLoadsSignal.set(false);
+      fixture.detectChanges();
+      await Promise.resolve();
+
+      // Assert
+      expect(bulkEditFacadeMock.setValidationErrors).toHaveBeenLastCalledWith(false);
+      expect((component as any).hasCalculatedDesignCurrentValidationError(component.gridDataSource()[0])).toBe(false);
+    });
+
+    it('should preserve grid validation errors when calculated validation clears', async () => {
+      // Arrange
+      bulkLoadsSignal.set([
+        createBulkLoad({
+          loading: {
+            current: 20,
+            powerFactor: 0.6,
+            thirdHarmonic: 3,
+          },
+          displayableLoading: {
+            currentValidation: {
+              minValue: 0,
+              minValueInclusive: true,
+              maxValue: 1000000,
+              maxValueInclusive: true,
+              mustBeInteger: false,
+            },
+            currentDecimalPlaces: 2,
+            currentIsCalculated: true,
+            powerFactorValidation: null,
+            thirdHarmonicValidation: null,
+          },
+        }),
+      ] as any);
+      createComponent();
+      component.onValidationErrorsChanged(true);
+
+      // Act
+      bulkEditFacadeMock.batchUpdatingLoadsSignal.set(true);
+      fixture.detectChanges();
+      await Promise.resolve();
+
+      bulkEditFacadeMock.batchUpdatingLoadsSignal.set(false);
+      fixture.detectChanges();
+      await Promise.resolve();
+
+      // Assert
+      expect(bulkEditFacadeMock.setValidationErrors).toHaveBeenLastCalledWith(true);
+    });
+
+    it('should not block other row edits with calculated design current validation until the cell is explicitly activated', () => {
+      // Arrange
+      bulkLoadsSignal.set([
+        createBulkLoad({
+          loading: {
+            current: 1666666.67,
+            powerFactor: 0.6,
+            thirdHarmonic: 3,
+          },
+          displayableLoading: {
+            currentValidation: {
+              minValue: 0,
+              minValueInclusive: true,
+              maxValue: 1000000,
+              maxValueInclusive: true,
+              mustBeInteger: false,
+            },
+            currentDecimalPlaces: 2,
+            currentIsCalculated: true,
+            powerFactorValidation: null,
+            thirdHarmonicValidation: null,
+          },
+        }),
+      ] as any);
+      createComponent();
+
+      const designCurrentColumn = component
+        .gridOptions()
+        .columns.find((column) => column.dataField === 'designCurrent');
+      const validationRule = designCurrentColumn?.validationRules?.[0];
+      const row = component.gridDataSource()[0];
+
+      // Act
+      const result = validationRule.validationCallback({
+        data: row,
+        value: row.designCurrent,
+        rule: { message: '' },
+      });
+
+      // Assert
+      expect(result).toBe(true);
+    });
+
+    it('should restore design current validation after clicking the invalid calculated design current cell', () => {
+      // Arrange
+      bulkLoadsSignal.set([
+        createBulkLoad({
+          loading: {
+            current: 1666666.67,
+            powerFactor: 0.6,
+            thirdHarmonic: 3,
+          },
+          displayableLoading: {
+            currentValidation: {
+              minValue: 0,
+              minValueInclusive: true,
+              maxValue: 1000000,
+              maxValueInclusive: true,
+              mustBeInteger: false,
+            },
+            currentDecimalPlaces: 2,
+            currentIsCalculated: true,
+            powerFactorValidation: null,
+            thirdHarmonicValidation: null,
+          },
+        }),
+      ] as any);
+      createComponent();
+
+      component['onCellClick']({
+        rowType: 'data',
+        column: { dataField: 'designCurrent' },
+        data: component.gridDataSource()[0],
+      });
+
+      const designCurrentColumn = component
+        .gridOptions()
+        .columns.find((column) => column.dataField === 'designCurrent');
+      const validationRule = designCurrentColumn?.validationRules?.[0];
+      const row = component.gridDataSource()[0];
+      const rule = { message: '' };
+
+      // Act
+      const result = validationRule.validationCallback({
+        data: row,
+        value: row.designCurrent,
+        rule,
+      });
+
+      // Assert
+      expect(result).toBe(false);
+      expect(rule.message).toContain('1000000');
+    });
+
+    it('should clear interactive design current validation when true power is selected for recovery editing', () => {
+      // Arrange
+      bulkLoadsSignal.set([
+        createBulkLoad({
+          loading: {
+            current: 1666666.67,
+            powerFactor: 0.6,
+            thirdHarmonic: 3,
+          },
+          displayableLoading: {
+            currentValidation: {
+              minValue: 0,
+              minValueInclusive: true,
+              maxValue: 1000000,
+              maxValueInclusive: true,
+              mustBeInteger: false,
+            },
+            currentDecimalPlaces: 2,
+            currentIsCalculated: true,
+            powerFactorValidation: null,
+            thirdHarmonicValidation: null,
+          },
+        }),
+      ] as any);
+      createComponent();
+
+      component['onCellClick']({
+        rowType: 'data',
+        column: { dataField: 'designCurrent' },
+        data: component.gridDataSource()[0],
+      });
+      component['onCellClick']({
+        rowType: 'data',
+        column: { dataField: 'truePower' },
+        data: component.gridDataSource()[0],
+      });
+
+      const designCurrentColumn = component
+        .gridOptions()
+        .columns.find((column) => column.dataField === 'designCurrent');
+      const validationRule = designCurrentColumn?.validationRules?.[0];
+      const row = component.gridDataSource()[0];
+
+      // Act
+      const result = validationRule.validationCallback({
+        data: row,
+        value: row.designCurrent,
+        rule: { message: '' },
+      });
+
+      // Assert
+      expect(result).toBe(true);
+    });
+
+    it('should add an invalid class to design current cells when the recalculated value exceeds the validation max', () => {
+      // Arrange
+      createComponent();
+      const event = {
+        rowType: 'data',
+        data: {
+          designCurrent: 1666666.67,
+          designCurrentValidation: {
+            minValue: 0,
+            minValueInclusive: true,
+            maxValue: 1000000,
+            maxValueInclusive: true,
+            mustBeInteger: false,
+          },
+        },
+        column: {
+          dataField: 'designCurrent',
+        },
+        cellElement: {
+          classList: {
+            add: jest.fn(),
+          },
+          style: {},
+        },
+      } as any;
+
+      // Act
+      component['onCellPrepared'](event);
+
+      // Assert
+      expect(event.cellElement.classList.add).toHaveBeenCalledWith('bulkedit-invalid-cell');
     });
   });
   describe('BulkEditLoadComponent - applyLoadChanges race condition fix', () => {

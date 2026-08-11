@@ -1,4 +1,4 @@
-import { Component, input, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, input, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import {
   BehaviorSubject,
   combineLatest,
@@ -27,6 +27,7 @@ declare global {
   selector: 'mep-chat-bot',
   templateUrl: './chat-bot.component.html',
   styleUrls: ['./chat-bot.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ChatBotComponent implements OnInit, OnDestroy {

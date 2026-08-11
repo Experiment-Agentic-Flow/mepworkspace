@@ -1,4 +1,18 @@
-import { AfterViewInit, Component, computed, effect, HostListener, inject, OnDestroy, OnInit, Signal, TemplateRef, untracked, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  computed,
+  effect,
+  HostListener,
+  inject,
+  OnDestroy,
+  OnInit,
+  Signal,
+  TemplateRef,
+  untracked,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
@@ -37,6 +51,7 @@ import { BehaviorSubject, combineLatest, filter, take, withLatestFrom } from 'rx
   templateUrl: './split-window-drawing.component.html',
   styleUrls: ['./split-window-drawing.component.scss'],
   providers: [TakeoffAutomaticFittingService],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, OnInit {

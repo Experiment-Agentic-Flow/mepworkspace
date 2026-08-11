@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NgSelectComponent } from '@ng-select/ng-select';
@@ -12,6 +12,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
   selector: 'mep-select-estimate',
   templateUrl: './select-estimate.component.html',
   styleUrls: ['./select-estimate.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SelectEstimateComponent implements OnInit {

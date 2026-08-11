@@ -1,4 +1,4 @@
-import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, ChangeDetectionStrategy } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
@@ -18,6 +18,7 @@ import { filter, skipWhile, take } from 'rxjs/operators';
   selector: 'mep-autocount-designation-panel',
   templateUrl: './autocount-designation-panel.component.html',
   styleUrls: ['./autocount-designation-panel.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AutocountDesignationPanelComponent {

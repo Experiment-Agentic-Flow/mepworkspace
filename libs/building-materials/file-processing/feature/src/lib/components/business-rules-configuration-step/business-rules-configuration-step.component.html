@@ -95,6 +95,8 @@
       class="source-field-cell"
       mepSampleValuesOverflow
       #overflow="sampleValuesOverflow"
+      [collapsedSampleValues]="collapsedSampleValues"
+      [visibleValuesCount]="visibleValuesCount"
     >
       @let fields = cellData.data.sourceFields;
       @let firstField = fields[0];
@@ -172,6 +174,7 @@
             [disabled]="!cellData.data.selectedFormulaDescription"
           >
             <dx-select-box
+              #formulaSelectBox
               class="formula-select"
               [class.formula-select-required]="clearedRequiredFields().has(cellData.data.targetField)"
               [placeholder]="
@@ -206,7 +209,7 @@
                       color="primary"
                       size="sm"
                       variant="borderless"
-                      (buttonClick)="createNewFormula(cellData.data.targetField)"
+                      (buttonClick)="createNewFormula(cellData.data.targetField, $event, formulaSelectBox)"
                     >
                       <modus-wc-icon name="add" size="xs"></modus-wc-icon>
                       Create New Business Rule
@@ -218,7 +221,13 @@
                       <span class="formula-item-text">{{ item.label }}</span>
                     </modus-wc-tooltip>
                     <div class="formula-item-actions">
-                      <modus-wc-icon name="pencil" size="xs"></modus-wc-icon>
+                      <modus-wc-tooltip content="Edit Formula" position="top">
+                        <modus-wc-icon
+                          name="pencil"
+                          size="xs"
+                          (click)="editFormula(cellData.data.targetField, item.value, $event, formulaSelectBox)"
+                        ></modus-wc-icon>
+                      </modus-wc-tooltip>
                       <modus-wc-tooltip content="Delete Formula" position="top">
                         <modus-wc-icon
                           name="delete"
@@ -320,6 +329,15 @@
       />
     </div>
   }
+  <mep-business-rule-sidebar
+    [isOpen]="sidebarOpen()"
+    [mode]="sidebarMode()"
+    [targetField]="sidebarTargetField()"
+    [sourceFields]="sidebarSourceFields()"
+    [existingFormula]="sidebarExistingFormula()"
+    [existingDescription]="sidebarExistingDescription()"
+    (close)="onSidebarClose()"
+  ></mep-business-rule-sidebar>
 </div>
 
 <mep-update-dictionary-modal

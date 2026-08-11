@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, input, signal } from '@angular/core';
+import { Component, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
@@ -13,6 +13,7 @@ import { StageTotalPricingAndLaborComponent } from '../stage-total-pricing-and-l
   selector: 'mep-assembly-editor-shell',
   templateUrl: './assembly-editor-shell.component.html',
   styleUrls: ['./assembly-editor-shell.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CommonModule,
     HcuiTakeoffCoreFeatureModule,

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { TextButton } from '../text-button/text-button';
 import { KeyboardEventKey } from '../../common/keyboard';
@@ -10,6 +10,7 @@ import { NgClass } from '@angular/common';
   selector: 'primary-button',
   templateUrl: './primary-button.component.html',
   styleUrls: ['./../text-button/text-button.css', './primary-button.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass],
 })
 export class PrimaryButtonComponent extends TextButton {

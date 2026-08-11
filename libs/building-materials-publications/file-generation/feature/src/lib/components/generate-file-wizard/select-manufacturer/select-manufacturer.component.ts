@@ -10,6 +10,7 @@ import {
   output,
   signal,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
@@ -24,6 +25,7 @@ import { GridPagerComponent } from '../../grid-pager/grid-pager.component';
   imports: [DxDataGridModule, SharedUserInterfaceMepSpinnerModule, GridPagerComponent],
   templateUrl: './select-manufacturer.component.html',
   styleUrls: ['./select-manufacturer.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SelectManufacturerComponent implements AfterViewInit, OnDestroy {

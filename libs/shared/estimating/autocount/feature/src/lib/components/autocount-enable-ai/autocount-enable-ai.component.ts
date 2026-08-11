@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { IconButtonComponent } from '@hcworkspace/shared/estimating/user-interface/icon-button';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
@@ -40,6 +40,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
       </small>
     </details>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './autocount-enable-ai.component.scss',
 })
 export class AutoCountEnableAiComponent {

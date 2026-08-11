@@ -1,6 +1,7 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .takeoff-toolbar-container {
+  container-type: inline-size;
   height: 48px;
   background: #f9f9fb;
   border: 1px solid $col_neutral_gray_2;
@@ -122,6 +123,16 @@
         fill: $col_neutral_gray_8;
       }
     }
+  }
+}
+
+@container (max-width: 1090px) {
+  .toolbar-tab-text {
+    display: block;
+    width: min-content;
+    margin: 0 auto;
+    line-height: 1.1;
+    text-align: center;
   }
 }
 

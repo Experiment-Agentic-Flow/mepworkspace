@@ -14,6 +14,7 @@ import { combineLatest, filter, ignoreElements, map, merge, of, pairwise, startW
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
 import {
@@ -48,6 +49,7 @@ export class QuantityTakeoffSignalREffects {
     private readonly estimatesApi: EstimatesApi,
     private readonly authenticateApi: AuthenticateApi,
     private readonly customerApi: CustomerApi,
+    private readonly featureFlagsApi: FeatureFlagsApi,
     private readonly modelsApi: ModelsApi,
     private readonly quantityTakeoffApi: QuantityTakeoffApi,
     @Inject(QUANTITY_TAKEOFF_BASE_URI) private readonly quantityTakeoffBaseURI: string,
@@ -85,8 +87,13 @@ export class QuantityTakeoffSignalREffects {
       toObservable(this.customerApi.selectedCustomerId),
       toObservable(this.authenticateApi.userId),
       this.estimatesApi.selectedEstimateId$,
+      toObservable(this.featureFlagsApi.getFlagStatus('LC_3dQuantityTakeoff')),
     ]).pipe(
-      filter(([customerId, userId, estimateId]) => !!customerId && !!userId && !!estimateId),
+      filter(
+        ([customerId, userId, estimateId, has3DTakeoffLicense]) =>
+          !!customerId && !!userId && !!estimateId && has3DTakeoffLicense
+      ),
+      map(([customerId, userId, estimateId]) => [customerId, userId, estimateId] as const),
       startWith(null as null),
       pairwise(),
       switchMap(([previous, current]) => {

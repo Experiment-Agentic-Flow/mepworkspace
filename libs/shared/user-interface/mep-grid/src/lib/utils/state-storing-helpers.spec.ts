@@ -52,6 +52,29 @@ describe('state-storing-helpers', () => {
       expect(state.pageIndex).toBeUndefined();
     });
 
+    it('should include groupIndex when present and omit it when absent', () => {
+      const customSave = createCustomSave(options);
+      const state = {
+        columns: [
+          { dataField: 'groupHeaderLabel', visibleIndex: -1, visible: false, width: 0, groupIndex: 0 },
+          { dataField: 'name', visibleIndex: 0, visible: true, width: 100 },
+        ],
+      };
+
+      customSave(state);
+
+      const saved = (mockUserSettingsApi.updateUserSettings as jest.Mock).mock.calls.at(-1)[1];
+      expect(saved.columns[0]).toEqual({
+        dataField: 'groupHeaderLabel',
+        visibleIndex: -1,
+        visible: false,
+        width: 0,
+        groupIndex: 0,
+      });
+      expect(saved.columns[1]).toEqual({ dataField: 'name', visibleIndex: 0, visible: true, width: 100 });
+      expect('groupIndex' in saved.columns[1]).toBe(false);
+    });
+
     it('should save columns and filterValues when specified', () => {
       options.stateParts = ['columns', 'filterValues'];
       const customSave = createCustomSave(options);

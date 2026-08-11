@@ -1,11 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import {
-  FabricLinkedViewAnnotation,
-  LinkedViewAnnotationTool,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import ActiveCanvas from '../+state/active-canvas';
+import { FabricLinkedViewAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MepCanvas } from 'fabric/fabric-impl';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
@@ -48,15 +45,15 @@ export class LinkedViewAnnotationToolHandler extends CanvasToolHandler {
     //Always create a new group id
     this.options.groupId = ObjectUtils.generateGuid();
 
-    const pCoords = ActiveCanvas.canvas.getPointer(event.e);
+    const pCoords = this.canvas.getPointer(event.e);
     this.options.left = pCoords.x;
     this.options.top = pCoords.y;
     const linkedView = this.objectFactory.buildLinkedView(this.options);
 
-    ActiveCanvas.canvas.add(linkedView);
+    this.canvas.add(linkedView);
     this.currentLinkAnnotations.push(linkedView);
 
-    const viewport = ActiveCanvas.backgroundCanvas.getCanvasPanZoom();
+    const viewport = (this.canvas as MepCanvas).getCanvasPanZoom();
 
     const group = this.fabricAnnotationConverter.toLinkedViewAnnotationGroup(linkedView);
     this.linkedViewService.linkAdded(group, {
@@ -68,7 +65,7 @@ export class LinkedViewAnnotationToolHandler extends CanvasToolHandler {
       ty: viewport.absolutePanY,
     });
 
-    ActiveCanvas.canvas.requestRenderAll();
+    this.canvas.requestRenderAll();
   }
 
   resetOptions() {

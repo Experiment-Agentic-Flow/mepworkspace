@@ -1,10 +1,11 @@
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { BusyDirective } from './busy.directive';
 
 @Component({
   template: `<input type="text" [mepBusy]="busy" [mepBusySize]="size" [mepBusyPosition]="position" />`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [BusyDirective],
 })
 class TestBusyComponent {

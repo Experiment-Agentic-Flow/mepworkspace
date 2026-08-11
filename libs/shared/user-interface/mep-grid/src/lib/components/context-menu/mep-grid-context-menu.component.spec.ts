@@ -1,4 +1,12 @@
-import { Component, EventEmitter, Input, Output, QueryList, ViewContainerRef } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  QueryList,
+  ViewContainerRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
@@ -8,6 +16,7 @@ import { MepGridContextMenuComponent } from './mep-grid-context-menu.component';
 @Component({
   selector: 'test-custom-component',
   template: '<div class="test-custom-component">{{ testValue }}</div>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 class TestCustomComponent {

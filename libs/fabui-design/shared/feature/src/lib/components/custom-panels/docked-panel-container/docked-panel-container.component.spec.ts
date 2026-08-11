@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ModusWcDockedPanelContainerComponent, DockedPanelPosition } from './docked-panel-container.component';
 
 @Component({
@@ -19,6 +19,7 @@ import { ModusWcDockedPanelContainerComponent, DockedPanelPosition } from './doc
     </fabui-docked-panel-container>
   `,
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ModusWcDockedPanelContainerComponent],
 })
 class TestHostComponent {

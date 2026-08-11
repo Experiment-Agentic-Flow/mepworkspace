@@ -62,6 +62,7 @@ export type CreateAutocompleteItemFn = (name: string) => Observable<Autocomplete
       [showMenuOnFocus]="true"
       [includeClear]="includeClear()"
       [includeSearch]="includeSearch()"
+      [readOnly]="isReadOnly()"
       [minChars]="0"
       [debounceMs]="0"
       [showSpinner]="isCreating()"
@@ -113,6 +114,8 @@ export class FabuiModusWCAutocomplete implements ControlValueAccessor {
   readonly bordered = input<boolean>(true);
   readonly includeClear = input<boolean>(true);
   readonly includeSearch = input<boolean>(true);
+  /** When true, the value stays part of the form (unlike disabled) but cannot be edited. */
+  readonly isReadOnly = input<boolean>(false);
   readonly inputId = input<string | undefined>(undefined);
   readonly placeholder = input<string | undefined>(undefined);
   readonly size = input<ModusSize | undefined>(undefined);

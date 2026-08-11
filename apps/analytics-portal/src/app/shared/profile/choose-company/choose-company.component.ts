@@ -1,4 +1,12 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewEncapsulation } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewEncapsulation,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { forkJoin, Subscription } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -19,6 +27,7 @@ import { IdentityService } from '../../../services/identity.service';
   templateUrl: './choose-company.component.html',
   styleUrls: ['./choose-company.component.scss'],
   encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ChooseCompanyComponent implements OnInit, OnDestroy {

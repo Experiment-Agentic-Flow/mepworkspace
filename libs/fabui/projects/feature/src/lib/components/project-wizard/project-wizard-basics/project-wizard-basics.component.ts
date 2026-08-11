@@ -1,5 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, input, InputSignal, output, signal, ViewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  InputSignal,
+  output,
+  signal,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { getProjectColors, isLightColor, Project, ProjectColor, TCProject } from '@hcworkspace/fabui/projects/models';
@@ -67,6 +78,7 @@ type FeedbackMessage = { key: string; message: string };
     },
   ],
   templateUrl: './project-wizard-basics.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./project-wizard-basics.component.scss'],
 })
 export class ProjectWizardBasicsComponent {

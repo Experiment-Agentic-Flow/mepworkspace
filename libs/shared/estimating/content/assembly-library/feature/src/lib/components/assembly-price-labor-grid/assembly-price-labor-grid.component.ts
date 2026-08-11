@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
 import { combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -19,6 +19,7 @@ import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-lab
   templateUrl: './assembly-price-labor-grid.component.html',
   styleUrls: ['./assembly-price-labor-grid.component.scss'],
   providers: [AssemblyPriceLaborGridConfig, AssemblyPriceLaborGridColumnDefinition],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SharedUserInterfaceMepGridModule],
 })
 export class AssemblyPriceLaborGridComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -15,6 +15,7 @@ import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.c
   selector: 'mep-styles-overview',
   templateUrl: './styles-overview.component.html',
   styleUrls: ['./styles-overview.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class StylesOverviewComponent implements OnInit, OnDestroy {

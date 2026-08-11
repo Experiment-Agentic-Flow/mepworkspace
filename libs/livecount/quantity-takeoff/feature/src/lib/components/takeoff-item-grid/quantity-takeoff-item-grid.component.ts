@@ -11,6 +11,9 @@ import {
   ChangeDetectorRef,
   signal,
   Signal,
+  afterNextRender,
+  Injector,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import {
   MEPColumnOptions,
@@ -29,6 +32,7 @@ import {
   MergePropertiesDetail,
   MergedPropertySourceDetail,
   MergePropertiesSourceType,
+  IMergeTakeoffItemsPayload,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
@@ -87,6 +91,7 @@ type excelExporterType = { exportDataGrid };
   templateUrl: './quantity-takeoff-item-grid.component.html',
   styleUrls: ['./quantity-takeoff-item-grid.component.scss'],
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [QuantityTakeoffGridsCoordinatorService, QuantityTakeoffGridsNewRowManagementService],
 })
 export class TakeoffItemGridComponent implements OnInit, OnDestroy {
@@ -124,6 +129,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   excelExporter: excelExporterType = { exportDataGrid };
   private activeAddTakeoffWorkflow = AddTakeoffWorkflow.None;
   private scrollToEndAfterColumnUpdate = false;
+  /** Controls the "Merging data conflict" popup — set when a conflict is found, cleared on cancel/confirm/failure. */
+  mergeConflictSourceProperties: PropertyInfo[] | undefined;
+  /** Carries the user-entered merged name across the async conflict-check → conflict-dialog gap. */
+  private pendingMergedName: string | undefined;
 
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() viewInactiveColumnInfo: EventEmitter<{ inactiveColumnInfo?: string[] }> = new EventEmitter();
@@ -137,6 +146,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   readonly isTriggeredFromElementGrid = signal(false);
   readonly doNotTriggerSelectionChange = signal(false);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -488,6 +498,57 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     const mergedProperty = this.buildMergePropertiesDetail(mergedName, selectedProperties, sources);
     const sourcePropertyIds = selectedProperties.map((property) => property.id);
 
+    this.pendingMergedName = mergedName;
+    this.mergePropertiesFacade.checkMergePropertyConflicts(sources);
+
+    merge(
+      this.mergePropertiesFacade.checkMergePropertyConflictsSuccess$.pipe(
+        map(({ hasConflict }) => ({ isSuccess: true, hasConflict }))
+      ),
+      this.mergePropertiesFacade.checkMergePropertyConflictsFailure$.pipe(
+        map(() => ({ isSuccess: false, hasConflict: false }))
+      )
+    )
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ isSuccess, hasConflict }) => {
+        if (!isSuccess) {
+          this.toastService.error(this.translocoService.translate('quantityTakeoffFeature.mergeProperties.saveFailed'));
+          this.resetMergeConflictState();
+          return;
+        }
+
+        if (hasConflict) {
+          this.mergeConflictSourceProperties = selectedProperties;
+          return;
+        }
+
+        this.dispatchSaveMergedProperty(mergedProperty, sourcePropertyIds);
+      });
+  }
+
+  onMergeConflictConfirmed(orderedProperties: PropertyInfo[]): void {
+    const sources = this.mapSelectedPropertiesToSources(orderedProperties);
+    const mergedProperty = this.buildMergePropertiesDetail(this.pendingMergedName!, orderedProperties, sources);
+    const sourcePropertyIds = orderedProperties.map((property) => property.id);
+
+    this.resetMergeConflictState();
+    this.dispatchSaveMergedProperty(mergedProperty, sourcePropertyIds);
+  }
+
+  onMergeConflictCancelled(): void {
+    this.resetMergeConflictState();
+  }
+
+  private resetMergeConflictState(): void {
+    this.mergeConflictSourceProperties = undefined;
+    this.pendingMergedName = undefined;
+  }
+
+  get conflictDialogTitle(): string {
+    return this.translocoService.translate('quantityTakeoffFeature.mergeProperties.conflict.title');
+  }
+
+  private dispatchSaveMergedProperty(mergedProperty: MergePropertiesDetail, sourcePropertyIds: string[]): void {
     this.mergePropertiesFacade.saveMergedProperty(mergedProperty);
 
     merge(
@@ -507,6 +568,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.finalizeColumnConfigurationChange();
         } else {
           this.toastService.error(this.translocoService.translate('quantityTakeoffFeature.mergeProperties.saveFailed'));
+          this.resetMergeConflictState();
         }
       });
   }
@@ -733,6 +795,28 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
   }
 
+  onMergeTakeoffItems(payload: IMergeTakeoffItemsPayload): void {
+    // Dispatching mergeTakeoffItems flips isQuantityTakeoffLoading on, so the container-level
+    // mepSpinner blocks the whole grid (mirrors the row-delete flow) until the merge resolves.
+    this.quantityTakeoffManagerFacade.mergeTakeoffItems(payload);
+
+    this.quantityTakeoffManagerFacade.mergeTakeoffItemsResponse$
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe((response) => this.handleMergeResponse(response));
+  }
+
+  private handleMergeResponse(response: { isSuccess: boolean }): void {
+    if (response.isSuccess) {
+      this.takeoffItems.reload().then(() => {
+        this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
+        this.toastService.success(this.translocoService.translate('quantityTakeoffFeature.mergeTakeoff.mergeSuccess'));
+        this.quantityTakeoffManagerFacade.clearRowsSelection();
+      });
+    } else {
+      this.toastService.error(this.translocoService.translate('quantityTakeoffFeature.mergeTakeoff.mergeFailure'));
+    }
+  }
+
   viewToggleButtonClicked() {
     this.show3DView = !this.show3DView;
     this.quantityTakeoffManagerFacade.set3DView(this.show3DView);
@@ -780,9 +864,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         gridInstance.expandRow(rowKey);
       }
 
-      requestAnimationFrame(() => {
-        this.quantityTakeoffGridsCoordinatorService.addElementToGrid(rowKey);
-      });
+      afterNextRender(
+        () => {
+          this.quantityTakeoffGridsCoordinatorService.addElementToGrid(rowKey);
+        },
+        { injector: this.injector }
+      );
     });
   }
 
@@ -1494,11 +1581,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     // Repaint grid to ensure proper rendering
     gridInstance.repaint();
 
-    // Use Angular's zone.run to handle the timeout properly
-    requestAnimationFrame(() => {
-      gridInstance.addRow();
-      gridInstance.repaint();
-    });
+    afterNextRender(
+      () => {
+        gridInstance.addRow();
+        gridInstance.repaint();
+      },
+      { injector: this.injector }
+    );
   }
 
   /**
@@ -1667,19 +1756,25 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     };
     this.quantityTakeoffManagerFacade.setCurrentGridState(this.currentGridStateInfo);
 
-    requestAnimationFrame(() => {
-      this.itemsGrid.dxGrid.instance.state(this.currentGridStateInfo);
+    afterNextRender(
+      () => {
+        this.itemsGrid.dxGrid.instance.state(this.currentGridStateInfo);
 
-      if (this.scrollToEndAfterColumnUpdate) {
-        this.scrollToEndAfterColumnUpdate = false;
-        requestAnimationFrame(() => {
-          const scrollable = this.itemsGrid.dxGrid?.instance?.getScrollable();
-          if (scrollable) {
-            scrollable.scrollTo({ left: scrollable.scrollWidth() });
-          }
-        });
-      }
-    });
+        if (this.scrollToEndAfterColumnUpdate) {
+          this.scrollToEndAfterColumnUpdate = false;
+          afterNextRender(
+            () => {
+              const scrollable = this.itemsGrid.dxGrid?.instance?.getScrollable();
+              if (scrollable) {
+                scrollable.scrollTo({ left: scrollable.scrollWidth() });
+              }
+            },
+            { injector: this.injector }
+          );
+        }
+      },
+      { injector: this.injector }
+    );
   }
 
   private validateIsGridEditEvent(event) {

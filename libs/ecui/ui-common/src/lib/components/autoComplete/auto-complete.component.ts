@@ -1,4 +1,12 @@
-import { Component, Input, Output, AfterViewInit, EventEmitter, ViewChild } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  AfterViewInit,
+  EventEmitter,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { BaseComboComponent } from '../combobox/base-combo.component';
 import { ISearchType, SearchProvider, SuggestionSelection } from './search-provider';
 import { CodeNumberAndNameSearchType } from './code-number-and-name-search-provider';
@@ -27,6 +35,7 @@ import { TextInputErrorComponent } from '../textinput/text-input-error/textinput
     '../bs-combobox/bs-combobox.component.css',
     '../textinput/textinput.component.css',
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     InputLabelComponent,
     JQueryEventToDomEventDirective,

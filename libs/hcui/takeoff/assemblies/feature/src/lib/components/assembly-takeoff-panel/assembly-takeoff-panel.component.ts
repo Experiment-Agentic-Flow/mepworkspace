@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, Signal } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -9,6 +9,7 @@ import { Subject } from 'rxjs';
   templateUrl: './assembly-takeoff-panel.component.html',
   styleUrls: ['./assembly-takeoff-panel.component.scss'],
   providers: [AssemblyFacade],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { AcceptedTerms, Terms, TermsOfServiceFacade } from '@hcworkspace/shared/platform/terms-of-service/data-access';
@@ -9,6 +9,7 @@ import { filter, takeUntil } from 'rxjs/operators';
   selector: 'mep-terms-of-service',
   templateUrl: './terms-of-service.component.html',
   styleUrls: ['./terms-of-service.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class TermsOfServiceComponent implements OnInit, OnDestroy {

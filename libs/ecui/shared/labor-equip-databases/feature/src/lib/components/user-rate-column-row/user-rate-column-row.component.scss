@@ -8,8 +8,10 @@
   color: #07599b;
 }
 
-.user-rate-column-row {
-  border-bottom: 1px solid #eaeaef;
+.field-group {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
 }
 
 .toggle-icon {

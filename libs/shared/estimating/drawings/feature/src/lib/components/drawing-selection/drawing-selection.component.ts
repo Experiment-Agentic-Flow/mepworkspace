@@ -10,6 +10,7 @@ import {
   signal,
   ViewChild,
   ElementRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -19,6 +20,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-drawing-selection',
   templateUrl: './drawing-selection.component.html',
   styleUrls: ['./drawing-selection.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DrawingSelectionComponent {

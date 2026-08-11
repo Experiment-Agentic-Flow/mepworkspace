@@ -1,4 +1,15 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, input, signal } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+  input,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, Observable, Subject, map, takeUntil } from 'rxjs';
@@ -22,6 +33,7 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
   selector: 'mep-wbs-tags-grid',
   templateUrl: './wbs-tags-grid.component.html',
   styleUrls: ['./wbs-tags-grid.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SharedUserInterfaceMepGridModule],
 })
 export class WbsTagsGridComponent implements OnInit, OnDestroy {

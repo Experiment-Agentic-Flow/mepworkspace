@@ -1,4 +1,4 @@
-﻿import {
+import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
@@ -21,8 +21,15 @@ import {
 } from '@hcworkspace/shared/estimating/grid-views/feature';
 import { View } from '@hcworkspace/shared/estimating/grid-views/model';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
-import { BidBreakdown, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import {
+  BidBreakdown,
+  BidBreakdownGridLayoutSettings,
+  BidBreakdownView,
+  IBidBreakdownColumnOrder,
+  IBidBreakdownColumnWidth,
+  IBidBreakdownSortDescriptor,
+} from '@hcworkspace/hcui/bid-breakdowns/model';
+import { createEmptyBidBreakdownGridLayoutSettings } from '../../util/bid-breakdown-grid-layout.util';
 import { Router, RouterLink } from '@angular/router';
 import {
   MEPGridComponent,
@@ -37,6 +44,8 @@ import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-confi
 import { BidBreakdownExportService } from '../../services/bid-breakdown-export.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { BID_BREAKDOWN_ROUTE_PATHS } from '../../util/bid-breakdown-route-paths';
+import { createExpandRowManager } from '../../util/expand-rows.util';
+import { BidBreakdownHierarchyGridComponent } from '../bid-breakdown-hierarchy-grid/bid-breakdown-hierarchy-grid.component';
 
 @Component({
   selector: 'mep-bid-breakdown-grid',
@@ -51,6 +60,7 @@ import { BID_BREAKDOWN_ROUTE_PATHS } from '../../util/bid-breakdown-route-paths'
     ManageViewComponent,
     ViewOptionsComponent,
     ViewSelectorComponent,
+    BidBreakdownHierarchyGridComponent,
   ],
   providers: [BidBreakdownGridConfig, BidBreakdownGridColumnDefinition],
 })
@@ -72,7 +82,6 @@ export class BidBreakdownGridComponent implements OnInit {
   private readonly translocoService = inject(TranslocoService);
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
-  private readonly authenticateApi = inject(AuthenticateApi);
   private readonly gridViewsApi = inject(GridViewsApi);
   private readonly router = inject(Router);
 
@@ -87,6 +96,11 @@ export class BidBreakdownGridComponent implements OnInit {
 
   gridOptions!: MEPGridOptions;
   readonly currentGridState = signal<unknown | null>(null);
+  readonly gridLayoutSettings = signal<BidBreakdownGridLayoutSettings>(createEmptyBidBreakdownGridLayoutSettings());
+
+  allHierarchyData: BidBreakdownView[] = [];
+  readonly globalExpandedIds = new Set<string>();
+  private readonly expandRowManager = createExpandRowManager(this.globalExpandedIds);
   private isApplyingView = false;
   private appliedViewId: string | null = null;
   private appliedGrid: MEPGridComponent | undefined;
@@ -135,16 +149,58 @@ export class BidBreakdownGridComponent implements OnInit {
       () => this.gridViewsApi.loadSelectedViewGridConfig(this.gridId),
       (state: unknown) => this.currentGridState.set(state)
     );
-    this.gridOptions.onContentReady = () => {
+
+    this.gridOptions.onContentReady = (e: any) => {
+      const wasApplyingView = this.isApplyingView;
       this.isApplyingView = false;
+
+      // Snapshot column widths on first render, or re-snapshot after a view was applied
+      // (view switch / discard / delete), so child detail grids inherit the restored widths.
+      if (wasApplyingView || !this.gridLayoutSettings().columnWidths.length) {
+        this.snapshotColumnWidths(e.component);
+      }
+      // Snapshot column order so child detail grids inherit the current column arrangement
+      this.snapshotColumnOrder(e.component);
+      // Capture initial sort state (e.g. from a restored view) so child grids inherit it
+      this.extractSortState(e.component);
     };
-    this.gridOptions.onOptionChanged = (e: { name?: string }) => {
+    this.gridOptions.onOptionChanged = (e: any) => {
       if (e.name === 'columns' && !this.isApplyingView) {
         this.gridViewsApi.setGridEdited(true);
       }
+      // Propagate column widths to all rendered child detail grids when any column is resized
+      if (/^columns\[\d+\]\.width$/.test(e.fullName ?? '') && e.component) {
+        this.snapshotColumnWidths(e.component);
+      }
+      // Propagate column order to all rendered child detail grids when any column is reordered
+      if (/^columns\[\d+\]\.visibleIndex$/.test(e.fullName ?? '') && e.component) {
+        this.snapshotColumnOrder(e.component);
+      }
+      // Propagate sort state to child hierarchy grids
+      if (/^columns\[\d+\]\.sort(Order|Index)$/.test(e.fullName ?? '') && e.component) {
+        this.extractSortState(e.component);
+      }
     };
     this.initGridViews();
-    this.gridOptions.dataSource = this.bidBreakdowns().map((bidBreakdown) => this.toDefinitionView(bidBreakdown));
+    this.allHierarchyData = this.bidBreakdowns().map((bidBreakdown) => this.toDefinitionView(bidBreakdown));
+
+    this.gridOptions.dataSource = this.allHierarchyData.filter((row) => row.parentId === null);
+    this.gridOptions.onRowPrepared = (event) => this.onRowPrepared(event, this.allHierarchyData);
+    this.gridOptions.onRowExpanded = this.expandRowManager.onRowExpanded;
+    this.gridOptions.onRowCollapsed = this.expandRowManager.onRowCollapsed;
+  }
+
+  onRowPrepared(e: any, allData: BidBreakdownView[]): void {
+    if (e.rowType === 'data') {
+      const hasChildren = allData.some((child) => child.parentId === e.data.id);
+      //Remove the expand/collapse icon for rows that have no children
+      if (!hasChildren) {
+        e.rowElement.querySelector('.dx-command-expand')?.firstChild?.classList.remove('dx-datagrid-group-closed');
+        e.rowElement.querySelector('.dx-command-expand')?.classList?.remove('dx-datagrid-expand');
+      }
+      // Bold parent rows (rows that have children). The lowest level (no children) stays normal.
+      e.rowElement.classList.toggle('bid-breakdown-parent-row', hasChildren);
+    }
   }
 
   onExportClick(): void {
@@ -158,6 +214,7 @@ export class BidBreakdownGridComponent implements OnInit {
       bidBreakdownName: this.bidBreakdownName(),
       currencySymbol: this.gridOptions.currencySymbol,
       columns: this.gridOptions.columns,
+      allHierarchyData: this.allHierarchyData,
     });
   }
 
@@ -218,17 +275,61 @@ export class BidBreakdownGridComponent implements OnInit {
     return this.appliedViewId === view.id && this.appliedGrid === grid && this.appliedGridConfig === view.gridConfig;
   }
 
+  private patchGridLayout(partial: Partial<BidBreakdownGridLayoutSettings>): void {
+    this.gridLayoutSettings.update((layout) => ({ ...layout, ...partial }));
+  }
+
+  private snapshotColumnWidths(gridInstance: any): void {
+    const columnWidths: IBidBreakdownColumnWidth[] = (gridInstance.getVisibleColumns() as any[])
+      .filter((col: any) => col.dataField)
+      .map((col: any) => ({
+        dataField: col.dataField as string,
+        width: (col.visibleWidth ?? col.width) as number | string,
+      }))
+      .filter((col) => col.width !== undefined);
+
+    if (columnWidths.length) {
+      this.patchGridLayout({ columnWidths });
+    }
+  }
+
+  private snapshotColumnOrder(gridInstance: any): void {
+    const columnOrder: IBidBreakdownColumnOrder[] = (gridInstance.getVisibleColumns() as any[])
+      .filter((col: any) => col.dataField)
+      .map((col: any, index: number) => ({
+        dataField: col.dataField as string,
+        visibleIndex: (col.visibleIndex ?? index) as number,
+      }));
+    if (columnOrder.length) {
+      this.patchGridLayout({ columnOrder });
+    }
+  }
+
+  private extractSortState(gridInstance: any): void {
+    const sortDescriptors: IBidBreakdownSortDescriptor[] = (gridInstance.getVisibleColumns() as any[])
+      .filter((col: any) => col.dataField && col.sortOrder)
+      .map((col: any) => ({
+        dataField: col.dataField as string,
+        sortOrder: col.sortOrder as 'asc' | 'desc',
+        sortIndex: (col.sortIndex ?? 0) as number,
+      }))
+      .sort((a, b) => a.sortIndex - b.sortIndex);
+    this.patchGridLayout({ sortDescriptors });
+  }
+
   onGenerateReportClick(): void {
     this.router.navigate([`/${BID_BREAKDOWN_ROUTE_PATHS.REPORT}`]);
   }
 
   private toDefinitionView(item: BidBreakdown): BidBreakdownView {
     const bidBreakdownView: BidBreakdownView = {
+      id: item.id,
+      parentId: item.parentId ?? null,
       description: !item.description?.trim()
         ? this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.noSystem')
         : item.description,
       totalCost: item.totalCost,
-      totalPerQty: 0,
+      totalPerQty: item.totalPerQty,
       quantity: item.quantity,
       materialCost: item.materialCost,
       totalLaborHrs: item.totalLaborHrs,
@@ -246,15 +347,16 @@ export class BidBreakdownGridComponent implements OnInit {
       adjustmentsCost: item.adjustmentsCost,
       overheadCost: item.overheadCost,
       markupCost: item.markupCost,
-      materialPerQty: 0,
-      totalLaborPerQty: 0,
-      equipmentPerQty: 0,
-      genExpPerQty: 0,
-      subcontractorsPerQty: 0,
-      quotesPerQty: 0,
-      overheadPerQty: 0,
-      markupPerQty: 0,
-      adjustmentsPerQty: 0,
+      materialPerQty: item.materialPerQty,
+      totalLaborPerQty: item.totalLaborPerQty,
+      equipmentPerQty: item.equipmentPerQty,
+      generalExpensesPerQty: item.generalExpensesPerQty,
+      subContractorsPerQty: item.subContractorsPerQty,
+      quotesPerQty: item.quotesPerQty,
+      overheadPerQty: item.overheadPerQty,
+      markupPerQty: item.markupPerQty,
+      adjustmentsPerQty: item.adjustmentsPerQty,
+      laborFactPerQty: item.laborFactPerQty,
     };
 
     return bidBreakdownView;

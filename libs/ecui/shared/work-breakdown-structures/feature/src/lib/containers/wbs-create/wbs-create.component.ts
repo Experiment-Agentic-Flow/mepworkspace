@@ -8,6 +8,7 @@ import {
   Output,
   EventEmitter,
   OnDestroy,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
@@ -52,6 +53,7 @@ export const enum StepIndicators {
   host: {
     '(document:keyup)': 'onKeyUp($event)',
   },
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslocoDirective,
     NgStyle,

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -19,6 +19,7 @@ import { LayerTemplatesGridConfig } from './configuration/layer-templates.grid.c
   selector: 'mep-layer-templates',
   templateUrl: './layer-templates.component.html',
   styleUrls: ['./layer-templates.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class LayerTemplatesComponent implements OnDestroy {

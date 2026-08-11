@@ -1,4 +1,4 @@
-import { Component, DestroyRef, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import {
   getReloadFileUploadsGrid,
   QuickAddsAssistantUploadsFacade,
@@ -16,6 +16,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   selector: 'mep-uploads-grid',
   templateUrl: './uploads-grid.component.html',
   styleUrl: './uploads-grid.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class UploadsGridComponent implements OnInit {

@@ -20,16 +20,9 @@
 .fabui-panel-toolbar-layout__panel {
   width: 100%;
   height: 100%;
-  overflow: hidden;
-  border-right: 1px solid var(--fab-color-border-default);
-}
-
-.fabui-panel-toolbar-layout__panel-content {
-  width: 100%;
-  height: 100%;
   overflow: auto;
   background-color: var(--fab-color-surface-primary);
-  padding: 1rem;
+  border-right: 1px solid var(--fab-color-border-default);
 }
 
 .fabui-panel-toolbar-layout__toolbar-container {

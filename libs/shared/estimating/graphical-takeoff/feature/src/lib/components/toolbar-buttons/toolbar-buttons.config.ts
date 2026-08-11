@@ -412,6 +412,10 @@ export class ToolbarButtonsConfig {
     id: 'canvasToolPen',
     dataTestId: 'canvasToolPen',
     dataProductId: 'penToolbarButton',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.pen.key)),
+      description: this.translocoService.translate(this.translatePath('pen')),
+    },
   };
 
   readonly dimension: ToolbarButtonData = {
@@ -431,6 +435,10 @@ export class ToolbarButtonsConfig {
     id: 'canvasToolDimensionLine',
     dataTestId: 'canvasToolDimensionLine',
     dataProductId: 'dimensionToolbarButton',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.dimension.key)),
+      description: this.translocoService.translate(this.translatePath('dimension')),
+    },
   };
 
   readonly linkedView: ToolbarButtonData = {

@@ -9,6 +9,7 @@ import {
   computed,
   ElementRef,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -70,6 +71,7 @@ interface MenuItem {
     ModusWcButtonComponent,
   ],
   templateUrl: './fabui-layout.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./fabui-layout.component.scss'],
 })
 export class FabuiLayoutComponent implements OnInit, OnDestroy {

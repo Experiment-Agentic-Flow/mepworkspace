@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { LibraryTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Observable, Subject } from 'rxjs';
@@ -12,6 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   templateUrl: './library-takeoff-search.component.html',
   styleUrls: ['./library-takeoff-search.component.scss'],
   providers: [LibraryTakeoffSearchFacade],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class LibraryTakeoffSearchComponent implements OnInit, OnDestroy {

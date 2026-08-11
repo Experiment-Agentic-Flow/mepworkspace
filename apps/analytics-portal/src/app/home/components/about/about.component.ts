@@ -16,7 +16,7 @@
  * Trimble Inc.
  */
 
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { LogService } from '../../../../../src/app/services/log.service';
 import { VersionService } from '../../../../../src/app/services/version.service';
@@ -25,6 +25,7 @@ import { VersionService } from '../../../../../src/app/services/version.service'
   selector: 'app-about',
   templateUrl: './about.component.html',
   styleUrls: ['./about.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AboutComponent implements OnInit, OnDestroy {

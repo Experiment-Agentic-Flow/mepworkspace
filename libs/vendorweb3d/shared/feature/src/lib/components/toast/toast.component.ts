@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { LinkMessage, ToastConfig, ToastMode } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-toast',
   templateUrl: './toast.component.html',
   styleUrl: './toast.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ToastComponent implements OnInit {

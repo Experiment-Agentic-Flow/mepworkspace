@@ -13,6 +13,7 @@ import {
   untracked,
   ViewChild,
   ViewChildren,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -76,6 +77,7 @@ export const GRAPHICAL_CONTAINERS_STORAGE_KEY = 'graphical-takeoff-containers-us
   templateUrl: './graphical-takeoff.component.html',
   styleUrls: ['./graphical-takeoff.component.scss'],
   providers: [TakeoffPanelFacade, TakeoffAutomaticFittingService],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, OnInit, Signal } from '@angular/core';
+import { Component, OnInit, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { NumberOptions, SpacingOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -12,6 +12,7 @@ import { MatSelectChange, MatSelectModule } from '@angular/material/select';
   selector: 'mep-cable-grouped-spacing',
   imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
   templateUrl: './cable-grouped-spacing.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./cable-grouped-spacing.component.scss'],
 })
 export class CableGroupedSpacingComponent implements OnInit {

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DistributionPreferences } from '../../models/distribution-preferences.model';
 import { Table } from '../../models/table.model';
 import { HangersState } from '../../+state/hangers.reducer';
@@ -16,6 +16,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-hangers-distribution',
   templateUrl: './distribution.component.html',
   styleUrls: ['./distribution.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DistributionComponent implements OnInit {

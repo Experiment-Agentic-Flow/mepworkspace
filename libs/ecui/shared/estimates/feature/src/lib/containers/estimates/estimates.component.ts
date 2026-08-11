@@ -1,4 +1,12 @@
-import { Component, signal, ViewChild, OnInit, OnDestroy, AfterViewChecked } from '@angular/core';
+import {
+  Component,
+  signal,
+  ViewChild,
+  OnInit,
+  OnDestroy,
+  AfterViewChecked,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
@@ -94,6 +102,7 @@ class ProjectsRequiredOperation {
   selector: 'twineworkspace-estimates',
   templateUrl: './estimates.component.html',
   styleUrls: ['./estimates.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {

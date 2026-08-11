@@ -1,5 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { ArchitecturalItemTypes, OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ArchitecturalItemTypes,
+  IMergedTakeoffItem,
+  IMergeTakeoffItemsPayload,
+  OriginType,
+  QuantityTakeoffItem,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -11,6 +17,7 @@ import { ReplaySubject, of, take, throwError, EMPTY, timeout } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY } from './quantity-takeoff-manager.selectors';
 import * as QuantityTakeoffAction from './quantity-takeoff-manager.actions';
+import * as MergePropertiesActions from '../merge-properties/merge-properties.actions';
 import { QuantityTakeoffManagerEffects } from './quantity-takeoff-manager.effects';
 import { QuantityTakeoffManagerState } from './quantity-takeoff-manager.reducer';
 import * as quantityTakeoffQuery from './quantity-takeoff-manager.selectors';
@@ -31,6 +38,8 @@ import { DeletionType } from '../../models/delete-takeoff-entries-request';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import { CustomPropertiesService } from '../../services/custom-properties.service';
 import { CustomPropertiesFacade } from '../custom-properties/custom-properties.facade';
+import { MergePropertiesFacade } from '../merge-properties/merge-properties.facade';
+import { ConnectFileProcessor } from '../../workers/connect-file-processor';
 
 describe('QuantityTakeoffManagerEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -77,6 +86,11 @@ describe('QuantityTakeoffManagerEffects', () => {
       replaceEstimateItems: jest.fn(),
       deleteTakeoffEntriesFromOPFS: jest.fn(),
       resetCellDataInOPFS: jest.fn().mockResolvedValue(undefined),
+      loadEstimateElementsByParentId: jest.fn(),
+      saveElementsForParent: jest.fn(),
+      deleteEstimateItems: jest.fn(),
+      deleteElementsByParentIds: jest.fn(),
+      assembleMergedItem$: jest.fn(),
     } as unknown as jest.Mocked<QuantityTakeoffOPFSService>;
 
     featureFlagsApiMock = {
@@ -136,6 +150,10 @@ describe('QuantityTakeoffManagerEffects', () => {
         {
           provide: CustomPropertiesFacade,
           useValue: MockService(CustomPropertiesFacade, { customProperties: signal([]) }),
+        },
+        {
+          provide: MergePropertiesFacade,
+          useValue: MockService(MergePropertiesFacade, { mergedProperties: signal([]) }),
         },
       ],
     });
@@ -947,6 +965,271 @@ describe('QuantityTakeoffManagerEffects', () => {
             error: new Error('SignalR Save Failed: Backend save failed: Annotation conflict detected'),
           })
         );
+        done();
+      });
+    });
+  });
+
+  describe('mergeTakeoffItems$', () => {
+    let quantityTakeoffService: QuantityTakeoffService;
+    let quantityTakeoffOPFSService: QuantityTakeoffOPFSService;
+    let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
+    let effects: QuantityTakeoffManagerEffects;
+
+    const sourceParentA: QuantityTakeoffItem = {
+      id: 'parent-a',
+      itemDescription: 'Parent A',
+      itemType: 'wall',
+      origin: OriginType.model3D,
+      estimateId: 'test-estimate-id',
+    } as QuantityTakeoffItem;
+
+    const sourceParentB: QuantityTakeoffItem = {
+      id: 'parent-b',
+      itemDescription: 'Parent B',
+      itemType: 'wall',
+      origin: OriginType.model3D,
+      estimateId: 'test-estimate-id',
+    } as QuantityTakeoffItem;
+
+    const childA: ConnectFileItem = {
+      id: 'model-1_element-a',
+      parentId: 'parent-a',
+      itemDescription: 'Child A',
+      itemType: 'wall',
+      origin: OriginType.model3D,
+      estimateId: 'test-estimate-id',
+      jobModelId: 'model-1',
+      connectFileId: 'ref-1',
+      count: { value: 1 },
+    } as unknown as ConnectFileItem;
+
+    const childB: ConnectFileItem = {
+      id: 'model-1_element-b',
+      parentId: 'parent-b',
+      itemDescription: 'Child B',
+      itemType: 'wall',
+      origin: OriginType.model3D,
+      estimateId: 'test-estimate-id',
+      jobModelId: 'model-1',
+      connectFileId: 'ref-1',
+      count: { value: 2 },
+    } as unknown as ConnectFileItem;
+
+    const mergedItem: IMergedTakeoffItem = {
+      id: 'merged-1',
+      estimateId: 'test-estimate-id',
+      description: 'Merged Item',
+      childDescriptionSnapshot: 'Merged Item',
+      itemType: 'wall',
+      claimedElements: [],
+    };
+
+    const payload: IMergeTakeoffItemsPayload = {
+      description: 'Parent A',
+      itemType: 'wall',
+    };
+
+    beforeEach(() => {
+      quantityTakeoffService = TestBed.inject(QuantityTakeoffService);
+      quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
+      quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+      effects = TestBed.inject(QuantityTakeoffManagerEffects);
+
+      quantityTakeoffManagerFacade.selectedRows = signal([sourceParentA, sourceParentB]);
+      jest
+        .spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId')
+        .mockImplementation((parentId) => of(parentId === 'parent-a' ? [childA] : [childB]));
+      jest.spyOn(quantityTakeoffService, 'mergeTakeoffItems').mockReturnValue(of(mergedItem));
+      jest.spyOn(quantityTakeoffService, 'getChangeSetsForEstimate').mockReturnValue(of([]));
+      jest.spyOn(quantityTakeoffOPFSService, 'addTakeoffEntries').mockReturnValue(of(true));
+      jest.spyOn(quantityTakeoffOPFSService, 'saveElementsForParent').mockResolvedValue(true);
+      jest.spyOn(quantityTakeoffOPFSService, 'deleteEstimateItems').mockResolvedValue(true);
+      jest.spyOn(quantityTakeoffOPFSService, 'deleteElementsByParentIds').mockResolvedValue(true);
+      // The worker owns the assembly; stand in for it with the real processor so the effect's
+      // renamed-child detection and OPFS patch orchestration stay under test.
+      const connectFileProcessor = new ConnectFileProcessor();
+      jest
+        .spyOn(quantityTakeoffOPFSService, 'assembleMergedItem$')
+        .mockImplementation((record, claimedChildren, renamedChildIds) =>
+          of(connectFileProcessor.assembleMergedItem(record, claimedChildren, new Set(renamedChildIds)))
+        );
+    });
+
+    it('should load claimed elements from every source parent and call mergeTakeoffItems with stripped element IDs', (done) => {
+      // Arrange
+      const action = QuantityTakeoffAction.mergeTakeoffItems({ payload });
+
+      // Act
+      actions$.next(action);
+
+      // Assert
+      effects.mergeTakeoffItems$.pipe(take(1)).subscribe((resultAction) => {
+        expect(resultAction).toEqual(QuantityTakeoffAction.mergeTakeoffItemsSuccess({ mergedItem }));
+        expect(quantityTakeoffService.mergeTakeoffItems).toHaveBeenCalledWith({
+          estimateId: 'test-estimate-id',
+          description: 'Parent A',
+          itemType: 'wall',
+          claimedElements: [
+            { elementId: 'element-a', jobModelId: 'model-1' },
+            { elementId: 'element-b', jobModelId: 'model-1' },
+          ],
+        });
+        done();
+      });
+    });
+
+    it('should patch OPFS: add the merged header, save reassigned children under the merged parent, and remove source parents', (done) => {
+      // Arrange
+      const action = QuantityTakeoffAction.mergeTakeoffItems({ payload });
+
+      // Act
+      actions$.next(action);
+
+      // Assert
+      effects.mergeTakeoffItems$.pipe(take(1)).subscribe(() => {
+        expect(quantityTakeoffOPFSService.addTakeoffEntries).toHaveBeenCalledWith([
+          expect.objectContaining({
+            id: 'merged-1',
+            parentId: null,
+            itemDescription: 'Merged Item',
+            itemType: 'wall',
+            estimateId: 'test-estimate-id',
+          }),
+        ]);
+        expect(quantityTakeoffOPFSService.saveElementsForParent).toHaveBeenCalledWith('merged-1', [
+          expect.objectContaining({ ...childA, parentId: 'merged-1', itemDescription: 'Merged Item (1)' }),
+          expect.objectContaining({ ...childB, parentId: 'merged-1', itemDescription: 'Merged Item (2)' }),
+        ]);
+        expect(quantityTakeoffOPFSService.deleteEstimateItems).toHaveBeenCalledWith(['parent-a', 'parent-b']);
+        expect(quantityTakeoffOPFSService.deleteElementsByParentIds).toHaveBeenCalledWith(['parent-a', 'parent-b']);
+        done();
+      });
+    });
+
+    it('should build the merged header with a null connectFileId', (done) => {
+      // Arrange
+      const action = QuantityTakeoffAction.mergeTakeoffItems({ payload });
+
+      // Act
+      actions$.next(action);
+
+      // Assert
+      effects.mergeTakeoffItems$.pipe(take(1)).subscribe(() => {
+        expect(quantityTakeoffOPFSService.addTakeoffEntries).toHaveBeenCalledWith([
+          expect.objectContaining({ id: 'merged-1', connectFileId: null }),
+        ]);
+        done();
+      });
+    });
+
+    it('should preserve the description of a child that has an itemDescription changeset instead of renumbering it', (done) => {
+      // Arrange — childA was manually renamed (it has an itemDescription changeset keyed by its prefixed id).
+      jest.spyOn(quantityTakeoffService, 'getChangeSetsForEstimate').mockReturnValue(
+        of([
+          {
+            id: 'model-1_element-a',
+            estimateId: 'test-estimate-id',
+            changesets: [{ fieldName: 'itemDescription', value: 'Renamed Child' }],
+          },
+        ])
+      );
+      const action = QuantityTakeoffAction.mergeTakeoffItems({ payload });
+
+      // Act
+      actions$.next(action);
+
+      // Assert
+      effects.mergeTakeoffItems$.pipe(take(1)).subscribe(() => {
+        expect(quantityTakeoffOPFSService.saveElementsForParent).toHaveBeenCalledWith('merged-1', [
+          expect.objectContaining({ ...childA, parentId: 'merged-1', itemDescription: 'Child A' }),
+          expect.objectContaining({ ...childB, parentId: 'merged-1', itemDescription: 'Merged Item (2)' }),
+        ]);
+        done();
+      });
+    });
+
+    it('should ignore deleted itemDescription changesets when detecting manual renames', (done) => {
+      // Arrange — a soft-deleted changeset must not protect the child from renumbering.
+      jest.spyOn(quantityTakeoffService, 'getChangeSetsForEstimate').mockReturnValue(
+        of([
+          {
+            id: 'model-1_element-a',
+            estimateId: 'test-estimate-id',
+            isDeleted: true,
+            changesets: [{ fieldName: 'itemDescription', value: 'Renamed Child' }],
+          },
+        ])
+      );
+      const action = QuantityTakeoffAction.mergeTakeoffItems({ payload });
+
+      // Act
+      actions$.next(action);
+
+      // Assert
+      effects.mergeTakeoffItems$.pipe(take(1)).subscribe(() => {
+        expect(quantityTakeoffOPFSService.saveElementsForParent).toHaveBeenCalledWith('merged-1', [
+          expect.objectContaining({ ...childA, parentId: 'merged-1', itemDescription: 'Merged Item (1)' }),
+          expect.objectContaining({ ...childB, parentId: 'merged-1', itemDescription: 'Merged Item (2)' }),
+        ]);
+        done();
+      });
+    });
+
+    it('should build the merge request from a flattened new-item payload', (done) => {
+      // Arrange
+      const newModePayload: IMergeTakeoffItemsPayload = {
+        description: 'Brand New Item',
+        itemType: 'door',
+      };
+      quantityTakeoffManagerFacade.selectedRows = signal([sourceParentA]);
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of([childA]));
+      const action = QuantityTakeoffAction.mergeTakeoffItems({ payload: newModePayload });
+
+      // Act
+      actions$.next(action);
+
+      // Assert
+      effects.mergeTakeoffItems$.pipe(take(1)).subscribe(() => {
+        expect(quantityTakeoffService.mergeTakeoffItems).toHaveBeenCalledWith(
+          expect.objectContaining({ description: 'Brand New Item', itemType: 'door' })
+        );
+        done();
+      });
+    });
+
+    it('should return mergeTakeoffItemsFailure when no claimed elements are found across the source parents', (done) => {
+      // Arrange
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of([]));
+      const action = QuantityTakeoffAction.mergeTakeoffItems({ payload });
+
+      // Act
+      actions$.next(action);
+
+      // Assert
+      effects.mergeTakeoffItems$.pipe(take(1)).subscribe((resultAction) => {
+        expect(resultAction).toEqual(
+          QuantityTakeoffAction.mergeTakeoffItemsFailure({
+            error: new Error('No claimable 3D elements were found for the selected takeoff items.'),
+          })
+        );
+        expect(quantityTakeoffService.mergeTakeoffItems).not.toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should return mergeTakeoffItemsFailure when the merge API call fails', (done) => {
+      // Arrange
+      const error = new Error('merge failed');
+      jest.spyOn(quantityTakeoffService, 'mergeTakeoffItems').mockReturnValue(throwError(() => error));
+      const action = QuantityTakeoffAction.mergeTakeoffItems({ payload });
+
+      // Act
+      actions$.next(action);
+
+      // Assert
+      effects.mergeTakeoffItems$.pipe(take(1)).subscribe((resultAction) => {
+        expect(resultAction).toEqual(QuantityTakeoffAction.mergeTakeoffItemsFailure({ error }));
         done();
       });
     });
@@ -1773,6 +2056,95 @@ describe('QuantityTakeoffManagerEffects', () => {
       jest.advanceTimersByTime(30000);
     });
 
+    it('should keep merged/custom property column ids as-is when loading from OPFS', (done) => {
+      const estimateId = 'estimate-columns';
+      const mockGridState = {
+        columns: [{ name: 'merged-property-id' }, { name: 'custom-property-id' }, { name: 'itemType' }],
+      };
+      const mockItems: ConnectFileItem[] = [{ id: '1', estimateId } as ConnectFileItem];
+
+      jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue(estimateId);
+      const quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+      quantityTakeoffManagerFacade.getCurrentGridState$ = of(mockGridState);
+
+      const mergePropertiesFacade = TestBed.inject(MergePropertiesFacade);
+      (mergePropertiesFacade.mergedProperties as any) = signal([
+        { id: 'merged-property-id', name: 'Merged Property Name' },
+      ]);
+
+      const customPropertiesFacade = TestBed.inject(CustomPropertiesFacade);
+      (customPropertiesFacade.customProperties as any) = signal([
+        { id: 'custom-property-id', propertyName: 'Custom Property Name' },
+      ]);
+
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of(mockItems));
+      jest.spyOn(quantityTakeoffService, 'publishTakeoffData').mockReturnValue(of(true));
+
+      effects.autoPublishTakeoffData$.pipe(take(1)).subscribe((action) => {
+        expect(action).toEqual(QuantityTakeoffAction.autoPublishTakeoffDataSuccess({ estimateId }));
+        expect(quantityTakeoffOPFSService.loadEstimateItems).toHaveBeenCalledWith(
+          ['id', 'jobModelId', 'estimateId', 'merged-property-id', 'custom-property-id', 'itemType'],
+          estimateId
+        );
+        done();
+      });
+
+      actions$.next(QuantityTakeoffAction.addTakeoffEntrySuccess({ result: true }));
+      jest.advanceTimersByTime(30000);
+    });
+
+    it('should resolve merged/custom property keys on loaded items to their "name_id" display keys before publishing', (done) => {
+      const estimateId = 'estimate-publish-names';
+      const mockGridState = { columns: [] };
+      const mockItems: ConnectFileItem[] = [
+        {
+          id: '1',
+          estimateId,
+          'merged-property-id': 'merged-value',
+          'custom-property-id': 'custom-value',
+        } as unknown as ConnectFileItem,
+      ];
+
+      jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue(estimateId);
+      const quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+      quantityTakeoffManagerFacade.getCurrentGridState$ = of(mockGridState);
+
+      const mergePropertiesFacade = TestBed.inject(MergePropertiesFacade);
+      (mergePropertiesFacade.mergedProperties as any) = signal([
+        { id: 'merged-property-id', name: 'Merged Property Name' },
+      ]);
+
+      const customPropertiesFacade = TestBed.inject(CustomPropertiesFacade);
+      (customPropertiesFacade.customProperties as any) = signal([
+        { id: 'custom-property-id', propertyName: 'Custom Property Name' },
+      ]);
+
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of(mockItems));
+      jest.spyOn(quantityTakeoffService, 'publishTakeoffData').mockReturnValue(of(true));
+
+      effects.autoPublishTakeoffData$.pipe(take(1)).subscribe((action) => {
+        expect(action).toEqual(QuantityTakeoffAction.autoPublishTakeoffDataSuccess({ estimateId }));
+        expect(quantityTakeoffService.publishTakeoffData).toHaveBeenCalledWith(
+          [
+            expect.objectContaining({
+              id: '1',
+              estimateId,
+              'Merged Property Name_merged-property-id': 'merged-value',
+              'Custom Property Name_custom-property-id': 'custom-value',
+            }),
+          ],
+          estimateId
+        );
+        const [publishedItems] = (quantityTakeoffService.publishTakeoffData as jest.Mock).mock.calls[0];
+        expect(publishedItems[0]['merged-property-id']).toBeUndefined();
+        expect(publishedItems[0]['custom-property-id']).toBeUndefined();
+        done();
+      });
+
+      actions$.next(QuantityTakeoffAction.addTakeoffEntrySuccess({ result: true }));
+      jest.advanceTimersByTime(30000);
+    });
+
     it('should handle publish failure and retry', (done) => {
       const estimateId = 'estimate-456';
       const mockGridState = { columns: [{ name: 'itemType' }] };
@@ -1962,6 +2334,36 @@ describe('QuantityTakeoffManagerEffects', () => {
         });
 
         actions$.next(QuantityTakeoffAction.setCurrentGridState({ gridState: { columns: [{ name: 'itemType' }] } }));
+        jest.advanceTimersByTime(30000);
+      });
+
+      it('should trigger auto-publish on saveMergedPropertySuccess', (done) => {
+        const estimateId = 'estimate-trigger-7';
+        const mockItems: ConnectFileItem[] = [{ id: 'item7', estimateId } as ConnectFileItem];
+        const mergedProperty = {
+          id: 'merged-1',
+          jobId: 'job-1',
+          name: 'Merged Property',
+          isActive: true,
+          dataType: 'string',
+          activatedDate: new Date(),
+          sources: [],
+        };
+
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue(estimateId);
+        const quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+        quantityTakeoffManagerFacade.getCurrentGridState$ = of({ columns: [] });
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of(mockItems));
+        jest.spyOn(quantityTakeoffService, 'publishTakeoffData').mockReturnValue(of(true));
+
+        effects.autoPublishTakeoffData$.pipe(take(1)).subscribe((action) => {
+          expect(action).toEqual(QuantityTakeoffAction.autoPublishTakeoffDataSuccess({ estimateId }));
+          expect(quantityTakeoffService.publishTakeoffData).toHaveBeenCalledWith(mockItems, estimateId);
+          done();
+        });
+
+        actions$.next(MergePropertiesActions.saveMergedPropertySuccess({ mergedProperty }));
         jest.advanceTimersByTime(30000);
       });
     });

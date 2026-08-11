@@ -335,7 +335,10 @@ export class CreateTakeoffItemPanelPage extends BasePage {
     await editorInput.click();
     await editorInput.press('Control+a');
     await editorInput.pressSequentially(value);
-    await editorInput.press('Tab');
+    // Use page.keyboard.press instead of editorInput.press: when Tab commits
+    // the DevExtreme cell editor the input is removed from the DOM, causing
+    // element-scoped press() to retry indefinitely.
+    await this.page.keyboard.press('Tab');
   }
 
   /**

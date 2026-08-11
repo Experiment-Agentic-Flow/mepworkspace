@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, ChangeDetectionStrategy } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync, ComponentFixture } from '@angular/core/testing';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { DateTimeCellTemplateComponent } from './date-time-cell-template.component';
@@ -9,6 +9,7 @@ import { DatePipe } from '@angular/common';
     <dxi-data-grid-column dataField="lastProcessed" cellTemplate="dateTimeCellTemplate"></dxi-data-grid-column>
     <mep-date-time-cell-template></mep-date-time-cell-template>
   </dx-data-grid>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class DateWrapperComponent {

@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { LaborPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -7,6 +7,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   selector: 'mep-finallaborcalculator',
   templateUrl: './finallaborcalculator.component.html',
   styleUrls: ['./finallaborcalculator.component.scss', '../finalmaster/finalmaster.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FinallaborcalculatorComponent implements OnInit {

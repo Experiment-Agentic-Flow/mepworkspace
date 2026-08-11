@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
 import { DxPopupModule, DxDropDownButtonModule } from 'devextreme-angular';
 import { ItemClickEvent } from 'devextreme/ui/drop_down_button';
@@ -6,13 +6,13 @@ import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ManagePropertyContainerComponent } from '../manage-property-container/manage-property-container.component';
 import { MergePropertiesModalComponent } from '../merge-properties-modal/merge-properties-modal.component';
-import { MergeablePropertyItem } from '../merge-properties-modal/merge-properties-modal.model';
 
 @Component({
   selector: 'mep-manage-property-button',
   templateUrl: './manage-property-button.component.html',
   styleUrls: ['./manage-property-button.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslocoModule,
     DxPopupModule,
@@ -30,7 +30,7 @@ export class ManagePropertyButtonComponent {
   @Output() managePropertyPopupClosed = new EventEmitter<void>();
   @Output() mergePropertiesRequested = new EventEmitter<{
     mergedName: string;
-    selectedProperties: MergeablePropertyItem[];
+    selectedProperties: PropertyInfo[];
   }>();
 
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
@@ -61,7 +61,7 @@ export class ManagePropertyButtonComponent {
     this.activePropertiesModal.set(undefined);
   }
 
-  onMergeRequested(event: { mergedName: string; selectedProperties: MergeablePropertyItem[] }) {
+  onMergeRequested(event: { mergedName: string; selectedProperties: PropertyInfo[] }) {
     this.activePropertiesModal.set(undefined);
     this.mergePropertiesRequested.emit(event);
   }

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { FilterSource } from '../filter-conditions/filter-source';
 import { FilterItem } from '../filter-conditions/filter-item';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -10,6 +10,7 @@ import { PrimaryButtonComponent } from '../../buttons/primary-button/primary-but
   selector: 'filter-combobox',
   templateUrl: './filter-combobox-component.html',
   styleUrls: ['./filter-combobox-component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, InnerFilterComponent, SecondaryButtonComponent, PrimaryButtonComponent],
 })
 export class FilterComboBoxComponent {

@@ -8,6 +8,7 @@ import {
   output,
   untracked,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -35,6 +36,7 @@ import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
   selector: 'mep-autocount-review-panel',
   templateUrl: './autocount-review-panel.component.html',
   styleUrls: ['./autocount-review-panel.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AutocountReviewPanelComponent {

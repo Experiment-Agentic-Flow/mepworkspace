@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -57,6 +57,7 @@ import { buildWorkPackageFilterStateFromGroup } from '../work-packages-filter-pa
     },
   ],
   templateUrl: './work-package-list-page.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./work-package-list-page.component.scss'],
 })
 export class WorkPackageListPageComponent {

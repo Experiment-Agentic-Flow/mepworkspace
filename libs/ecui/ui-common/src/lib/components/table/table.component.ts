@@ -1,4 +1,14 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, OnChanges, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Input,
+  Output,
+  EventEmitter,
+  OnDestroy,
+  OnChanges,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { SortingColumnHeaderComponent } from '../sorting-column-header/sorting-column-header.component';
 import { SortingColumnHeadersLogic } from '../sorting-column-header/sorting-column-headers-logic';
 import { TranslocoService } from '@jsverse/transloco';
@@ -31,6 +41,7 @@ import { TableGetRowInfo } from './table-get-row-info';
   selector: 'twineworkspace-table',
   templateUrl: './table.component.html',
   styleUrls: ['./table.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     NgClass,
     NgStyle,

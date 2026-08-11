@@ -1,6 +1,14 @@
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { AfterViewInit, Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Subject, takeUntil, timer } from 'rxjs';
 import { ActivatedRoute, NavigationEnd, NavigationStart, Router } from '@angular/router';
 import {
@@ -27,6 +35,7 @@ validateDevExtremeLicense();
   selector: 'mep-root',
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AppComponent implements OnInit, OnDestroy, AfterViewInit {

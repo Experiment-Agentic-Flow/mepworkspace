@@ -1,4 +1,14 @@
-import { Component, OnDestroy, OnInit, Renderer2, Signal, computed, effect, signal } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  Renderer2,
+  Signal,
+  computed,
+  effect,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { LiveCountMessageFacade } from '@hcworkspace/livecount/message/data-access';
@@ -43,6 +53,7 @@ const LC_SUPPORT_ASSISTANT_STANDALONE = 'LC_SupportAssistant_StandAlone';
   selector: 'mep-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AppComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, ChangeDetectionStrategy } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync, ComponentFixture } from '@angular/core/testing';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { UrlCellTemplateComponent } from './url-cell-template.component';
@@ -8,6 +8,7 @@ import { UrlCellTemplateComponent } from './url-cell-template.component';
     <dxi-data-grid-column dataField="website" cellTemplate="urlCellTemplate"></dxi-data-grid-column>
     <mep-url-cell-template></mep-url-cell-template>
   </dx-data-grid>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class UrlWrapperComponent {

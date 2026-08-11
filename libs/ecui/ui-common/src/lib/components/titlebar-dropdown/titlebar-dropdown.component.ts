@@ -1,4 +1,4 @@
-import { Component, Input, EventEmitter, Output, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, EventEmitter, Output, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { BaseDropdown } from '../bs-dropdown/base-dropdown/base-dropdown';
 import { TranslocoService } from '@jsverse/transloco';
@@ -24,6 +24,7 @@ export interface TitleBarItem {
     './../bs-dropdown/base-dropdown/base-dropdown.css',
     './../bs-combobox/bs-combobox.component.css',
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass, AngularSvgIconModule, ClickOnEnterOrSpaceDirective, NgStyle],
 })
 export class TitleBarDropdownComponent extends BaseDropdown implements OnInit, OnDestroy {

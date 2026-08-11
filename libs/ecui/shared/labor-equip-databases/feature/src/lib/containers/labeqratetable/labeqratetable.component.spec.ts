@@ -213,13 +213,40 @@ describe('LabEqRateTableComponent', () => {
   });
 
   describe('createPanelToolbarItems', () => {
-    it('should return all 4 panel toolbar items with correct names when called', () => {
+    it('should return all 3 panel toolbar items with correct names when called', () => {
       const items = component.createPanelToolbarItems();
-      expect(items.length).toBe(4);
+      expect(items.length).toBe(3);
       expect(items.find((item) => item.name == PtbItemNames.Info)).toBeTruthy();
       expect(items.find((item) => item.name == PtbItemNames.TradePieceList)).toBeTruthy();
-      expect(items.find((item) => item.name == PtbItemNames.BaseRates)).toBeTruthy();
-      expect(items.find((item) => item.name == PtbItemNames.UserRates)).toBeTruthy();
+      expect(items.find((item) => item.name == PtbItemNames.ColumnProperties)).toBeTruthy();
+    });
+  });
+
+  describe('selected column properties', () => {
+    it('should resolve only the selected rate column row for the Column Properties panel', () => {
+      const baseRateColumn = new BaseRateColumn();
+      baseRateColumn.id = 'base-rate-1';
+      baseRateColumn.name = 'Regular Time';
+      const userRateColumn = new UserRateColumn();
+      userRateColumn.id = 'user-rate-1';
+      userRateColumn.name = 'Overhead';
+
+      const baseRateRow = new BaseRateColumnRow(baseRateColumn);
+      const userRateRow = new UserRateColumnRow(userRateColumn);
+      component.baseRateColumnRows = [baseRateRow];
+      component.userRateColumnRows = [userRateRow];
+
+      component.selectedRateColumn = new ViewColumnInfo('memberBaseRates[0].baseRate', 'Regular Time', DataType.Number);
+      expect(component.selectedBaseRateColumnRow).toBe(baseRateRow);
+      expect(component.selectedUserRateColumnRow).toBeUndefined();
+
+      component.selectedRateColumn = new ViewColumnInfo('memberUserRates[0].amount', 'Overhead', DataType.Number);
+      expect(component.selectedBaseRateColumnRow).toBeUndefined();
+      expect(component.selectedUserRateColumnRow).toBe(userRateRow);
+
+      component.selectedRateColumn = new ViewColumnInfo('name', 'Trade Name', DataType.String);
+      expect(component.selectedBaseRateColumnRow).toBeUndefined();
+      expect(component.selectedUserRateColumnRow).toBeUndefined();
     });
   });
 
@@ -288,6 +315,127 @@ describe('LabEqRateTableComponent', () => {
       // COVERAGE_ONLY
       component.spreadSheetSelectionChanged();
       component.spreadSheetClipboardChanged();
+    });
+
+    it('should refresh command state after the selection changes', fakeAsync(() => {
+      const queryDeleteSpy = jest.spyOn(component, 'queryDelete');
+      const queryClipboardCutSpy = jest.spyOn(component, 'queryClipboardCut');
+      const queryClipboardCopySpy = jest.spyOn(component, 'queryClipboardCopy');
+      const queryClipboardPasteSpy = jest.spyOn(component, 'queryClipboardPaste');
+
+      component.spreadSheetSelectionChanged();
+      tick(1);
+
+      expect(queryDeleteSpy).toHaveBeenCalledWith(true);
+      expect(queryClipboardCutSpy).toHaveBeenCalledWith(true);
+      expect(queryClipboardCopySpy).toHaveBeenCalledWith(true);
+      expect(queryClipboardPasteSpy).toHaveBeenCalledWith(true);
+    }));
+  });
+
+  describe('gridCellClicked', () => {
+    it('should not open column properties when the clicked row is not a data row', () => {
+      // Arrange
+      const row = ViewRow.createPaddingRow();
+      jest.spyOn(component.viewState, 'getRowAtIndex').mockReturnValue(row);
+      jest
+        .spyOn(component.viewState, 'getColumnAtIndex')
+        .mockReturnValue(new ViewColumnInfo('memberBaseRates[0].baseRate', 'Regular Time', DataType.Number));
+      const selectPanelSpy = jest.spyOn(component, 'selectPanelTooblarItem');
+
+      // Act
+      component.gridCellClicked({ event: new MouseEvent('click'), rowIndex: 0, columnIndex: 0 });
+
+      // Assert
+      expect(selectPanelSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not open column properties when the clicked column is unavailable', () => {
+      // Arrange
+      jest.spyOn(component.viewState, 'getRowAtIndex').mockReturnValue(new ViewRow({ id: 'member-1' }));
+      jest.spyOn(component.viewState, 'getColumnAtIndex').mockReturnValue(undefined);
+      const selectPanelSpy = jest.spyOn(component, 'selectPanelTooblarItem');
+
+      // Act
+      component.gridCellClicked({ event: new MouseEvent('click'), rowIndex: 0, columnIndex: 0 });
+
+      // Assert
+      expect(selectPanelSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not open column properties when the selection is not a single cell', () => {
+      // Arrange
+      const baseRateColumn = new BaseRateColumn();
+      baseRateColumn.name = 'Regular Time';
+      component.baseRateColumnRows = [new BaseRateColumnRow(baseRateColumn)];
+      jest.spyOn(component.viewState, 'getRowAtIndex').mockReturnValue(new ViewRow({ id: 'member-1' }));
+      jest
+        .spyOn(component.viewState, 'getColumnAtIndex')
+        .mockReturnValue(new ViewColumnInfo('memberBaseRates[0].baseRate', 'Regular Time', DataType.Number));
+      jest.spyOn(component.viewState, 'getSelection').mockReturnValue({ isSingleCell: false } as ViewSelection);
+      const selectPanelSpy = jest.spyOn(component, 'selectPanelTooblarItem');
+
+      // Act
+      component.gridCellClicked({ event: new MouseEvent('click'), rowIndex: 0, columnIndex: 0 });
+
+      // Assert
+      expect(selectPanelSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not open column properties when a single cell is outside a rate column', () => {
+      // Arrange
+      jest.spyOn(component.viewState, 'getRowAtIndex').mockReturnValue(new ViewRow({ id: 'member-1' }));
+      jest
+        .spyOn(component.viewState, 'getColumnAtIndex')
+        .mockReturnValue(new ViewColumnInfo('name', 'Trade Name', DataType.String));
+      jest.spyOn(component.viewState, 'getSelection').mockReturnValue({ isSingleCell: true } as ViewSelection);
+      const selectPanelSpy = jest.spyOn(component, 'selectPanelTooblarItem');
+
+      // Act
+      component.gridCellClicked({ event: new MouseEvent('click'), rowIndex: 0, columnIndex: 0 });
+
+      // Assert
+      expect(selectPanelSpy).not.toHaveBeenCalled();
+    });
+
+    it('should open column properties when a single cell is in a base rate column', () => {
+      // Arrange
+      const baseRateColumn = new BaseRateColumn();
+      baseRateColumn.name = 'Regular Time';
+      component.baseRateColumnRows = [new BaseRateColumnRow(baseRateColumn)];
+      jest.spyOn(component.viewState, 'getRowAtIndex').mockReturnValue(new ViewRow({ id: 'member-1' }));
+      jest
+        .spyOn(component.viewState, 'getColumnAtIndex')
+        .mockReturnValue(new ViewColumnInfo('memberBaseRates[0].baseRate', 'Regular Time', DataType.Number));
+      jest.spyOn(component.viewState, 'getSelection').mockReturnValue({ isSingleCell: true } as ViewSelection);
+      const selectPanelSpy = jest.spyOn(component, 'selectPanelTooblarItem');
+
+      // Act
+      component.gridCellClicked({ event: new MouseEvent('click'), rowIndex: 0, columnIndex: 0 });
+
+      // Assert
+      expect(component.selectedRateColumn?.fieldDisplayName).toBe('Regular Time');
+      expect(selectPanelSpy).toHaveBeenCalledWith(PtbItemNames.ColumnProperties);
+    });
+
+    it('should open column properties when a single cell is in a user rate column', () => {
+      // Arrange
+      const userRateColumn = new UserRateColumn();
+      userRateColumn.name = 'Overhead';
+      component.userRateColumnRows = [new UserRateColumnRow(userRateColumn)];
+      jest.spyOn(component.viewState, 'getRowAtIndex').mockReturnValue(new ViewRow({ id: 'member-1' }));
+      jest
+        .spyOn(component.viewState, 'getColumnAtIndex')
+        .mockReturnValue(new ViewColumnInfo('memberUserRates[0].amount', 'Overhead', DataType.Number));
+      jest.spyOn(component.viewState, 'getSelection').mockReturnValue({ isSingleCell: true } as ViewSelection);
+      const selectPanelSpy = jest.spyOn(component, 'selectPanelTooblarItem');
+
+      // Act
+      component.gridCellClicked({ event: new MouseEvent('click'), rowIndex: 0, columnIndex: 0 });
+
+      // Assert
+      expect(component.selectedRateColumn?.fieldDisplayName).toBe('Overhead');
+      expect(selectPanelSpy).toHaveBeenCalledWith(PtbItemNames.ColumnProperties);
     });
   });
 
@@ -380,13 +528,9 @@ describe('LabEqRateTableComponent', () => {
       component.selectPanelTooblarItem(PtbItemNames.TradePieceList);
       expect(component.activeSidePanelIsTradePieceList).toBe(true);
 
-      component.onPanelTooblarItem(PtbItemNames.BaseRates);
-      component.selectPanelTooblarItem(PtbItemNames.BaseRates);
-      expect(component.activeSidePanelIsBaseRate).toBe(true);
-
-      component.onPanelTooblarItem(PtbItemNames.UserRates);
-      component.selectPanelTooblarItem(PtbItemNames.UserRates);
-      expect(component.activeSidePanelIsUserRate).toBe(true);
+      component.onPanelTooblarItem(PtbItemNames.ColumnProperties);
+      component.selectPanelTooblarItem(PtbItemNames.ColumnProperties);
+      expect(component.activeSidePanelIsColumnProperties).toBe(true);
 
       component.showInfoPanel();
       expect(component.activeSidePanelIsInfo).toBe(true);

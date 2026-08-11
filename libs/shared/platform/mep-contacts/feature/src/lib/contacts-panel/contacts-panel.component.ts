@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -8,6 +8,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-contacts-panel',
   templateUrl: './contacts-panel.component.html',
   styleUrls: ['./contacts-panel.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ContactsPanelComponent {

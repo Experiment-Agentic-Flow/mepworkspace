@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
   CloseoutFacade,
   NewContractPayloadModel,
@@ -14,6 +14,7 @@ import { takeWhile } from 'rxjs/operators';
   selector: 'mep-subaddquote',
   templateUrl: './subaddquote.component.html',
   styleUrls: ['./subaddquote.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SubaddquoteComponent implements OnInit, OnDestroy {

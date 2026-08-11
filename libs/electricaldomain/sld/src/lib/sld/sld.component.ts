@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { ActivatedRoute, Data, Router } from '@angular/router';
 
@@ -23,6 +23,7 @@ export interface CustomNode extends Node {
   selector: 'mep-sld',
   imports: [],
   templateUrl: './sld.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sld.component.scss',
 })
 export class SldComponent implements OnInit, OnDestroy {

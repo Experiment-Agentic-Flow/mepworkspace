@@ -160,6 +160,70 @@ describe('WorkPackagesEffects', () => {
     expect(workPackagesService.getWorkPackagesByProject).toHaveBeenCalledTimes(2);
   });
 
+  it('should cancel an in-flight getWorkPackagesByProject request when getAllWorkPackages is dispatched', async () => {
+    const byProjectRequest$ = new Subject<any>();
+    const allResponse = { data: [{ id: 'all-1' }], pagination: { pageIndex: 0, pageSize: 10 } };
+    workPackagesService.getWorkPackagesByProject.mockReturnValue(byProjectRequest$);
+    workPackagesService.getAllWorkPackages.mockReturnValue(of(allResponse as any));
+
+    const byProjectResults: Action[] = [];
+    effects.getWorkPackagesByProject$.subscribe((action) => byProjectResults.push(action));
+    const allResultPromise = firstValueFrom(effects.getAllWorkPackages$);
+
+    actions$.next(
+      WorkPackagesActions.getWorkPackagesByProject({
+        projectId: 'project-001',
+        request: { pagination: { pageNumber: 1, pageSize: 10 } },
+      })
+    );
+    actions$.next(WorkPackagesActions.getAllWorkPackages({ request: { pagination: { pageNumber: 1, pageSize: 10 } } }));
+
+    byProjectRequest$.next({ data: [{ id: 'stale' }], pagination: {} } as any);
+    byProjectRequest$.complete();
+
+    const allResult = await allResultPromise;
+
+    expect(allResult).toEqual(
+      WorkPackagesActions.getAllWorkPackagesSuccess({
+        workPackages: allResponse.data as any,
+        pagination: allResponse.pagination as any,
+      })
+    );
+    expect(byProjectResults).toEqual([]);
+  });
+
+  it('should cancel an in-flight getAllWorkPackages request when getWorkPackagesByProject is dispatched', async () => {
+    const allRequest$ = new Subject<any>();
+    const byProjectResponse = { data: [{ id: 'project-1' }], pagination: { pageIndex: 0, pageSize: 10 } };
+    workPackagesService.getAllWorkPackages.mockReturnValue(allRequest$);
+    workPackagesService.getWorkPackagesByProject.mockReturnValue(of(byProjectResponse as any));
+
+    const allResults: Action[] = [];
+    effects.getAllWorkPackages$.subscribe((action) => allResults.push(action));
+    const byProjectResultPromise = firstValueFrom(effects.getWorkPackagesByProject$);
+
+    actions$.next(WorkPackagesActions.getAllWorkPackages({ request: { pagination: { pageNumber: 1, pageSize: 10 } } }));
+    actions$.next(
+      WorkPackagesActions.getWorkPackagesByProject({
+        projectId: 'project-001',
+        request: { pagination: { pageNumber: 1, pageSize: 10 } },
+      })
+    );
+
+    allRequest$.next({ data: [{ id: 'stale' }], pagination: {} } as any);
+    allRequest$.complete();
+
+    const byProjectResult = await byProjectResultPromise;
+
+    expect(byProjectResult).toEqual(
+      WorkPackagesActions.getWorkPackagesByProjectSuccess({
+        workPackages: byProjectResponse.data as any,
+        pagination: byProjectResponse.pagination as any,
+      })
+    );
+    expect(allResults).toEqual([]);
+  });
+
   it('should dispatch getAllWorkPackagesSuccess with fallback defaults when payload fields are missing', async () => {
     workPackagesService.getAllWorkPackages.mockReturnValue(of({} as any));
 

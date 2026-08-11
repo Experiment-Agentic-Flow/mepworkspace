@@ -1,4 +1,14 @@
-﻿import { Component, computed, EventEmitter, inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
+﻿import {
+  Component,
+  computed,
+  EventEmitter,
+  inject,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { NgClass } from '@angular/common';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -16,6 +26,7 @@ import { featureScopeFactory } from '../../transloco.scope';
   styleUrls: ['./view-options.component.scss'],
   standalone: true,
   imports: [NgClass, DxMenuModule, DxButtonModule, TranslocoModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

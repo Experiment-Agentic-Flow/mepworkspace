@@ -1,4 +1,4 @@
-import { Component, inject, input, output, signal, viewChild } from '@angular/core';
+import { Component, inject, input, output, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import {
   FileJob,
   FileJobStep,
@@ -18,6 +18,7 @@ import { FileJobStatusTooltipPipe } from '../../pipes/file-job-status-tooltip.pi
   selector: 'mep-file-status-popup-content',
   imports: [ConfirmationModalComponent, ModusWcIcon, ModusWcTooltip, FileJobStatusTooltipPipe],
   templateUrl: './file-status-popup-content.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./file-status-popup-content.component.scss'],
 })
 export class FileStatusPopupContentComponent {

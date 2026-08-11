@@ -1,4 +1,14 @@
-import { Component, computed, effect, OnDestroy, OnInit, Signal, signal, ViewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  OnDestroy,
+  OnInit,
+  Signal,
+  signal,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { MepGridApi, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
 import {
@@ -32,6 +42,7 @@ import { Router } from '@angular/router';
   templateUrl: './estimate-closeout-quotes.component.html',
   styleUrls: ['./estimate-closeout-quotes.component.scss'],
   providers: [CustomStoreProviderService],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {

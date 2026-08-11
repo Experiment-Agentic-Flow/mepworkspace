@@ -1,4 +1,4 @@
-import { Component, computed, effect, untracked } from '@angular/core';
+import { Component, computed, effect, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -10,6 +10,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-annotation-adder-elevation',
   templateUrl: './annotation-adder-elevation.component.html',
   styleUrls: ['./annotation-adder-elevation.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AnnotationAdderElevationComponent {

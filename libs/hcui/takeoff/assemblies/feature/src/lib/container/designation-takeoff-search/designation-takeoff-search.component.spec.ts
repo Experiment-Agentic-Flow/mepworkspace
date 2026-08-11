@@ -9,13 +9,14 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff-panel/assembly-takeoff-panel.component';
-import { Component, Input, provideZoneChangeDetection } from '@angular/core';
+import { Component, Input, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 
 @Component({
   selector: 'mep-takeoff-search',
   template: '', // Empty template or minimal implementation
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class MockTakeoffSearchComponent {

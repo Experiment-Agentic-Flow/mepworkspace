@@ -1,7 +1,7 @@
 import { Component, input, output, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
-import { DxScrollViewModule, DxTextBoxModule } from 'devextreme-angular';
+import { DxScrollViewModule, DxTextBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { PropertyInfo, PropertyOrigin, PropertyType } from '@hcworkspace/livecount/models/model';
 import { MergeablePropertyItem } from './merge-properties-modal.model';
 
@@ -10,19 +10,23 @@ import { MergeablePropertyItem } from './merge-properties-modal.model';
   templateUrl: './merge-properties-modal.component.html',
   styleUrls: ['./merge-properties-modal.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgClass, TranslocoModule, DxScrollViewModule, DxTextBoxModule],
+  imports: [NgClass, TranslocoModule, DxScrollViewModule, DxTextBoxModule, DxTooltipModule],
 })
 export class MergePropertiesModalComponent implements OnInit {
   readonly activeColumnsList = input<PropertyInfo[]>([]);
 
   readonly close = output<void>();
-  readonly merge = output<{ mergedName: string; selectedProperties: MergeablePropertyItem[] }>();
+  readonly merge = output<{ mergedName: string; selectedProperties: PropertyInfo[] }>();
 
   readonly mergeableProperties = signal<MergeablePropertyItem[]>([]);
 
   readonly mergedName = signal('');
 
-  readonly selectedCount = computed(() => this.mergeableProperties().filter((p) => p.selected).length);
+  // Single source of truth for which properties are selected and in what order, so merges preserve selection order.
+  // Every item's selected/disabled signal in mergeableProperties() is computed against this.
+  private readonly selectedProperties = signal<MergeablePropertyItem[]>([]);
+
+  readonly selectedCount = computed(() => this.selectedProperties().length);
   readonly isMergedNameDisabled = computed(() => this.selectedCount() === 0);
   readonly isMergeButtonDisabled = computed(() => this.selectedCount() < 2 || this.mergedName().trim().length === 0);
   readonly showMergedNameError = computed(() => !this.isMergedNameDisabled() && this.mergedName().trim().length === 0);
@@ -39,46 +43,35 @@ export class MergePropertiesModalComponent implements OnInit {
       (prop) => !this.excludedPropertyIds.includes(prop.id) && prop.propertyOrigin !== PropertyOrigin.Merged
     );
 
+    this.selectedProperties.set([]);
+    this.mergedName.set('');
+
     this.mergeableProperties.set(
       filteredProperties.map((prop) => ({
         ...prop,
-        selected: false,
-        disabled: false,
+        selected: computed(() => this.selectedProperties().some((p) => p.id === prop.id)),
+        disabled: computed(() => {
+          const anchor = this.selectedProperties()[0];
+          return !!anchor && this.getPropertyTypeLabel(anchor.type) !== this.getPropertyTypeLabel(prop.type);
+        }),
       }))
     );
   }
 
   onPropertySelectionChange(property: MergeablePropertyItem): void {
-    const isFirstSelection = this.selectedCount() === 0;
+    const wasEmpty = this.selectedProperties().length === 0;
+    const isSelected = this.selectedProperties().some((p) => p.id === property.id);
 
-    this.mergeableProperties.update((props) =>
-      props.map((p) => (p.id === property.id ? { ...p, selected: !p.selected } : p))
+    this.selectedProperties.update((props) =>
+      isSelected ? props.filter((p) => p.id !== property.id) : [...props, property]
     );
 
-    if (this.selectedCount() === 0) {
-      this.resetSelection();
-    } else if (isFirstSelection) {
-      // Anchor merged name and type constraints to the first-selected property.
-      // Deselecting back down to one property must not re-run this (already anchored).
-      this.anchorToFirstSelection();
+    if (this.selectedProperties().length === 0) {
+      this.mergedName.set('');
+    } else if (wasEmpty) {
+      // Anchor merged name to the first-selected property; stays anchored even if it's later deselected.
+      this.mergedName.set(this.selectedProperties()[0].name);
     }
-  }
-
-  /** Clears the merged name and re-enables every property. */
-  private resetSelection(): void {
-    this.mergedName.set('');
-    this.mergeableProperties.update((props) => props.map((p) => ({ ...p, disabled: false })));
-  }
-
-  /** Seeds the merged name from the first selected property and disables type-incompatible ones. */
-  private anchorToFirstSelection(): void {
-    const first = this.mergeableProperties().find((p) => p.selected)!;
-    const anchorLabel = this.getPropertyTypeLabel(first.type);
-
-    this.mergedName.set(first.name);
-    this.mergeableProperties.update((props) =>
-      props.map((p) => (p.selected ? p : { ...p, disabled: this.getPropertyTypeLabel(p.type) !== anchorLabel }))
-    );
   }
 
   getPropertyTypeLabel(type: PropertyType | undefined): string {
@@ -96,6 +89,10 @@ export class MergePropertiesModalComponent implements OnInit {
     }
   }
 
+  isCustomProperty(property: PropertyInfo): boolean {
+    return property.propertyOrigin === PropertyOrigin.Custom;
+  }
+
   onCancel(): void {
     this.close.emit();
   }
@@ -105,7 +102,10 @@ export class MergePropertiesModalComponent implements OnInit {
   }
 
   onMerge(): void {
-    const selectedProperties = this.mergeableProperties().filter((p) => p.selected);
+    // Strip the internal selected/disabled signals so only plain PropertyInfo data is emitted.
+    const selectedProperties = this.selectedProperties().map(
+      ({ selected: _selected, disabled: _disabled, ...propertyInfo }) => propertyInfo
+    );
     this.merge.emit({ mergedName: this.mergedName().trim(), selectedProperties });
   }
 }

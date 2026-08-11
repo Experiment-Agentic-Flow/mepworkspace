@@ -7,6 +7,7 @@ import {
   SimpleChanges,
   AfterViewChecked,
   OnChanges,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { TotalsPageEditItem } from '../totals-page-edit-item';
 import { TpiUndoHelper } from '../tpi-undo-helper';
@@ -38,6 +39,7 @@ import { FilterChangeEvent, FilterChangeTypes } from '@hcworkspace/ecui/ui-commo
   selector: 'twineworkspace-edit-markup',
   templateUrl: './edit-markup.component.html',
   styleUrls: ['./edit-markup.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked {

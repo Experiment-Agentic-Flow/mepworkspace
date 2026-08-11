@@ -1,4 +1,13 @@
-import { Component, ElementRef, EventEmitter, Input, Output, Renderer2, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  Output,
+  Renderer2,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CheckboxDropdownConfig, FacetsItem } from '@hcworkspace/sxmobile/projects/model';
 import { isEqual } from 'lodash';
 
@@ -6,6 +15,7 @@ import { isEqual } from 'lodash';
   selector: 'mep-checkbox-dropdown',
   templateUrl: './checkbox-dropdown.component.html',
   styleUrl: './checkbox-dropdown.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CheckboxDropdownComponent {

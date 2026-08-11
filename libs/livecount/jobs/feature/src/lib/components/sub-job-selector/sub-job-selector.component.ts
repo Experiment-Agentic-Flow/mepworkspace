@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
@@ -9,6 +9,7 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mep-sub-job-selector',
   templateUrl: './sub-job-selector.component.html',
   styleUrls: ['./sub-job-selector.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SubJobSelectorComponent implements OnInit, OnDestroy {

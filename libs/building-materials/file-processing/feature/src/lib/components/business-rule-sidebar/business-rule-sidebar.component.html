@@ -1,0 +1,145 @@
+@if (isOpen()) {
+  <div class="sidebar-overlay"></div>
+  <div class="sidebar-panel">
+    <div class="panel-header">
+      <div class="panel-title">
+        <h2>{{ title() }}</h2>
+        <p class="panel-subtitle">
+          For <strong>{{ targetField() }}</strong> EDMS Target
+        </p>
+      </div>
+      <modus-wc-button color="tertiary" variant="borderless" size="xs" icon-only (buttonClick)="onClose()">
+        <modus-wc-icon name="close" size="xs"></modus-wc-icon>
+      </modus-wc-button>
+    </div>
+
+    <div class="panel-body">
+      @if (sourceFieldNames().length) {
+        <div class="source-fields-section">
+          <div class="section-label">
+            <modus-wc-icon name="server_round" size="xs"></modus-wc-icon>
+            <span>Source Field</span>
+          </div>
+          <div class="source-fields-chips">
+            @for (fieldName of sourceFieldNames(); track fieldName) {
+              <span class="source-field-chip">{{ fieldName }}</span>
+            }
+          </div>
+        </div>
+      }
+
+      <div>
+        <modus-wc-button-group [variant]="'filled'" [selectionType]="'single'">
+          <modus-wc-button
+            size="sm"
+            [color]="inputMode() === INPUT_MODE.NATURAL ? 'primary' : 'tertiary'"
+            [pressed]="inputMode() === INPUT_MODE.NATURAL"
+            (click)="setInputMode(INPUT_MODE.NATURAL)"
+          >
+            <modus-wc-icon name="stars" size="xs"></modus-wc-icon>
+            Natural Language
+          </modus-wc-button>
+          <modus-wc-button
+            size="sm"
+            [color]="inputMode() === INPUT_MODE.ADVANCED ? 'primary' : 'tertiary'"
+            [pressed]="inputMode() === INPUT_MODE.ADVANCED"
+            (click)="setInputMode(INPUT_MODE.ADVANCED)"
+          >
+            <modus-wc-icon name="code" size="xs"></modus-wc-icon>
+            Advanced
+          </modus-wc-button>
+        </modus-wc-button-group>
+      </div>
+
+      @if (inputMode() === INPUT_MODE.NATURAL) {
+        <div class="input-section natural-language-section">
+          <span class="input-label">Describe what you want to calculate in natural language and press Enter</span>
+          <dx-text-area
+            class="description-textarea"
+            autoResizeEnabled="true"
+            [value]="descriptionInput()"
+            (onKeyDown)="onDescriptionKeyDown($event)"
+            placeholder="e.g. Multiply List Price by 0.9, or extract the first 3 letters..."
+          ></dx-text-area>
+        </div>
+
+        <div class="generated-section">
+          <span class="generated-section-label">Generated expression</span>
+          <div class="generated-content">
+            <span class="placeholder">Expression will appear here</span>
+          </div>
+        </div>
+      }
+
+      @if (inputMode() === INPUT_MODE.ADVANCED) {
+        <div class="input-section advanced-section">
+          <span class="input-label">Enter expression to apply business rule and press Enter</span>
+          <dx-text-area
+            class="formula-textarea"
+            autoResizeEnabled="true"
+            [class.has-error]="validationError()"
+            [value]="formulaInput()"
+            (onKeyDown)="onFormulaKeyDown($event)"
+            placeholder="e.g. NULLIF(TRIM([10 Digit Part Number]),'')"
+          ></dx-text-area>
+          @if (validationError()) {
+            <span class="validation-error">{{ validationError() }}</span>
+          }
+        </div>
+
+        <div class="generated-section">
+          <span class="generated-section-label">Generated natural language summary</span>
+          @if (isValidating()) {
+            <div class="generated-content">
+              <div class="placeholder">
+                <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
+                <span>Validating formula...</span>
+              </div>
+            </div>
+          } @else {
+            <div class="generated-content">
+              <span class="placeholder">Natural language summary will appear here</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="panel-footer">
+      <modus-wc-button color="tertiary" variant="borderless" size="md" (buttonClick)="onClose()">
+        Cancel
+      </modus-wc-button>
+
+      @if (mode() === SIDEBAR_MODE.CREATE) {
+        <modus-wc-button
+          color="primary"
+          variant="filled"
+          size="md"
+          [disabled]="isSubmitDisabled()"
+          (buttonClick)="onCreate()"
+        >
+          Create Rule
+        </modus-wc-button>
+      } @else {
+        <modus-wc-button
+          color="secondary"
+          variant="outlined"
+          size="md"
+          [disabled]="isSaveAsNewDisabled()"
+          (buttonClick)="onSaveAsNew()"
+        >
+          Save as New Rule
+        </modus-wc-button>
+        <modus-wc-button
+          color="primary"
+          variant="filled"
+          size="md"
+          [disabled]="isSubmitDisabled()"
+          (buttonClick)="onUpdate()"
+        >
+          Update Existing Rule
+        </modus-wc-button>
+      }
+    </div>
+  </div>
+}

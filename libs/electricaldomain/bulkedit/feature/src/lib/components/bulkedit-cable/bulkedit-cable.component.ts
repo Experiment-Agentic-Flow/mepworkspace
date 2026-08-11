@@ -8,6 +8,7 @@ import {
   OnInit,
   signal,
   viewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
@@ -65,6 +66,7 @@ import { getDesignAllowanceColumn, getTotalLengthColumn } from './designAllowanc
   imports: [CommonModule, TranslocoDirective, DxDataGridModule, BulkEditGridComponent],
   templateUrl: './bulkedit-cable.component.html',
   styleUrls: ['./bulkedit-cable.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class BulkEditCableComponent implements OnInit, OnDestroy {
@@ -2012,6 +2014,50 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    */
   private resolveCableNeutralDisplayText(rowData: any): string {
     if (!rowData?.cableNeutralSettingAvailable) return '';
+
+    const compositeValue = rowData.cableNeutralSettingValue as string | null;
+    if (!compositeValue) return rowData.cableNeutralSettingDisplay ?? '';
+
+    // 1. Try cable-specific options first
+    // This step is required because the Cable Neutral Setting column is set as "event.editorName = 'dxSelectBox'" in the onEditorPreparing method
+    // and rowData.cableNeutralSettingDisplay together with rowData.calculatedNeutralSizeDisplay are stale until the batch-update response
+    const cableId = rowData.id as string;
+    if (cableId) {
+      const neutralOpts = this.bulkEditFacade.rowOptionsSignal()[cableId]?.options?.cableNeutralSetting;
+      if (neutralOpts) {
+        const decoded = this.decodeCableNeutralValue(compositeValue);
+
+        if (decoded.reducedNeutral === ReducedNeutral.Auto) {
+          const autoOpt = neutralOpts.reducedNeutral?.availableOptions?.find(
+            (o: any) => o.value === ReducedNeutral.Auto
+          );
+          const autoLabel = autoOpt?.displayValue ?? '';
+          const calcSize =
+            neutralOpts.calculatedNeutralSize != null
+              ? typeof neutralOpts.calculatedNeutralSize === 'number'
+                ? `${neutralOpts.calculatedNeutralSize} mm²`
+                : `${neutralOpts.calculatedNeutralSize}`
+              : rowData.calculatedNeutralSizeDisplay;
+          return this.getAutoWithCalculatedSizeLabel(autoLabel, calcSize);
+        }
+
+        if (decoded.reducedNeutral === ReducedNeutral.Double) {
+          const doubleOpt = neutralOpts.reducedNeutral?.availableOptions?.find(
+            (o: any) => o.value === ReducedNeutral.Double
+          );
+          if (doubleOpt) return doubleOpt.displayValue ?? '';
+        }
+
+        // Manual size
+        const sizeOpt = neutralOpts.reducedNeutralSizeId?.availableOptions?.find(
+          (o: any) => o.value === decoded.reducedNeutralSizeId
+        );
+        if (sizeOpt) return sizeOpt.displayValue ?? '';
+      }
+    }
+
+    // 2. Fallback to the pre-computed display text from the backend
+    //    This is always correct per-cable.
     return rowData.cableNeutralSettingDisplay ?? '';
   }
 
@@ -2360,6 +2406,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
     // 1. Try cable-specific options first (rating is per-cable, not global)
     // This step is required because the Cable Size column is set as "event.editorName = 'dxSelectBox'" in the onEditorPreparing method
+    // and rowData.sizeDisplay together with rowData.calculatedPhaseSizeDisplay are stale until the batch-update response
     const cableId = rowData.id as string;
     if (cableId) {
       const cableOpts = this.bulkEditFacade.rowOptionsSignal()[cableId]?.options?.size;

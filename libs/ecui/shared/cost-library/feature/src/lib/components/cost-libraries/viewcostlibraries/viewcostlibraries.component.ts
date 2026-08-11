@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryDto, CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
@@ -28,6 +28,7 @@ enum VclMoreKeys {
   selector: 'twineworkspace-viewcostlibraries',
   templateUrl: './viewcostlibraries.component.html',
   styleUrls: ['./viewcostlibraries.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ViewCostLibrariesComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { EditingWbsRow } from '../../editing-wbs-row';
 import { WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -9,6 +9,7 @@ import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
   selector: 'wbs-items-container',
   templateUrl: './wbs-items-container.component.html',
   styleUrls: ['./wbs-items-container.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [WbsItemRowComponent],
 })
 export class WbsItemsContainerComponent {

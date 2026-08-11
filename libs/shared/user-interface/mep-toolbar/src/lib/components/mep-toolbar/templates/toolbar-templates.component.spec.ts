@@ -1,4 +1,11 @@
-import { Component, EventEmitter, signal, ViewChild, provideZoneChangeDetection } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  signal,
+  ViewChild,
+  provideZoneChangeDetection,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -14,6 +21,8 @@ import { provideNgReflectAttributes } from '@angular/core';
   template: `<dx-toolbar [hoverStateEnabled]="true" [items]="toolbarItems" [ngStyle]="{ height: '55px' }">
     <mep-toolbar-templates id="templates" (toolbarItemClicked)="onToolbarItemClicked($event)"></mep-toolbar-templates>
   </dx-toolbar>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class WrapperComponent {

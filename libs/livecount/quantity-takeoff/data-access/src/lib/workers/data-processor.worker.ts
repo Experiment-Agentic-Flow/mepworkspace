@@ -18,7 +18,14 @@ import {
   ConnectFileProcessingRequest,
   RecomputeItemPropertiesRequest,
   RecomputeItemPropertiesResponse,
+  ApplyMergePropertyToExistingItemsRequest,
+  ApplyMergePropertyToExistingItemsResponse,
+  CheckMergePropertyConflictsRequest,
+  CheckMergePropertyConflictsResponse,
+  AssembleMergedItemRequest,
+  AssembleMergedItemResponse,
   ConnectFileDataProcessingRequest,
+  MergedItemClaimContext,
 } from '../models/data-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
@@ -28,11 +35,17 @@ import {
   ConnectFilePsetDefinition,
   ConnectFileVersion,
   ElementCustomPropertyValues,
+  MergePropertiesDetail,
+  IMergedTakeoffItem,
   PsetDefinition,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { ProcessingMetadata } from '../models/processing-metadata.interface';
-import { resolveParentSourceFileId } from '../utils/connect-file-processor.utils';
+import {
+  resolveParentSourceFileId,
+  groupItemsByParentId,
+  buildRenamedChildIdSet,
+} from '../utils/connect-file-processor.utils';
 import { generateChecksum, generateModelChecksums, areChecksumsEqual } from '../utils/checksum.util';
 
 /**
@@ -43,6 +56,8 @@ interface DataChecksums {
   manualTakeoffChecksum: string;
   modelChecksums: Record<string, string>;
   customPropertiesChecksum: string;
+  mergePropertiesChecksum: string;
+  mergedItemsChecksum: string;
 }
 
 /**
@@ -55,6 +70,8 @@ interface SupportingData {
   existingMetadata: ProcessingMetadata | null;
   customPropertiesData: ElementCustomPropertyValues[];
   customPropertyDefinitions: PsetDefinition[];
+  mergeProperties: MergePropertiesDetail[];
+  mergedItems: IMergedTakeoffItem[];
 }
 
 // Initialize processor instance
@@ -192,6 +209,60 @@ self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage
         break;
       }
 
+      case DataProcessorMessageType.ApplyMergePropertyToExistingItems: {
+        // Loads every item/element itself (own OPFSService instance), computes the merge
+        // property's values, and persists results back to OPFS \u2014 only this small request and a
+        // boolean response ever cross the postMessage boundary, regardless of estimate size
+        const request = payload as ApplyMergePropertyToExistingItemsRequest;
+        const opfsService = new OPFSService();
+
+        try {
+          const success = await applyMergePropertyToExistingItemsInWorker(request, opfsService);
+
+          sendResponse<ApplyMergePropertyToExistingItemsResponse>(
+            DataProcessorMessageType.Success,
+            { success },
+            requestId
+          );
+        } catch (error) {
+          console.error('Error applying merge property to existing items:', error);
+          sendResponse<ApplyMergePropertyToExistingItemsResponse>(
+            DataProcessorMessageType.Success,
+            { success: false },
+            requestId
+          );
+        }
+        break;
+      }
+
+      case DataProcessorMessageType.CheckMergePropertyConflicts: {
+        // Loads every item/element itself (own OPFSService instance) and scans them for a
+        // conflict, stopping as soon as one is found \u2014 only this small request and a boolean
+        // response ever cross the postMessage boundary, regardless of estimate size. Errors are
+        // not caught here so they propagate to the outer catch and surface as a failure.
+        const request = payload as CheckMergePropertyConflictsRequest;
+        const opfsService = new OPFSService();
+
+        const hasConflict = await checkMergePropertyConflictsInWorker(request, opfsService);
+
+        sendResponse<CheckMergePropertyConflictsResponse>(DataProcessorMessageType.Success, { hasConflict }, requestId);
+        break;
+      }
+
+      case DataProcessorMessageType.AssembleMergedItem: {
+        // Assembles a merged takeoff item's header row and re-parented child elements from its claimed elements.
+        const request = payload as AssembleMergedItemRequest;
+
+        const { header, children } = connectFileProcessor.assembleMergedItem(
+          request.record,
+          request.claimedChildren,
+          new Set(request.renamedChildIds)
+        );
+
+        sendResponse<AssembleMergedItemResponse>(DataProcessorMessageType.Success, { header, children }, requestId);
+        break;
+      }
+
       default:
         throw new Error(`Unknown message type: ${type}`);
     }
@@ -315,6 +386,12 @@ function processAllModels(
   // Separate manual-only hierarchy from 3D-linked manual elements
   const { manualOnlyItems, threeDLinkedManualElements } = separateManualTakeoffData(request.manualTakeoffData);
 
+  // Build the cross-model claim context once, but only when merged items actually exist. When the
+  // estimate has none (the overwhelming majority), `claimContext` stays `undefined` so the per-element
+  // claim check short-circuits without a hash lookup — keeping the hot grouping loop cheap.
+  const mergedItems = request.mergedItems ?? [];
+  const claimContext = mergedItems.length > 0 ? buildMergedItemClaimContext(mergedItems) : undefined;
+
   // Process each model by ID
   Object.keys(modelProcessingConfigMap).forEach((modelId) => {
     const { activeVersionId, groupingDefinition, selectedItemTypes } = modelProcessingConfigMap[modelId];
@@ -358,15 +435,36 @@ function processAllModels(
       psetDefinitions,
       customPropertiesData: request.customPropertiesData || [],
       customPropertyDefinitions: request.customPropertyDefinitions || [],
+      mergeProperties: request.mergeProperties || [],
     };
     // Converts item property values based on the unit of measurement
     // and aggregates items based on the grouping definition (includes manual elements now)
-    const groupedItems = connectFileProcessor.convertAndAggregateItemsByGroup(processingRequest);
+    const groupedItems = connectFileProcessor.convertAndAggregateItemsByGroup(processingRequest, claimContext);
 
     for (let i = 0; i < groupedItems.length; i++) {
       allItems.push(groupedItems[i]);
     }
   });
+
+  // Re-assemble merged takeoff items from the elements claimed across every model. A merged item is
+  // only rebuilt when at least one of its claimed elements still exists in the current model data.
+  // Collected separately so they can be prepended to the very top of the grid below.
+  const mergedAssembledItems: ConnectFileItem[] = [];
+  if (claimContext) {
+    const renamedChildIds = buildRenamedChildIdSet(request.changeSetDetails);
+    for (const record of mergedItems) {
+      const claimedChildren = claimContext.buckets.get(record.id);
+      if (!claimedChildren?.length) {
+        continue;
+      }
+      const { header, children } = connectFileProcessor.assembleMergedItem(record, claimedChildren, renamedChildIds);
+      mergedAssembledItems.push(header);
+      for (let i = 0; i < children.length; i++) {
+        mergedAssembledItems.push(children[i]);
+      }
+    }
+  }
+
   // Add manual-only hierarchy (manual items + their elements) at the start
   if (manualOnlyItems.length > 0) {
     const enrichedManualItems = assignSourceIdToParent(manualOnlyItems);
@@ -376,7 +474,34 @@ function processAllModels(
     }
   }
 
+  // Prepend merged takeoff items so their headers sit at the very top of the grid, ahead of the
+  // manual and 3D items. Unshift in reverse to preserve the assembled order.
+  for (let i = mergedAssembledItems.length - 1; i >= 0; i--) {
+    allItems.unshift(mergedAssembledItems[i]);
+  }
+
   return allItems;
+}
+
+/**
+ * Builds the cross-model claim context from the estimate's merged takeoff items. Each claimed
+ * element is keyed by `${jobModelId}::${rawElementId}` so it can be matched during the per-model
+ * grouping pass (where element IDs are still raw), then diverted into a shared per-merged-item bucket.
+ *
+ * Only invoked when the estimate actually has merged items — callers pass `undefined` otherwise so
+ * the per-element claim check can short-circuit without any map lookups.
+ *
+ * @param mergedItems The persisted merged takeoff item records for the estimate
+ * @returns A claim map and empty buckets ready to accumulate claimed children across models
+ */
+function buildMergedItemClaimContext(mergedItems: IMergedTakeoffItem[]): MergedItemClaimContext {
+  const claimMap = new Map<string, string>();
+  for (const record of mergedItems) {
+    for (const element of record.claimedElements) {
+      claimMap.set(`${element.jobModelId}::${element.elementId}`, record.id);
+    }
+  }
+  return { claimMap, buckets: new Map<string, ConnectFileItem[]>() };
 }
 
 /**
@@ -454,7 +579,7 @@ async function saveProcessedData(
 ): Promise<boolean> {
   try {
     // Group child items by parentId
-    const childItemsByParentId = groupChildItemsByParentId(processedData.childItems);
+    const childItemsByParentId = groupItemsByParentId(processedData.childItems);
 
     // Save parent items first (uncompressed, fast)
     const itemsSaved = await opfsService.saveEstimateItems(estimateId, processedData.parentItems);
@@ -462,25 +587,7 @@ async function saveProcessedData(
       console.error('Failed to save parent items to OPFS');
     }
 
-    // Save element groups in batches to avoid overwhelming OPFS I/O
-    // (a single Promise.all with 1,500–8,000 concurrent writes causes contention)
-    const ELEMENT_SAVE_BATCH_SIZE = 50;
-    const parentIds = Object.keys(childItemsByParentId).filter(
-      (parentId) => childItemsByParentId[parentId]?.length > 0
-    );
-    let allElementsSaved = true;
-
-    for (let i = 0; i < parentIds.length; i += ELEMENT_SAVE_BATCH_SIZE) {
-      const batch = parentIds.slice(i, i + ELEMENT_SAVE_BATCH_SIZE);
-      const batchResults = await Promise.all(
-        batch.map((parentId) =>
-          opfsService.saveEstimateElementsForParent(estimateId, parentId, childItemsByParentId[parentId])
-        )
-      );
-      if (batchResults.some((result) => result !== true)) {
-        allElementsSaved = false;
-      }
-    }
+    const allElementsSaved = await saveElementsByParentIdInBatches(estimateId, childItemsByParentId, opfsService);
 
     if (!allElementsSaved) {
       console.error('Failed to save all element groups to OPFS');
@@ -494,24 +601,134 @@ async function saveProcessedData(
 }
 
 /**
- * Groups child items by their parentId
- *
- * @param childItems Array of child items to group
- * @returns Record mapping parentId to arrays of child items
+ * Checks whether the candidate merge source properties conflict on any element across every item
+ * in the estimate. Items are checked one at a time, in order, and returns `true` immediately as
+ * soon as one item's elements conflict, without loading any remaining items.
+ * @param request The estimate to scan and the candidate source properties to check
+ * @param opfsService The OPFS service used to load items/elements
+ * @returns True if any element has present values on 2 or more of the given sources
  */
-function groupChildItemsByParentId(childItems: ConnectFileItem[]): Record<string, ConnectFileItem[]> {
-  const groupedItems: Record<string, ConnectFileItem[]> = {};
-  for (const item of childItems) {
-    // Skip items without a parentId
-    if (!item.parentId) continue;
-    // Initialize array for this parentId if it doesn't exist
-    if (!groupedItems[item.parentId]) {
-      groupedItems[item.parentId] = [];
+async function checkMergePropertyConflictsInWorker(
+  request: CheckMergePropertyConflictsRequest,
+  opfsService: OPFSService
+): Promise<boolean> {
+  const { estimateId, sources } = request;
+  const items = await opfsService.loadEstimateItems(estimateId);
+
+  for (const item of items) {
+    if (!item.id) continue;
+
+    const elements = await opfsService.loadEstimateElementsForParent(estimateId, item.id);
+    if (connectFileProcessor.checkMergePropertyConflicts(elements, sources)) {
+      return true;
     }
-    // Add the item to its parent's group
-    groupedItems[item.parentId].push(item);
   }
-  return groupedItems;
+
+  return false;
+}
+
+/**
+ * Loads every item and, concurrently in batches, every item's elements directly into a
+ * parentId -> elements map (never flattened into one array). For each parent group, computes
+ * the merge property's value and persists results back to OPFS. This workflow is dedicated to
+ * the merge-property apply operation and is kept separate from saveProcessedData, which the
+ * main download-and-process flow uses. Items that got no value for the merge property are
+ * skipped when persisting, since their elements are unchanged.
+ * @param request The estimate and merge property definition to apply
+ * @param opfsService The OPFS service used to load/save items and elements
+ * @returns True if the update succeeded
+ */
+async function applyMergePropertyToExistingItemsInWorker(
+  request: ApplyMergePropertyToExistingItemsRequest,
+  opfsService: OPFSService
+): Promise<boolean> {
+  const { estimateId, mergeProperty } = request;
+
+  const items = await opfsService.loadEstimateItems(estimateId);
+  if (!items.length) {
+    return true;
+  }
+
+  const itemsWithId = items.filter((item): item is ConnectFileItem & { id: string } => !!item.id);
+
+  const PIPELINE_CONCURRENCY = 32;
+  let loadedGroupCount = 0;
+
+  const results = await runWithConcurrency(itemsWithId, PIPELINE_CONCURRENCY, async (item) => {
+    const parentId = item.id;
+    const elements = await opfsService.loadEstimateElementsForParent(estimateId, parentId);
+    if (!elements.length) {
+      return true;
+    }
+    loadedGroupCount++;
+
+    const { elements: updatedElements, itemPropertyValuesByParentId } = connectFileProcessor.computeMergePropertyValues(
+      elements,
+      [mergeProperty]
+    );
+    const itemPropertyValues = itemPropertyValuesByParentId[parentId];
+
+    connectFileProcessor.applyRecomputedMergePropertyToItem(item, mergeProperty, itemPropertyValues);
+
+    // This is only ever called right after a brand-new merge property is saved, so an item with
+    // no aggregated value means none of its elements had a source value either — its elements
+    // file is byte-identical to before, so writing it back is unnecessary OPFS I/O.
+    if (itemPropertyValues.propertyValues[mergeProperty.id] === undefined) {
+      return true;
+    }
+
+    return opfsService.saveEstimateElementsForParent(estimateId, parentId, updatedElements);
+  });
+
+  const allElementsSaved = results.every((saved) => saved === true);
+
+  if (!loadedGroupCount) {
+    return true;
+  }
+
+  const itemsSaved = await opfsService.saveEstimateItems(estimateId, items);
+
+  return allElementsSaved && itemsSaved;
+}
+
+/**
+ * Runs `task` over `items` with at most `concurrency` operations in flight at once. Unlike
+ * chunking into fixed batches and awaiting Promise.all per chunk, a slow item here doesn't
+ * stall the next item from starting — each worker lane immediately picks up the next item as
+ * soon as it finishes, keeping concurrency continuously saturated.
+ */
+async function runWithConcurrency<T, R>(items: T[], concurrency: number, task: (item: T) => Promise<R>): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let nextIndex = 0;
+
+  async function runLane(): Promise<void> {
+    while (nextIndex < items.length) {
+      const index = nextIndex++;
+      results[index] = await task(items[index]);
+    }
+  }
+
+  const lanes = Array.from({ length: Math.min(concurrency, items.length) }, () => runLane());
+  await Promise.all(lanes);
+  return results;
+}
+
+/**
+ * Saves each parent's elements concurrently to OPFS.
+ */
+async function saveElementsByParentIdInBatches(
+  estimateId: string,
+  elementsByParentId: Map<string, ConnectFileItem[]>,
+  opfsService: OPFSService
+): Promise<boolean> {
+  const ELEMENT_SAVE_CONCURRENCY = 32;
+  const parentIds = [...elementsByParentId.keys()];
+
+  const results = await runWithConcurrency(parentIds, ELEMENT_SAVE_CONCURRENCY, (parentId) =>
+    opfsService.saveEstimateElementsForParent(estimateId, parentId, elementsByParentId.get(parentId)!)
+  );
+
+  return results.every((result) => result === true);
 }
 
 /**
@@ -546,11 +763,13 @@ async function downloadAndProcessConnectFiles(
       existingMetadata,
       customPropertiesData,
       customPropertyDefinitions,
+      mergeProperties,
+      mergedItems,
     } = await fetchSupportingData(request, opfsService);
 
     // Step 2: Skip reprocessing when nothing relevant has changed
     const currentChecksums = await calculateDataChecksums(
-      { psetDefinitions, changeSetDetails, manualTakeoffData, customPropertiesData },
+      { psetDefinitions, changeSetDetails, manualTakeoffData, customPropertiesData, mergeProperties, mergedItems },
       modelsList
     );
     if (!shouldReprocessInWorker(existingMetadata, currentChecksums)) {
@@ -576,6 +795,8 @@ async function downloadAndProcessConnectFiles(
       manualTakeoffData,
       customPropertiesData,
       customPropertyDefinitions,
+      mergeProperties,
+      mergedItems,
     } as ConnectFileDataProcessingRequest);
 
     // Step 5: Persist results and reprocessing metadata
@@ -604,7 +825,15 @@ async function fetchSupportingData(
   request: DownloadAndProcessConnectFileDataRequest,
   opfsService: OPFSService
 ): Promise<SupportingData> {
-  const { modelsList, estimateId, baseUrl, accessToken, customPropertyDefinitions, customPropertiesData } = request;
+  const {
+    modelsList,
+    estimateId,
+    baseUrl,
+    accessToken,
+    customPropertyDefinitions,
+    customPropertiesData,
+    mergeProperties,
+  } = request;
   const hasModels = modelsList?.length > 0;
   const authHeaders = { Authorization: `Bearer ${accessToken}` };
 
@@ -618,12 +847,15 @@ async function fetchSupportingData(
       }))
     : [];
 
-  const [psetDefinitions, changeSetDetails, manualTakeoffData, existingMetadata] = await Promise.all([
+  const [psetDefinitions, changeSetDetails, manualTakeoffData, mergedItems, existingMetadata] = await Promise.all([
     hasModels
       ? fetchJson<ConnectFilePsetDefinition[]>(buildPsetDefinitionsUrl(baseUrl, connectFileVersions), authHeaders)
       : Promise.resolve([]),
     hasModels ? fetchJson<ChangeSetDetails[]>(`${baseUrl}/Changeset/${estimateId}`, authHeaders) : Promise.resolve([]),
     fetchJson<ConnectFileItem[]>(`${baseUrl}/ManualTakeoff/${estimateId}`, authHeaders),
+    // Estimate-scoped like ManualTakeoff (not model-scoped), so fetch unconditionally rather than
+    // gating on `hasModels` — keeps it consistent and forward-compatible with future manual merges.
+    fetchJson<IMergedTakeoffItem[]>(`${baseUrl}/MergedTakeoffItem/${estimateId}`, authHeaders),
     opfsService.loadProcessingMetadata(estimateId),
   ]);
 
@@ -634,6 +866,8 @@ async function fetchSupportingData(
     existingMetadata,
     customPropertiesData,
     customPropertyDefinitions,
+    mergeProperties,
+    mergedItems,
   };
 }
 
@@ -808,6 +1042,8 @@ async function saveResultsAndMetadata(
     manualTakeoffChecksum: checksums.manualTakeoffChecksum,
     modelChecksums: checksums.modelChecksums,
     customPropertiesChecksum: checksums.customPropertiesChecksum,
+    mergePropertiesChecksum: checksums.mergePropertiesChecksum,
+    mergedItemsChecksum: checksums.mergedItemsChecksum,
   };
   await opfsService.saveProcessingMetadata(estimateId, newMetadata);
   return true;
@@ -851,13 +1087,23 @@ async function calculateDataChecksums(
     changeSetDetails: ChangeSetDetails[];
     manualTakeoffData: ConnectFileItem[];
     customPropertiesData: ElementCustomPropertyValues[];
+    mergeProperties: MergePropertiesDetail[];
+    mergedItems: IMergedTakeoffItem[];
   },
   modelsList: Model3D[]
 ): Promise<DataChecksums> {
-  const [changeSetChecksum, manualTakeoffChecksum, customPropertiesChecksum] = await Promise.all([
+  const [
+    changeSetChecksum,
+    manualTakeoffChecksum,
+    customPropertiesChecksum,
+    mergePropertiesChecksum,
+    mergedItemsChecksum,
+  ] = await Promise.all([
     generateChecksum(freshData.changeSetDetails),
     generateChecksum(freshData.manualTakeoffData),
     generateChecksum(freshData.customPropertiesData),
+    generateChecksum(freshData.mergeProperties),
+    generateChecksum(freshData.mergedItems),
   ]);
 
   const modelConfigMap: Record<string, unknown> = {};
@@ -871,7 +1117,14 @@ async function calculateDataChecksums(
   }
   const modelChecksums = await generateModelChecksums(modelConfigMap);
 
-  return { changeSetChecksum, manualTakeoffChecksum, customPropertiesChecksum, modelChecksums };
+  return {
+    changeSetChecksum,
+    manualTakeoffChecksum,
+    modelChecksums,
+    customPropertiesChecksum,
+    mergePropertiesChecksum,
+    mergedItemsChecksum,
+  };
 }
 
 /**
@@ -888,6 +1141,8 @@ function shouldReprocessInWorker(
     existingMetadata.changeSetChecksum !== currentChecksums.changeSetChecksum ||
     existingMetadata.manualTakeoffChecksum !== currentChecksums.manualTakeoffChecksum ||
     existingMetadata.customPropertiesChecksum !== currentChecksums.customPropertiesChecksum ||
+    existingMetadata.mergePropertiesChecksum !== currentChecksums.mergePropertiesChecksum ||
+    existingMetadata.mergedItemsChecksum !== currentChecksums.mergedItemsChecksum ||
     !areChecksumsEqual(existingMetadata.modelChecksums, currentChecksums.modelChecksums)
   );
 }

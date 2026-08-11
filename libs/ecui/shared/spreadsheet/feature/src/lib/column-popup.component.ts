@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import {
   BsComboBoxComponent,
@@ -26,6 +26,7 @@ import { ColumnInfoOperations } from './column-info-operations';
   selector: 'column-popup',
   templateUrl: './column-popup.component.html',
   styleUrls: ['../../../../../ui-common/src/lib/components/modals/bs-modal.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, TextInputComponent, InputLabelComponent, BsComboBoxComponent, PrimaryButtonComponent],
 })
 export class ColumnPopupComponent implements OnDestroy {

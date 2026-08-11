@@ -1,16 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ComparisonProductStatus } from '@hcworkspace/building-materials/file-processing/model';
-import { ComparisonStatusTagsComponent, ComparisonSummary } from './comparison-status-tags.component';
+import {
+  ComparisonProductStatus,
+  GetComparisonResultsResponseSummary,
+} from '@hcworkspace/building-materials/file-processing/model';
+import { ComparisonStatusTagsComponent } from './comparison-status-tags.component';
 
 describe('ComparisonStatusTagsComponent', () => {
   let component: ComparisonStatusTagsComponent;
   let fixture: ComponentFixture<ComparisonStatusTagsComponent>;
 
-  const mockSummary: ComparisonSummary = {
+  const mockSummary: GetComparisonResultsResponseSummary = {
     totalProducts: 100,
     newProducts: 25,
     updatedProducts: 50,
     unchangedProducts: 25,
+    criticalProducts: 10,
   };
 
   beforeEach(async () => {

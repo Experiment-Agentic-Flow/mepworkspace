@@ -215,8 +215,8 @@ describe('ManagePropertyButtonComponent', () => {
         const mergePayload = {
           mergedName: 'Combined Length',
           selectedProperties: [
-            { id: 'prop1', name: 'Length 1', selected: true, disabled: false },
-            { id: 'prop2', name: 'Length 2', selected: true, disabled: false },
+            { id: 'prop1', name: 'Length 1' },
+            { id: 'prop2', name: 'Length 2' },
           ],
         };
 

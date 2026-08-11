@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Signal } from '@angular/core';
+import { Component, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import {
@@ -14,6 +14,7 @@ import { Observable } from 'rxjs';
   selector: 'mep-cable-conduittrunking-material',
   imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
   templateUrl: './cable-conduittrunking-material.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cable-conduittrunking-material.component.scss',
 })
 export class CableConduittrunkingMaterialComponent {

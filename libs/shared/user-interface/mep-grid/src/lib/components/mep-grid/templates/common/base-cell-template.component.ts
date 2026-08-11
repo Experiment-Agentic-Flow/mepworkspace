@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import dxDataGrid, { Column } from 'devextreme/ui/data_grid';
 import { MEPExtensionMethods } from '../../extensions/extension-methods';
 
 @Component({
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export abstract class BaseCellTemplateComponent {

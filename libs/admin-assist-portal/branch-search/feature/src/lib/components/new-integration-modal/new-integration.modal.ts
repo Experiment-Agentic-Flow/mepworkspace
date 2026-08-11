@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import {
   CompanySummary,
   CreateIntegration,
@@ -15,6 +15,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
   selector: 'mep-new-integration-modal',
   templateUrl: './new-integration.modal.html',
   styleUrl: './new-integration.modal.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class NewIntegrationModal implements OnInit, OnDestroy {

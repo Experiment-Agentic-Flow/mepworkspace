@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { NgClass } from '@angular/common';
 import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
@@ -8,6 +8,7 @@ import { BreadcrumbItem } from './breadcrumb-item';
   selector: 'breadcrumb',
   templateUrl: './breadcrumb.component.html',
   styleUrls: ['./breadcrumb.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass, ClickOnEnterOrSpaceDirective],
 })
 export class BreadcrumbComponent {

@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { EarthFaultDisconnectionLimitComponent } from 'libs/electricaldomain/common/components/earth-fault-disconnection-limit/src/lib/earth-fault-disconnection-limit/earth-fault-disconnection-limit.component';
 import {
@@ -17,6 +17,7 @@ import {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [EarthFaultDisconnectionLimitComponent],
   templateUrl: './load-earth-fault-disconnection-limit.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: [
     './load-earth-fault-disconnection-limit.component.scss',
     '../../../../../../common/styles/common.styles.scss',

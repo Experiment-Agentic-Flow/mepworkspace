@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  effect,
   forwardRef,
   inject,
   input,
@@ -80,6 +81,8 @@ export class FabuiModusWcSwitch implements ControlValueAccessor {
   name = input<string | undefined>(undefined);
   required = input(false);
   size = input<ModusSize | 'xs' | undefined>(undefined);
+  /** Sets the initial/controlled value of the switch when not using a form control. */
+  value = input<boolean | undefined>(undefined);
 
   // ---- Angular wrapper label/feedback (uses FabuiModusWcLabel / FabuiModusWcFeedback) ----
   /** Renders a `<fabui-modus-wc-label>` inline beside the switch. */
@@ -97,6 +100,16 @@ export class FabuiModusWcSwitch implements ControlValueAccessor {
 
   private readonly cdr = inject(ChangeDetectorRef);
   private onChange: (value: boolean) => void = () => undefined;
+  constructor() {
+    effect(() => {
+      const v = this.value();
+      if (v !== undefined) {
+        this.currentValue = v;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
   private onTouched: () => void = () => undefined;
 
   // ---- ControlValueAccessor ----

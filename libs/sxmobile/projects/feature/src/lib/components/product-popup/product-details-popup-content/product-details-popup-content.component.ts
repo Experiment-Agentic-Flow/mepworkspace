@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { EMPTY_DETAILS_DASH } from '../../../assets/constants/product-info.contstans';
 
@@ -6,6 +6,7 @@ import { EMPTY_DETAILS_DASH } from '../../../assets/constants/product-info.conts
   selector: 'mep-product-details-popup-content',
   templateUrl: './product-details-popup-content.component.html',
   styleUrl: './product-details-popup-content.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ProductDetailsPopupContentComponent {

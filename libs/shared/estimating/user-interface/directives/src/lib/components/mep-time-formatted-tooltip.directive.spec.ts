@@ -1,6 +1,6 @@
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component, ElementRef, provideZoneChangeDetection } from '@angular/core';
+import { Component, ElementRef, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { MEPTimeFormattedTooltipDirective } from './mep-time-formatted-tooltip.directive';
 import { ValueToTimeConverter } from '../services/value-to-time-converter';
 import { By } from '@angular/platform-browser';
@@ -18,6 +18,8 @@ import { MockService } from 'ng-mocks';
       Test Content
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class TestHostComponent {

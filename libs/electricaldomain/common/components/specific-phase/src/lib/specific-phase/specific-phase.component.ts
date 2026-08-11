@@ -1,4 +1,12 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, Output, Signal } from '@angular/core';
+import {
+  CUSTOM_ELEMENTS_SCHEMA,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  Signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 import { MatChipsModule } from '@angular/material/chips';
 import { SelectionOption, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -11,6 +19,7 @@ import { componentSpecificLoader } from 'libs/electricaldomain/common/components
   templateUrl: './specific-phase.component.html',
   styleUrl: './specific-phase.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     provideTranslocoScope({
       scope: 'common',

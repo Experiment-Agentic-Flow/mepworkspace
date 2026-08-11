@@ -1,0 +1,69 @@
+<div class="workshop-list-sandbox">
+  <header class="workshop-list-sandbox__header">
+    <h1 class="workshop-list-sandbox__title">Workshop list — header preview</h1>
+    <p class="workshop-list-sandbox__subtitle">
+      Ported from fabui-design's Shop Structure page: inline rename (Save/Cancel), the active toggle, and the
+      rename/delete icon actions. Try renaming, toggling active state, or deleting a row.
+    </p>
+
+    <div class="workshop-list-sandbox__scenarios" role="group" aria-label="Fixture scenario">
+      <modus-wc-button
+        variant="filled"
+        [color]="scenario() === 'typical' ? 'primary' : 'tertiary'"
+        size="sm"
+        (buttonClick)="setScenario('typical')"
+      >
+        Typical
+      </modus-wc-button>
+      <modus-wc-button
+        variant="filled"
+        [color]="scenario() === 'empty' ? 'primary' : 'tertiary'"
+        size="sm"
+        (buttonClick)="setScenario('empty')"
+      >
+        Empty
+      </modus-wc-button>
+      <modus-wc-button
+        variant="filled"
+        [color]="scenario() === 'edge-case' ? 'primary' : 'tertiary'"
+        size="sm"
+        (buttonClick)="setScenario('edge-case')"
+      >
+        Edge case
+      </modus-wc-button>
+    </div>
+  </header>
+
+  @if (port.workshops().length === 0) {
+    <div class="workshop-list-sandbox__empty">
+      <modus-wc-icon decorative name="warehouse" size="lg"></modus-wc-icon>
+      <p>No workshops configured.</p>
+    </div>
+  } @else {
+    <ul class="workshop-list-sandbox__list">
+      @for (workshop of port.workshops(); track workshop.id) {
+        <li class="workshop-list-sandbox__item">
+          <fabui-workshop-list-item-header
+            [workshop]="workshop"
+            [editing]="editingId() === workshop.id"
+            [draftName]="editingId() === workshop.id ? draftName() : ''"
+            (editStart)="onEditStart(workshop.id, workshop.name)"
+            (draftNameChange)="draftName.set($event)"
+            (renameCommit)="onRenameCommit(workshop.id)"
+            (renameCancel)="onRenameCancel()"
+            (activeToggle)="port.toggleActive(workshop.id, $event)"
+            (deleteWorkshop)="onDeleteRequested(workshop.id)"
+          />
+        </li>
+      }
+    </ul>
+  }
+
+  <fabui-workshop-delete-confirm-modal
+    [isOpen]="pendingDeleteWorkshop() !== null"
+    [workshopName]="pendingDeleteWorkshop()?.name ?? ''"
+    [workAreaCount]="pendingDeleteWorkshop()?.workAreaCount ?? 0"
+    (delete)="onDeleteConfirm()"
+    (cancel)="onDeleteCancel()"
+  />
+</div>

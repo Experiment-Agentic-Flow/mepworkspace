@@ -885,4 +885,106 @@ describe('FileProcessing Selectors', () => {
       expect(result).toEqual(mockUsers);
     });
   });
+
+  describe('selectFormulaValidation', () => {
+    it('should return initial formula validation state', () => {
+      const result = FileProcessingSelectors.selectFormulaValidation(state);
+
+      expect(result).toEqual({
+        isValidating: false,
+        isValid: false,
+        errorMessage: null,
+      });
+    });
+
+    it('should return formula validation state when populated', () => {
+      const formulaValidation = {
+        isValidating: true,
+        isValid: false,
+        errorMessage: null,
+      };
+      const stateWithValidation: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, formulaValidation },
+      };
+
+      const result = FileProcessingSelectors.selectFormulaValidation(stateWithValidation);
+
+      expect(result).toEqual(formulaValidation);
+    });
+  });
+
+  describe('selectIsFormulaValidating', () => {
+    it('should return false initially', () => {
+      const result = FileProcessingSelectors.selectIsFormulaValidating(state);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return true when validating', () => {
+      const stateValidating: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          formulaValidation: {
+            isValidating: true,
+            isValid: false,
+            errorMessage: null,
+          },
+        },
+      };
+
+      const result = FileProcessingSelectors.selectIsFormulaValidating(stateValidating);
+
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('selectIsFormulaValid', () => {
+    it('should return false initially', () => {
+      const result = FileProcessingSelectors.selectIsFormulaValid(state);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return true when formula is valid', () => {
+      const stateValid: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          formulaValidation: {
+            isValidating: false,
+            isValid: true,
+            errorMessage: null,
+          },
+        },
+      };
+
+      const result = FileProcessingSelectors.selectIsFormulaValid(stateValid);
+
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('selectFormulaValidationError', () => {
+    it('should return null initially', () => {
+      const result = FileProcessingSelectors.selectFormulaValidationError(state);
+
+      expect(result).toBeNull();
+    });
+
+    it('should return error message when validation failed', () => {
+      const stateWithError: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          formulaValidation: {
+            isValidating: false,
+            isValid: false,
+            errorMessage: 'Invalid formula syntax',
+          },
+        },
+      };
+
+      const result = FileProcessingSelectors.selectFormulaValidationError(stateWithError);
+
+      expect(result).toBe('Invalid formula syntax');
+    });
+  });
 });

@@ -1,4 +1,13 @@
-import { Component, Input, Output, EventEmitter, OnInit, AfterViewChecked, ViewChild } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnInit,
+  AfterViewChecked,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 import { LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
@@ -51,6 +60,7 @@ import { CostTypeIconUtils } from './cost-type-icon-utils';
   selector: 'items-container',
   templateUrl: './ItemsContainerComponent.html',
   styleUrls: ['./ItemsContainerComponent.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ItemsContainerComponent implements OnInit, AfterViewChecked {

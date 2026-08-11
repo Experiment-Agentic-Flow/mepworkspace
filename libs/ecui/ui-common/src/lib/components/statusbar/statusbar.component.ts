@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ViewColumnInfo } from '../../view/view-column-info';
 import { FieldPath, FormatParse } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
@@ -8,6 +8,7 @@ import { NgClass } from '@angular/common';
   selector: 'statusbar',
   templateUrl: './statusbar.component.html',
   styleUrls: ['statusbar.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass],
 })
 export class StatusBarComponent {

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -9,6 +9,7 @@ import { FormGroup } from '@angular/forms';
   selector: 'mep-wbs-select',
   imports: [TranslocoModule, WbsTagSelectComponent],
   templateUrl: './wbs-select.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './wbs-select.component.scss',
 })
 export class WbsSelectComponent {

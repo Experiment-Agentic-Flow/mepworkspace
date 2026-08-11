@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -8,6 +8,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
   selector: 'mep-rename-drawing',
   templateUrl: './rename-drawing.component.html',
   styleUrls: ['./rename-drawing.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class RenameDrawingComponent implements AfterViewInit {

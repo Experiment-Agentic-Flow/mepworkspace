@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, Signal } from '@angular/core';
+import { Component, Input, OnInit, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { filter, map, startWith } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { FormArray, FormBuilder, FormControlStatus, FormGroup } from '@angular/forms';
@@ -12,6 +12,7 @@ import { FeatureFlags } from '../../../../../hvac-flags';
   templateUrl: './hvac-dimensions-tab.component.html',
   styleUrls: ['./hvac-dimensions-tab.component.scss'],
   providers: [FieldsService],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class HvacDimensionsTabComponent implements OnInit {

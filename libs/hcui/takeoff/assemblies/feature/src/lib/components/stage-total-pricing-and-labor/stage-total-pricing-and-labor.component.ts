@@ -1,5 +1,5 @@
 import { getCurrencySymbol } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import {
   SharedUserInterfaceMepGridModule,
@@ -16,6 +16,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   templateUrl: './stage-total-pricing-and-labor.component.html',
   styleUrls: ['./stage-total-pricing-and-labor.component.scss'],
   providers: [AssemblyTotalPricingAndLaborGridColumnDefinition],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SharedUserInterfaceMepGridModule, TranslocoModule],
 })
 export class StageTotalPricingAndLaborComponent {

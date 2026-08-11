@@ -9,6 +9,7 @@ import {
   OnDestroy,
   SimpleChanges,
   OnChanges,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { WbsAttribute } from '../models/wbs-attribute';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
@@ -23,6 +24,7 @@ import { Breadcrumb } from './breadcrumb';
   selector: 'wbs-attribute',
   templateUrl: './attribute.component.html',
   styleUrls: ['./attribute.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AttributeComponent implements OnInit, OnChanges, OnDestroy {

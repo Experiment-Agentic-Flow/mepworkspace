@@ -1,5 +1,14 @@
 // TODO: Move to common if shared w/ others
-import { Component, Input, Output, EventEmitter, SimpleChanges, ViewChild, OnChanges } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  SimpleChanges,
+  ViewChild,
+  OnChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { ChipItem, BaseChipConfig } from '../chip/chip-config';
 import { ChipSelectionLogic, ChipSelection } from '../chip/chip-selection';
@@ -22,6 +31,7 @@ import { SecondaryButtonComponent } from '../buttons/secondary-button/secondary-
   selector: 'chip-panel',
   templateUrl: './chip-panel.component.html',
   styleUrls: ['./chip-panel.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ExpandoRowComponent, SecondaryButtonComponent, ChipComponent],
 })
 export class ChipPanelComponent implements OnChanges {

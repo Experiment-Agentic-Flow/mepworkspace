@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Represents a header for a section of a page.
@@ -15,6 +15,7 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'section-header',
   templateUrl: './section-header.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./section-header.component.css'],
 })
 export class SectionHeaderComponent {}

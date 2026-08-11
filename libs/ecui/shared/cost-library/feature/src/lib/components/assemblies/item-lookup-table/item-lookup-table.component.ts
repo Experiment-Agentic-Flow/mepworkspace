@@ -226,6 +226,14 @@ export class ItemLookupTableComponent implements OnDestroy, OnChanges, AfterView
     afterNextRender(() => this.initializeGridInteractions());
   }
 
+  calculateGridHeight(): string {
+    const gridDiv = document.getElementById('gridDiv');
+    const divRect = gridDiv.getBoundingClientRect();
+    const clientRect = document.documentElement.getBoundingClientRect();
+    const height = clientRect.bottom - divRect.top - 18;
+    return height + 'px';
+  }
+
   // Wires up the spreadsheet context menu and seeds selection-derived state.
   // Invoked from afterNextRender so it runs after the grid child exists.
   private initializeGridInteractions(): void {

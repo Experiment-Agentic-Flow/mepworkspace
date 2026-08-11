@@ -1,0 +1,62 @@
+<modus-wc-dropdown-menu
+  *transloco="let t; prefix: 'projects.viewer3d'"
+  [customClass]="'settings-dropdown'"
+  [buttonColor]="'tertiary'"
+  [buttonShape]="'square'"
+  [buttonSize]="'sm'"
+  [buttonVariant]="'borderless'"
+  [menuBordered]="true"
+  [menuOffset]="2"
+  [menuPlacement]="'bottom-start'"
+  [menuSize]="'sm'"
+  [menuVisible]="false"
+  (click)="$event.stopPropagation()"
+>
+  <div slot="button">
+    <modus-wc-icon [name]="'settings'" [size]="'md'" [variant]="'outlined'"></modus-wc-icon>
+  </div>
+
+  <div slot="menu" class="settings-menu">
+    <div class="settings-menu__layout">
+      <div class="settings-menu__header">
+        <modus-wc-icon [name]="'settings'" [size]="'xs'" [variant]="'outlined'"></modus-wc-icon>
+        <span class="settings-menu__header-text">{{ t('modeSettings.title') }}</span>
+      </div>
+      <div class="settings-menu__content">
+        <div class="settings-menu__row">
+          <div class="settings-menu__label">{{ t('modeSettings.colorize') }}</div>
+          <div class="settings-menu__controls">
+            <fabui-modus-wc-switch [size]="'sm'" [value]="true"></fabui-modus-wc-switch>
+          </div>
+        </div>
+        <div class="settings-menu__row">
+          <div class="settings-menu__label">{{ t('modeSettings.tags') }}</div>
+          <div class="settings-menu__controls">
+            <fabui-modus-wc-switch [size]="'sm'"></fabui-modus-wc-switch>
+          </div>
+        </div>
+        <div class="settings-menu__row">
+          <div class="settings-menu__label">{{ t('modeSettings.selectBy') }}</div>
+          <div class="settings-menu__controls">
+            <modus-wc-button-group
+              [variant]="'outlined'"
+              [orientation]="'horizontal'"
+              [selectionType]="'single'"
+              [color]="'primary'"
+            >
+              <modus-wc-button [size]="'sm'" [color]="'primary'" [variant]="'outlined'">{{
+                t('modeSettings.assemblies')
+              }}</modus-wc-button>
+              <modus-wc-button [size]="'sm'" [color]="'primary'" [variant]="'outlined'">{{
+                t('modeSettings.wps')
+              }}</modus-wc-button>
+              <modus-wc-button [size]="'sm'" [color]="'primary'" [variant]="'outlined'">{{
+                t('modeSettings.parts')
+              }}</modus-wc-button>
+            </modus-wc-button-group>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</modus-wc-dropdown-menu>

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, AfterViewChecked, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewChecked, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { FieldPath, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
@@ -32,6 +32,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'twineworkspace-keyquantitytypetable',
   templateUrl: './keyquantitytype-table.component.html',
   styleUrls: ['./keyquantitytype-table.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, ComboTitleComponent, TableComponent, SpinnerComponent],
 })
 export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterViewChecked {

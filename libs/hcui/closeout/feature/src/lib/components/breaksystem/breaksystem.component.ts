@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { map, takeWhile } from 'rxjs/operators';
@@ -13,6 +13,7 @@ import { Breakdown, BreakdownPayloadModel, NewSystemBreakdownViewModel } from '@
   selector: 'mep-breaksystem',
   templateUrl: './breaksystem.component.html',
   styleUrls: ['./breaksystem.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class BreaksystemComponent implements OnInit, OnDestroy {

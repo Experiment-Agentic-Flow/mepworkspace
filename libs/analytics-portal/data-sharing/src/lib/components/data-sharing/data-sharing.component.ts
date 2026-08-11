@@ -1,4 +1,13 @@
-import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Inject,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { switchMap } from 'rxjs/operators';
 import { Subscription, lastValueFrom } from 'rxjs';
 import { DataSharingConfig } from '../../config/data-sharing-config';
@@ -8,6 +17,7 @@ import { ProfilesService } from '../../services/profiles.service';
   selector: 'mep-data-sharing',
   templateUrl: './data-sharing.component.html',
   styleUrls: ['./data-sharing.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DataSharingComponent implements OnInit, OnDestroy {

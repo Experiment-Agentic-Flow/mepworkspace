@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ElementRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { JQueryEventToDomEventDirective } from '@hcworkspace/ecui/utils-common';
 import { BlurBranchDirective } from '@hcworkspace/ecui/utils-common';
@@ -17,6 +17,7 @@ import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
     './simple-text-input-with-auto-suggest-options.component.css',
     '../../textinput/text-input-error/textinput-error.component.css',
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     JQueryEventToDomEventDirective,
     BlurBranchDirective,

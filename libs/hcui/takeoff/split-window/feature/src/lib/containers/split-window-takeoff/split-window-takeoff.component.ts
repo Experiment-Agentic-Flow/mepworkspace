@@ -1,4 +1,13 @@
-import { Component, DestroyRef, OnDestroy, OnInit, computed, effect, inject } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  OnDestroy,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
@@ -27,6 +36,7 @@ import {
   selector: 'mep-split-window-takeoff',
   templateUrl: './split-window-takeoff.component.html',
   styleUrls: ['./split-window-takeoff.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {

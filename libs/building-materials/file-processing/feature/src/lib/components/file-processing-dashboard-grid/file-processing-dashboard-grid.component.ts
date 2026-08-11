@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, input, output, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   DxDataGridComponent,
@@ -52,6 +52,7 @@ import { ModusWcIcon, ModusWcTooltip, ModusWcButton } from '@trimble-oss/moduswe
     ModusWcButton,
   ],
   templateUrl: './file-processing-dashboard-grid.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./file-processing-dashboard-grid.component.scss'],
 })
 export class FileProcessingDashboardGridComponent {
@@ -59,6 +60,7 @@ export class FileProcessingDashboardGridComponent {
   readonly fileJobStatusIcon = FILE_JOB_STATUS_ICON;
   readonly FileJobStatus = FileJobStatus;
   readonly unassignedLabel = UNASSIGNED_LABEL;
+  readonly unassignedUserId = UNASSIGNED_USER_ID;
 
   readonly fileJobPriorityIcon = FILE_JOB_PRIORITY_ICON;
   readonly FileJobPriority = FileJobPriority;
@@ -76,13 +78,17 @@ export class FileProcessingDashboardGridComponent {
 
   readonly files = input<FileJob[]>([]);
   readonly users = input<User[]>([]);
-  readonly assigneeOptions = computed(() => [null as User | null, ...this.users()]);
+  private readonly enrichedUsers = computed(() =>
+    this.users().map((u) => ({ ...u, fullName: `${u.firstName} ${u.lastName}` }))
+  );
+  readonly assigneeOptions = computed(() => [UNASSIGNED_USER_ID, ...this.enrichedUsers()]);
   readonly metadataChange = output<{ fileId: string; changes: Partial<FileMetadata> }>();
   readonly downloadFile = output<string>();
 
   private readonly dataGrid = viewChild<DxDataGridComponent>('dataGrid');
   private readonly router = inject(Router);
   private resettingCountries = false;
+  private resettingAssignee = false;
 
   private readonly allGroupKeys = computed(() => [...new Set(this.files().map((f) => f.manufacturerName))]);
 
@@ -132,22 +138,38 @@ export class FileProcessingDashboardGridComponent {
   }
 
   onAssigneeChange(file: FileJob, e: ValueChangedEvent): void {
+    if (this.resettingAssignee) {
+      return;
+    }
+
     if (!e.event) {
       return;
     }
 
-    const prevId = e.previousValue?.userId ?? null;
-    const nextId = e.value?.userId ?? null;
+    if (e.value == null || (typeof e.value === 'string' && e.value !== UNASSIGNED_USER_ID)) {
+      this.resettingAssignee = true;
+      e.component.option('value', e.previousValue);
+      this.resettingAssignee = false;
+      return;
+    }
+
+    const toId = (v: User | string): string => (typeof v === 'string' ? v : (v?.userId ?? UNASSIGNED_USER_ID));
+
+    const prevId = toId(e.previousValue);
+    const nextId = toId(e.value);
     if (prevId === nextId) {
       return;
     }
     this.metadataChange.emit({
       fileId: file.fileId,
-      changes: { assignedToUserId: nextId ?? UNASSIGNED_USER_ID },
+      changes: { assignedToUserId: nextId },
     });
   }
 
   getUserDisplayName(user: User | string | null): string {
+    if (user === UNASSIGNED_USER_ID) {
+      return UNASSIGNED_LABEL;
+    }
     if (typeof user === 'string') {
       return user;
     }
@@ -158,12 +180,12 @@ export class FileProcessingDashboardGridComponent {
     if (!fullName) {
       return null;
     }
-    return this.users().find((u) => `${u.firstName} ${u.lastName}` === fullName) ?? null;
+    return this.enrichedUsers().find((u) => u.fullName === fullName) ?? null;
   }
 
-  getAssigneeValue(cellValue: string): User | string | null {
+  getAssigneeValue(cellValue: string | null): User | string {
     if (!cellValue) {
-      return null;
+      return UNASSIGNED_USER_ID;
     }
     return this.getUserByName(cellValue) ?? cellValue;
   }

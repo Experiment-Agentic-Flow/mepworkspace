@@ -81,6 +81,19 @@ const localStorageSyncKeys = [
 ];
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
+  // Tracks the state passed into the sync callback for the *current* invocation so
+  // `syncCondition` never compares against a stale, construction-time-only closure value.
+  let previousState: State<AppState>;
+
+  // Construct the localStorageSync-wrapped reducer exactly once and reuse it for every
+  // subsequent action, instead of rebuilding it (and re-reading localStorage) per dispatch.
+  const syncedReducer = localStorageSync({
+    keys: localStorageSyncKeys,
+    rehydrate: true,
+    removeOnUndefined: true,
+    syncCondition: (nextState) => featureKeys.some((key) => nextState[key] !== previousState?.[key]),
+  })(reducer);
+
   return (state: State<AppState>, action: any) => {
     if (action.type === STORAGE && featureKeys.includes(action.payload)) {
       // https://www.npmjs.com/package/ngrx-store-localstorage/v/9.0.0
@@ -102,19 +115,17 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       return reducer(state, action);
     }
 
-    return localStorageSync({
-      keys: localStorageSyncKeys,
-      rehydrate: true,
-      removeOnUndefined: true,
-      syncCondition: (nextState) => featureKeys.some((key) => nextState[key] !== state[key]),
-    })(reducer)(state, action);
+    previousState = state;
+    return syncedReducer(state, action);
   };
 }
 
 export function clearState(reducer) {
   return function (state, action) {
     if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN) {
-      featureKeys.forEach((key) => (state[key] = undefined));
+      const clearedState = { ...state };
+      featureKeys.forEach((key) => (clearedState[key] = undefined));
+      return reducer(clearedState, action);
     }
     return reducer(state, action);
   };

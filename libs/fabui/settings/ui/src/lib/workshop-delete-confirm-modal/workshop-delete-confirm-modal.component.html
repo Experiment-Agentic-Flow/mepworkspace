@@ -1,0 +1,30 @@
+<fabui-modus-wc-modal
+  position="center"
+  modalId="workshop-delete-confirm-modal"
+  [fullscreen]="false"
+  [visible]="isOpen()"
+  backdrop="static"
+  (modalClose)="onModalClose()"
+>
+  <div slot="header">
+    <h2 class="workshop-delete-confirm-modal__title">Delete Shop</h2>
+  </div>
+
+  <div slot="content" class="workshop-delete-confirm-modal__body">
+    <p>
+      Deleting <strong>{{ workshopName() }}</strong> will also remove {{ workAreaCount() }}
+      {{ workAreaCount() === 1 ? 'work area' : 'work areas' }}, along with their workflows, routing rules, and
+      checkpoint exceptions.
+    </p>
+    <p class="workshop-delete-confirm-modal__warning">This cannot be undone.</p>
+  </div>
+
+  <div slot="footer" class="workshop-delete-confirm-modal__actions">
+    <modus-wc-button size="md" variant="outlined" color="secondary" (buttonClick)="cancel.emit()">
+      <span>Cancel</span>
+    </modus-wc-button>
+    <modus-wc-button size="md" variant="filled" color="danger" (buttonClick)="delete.emit()">
+      <span>Delete</span>
+    </modus-wc-button>
+  </div>
+</fabui-modus-wc-modal>

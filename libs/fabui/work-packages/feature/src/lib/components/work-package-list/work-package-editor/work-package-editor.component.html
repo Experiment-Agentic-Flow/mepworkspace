@@ -6,6 +6,7 @@
           [projectId]="projectId()"
           [projectName]="projectName()"
           [disabled]="fetchingDefaults()"
+          [readOnly]="projectLocked()"
           (valueChange)="onProjectChange($event)"
           (validityChange)="onProjectValidityChange($event)"
           (touched)="markDirty()"

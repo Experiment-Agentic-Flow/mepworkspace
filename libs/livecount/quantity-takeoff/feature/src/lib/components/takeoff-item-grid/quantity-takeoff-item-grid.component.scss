@@ -4,6 +4,10 @@
   height: 100%;
 }
 
+::ng-deep .merge-properties-conflict-dialog .dx-popup-content {
+  padding: 0 20px;
+}
+
 :host ::ng-deep #takeoffItemGrid {
   --command-select-width: 32px;
   --command-expand-width: 32px;

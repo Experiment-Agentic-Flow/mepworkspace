@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, ActivatedRouteSnapshot, RouterModule } from '@angular/router';
 import { DeviceComponent } from 'electricaldomain/common/components/device';
@@ -26,6 +26,7 @@ export const providerUiConfig: ProviderUiConfig[] = supportedClientCfgs.map<Prov
   standalone: true, //Remove after Angular 20 update.
   selector: 'testcomphide',
   imports: [UiconfigDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<div *uiconfig="value">content</div>`,
 })
 class TestComponentHide {

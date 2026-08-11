@@ -590,4 +590,50 @@ describe('QuantityTakeoffManagerFacade', () => {
       });
     });
   });
+
+  describe('mergeTakeoffItems', () => {
+    it('should dispatch mergeTakeoffItems action with the given payload', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const payload = {
+        description: 'Parent 1',
+        itemType: 'wall',
+      } as const;
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.mergeTakeoffItems(payload);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.mergeTakeoffItems({ payload }));
+    });
+  });
+
+  describe('mergeTakeoffItemsResponse$', () => {
+    it('should emit isSuccess true when mergeTakeoffItemsSuccess action is dispatched', (done) => {
+      facade = TestBed.inject(QuantityTakeoffManagerFacade);
+      const action = QuantityTakeoffManagerAction.mergeTakeoffItemsSuccess({
+        mergedItem: { id: 'merged-1', estimateId: 'est1' } as any,
+      });
+
+      facade.mergeTakeoffItemsResponse$.subscribe((response) => {
+        expect(response).toEqual({ isSuccess: true });
+        done();
+      });
+
+      actions$.next(action);
+    });
+
+    it('should emit isSuccess false when mergeTakeoffItemsFailure action is dispatched', (done) => {
+      facade = TestBed.inject(QuantityTakeoffManagerFacade);
+      const action = QuantityTakeoffManagerAction.mergeTakeoffItemsFailure({
+        error: new Error('Merge failed'),
+      });
+
+      facade.mergeTakeoffItemsResponse$.subscribe((response) => {
+        expect(response).toEqual({ isSuccess: false });
+        done();
+      });
+
+      actions$.next(action);
+    });
+  });
 });

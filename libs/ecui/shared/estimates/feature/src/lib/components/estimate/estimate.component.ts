@@ -12,6 +12,7 @@ import {
   signal,
   computed,
   inject,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { cloneDeep } from 'lodash';
@@ -239,6 +240,7 @@ export enum PtbItemNames {
   selector: 'twine-estimate',
   templateUrl: './estimate.component.html',
   styleUrls: ['./estimate.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked {

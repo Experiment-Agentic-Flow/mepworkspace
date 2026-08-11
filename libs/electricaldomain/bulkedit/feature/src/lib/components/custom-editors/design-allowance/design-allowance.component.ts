@@ -1,5 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, input, inject, CUSTOM_ELEMENTS_SCHEMA, effect, signal, computed } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  input,
+  inject,
+  CUSTOM_ELEMENTS_SCHEMA,
+  effect,
+  signal,
+  computed,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
@@ -36,6 +46,7 @@ defineCustomElements();
 
   templateUrl: './design-allowance.component.html',
   styleUrl: './design-allowance.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CustomDesignAllowanceEditorComponent implements OnInit {

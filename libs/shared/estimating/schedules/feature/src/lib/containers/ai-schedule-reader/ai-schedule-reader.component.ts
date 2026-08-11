@@ -1,4 +1,4 @@
-import { Component, effect, EventEmitter, Input, Output } from '@angular/core';
+import { Component, effect, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
@@ -37,6 +37,7 @@ import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-ta
   ],
   templateUrl: './ai-schedule-reader.component.html',
   styleUrls: ['./ai-schedule-reader.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class AiScheduleReaderComponent {

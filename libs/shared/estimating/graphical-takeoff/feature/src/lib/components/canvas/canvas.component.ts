@@ -10,6 +10,7 @@ import {
   OnDestroy,
   OnInit,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -37,6 +38,7 @@ import { Logger } from '@hcworkspace/shared/utilities/logger';
   selector: 'mep-canvas',
   templateUrl: './canvas.component.html',
   styleUrls: ['./canvas.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CanvasComponent implements OnInit, AfterViewInit, OnDestroy {

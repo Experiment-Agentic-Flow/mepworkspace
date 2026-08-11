@@ -1,4 +1,13 @@
-import { Component, Output, EventEmitter, ViewChild, ElementRef, Input, AfterViewChecked } from '@angular/core';
+import {
+  Component,
+  Output,
+  EventEmitter,
+  ViewChild,
+  ElementRef,
+  Input,
+  AfterViewChecked,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 import { ClickOnEnterOrSpaceDirective, DisplayCategory, FocusHelper } from '@hcworkspace/ecui/utils-common';
 import { InsertColumnManager } from './insert-column-manager';
@@ -17,6 +26,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
   selector: 'twineworkspace-insert-column',
   templateUrl: './insert-column.component.html',
   styleUrls: ['./insert-column.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslocoDirective,
     PrimaryButtonComponent,

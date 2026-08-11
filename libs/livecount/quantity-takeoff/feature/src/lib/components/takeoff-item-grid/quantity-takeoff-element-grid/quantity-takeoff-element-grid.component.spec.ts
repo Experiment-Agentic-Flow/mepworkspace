@@ -759,7 +759,7 @@ describe('TakeoffElementGridComponent', () => {
       component.parentId = 'parent-1';
 
       component.gridOptions.onContentReady({} as any); // initializes grid + schedules pending selection
-      tick(16); // Flush requestAnimationFrame
+      tick(16); // Flush deferred render work
 
       expect(component.elementGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(['elem-1'], false);
     }));
@@ -825,7 +825,7 @@ describe('TakeoffElementGridComponent', () => {
         component['isParentSelected'].set(true);
 
         component.gridOptions.onContentReady({} as any); // initializes + schedules pending selection
-        tick(16); // Flush requestAnimationFrame
+        tick(16); // Flush deferred render work
 
         expect(component.elementGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
         // selectRows should NOT be called — selectAll covers everything
@@ -928,7 +928,7 @@ describe('TakeoffElementGridComponent', () => {
       };
 
       component.ngOnChanges(changes);
-      tick(16); // Flush requestAnimationFrame
+      tick(16); // Flush deferred render work
 
       expect(component.elementGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
     }));
@@ -1293,6 +1293,43 @@ describe('TakeoffElementGridComponent', () => {
       );
       consoleSpy.mockRestore();
     });
+
+    it('should deselect this grid directly instead of dispatching the global clearRowsSelection action', async () => {
+      const quantityTakeoffGridsCoordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
+      const addElementToGridSubject = new Subject<string>();
+      quantityTakeoffGridsCoordinatorService.addElementToGrid$ = addElementToGridSubject.asObservable();
+      createComponent();
+
+      component.parentId = 'parent-1';
+      const deselectAllSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'deselectAll');
+
+      addElementToGridSubject.next('parent-1');
+      await fixture.whenStable();
+
+      expect(deselectAllSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should clear this item selection in the facade and uncheck the parent item, regardless of isGridInitialized', async () => {
+      // Regression test: this must not depend on the onSelectionChanged cascade, since that
+      // handler is gated by isGridInitialized() and can miss the update right after the parent
+      // row was expanded in the same click that triggered Add.
+      const quantityTakeoffGridsCoordinatorService = TestBed.inject(QuantityTakeoffGridsCoordinatorService);
+      const addElementToGridSubject = new Subject<string>();
+      quantityTakeoffGridsCoordinatorService.addElementToGrid$ = addElementToGridSubject.asObservable();
+      createComponent();
+
+      component.parentId = 'parent-1';
+      component['isGridInitialized'].set(false);
+      component['isParentSelected'].set(true);
+      const parentSelectedSpy = jest.spyOn(component.parentSelected, 'emit');
+
+      addElementToGridSubject.next('parent-1');
+      await fixture.whenStable();
+
+      expect(takeoffManagerFacade.rowsSelected).toHaveBeenCalledWith([], 'parent-1');
+      expect(component['isParentSelected']()).toBe(false);
+      expect(parentSelectedSpy).toHaveBeenCalledWith({ itemId: 'parent-1', isSelected: false });
+    });
   });
 
   describe('itemGridExpanded$', () => {
@@ -1383,7 +1420,7 @@ describe('TakeoffElementGridComponent', () => {
       component['isGridInitialized'].set(true);
 
       itemGridExpandedSubject.next('parent-1'); // re-expand → calls applyGridStateAndSelection
-      tick(16); // Flush requestAnimationFrame (typically ~16ms)
+      tick(16); // Flush deferred render work
 
       expect(component.elementGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
     }));
@@ -1398,7 +1435,7 @@ describe('TakeoffElementGridComponent', () => {
       component['isGridInitialized'].set(true);
 
       itemGridExpandedSubject.next('parent-1');
-      tick(16); // Flush requestAnimationFrame
+      tick(16); // Flush deferred render work
 
       expect(component.elementGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(['elem-1'], false);
     }));

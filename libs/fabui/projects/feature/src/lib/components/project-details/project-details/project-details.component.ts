@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, input, output, computed, signal, effect } from '@angular/core';
+import { Component, inject, input, output, computed, signal, effect, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterModule, UrlTree } from '@angular/router';
 import { Project } from '@hcworkspace/fabui/projects/models';
 import { ProjectModelsListComponent } from '@hcworkspace/fabui/project-models/feature';
@@ -33,6 +33,7 @@ import { WorkPackagesTabComponent } from './work-packages-tab.component/work-pac
     },
   ],
   templateUrl: './project-details.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./project-details.component.scss'],
 })
 export class ProjectDetailsComponent {

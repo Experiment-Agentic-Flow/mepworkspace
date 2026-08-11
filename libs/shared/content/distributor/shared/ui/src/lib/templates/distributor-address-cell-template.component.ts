@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 @Component({
@@ -13,6 +13,7 @@ import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-addre
       {{ getDistributorAddress(cell.data.address ?? cell.data.distributor.civicAddress) }}
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DistributorAddressCellTemplateComponent implements OnInit {

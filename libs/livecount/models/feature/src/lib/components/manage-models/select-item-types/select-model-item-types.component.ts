@@ -1,4 +1,12 @@
-import { Component, effect, EventEmitter, Output, signal, WritableSignal } from '@angular/core';
+import {
+  Component,
+  effect,
+  EventEmitter,
+  Output,
+  signal,
+  WritableSignal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   getItemTypesByIndustry,
@@ -14,6 +22,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
   standalone: true,
   templateUrl: './select-model-item-types.component.html',
   styleUrls: ['./select-model-item-types.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule, TranslocoDirective],
 })
 export class SelectModelItemTypesComponent {

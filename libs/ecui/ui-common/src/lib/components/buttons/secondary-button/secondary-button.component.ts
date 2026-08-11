@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { TextButton } from '../text-button/text-button';
 import { NgClass } from '@angular/common';
 
@@ -7,6 +7,7 @@ import { NgClass } from '@angular/common';
   selector: 'secondary-button',
   templateUrl: './secondary-button.component.html',
   styleUrls: ['./../text-button/text-button.css', './secondary-button.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass],
 })
 export class SecondaryButtonComponent extends TextButton {

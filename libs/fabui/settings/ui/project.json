@@ -1,0 +1,24 @@
+{
+  "name": "fabui-settings-ui",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui/settings/ui/src",
+  "prefix": "fabui",
+  "tags": ["type:ui", "domain:fabui", "scope:fabui-settings"],
+  "projectType": "library",
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui/settings/ui/jest.config.ts",
+        "tsConfig": "libs/fabui/settings/ui/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-settings-ui"]
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": ["libs/fabui/settings/ui/**/*.ts", "libs/fabui/settings/ui/**/*.html"]
+      }
+    }
+  }
+}

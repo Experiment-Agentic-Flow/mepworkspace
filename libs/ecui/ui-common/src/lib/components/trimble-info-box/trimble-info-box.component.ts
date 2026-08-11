@@ -1,4 +1,4 @@
-import { Component, Input, EventEmitter, Output } from '@angular/core';
+import { Component, Input, EventEmitter, Output, ChangeDetectionStrategy } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { NgClass, AsyncPipe } from '@angular/common';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -8,6 +8,7 @@ import { RouterLink } from '@angular/router';
   selector: 'trimble-info-box',
   templateUrl: './trimble-info-box.component.html',
   styleUrls: ['./trimble-info-box.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass, TranslocoDirective, RouterLink, AsyncPipe],
 })
 export class TrimbleInfoBoxComponent {

@@ -19,12 +19,14 @@ export class AssembliesTakeoffApiService implements AssembliesTakeoffApi {
     return this.assemblyTakeoffService.getAssembly(estimateId, lineId);
   }
 
-  calculateLengthCountAssemblyPriceLabor(
+  calculateAssembly(
+    estimateId: string,
     assemblyLength: number,
     assemblyCount: number,
     assemblyItems: any[]
   ): Observable<AssemblyPriceLabor> {
-    return this.assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor(
+    return this.assemblyTakeoffService.calculateAssembly(
+      estimateId,
       assemblyLength,
       assemblyCount,
       assemblyItems

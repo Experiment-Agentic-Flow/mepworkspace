@@ -1,7 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ResultsGridColumnFilterComponent } from './result-grid-column-filter.component';
 import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
-import { Component, EventEmitter, Input, Output, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  NO_ERRORS_SCHEMA,
+  provideZoneChangeDetection,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { SimpleChange } from '@angular/core';
 import { Position } from 'devextreme/common';
@@ -19,6 +27,7 @@ jest.mock('guid-typescript', () => ({
 @Component({
   selector: 'dx-popup',
   template: '<ng-content></ng-content>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class MockDxPopupComponent {
@@ -39,6 +48,7 @@ class MockDxPopupComponent {
 @Component({
   selector: 'dx-list',
   template: '<ng-content></ng-content>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class MockDxListComponent {
@@ -62,6 +72,7 @@ class MockDxListComponent {
 @Component({
   selector: '[mepSpinner]',
   template: '<ng-content></ng-content>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class MockMepSpinnerComponent {

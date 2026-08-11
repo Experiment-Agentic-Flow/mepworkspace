@@ -1,5 +1,5 @@
 <div
-  class="row h-100 table-host"
+  class="row h-100 table-host no-scroll"
   (click)="spreadsheet?.hideContextMenu()"
   (keyup)="spreadsheet?.hideContextMenu()"
   *transloco="let tl; prefix: 'costLibrary.createAssembly.itemLookupTable'"
@@ -104,9 +104,8 @@
       </div>
     </div>
 
-    <!-- Grid height is set via the #gridDiv rule in the component SCSS. -->
     <div id="gridDiv" class="row">
-      <div class="col h-100 container">
+      <div class="col" [style]="'height: ' + calculateGridHeight() + ';'">
         <twine-spreadsheet
           #spreadsheet
           [viewState]="viewState"

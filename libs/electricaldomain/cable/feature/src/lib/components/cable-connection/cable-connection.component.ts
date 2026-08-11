@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CableEarthFaultDisconnectionLimitUiComponent } from '../cable-earth-fault-disconnection-limit/cable-earth-fault-disconnection-limit.ui';
 import { CableConnectionTypeComponent } from '../cable-connection-type/cable-connection-type.component';
 @Component({
@@ -6,6 +6,7 @@ import { CableConnectionTypeComponent } from '../cable-connection-type/cable-con
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [CableEarthFaultDisconnectionLimitUiComponent, CableConnectionTypeComponent],
   templateUrl: './cable-connection.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./cable-connection.component.scss', '../../../../../../common/styles/common.styles.scss'],
 })
 export class CableConnectionComponent {}

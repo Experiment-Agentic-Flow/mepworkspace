@@ -13,6 +13,7 @@ import {
   inject,
   runInInjectionContext,
   signal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import {
   ContentListFacade,
@@ -57,6 +58,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   templateUrl: './content-list-items-grid.component.html',
   styleUrls: ['./content-list-items-grid.component.scss'],
   providers: [CustomStoreProviderService],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ContentListItemsGridComponent implements OnInit {
@@ -198,7 +200,9 @@ export class ContentListItemsGridComponent implements OnInit {
         allowDropInsideItem: false,
         allowReordering: false,
         showDragIcons: false,
-        container: '#itemsGrid',
+        scrollSpeed: 60,
+        container: '#contentListGridContainer',
+        boundary: '#contentListSplitContainer',
       },
       scrolling: { mode: 'virtual', rowRenderingMode: 'virtual' },
       allowColumnReordering: true,
@@ -271,8 +275,14 @@ export class ContentListItemsGridComponent implements OnInit {
           this.gridOptions.extensionMethods = createExtensionMethods({
             showCellNotification: this.showSanitizedDataCellNotification,
           });
+          this.gridOptions.paging = { enabled: true, pageSize: 100 };
+          this.gridOptions.remoteOperations = { paging: true };
+          this.gridOptions.scrolling = { mode: 'standard' };
         } else {
           this.gridOptions.extensionMethods = null;
+          this.gridOptions.paging = { enabled: false };
+          this.gridOptions.remoteOperations = false;
+          this.gridOptions.scrolling = { mode: 'virtual', rowRenderingMode: 'virtual', showScrollbar: 'onHover' };
         }
       });
     });

@@ -1,4 +1,13 @@
-import { Component, Input, OnInit, ViewChild, OnDestroy, Output, EventEmitter } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnInit,
+  ViewChild,
+  OnDestroy,
+  Output,
+  EventEmitter,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import {
   AssembliesFacade,
   Assembly,
@@ -40,6 +49,7 @@ import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
   selector: 'twineworkspace-assemblies-container',
   templateUrl: './assemblies-container.component.html',
   styleUrls: ['./assemblies-container.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AssembliesContainerComponent implements OnInit, OnDestroy {

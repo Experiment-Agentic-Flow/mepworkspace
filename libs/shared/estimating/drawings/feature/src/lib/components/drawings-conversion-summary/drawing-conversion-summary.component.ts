@@ -1,4 +1,4 @@
-import { Component, computed, input, Input, InputSignal } from '@angular/core';
+import { Component, computed, input, Input, InputSignal, ChangeDetectionStrategy } from '@angular/core';
 import { ConvertedDrawingStatus } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoDirective } from '@jsverse/transloco';
 
@@ -6,6 +6,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
   selector: 'mep-drawing-conversion-summary',
   imports: [TranslocoDirective],
   templateUrl: './drawing-conversion-summary.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./drawing-conversion-summary.component.scss'],
 })
 export class DrawingConversionSummaryComponent {

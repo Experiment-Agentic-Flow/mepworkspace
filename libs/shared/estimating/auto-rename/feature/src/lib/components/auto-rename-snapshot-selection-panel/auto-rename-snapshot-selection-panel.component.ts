@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { AutoRenameSnapshotSelectionPanelFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -8,6 +8,7 @@ import { map } from 'rxjs/operators';
   templateUrl: './auto-rename-snapshot-selection-panel.component.html',
   styleUrls: ['./auto-rename-snapshot-selection-panel.component.scss'],
   providers: [AutoRenameSnapshotSelectionPanelFacade],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AutoRenameSnapshotSelectionPanelComponent {

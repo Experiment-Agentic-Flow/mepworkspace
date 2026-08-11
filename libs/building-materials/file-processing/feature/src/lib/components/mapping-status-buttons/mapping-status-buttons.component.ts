@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { MappingStepStatus } from '@hcworkspace/building-materials/file-processing/model';
 import { ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
 
@@ -16,6 +16,7 @@ export interface UnmappedRequiredField {
   selector: 'mep-mapping-status-buttons',
   imports: [ModusWcIcon, ModusWcTooltip],
   templateUrl: './mapping-status-buttons.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './mapping-status-buttons.component.scss',
 })
 export class MappingStatusButtonsComponent {

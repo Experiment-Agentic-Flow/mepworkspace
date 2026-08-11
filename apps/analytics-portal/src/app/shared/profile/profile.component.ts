@@ -16,7 +16,7 @@
  * Trimble Inc.
  */
 
-import { Component, EventEmitter, OnInit, Output, ViewEncapsulation } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { UserViewModel } from '../../models/user-view-model';
 import { StateService } from '../../services/state.service';
@@ -39,6 +39,7 @@ import { ModalService } from '../../services/modal.service';
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
   encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ProfileComponent implements OnInit {

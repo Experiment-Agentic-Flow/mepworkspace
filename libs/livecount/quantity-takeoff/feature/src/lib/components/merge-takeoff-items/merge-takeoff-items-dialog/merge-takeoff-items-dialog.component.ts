@@ -1,14 +1,25 @@
-import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { ValueChangedEvent } from 'devextreme/ui/select_box';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  getItemTypesByIndustry,
+  IMergeTakeoffItemsPayload,
+  IMergeTargetOption,
+  ItemType,
+  OriginType,
+  OTHER_ITEM_TYPE,
+  QuantityTakeoffItem,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { IMergedTakeoffItem } from '../../../models/merge-takeoff-items-dialog.model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+
+/** Which target option the user has selected in the "Merge into" section. */
+type MergeMode = 'existing' | 'new';
 
 @Component({
   selector: 'mep-merge-takeoff-items-dialog',
@@ -16,39 +27,73 @@ import { IMergedTakeoffItem } from '../../../models/merge-takeoff-items-dialog.m
   styleUrls: ['./merge-takeoff-items-dialog.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoModule, ReactiveFormsModule, DxSelectBoxModule, DxTemplateModule],
+  imports: [TranslocoModule, DxSelectBoxModule, DxTemplateModule],
 })
 export class MergeTakeoffItemsDialogComponent {
   readonly close = output<void>();
+  readonly mergeItems = output<IMergeTakeoffItemsPayload>();
 
   private readonly quantityTakeoffManagerFacade = inject(QuantityTakeoffManagerFacade);
   private readonly translocoService = inject(TranslocoService);
   private readonly modelsApi = inject(ModelsApi);
+  private readonly drawingsApi = inject(DrawingsApi);
+  private readonly estimatesApi = inject(EstimatesApi);
 
-  /** 3D models available for the current estimate, used to resolve a merge item's model name. */
   private readonly models = toSignal(this.modelsApi.models$, { initialValue: [] as Model3D[] });
 
-  /** Only top-level selected takeoff items (no parentId) can be merge targets. */
-  readonly mergeableItems = computed<IMergedTakeoffItem[]>(() =>
-    this.quantityTakeoffManagerFacade
-      .selectedRows()
-      .filter((item) => !item.parentId)
+  /**
+   * Combined id→name lookup for the estimate's models and active drawings, mirroring the grid's
+   * "Source File" column resolution. Built from the public `ModelsApi`/`DrawingsApi` surfaces.
+   */
+  private readonly documentNames = computed<{ id: string; name: string }[]>(() => [
+    ...this.drawingsApi.allActiveDrawings().map((drawing) => ({ id: drawing.id, name: drawing.name })),
+    ...this.models().map((model) => ({ id: model.id, name: model.activeVersion.name })),
+  ]);
+
+  /** Only top-level selected takeoff items (no parentId) can be merge targets or merge sources. */
+  private readonly sourceParents = computed<QuantityTakeoffItem[]>(() =>
+    this.quantityTakeoffManagerFacade.selectedRows().filter((item) => !item.parentId)
+  );
+
+  /** Dropdown-display options for the "existing item" target selector. */
+  readonly mergeableItems = computed<IMergeTargetOption[]>(() =>
+    this.sourceParents()
       .map((item) => ({
         id: item.id,
-        estimateId: item.estimateId,
         description: item.itemDescription,
-        itemType: item.itemType,
         subtitle: this.resolveSubtitle(item),
-        propertyOverrides: [],
-        claimedElements: [],
       }))
       .sort((a, b) => a.description.localeCompare(b.description))
   );
 
-  readonly selectedItemId = new FormControl<string | null>(null, Validators.required);
+  /** Item types available for the "New item" Type dropdown, flattened per the job's selected industry, "Other" first. */
+  readonly newItemTypeOptions = computed<ItemType[]>(() => {
+    const industry = this.estimatesApi.selectedEstimateIndustry();
+
+    return getItemTypesByIndustry(industry, true).map((itemType) => ({
+      id: itemType,
+      name: this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${itemType}`),
+    }));
+  });
+
+  /** Whether the user is merging into an "existing" item or creating a "new" one. Defaults to "existing". */
+  readonly mergeMode = signal<MergeMode>('existing');
+
+  readonly selectedItemId = signal<string | null>(null);
+  readonly newItemDescription = signal<string>('');
+  readonly newItemType = signal<string>(OTHER_ITEM_TYPE.id);
+
+  /** Merge is enabled once the active mode's target is resolvable: an existing item is selected, or a new item description is entered. */
+  readonly canMerge = computed<boolean>(() =>
+    this.mergeMode() === 'existing' ? !!this.selectedItemId() : !!this.newItemDescription().trim()
+  );
 
   onItemSelected(event: ValueChangedEvent): void {
-    this.selectedItemId.setValue(event.value ?? null);
+    this.selectedItemId.set(event.value ?? null);
+  }
+
+  onNewItemTypeSelected(event: ValueChangedEvent): void {
+    this.newItemType.set(event.value ?? OTHER_ITEM_TYPE.id);
   }
 
   onCancel(): void {
@@ -56,19 +101,37 @@ export class MergeTakeoffItemsDialogComponent {
   }
 
   onMerge(): void {
-    // Merge functionality will be implemented in a separate story; for now this behaves the same as Cancel.
+    const payload: IMergeTakeoffItemsPayload =
+      this.mergeMode() === 'existing'
+        ? this.resolveExistingTarget()
+        : { description: this.newItemDescription().trim(), itemType: this.newItemType() };
+
+    this.mergeItems.emit(payload);
     this.close.emit();
   }
 
+  /** Resolves the merge payload from the selected existing source parent's description and item type. */
+  private resolveExistingTarget(): IMergeTakeoffItemsPayload {
+    const target = this.sourceParents().find((item) => item.id === this.selectedItemId())!;
+
+    return { description: target.itemDescription, itemType: target.itemType };
+  }
+
   /**
-   * A manually added item shows a "Custom item" subtitle. A 3D model item, or a consolidated
-   * parent whose origin varies across models, shows the resolved model name via jobModelId.
+   * Resolves the dropdown subtitle from the item's consolidated source, mirroring the grid's
+   * "Source File" column: 'Varies' for mixed sources, the resolved model/drawing name for a
+   * single source, or "Custom item" when no source can be determined (e.g. manual items with no
+   * linked annotations). Falls back to jobModelId for any non-consolidated row.
    */
   private resolveSubtitle(item: QuantityTakeoffItem): string {
-    if (item.origin === OriginType.manual) {
-      return this.translocoService.translate('quantityTakeoffFeature.mergeTakeoff.customItem');
+    const sourceId = item.sourceFileId ?? item.jobModelId ?? '';
+
+    if (sourceId === OriginType.varies) {
+      return this.translocoService.translate('quantityTakeoffFeature.varies');
     }
 
-    return this.models().find((model) => model.id === item.jobModelId)!.activeVersion.name;
+    const documentName = this.documentNames().find((doc) => doc.id === sourceId)?.name;
+
+    return documentName ?? this.translocoService.translate('quantityTakeoffFeature.mergeTakeoff.customItem');
   }
 }

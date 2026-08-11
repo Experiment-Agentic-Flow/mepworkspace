@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { AppliedResultFilter } from '../../models/applied-result-filter';
 import {
   AppliedResultFilterComponentConfig,
@@ -9,6 +9,7 @@ import {
   selector: 'mep-applied-result-filter',
   templateUrl: './applied-result-filter.component.html',
   styleUrls: ['./applied-result-filter.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AppliedResultFilterComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { SizeCellTemplateComponent } from './size-cell-template.component';
@@ -10,6 +10,7 @@ validateDevExtremeLicense();
     <dxi-data-grid-column dataField="sizes" caption="Size" cellTemplate="sizeCellTemplate"></dxi-data-grid-column>
     <mep-size-cell-template></mep-size-cell-template>
   </dx-data-grid>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class WrapperComponent {

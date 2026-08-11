@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import { DEFAULT_FILTER_VALUE, FilterItem, MIN_OPTIONS_TO_ENABLE_FILTER } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
@@ -9,6 +9,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-filter-item',
   templateUrl: './filter-item.component.html',
   styleUrl: './filter-item.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FilterItemComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { Project } from '@hcworkspace/shared/platform/projects/model';
@@ -9,6 +9,7 @@ import { take } from 'rxjs/operators';
   selector: 'mep-send-to-procurement',
   templateUrl: './send-to-procurement.component.html',
   styleUrls: ['./send-to-procurement.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SendToProcurementComponent implements OnInit {

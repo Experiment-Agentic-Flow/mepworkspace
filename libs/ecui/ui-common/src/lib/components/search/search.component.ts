@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { FocusHelper } from '@hcworkspace/ecui/utils-common';
 import { NgStyle } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -8,6 +8,7 @@ import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
   selector: 'search',
   templateUrl: './search.component.html',
   styleUrls: ['./search.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgStyle, FormsModule, ClickOnEnterOrSpaceDirective],
 })
 export class SearchComponent {

@@ -98,6 +98,10 @@
     position: fixed !important;
   }
 
+  modus-wc-dropdown-menu.modus-wc-dropdown-menu {
+    background-color: transparent !important; 
+  }
+
   .dx-data-row:has(modus-wc-button[aria-expanded='true']) {
     z-index: 1001 !important;
     position: relative;

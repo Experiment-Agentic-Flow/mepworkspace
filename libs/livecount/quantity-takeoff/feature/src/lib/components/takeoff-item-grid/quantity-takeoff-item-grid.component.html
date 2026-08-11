@@ -18,6 +18,29 @@
   </div>
 }
 
+@if (mergeConflictSourceProperties) {
+  <dx-popup
+    id="mergePropertiesConflictModalId"
+    title="{{ conflictDialogTitle }}"
+    [visible]="true"
+    [width]="'600px'"
+    [height]="'auto'"
+    [maxHeight]="'90%'"
+    [dragEnabled]="false"
+    [showCloseButton]="true"
+    [hideOnOutsideClick]="false"
+    [showTitle]="true"
+    [wrapperAttr]="{ class: 'merge-properties-conflict-dialog' }"
+    (onHiding)="onMergeConflictCancelled()"
+  >
+    <mep-merge-properties-conflict-modal
+      [sourceProperties]="mergeConflictSourceProperties"
+      (cancel)="onMergeConflictCancelled()"
+      (confirmMerge)="onMergeConflictConfirmed($event)"
+    ></mep-merge-properties-conflict-modal>
+  </dx-popup>
+}
+
 <ng-template #viewSelector>
   <mep-view-selector [disabled]="isAddTakeoffWorkflowActive()"></mep-view-selector>
 </ng-template>
@@ -61,5 +84,8 @@
 </ng-template>
 
 <ng-template #mergeTakeoffItemsButton>
-  <mep-merge-takeoff-items-button [isDisabled]="isMergeDisabled$ | async"></mep-merge-takeoff-items-button>
+  <mep-merge-takeoff-items-button
+    [isDisabled]="isMergeDisabled$ | async"
+    (mergeItems)="onMergeTakeoffItems($event)"
+  ></mep-merge-takeoff-items-button>
 </ng-template>

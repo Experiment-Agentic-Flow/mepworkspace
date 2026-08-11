@@ -1,4 +1,4 @@
-import { Component, Input, input, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, Input, input, OnInit, SimpleChanges, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import {
   MEPGridComponent,
   MEPGridOptions,
@@ -11,6 +11,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
   selector: 'mep-search-result-details-grid',
   templateUrl: './search-result-details-grid.component.html',
   styleUrl: './search-result-details-grid.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SharedUserInterfaceMepGridModule, SharedUserInterfaceMepSpinnerModule],
 })
 export class SearchResultDetailsGridComponent implements OnInit {

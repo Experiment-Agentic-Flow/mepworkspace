@@ -8,6 +8,7 @@ import {
   OnInit,
   signal,
   viewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -59,6 +60,7 @@ import { filter, pairwise, take } from 'rxjs';
   imports: [CommonModule, TranslocoDirective, BulkEditGridComponent],
   templateUrl: './bulkedit-protectivedevice.component.html',
   styleUrls: ['./bulkedit-protectivedevice.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {

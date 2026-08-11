@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -17,6 +17,7 @@ import { map, take } from 'rxjs/operators';
   selector: 'mep-annotation-details-style-creator',
   templateUrl: './annotation-details-style-creator.component.html',
   styleUrls: ['./annotation-details-style-creator.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AnnotationDetailsStyleCreator {

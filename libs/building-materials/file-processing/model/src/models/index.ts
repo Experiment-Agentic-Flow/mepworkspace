@@ -21,3 +21,5 @@ export * from './comparison-results-params.interface';
 export * from './file-processing-step-strategy.interface';
 export * from './calculation-changes.model';
 export * from './user.model';
+export * from './formula-validation.model';
+export * from './business-rule-sidebar.model';

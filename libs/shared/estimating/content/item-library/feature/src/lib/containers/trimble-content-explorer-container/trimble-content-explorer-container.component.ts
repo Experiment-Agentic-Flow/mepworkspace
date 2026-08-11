@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import {
   ContentSearchOptions,
   ContentSearchProviderConfig,
@@ -13,6 +13,7 @@ import { TRIMBLE_SEARCH_PROVIDER_CONFIGS } from '../../tokens/search-provider-co
   standalone: true,
   imports: [SharedContentUnifiedSearchFeatureModule],
   templateUrl: './trimble-content-explorer-container.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './trimble-content-explorer-container.component.scss',
 })
 export class TrimbleContentExplorerContainerComponent implements OnInit, OnDestroy {

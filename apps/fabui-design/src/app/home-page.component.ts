@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { HomeDashboardComponent } from '@hcworkspace/fabui-design/home/feature';
 
 @Component({
@@ -6,6 +6,7 @@ import { HomeDashboardComponent } from '@hcworkspace/fabui-design/home/feature';
   standalone: true,
   imports: [HomeDashboardComponent],
   template: `<fabui-home-dashboard />`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       :host {

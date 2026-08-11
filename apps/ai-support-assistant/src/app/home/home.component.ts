@@ -1,4 +1,4 @@
-import { Component, signal, WritableSignal } from '@angular/core';
+import { Component, signal, WritableSignal, ChangeDetectionStrategy } from '@angular/core';
 import { SharedMepChatBotFeatureModule } from '@hcworkspace/shared-platform-mep-chat-bot-feature';
 import { AgentNameService } from '../module-services/agent-name.service';
 
@@ -7,6 +7,7 @@ import { AgentNameService } from '../module-services/agent-name.service';
   standalone: true,
   imports: [SharedMepChatBotFeatureModule],
   templateUrl: './home.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./home.component.scss'],
 })
 export class HomeComponent {

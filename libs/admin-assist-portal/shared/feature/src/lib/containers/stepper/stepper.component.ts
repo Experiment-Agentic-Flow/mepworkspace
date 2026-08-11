@@ -1,10 +1,11 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { StepperItem, StepperItemStatus } from '@hcworkspace/admin-assist-portal/shared/model';
 
 @Component({
   selector: 'mep-stepper',
   standalone: false,
   templateUrl: './stepper.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./stepper.component.scss'],
 })
 export class StepperComponent {

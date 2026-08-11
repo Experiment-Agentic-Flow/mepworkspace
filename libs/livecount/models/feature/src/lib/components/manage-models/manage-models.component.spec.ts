@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { ManageModelsComponent } from './manage-models.component';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
@@ -15,7 +15,12 @@ import { ModelFileVersionSelectorComponent } from './model-file-version-selector
 import { AddModelVersionDetails } from '@hcworkspace/livecount/models/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
-@Component({ selector: 'mep-select-model-item-types', standalone: true, template: '' })
+@Component({
+  selector: 'mep-select-model-item-types',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: '',
+})
 class MockSelectModelItemTypesComponent {
   @Output() itemTypeSelectionChanged = new EventEmitter<any>();
 }
@@ -24,6 +29,7 @@ class MockSelectModelItemTypesComponent {
 @Component({
   selector: 'dx-popup',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: '<ng-content></ng-content>',
 })
 class MockDxPopupComponent {

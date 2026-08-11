@@ -1,4 +1,4 @@
-import { Component, computed, signal, ViewChild } from '@angular/core';
+import { Component, computed, signal, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   BomTransferService,
@@ -34,6 +34,7 @@ import { UpdatePricesSelection } from '../components/update-prices/update-prices
   selector: 'mep-summary',
   templateUrl: './summary.component.html',
   styleUrls: ['./summary.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SummaryComponent implements CanComponentDeactivate {

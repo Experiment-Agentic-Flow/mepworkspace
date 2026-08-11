@@ -7,6 +7,7 @@ import {
   SimpleChanges,
   OnChanges,
   AfterViewChecked,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FocusHelper, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
@@ -19,6 +20,7 @@ import { TotalsPageItem } from '../../../../data/totalspageitem';
   selector: 'twineworkspace-edit-spacer',
   templateUrl: './edit-spacer.component.html',
   styleUrls: ['./edit-spacer.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EditSpacerComponent implements OnInit, OnChanges, AfterViewChecked {

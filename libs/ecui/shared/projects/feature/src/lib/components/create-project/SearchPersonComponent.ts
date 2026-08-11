@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { SearchPersonLogic, EmailInputState } from './SearchPersonLogic';
 import { TranslocoService } from '@jsverse/transloco';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
@@ -12,6 +12,7 @@ import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
     '../../../../../../../ui-common/src/lib/components/bs-dropdown/base-dropdown/base-dropdown.css',
     '../../../../../../../ui-common/src/lib/components/textinput/textinput.component.css',
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SearchPersonComponent {

@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
@@ -13,6 +13,7 @@ const DEFAULT_MAX_ZOOM_LEVEL = 5;
   selector: 'mep-maximum-zoom-level',
   templateUrl: './maximum-zoom-level.component.html',
   styleUrls: ['./maximum-zoom-level.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [FormsModule, TranslocoModule],
 })
 export class MaximumZoomLevelComponent {

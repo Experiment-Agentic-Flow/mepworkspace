@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy } from '@angular/core';
 import { ContentListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { OperationToastService } from '../../services/operation-toast.service';
@@ -8,6 +8,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
   selector: 'mep-add-list-item',
   templateUrl: './add-list-item.component.html',
   styleUrls: ['./add-list-item.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AddListItemComponent implements OnChanges {

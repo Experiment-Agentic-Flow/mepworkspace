@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { AUX_OUTLET_NAME } from '@hcworkspace/shared/application/navigation/model';
 
@@ -6,6 +6,7 @@ import { AUX_OUTLET_NAME } from '@hcworkspace/shared/application/navigation/mode
   selector: 'mep-estimation-manage-project',
   templateUrl: './manage-project.component.html',
   styleUrls: ['./manage-project.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ManageProjectComponent {

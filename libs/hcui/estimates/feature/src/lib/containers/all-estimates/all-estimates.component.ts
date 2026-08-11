@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Observable, Subject, combineLatest, take } from 'rxjs';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -13,6 +13,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
   selector: 'mep-all-estimates',
   templateUrl: './all-estimates.component.html',
   styleUrls: ['./all-estimates.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AllEstimatesComponent implements OnInit, CanComponentDeactivate {

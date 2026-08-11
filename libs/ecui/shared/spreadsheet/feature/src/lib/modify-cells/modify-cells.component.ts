@@ -1,4 +1,4 @@
-import { Component, Input, AfterViewChecked, OnDestroy } from '@angular/core';
+import { Component, Input, AfterViewChecked, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService, TranslocoModule } from '@jsverse/transloco';
 import { SearchProvider, SuggestionSelection, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey, UiCommonModule } from '@hcworkspace/ecui/ui-common';
@@ -15,6 +15,7 @@ import { FormsModule } from '@angular/forms';
   selector: 'modify-cells',
   templateUrl: './modify-cells.component.html',
   styleUrls: ['./modify-cells.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoModule, UiCommonModule, FormsModule],
 })
 export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {

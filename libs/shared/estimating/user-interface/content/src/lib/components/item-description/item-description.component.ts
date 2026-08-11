@@ -1,5 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, forwardRef, Input, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  forwardRef,
+  Input,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import {
   AbstractControl,
   ControlValueAccessor,
@@ -27,6 +35,7 @@ import { TranslocoModule } from '@jsverse/transloco';
     },
   ],
   imports: [CommonModule, TranslocoModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class ItemDescriptionComponent implements ControlValueAccessor, Validator, AfterViewInit {

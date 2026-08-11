@@ -97,19 +97,17 @@ export class EstimateItemsTabPage extends BasePage {
    * disabled. We locate the row by its description, then click its
    * row-selector cell.
    *
-   * Row match is exact on the description cell — `filter({ hasText })`
-   * alone would substring-match against the row's concatenated cell text
-   * and silently bind to a wrong row if the description appeared inside
-   * another cell (e.g. catalog number, size). The `has:` scope with
-   * `getByText(..., { exact: true })` is the same exactness pattern
-   * `AuditTrailGridPage.findRowIndex` enforces by walking cells.
+   * Row match is scoped to the `[data-test-field="itemDescription"]` cell with
+   * `exact: true` so a description that is a substring of another row's
+   * description, or of any other cell (catalog number, size, etc.), cannot
+   * silently bind to the wrong row.
    */
   async selectRow(description: string): Promise<void> {
     const row = this.container
       .locator('.dx-data-row')
-      .filter({
-        has: this.container.locator('[data-test-field="itemDescription"]').getByText(description, { exact: true }),
-      })
+      // Playwright evaluates `has:` relative to each candidate element, so page-scoped
+      // locators are safe here — the predicate is scoped to the row being filtered.
+      .filter({ has: this.page.locator('[data-test-field="itemDescription"]').getByText(description, { exact: true }) })
       .first();
     // DevExtreme Resiliency: wait for the items grid's own LoadPanel to
     // disappear, then Prime & Execute. Scope to `this.container` so we
@@ -118,6 +116,9 @@ export class EstimateItemsTabPage extends BasePage {
     // would otherwise trigger Playwright's strict-mode violation on the
     // multi-match selector).
     await expect(this.container.locator('.dx-loadpanel').first()).not.toBeVisible({ timeout: 15_000 });
+    // Wait for the row to appear in the grid — the grid may need a moment
+    // to refresh after a create commit before the new row is rendered.
+    await row.waitFor({ state: 'visible', timeout: 30_000 });
     const selector = row.locator('.row-selector');
     await selector.scrollIntoViewIfNeeded();
     await selector.hover();

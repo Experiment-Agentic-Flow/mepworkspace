@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { LibraryTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
@@ -11,6 +11,7 @@ import { filter, take, takeUntil } from 'rxjs/operators';
   templateUrl: './library-takeoff-detail.component.html',
   styleUrls: ['./library-takeoff-detail.component.scss'],
   providers: [LibraryTakeoffDetailFacade],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class LibraryTakeoffDetailComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationPropertiesToUpdate } from '@hcworkspace/shared/estimating/annotations/model';
 import { SelectedAnnotationsHelper } from '@hcworkspace/shared/estimating/annotations/util';
@@ -10,6 +10,7 @@ import { distinctUntilChanged, filter, map, sampleTime, takeUntil } from 'rxjs/o
   selector: 'mep-annotation-color',
   templateUrl: './annotation-color.component.html',
   styleUrls: ['./annotation-color.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AnnotationColorComponent implements OnInit, OnDestroy {

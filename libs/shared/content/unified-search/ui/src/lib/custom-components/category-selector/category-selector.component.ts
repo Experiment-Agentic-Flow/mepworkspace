@@ -1,10 +1,11 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { FilterCategory } from '../../models/filter-category';
 
 @Component({
   selector: 'mep-category-selector',
   templateUrl: './category-selector.component.html',
   styleUrls: ['./category-selector.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CategorySelectorComponent {

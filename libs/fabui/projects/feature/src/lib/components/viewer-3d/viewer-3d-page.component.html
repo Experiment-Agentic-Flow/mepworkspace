@@ -16,122 +16,128 @@
 
     <ng-container fabuiPageSplitPanel>
       @if (activeTool() === 'project-models') {
-        <fabui-project-models-list
-          [projectId]="projectId()"
-          [context]="'project-viewer-3d'"
-          [initialLoadedModelIds]="initialLoadedModelIds()"
-          (loadedModelIdsChange)="loadedModelIds.set($event)"
-        ></fabui-project-models-list>
+        <div class="pad pad-md">
+          <fabui-project-models-list
+            [projectId]="projectId()"
+            [context]="'project-viewer-3d'"
+            [initialLoadedModelIds]="initialLoadedModelIds()"
+            (loadedModelIdsChange)="loadedModelIds.set($event)"
+          ></fabui-project-models-list>
+        </div>
       }
       @if (activeTool() === 'assemblies') {
-        <section class="assemblies-panel" [attr.aria-label]="t('viewer3d.assembliesPanel.ariaLabel')">
-          <header class="assemblies-panel__header">
-            <h2 class="assemblies-panel__title">
-              {{ t('viewer3d.assembliesPanel.title') }}
-              @if (assemblies().length > 0) {
-                <span class="assemblies-panel__count">({{ assemblies().length }})</span>
-              }
-            </h2>
-            <div class="assemblies-panel__header-actions">
-              <button
-                type="button"
-                class="assemblies-panel__icon-btn assemblies-panel__icon-btn--header-action"
-                [attr.aria-label]="t('viewer3d.assembliesPanel.settingsAriaLabel')"
-              >
-                <modus-wc-icon name="settings" decorative size="sm"></modus-wc-icon>
-              </button>
-              @if (isFormVisible()) {
+        <div class="pad pad-md">
+          <section class="assemblies-panel" [attr.aria-label]="t('viewer3d.assembliesPanel.ariaLabel')">
+            <header class="assemblies-panel__header">
+              <h2 class="assemblies-panel__title">
+                {{ t('viewer3d.assembliesPanel.title') }}
+                @if (assemblies().length > 0) {
+                  <span class="assemblies-panel__count">({{ assemblies().length }})</span>
+                }
+              </h2>
+              <div class="assemblies-panel__header-actions">
                 <button
                   type="button"
                   class="assemblies-panel__icon-btn assemblies-panel__icon-btn--header-action"
-                  [attr.aria-label]="t('viewer3d.assembliesPanel.closeAriaLabel')"
-                  (click)="onAssembliesPanelClose()"
+                  [attr.aria-label]="t('viewer3d.assembliesPanel.settingsAriaLabel')"
                 >
-                  <modus-wc-icon name="close" decorative size="sm"></modus-wc-icon>
+                  <modus-wc-icon name="settings" decorative size="sm"></modus-wc-icon>
                 </button>
-              }
-            </div>
-          </header>
-
-          @if (isFormVisible()) {
-            @if (!assemblyEditTarget()) {
-              <div class="assemblies-panel__creation-header">
-                <span class="assemblies-panel__creation-title">{{ t('viewer3d.assembliesPanel.creatingTitle') }}</span>
-                <div class="assemblies-panel__creation-tools">
-                  <span class="assemblies-panel__creation-tools-label">{{
-                    t('viewer3d.assembliesPanel.boxIn3dLabel')
-                  }}</span>
-                  <modus-wc-switch
-                    size="sm"
-                    [value]="showBoundingBox()"
-                    (inputChange)="onBoundingBoxToggle($event)"
-                  ></modus-wc-switch>
-                </div>
-              </div>
-            }
-            <fabui-assembly-creation-form
-              [mode]="assemblyEditTarget() !== null ? 'edit' : 'create'"
-              [existingAssembly]="assemblyEditTarget()"
-              [projectId]="projectId() ?? ''"
-              [creationDefaults]="assembliesCreationDefaults()"
-              [selectedCount]="formSelectedCount()"
-              [selectedParts]="formSelectedParts()"
-              [selectionLoading]="selectionLoading()"
-              (cancelled)="hideAssembliesCreateForm()"
-              (selectedPartRemoved)="onRemoveSelectedPart($event)"
-              (submitted)="onAssemblyFormSubmitted($event)"
-              (prefixChanged)="onAssemblyPrefixChanged($event)"
-            ></fabui-assembly-creation-form>
-          } @else if (showAssembliesList()) {
-            <div class="assemblies-panel__toolbar">
-              <button
-                type="button"
-                class="assemblies-panel__icon-btn"
-                [attr.aria-label]="t('viewer3d.assembliesPanel.sortAriaLabel')"
-              >
-                <modus-wc-icon name="sort" decorative size="sm"></modus-wc-icon>
-              </button>
-              <button type="button" class="assemblies-panel__new-button" (click)="showAssembliesCreateForm()">
-                {{ t('viewer3d.assembliesPanel.newButton') }}
-              </button>
-            </div>
-            <section class="assemblies-panel__list" [attr.aria-label]="t('viewer3d.assembliesPanel.listAriaLabel')">
-              @if (assembliesLoading()) {
-                <div class="assemblies-panel__loading">
-                  <p>{{ t('viewer3d.assembliesPanel.loading') }}</p>
-                </div>
-              } @else if (assemblies().length === 0) {
-                <div class="assemblies-panel__empty">
-                  <h3>{{ t('viewer3d.assembliesPanel.empty.title') }}</h3>
-                  <p>{{ t('viewer3d.assembliesPanel.empty.subtitle') }}</p>
-                </div>
-              } @else {
-                @for (assembly of assemblies(); track assembly.id) {
+                @if (isFormVisible()) {
                   <button
                     type="button"
-                    class="assemblies-panel__item"
-                    [class.is-active]="activeAssembly()?.id === assembly.id"
-                    (click)="onAssemblySelected(assembly)"
+                    class="assemblies-panel__icon-btn assemblies-panel__icon-btn--header-action"
+                    [attr.aria-label]="t('viewer3d.assembliesPanel.closeAriaLabel')"
+                    (click)="onAssembliesPanelClose()"
                   >
-                    <div class="assemblies-panel__item-main">
-                      <span class="assemblies-panel__item-name">{{ assembly.name }}</span>
-                      <span class="assemblies-panel__item-meta">{{
-                        t('viewer3d.assembliesPanel.partCount', { count: assembly.partCount })
-                      }}</span>
-                    </div>
-                    <span class="assemblies-panel__item-status">{{ assembly.status }}</span>
+                    <modus-wc-icon name="close" decorative size="sm"></modus-wc-icon>
                   </button>
                 }
+              </div>
+            </header>
+
+            @if (isFormVisible()) {
+              @if (!assemblyEditTarget()) {
+                <div class="assemblies-panel__creation-header">
+                  <span class="assemblies-panel__creation-title">{{
+                    t('viewer3d.assembliesPanel.creatingTitle')
+                  }}</span>
+                  <div class="assemblies-panel__creation-tools">
+                    <span class="assemblies-panel__creation-tools-label">{{
+                      t('viewer3d.assembliesPanel.boxIn3dLabel')
+                    }}</span>
+                    <modus-wc-switch
+                      size="sm"
+                      [value]="showBoundingBox()"
+                      (inputChange)="onBoundingBoxToggle($event)"
+                    ></modus-wc-switch>
+                  </div>
+                </div>
               }
-            </section>
-          }
-        </section>
+              <fabui-assembly-creation-form
+                [mode]="assemblyEditTarget() !== null ? 'edit' : 'create'"
+                [existingAssembly]="assemblyEditTarget()"
+                [projectId]="projectId() ?? ''"
+                [creationDefaults]="assembliesCreationDefaults()"
+                [selectedCount]="formSelectedCount()"
+                [selectedParts]="formSelectedParts()"
+                [selectionLoading]="selectionLoading()"
+                (cancelled)="hideAssembliesCreateForm()"
+                (selectedPartRemoved)="onRemoveSelectedPart($event)"
+                (submitted)="onAssemblyFormSubmitted($event)"
+                (prefixChanged)="onAssemblyPrefixChanged($event)"
+              ></fabui-assembly-creation-form>
+            } @else if (showAssembliesList()) {
+              <div class="assemblies-panel__toolbar">
+                <button
+                  type="button"
+                  class="assemblies-panel__icon-btn"
+                  [attr.aria-label]="t('viewer3d.assembliesPanel.sortAriaLabel')"
+                >
+                  <modus-wc-icon name="sort" decorative size="sm"></modus-wc-icon>
+                </button>
+                <button type="button" class="assemblies-panel__new-button" (click)="showAssembliesCreateForm()">
+                  {{ t('viewer3d.assembliesPanel.newButton') }}
+                </button>
+              </div>
+              <section class="assemblies-panel__list" [attr.aria-label]="t('viewer3d.assembliesPanel.listAriaLabel')">
+                @if (assembliesLoading()) {
+                  <div class="assemblies-panel__loading">
+                    <p>{{ t('viewer3d.assembliesPanel.loading') }}</p>
+                  </div>
+                } @else if (assemblies().length === 0) {
+                  <div class="assemblies-panel__empty">
+                    <h3>{{ t('viewer3d.assembliesPanel.empty.title') }}</h3>
+                    <p>{{ t('viewer3d.assembliesPanel.empty.subtitle') }}</p>
+                  </div>
+                } @else {
+                  @for (assembly of assemblies(); track assembly.id) {
+                    <button
+                      type="button"
+                      class="assemblies-panel__item"
+                      [class.is-active]="activeAssembly()?.id === assembly.id"
+                      (click)="onAssemblySelected(assembly)"
+                    >
+                      <div class="assemblies-panel__item-main">
+                        <span class="assemblies-panel__item-name">{{ assembly.name }}</span>
+                        <span class="assemblies-panel__item-meta">{{
+                          t('viewer3d.assembliesPanel.partCount', { count: assembly.partCount })
+                        }}</span>
+                      </div>
+                      <span class="assemblies-panel__item-status">{{ assembly.status }}</span>
+                    </button>
+                  }
+                }
+              </section>
+            }
+          </section>
+        </div>
       }
       @if (activeTool() === 'work-packages') {
-        handle work packages...
+        <fabui-work-package-list-panel [project]="project()"></fabui-work-package-list-panel>
       }
       @if (activeTool() === 'filter') {
-        handle filter...
+        <div class="pad pad-md">handle filter...</div>
       }
       @if (activeTool() === 'bill-of-materials' || isBomPanelDetached()) {
         <fabui-bill-of-materials-panel

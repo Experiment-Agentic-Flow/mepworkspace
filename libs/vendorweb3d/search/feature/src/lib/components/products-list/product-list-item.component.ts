@@ -8,6 +8,7 @@ import {
   ElementRef,
   ViewChild,
   HostListener,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CheckTruncationDirective } from '@hcworkspace/vendorweb3d/shared/feature';
 import { DEFAULT_IMAGE, MAX_SELECTION_LIMIT_MESSAGE, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
@@ -17,6 +18,7 @@ import { ValueChangedEvent } from 'devextreme/ui/check_box';
   selector: 'mep-product-list-item',
   templateUrl: './product-list-item.component.html',
   styleUrl: './product-list-item.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ProductListItemComponent implements OnChanges {

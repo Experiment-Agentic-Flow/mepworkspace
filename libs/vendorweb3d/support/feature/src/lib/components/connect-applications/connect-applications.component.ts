@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ConnectApplicationItem, ConnectItemTypesEnum } from '@hcworkspace/vendorweb3d/support/model';
 import { ConnectApplicationService } from '../../services/connect-applications/connect-applications.service';
 import { Subject, takeUntil } from 'rxjs';
@@ -7,6 +7,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-connect-applications',
   templateUrl: './connect-applications.component.html',
   styleUrl: './connect-applications.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ConnectApplicationsComponent implements OnInit, OnDestroy {

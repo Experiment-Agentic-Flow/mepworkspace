@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import {
   manufacturersTitleText,
   manufacturersTitleIcon,
@@ -11,6 +11,7 @@ import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
   selector: 'mep-manufacturers-list',
   templateUrl: './manufacturers-list.component.html',
   styleUrls: ['./manufacturers-list.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ManufacturersListComponent {

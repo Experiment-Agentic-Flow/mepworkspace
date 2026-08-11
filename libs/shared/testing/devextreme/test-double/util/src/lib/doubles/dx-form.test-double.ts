@@ -2,11 +2,13 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'dx-form',
   template: '<ng-content></ng-content>',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxFormTestDoubleComponent {
@@ -22,6 +24,8 @@ export class DxFormTestDoubleComponent {
 @Component({
   selector: 'dxo-label',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoLabelTestDoubleComponent {
@@ -32,6 +36,8 @@ export class DxoLabelTestDoubleComponent {
 @Component({
   selector: 'dxi-item',
   template: '<ng-content></ng-content>',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxiItemTestDoubleComponent {

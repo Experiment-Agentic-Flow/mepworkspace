@@ -1,4 +1,12 @@
-import { AfterViewInit, Component, ElementRef, Inject, OnDestroy, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  Inject,
+  OnDestroy,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
@@ -18,6 +26,7 @@ export const workspaceAPI = {
   selector: 'mep-attachments',
   templateUrl: './attachments.component.html',
   styleUrls: ['./attachments.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AttachmentsComponent implements AfterViewInit, OnDestroy {

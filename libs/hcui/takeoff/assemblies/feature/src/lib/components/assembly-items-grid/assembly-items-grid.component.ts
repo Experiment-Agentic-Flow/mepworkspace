@@ -9,10 +9,12 @@ import {
   TemplateRef,
   ViewChild,
   ViewContainerRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
@@ -21,6 +23,8 @@ import {
   MEPGridHelperService,
   MEPGridOptions,
   SharedUserInterfaceMepGridModule,
+  createCustomLoad,
+  createCustomSave,
   createGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -45,12 +49,15 @@ enum AssemblyItemDeleteDisableReason {
   LastItemOfItsType,
 }
 
+const specializedAssemblyItemsGridSettingsKey = 'specializedAssemblyItemsGrid';
+
 @Component({
   selector: 'mep-assembly-items',
   templateUrl: './assembly-items-grid.component.html',
   styleUrls: ['./assembly-items-grid.component.scss'],
   providers: [AssemblyItemsFacade, AssemblyFacade],
   imports: [SharedUserInterfaceMepGridModule, DataLoadErrorComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
@@ -61,6 +68,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   @Output() addItemClicked = new EventEmitter<void>();
 
   private coreTakeoffApi = inject(CoreTakeoffApi);
+  private readonly userSettingsApi = inject(UserSettingsApi);
   gridOptions: MEPGridOptions;
   deleteTooltipText$: Observable<string>;
   deleteIsDisabled$: Observable<boolean>;
@@ -302,6 +310,20 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.allowColumnReordering = false;
+    this.gridOptions.stateStoring = {
+      enabled: true,
+      type: 'custom',
+      customSave: createCustomSave({
+        userSettingsApi: this.userSettingsApi,
+        storageKey: specializedAssemblyItemsGridSettingsKey,
+        stateParts: ['columns'],
+      }),
+
+      customLoad: createCustomLoad({
+        userSettingsApi: this.userSettingsApi,
+        storageKey: specializedAssemblyItemsGridSettingsKey,
+      }),
+    };
     this.gridOptions.onSaving = this.onSaving.bind(this);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
 

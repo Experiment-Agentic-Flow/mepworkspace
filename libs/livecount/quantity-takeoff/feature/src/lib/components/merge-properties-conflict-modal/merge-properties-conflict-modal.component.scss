@@ -1,0 +1,119 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.merge-properties-conflict-modal-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+
+  .conflict-description {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 21px;
+    color: $col_neutral_gray_9;
+    margin: 0 0 20px;
+  }
+
+  .conflict-list-headers {
+    display: flex;
+    padding: 8px 0;
+
+    .priority-header {
+      width: 64px;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: $col_neutral_gray_6;
+    }
+
+    .properties-header {
+      font-size: 13px;
+      font-weight: 600;
+      color: $col_neutral_gray_6;
+    }
+  }
+
+  .conflict-list-body {
+    display: flex;
+    overflow-y: auto;
+    scrollbar-width: none;
+
+    &:hover {
+      scrollbar-width: thin;
+    }
+
+    &::-webkit-scrollbar {
+      width: 0;
+    }
+
+    &:hover::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background-color: $col_neutral_gray_6;
+      border-radius: 2px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .priority-numbers-column {
+      width: 48px;
+      flex-shrink: 0;
+      padding: 16px 0;
+
+      .priority-number-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        margin-bottom: 7px;
+        font-size: 16px;
+        font-weight: 600;
+        color: $col_neutral_gray_6;
+      }
+    }
+
+    .properties-row-column {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  .conflict-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 16px;
+  }
+}
+
+:host ::ng-deep .properties-row-column {
+  mep-manage-property-row {
+    display: block;
+    background: $col_neutral_gray_light;
+    border-radius: 8px;
+    padding: 16px 16px 10px;
+
+    .manage-property-row-list {
+      height: 100% !important;
+    }
+  }
+
+  // Rows are white cards with a blue priority accent, floating on the properties column's own
+  // gray background - the priority numbers column stays plain per design.
+  .dx-list-item {
+    border-radius: 4px !important;
+    margin-bottom: 2px;
+
+    .manage-property-template {
+      border-radius: 4px;
+    }
+
+    .dx-list-reorder-handle-container {
+      border-left: 4px solid $col_light_blue_structural_2;
+    }
+  }
+}

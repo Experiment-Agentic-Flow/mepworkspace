@@ -1741,10 +1741,10 @@ export class CostItem extends CostItemBase {
     return baseValue;
   }
 
-  public static calculateAdjustment(adjValue: number, baseValue: number, method: AdjustmentMethod): number {
+  public static calculateAdjustment(adjustedValue: number, baseValue: number, method: AdjustmentMethod): number {
     // in case any of these are coming in as undefined rather than 0 (which is allowed in theory)
     baseValue = Undefined.toValue(baseValue, 0);
-    adjValue = Undefined.toValue(adjValue, 0);
+    adjustedValue = Undefined.toValue(adjustedValue, 0);
 
     method = Undefined.toValue(method, AdjustmentMethod.None);
 
@@ -1752,36 +1752,40 @@ export class CostItem extends CostItemBase {
 
     switch (method) {
       case AdjustmentMethod.Multiply:
-        adjustment = baseValue / (adjValue === 0 ? 1 : adjValue);
+        adjustment = adjustedValue / (baseValue === 0 ? 1 : baseValue);
         break;
 
       case AdjustmentMethod.MarkupPercent:
         {
           if (baseValue !== 0) {
-            adjustment = 100 * (adjValue / baseValue - 1);
+            adjustment = (adjustedValue / baseValue - 1) * 100;
           }
         }
         break;
 
       case AdjustmentMethod.MarkupAmount:
-        adjustment = -(adjValue - baseValue);
+        adjustment = adjustedValue - baseValue;
         break;
 
       case AdjustmentMethod.DiscountPercent:
         {
           if (baseValue !== 0) {
-            adjustment = 100 * (adjValue / baseValue + 1);
+            adjustment = (1 - adjustedValue / baseValue) * 100;
           }
         }
         break;
 
       case AdjustmentMethod.DiscountAmount:
-        adjustment = adjValue - baseValue;
+        adjustment = -(adjustedValue - baseValue);
         break;
 
       case AdjustmentMethod.MarginPercent:
-        // TODO
-        //adjValue = baseValue * (1 - adjustment / 100);
+        if (adjustedValue !== 0) {
+          adjustment = 100 * (1 - baseValue / adjustedValue);
+          if (adjustment < 0) {
+            adjustment = 0;
+          }
+        }
         break;
     }
 

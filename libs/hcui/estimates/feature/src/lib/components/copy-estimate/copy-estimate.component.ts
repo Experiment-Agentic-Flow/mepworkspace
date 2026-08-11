@@ -1,4 +1,14 @@
-import { Component, ElementRef, inject, input, Input, output, Signal, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  inject,
+  input,
+  Input,
+  output,
+  Signal,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule } from '@angular/forms';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
@@ -18,6 +28,7 @@ import { DuplicateOptions } from '@hcworkspace/hcui/estimates/model';
   templateUrl: './copy-estimate.component.html',
   styleUrls: ['./copy-estimate.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ReactiveFormsModule,
     FormsModule,

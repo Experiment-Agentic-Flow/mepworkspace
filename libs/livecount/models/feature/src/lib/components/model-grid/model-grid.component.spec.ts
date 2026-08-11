@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component, EventEmitter, Input, Output, forwardRef } from '@angular/core';
+import { Component, EventEmitter, Input, Output, forwardRef, ChangeDetectionStrategy } from '@angular/core';
 import { ModelGridComponent } from './model-grid.component';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -23,7 +23,7 @@ import { ModelActionsService } from '../../services/model-actions.service';
 
 // Native dummy mock for ManageModelsComponent — non-standalone so it goes in declarations
 // and avoids ng-mocks' global override triggering Angular's module scoping flush
-@Component({ selector: 'mep-manage-models', template: '' })
+@Component({ selector: 'mep-manage-models', changeDetection: ChangeDetectionStrategy.Eager, template: '' })
 class MockManageModelsComponent {
   @Input() isAddNewVersion: any;
   @Input() modelName: any;
@@ -34,6 +34,7 @@ class MockManageModelsComponent {
 @Component({
   selector: 'mep-grid',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [{ provide: MEPGridComponent, useExisting: forwardRef(() => MockMEPGridComponent) }],
 })
 class MockMEPGridComponent {

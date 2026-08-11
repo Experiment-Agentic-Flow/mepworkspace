@@ -33,12 +33,30 @@
       <dxo-data-grid-sorting mode="none" />
 
       <dxi-data-grid-column
+        [width]="32"
+        [fixed]="true"
+        fixedPosition="left"
+        [allowResizing]="false"
+        cellTemplate="expandCellTemplate"
+      ></dxi-data-grid-column>
+
+      <dxi-data-grid-column
         caption="Status"
         dataField="status"
         [width]="160"
         [fixed]="true"
         fixedPosition="left"
         cellTemplate="statusCellTemplate"
+      ></dxi-data-grid-column>
+
+      <dxi-data-grid-column
+        caption="Anomalies"
+        dataField="anomalies"
+        [width]="180"
+        [fixed]="true"
+        fixedPosition="left"
+        cellTemplate="anomalyCellTemplate"
+        [visible]="!!criticalProducts()"
       ></dxi-data-grid-column>
 
       @for (col of visibleColumns(); track col.dataField; let idx = $index) {
@@ -66,12 +84,23 @@
         <modus-wc-icon name="key" size="xs" class="pk-icon" variant="solid"></modus-wc-icon>
       </div>
 
+      <div *dxTemplate="let cell of 'expandCellTemplate'" class="expand-cell">
+        @if (!!cell.data.conflictRows?.length) {
+          <button class="group-toggle-btn" (click)="toggleGroup(cell.data.conflictGroupId); $event.stopPropagation()">
+            <modus-wc-icon
+              [name]="isGroupExpanded(cell.data.conflictGroupId) ? 'expand_more' : 'chevron_right'"
+              size="xs"
+            ></modus-wc-icon>
+          </button>
+        }
+      </div>
+
       <div *dxTemplate="let cell of 'changedCellTemplate'" class="changed-cell-template">
         @if (
           cell.data.status === ComparisonProductStatus.Updated && cell.data.changedFields.has(cell.column.dataField)
         ) {
           <span #cellRef class="changed-cell-value">{{
-            cell.value === '' || cell.value === null || cell.value === undefined ? '-' : cell.value
+            cell.value !== null && cell.value !== undefined && cell.value !== '' ? cell.value : '-'
           }}</span>
           <dx-tooltip [target]="cellRef" showEvent="mouseover" hideEvent="mouseleave" position="bottom">
             <div *dxTemplate="let data of 'content'">
@@ -79,14 +108,41 @@
             </div>
           </dx-tooltip>
         } @else {
-          {{ cell.value === '' || cell.value === null || cell.value === undefined ? '-' : cell.value }}
+          {{ cell.value !== null && cell.value !== undefined && cell.value !== '' ? cell.value : '-' }}
+        }
+        @if (cell.data.anomalies?.length) {
+          <modus-wc-tooltip
+            [content]="getAnomalyTooltipContent(cell.data)"
+            position="bottom"
+            class="d-flex align-items-center"
+          >
+            <modus-wc-icon name="warning_circle" size="xs" custom-class="warning-icon"></modus-wc-icon>
+          </modus-wc-tooltip>
         }
       </div>
 
       <div *dxTemplate="let cell of 'statusCellTemplate'" class="status-cell">
-        <span [class]="cell.data.status | lowercase">{{ statusLabels[cell.data.status] ?? cell.data.status }}</span>
-        @if (cell.data.status === ComparisonProductStatus.Updated) {
-          <span class="status-changes-count">({{ cell.data.changesCount }})</span>
+        @if (!cell.data.isConflictChild) {
+          <span [class]="cell.data.status | lowercase">{{ statusLabels[cell.data.status] ?? cell.data.status }}</span>
+          @if (cell.data.status === ComparisonProductStatus.Updated) {
+            <span class="status-changes-count">({{ cell.data.changesCount }})</span>
+          }
+          @if (cell.data.status === ComparisonProductStatus.Critical) {
+            <span class="status-anomalies-count">({{ cell.data.anomalies?.length }})</span>
+          }
+        }
+      </div>
+
+      <div *dxTemplate="let cell of 'anomalyCellTemplate'" class="anomaly-cell d-flex align-items-center">
+        @if (cell.value?.[0] && !cell.data.isConflictChild) {
+          <modus-wc-tooltip [content]="getAnomalyTooltipContent(cell.data)" position="bottom">
+            <span class="value-tag anomaly-tag">{{ ComparisonAnomalyLabel[cell.value[0]] ?? cell.value[0] }}</span>
+          </modus-wc-tooltip>
+          @if (cell.value.length > 1) {
+            <modus-wc-tooltip [content]="getAnomalyCount(cell.value)" position="bottom">
+              <span class="anomaly-count ml-2">+{{ cell.value.length - 1 }}</span>
+            </modus-wc-tooltip>
+          }
         }
       </div>
 
@@ -104,6 +160,9 @@
             {{ statusLabels[row?.status ?? ''] ?? row?.status }}
             @if (row?.status === ComparisonProductStatus.Updated) {
               <span class="panel-changes-count">({{ row?.changesCount }})</span>
+            }
+            @if (row?.status === ComparisonProductStatus.Critical) {
+              <span class="panel-changes-count">({{ row?.anomalies?.length }})</span>
             }
           </span>
           <button class="panel-close-btn" (click)="onPanelClose()">
@@ -134,6 +193,13 @@
               >Next <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon
             ></modus-wc-button>
           </div>
+
+          @if (selectedRow()?.status === ComparisonProductStatus.Critical && selectedRow()?.anomalies?.[0]) {
+            <div class="anomaly-alert">
+              <modus-wc-icon name="warning" size="xs" variant="solid" custom-class="warning-icon mr-2"></modus-wc-icon>
+              {{ getAnomalyTooltipContent(selectedRow()!) }}
+            </div>
+          }
 
           <dx-data-grid
             #panelGrid

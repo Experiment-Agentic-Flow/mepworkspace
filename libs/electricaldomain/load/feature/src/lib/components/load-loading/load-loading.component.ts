@@ -1,4 +1,4 @@
-import { Component, OnInit, Signal } from '@angular/core';
+import { Component, OnInit, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -22,6 +22,7 @@ import { distinctUntilChanged, filter } from 'rxjs';
   templateUrl: './load-loading.component.html',
   styleUrls: ['./load-loading.component.scss', '../../../../../../common/styles/common.styles.scss'],
   imports: [FormsModule, MatFormFieldModule, MatInputModule, MatTooltipModule, ReactiveFormsModule, TranslocoDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     provideTranslocoScope({
       scope: 'load',

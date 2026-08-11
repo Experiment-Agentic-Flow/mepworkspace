@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { BranchSearchGridConfig } from './configuration/branch-search-grid-config';
 import { BranchSearchGridColumnDefinition } from './configuration/branch-search-grid-column-definition';
 import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -15,6 +15,7 @@ import { SortByPropertyEnum } from '../../enums/sort-by-property.enum';
   templateUrl: './branch-search-grid.component.html',
   styleUrls: ['./branch-search-grid.component.scss'],
   providers: [BranchSearchGridConfig, BranchSearchGridColumnDefinition],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class BranchSearchGridComponent implements OnInit, OnDestroy {

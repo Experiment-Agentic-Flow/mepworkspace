@@ -8,6 +8,7 @@ import { ConnectFileItem } from '../models/connect-file-data.interface';
 import {
   AggregatedPropertyDetails,
   ConnectFileProcessingRequest,
+  MergedItemClaimContext,
   PropertyValuesMap,
   RecomputedPropertyValues,
   SegregatedConnectFileItems,
@@ -17,16 +18,30 @@ import {
   EXCLUDED_NON_GEOMETRIC_IFC_CLASSES,
   getIfcClassNamesMapByItemTypes,
   getItemTypesByIndustry,
+  IMergedTakeoffItem,
   isQuantitativeProperty,
   OriginType,
   PsetDefinition,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  MergePropertiesDetail,
+  MergedPropertySourceDetail,
+  MergePropertiesSourceType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { invisibleUnicodeText } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { DEFAULT_CONNECT_FILE_ITEM_FIELDS_SET, PRIMITIVE_FIELDS } from '../constants/connect-file.constants';
-import { resolveParentSourceFileId, SOURCE_FILE_ID_KEY } from '../utils/connect-file-processor.utils';
+import {
+  DEFAULT_CONNECT_FILE_ITEM_FIELDS,
+  DEFAULT_CONNECT_FILE_ITEM_FIELDS_SET,
+  PRIMITIVE_FIELDS,
+} from '../constants/connect-file.constants';
+import {
+  resolveParentSourceFileId,
+  SOURCE_FILE_ID_KEY,
+  groupItemsByParentId,
+} from '../utils/connect-file-processor.utils';
 
 @Injectable({
   providedIn: 'root',
@@ -37,7 +52,10 @@ export class ConnectFileProcessor {
    * @param processingRequest Object containing items to process, grouping criteria, model ID, and other processing parameters
    * @returns Flat array of ConnectFileItems with parent-child relationships and applied change sets
    */
-  convertAndAggregateItemsByGroup(processingRequest: ConnectFileProcessingRequest): ConnectFileItem[] {
+  convertAndAggregateItemsByGroup(
+    processingRequest: ConnectFileProcessingRequest,
+    claimContext?: MergedItemClaimContext
+  ): ConnectFileItem[] {
     // Early return if no data
     if (!processingRequest.Items?.length) {
       return [];
@@ -54,8 +72,16 @@ export class ConnectFileProcessor {
     // Prepare custom property definitions for O(1) lookup by ID
     const customPropertiesMap = new Map((processingRequest.customPropertyDefinitions ?? []).map((cp) => [cp.id, cp]));
 
+    // Prepare merge property definitions for O(1) lookup by ID
+    const mergePropertiesMap = new Map((processingRequest.mergeProperties ?? []).map((mp) => [mp.id, mp]));
+
     // Group items by composite key
-    const groups = this.normalizeUnitsAndGroupItemsByProperties(processingRequest, psetDefMap, customPropertiesMap);
+    const groups = this.normalizeUnitsAndGroupItemsByProperties(
+      processingRequest,
+      psetDefMap,
+      customPropertiesMap,
+      claimContext
+    );
 
     // Create result array with headers and children
     return this.createHeadersAndChildItems(
@@ -63,7 +89,8 @@ export class ConnectFileProcessor {
       processingRequest.modelId,
       processingRequest.changeSetDetails,
       psetDefMap,
-      customPropertiesMap
+      customPropertiesMap,
+      mergePropertiesMap
     );
   }
 
@@ -77,7 +104,8 @@ export class ConnectFileProcessor {
   private normalizeUnitsAndGroupItemsByProperties(
     processingRequest: ConnectFileProcessingRequest,
     psetDefMap: Map<string, PsetDefinition>,
-    customPropertiesMap: Map<string, PsetDefinition>
+    customPropertiesMap: Map<string, PsetDefinition>,
+    claimContext?: MergedItemClaimContext
   ): Map<string, ConnectFileItem[]> {
     const groups = new Map<string, ConnectFileItem[]>();
     const manualElements: ConnectFileItem[] = [];
@@ -100,6 +128,14 @@ export class ConnectFileProcessor {
         this.convertItemPropertyValues(item, processingRequest.isMetricJob, psetDefMap);
         // Apply custom property values from PSet service
         this.applyCustomPropertyValues(item, customPropsDataMap, customPropertiesMap, processingRequest.isMetricJob);
+
+        // Divert elements claimed by a merged takeoff item out of their natural model group into the
+        // shared cross-model bucket — they are re-parented under the merged header once every model
+        // has been processed, so they must not form (or contribute to) their original group's header.
+        if (this.claimElementIfMerged(item, processingRequest.modelId, processingRequest.estimateId, claimContext)) {
+          continue;
+        }
+
         this.addItemToGroup(
           item,
           processingRequest.groupBy,
@@ -289,12 +325,105 @@ export class ConnectFileProcessor {
   }
 
   /**
+   * Diverts a 3D element claimed by a merged takeoff item into the shared cross-model bucket.
+   * The element's ID is normalized to the worker's `${modelId}_${rawId}` form and its job/estimate
+   * IDs are stamped so the collected child matches what the surgical (post-merge) OPFS patch produces.
+   * The claim key is matched against the still-raw element ID before the prefix is applied.
+   *
+   * @param item The converted 3D element (ID still raw at this stage)
+   * @param modelId The model currently being processed (the element's owning job model)
+   * @param estimateId The estimate ID stamped onto claimed children
+   * @param claimContext The cross-model claim map and buckets; absent when no merged items exist
+   * @returns `true` when the element was claimed and diverted (skip normal grouping), else `false`
+   */
+  private claimElementIfMerged(
+    item: ConnectFileItem,
+    modelId: string,
+    estimateId: string,
+    claimContext?: MergedItemClaimContext
+  ): boolean {
+    if (!claimContext) {
+      return false;
+    }
+
+    const mergedItemId = claimContext.claimMap.get(`${modelId}::${item.id}`);
+    if (!mergedItemId) {
+      return false;
+    }
+
+    if (modelId) {
+      item.id = `${modelId}_${item.id}`;
+      item.jobModelId = modelId;
+    }
+    if (estimateId) {
+      item.estimateId = estimateId;
+    }
+
+    const bucket = claimContext.buckets.get(mergedItemId);
+    if (bucket) {
+      bucket.push(item);
+    } else {
+      claimContext.buckets.set(mergedItemId, [item]);
+    }
+    return true;
+  }
+
+  /**
+   * Assembles a merged takeoff item's header row and re-parented child elements from its claimed
+   * 3D elements. Shared by the worker (which rebuilds merged items on every reprocess) and the merge
+   * effect (surgical OPFS patch) so both paths produce byte-identical merged headers.
+   *
+   * @param record The persisted merged takeoff item (owns id, description, itemType, snapshot)
+   * @param claimedChildren The claimed 3D elements (worker-prefixed IDs, jobModelId stamped)
+   * @param renamedChildIds Worker-prefixed child IDs carrying a manual `itemDescription` changeset —
+   * these keep their name and are excluded from the merge renumbering
+   * @returns The merged header record and its renumbered child elements
+   */
+  assembleMergedItem(
+    record: IMergedTakeoffItem,
+    claimedChildren: ConnectFileItem[],
+    renamedChildIds: Set<string>
+  ): { header: ConnectFileItem; children: ConnectFileItem[] } {
+    const children = claimedChildren.map((child, index) => ({
+      ...child,
+      parentId: record.id,
+      // Preserve a manually-renamed child's description; renumber everyone else against the snapshot.
+      itemDescription: renamedChildIds.has(child.id!)
+        ? child.itemDescription
+        : `${record.childDescriptionSnapshot} (${index + 1})`,
+    }));
+
+    const { aggregatedProperties } = this.aggregateItemProperties(children);
+    const firstChild = children[0];
+    const hasMixedOrigins = children.some((child) => child.origin !== firstChild.origin);
+
+    const header: ConnectFileItem = {
+      id: record.id,
+      parentId: null,
+      itemDescription: record.description,
+      itemType: record.itemType,
+      // A merged header owns no single source file; highlighting resolves from each child's own
+      // connectFileId + index, so the header's connectFileId is intentionally null.
+      connectFileId: null,
+      origin: hasMixedOrigins ? OriginType.varies : firstChild.origin,
+      estimateId: record.estimateId,
+      sourceFileId: resolveParentSourceFileId(children),
+      isMergedItem: true,
+      ...aggregatedProperties,
+    };
+
+    return { header, children };
+  }
+
+  /**
    * Creates header and child records from grouped items with change set application
    * @param groups Map of items grouped by composite key
    * @param modelId Model ID to assign to created items
    * @param changeSetDetails Array of change sets to apply to items
    * @param psetDefMap Map of property definitions for change set application
    * @param customPropertiesMap Map of custom property ID → definition, used to resolve property type for header-level custom property changesets
+   * @param mergePropertiesMap Map of merge property ID → definition, used to resolve property type for merge property changesets, and to
+   * compute each merge property's displayed value at element (child) level from its ordered sources
    * @returns Flat array containing both header records and their child items, with deleted items filtered out
    */
   private createHeadersAndChildItems(
@@ -302,7 +431,8 @@ export class ConnectFileProcessor {
     modelId: string,
     changeSetDetails: ChangeSetDetails[],
     psetDefMap: Map<string, PsetDefinition>,
-    customPropertiesMap: Map<string, PsetDefinition> = new Map()
+    customPropertiesMap: Map<string, PsetDefinition> = new Map(),
+    mergePropertiesMap: Map<string, MergePropertiesDetail> = new Map()
   ): ConnectFileItem[] {
     // Early return for empty data
     if (!groups.size) {
@@ -347,7 +477,11 @@ export class ConnectFileProcessor {
         item.parentId = parentId;
 
         // Apply change sets to child items (manual elements won't have changesets, so this safely does nothing for them)
-        this.applyChangeSetToItem(item, changeSetMap.get(item.id), psetDefMap);
+        this.applyChangeSetToItem(item, changeSetMap.get(item.id), psetDefMap, undefined, mergePropertiesMap);
+
+        // Resolve each merge property's displayed value from its ordered sources, unless the value
+        // was already manually edited (preserved by applyChangeSetToItem above)
+        this.applyMergePropertyValuesToItem(item, mergePropertiesMap);
 
         childItems.push(item);
       }
@@ -371,12 +505,243 @@ export class ConnectFileProcessor {
     // Custom properties are only ever changeset-saved at the header (item) level,
     // so customPropertiesMap is passed here and not for child elements.
     headerRecords.forEach((header) => {
-      this.applyChangeSetToItem(header, changeSetMap.get(header.id), psetDefMap, customPropertiesMap);
+      this.applyChangeSetToItem(
+        header,
+        changeSetMap.get(header.id),
+        psetDefMap,
+        customPropertiesMap,
+        mergePropertiesMap
+      );
     });
     for (let i = 0; i < headerRecords.length; i++) {
       result.push(headerRecords[i]);
     }
     return result;
+  }
+
+  /**
+   * Checks whether any element has present (non-empty) values on more than one of the given
+   * candidate merge source properties simultaneously — i.e. a conflict that requires the user to
+   * choose a priority order before the properties can be merged. Elements are scanned
+   * independently (no parentId grouping needed, unlike computeMergePropertyValues) and the scan
+   * returns `true` as soon as one conflicting element is found, without scanning the rest.
+   * @param elements All elements across items to scan for conflicts
+   * @param sources Candidate merge source properties being checked (not yet saved as a MergePropertiesDetail)
+   * @returns True if any element has present values on 2 or more of the given sources
+   */
+  checkMergePropertyConflicts(elements: ConnectFileItem[], sources: MergedPropertySourceDetail[]): boolean {
+    if (!sources?.length || sources.length < 2 || !elements?.length) {
+      return false;
+    }
+
+    for (const element of elements) {
+      let presentSourceCount = 0;
+
+      for (const source of sources) {
+        if (this.getItemSourceValue(element, source) !== undefined) {
+          presentSourceCount++;
+          if (presentSourceCount >= 2) {
+            return true;
+          }
+        }
+      }
+    }
+
+    return false;
+  }
+
+  /**
+   * Computes and sets the displayed value for each merge property on an element (child) item.
+   * Manually edited values (already applied via applyChangeSetToItem) are preserved as-is.
+   * Otherwise, the value is resolved from the merge property's sources in ascending `order`:
+   * the first source that has a non-empty value on this item wins. If no source has a value,
+   * the merge property field is left out of the item entirely (shown as empty).
+   * @param item The element (child) ConnectFileItem to compute merge property values for
+   * @param mergePropertiesMap Map of merge property ID → definition to compute values for
+   */
+  private applyMergePropertyValuesToItem(
+    item: ConnectFileItem,
+    mergePropertiesMap: Map<string, MergePropertiesDetail>
+  ): void {
+    if (!mergePropertiesMap?.size) {
+      return;
+    }
+
+    for (const mergeProperty of mergePropertiesMap.values()) {
+      const existing = item[mergeProperty.id] as PropertyDetail | undefined;
+
+      // Preserve manually edited values — already applied via applyChangeSetToItem above
+      if (existing?.isManuallyEdited) {
+        continue;
+      }
+
+      const resolvedValue = this.resolveMergePropertySourceValue(item, mergeProperty);
+
+      // No source has a value — leave the merge property out of the item entirely
+      if (resolvedValue === undefined) {
+        delete item[mergeProperty.id];
+        continue;
+      }
+
+      const propertyType = PropertyType[mergeProperty.dataType as keyof typeof PropertyType];
+
+      item[mergeProperty.id] = {
+        ...existing,
+        value: resolvedValue,
+        propertyType,
+        isManuallyEdited: false,
+      } as PropertyDetail;
+    }
+  }
+
+  /**
+   * Computes merge property values for a set of elements (children) from their ordered sources,
+   * then aggregates the resulting values to the item (header) level using the same aggregation
+   * logic as recomputeItemPropertiesFromElements.
+   * @param elements Array of element (child) ConnectFileItems to compute merge property values for
+   * @param mergePropertiesMap Map of merge property ID → definition to compute values for
+   * @returns Object containing the updated elements and the aggregated item-level property values
+   */
+  private computeMergePropertiesForElements(
+    elements: ConnectFileItem[],
+    mergePropertiesMap: Map<string, MergePropertiesDetail>
+  ): { elements: ConnectFileItem[]; itemPropertyValues: RecomputedPropertyValues } {
+    if (!mergePropertiesMap?.size || !elements?.length) {
+      return { elements: elements ?? [], itemPropertyValues: { propertyValues: {} } };
+    }
+
+    const updatedElements = elements.map((element) => {
+      const updatedElement: ConnectFileItem = { ...element };
+      this.applyMergePropertyValuesToItem(updatedElement, mergePropertiesMap);
+      return updatedElement;
+    });
+
+    const itemPropertyValues = this.recomputeItemPropertiesFromElements(updatedElements);
+
+    return { elements: updatedElements, itemPropertyValues };
+  }
+
+  /**
+   * Computes merge property values across multiple items' elements in a single pass, grouping
+   * elements by their `parentId` (item id) so each item's aggregation stays isolated. This lets a
+   * caller send every item's elements to the worker in one batched request instead of one request
+   * per item — the worker only processes one message at a time, so batching avoids unnecessary
+   * message-passing overhead.
+   * @param elements All elements across the items to process, each carrying its parentId
+   * @param mergeProperties Merge property definitions to compute values for
+   * @returns Object containing the updated elements and a map of parentId (item id) to aggregated item-level property values
+   */
+  computeMergePropertyValues(
+    elements: ConnectFileItem[],
+    mergeProperties: MergePropertiesDetail[]
+  ): { elements: ConnectFileItem[]; itemPropertyValuesByParentId: Record<string, RecomputedPropertyValues> } {
+    if (!mergeProperties?.length || !elements?.length) {
+      return { elements: elements ?? [], itemPropertyValuesByParentId: {} };
+    }
+
+    // Build a map for O(1) lookup by ID, consistent with how custom properties are handled
+    const mergePropertiesMap = new Map(mergeProperties.map((mp) => [mp.id, mp]));
+
+    // Group elements by their parentId (item id) so each item's values are aggregated in isolation
+    const elementsByParentId = groupItemsByParentId(elements);
+
+    const updatedElements: ConnectFileItem[] = [];
+    const itemPropertyValuesByParentId: Record<string, RecomputedPropertyValues> = {};
+
+    elementsByParentId.forEach((groupElements, parentId) => {
+      const { elements: groupUpdatedElements, itemPropertyValues } = this.computeMergePropertiesForElements(
+        groupElements,
+        mergePropertiesMap
+      );
+      updatedElements.push(...groupUpdatedElements);
+      itemPropertyValuesByParentId[parentId] = itemPropertyValues;
+    });
+
+    return { elements: updatedElements, itemPropertyValuesByParentId };
+  }
+
+  /**
+   * Applies an item's aggregated merge property value, creating a new PropertyDetail (or removing
+   * the field entirely if no source had a value). Used when persisting computeMergePropertyValues'
+   * itemPropertyValuesByParentId results back onto the parent items.
+   * @param item The parent item to update (mutated in place)
+   * @param mergeProperty The merge property definition being applied
+   * @param itemPropertyValues The aggregated values returned from recomputeItemPropertiesFromElements
+   */
+  applyRecomputedMergePropertyToItem(
+    item: ConnectFileItem,
+    mergeProperty: MergePropertiesDetail,
+    itemPropertyValues: RecomputedPropertyValues
+  ): void {
+    const aggregatedValue = itemPropertyValues.propertyValues[mergeProperty.id];
+
+    if (aggregatedValue === undefined) {
+      delete item[mergeProperty.id];
+      return;
+    }
+
+    item[mergeProperty.id] = {
+      value: aggregatedValue,
+      propertyType: PropertyType[mergeProperty.dataType as keyof typeof PropertyType],
+      isManuallyEdited: false,
+    } as PropertyDetail;
+  }
+
+  /**
+   * Resolves a merge property's value by checking its sources in ascending `order`.
+   * Returns the first source's value that is present (not undefined, null, or empty string).
+   * @param item The element (child) ConnectFileItem to read source values from
+   * @param mergeProperty The merge property whose sources should be checked
+   * @returns The resolved value, or undefined if no source has a value
+   */
+  private resolveMergePropertySourceValue(
+    item: ConnectFileItem,
+    mergeProperty: MergePropertiesDetail
+  ): string | number | undefined {
+    const orderedSources = [...(mergeProperty.sources ?? [])].sort((a, b) => a.order - b.order);
+
+    for (const source of orderedSources) {
+      const value = this.getItemSourceValue(item, source);
+      if (value !== undefined) {
+        return value;
+      }
+    }
+
+    return undefined;
+  }
+
+  /**
+   * Reads a merge property source's value off an element, unwrapping the PropertyDetail's `value`
+   * when present. Returns undefined when the source has no present (non-empty) value on this item.
+   * @param item The element (child) ConnectFileItem to read the source value from
+   * @param source The merge property source detail to resolve a value for
+   * @returns The source's present value, or undefined if the source is empty/missing on this item
+   */
+  private getItemSourceValue(item: ConnectFileItem, source: MergedPropertySourceDetail): string | number | undefined {
+    const sourceKey = this.buildMergeSourceItemKey(source);
+    const sourceValue = item[sourceKey];
+    const value =
+      sourceValue && typeof sourceValue === 'object' && 'value' in sourceValue ? sourceValue.value : sourceValue;
+
+    return value !== undefined && value !== null && value !== '' ? value : undefined;
+  }
+
+  /**
+   * Builds the ConnectFileItem field key for a merge property source, matching the key format
+   * used for 3D properties (`propName,pSetName_modelId`), custom properties (raw id), and default
+   * grid columns like `count` (raw id stored in propName).
+   * @param source The merge property source detail to build a lookup key for
+   * @returns The ConnectFileItem field key corresponding to this source
+   */
+  private buildMergeSourceItemKey(source: MergedPropertySourceDetail): string {
+    switch (source.sourceType) {
+      case MergePropertiesSourceType.Model3D:
+        return `${source.propName},${source.propertySetName ?? ''}${source.modelId ? `_${source.modelId}` : ''}`;
+      case MergePropertiesSourceType.CustomProperty:
+        return source.id!;
+      default:
+        return source.propName;
+    }
   }
 
   /**
@@ -434,13 +799,16 @@ export class ConnectFileProcessor {
    * @param customPropertiesMap Map of custom property ID → definition, used to resolve property type when the changeset
    * fieldName is a custom property. Only applicable at header (item) level, since element-level custom
    * property edits are saved directly to the PSet service rather than via changesets.
+   * @param mergePropertiesMap Map of merge property ID → definition to resolve property type when the changeset fieldName
+   * is a merge property. Applicable at both header and element (child) level.
    * @description Handles both primitive fields and property detail objects differently
    */
   private applyChangeSetToItem(
     item: ConnectFileItem,
     changeSet: ChangeSetDetails | undefined,
     psetDefMap: Map<string, PsetDefinition>,
-    customPropertiesMap?: Map<string, PsetDefinition>
+    customPropertiesMap?: Map<string, PsetDefinition>,
+    mergePropertiesMap?: Map<string, MergePropertiesDetail>
   ): void {
     if (!changeSet?.changesets?.length) {
       return;
@@ -453,7 +821,12 @@ export class ConnectFileProcessor {
 
       // Custom properties (header-level only) take precedence over model pset definitions
       const customPropDef = customPropertiesMap?.get(fieldName);
-      const propertyType = customPropDef ? customPropDef.propertyType : psetDefMap.get(fieldName)?.propertyType;
+      const mergePropDef = mergePropertiesMap?.get(fieldName);
+      const propertyType = customPropDef
+        ? customPropDef.propertyType
+        : mergePropDef
+          ? PropertyType[mergePropDef.dataType as keyof typeof PropertyType]
+          : psetDefMap.get(fieldName)?.propertyType;
 
       // Determine if this field is quantitative based on property type
       const isQuantitative = isQuantitativeProperty(propertyType, fieldName);

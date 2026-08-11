@@ -7,6 +7,7 @@ import {
   ViewChild,
   ElementRef,
   signal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
@@ -47,6 +48,7 @@ import {
   selector: 'twineworkspace-edit-formula',
   templateUrl: './edit-formula.component.html',
   styleUrls: ['./edit-formula.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {

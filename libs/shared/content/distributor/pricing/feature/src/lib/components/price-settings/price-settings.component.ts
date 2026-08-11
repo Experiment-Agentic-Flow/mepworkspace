@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { StateService } from '../../application-services/state.service';
 import { Subject } from 'rxjs';
@@ -12,6 +12,7 @@ import { Distributor } from '@hcworkspace/shared/content/distributor/management/
   selector: 'mep-price-settings',
   templateUrl: './price-settings.component.html',
   styleUrls: ['./price-settings.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class PriceSettingsComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, Signal } from '@angular/core';
+import { Component, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgModel } from '@angular/forms';
@@ -24,6 +24,7 @@ import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/
   selector: 'mep-db-voltagedropreserve',
   imports: [CommonModule, FormsModule, TranslocoDirective],
   templateUrl: './distributionboard-voltagedropreserve.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./distributionboard-voltagedropreserve.component.scss'],
 })
 export class DistributionboardVoltagedropreserveComponent {

@@ -239,20 +239,13 @@ For a full reference of agents, skills, and prompts, see [`.github/README.md`](.
 
 Use repository prompt commands for guided workflows:
 
-| Command                                     | Purpose                                                                                 |
-| ------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `/create-impact-map <JIRA-EPIC-KEY>`        | Build architecture impact map from Jira Epic requirements and child issues              |
-| `/create-high-level-design <JIRA-EPIC-KEY>` | Create high-level design and ADRs aligned with existing impact map                      |
-| `/create-specs <JIRA-KEY>`                  | Generate Story/Epic/Spike specs via multi-agent workflow                                |
-| `/create-unit-tests [base-branch]`          | Generate/update/delete unit tests from branch changes and validate affected Nx projects |
-| `/start-implementation [JIRA_KEY]`          | Implement a validated Spec via PREFLIGHT → IMPLEMENT → REVIEW → COMMIT pipeline         |
-| `/accept-spec <JIRA_KEY>`                   | Mark a Spec as accepted; logs quality signal to `docs/specs/METRICS.md`                 |
-| `/reject-spec <JIRA_KEY> --reason <code>`   | Mark a Spec as rejected with categorized reason; logs to METRICS.md                     |
-| `/review-harness-health`                    | Analyze spec accept/reject metrics and propose workflow improvements                    |
-| `/review pr <ID>`                           | Run PR review workflow                                                                  |
-| `/fix pr <ID>`                              | Apply PR review fixes workflow                                                          |
-| `/review branch`                            | Compare current branch vs develop                                                       |
-| `/snippet [component\|service\|test]`       | Generate Angular code templates                                                         |
+| Command                               | Purpose                                                                                 |
+| ------------------------------------- | --------------------------------------------------------------------------------------- |
+| `/create-unit-tests [base-branch]`    | Generate/update/delete unit tests from branch changes and validate affected Nx projects |
+| `/review pr <ID>`                     | Run PR review workflow                                                                  |
+| `/fix pr <ID>`                        | Apply PR review fixes workflow                                                          |
+| `/review branch`                      | Compare current branch vs develop                                                       |
+| `/snippet [component\|service\|test]` | Generate Angular code templates                                                         |
 
 #### Customization
 

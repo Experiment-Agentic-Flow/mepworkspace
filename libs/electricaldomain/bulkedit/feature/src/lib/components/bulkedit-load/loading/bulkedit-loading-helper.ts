@@ -18,7 +18,8 @@ import { LOAD_COLUMNS } from '../bulkedit-load.constants';
 export function getDesignCurrentColumn(
   textContent: string,
   title: string,
-  translocoService: TranslocoService
+  translocoService: TranslocoService,
+  isDesignCurrentValidationInteractive: (rowId: string | number | null | undefined) => boolean
 ): BulkEditColumnOptions {
   return {
     dataField: LOAD_COLUMNS.designCurrent,
@@ -35,6 +36,17 @@ export function getDesignCurrentColumn(
       {
         type: 'custom',
         validationCallback: (options: { data: any; value: any; rule: any }) => {
+          // FIX: Force validation if the user changed the value manually
+          const isValueUnchanged = Number(options.value) === Number(options.data?.designCurrent);
+
+          if (
+            options.data?.designCurrentIsCalculated &&
+            isValueUnchanged &&
+            !isDesignCurrentValidationInteractive(options.data?.id)
+          ) {
+            return true;
+          }
+
           const validation = options.data?.designCurrentValidation as NumberValidation | null;
           return validateNumber(options.value, validation, textContent, options.rule, translocoService);
         },

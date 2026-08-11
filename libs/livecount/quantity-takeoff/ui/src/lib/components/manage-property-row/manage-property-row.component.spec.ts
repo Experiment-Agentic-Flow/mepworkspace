@@ -54,6 +54,21 @@ describe('ManagePropertyRowComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('disableListScrolling', () => {
+    it('should keep dx-list scrolling enabled by default', () => {
+      const dxListEl = fixture.debugElement.query(By.css('dx-list'));
+      expect(dxListEl.componentInstance.scrollingEnabled).toBe(true);
+    });
+
+    it('should disable dx-list scrolling when disableListScrolling is true', () => {
+      component.disableListScrolling = true;
+      fixture.detectChanges();
+
+      const dxListEl = fixture.debugElement.query(By.css('dx-list'));
+      expect(dxListEl.componentInstance.scrollingEnabled).toBe(false);
+    });
+  });
+
   describe('handleDropdownOpen', () => {
     let mockDropdown1: MultiSelectDropdownComponent;
     let mockDropdown2: MultiSelectDropdownComponent;
@@ -306,6 +321,69 @@ describe('ManagePropertyRowComponent', () => {
         expect(checkboxContainer.classes['always-visible']).toBe(true);
       });
     });
+
+    describe('hidden-property styling', () => {
+      it('should apply hidden-property class when item.isHidden, isActiveList and showHideColumnCheckbox are all true', () => {
+        // Arrange
+        const item = { id: 'p1', name: 'Prop 1', isHidden: true } as PropertyInfo;
+        component.isActiveList = true;
+        component.showHideColumnCheckbox = true;
+        component.dataSource = [item];
+
+        // Act
+        renderItemTemplate(item);
+
+        // Assert
+        const nameEl = fixture.debugElement.query(By.css('.property-name-text'));
+        expect(nameEl.classes['hidden-property']).toBe(true);
+      });
+
+      it('should NOT apply hidden-property class when showHideColumnCheckbox is false (e.g. merge conflict resolution)', () => {
+        // Arrange
+        const item = { id: 'p1', name: 'Prop 1', isHidden: true } as PropertyInfo;
+        component.isActiveList = true;
+        component.showHideColumnCheckbox = false;
+        component.dataSource = [item];
+
+        // Act
+        renderItemTemplate(item);
+
+        // Assert
+        const nameEl = fixture.debugElement.query(By.css('.property-name-text'));
+        expect(nameEl.classes['hidden-property']).toBeFalsy();
+      });
+
+      it('should NOT apply hidden-property class when item.isHidden is false', () => {
+        // Arrange
+        const item = { id: 'p1', name: 'Prop 1', isHidden: false } as PropertyInfo;
+        component.isActiveList = true;
+        component.showHideColumnCheckbox = true;
+        component.dataSource = [item];
+
+        // Act
+        renderItemTemplate(item);
+
+        // Assert
+        const nameEl = fixture.debugElement.query(By.css('.property-name-text'));
+        expect(nameEl.classes['hidden-property']).toBeFalsy();
+      });
+
+      it('should NOT apply hidden-property class when isActiveList is false', () => {
+        // Arrange
+        const item = { id: 'p1', name: 'Prop 1', isHidden: true } as PropertyInfo;
+        component.isActiveList = false;
+        component.showHideColumnCheckbox = true;
+        component.dataSource = [item];
+
+        // Act
+        renderItemTemplate(item);
+
+        // Assert
+        const nameEl = fixture.debugElement.query(By.css('.property-name-text'));
+        expect(nameEl.classes['hidden-property']).toBeFalsy();
+      });
+    });
+  });
 
   describe('isCustomProperty', () => {
     it('should return true when propertyOrigin is Custom', () => {

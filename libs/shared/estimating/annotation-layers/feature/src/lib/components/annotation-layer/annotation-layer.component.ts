@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -9,6 +9,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-annotation-layer',
   templateUrl: './annotation-layer.component.html',
   styleUrls: ['./annotation-layer.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AnnotationLayerComponent implements OnInit {

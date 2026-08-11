@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, inject, signal, OnInit } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -64,6 +64,7 @@ import { ContinueConfirmationDropdownComponent } from '../continue-confirmation-
     ContinueConfirmationDropdownComponent,
   ],
   templateUrl: './file-processing-step-header.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./file-processing-step-header.component.scss'],
 })
 export class FileProcessingStepHeaderComponent implements OnInit {

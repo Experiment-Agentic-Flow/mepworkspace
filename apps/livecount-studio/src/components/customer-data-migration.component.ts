@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { mepClaims, tidAccessToken } from '../utils/access';
 import { storedSignal } from '../utils/stored-signal';
@@ -28,6 +28,7 @@ import { migrateLayersServiceRootUrl, migrateLayersServiceRootUrls } from '../ut
       MIGRATE {{ migrateLayersServiceUrl() }}
     </button>
   </dialog>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     dialog {
       select {

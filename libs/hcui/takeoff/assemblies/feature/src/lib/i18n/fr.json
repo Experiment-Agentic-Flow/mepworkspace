@@ -65,7 +65,12 @@
     "footerMaterial": "Matériel",
     "includedItems": "Articles inclus",
     "panelTitle": "Takeoff Specialized Assembly",
-    "workBreakdownTitle": "Subdivisions"
+    "workBreakdownTitle": "Subdivisions",
+    "parallelRunsExceeded": {
+      "title": "Nombre de runs parallèles dépassé",
+      "message": "Le <strong>nombre de runs à remplir</strong> pour vos accessoires ou câbles d'alimentation est supérieur au nombre de <strong>runs parallèles</strong> autorisé dans l'assemblage d'origine.<br/><br/>Veuillez réduire le nombre de pistes à remplir ou mettre à jour la capacité de l'assemblage d'origine pour continuer.",
+      "close": "Fermer"
+    }
   },
   "stageItemDetailStage": {
     "accessoriesTitle": "Accessoires",

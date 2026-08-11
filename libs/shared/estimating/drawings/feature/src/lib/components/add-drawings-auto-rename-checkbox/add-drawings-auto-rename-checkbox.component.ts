@@ -1,4 +1,4 @@
-import { Component, computed, inject, model } from '@angular/core';
+import { Component, computed, inject, model, ChangeDetectionStrategy } from '@angular/core';
 
 import { TranslocoModule, TranslocoDirective } from '@jsverse/transloco';
 import { DxTooltipModule } from 'devextreme-angular';
@@ -9,6 +9,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
   selector: 'mep-add-drawings-auto-rename-checkbox',
   templateUrl: './add-drawings-auto-rename-checkbox.component.html',
   styleUrls: ['./add-drawings-auto-rename-checkbox.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoModule, DxTooltipModule, AngularSvgIconModule, TranslocoDirective],
 })
 export class AddDrawingsAutoRenameCheckboxComponent {

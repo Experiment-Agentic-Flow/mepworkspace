@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, EventEmitter, inject, OnInit, Output, Signal } from '@angular/core';
+import { Component, EventEmitter, inject, OnInit, Output, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   ConnectFileVersion,
@@ -33,6 +33,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
   templateUrl: './model-file-version-selector.component.html',
   styleUrls: ['./model-file-version-selector.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     AsyncPipe,
     SharedPlatformProjectFilesFeatureModule,

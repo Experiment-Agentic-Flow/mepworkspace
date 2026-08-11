@@ -10,6 +10,7 @@ import {
   Signal,
   TemplateRef,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -52,6 +53,7 @@ export const ANNOTATION_CUSTOM_SECTION_ID = 'annotation-details-custom-section';
   selector: 'mep-annotation-properties',
   templateUrl: './annotation-properties.component.html',
   styleUrls: ['./annotation-properties.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AnnotationPropertiesComponent implements OnDestroy {

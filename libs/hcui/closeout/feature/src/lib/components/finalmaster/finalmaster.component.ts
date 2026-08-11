@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input, Signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
@@ -22,6 +22,7 @@ import { FeatureFlags } from '../../closeout-flags';
   selector: 'mep-finalmaster',
   templateUrl: './finalmaster.component.html',
   styleUrls: ['./finalmaster.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FinalmasterComponent implements OnInit, OnDestroy {

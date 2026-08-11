@@ -1,6 +1,14 @@
 ---
 agent: 'Manual TestCase Generator'
-tools: ['vscode', 'etools/jira_get-issue', 'etools/jira_search-issues', 'etools/jira_create-issue', 'etools/jira_add-comment', 'etools/jira_transition-issue']
+tools:
+  [
+    'vscode',
+    'etools/jira_get-issue',
+    'etools/jira_search-issues',
+    'etools/jira_create-issue',
+    'etools/jira_add-comment',
+    'etools/jira_transition-issue',
+  ]
 description: 'Generate Zephyr-compatible QA test cases for a Jira story — full run: generate → review → save files → ask before Jira write-back'
 argument-hint: '<STORY_KEY>'
 ---
@@ -43,6 +51,7 @@ Generate QA test cases for a Jira story using the Manual TestCase Generator pipe
 ## Validation
 
 Before generating, the agent validates:
+
 - **Key format:** must match `PROJECT-NNNN` (e.g. `HON-37662`). If invalid → `❌ Invalid key format.`
 - **Issue type:** must be Story, Bug, Task, or Sub-task. If an Epic key is given the agent automatically switches to Epic mode. Any other type → `❌ Wrong Jira type: {KEY} is a "{TYPE}". Use EPIC MODE for epics.`
 - **Issue exists:** if the ticket is not found → `❌ Jira ticket {KEY} was not found.`

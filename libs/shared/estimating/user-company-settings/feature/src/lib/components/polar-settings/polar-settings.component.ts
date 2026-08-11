@@ -1,4 +1,13 @@
-import { Component, ElementRef, HostListener, computed, effect, inject, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  computed,
+  effect,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
@@ -17,6 +26,7 @@ interface IPolarOption {
   selector: 'mep-polar-settings',
   templateUrl: './polar-settings.component.html',
   styleUrls: ['./polar-settings.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ReactiveFormsModule, TranslocoModule],
 })
 export class PolarSettingsComponent {

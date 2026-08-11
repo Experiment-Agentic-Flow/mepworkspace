@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, computed, inject, OnInit, Signal } from '@angular/core';
+import { Component, computed, inject, OnInit, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { UserCompanySettingsFeatures } from '@hcworkspace/shared/estimating/user-company-settings/api';
@@ -14,6 +14,7 @@ import { FeatureFlags } from '../../../../../featureFlags';
   selector: 'mep-settings-management',
   templateUrl: './settings-management.component.html',
   styleUrls: ['./settings-management.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SettingsManagementComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { FilterSource } from '../filter-conditions/filter-source';
 import { FilterItem } from '../filter-conditions/filter-item';
@@ -20,6 +20,7 @@ import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.c
   selector: 'inner-filter',
   templateUrl: './inner-filter.component.html',
   styleUrls: ['../filter-combobox-component/filter-combobox-component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslocoDirective,
     ClickOnEnterOrSpaceDirective,

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, Signal } from '@angular/core';
+import { Component, OnDestroy, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { LiveCountMessageApi } from '@hcworkspace/livecount/message/api';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -12,6 +12,7 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mep-lc-graphical-takeoff',
   templateUrl: './livecount-graphical-takeoff.component.html',
   styleUrls: ['./livecount-graphical-takeoff.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class LiveCountGraphicalTakeoffComponent implements OnDestroy {

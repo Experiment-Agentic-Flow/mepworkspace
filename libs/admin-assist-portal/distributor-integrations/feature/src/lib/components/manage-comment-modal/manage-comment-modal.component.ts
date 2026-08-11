@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, EventEmitter, Output } from '@angular/core';
+import { Component, Input, OnInit, EventEmitter, Output, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { OperationEnum } from '../../assets/enums/operation.enum';
 import { TranslocoService } from '@jsverse/transloco';
@@ -15,6 +15,7 @@ import { take } from 'rxjs';
   standalone: false,
   selector: 'mep-manage-comment',
   templateUrl: './manage-comment-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./manage-comment-modal.component.scss'],
 })
 export class ManageCommentModalComponent implements OnInit {

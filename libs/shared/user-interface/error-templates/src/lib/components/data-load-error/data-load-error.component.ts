@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { featureScopeFactory } from '../../transloco.scope';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 
@@ -7,6 +7,7 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
   imports: [TranslocoModule],
   templateUrl: './data-load-error.component.html',
   styleUrl: './data-load-error.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

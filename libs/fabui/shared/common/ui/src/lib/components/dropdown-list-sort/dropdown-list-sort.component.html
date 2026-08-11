@@ -1,0 +1,52 @@
+<modus-wc-dropdown-menu
+  [customClass]="'sort-dropdown'"
+  [buttonColor]="'tertiary'"
+  [buttonShape]="'square'"
+  [buttonSize]="'sm'"
+  [buttonVariant]="'borderless'"
+  [menuBordered]="true"
+  [menuOffset]="0"
+  [menuPlacement]="'bottom-end'"
+  [menuSize]="'sm'"
+  [menuVisible]="false"
+  (click)="$event.stopPropagation()"
+>
+  <div slot="button">
+    <modus-wc-icon [name]="'sort'" [size]="'md'" [variant]="'outlined'"></modus-wc-icon>
+  </div>
+
+  <div slot="menu" class="sort-menu">
+    @for (field of fields(); track field.key) {
+      <div
+        class="sort-menu__row"
+        [class.sort-item-selected]="isActive(field.key, 'asc') || isActive(field.key, 'desc')"
+      >
+        <div class="sort-menu__label">{{ field.label }}</div>
+        <div class="sort-menu__options" role="radiogroup" [attr.aria-label]="field.label + ' sort order'">
+          <modus-wc-button
+            [color]="isActive(field.key, 'asc') ? 'primary' : 'tertiary'"
+            [size]="'sm'"
+            [shape]="'square'"
+            [variant]="'borderless'"
+            [title]="field.label + ' ascending'"
+            [customClass]="isActive(field.key, 'asc') ? 'sort-option-active' : ''"
+            (buttonClick)="onDirectionSelect(field.key, 'asc')"
+          >
+            <modus-wc-icon [name]="'arrow_up'" size="sm"></modus-wc-icon>
+          </modus-wc-button>
+          <modus-wc-button
+            [color]="isActive(field.key, 'desc') ? 'primary' : 'tertiary'"
+            [size]="'sm'"
+            [shape]="'square'"
+            [variant]="'borderless'"
+            [title]="field.label + ' descending'"
+            [customClass]="isActive(field.key, 'desc') ? 'sort-option-active' : ''"
+            (buttonClick)="onDirectionSelect(field.key, 'desc')"
+          >
+            <modus-wc-icon [name]="'arrow_down'" size="sm"></modus-wc-icon>
+          </modus-wc-button>
+        </div>
+      </div>
+    }
+  </div>
+</modus-wc-dropdown-menu>

@@ -1,9 +1,10 @@
-import { Component, computed, input, OnInit } from '@angular/core';
+import { Component, computed, input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 
 @Component({
   selector: 'twineworkspace-takeoff-calculator-new-spreadsheetview',
   templateUrl: './takeoff-calculator-new-spreadsheetview.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./takeoff-calculator-new-spreadsheetview.component.scss'],
 })
 export class TakeoffCalculatorNewSpreadsheeviewComponent implements OnInit {

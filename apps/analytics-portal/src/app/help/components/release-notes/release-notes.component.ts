@@ -1,4 +1,14 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, Output, Renderer2, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  Renderer2,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ReleaseNote } from '../../../../../src/app/models/release-note-model';
 import { ReleaseNotesService } from '../../../../../src/app/services/release-notes.service';
 import { StateService } from '../../../../../src/app/services/state.service';
@@ -7,6 +17,7 @@ import { StateService } from '../../../../../src/app/services/state.service';
   selector: 'app-release-notes',
   templateUrl: './release-notes.component.html',
   styleUrls: ['./release-notes.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ReleaseNotesComponent implements OnInit {

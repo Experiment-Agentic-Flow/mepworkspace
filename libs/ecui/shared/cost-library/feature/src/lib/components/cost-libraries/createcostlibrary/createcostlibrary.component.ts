@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewChecked, Signal, inject } from '@angular/core';
+import { Component, OnInit, AfterViewChecked, Signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Guid } from 'guid-typescript';
 import { CostCenterBasicDetails, CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -37,6 +37,7 @@ import { CostLibraryCreationComponentConsts, CostLibraryNameValidator } from './
   host: {
     '(document:keyup)': 'onKeyUp($event)',
   },
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {

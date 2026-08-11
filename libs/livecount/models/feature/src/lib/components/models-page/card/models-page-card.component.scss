@@ -160,45 +160,78 @@ main {
     align-items: center;
     gap: 8px;
 
+    .version-display {
+      flex: 0 0 66px;
+      // Extend the box 6px to the left (offset by the matching negative margin
+      // so the space consumed by this flex item, and therefore the icons
+      // column after it, is unchanged) to make room for the border gap below.
+      margin-left: -6px;
+      // Prevent the select box's content from growing this box past its fixed
+      // width so the version-icons column never shifts position.
+      overflow: hidden;
+    }
+
+    .version-icons {
+      display: flex;
+    }
+
+    .version-icon {
+      display: inline-flex;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      outline: none;
+
+      img {
+        width: 100%;
+        height: 100%;
+      }
+    }
+
+    .add-new-version-icon {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease-in-out;
+
+      .card-container:hover & {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+
     .version-value {
-      font-size: $font-size-12;
+      font-size: $font-size-14;
       line-height: 24px;
       font-weight: 700;
       letter-spacing: 0.15px;
+      // Keep the plain-text value at the same spot as the select box's value
+      // now that .version-display's box extends 6px further left.
+      padding-left: 6px;
     }
 
     .version-select {
-      width: auto;
+      width: 100%;
       min-width: 0;
-
+      border-radius: 8px;
       // DevExtreme applies these state classes on the <dx-select-box> host element
-      // itself, so they must be combined with & (no descendant space). The editor box
-      // never shows a border in any state — the Figma border belongs to the drop-down
-      // arrow button alone (see below).
-      &.dx-texteditor.dx-editor-outlined,
-      &.dx-texteditor.dx-editor-outlined.dx-state-hover,
-      &.dx-texteditor.dx-editor-outlined.dx-state-focused,
-      &.dx-texteditor.dx-editor-outlined.dx-state-active,
-      &.dx-texteditor.dx-editor-outlined.dx-dropdowneditor-active {
-        border: none;
+      // itself, so they must be combined with & (no descendant space).
+      &.dx-texteditor.dx-editor-outlined {
+        border-color: transparent;
         box-shadow: none;
-        background-color: transparent;
-        outline: none;
+        // Breathing room between the dropdown button and the border, without
+        // touching the left side so the value keeps its current start position.
+        padding-right: 4px;
 
-        &::before,
-        &::after {
-          border: none;
-        }
-      }
+        // Show border and button only on hover
+        &:hover,
+        &.dx-state-hover {
+          border-color: $col_neutral_gray_6;
 
-      // Figma spec — 2px #38BDF8 border + soft glow on the drop-down arrow button
-      // only, shown while the drop-down is open / focused.
-      &.dx-state-hover,
-      &.dx-dropdowneditor-active {
-        ::ng-deep .dx-dropdowneditor-button {
-          border: 2px solid #38bdf8;
-          border-radius: 4px;
-          box-shadow: 0 0 2px 0 rgba(56, 189, 248, 0.5);
+          ::ng-deep .dx-dropdowneditor-button {
+            opacity: 1;
+          }
         }
       }
 
@@ -210,9 +243,12 @@ main {
         }
 
         .dx-texteditor-input {
-          width: 26px;
+          width: 34px;
           min-width: 0;
-          padding: 0 1px;
+          // Left inset creates the gap between the border and the value; the
+          // border shifted left by the same amount so the value's absolute
+          // position stays put.
+          padding: 4px 4px 4px 6px;
           color: $col_neutral_gray_8;
           font-size: $font-size-14;
           line-height: 14px;
@@ -222,19 +258,15 @@ main {
           text-overflow: ellipsis;
         }
 
-        // Compact, borderless drop-down arrow with no blue active/focus/hover state.
         .dx-dropdowneditor-button {
           top: 2px;
-          width: 16px;
-          min-width: 16px;
-          height: 16px;
-          min-height: 16px;
-
-          &.dx-state-active,
-          &.dx-state-focused,
-          &.dx-state-hover {
-            background-color: transparent;
-          }
+          // DevExtreme's default button is 34px wide, which no longer fits this
+          // compact column and clips the button out of view; shrink it down.
+          width: 20px;
+          min-width: 20px;
+          opacity: 0;
+          transition: opacity 0.15s ease-in-out;
+          background-color: transparent;
 
           .dx-dropdowneditor-icon {
             width: 10px;
@@ -270,14 +302,26 @@ footer {
 // class so these overrides never leak to other dx-select-box popups.
 /* stylelint-disable-next-line selector-pseudo-element-no-unknown */
 ::ng-deep .version-select-dropdown {
-  // dx-popup-normal adds large top/bottom padding — trim it to 8px per the design.
   .dx-overlay-content {
     padding-top: 8px;
     padding-bottom: 8px;
     border-radius: 8px;
+    transform: translateY(36px) !important;
+    width: 70px !important;
+    border: 1px solid $col_neutral_gray_6 !important;
   }
 
   .dx-list-item.dx-state-hover {
     background-color: $col_neutral_gray_light !important;
+  }
+
+  .dx-list-item.dx-state-disabled {
+    opacity: 1;
+    // DevExtreme sets pointer-events: none on disabled items; restore it so hover still works.
+    pointer-events: auto;
+
+    &:hover {
+      background-color: $col_neutral_gray_light !important;
+    }
   }
 }

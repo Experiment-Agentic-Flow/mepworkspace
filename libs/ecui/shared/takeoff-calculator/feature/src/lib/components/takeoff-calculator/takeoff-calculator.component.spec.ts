@@ -2043,7 +2043,9 @@ describe('TakeoffCalculatorComponent', () => {
       expect(component.takeoffCalculatorValues.length).toBe(1);
       expect(component.takeoffCalculatorValues[0].value).toBe(7);
       expect(component.variablesList[0].textInputLogic.floatingPointValue).toBe(7);
-      expect(component.takeoffQuantityLogic.value).toBe('');
+      // Unitless item (empty takeoff unit): the quantity accumulates the raw pass value
+      // rather than failing the ft -> '' conversion. See MEPTW-6982.
+      expect(component.takeoffQuantityLogic.value).toBe('7');
     });
 
     it('should load the estimate item formula when the current pass is new without a formulaId', () => {
@@ -2076,7 +2078,9 @@ describe('TakeoffCalculatorComponent', () => {
       expect(component.takeoffCalculatorValues.length).toBe(1);
       expect(component.takeoffCalculatorValues[0].value).toBe(9);
       expect(component.passTable.currentPass.type).toBe(PassType.New);
-      expect(component.takeoffQuantityLogic.value).toBe('');
+      // Unitless item (empty takeoff unit): the quantity accumulates the raw pass value
+      // rather than failing the ft -> '' conversion. See MEPTW-6982.
+      expect(component.takeoffQuantityLogic.value).toBe('9');
     });
 
     it('should skip formula loading for a non-new pass without formulaId', () => {
@@ -2098,7 +2102,9 @@ describe('TakeoffCalculatorComponent', () => {
       expect(component.takeoffCalculatorValues.length).toBe(1);
       expect(component.takeoffCalculatorValues[0].value).toBe(11);
       expect(component.passTable.currentPass).toBe(pass);
-      expect(component.takeoffQuantityLogic.value).toBe('');
+      // Unitless item (empty takeoff unit): the quantity accumulates the raw pass value
+      // rather than failing the ft -> '' conversion. See MEPTW-6982.
+      expect(component.takeoffQuantityLogic.value).toBe('11');
     });
   });
 

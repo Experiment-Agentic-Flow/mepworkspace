@@ -1,10 +1,11 @@
-import { Component, computed, EventEmitter, input, Input, Output } from '@angular/core';
+import { Component, computed, EventEmitter, input, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Component({
   selector: 'mep-file-list',
   templateUrl: './file-list.component.html',
   styleUrls: ['./file-list.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FileListComponent {

@@ -1,5 +1,5 @@
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { Component, Input, OnDestroy, OnInit, OnChanges } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import {
   addOrRemoveReadOnlyCSS,
   createExtensionMethods,
@@ -16,6 +16,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
   templateUrl: './takeoff-selected-replacement-item-grid.component.html',
   styleUrls: ['./takeoff-selected-replacement-item-grid.component.scss'],
   providers: [TakeoffSelectedReplacementItemGridConfig, TakeoffSelectedReplacementItemGridColumnDefinition],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class TakeoffSelectedReplacementItemGridComponent implements OnInit, OnChanges, OnDestroy {

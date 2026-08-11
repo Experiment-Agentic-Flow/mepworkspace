@@ -285,3 +285,17 @@ export const deleteBusinessRuleFailure = createAction(
   '[FileProcessing Calculations Step] Delete Business Rule Failure',
   props<{ error: string }>()
 );
+
+export const validateFormula = createAction(
+  '[Business Rule Sidebar] Validate Formula',
+  props<{ formula: string; sourceFields: string[] }>()
+);
+export const validateFormulaSuccess = createAction(
+  '[Business Rule Sidebar] Validate Formula Success',
+  props<{ isValid: boolean; errorMessage: string | null }>()
+);
+export const validateFormulaFailure = createAction(
+  '[Business Rule Sidebar] Validate Formula Failure',
+  props<{ error: string }>()
+);
+export const resetFormulaValidation = createAction('[Business Rule Sidebar] Reset Formula Validation');

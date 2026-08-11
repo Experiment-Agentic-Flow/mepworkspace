@@ -1,6 +1,14 @@
 ---
 agent: 'Manual TestCase Generator'
-tools: ['vscode', 'etools/jira_get-issue', 'etools/jira_search-issues', 'etools/jira_create-issue', 'etools/jira_add-comment', 'etools/jira_transition-issue']
+tools:
+  [
+    'vscode',
+    'etools/jira_get-issue',
+    'etools/jira_search-issues',
+    'etools/jira_create-issue',
+    'etools/jira_add-comment',
+    'etools/jira_transition-issue',
+  ]
 description: 'Generate QA test cases for ALL stories in a Jira epic — full run: per-story MD + CSV + consolidated outputs + preprod suite + optional Overall Testing ticket (add --excel for Excel outputs)'
 argument-hint: '<EPIC_KEY>'
 ---
@@ -32,21 +40,21 @@ The most complete epic option. Generates test cases for every story, saves all c
 6. After all stories, generates **consolidated outputs**:
    - `EPIC_KEY_consolidated_test_cases.md` — all stories in one markdown file
    - `EPIC_KEY_consolidated_test_cases_zephyr.csv` — **primary Zephyr import artifact** (StoryKey column included)
-   - `EPIC_KEY_consolidated_test_cases.xls` — multi-sheet: Summary + one sheet per story *(only with `--excel` flag)*
+   - `EPIC_KEY_consolidated_test_cases.xls` — multi-sheet: Summary + one sheet per story _(only with `--excel` flag)_
 7. Generates **preprod test suite** (6 sections: Smoke, Functional, Regression, Integration, Edge/Boundary, E2E Automation Workflow):
    - `EPIC_KEY_preprod_test_suite.md`
    - `EPIC_KEY_preprod_test_suite_zephyr.csv` — Section column included for Zephyr mapping
-   - `EPIC_KEY_preprod_test_suite.xls` — 6 sheets *(only with `--excel` flag)*
+   - `EPIC_KEY_preprod_test_suite.xls` — 6 sheets _(only with `--excel` flag)_
 8. Asks whether to create the **Overall Testing ticket** on the epic
 9. Shows continuation menu
 
 ## Per-Story Files (2 per story by default; 3 with --excel)
 
-| File | Description |
-|---|---|
-| `STORY_KEY_test_cases.md` | Full 8-column markdown table (Status + Priority included) |
-| `STORY_KEY_test_cases_zephyr.csv` | Zephyr Squad import format |
-| `STORY_KEY_test_cases.xlsx` | Excel with Trimble styling — *only with `--excel` flag* |
+| File                              | Description                                               |
+| --------------------------------- | --------------------------------------------------------- |
+| `STORY_KEY_test_cases.md`         | Full 8-column markdown table (Status + Priority included) |
+| `STORY_KEY_test_cases_zephyr.csv` | Zephyr Squad import format                                |
+| `STORY_KEY_test_cases.xlsx`       | Excel with Trimble styling — _only with `--excel` flag_   |
 
 ## When to Use
 
@@ -64,6 +72,7 @@ The most complete epic option. Generates test cases for every story, saves all c
 ## Validation
 
 Before generating, the agent validates:
+
 - **Key format:** must match `PROJECT-NNNN` (e.g. `HON-37642`). If invalid → `❌ Invalid key format.`
 - **Issue type:** must be Epic. If a Story/Bug/Task key is given → `❌ Wrong Jira type: {KEY} is a "{TYPE}". Use /story-testcase for stories.`
 - **Issue exists:** if the ticket is not found → `❌ Jira ticket {KEY} was not found.`

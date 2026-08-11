@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, EventEmitter } from '@angular/core';
+import { Component, OnInit, ViewChild, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import {
   SearchDistributorBranches,
@@ -23,6 +23,7 @@ import { InfoModal, UserRoleTypeDisplayPipe, StatusEnum } from '@hcworkspace/adm
   selector: 'mep-branch-search',
   templateUrl: './branch-search.component.html',
   styleUrl: './branch-search.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class BranchSearchComponent implements OnInit {

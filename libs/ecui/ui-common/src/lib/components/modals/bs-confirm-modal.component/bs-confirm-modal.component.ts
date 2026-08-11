@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { BsBaseModal } from '../bs-base-modal';
 import { KeyboardEventKey } from '../../common/keyboard';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
@@ -14,6 +14,7 @@ import { NumberConfig } from './number-config';
   selector: 'bs-confirm-modal',
   templateUrl: './bs-confirm-modal.component.html',
   styleUrls: ['./../bs-modal.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass, FormsModule, TextInputErrorComponent, PlusMinusTextInputComponent, PrimaryButtonComponent],
 })
 export class BsConfirmModalComponent extends BsBaseModal {

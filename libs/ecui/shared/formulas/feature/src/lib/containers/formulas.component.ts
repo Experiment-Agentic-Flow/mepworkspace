@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Formula, FormulaDto, Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { Subject } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
@@ -22,6 +22,7 @@ import { Guid } from 'guid-typescript';
   selector: 'twineworkspace-formulas',
   templateUrl: './formulas.component.html',
   styleUrls: ['./formulas.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FormulasComponent implements OnInit, OnDestroy {

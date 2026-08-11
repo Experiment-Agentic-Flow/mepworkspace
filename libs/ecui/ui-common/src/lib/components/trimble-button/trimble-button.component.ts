@@ -1,8 +1,9 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'trimble-button',
   templateUrl: './trimble-button.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./trimble-button.component.scss'],
 })
 export class TrimbleButtonComponent implements OnInit {

@@ -3,7 +3,7 @@ import { AiSchedulesPreviewPanelItemComponent } from './ai-schedules-preview-pan
 import { TranslocoService } from '@jsverse/transloco';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { of } from 'rxjs';
-import { Component, Input, signal, provideZoneChangeDetection } from '@angular/core';
+import { Component, Input, signal, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { AISchedule, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
@@ -16,6 +16,7 @@ import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 @Component({
   selector: 'mep-ai-schedules-preview-grid',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 class MockAiSchedulesPreviewGridComponent {

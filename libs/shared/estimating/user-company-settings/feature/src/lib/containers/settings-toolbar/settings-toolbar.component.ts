@@ -1,10 +1,11 @@
-import { Component, OnInit, Output, Input, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, Input, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { SettingsSection } from '@hcworkspace/shared/estimating/user-company-settings/model';
 
 @Component({
   selector: 'mep-settings-toolbar',
   templateUrl: './settings-toolbar.component.html',
   styleUrls: ['./settings-toolbar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SettingsToolbarComponent implements OnInit {

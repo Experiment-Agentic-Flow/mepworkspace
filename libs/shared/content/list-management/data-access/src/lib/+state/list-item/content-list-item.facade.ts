@@ -31,6 +31,13 @@ export class ContentListItemFacade {
 
   itemsLoadedFailure$ = this.actions$.pipe(ofType(ListItemActions.loadItemsFailure));
 
+  sanitizedItemsLoadedSuccess$ = this.actions$.pipe(
+    ofType(ListItemActions.loadSanitizedItemsSuccess),
+    map((action) => ({ items: action.items, totalCount: action.totalCount }))
+  );
+
+  sanitizedItemsLoadedFailure$ = this.actions$.pipe(ofType(ListItemActions.loadSanitizedItemsFailure));
+
   itemCreatedSuccess$ = this.actions$.pipe(
     ofType(ListItemActions.itemCreatedSuccess),
     map((action) => action.item)
@@ -78,6 +85,10 @@ export class ContentListItemFacade {
 
   loadListItems(listId: string) {
     this.store.dispatch(ListItemActions.loadItems({ listId }));
+  }
+
+  loadSanitizedItems(pageNumber: number, pageSize: number) {
+    this.store.dispatch(ListItemActions.loadSanitizedItems({ pageNumber, pageSize }));
   }
 
   moveListItem(itemId: string, lowerBoundId?: string, upperBoundId?: string) {

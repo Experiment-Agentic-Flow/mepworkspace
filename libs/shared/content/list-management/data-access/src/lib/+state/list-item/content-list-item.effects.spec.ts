@@ -449,35 +449,41 @@ describe('ContentListItemEffects', () => {
     });
   });
 
-  describe('loadSanitizedItems$', () => {
-    it('should dispatch an action to loadItemsSuccess when loading sanitized items is successful', () => {
+  describe('loadPaginatedSanitizedItems$', () => {
+    it('should dispatch a sanitized success action when paginated loading succeeds', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListItemEffects);
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, true);
-      const expectedResponse = [{ id: '1', listId: '1234' }] as ContentListItem[];
-      jest.spyOn(serviceStub, 'loadSanitizedListItems').mockReturnValue(of(expectedResponse));
+      const expectedResponse = {
+        data: [{ id: '1', listId: '1234' }] as ContentListItem[],
+        totalCount: 101,
+        pageNumber: 2,
+        pageSize: 50,
+      };
+      jest.spyOn(serviceStub, 'loadSanitizedListItems').mockReturnValue(of(expectedResponse as any));
 
       const emits = [];
-      subject.loadSanitizedItems$.subscribe((action) => emits.push(action));
-      actions$.next(ContextActions.showSanitizedContent());
+      subject.loadPaginatedSanitizedItems$.subscribe((action) => emits.push(action));
+      actions$.next(ListItemActions.loadSanitizedItems({ pageNumber: 2, pageSize: 50 }));
 
-      expect(emits[0]).toEqual(ListItemActions.loadItemsSuccess({ items: expectedResponse }));
+      expect(serviceStub.loadSanitizedListItems).toHaveBeenCalledWith(2, 50);
+      expect(emits[0]).toEqual(
+        ListItemActions.loadSanitizedItemsSuccess({
+          items: expectedResponse.data,
+          totalCount: expectedResponse.totalCount,
+        })
+      );
     });
 
-    it('should dispatch an action to loadItemsFailure when there has been error loading items', () => {
+    it('should dispatch a sanitized failure action when paginated loading fails', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListItemEffects);
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, true);
-      const expectedResponse = [{ id: '1', listId: '1234' }] as ContentListItem[];
       jest.spyOn(serviceStub, 'loadSanitizedListItems').mockReturnValue(throwError(() => new Error('error')));
 
       const emits = [];
-      subject.loadSanitizedItems$.subscribe((action) => emits.push(action));
-      actions$.next(ContextActions.showSanitizedContent());
+      subject.loadPaginatedSanitizedItems$.subscribe((action) => emits.push(action));
+      actions$.next(ListItemActions.loadSanitizedItems({ pageNumber: 1, pageSize: 20 }));
 
-      expect(emits[0]).toEqual(ListItemActions.loadItemsFailure());
+      expect(emits[0]).toEqual(ListItemActions.loadSanitizedItemsFailure());
     });
   });
 

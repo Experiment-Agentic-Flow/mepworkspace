@@ -10,6 +10,7 @@ import {
   AfterViewInit,
   SimpleChanges,
   ChangeDetectorRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, Subject, forkJoin } from 'rxjs';
@@ -93,6 +94,7 @@ import { AssemblyMemberPickerEntry } from './assembly-member-picker-entry';
   selector: 'twineworkspace-add-estimate-item',
   templateUrl: './add-estimate-item.component.html',
   styleUrls: ['./add-estimate-item.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AddEstimateItemComponent implements OnInit, OnDestroy, AfterViewInit {

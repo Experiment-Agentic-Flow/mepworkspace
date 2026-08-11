@@ -11,13 +11,22 @@ import {
   viewChild,
   HostListener,
   WritableSignal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
-import { DxDataGridModule, DxSelectBoxModule, DxTextBoxModule, DxTooltipModule } from 'devextreme-angular';
+import {
+  DxDataGridModule,
+  DxSelectBoxComponent,
+  DxSelectBoxModule,
+  DxTextBoxModule,
+  DxTooltipModule,
+} from 'devextreme-angular';
 import {
   CalculationSourceField,
   DATA_TYPE_LABELS,
   FileProcessingStepStrategy,
   ToastNotificationType,
+  BusinessRuleSidebarMode,
+  SIDEBAR_MODE,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { SampleValuesOverflowDirective } from '../../directives/sample-values-overflow.directive';
 import { TextOverflowDirective } from '../../directives/text-overflow.directive';
@@ -37,6 +46,7 @@ import { ConfirmationModalComponent } from '../confirmation-modal/confirmation-m
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { Observable, Subject } from 'rxjs';
 import { ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
+import { BusinessRuleSidebarComponent } from '../business-rule-sidebar/business-rule-sidebar.component';
 
 export const CREATE_NEW_FORMULA_VALUE = '__CREATE_NEW__';
 
@@ -53,9 +63,11 @@ export const CREATE_NEW_FORMULA_VALUE = '__CREATE_NEW__';
     UpdateDictionaryModalComponent,
     ConfirmationModalComponent,
     ModusWcIcon,
+    BusinessRuleSidebarComponent,
   ],
   templateUrl: './business-rules-configuration-step.component.html',
   styleUrls: ['./business-rules-configuration-step.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class BusinessRulesConfigurationStepComponent
@@ -100,6 +112,13 @@ export class BusinessRulesConfigurationStepComponent
 
   readonly collapsedSampleValues = signal<Record<string, boolean>>({});
   readonly visibleValuesCount = signal<Record<string, number>>({});
+
+  readonly sidebarOpen = signal<boolean>(false);
+  readonly sidebarMode = signal<BusinessRuleSidebarMode>(SIDEBAR_MODE.CREATE);
+  readonly sidebarTargetField = signal<string>('');
+  readonly sidebarSourceFields = signal<CalculationSourceField[]>([]);
+  readonly sidebarExistingFormula = signal<string | null>(null);
+  readonly sidebarExistingDescription = signal<string | null>(null);
 
   private readonly calculations = toSignal(this.fileProcessingFacade.calculations$, { initialValue: [] });
   readonly targetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
@@ -146,12 +165,23 @@ export class BusinessRulesConfigurationStepComponent
       canTogglePk: false,
     }));
     const rows = [...serverRows, ...added].map((calculation) => {
-      const formulaDropdownItems: { label: string; value: string; description: string | null; isCreate: boolean }[] = [];
+      const formulaDropdownItems: { label: string; value: string; description: string | null; isCreate: boolean }[] =
+        [];
       const variants = calculation.variants ?? [];
       for (const variant of variants) {
-        formulaDropdownItems.push({ label: variant.formula, value: variant.formula, description: variant.description, isCreate: false });
+        formulaDropdownItems.push({
+          label: variant.formula,
+          value: variant.formula,
+          description: variant.description,
+          isCreate: false,
+        });
       }
-      formulaDropdownItems.push({ label: 'Create New Business Rule', value: CREATE_NEW_FORMULA_VALUE, description: null, isCreate: true });
+      formulaDropdownItems.push({
+        label: 'Create New Business Rule',
+        value: CREATE_NEW_FORMULA_VALUE,
+        description: null,
+        isCreate: true,
+      });
       const selectedVariant = variants.find((v) => v.formula === calculation.formula);
       return {
         ...calculation,
@@ -357,9 +387,55 @@ export class BusinessRulesConfigurationStepComponent
     });
   }
 
-  createNewFormula(targetField: string): void {
-    // TODO: Open sidebar to create new business rule
+  createNewFormula(targetField: string, event?: Event, selectBox?: DxSelectBoxComponent | null): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    const row = this.calculationRows().find((r) => r.targetField === targetField);
+    selectBox?.instance?.close();
+    selectBox?.instance?.blur();
+    this.sidebarMode.set(SIDEBAR_MODE.CREATE);
+    this.sidebarTargetField.set(targetField);
+    this.sidebarSourceFields.set(row?.sourceFields ?? []);
+    this.sidebarExistingFormula.set(null);
+    this.sidebarExistingDescription.set(null);
+    this.sidebarOpen.set(true);
   }
+
+  editFormula(targetField: string, formula: string, event: Event, selectBox: DxSelectBoxComponent): void {
+    event.stopPropagation();
+    selectBox.instance?.close();
+    selectBox.instance?.blur();
+
+    const row = this.calculationRows().find((r) => r.targetField === targetField);
+    const variant = row?.variants?.find((v) => v.formula === formula);
+    this.sidebarMode.set(SIDEBAR_MODE.EDIT);
+    this.sidebarTargetField.set(targetField);
+    this.sidebarSourceFields.set(row?.sourceFields ?? []);
+    this.sidebarExistingFormula.set(formula);
+    this.sidebarExistingDescription.set(variant?.description ?? null);
+    this.sidebarOpen.set(true);
+  }
+
+  onSidebarClose(): void {
+    this.sidebarOpen.set(false);
+  }
+
+  //TODO: Implement this method to handle the submit event from the sidebar component when API will be ready to accept the new business rule data.
+  // onSidebarSubmit(event: BusinessRuleSubmitEvent): void {
+  //   if (!event.formula) {
+  //     return;
+  //   }
+
+  //   this.fileProcessingFacade.updateCalculationFormula(event.targetField, event.formula);
+
+  //   this.sidebarOpen.set(false);
+  //   const action = this.sidebarMode() === SIDEBAR_MODE.CREATE ? 'created' : event.saveAsNew ? 'saved as new' : 'updated';
+  //   this.toastService.show({
+  //     message: `Business rule ${action} for ${event.targetField}`,
+  //     type: ToastNotificationType.Success,
+  //   });
+  // }
 
   onFormulaChanged(
     event: { value: string | null; previousValue: string | null; component: unknown },
@@ -395,7 +471,11 @@ export class BusinessRulesConfigurationStepComponent
 
   onDeleteFormulaConfirmation(confirmed: boolean): void {
     if (confirmed && this.pendingDeleteFormulaTargetField && this.pendingDeleteFormula && this.fileId) {
-      this.fileProcessingFacade.deleteBusinessRule(this.fileId, this.pendingDeleteFormulaTargetField, this.pendingDeleteFormula);
+      this.fileProcessingFacade.deleteBusinessRule(
+        this.fileId,
+        this.pendingDeleteFormulaTargetField,
+        this.pendingDeleteFormula
+      );
     } else {
       this.pendingDeleteFormulaTargetField = null;
       this.pendingDeleteFormula = null;

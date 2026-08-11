@@ -27,17 +27,26 @@ import {
   RecomputeItemPropertiesRequest,
   RecomputeItemPropertiesResponse,
   RecomputedPropertyValues,
+  ApplyMergePropertyToExistingItemsRequest,
+  ApplyMergePropertyToExistingItemsResponse,
+  CheckMergePropertyConflictsRequest,
+  CheckMergePropertyConflictsResponse,
+  AssembleMergedItemRequest,
+  AssembleMergedItemResponse,
 } from '../models/data-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
-import { Model3D } from '@hcworkspace/livecount/models/model';
 import {
   ElementCustomPropertyValues,
   isQuantitativeProperty,
+  MergedPropertySourceDetail,
+  IMergedTakeoffItem,
+  MergePropertiesDetail,
   PropertyDetail,
   PropertyResetRequest,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { CustomPropertiesFacade } from '../+state/custom-properties/custom-properties.facade';
 import { CustomPropertiesService } from './custom-properties.service';
+import { Model3D } from '@hcworkspace/livecount/models/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { OPFSService } from './opfs.service';
 import { createDataProcessorWorker } from '../utils/data-processor-worker.util';
@@ -45,6 +54,7 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MergePropertiesFacade } from '../+state/merge-properties/merge-properties.facade';
 
 /**
  * Quantity Takeoff OPFS Service
@@ -71,8 +81,9 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     private featureFlagsApi: FeatureFlagsApi,
     @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseUri: string,
     private authenticateApi: AuthenticateApi,
+    private customPropertiesService: CustomPropertiesService,
     private customPropertiesFacade: CustomPropertiesFacade,
-    private customPropertiesService: CustomPropertiesService
+    private mergePropertiesFacade: MergePropertiesFacade
   ) {
     this.featureFlagsApi.featureFlagData$
       .pipe(
@@ -411,6 +422,17 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   }
 
   /**
+   * Saves elements under a specific parent ID — used e.g. when creating a new merged takeoff item's children,
+   * where the parent ID (the merged item's GUID) did not previously exist in OPFS.
+   * @param parentId The ID of the parent these elements belong to
+   * @param elements The elements to save
+   * @returns Promise<boolean> indicating whether the save succeeded
+   */
+  saveElementsForParent(parentId: string, elements: ConnectFileItem[]): Promise<boolean> {
+    return this.opfsService.saveEstimateElementsForParent(this.estimateId, parentId, elements);
+  }
+
+  /**
    * Deletes takeoff entries from OPFS in three sequential steps:
    * 1. Deletes parent items from items.json and removes their element files in parallel
    * 2. Deletes specific elements from their parent's element files, grouped by parentId
@@ -511,6 +533,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     const estimateIndustry = this.estimatesApi.selectedEstimateIndustry();
     const customPropertyDefinitions = this.customPropertiesFacade.customProperties();
     const hasCustomProperties = jobModelsList?.length > 0 && customPropertyDefinitions.length > 0;
+    const mergeProperties = this.mergePropertiesFacade.mergedProperties();
 
     return forkJoin({
       accessToken: from(firstValueFrom(this.authenticateApi.accessToken$)),
@@ -530,6 +553,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
           customPropertiesData,
           baseUrl: this.quantityTakeoffBaseUri,
           accessToken,
+          mergeProperties,
         };
 
         return this.sendToDataProcessor<ProcessConnectFileDataResponse>(
@@ -628,6 +652,30 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
           propertyValues: {},
         });
       })
+    );
+  }
+
+  /**
+   * Assembles a merged takeoff item's header row and re-parented child elements in the worker thread.
+   * Keeps the ConnectFileProcessor assembly logic off the main thread — the effect only passes the
+   * merged record, its claimed children, and the renamed-child IDs, and receives the assembled result.
+   * @param record The persisted merged takeoff item (owns id, description, itemType, snapshot)
+   * @param claimedChildren The claimed 3D elements to re-parent under the merged item
+   * @param renamedChildIds Worker-prefixed child IDs to exclude from merge renumbering
+   * @returns Observable of the assembled header and renumbered children
+   */
+  assembleMergedItem$(
+    record: IMergedTakeoffItem,
+    claimedChildren: ConnectFileItem[],
+    renamedChildIds: Set<string>
+  ): Observable<AssembleMergedItemResponse> {
+    return this.sendToDataProcessor<AssembleMergedItemResponse, AssembleMergedItemRequest>(
+      DataProcessorMessageType.AssembleMergedItem,
+      {
+        record,
+        claimedChildren,
+        renamedChildIds: [...renamedChildIds],
+      }
     );
   }
 
@@ -755,6 +803,47 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       return 'Varies';
     }
     return childPropertyValues[0] ?? null;
+  }
+
+  /**
+   * Applies a newly saved merge property to all existing estimate items and their elements. The
+   * worker loads every item/element itself (its own OPFSService instance), computes the merge
+   * property's values, and persists the results back to OPFS — only this small request and a
+   * boolean response ever cross the postMessage boundary, regardless of estimate size.
+   * @param mergeProperty The newly saved merge property definition
+   * @returns Observable<boolean> indicating whether the update succeeded
+   */
+  applyMergePropertyToExistingItems(mergeProperty: MergePropertiesDetail): Observable<boolean> {
+    return this.sendToDataProcessor<
+      ApplyMergePropertyToExistingItemsResponse,
+      ApplyMergePropertyToExistingItemsRequest
+    >(DataProcessorMessageType.ApplyMergePropertyToExistingItems, {
+      estimateId: this.estimateId,
+      mergeProperty,
+    }).pipe(
+      map((response) => response.success),
+      catchError((error) => {
+        console.error('Error applying merge property to existing items:', error);
+        return of(false);
+      })
+    );
+  }
+
+  /**
+   * Checks whether the candidate merge source properties conflict on any element across every
+   * item in the current estimate, before the merge property is saved. The worker loads every
+   * item/element itself (its own OPFSService instance) and scans them, stopping as soon as one
+   * conflicting item is found — only this small request and a boolean response ever cross the
+   * postMessage boundary, regardless of estimate size. Errors are propagated (not swallowed) so
+   * the caller/effect can surface a failure.
+   * @param sources Candidate merge source properties being checked (not yet saved as a MergePropertiesDetail)
+   * @returns Observable<boolean> indicating whether a conflict was found
+   */
+  checkMergePropertyConflicts(sources: MergedPropertySourceDetail[]): Observable<boolean> {
+    return this.sendToDataProcessor<CheckMergePropertyConflictsResponse, CheckMergePropertyConflictsRequest>(
+      DataProcessorMessageType.CheckMergePropertyConflicts,
+      { estimateId: this.estimateId, sources }
+    ).pipe(map((response) => response.hasConflict));
   }
 
   /**

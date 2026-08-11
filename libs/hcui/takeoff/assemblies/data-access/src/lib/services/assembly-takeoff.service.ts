@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@angular/core';
 import {
   AssemblyItem,
   AssemblyPriceLabor,
-  CalculateAssemblyPriceLaborRequest,
+  CalculateAssemblyRequest,
   AssemblyView,
   UpdateAssemblyLineItemRequest,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
@@ -34,33 +34,35 @@ export class AssemblyTakeoffService {
     );
   }
 
-  calculateLengthCountAssemblyPriceLabor(
+  calculateAssembly(
+    estimateId: string,
     assemblyLength: number,
     assemblyCount: number,
     assemblyItems: AssemblyItem[]
   ): Observable<AssemblyPriceLabor> {
-    const request = <CalculateAssemblyPriceLaborRequest>{
-      assemblyCount: assemblyCount,
-      assemblyLength: assemblyLength,
-      assemblyContents: assemblyItems.map((child) => ({
-        discountMultiplier: child.discountMultiplier == null ? 1 : child.discountMultiplier,
-        quantity: child.totalQuantity ?? 0,
-        unitPrice: child.unitPrice ?? 0,
-        netPrice: child.netPrice ?? 0,
-        labor: child.laborHours ?? 0,
-        measureType: child.measureType,
-        priceQuantity: child.priceQuantity ?? 0,
-        laborQuantity: child.laborQuantity ?? 0,
-        assemblyProperties: {
+    const request = <CalculateAssemblyRequest>{
+      estimateId: estimateId,
+      body: {
+        assemblyCount: assemblyCount,
+        assemblyLength: assemblyLength,
+        components: assemblyItems.map((child) => ({
+          discountMultiplier: child.discountMultiplier == null ? 1 : child.discountMultiplier,
+          quantity: child.totalQuantity ?? 0,
+          unitPrice: child.unitPrice ?? 0,
+          netPrice: child.netPrice ?? 0,
+          labor: child.laborHours ?? 0,
+          measureType: child.measureType,
+          priceQuantity: child.priceQuantity ?? 0,
+          laborQuantity: child.laborQuantity ?? 0,
           itemFrequency: child.frequency,
           itemQuantity: child.quantity,
           calculationBase: child.calculationBase,
-        },
-      })),
+        })),
+      },
     };
 
-    const url = `${this.estimateLineItemBaseURI}/v2/assemblylineitem/calculate-pricelabor`;
-    return this.httpClient.post<AssemblyPriceLabor>(url, request);
+    const url = `${this.estimateLineItemBaseURI}/v1/${estimateId}/assemblies/calculate`;
+    return this.httpClient.post<AssemblyPriceLabor>(url, request.body);
   }
 
   assemblyItemExists(estimateId: string, itemDescription: string, originalItemId?: string) {

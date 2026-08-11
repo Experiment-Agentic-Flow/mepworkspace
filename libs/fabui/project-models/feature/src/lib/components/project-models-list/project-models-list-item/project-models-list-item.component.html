@@ -1,8 +1,11 @@
 <fabui-layout
   *transloco="let t; prefix: 'projectModels'"
   class="project-models--list-item"
+  [class.project-models--list-item-clickable]="isClickable()"
   [direction]="'row'"
   [fill]="'content'"
+  [contentConfig]="{ flexGrow: 1, flexShrink: 1, flexBasis: '0%', minWidth: '0' }"
+  [rightConfig]="{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto', minWidth: '0' }"
   (click)="selected.emit(model() ?? null)"
 >
   <div fabuiLeft>
@@ -24,22 +27,75 @@
       </div>
     </div>
   </div>
-  <div fabuiContent>
+  <div fabuiContent class="project-models--list-item-content">
     <div class="project-models--list-item-body">
       <div class="project-models--list-item-name">
-        {{ model()?.name }}
+        <div class="project-models--list-item-name-main">
+          <span class="project-models--list-item-name-text">{{ model()?.name }}</span>
+          @if (ingesting()) {
+            <span class="classification-badge badge-ingesting">{{ t('list.item.ingestingLabel') }}</span>
+          }
+        </div>
       </div>
       <div class="project-models--list-item-description">{{ model()?.size }} KB, Rev. {{ model()?.revision }}</div>
+      @if (ingesting()) {
+        <div class="triage-ingesting" role="status" aria-live="polite">
+          <div class="triage-ingesting__text">{{ t('list.item.ingestingStatus') }}</div>
+          <div class="triage-ingesting__bar">
+            <span class="triage-ingesting__bar-fill" [style.width.%]="ingestionPercentLabel()"></span>
+          </div>
+        </div>
+      }
+      @if (showImportPrompt()) {
+        <div class="project-models--list-item-import-prompt" (click)="$event.stopPropagation()">
+          <div class="project-models--list-item-import-prompt-text">{{ t('list.item.importPrompt') }}</div>
+          <div class="project-models--list-item-import-prompt-actions">
+            <modus-wc-tooltip [content]="t('list.item.importYesTooltip')" [position]="'auto'">
+              <modus-wc-button
+                [color]="'primary'"
+                [size]="'xs'"
+                [variant]="'outlined'"
+                (buttonClick)="$event.stopPropagation()"
+              >
+                {{ t('list.item.importYes') }}
+              </modus-wc-button>
+            </modus-wc-tooltip>
+            <modus-wc-tooltip [content]="t('list.item.importNoTooltip')" [position]="'auto'">
+              <modus-wc-button
+                [color]="'primary'"
+                [size]="'xs'"
+                [variant]="'outlined'"
+                (buttonClick)="$event.stopPropagation()"
+              >
+                {{ t('list.item.importNo') }}
+              </modus-wc-button>
+            </modus-wc-tooltip>
+          </div>
+        </div>
+      }
     </div>
   </div>
-  <div fabuiRight>
+  <div fabuiRight class="project-models--list-item-right">
     <div class="project-models--list-item-actions">
+      @if (showUpdateAction()) {
+        <modus-wc-button
+          [variant]="'outlined'"
+          [color]="'warning'"
+          [size]="'xs'"
+          [attr.title]="t('list.item.actions.updateTooltip')"
+          (buttonClick)="onAction('update', $event)"
+        >
+          <modus-wc-icon name="update" [decorative]="true" size="xs"></modus-wc-icon>
+          {{ t('list.item.actions.update') }}
+        </modus-wc-button>
+      }
       @if (showLinkAction()) {
         <a
           class="project-models--list-item-action-link"
           [routerLink]="['/projects', projectId(), 'viewer-3d']"
           [queryParams]="{ modelId: model()?.id }"
           [target]="'_blank'"
+          [attr.title]="t('list.item.actions.linkTooltip')"
           (click)="$event.stopPropagation()"
         >
           <modus-wc-icon [name]="'launch'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
@@ -53,6 +109,7 @@
             [size]="'sm'"
             [variant]="'borderless'"
             [shape]="'square'"
+            [attr.title]="t('list.item.actions.loadTooltip')"
             (buttonClick)="onAction('load', $event)"
           >
             <modus-wc-icon [name]="'visibility_off'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
@@ -67,6 +124,7 @@
             [size]="'sm'"
             [variant]="'borderless'"
             [shape]="'square'"
+            [attr.title]="t('list.item.actions.unloadTooltip')"
             (buttonClick)="onAction('unload', $event)"
           >
             <modus-wc-icon [name]="'visibility_on'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
@@ -76,25 +134,29 @@
 
       @if (showMenuAction()) {
         <modus-wc-dropdown-menu
+          id="moreActionsMenu"
           class="project-models--list-item-action-menu"
           [buttonColor]="'tertiary'"
           [buttonShape]="'square'"
           [buttonSize]="'sm'"
           [buttonVariant]="'borderless'"
+          [attr.title]="t('list.item.actions.menuTooltip')"
           [menuBordered]="true"
-          [menuOffset]="2"
+          [menuOffset]="-2"
           [menuPlacement]="'bottom-end'"
           [menuSize]="'sm'"
-          [menuVisible]="false"
+          [menuVisible]="menuVisible()"
           (click)="$event.stopPropagation()"
+          (menuVisibilityChange)="onMenuVisibilityChange($event)"
         >
-          <div slot="button">
+          <div id="moreActionsIcon" slot="button">
             <modus-wc-icon [name]="'more_vertical'" [size]="'sm'" [variant]="'outlined'"></modus-wc-icon>
           </div>
 
-          <div slot="menu">
+          <div slot="menu" class="project-models--list-item-menu-content">
             @if (showIngestMenuItem()) {
               <modus-wc-menu-item
+                [attr.title]="t('list.item.menu.ingestTooltip')"
                 [label]="t('list.item.menu.ingest')"
                 [value]="'ingest'"
                 (itemSelect)="onAction('ingest', $event)"
@@ -105,5 +167,14 @@
         </modus-wc-dropdown-menu>
       }
     </div>
+
+    @if (ingesting()) {
+      <modus-wc-loader
+        class="project-models--list-item-ingesting-loader-overlay"
+        variant="ring"
+        color="primary"
+        size="xs"
+      ></modus-wc-loader>
+    }
   </div>
 </fabui-layout>

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 
@@ -6,6 +6,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'twineworkspace-costlibraries',
   templateUrl: './costlibraries.component.html',
   styleUrls: ['./costlibraries.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CostLibrariesComponent {

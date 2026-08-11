@@ -1,4 +1,13 @@
-import { Component, inject, ViewChild, ElementRef, effect, input, output } from '@angular/core';
+import {
+  Component,
+  inject,
+  ViewChild,
+  ElementRef,
+  effect,
+  input,
+  output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormGroup, Validators, FormBuilder, AbstractControl } from '@angular/forms';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -24,6 +33,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     SharedUserInterfaceMepSpinnerModule,
   ],
   templateUrl: './create-wbs-tag.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './create-wbs-tag.component.scss',
 })
 export class CreateWbsTagComponent {

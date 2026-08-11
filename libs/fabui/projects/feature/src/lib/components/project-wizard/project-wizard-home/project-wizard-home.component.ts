@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, inject, input, InputSignal, output } from '@angular/core';
+import { Component, effect, inject, input, InputSignal, output, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
@@ -22,6 +22,7 @@ type HomeOption = Readonly<{
   imports: [CommonModule, ReactiveFormsModule, TranslocoModule],
   templateUrl: './project-wizard-home.component.html',
   styleUrls: ['./project-wizard-home.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

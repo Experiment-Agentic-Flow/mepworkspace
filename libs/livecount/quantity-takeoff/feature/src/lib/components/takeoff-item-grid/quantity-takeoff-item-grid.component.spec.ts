@@ -10,6 +10,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
+import { DxPopupModule } from 'devextreme-angular';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemDataSourceConfig } from './configuration/takeoff-item-data-source-config';
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
@@ -23,6 +24,7 @@ import {
   PsetDefinition,
   QuantityTakeoffItem,
   ArchitecturalItemTypes,
+  IMergeTakeoffItemsPayload,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { View } from '@hcworkspace/shared/estimating/grid-views/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -57,6 +59,7 @@ import { AddTakeoffWorkflow } from '../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../services/quantity-takeoff-grids-new-row-management.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MergeTakeoffItemsButtonComponent } from '../merge-takeoff-items/merge-takeoff-items-button/merge-takeoff-items-button.component';
+import { MergePropertiesConflictModalComponent } from '../merge-properties-conflict-modal/merge-properties-conflict-modal.component';
 
 jest.mock('jquery', () => {
   return {
@@ -69,6 +72,17 @@ jest.mock('jquery', () => {
 jest.mock('exceljs', () => ({
   Workbook: jest.fn(),
 }));
+
+// jest.spyOn can't override this export directly - @angular/core's compiled output defines
+// afterNextRender as non-configurable, so jest.mock is the only way to stub it ("Cannot
+// redefine property: afterNextRender" otherwise). Every other export is passed through unchanged.
+jest.mock('@angular/core', () => {
+  const actualModule = jest.requireActual('@angular/core');
+  return {
+    ...actualModule,
+    afterNextRender: (callback: () => void) => callback(),
+  };
+});
 
 let fixture: ComponentFixture<TakeoffItemGridComponent>;
 let component: TakeoffItemGridComponent;
@@ -257,6 +271,9 @@ describe(TakeoffItemGridComponent.name, () => {
       saveMergedPropertySuccess$: EMPTY,
       saveMergedPropertyFailure$: EMPTY,
       saveMergedProperty: jest.fn(),
+      checkMergePropertyConflictsSuccess$: EMPTY,
+      checkMergePropertyConflictsFailure$: EMPTY,
+      checkMergePropertyConflicts: jest.fn(),
     });
 
     const quantityTakeoffGridsCoordinatorService = MockService(QuantityTakeoffGridsCoordinatorService, {
@@ -266,11 +283,12 @@ describe(TakeoffItemGridComponent.name, () => {
     const quantityTakeoffGridsNewRowManagementService = MockService(QuantityTakeoffGridsNewRowManagementService);
 
     await TestBed.configureTestingModule({
-      imports: [CommonModule],
+      imports: [CommonModule, DxPopupModule],
       declarations: [
         TakeoffItemGridComponent,
         MockComponent(MEPGridComponent),
         MockComponent(MergeTakeoffItemsButtonComponent),
+        MockComponent(MergePropertiesConflictModalComponent),
         MockDirective(MEPTemplateDirective),
       ],
       providers: [
@@ -3250,9 +3268,7 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(component.itemsGrid.dxGrid.instance.isRowExpanded).toHaveBeenCalledWith('row-123');
       expect(component.itemsGrid.dxGrid.instance.expandRow).toHaveBeenCalledWith('row-123');
 
-      requestAnimationFrame(() => {
-        expect(quantityTakeoffGridsCoordinatorService.addElementToGrid).toHaveBeenCalledWith('row-123');
-      });
+      expect(quantityTakeoffGridsCoordinatorService.addElementToGrid).toHaveBeenCalledWith('row-123');
     }));
 
     it('should navigate to row and dispatch action, but NOT expand if already expanded', fakeAsync((done) => {
@@ -3278,9 +3294,7 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(component.itemsGrid.dxGrid.instance.isRowExpanded).toHaveBeenCalledWith('row-123');
       expect(component.itemsGrid.dxGrid.instance.expandRow).not.toHaveBeenCalled();
 
-      requestAnimationFrame(() => {
-        expect(quantityTakeoffGridsCoordinatorService.addElementToGrid).toHaveBeenCalledWith('row-123');
-      });
+      expect(quantityTakeoffGridsCoordinatorService.addElementToGrid).toHaveBeenCalledWith('row-123');
     }));
   });
 
@@ -3340,15 +3354,13 @@ describe(TakeoffItemGridComponent.name, () => {
 
       takeoffManagerLoadedSuccessSubject.next({});
 
-      requestAnimationFrame(() => {
-        expect(component.gridOptions.columns).toHaveLength(3);
-        expect(component.gridOptions.columns).toEqual([
-          { dataField: 'existingColumn', name: 'existingColumn' },
-          { dataField: 'newColumn2', name: 'newColumn2' },
-          { dataField: 'newColumn1', name: 'newColumn1' },
-        ]);
-        done();
-      });
+      expect(component.gridOptions.columns).toHaveLength(3);
+      expect(component.gridOptions.columns).toEqual([
+        { dataField: 'existingColumn', name: 'existingColumn' },
+        { dataField: 'newColumn2', name: 'newColumn2' },
+        { dataField: 'newColumn1', name: 'newColumn1' },
+      ]);
+      done();
     });
 
     it('should set default view after manage properties changes', (done) => {
@@ -3370,31 +3382,29 @@ describe(TakeoffItemGridComponent.name, () => {
 
       takeoffManagerLoadedSuccessSubject.next({});
 
-      requestAnimationFrame(() => {
-        const defaultView = spySetDefaultView.mock.calls[1][0];
-        expect(defaultView.gridConfig.columns[0]).toEqual(
-          expect.objectContaining({ dataField: 'productName,model1', name: 'productName,model1', visible: false })
-        );
-        expect(defaultView.gridConfig.columns[1]).toEqual(
-          expect.objectContaining({
-            dataField: 'another3DColumn1,model1',
-            name: 'another3DColumn1,model1',
-            visible: true,
-          })
-        );
-        expect(defaultView.gridConfig.columns[2]).toEqual(
-          expect.objectContaining({ dataField: 'anotherColumn', name: 'anotherColumn', visible: true })
-        );
+      const defaultView = spySetDefaultView.mock.calls[1][0];
+      expect(defaultView.gridConfig.columns[0]).toEqual(
+        expect.objectContaining({ dataField: 'productName,model1', name: 'productName,model1', visible: false })
+      );
+      expect(defaultView.gridConfig.columns[1]).toEqual(
+        expect.objectContaining({
+          dataField: 'another3DColumn1,model1',
+          name: 'another3DColumn1,model1',
+          visible: true,
+        })
+      );
+      expect(defaultView.gridConfig.columns[2]).toEqual(
+        expect.objectContaining({ dataField: 'anotherColumn', name: 'anotherColumn', visible: true })
+      );
 
-        expect(defaultView.gridConfig.columns[3]).toEqual(
-          expect.objectContaining({
-            dataField: 'another3DColumn2,model1',
-            name: 'another3DColumn2,model1',
-            visible: true,
-          })
-        );
-        done();
-      });
+      expect(defaultView.gridConfig.columns[3]).toEqual(
+        expect.objectContaining({
+          dataField: 'another3DColumn2,model1',
+          name: 'another3DColumn2,model1',
+          visible: true,
+        })
+      );
+      done();
     });
 
     it('should set current grid state info after manage properties changes', (done) => {
@@ -3422,42 +3432,40 @@ describe(TakeoffItemGridComponent.name, () => {
 
       takeoffManagerLoadedSuccessSubject.next(true);
 
-      requestAnimationFrame(() => {
-        const currentGridState = spySetCurrentGridState.mock.calls[0][0];
-        expect(currentGridState.columns[0]).toEqual(
-          expect.objectContaining({
-            dataField: 'productName,model1',
-            name: 'productName,model1',
-            visible: true,
-            visibleIndex: 0,
-          })
-        );
-        expect(currentGridState.columns[1]).toEqual(
-          expect.objectContaining({
-            dataField: 'anotherColumn',
-            name: 'anotherColumn',
-            visible: false,
-            visibleIndex: 1,
-          })
-        );
-        expect(currentGridState.columns[2]).toEqual(
-          expect.objectContaining({
-            dataField: 'another3DColumn1,model1',
-            name: 'another3DColumn1,model1',
-            visible: true,
-            visibleIndex: 2,
-          })
-        );
-        expect(currentGridState.columns[3]).toEqual(
-          expect.objectContaining({
-            dataField: 'another3DColumn2,model1',
-            name: 'another3DColumn2,model1',
-            visible: true,
-            visibleIndex: 3,
-          })
-        );
-        done();
-      });
+      const currentGridState = spySetCurrentGridState.mock.calls[0][0];
+      expect(currentGridState.columns[0]).toEqual(
+        expect.objectContaining({
+          dataField: 'productName,model1',
+          name: 'productName,model1',
+          visible: true,
+          visibleIndex: 0,
+        })
+      );
+      expect(currentGridState.columns[1]).toEqual(
+        expect.objectContaining({
+          dataField: 'anotherColumn',
+          name: 'anotherColumn',
+          visible: false,
+          visibleIndex: 1,
+        })
+      );
+      expect(currentGridState.columns[2]).toEqual(
+        expect.objectContaining({
+          dataField: 'another3DColumn1,model1',
+          name: 'another3DColumn1,model1',
+          visible: true,
+          visibleIndex: 2,
+        })
+      );
+      expect(currentGridState.columns[3]).toEqual(
+        expect.objectContaining({
+          dataField: 'another3DColumn2,model1',
+          name: 'another3DColumn2,model1',
+          visible: true,
+          visibleIndex: 3,
+        })
+      );
+      done();
     });
 
     it('should refect current grid state info on grid after manage properties changes', (done) => {
@@ -3485,30 +3493,28 @@ describe(TakeoffItemGridComponent.name, () => {
 
       takeoffManagerLoadedSuccessSubject.next(true);
 
-      requestAnimationFrame(() => {
-        const currentGridState = spyGridState.mock.calls[0][0];
-        expect(currentGridState.columns[0]).toEqual(
-          expect.objectContaining({ dataField: 'productName,model1', name: 'productName,model1', visible: true })
-        );
-        expect(currentGridState.columns[1]).toEqual(
-          expect.objectContaining({ dataField: 'anotherColumn', name: 'anotherColumn', visible: false })
-        );
-        expect(currentGridState.columns[2]).toEqual(
-          expect.objectContaining({
-            dataField: 'another3DColumn1,model1',
-            name: 'another3DColumn1,model1',
-            visible: true,
-          })
-        );
-        expect(currentGridState.columns[3]).toEqual(
-          expect.objectContaining({
-            dataField: 'another3DColumn2,model1',
-            name: 'another3DColumn2,model1',
-            visible: true,
-          })
-        );
-        done();
-      });
+      const currentGridState = spyGridState.mock.calls[0][0];
+      expect(currentGridState.columns[0]).toEqual(
+        expect.objectContaining({ dataField: 'productName,model1', name: 'productName,model1', visible: true })
+      );
+      expect(currentGridState.columns[1]).toEqual(
+        expect.objectContaining({ dataField: 'anotherColumn', name: 'anotherColumn', visible: false })
+      );
+      expect(currentGridState.columns[2]).toEqual(
+        expect.objectContaining({
+          dataField: 'another3DColumn1,model1',
+          name: 'another3DColumn1,model1',
+          visible: true,
+        })
+      );
+      expect(currentGridState.columns[3]).toEqual(
+        expect.objectContaining({
+          dataField: 'another3DColumn2,model1',
+          name: 'another3DColumn2,model1',
+          visible: true,
+        })
+      );
+      done();
     });
     it('should use getCustomPropertyColumnConfig for custom property columns when adding new columns', (done) => {
       mockDxGridInstance();
@@ -3531,26 +3537,31 @@ describe(TakeoffItemGridComponent.name, () => {
 
       takeoffManagerLoadedSuccessSubject.next({});
 
-      requestAnimationFrame(() => {
-        expect(gridConfig.getCustomPropertyColumnConfig).toHaveBeenCalledWith(
-          expect.objectContaining({ id: 'cp-001', propertyOrigin: PropertyOrigin.Custom })
-        );
-        expect(gridConfig.getPropertiesColumnConfiguration).not.toHaveBeenCalledWith('cp-001');
-        expect(component.gridOptions.columns).toHaveLength(2);
-        done();
-      });
+      expect(gridConfig.getCustomPropertyColumnConfig).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'cp-001', propertyOrigin: PropertyOrigin.Custom })
+      );
+      expect(gridConfig.getPropertiesColumnConfiguration).not.toHaveBeenCalledWith('cp-001');
+      expect(component.gridOptions.columns).toHaveLength(2);
+      done();
     });
 
     it('should scroll grid to far right when scrollToEndAfterColumnUpdate is true', (done) => {
+      // Nested afterNextRender in production code guarantees state() (column layout/widths) is
+      // applied before scrollWidth() is measured — assert that ordering explicitly, since the
+      // synchronous afterNextRender mock would let a flattened (un-nested) implementation pass too.
+      const callOrder: string[] = [];
       const scrollToSpy = jest.fn();
       component.itemsGrid = {
         dxGrid: {
           instance: {
             option: jest.fn(),
-            state: jest.fn(),
+            state: jest.fn(() => callOrder.push('state')),
             instance: jest.fn().mockReturnValue({ endCustomLoading: jest.fn() }),
             getScrollable: jest.fn().mockReturnValue({
-              scrollTo: scrollToSpy,
+              scrollTo: (...args: unknown[]) => {
+                callOrder.push('scrollTo');
+                return scrollToSpy(...args);
+              },
               scrollWidth: jest.fn().mockReturnValue(2000),
             }),
           },
@@ -3568,14 +3579,10 @@ describe(TakeoffItemGridComponent.name, () => {
 
       takeoffManagerLoadedSuccessSubject.next({});
 
-      // First rAF applies the state, second rAF scrolls
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          expect(scrollToSpy).toHaveBeenCalledWith({ left: 2000 });
-          expect(component['scrollToEndAfterColumnUpdate']).toBe(false);
-          done();
-        });
-      });
+      expect(scrollToSpy).toHaveBeenCalledWith({ left: 2000 });
+      expect(callOrder).toEqual(['state', 'scrollTo']);
+      expect(component['scrollToEndAfterColumnUpdate']).toBe(false);
+      done();
     });
 
     it('should NOT scroll grid when scrollToEndAfterColumnUpdate is false', (done) => {
@@ -3605,12 +3612,8 @@ describe(TakeoffItemGridComponent.name, () => {
 
       takeoffManagerLoadedSuccessSubject.next({});
 
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          expect(scrollToSpy).not.toHaveBeenCalled();
-          done();
-        });
-      });
+      expect(scrollToSpy).not.toHaveBeenCalled();
+      done();
     });
   });
 
@@ -4853,6 +4856,71 @@ describe(TakeoffItemGridComponent.name, () => {
     });
   });
 
+  describe('onMergeTakeoffItems', () => {
+    let mergeTakeoffItemsResponseSubject: Subject<{ isSuccess: boolean }>;
+    let dataSource: DataSource;
+
+    // Drains native Promise microtasks that fakeAsync/tick cannot reach.
+    const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+    const mergePayload: IMergeTakeoffItemsPayload = {
+      description: 'Merged Item',
+      itemType: 'type',
+    };
+
+    beforeEach(() => {
+      mergeTakeoffItemsResponseSubject = new Subject<{ isSuccess: boolean }>();
+      (quantityTakeoffManagerFacade as any).mergeTakeoffItems = jest.fn();
+      (quantityTakeoffManagerFacade as any).mergeTakeoffItemsResponse$ =
+        mergeTakeoffItemsResponseSubject.asObservable();
+
+      dataSource = {
+        reload: jest.fn().mockResolvedValue(undefined),
+        items: jest.fn().mockReturnValue([]),
+      } as unknown as DataSource;
+
+      estimatesApi.selectedEstimate$ = of({ id: 'estimate-123' } as Estimate);
+      gridConfig.initializeConfigurations.mockReturnValue(Promise.resolve());
+      gridConfig.getDataSourceConfiguration.mockReturnValue({
+        reload: jest.fn().mockResolvedValue(undefined),
+        items: jest.fn().mockReturnValue([]),
+      } as unknown as DataSource);
+      quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
+
+      fixture = TestBed.createComponent(TakeoffItemGridComponent);
+      component = fixture.componentInstance;
+      jest.spyOn(component as any, 'initializeGridWithEstimateData').mockResolvedValue(undefined);
+      fixture.detectChanges();
+      component.takeoffItems = dataSource;
+    });
+
+    it('should dispatch mergeTakeoffItems with the given payload', () => {
+      component.onMergeTakeoffItems(mergePayload);
+
+      expect(quantityTakeoffManagerFacade.mergeTakeoffItems).toHaveBeenCalledWith(mergePayload);
+    });
+
+    it('should show success toast, reload the data source, and clear selection when merge succeeds', async () => {
+      component.onMergeTakeoffItems(mergePayload);
+
+      mergeTakeoffItemsResponseSubject.next({ isSuccess: true });
+      await flush();
+
+      expect(dataSource.reload).toHaveBeenCalled();
+      expect(toastService.success).toHaveBeenCalled();
+      expect(quantityTakeoffManagerFacade.clearRowsSelection).toHaveBeenCalled();
+    });
+
+    it('should show error toast and not reload when merge fails', () => {
+      component.onMergeTakeoffItems(mergePayload);
+
+      mergeTakeoffItemsResponseSubject.next({ isSuccess: false });
+
+      expect(toastService.error).toHaveBeenCalled();
+      expect(dataSource.reload).not.toHaveBeenCalled();
+    });
+  });
+
   describe('appendCustomProperties', () => {
     const setupComponent = (customProperties: PsetDefinition[] = []) => {
       Object.defineProperty(customPropertiesFacade, 'customProperties', {
@@ -5026,10 +5094,14 @@ describe(TakeoffItemGridComponent.name, () => {
   describe('onMergePropertiesRequested', () => {
     let saveMergedPropertySuccessSubject: Subject<{ mergedProperty: MergePropertiesDetail }>;
     let saveMergedPropertyFailureSubject: Subject<any>;
+    let checkMergePropertyConflictsSuccessSubject: Subject<{ hasConflict: boolean }>;
+    let checkMergePropertyConflictsFailureSubject: Subject<any>;
 
     const setupComponent = () => {
       saveMergedPropertySuccessSubject = new Subject();
       saveMergedPropertyFailureSubject = new Subject();
+      checkMergePropertyConflictsSuccessSubject = new Subject();
+      checkMergePropertyConflictsFailureSubject = new Subject();
 
       Object.defineProperty(mergePropertiesFacade, 'mergedProperties', {
         value: signal([]),
@@ -5043,6 +5115,16 @@ describe(TakeoffItemGridComponent.name, () => {
       });
       Object.defineProperty(mergePropertiesFacade, 'saveMergedPropertyFailure$', {
         value: saveMergedPropertyFailureSubject.asObservable(),
+        writable: true,
+        configurable: true,
+      });
+      Object.defineProperty(mergePropertiesFacade, 'checkMergePropertyConflictsSuccess$', {
+        value: checkMergePropertyConflictsSuccessSubject.asObservable(),
+        writable: true,
+        configurable: true,
+      });
+      Object.defineProperty(mergePropertiesFacade, 'checkMergePropertyConflictsFailure$', {
+        value: checkMergePropertyConflictsFailureSubject.asObservable(),
         writable: true,
         configurable: true,
       });
@@ -5060,7 +5142,7 @@ describe(TakeoffItemGridComponent.name, () => {
       fixture.detectChanges();
     };
 
-    it('should call saveMergedProperty on the facade with correct payload', fakeAsync(() => {
+    it('should call checkMergePropertyConflicts before saving', fakeAsync(() => {
       setupComponent();
       flush();
       component.selectedEstimateId = 'estimate-123';
@@ -5078,6 +5160,33 @@ describe(TakeoffItemGridComponent.name, () => {
       ];
 
       component.onMergePropertiesRequested({ mergedName: 'Combined', selectedProperties });
+
+      expect(mergePropertiesFacade.checkMergePropertyConflicts).toHaveBeenCalledWith(
+        expect.arrayContaining([expect.objectContaining({ propName: 'Length 1' })])
+      );
+      expect(mergePropertiesFacade.saveMergedProperty).not.toHaveBeenCalled();
+    }));
+
+    it('should call saveMergedProperty on the facade with correct payload when no conflict is found', fakeAsync(() => {
+      setupComponent();
+      flush();
+      component.selectedEstimateId = 'estimate-123';
+
+      const selectedProperties: PropertyInfo[] = [
+        {
+          id: 'prop1',
+          name: 'Length 1',
+          type: PropertyType.LengthMeasure,
+          propertyOrigin: PropertyOrigin.Model3D,
+          modelId: 'model-1',
+          setName: 'Set A',
+        },
+        { id: 'prop2', name: 'Length 2', type: PropertyType.LengthMeasure, propertyOrigin: PropertyOrigin.Custom },
+      ];
+
+      component.onMergePropertiesRequested({ mergedName: 'Combined', selectedProperties });
+      checkMergePropertyConflictsSuccessSubject.next({ hasConflict: false });
+      tick();
 
       expect(mergePropertiesFacade.saveMergedProperty).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -5113,6 +5222,8 @@ describe(TakeoffItemGridComponent.name, () => {
       ];
 
       component.onMergePropertiesRequested({ mergedName: 'Merged', selectedProperties });
+      checkMergePropertyConflictsSuccessSubject.next({ hasConflict: false });
+      tick();
 
       const call = (mergePropertiesFacade.saveMergedProperty as jest.Mock).mock.calls[0][0];
       expect(call.sources[0]).toEqual(
@@ -5145,6 +5256,8 @@ describe(TakeoffItemGridComponent.name, () => {
       ];
 
       component.onMergePropertiesRequested({ mergedName: 'Merged Custom', selectedProperties });
+      checkMergePropertyConflictsSuccessSubject.next({ hasConflict: false });
+      tick();
 
       const call = (mergePropertiesFacade.saveMergedProperty as jest.Mock).mock.calls[0][0];
       expect(call.sources[0]).toEqual(
@@ -5167,6 +5280,8 @@ describe(TakeoffItemGridComponent.name, () => {
       ];
 
       component.onMergePropertiesRequested({ mergedName: 'Merged Count', selectedProperties });
+      checkMergePropertyConflictsSuccessSubject.next({ hasConflict: false });
+      tick();
 
       const call = (mergePropertiesFacade.saveMergedProperty as jest.Mock).mock.calls[0][0];
       expect(call.sources[0]).toEqual(
@@ -5197,6 +5312,8 @@ describe(TakeoffItemGridComponent.name, () => {
       ];
 
       component.onMergePropertiesRequested({ mergedName: 'Combined', selectedProperties });
+      checkMergePropertyConflictsSuccessSubject.next({ hasConflict: false });
+      tick();
 
       const savedProperty: MergePropertiesDetail = {
         id: 'saved-mp-1',
@@ -5241,6 +5358,8 @@ describe(TakeoffItemGridComponent.name, () => {
       ];
 
       component.onMergePropertiesRequested({ mergedName: 'Merged', selectedProperties });
+      checkMergePropertyConflictsSuccessSubject.next({ hasConflict: false });
+      tick();
 
       saveMergedPropertySuccessSubject.next({
         mergedProperty: {
@@ -5259,7 +5378,7 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(component.activeColumnsList.find((c) => c.id === 'prop2')?.isHidden).toBe(true);
     }));
 
-    it('should show error toast on save failure', fakeAsync(() => {
+    it('should show error toast on save failure and reset conflict state', fakeAsync(() => {
       setupComponent();
       flush();
       const toastService = TestBed.inject(MepToastService);
@@ -5278,12 +5397,181 @@ describe(TakeoffItemGridComponent.name, () => {
       ];
 
       component.onMergePropertiesRequested({ mergedName: 'Failed Merge', selectedProperties });
+      checkMergePropertyConflictsSuccessSubject.next({ hasConflict: false });
+      tick();
 
       saveMergedPropertyFailureSubject.next({});
       tick();
 
       expect(toastService.error).toHaveBeenCalled();
       expect(component['scrollToEndAfterColumnUpdate']).toBe(false);
+      expect(component.mergeConflictSourceProperties).toBeUndefined();
+    }));
+
+    it('should open the conflict dialog and not save when a conflict is found', fakeAsync(() => {
+      setupComponent();
+      flush();
+
+      const selectedProperties: PropertyInfo[] = [
+        { id: 'prop1', name: 'Length 1', type: PropertyType.LengthMeasure, propertyOrigin: PropertyOrigin.Model3D },
+        { id: 'prop2', name: 'Length 2', type: PropertyType.LengthMeasure, propertyOrigin: PropertyOrigin.Model3D },
+      ];
+
+      component.onMergePropertiesRequested({ mergedName: 'Combined', selectedProperties });
+      checkMergePropertyConflictsSuccessSubject.next({ hasConflict: true });
+      tick();
+
+      expect(component.mergeConflictSourceProperties).toEqual(selectedProperties);
+      expect(mergePropertiesFacade.saveMergedProperty).not.toHaveBeenCalled();
+    }));
+
+    it('should show error toast and reset state when the conflict check fails', fakeAsync(() => {
+      setupComponent();
+      flush();
+      const toastService = TestBed.inject(MepToastService);
+      jest.spyOn(toastService, 'error');
+
+      const selectedProperties: PropertyInfo[] = [
+        { id: 'prop1', name: 'Length 1', type: PropertyType.LengthMeasure, propertyOrigin: PropertyOrigin.Model3D },
+        { id: 'prop2', name: 'Length 2', type: PropertyType.LengthMeasure, propertyOrigin: PropertyOrigin.Model3D },
+      ];
+
+      component.onMergePropertiesRequested({ mergedName: 'Combined', selectedProperties });
+      checkMergePropertyConflictsFailureSubject.next({});
+      tick();
+
+      expect(toastService.error).toHaveBeenCalled();
+      expect(component.mergeConflictSourceProperties).toBeUndefined();
+      expect(mergePropertiesFacade.saveMergedProperty).not.toHaveBeenCalled();
+    }));
+  });
+
+  describe('onMergeConflictConfirmed', () => {
+    let saveMergedPropertySuccessSubject: Subject<{ mergedProperty: MergePropertiesDetail }>;
+    let saveMergedPropertyFailureSubject: Subject<any>;
+    let checkMergePropertyConflictsSuccessSubject: Subject<{ hasConflict: boolean }>;
+
+    const selectedProperties: PropertyInfo[] = [
+      { id: 'prop1', name: 'Length 1', type: PropertyType.LengthMeasure, propertyOrigin: PropertyOrigin.Model3D },
+      { id: 'prop2', name: 'Length 2', type: PropertyType.LengthMeasure, propertyOrigin: PropertyOrigin.Model3D },
+    ];
+
+    const setupComponentWithConflict = () => {
+      saveMergedPropertySuccessSubject = new Subject();
+      saveMergedPropertyFailureSubject = new Subject();
+      checkMergePropertyConflictsSuccessSubject = new Subject();
+
+      Object.defineProperty(mergePropertiesFacade, 'mergedProperties', {
+        value: signal([]),
+        writable: true,
+        configurable: true,
+      });
+      Object.defineProperty(mergePropertiesFacade, 'saveMergedPropertySuccess$', {
+        value: saveMergedPropertySuccessSubject.asObservable(),
+        writable: true,
+        configurable: true,
+      });
+      Object.defineProperty(mergePropertiesFacade, 'saveMergedPropertyFailure$', {
+        value: saveMergedPropertyFailureSubject.asObservable(),
+        writable: true,
+        configurable: true,
+      });
+      Object.defineProperty(mergePropertiesFacade, 'checkMergePropertyConflictsSuccess$', {
+        value: checkMergePropertyConflictsSuccessSubject.asObservable(),
+        writable: true,
+        configurable: true,
+      });
+      Object.defineProperty(mergePropertiesFacade, 'checkMergePropertyConflictsFailure$', {
+        value: EMPTY,
+        writable: true,
+        configurable: true,
+      });
+
+      estimatesApi.selectedEstimate$ = of({ id: 'estimate-123' } as any);
+      gridConfig.initializeConfigurations.mockReturnValue(Promise.resolve());
+      gridConfig.getDataSourceConfiguration.mockReturnValue({
+        reload: jest.fn().mockResolvedValue(undefined),
+        items: jest.fn().mockReturnValue([]),
+      } as unknown as DataSource);
+      quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
+
+      fixture = TestBed.createComponent(TakeoffItemGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onMergePropertiesRequested({ mergedName: 'Combined', selectedProperties });
+      checkMergePropertyConflictsSuccessSubject.next({ hasConflict: true });
+      tick();
+    };
+
+    it('should dispatch saveMergedProperty with sources ordered per the reordered list and close the dialog', fakeAsync(() => {
+      setupComponentWithConflict();
+      flush();
+
+      const orderedProperties = [selectedProperties[1], selectedProperties[0]];
+
+      component.onMergeConflictConfirmed(orderedProperties);
+
+      const call = (mergePropertiesFacade.saveMergedProperty as jest.Mock).mock.calls[0][0];
+      expect(call.name).toBe('Combined');
+      expect(call.sources[0]).toEqual(expect.objectContaining({ propName: 'Length 2', order: 0 }));
+      expect(call.sources[1]).toEqual(expect.objectContaining({ propName: 'Length 1', order: 1 }));
+      expect(component.mergeConflictSourceProperties).toBeUndefined();
+    }));
+
+    it('should reset conflict state again if the confirmed merge subsequently fails to save', fakeAsync(() => {
+      setupComponentWithConflict();
+      flush();
+
+      component.onMergeConflictConfirmed(selectedProperties);
+      saveMergedPropertyFailureSubject.next({});
+      tick();
+
+      expect(component.mergeConflictSourceProperties).toBeUndefined();
+    }));
+  });
+
+  describe('onMergeConflictCancelled', () => {
+    it('should reset conflict state without saving', fakeAsync(() => {
+      const checkMergePropertyConflictsSuccessSubject = new Subject<{ hasConflict: boolean }>();
+
+      Object.defineProperty(mergePropertiesFacade, 'checkMergePropertyConflictsSuccess$', {
+        value: checkMergePropertyConflictsSuccessSubject.asObservable(),
+        writable: true,
+        configurable: true,
+      });
+      Object.defineProperty(mergePropertiesFacade, 'checkMergePropertyConflictsFailure$', {
+        value: EMPTY,
+        writable: true,
+        configurable: true,
+      });
+
+      estimatesApi.selectedEstimate$ = of({ id: 'estimate-123' } as any);
+      gridConfig.initializeConfigurations.mockReturnValue(Promise.resolve());
+      gridConfig.getDataSourceConfiguration.mockReturnValue({
+        reload: jest.fn().mockResolvedValue(undefined),
+        items: jest.fn().mockReturnValue([]),
+      } as unknown as DataSource);
+      quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
+
+      fixture = TestBed.createComponent(TakeoffItemGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      flush();
+
+      const selectedProperties: PropertyInfo[] = [
+        { id: 'prop1', name: 'Length 1', type: PropertyType.LengthMeasure, propertyOrigin: PropertyOrigin.Model3D },
+        { id: 'prop2', name: 'Length 2', type: PropertyType.LengthMeasure, propertyOrigin: PropertyOrigin.Model3D },
+      ];
+
+      component.onMergePropertiesRequested({ mergedName: 'Combined', selectedProperties });
+      checkMergePropertyConflictsSuccessSubject.next({ hasConflict: true });
+      tick();
+
+      component.onMergeConflictCancelled();
+
+      expect(component.mergeConflictSourceProperties).toBeUndefined();
+      expect(mergePropertiesFacade.saveMergedProperty).not.toHaveBeenCalled();
     }));
   });
 });

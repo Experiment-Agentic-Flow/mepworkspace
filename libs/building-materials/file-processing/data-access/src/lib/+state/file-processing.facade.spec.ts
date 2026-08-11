@@ -144,6 +144,12 @@ describe('FileProcessingFacade', () => {
             dismissedCalculationFields: [],
             addedCalculationRows: [],
             originalPrimaryKeyTargetFields: [],
+            users: [],
+            formulaValidation: {
+              isValidating: false,
+              isValid: false,
+              errorMessage: null,
+            },
           },
         })
       );
@@ -1642,6 +1648,170 @@ describe('FileProcessingFacade', () => {
       store.dispatch(FileProcessingActions.getFiles());
 
       expect(emitted.length).toBe(0);
+    });
+  });
+
+  describe('isFormulaValidating$', () => {
+    it('should emit false initially', async () => {
+      const result = await firstValueFrom(facade.isFormulaValidating$);
+
+      expect(result).toBe(false);
+    });
+
+    it('should emit true when validateFormula action is dispatched', async () => {
+      store.dispatch(FileProcessingActions.validateFormula({ formula: 'A + B', sourceFields: ['A', 'B'] }));
+
+      const result = await firstValueFrom(facade.isFormulaValidating$);
+
+      expect(result).toBe(true);
+    });
+
+    it('should emit false after validateFormulaSuccess', async () => {
+      store.dispatch(FileProcessingActions.validateFormula({ formula: 'A + B', sourceFields: ['A', 'B'] }));
+      store.dispatch(FileProcessingActions.validateFormulaSuccess({ isValid: true, errorMessage: null }));
+
+      const result = await firstValueFrom(facade.isFormulaValidating$);
+
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('isFormulaValid$', () => {
+    it('should emit false initially', async () => {
+      const result = await firstValueFrom(facade.isFormulaValid$);
+
+      expect(result).toBe(false);
+    });
+
+    it('should emit true after validateFormulaSuccess with valid formula', async () => {
+      store.dispatch(FileProcessingActions.validateFormulaSuccess({ isValid: true, errorMessage: null }));
+
+      const result = await firstValueFrom(facade.isFormulaValid$);
+
+      expect(result).toBe(true);
+    });
+
+    it('should emit false after validateFormulaSuccess with invalid formula', async () => {
+      store.dispatch(FileProcessingActions.validateFormulaSuccess({ isValid: false, errorMessage: 'Invalid syntax' }));
+
+      const result = await firstValueFrom(facade.isFormulaValid$);
+
+      expect(result).toBe(false);
+    });
+
+    it('should emit false after resetFormulaValidation', async () => {
+      store.dispatch(FileProcessingActions.validateFormulaSuccess({ isValid: true, errorMessage: null }));
+      store.dispatch(FileProcessingActions.resetFormulaValidation());
+
+      const result = await firstValueFrom(facade.isFormulaValid$);
+
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('formulaValidationError$', () => {
+    it('should emit null initially', async () => {
+      const result = await firstValueFrom(facade.formulaValidationError$);
+
+      expect(result).toBeNull();
+    });
+
+    it('should emit error message after validateFormulaSuccess with error', async () => {
+      store.dispatch(
+        FileProcessingActions.validateFormulaSuccess({ isValid: false, errorMessage: 'Unknown field: X' })
+      );
+
+      const result = await firstValueFrom(facade.formulaValidationError$);
+
+      expect(result).toBe('Unknown field: X');
+    });
+
+    it('should emit error message after validateFormulaFailure', async () => {
+      store.dispatch(FileProcessingActions.validateFormulaFailure({ error: 'Service unavailable' }));
+
+      const result = await firstValueFrom(facade.formulaValidationError$);
+
+      expect(result).toBe('Service unavailable');
+    });
+
+    it('should emit null after resetFormulaValidation', async () => {
+      store.dispatch(FileProcessingActions.validateFormulaFailure({ error: 'Some error' }));
+      store.dispatch(FileProcessingActions.resetFormulaValidation());
+
+      const result = await firstValueFrom(facade.formulaValidationError$);
+
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('validateFormulaSuccess$', () => {
+    it('should emit when validateFormulaSuccess action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.validateFormulaSuccess$);
+
+      store.dispatch(FileProcessingActions.validateFormulaSuccess({ isValid: true, errorMessage: null }));
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.validateFormulaSuccess.type);
+    });
+
+    it('should not emit when an unrelated action is dispatched', () => {
+      const emitted: unknown[] = [];
+      facade.validateFormulaSuccess$.subscribe((v) => emitted.push(v));
+      store.dispatch(FileProcessingActions.getFiles());
+
+      expect(emitted.length).toBe(0);
+    });
+  });
+
+  describe('validateFormulaFailure$', () => {
+    it('should emit when validateFormulaFailure action is dispatched', async () => {
+      const emitPromise = firstValueFrom(facade.validateFormulaFailure$);
+
+      store.dispatch(FileProcessingActions.validateFormulaFailure({ error: 'Validation failed' }));
+      const result = await emitPromise;
+
+      expect(result.type).toBe(FileProcessingActions.validateFormulaFailure.type);
+      expect(result.error).toBe('Validation failed');
+    });
+
+    it('should not emit when an unrelated action is dispatched', () => {
+      const emitted: unknown[] = [];
+      facade.validateFormulaFailure$.subscribe((v) => emitted.push(v));
+      store.dispatch(FileProcessingActions.getFiles());
+
+      expect(emitted.length).toBe(0);
+    });
+  });
+
+  describe('validateFormula()', () => {
+    it('should dispatch validateFormula action with the provided formula and sourceFields', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const formula = 'A * B + C';
+      const sourceFields = ['A', 'B', 'C'];
+
+      facade.validateFormula(formula, sourceFields);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.validateFormula({ formula, sourceFields }));
+    });
+
+    it('should dispatch validateFormula action with empty sourceFields', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const formula = '100';
+      const sourceFields: string[] = [];
+
+      facade.validateFormula(formula, sourceFields);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.validateFormula({ formula, sourceFields }));
+    });
+  });
+
+  describe('resetFormulaValidation()', () => {
+    it('should dispatch resetFormulaValidation action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.resetFormulaValidation();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.resetFormulaValidation());
     });
   });
 });

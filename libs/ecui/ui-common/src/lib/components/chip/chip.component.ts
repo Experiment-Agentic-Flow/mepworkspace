@@ -1,4 +1,12 @@
-import { Component, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  AfterViewChecked,
+  AfterViewInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { KeyboardEventKey } from '../common/keyboard';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { TextInputComponent } from '../textinput/textinput.component';
@@ -23,6 +31,7 @@ export const chipColors = {
   selector: 'chip',
   templateUrl: './chip.component.html',
   styleUrls: ['./chip.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass, TextInputComponent, NgTemplateOutlet],
 })
 export class ChipComponent implements AfterViewChecked, AfterViewInit {

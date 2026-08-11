@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -16,6 +16,7 @@ import { TradePieceListCheckBoxChange } from './trade-piece-list-check-box-chang
   selector: 'tradepiecelist-sidepanel',
   templateUrl: './tradepiecelist-sidepanel.component.html',
   styleUrls: ['./tradepiecelist-sidepanel.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, TextInputComponent, CustomCheckBoxComponent, EmptyStateComponent, TranslocoPipe],
 })
 export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /*, AfterViewChecked*/ {

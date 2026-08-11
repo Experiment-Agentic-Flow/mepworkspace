@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ProjectWizardComponent } from './project-wizard/project-wizard.component';
 
 @Component({
@@ -6,6 +6,7 @@ import { ProjectWizardComponent } from './project-wizard/project-wizard.componen
   standalone: true,
   imports: [ProjectWizardComponent],
   templateUrl: './project-wizard-page.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./project-wizard-page.component.scss'],
 })
 export class ProjectWizardPageComponent {}

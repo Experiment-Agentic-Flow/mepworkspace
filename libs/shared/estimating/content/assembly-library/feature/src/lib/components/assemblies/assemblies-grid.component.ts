@@ -1,5 +1,15 @@
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
-import { Component, Inject, Input, OnDestroy, OnInit, Signal, signal, ViewChild } from '@angular/core';
+import {
+  Component,
+  Inject,
+  Input,
+  OnDestroy,
+  OnInit,
+  Signal,
+  signal,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createScrollOptions,
@@ -52,6 +62,7 @@ const designationsGrid_settingsKey = 'gridStateDesignations';
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepGridModule,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [{ provide: ContentListManagementApi, useExisting: ContentListManagementApiService }],
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
@@ -119,7 +130,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           this.selectedListId = list?.id;
 
           if (list) {
-           if (this.assemblyCategory === AssemblyCategory.Designation) {
+            if (this.assemblyCategory === AssemblyCategory.Designation) {
               this.assembliesFacade.loadDesignations(this.selectedListId);
               this.listNameItem.text = this.translocoService.translate(
                 'assemblies.assembliesGrid.viewDesignationInList',
@@ -127,10 +138,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
               );
             } else {
               this.assembliesFacade.loadAssemblies(this.selectedListId);
-              this.listNameItem.text = this.translocoService.translate(
-                'assemblies.assembliesGrid.viewAssemblyInList',
-                { list: list.description }
-              );
+              this.listNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInList', {
+                list: list.description,
+              });
             }
           }
         });
@@ -322,6 +332,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       showDragIcons: false,
       onDragStart: this.onDragStart,
       container: '#assembliesGrid',
+      boundary: '#assembliesContainer',
+      scrollSpeed: 60,
     };
     this.gridOptions.toolbarOptions.reorderItems.isVisible = signal(true);
   }

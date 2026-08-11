@@ -1,5 +1,14 @@
 import { I18nPluralPipe } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, OnInit, ViewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  CUSTOM_ELEMENTS_SCHEMA,
+  effect,
+  inject,
+  OnInit,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
@@ -16,6 +25,7 @@ import { GenerateFileButtonComponent } from '../generate-file-button/generate-fi
   imports: [FilesGridComponent, GenerateFileButtonComponent, I18nPluralPipe, SharedUserInterfaceMepSpinnerModule],
   templateUrl: './files-dashboard.component.html',
   styleUrls: ['./files-dashboard.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FilesDashboardComponent implements OnInit {

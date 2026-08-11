@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, input } from '@angular/core';
+import { Component, EventEmitter, Output, input, ChangeDetectionStrategy } from '@angular/core';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { IOutputAreaSizes, IOutputData } from 'angular-split';
 
@@ -34,6 +34,7 @@ export const VERTICAL_SIZES_STORAGE_KEY = 'verticalCanvasLayoutSizes';
   selector: 'mep-canvas-layout',
   templateUrl: './canvas-layout.component.html',
   styleUrls: ['./canvas-layout.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CanvasLayoutComponent {

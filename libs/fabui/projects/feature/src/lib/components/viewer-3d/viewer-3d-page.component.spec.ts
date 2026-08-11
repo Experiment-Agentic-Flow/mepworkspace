@@ -4,6 +4,8 @@ import { EMPTY, Subject, of } from 'rxjs';
 import { AssembliesFacade } from '@hcworkspace/fabui/assemblies/data-access';
 import { IAssembly } from '@hcworkspace/fabui/assemblies/models';
 import { ProjectModelsService } from '@hcworkspace/fabui/project-models/data-access';
+import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { Project } from '@hcworkspace/fabui/projects/models';
 import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access';
 import { BillOfMaterialsFacade, Fab3DSelectionRef } from '@hcworkspace/fabui/bill-of-materials/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -40,6 +42,11 @@ describe('Viewer3DPageComponent', () => {
   let workPackagesFacade: {
     workPackages$: ReturnType<typeof of>;
     getWorkPackagesByProject: jest.Mock;
+  };
+  let selectedProjectSubject: Subject<Project | null>;
+  let projectsFacade: {
+    selectedProject$: Subject<Project | null>;
+    getProjectById: jest.Mock;
   };
   let viewer3DFacade: {
     selection$: Subject<Fab3DSelectionRef[]>;
@@ -80,6 +87,12 @@ describe('Viewer3DPageComponent', () => {
       getWorkPackagesByProject: jest.fn(),
     };
 
+    selectedProjectSubject = new Subject<Project | null>();
+    projectsFacade = {
+      selectedProject$: selectedProjectSubject,
+      getProjectById: jest.fn(),
+    };
+
     viewer3DFacade = {
       selection$: selectionSubject,
       clearSelection: jest.fn(),
@@ -113,6 +126,10 @@ describe('Viewer3DPageComponent', () => {
         {
           provide: BillOfMaterialsFacade,
           useValue: viewer3DFacade,
+        },
+        {
+          provide: ProjectsFacade,
+          useValue: projectsFacade,
         },
         {
           provide: MepToastService,
@@ -150,6 +167,22 @@ describe('Viewer3DPageComponent', () => {
       },
       'viewer-3d-page'
     );
+  });
+
+  it('should request the project by id for the current project', () => {
+    component.loadProjectData('project-1');
+
+    expect(projectsFacade.getProjectById).toHaveBeenCalledWith('project-1', 'viewer-3d-page');
+  });
+
+  it('should default project to null before it loads', () => {
+    expect(component.project()).toBeNull();
+  });
+
+  it('should expose the full project once the selected project is loaded', () => {
+    selectedProjectSubject.next({ id: 'project-1', name: 'Test Project' } as Project);
+
+    expect(component.project()).toEqual({ id: 'project-1', name: 'Test Project' });
   });
 
   it('should show the assemblies list immediately when the assemblies panel is opened', () => {

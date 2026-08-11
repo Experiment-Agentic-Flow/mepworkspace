@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, Output, EventEmitter, Input } from '@angular/core';
+import { Component, DestroyRef, inject, Output, EventEmitter, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
@@ -9,6 +9,7 @@ import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
   selector: 'mep-define-takeoff-items',
   templateUrl: './define-takeoff-items.component.html',
   styleUrls: ['./define-takeoff-items.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DefineTakeoffItemsComponent {

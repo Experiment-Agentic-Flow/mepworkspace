@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
@@ -10,6 +10,7 @@ import { Subject } from 'rxjs';
   selector: 'mep-mcaa-user-setting',
   templateUrl: './mcaa-user-setting.component.html',
   styleUrls: ['./mcaa-user-setting.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class McaaUserSettingComponent implements OnDestroy {

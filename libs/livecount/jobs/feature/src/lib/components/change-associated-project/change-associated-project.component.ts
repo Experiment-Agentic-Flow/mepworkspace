@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { AUX_OUTLET_NAME } from '@hcworkspace/shared/application/navigation/model';
@@ -11,6 +11,7 @@ import { Project } from '@hcworkspace/shared/platform/projects/model';
   selector: 'change-associated-project',
   templateUrl: './change-associated-project.component.html',
   styleUrls: ['./change-associated-project.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ChangeAssociatedProjectComponent {

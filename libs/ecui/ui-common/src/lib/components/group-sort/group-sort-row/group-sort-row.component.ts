@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, Input, ViewChild, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
 import { EditingViewSortInfo } from '../editing-view-sort-info';
@@ -21,6 +21,7 @@ import { FormsModule } from '@angular/forms';
   selector: 'twineworkspace-group-sort-row',
   templateUrl: './group-sort-row.component.html',
   styleUrls: ['./group-sort-row.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, FieldListDropdownComponent_1, ClickOnEnterOrSpaceDirective, NgClass, FormsModule],
 })
 export class GroupSortRowComponent {

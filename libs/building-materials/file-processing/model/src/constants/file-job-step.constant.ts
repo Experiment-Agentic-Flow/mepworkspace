@@ -5,7 +5,7 @@ export const FILE_JOB_STEP_NAME_LABEL: Record<FileJobStepName, string> = {
   [FileJobStepName.Mapping]: 'Mapping',
   [FileJobStepName.BusinessRulesConfiguration]: 'Business Rules Configuration',
   [FileJobStepName.RawDataTransformation]: 'Raw Data Transformation',
-  [FileJobStepName.MatchingAndComparison]: 'Matching and Comparison',
+  [FileJobStepName.MatchingAndComparison]: 'Matching & Comparison',
 };
 
 export const FILE_JOB_STEP_STATUS_ICON: Record<FileJobStepStatus, string> = {

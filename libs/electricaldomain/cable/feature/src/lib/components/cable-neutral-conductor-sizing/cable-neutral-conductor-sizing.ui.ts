@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, signal, Signal } from '@angular/core';
+import { Component, inject, signal, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
@@ -29,6 +29,7 @@ import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/da
     NumberWithUnitsPipe,
   ],
   templateUrl: './cable-neutral-conductor-sizing.ui.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./cable-neutral-conductor-sizing.ui.scss'],
 })
 export class CableNeutralConductorSizingUi {

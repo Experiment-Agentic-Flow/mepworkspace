@@ -1,5 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnDestroy, OnInit, Output, Signal } from '@angular/core';
+import {
+  CUSTOM_ELEMENTS_SCHEMA,
+  Component,
+  EventEmitter,
+  OnDestroy,
+  OnInit,
+  Output,
+  Signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatTableModule } from '@angular/material/table';
@@ -55,6 +64,7 @@ interface LimitsPercentTable {
   templateUrl: './supply-voltagedrop-setting.component.html',
   imports: [CommonModule, FormsModule, MatChipsModule, MatTableModule, TranslocoDirective],
   styleUrls: ['./supply-voltagedrop-setting.component.scss', '../../../../../../common/styles/common.styles.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {

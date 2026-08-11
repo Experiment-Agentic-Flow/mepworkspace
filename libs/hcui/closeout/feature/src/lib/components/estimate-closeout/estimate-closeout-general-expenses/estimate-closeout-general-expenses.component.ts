@@ -1,7 +1,7 @@
 import { cloneDeep } from 'lodash';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CloseoutFacade, GeneralExpensePayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { diff } from 'deep-object-diff';
 import { map, take } from 'rxjs/operators';
@@ -14,6 +14,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   selector: 'mep-estimate-closeout-general-expenses',
   templateUrl: './estimate-closeout-general-expenses.component.html',
   styleUrls: ['./estimate-closeout-general-expenses.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestroy {

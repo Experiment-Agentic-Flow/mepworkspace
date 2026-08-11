@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { LogoutReasons } from '../../../../src/app/home/models/logout-reasons';
 import { ToastService } from '../../../../src/app/services/toast.service';
@@ -9,6 +9,7 @@ import { PublicService } from '../../../../src/app/services/public.service';
   selector: 'app-unauthenticated-header',
   templateUrl: './unauthenticated-header.component.html',
   styleUrls: ['./unauthenticated-header.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class UnauthenticatedHeaderComponent implements OnInit {

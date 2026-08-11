@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
   getFailedToLoadUploads,
   getIsCancelled,
@@ -32,6 +32,7 @@ import { ToastControlService } from '../../services/toast-control/toast-control.
   selector: 'mep-uploads',
   templateUrl: './uploads.component.html',
   styleUrls: ['./uploads.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class UploadsComponent implements OnInit {

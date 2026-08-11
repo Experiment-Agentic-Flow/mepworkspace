@@ -778,6 +778,69 @@ describe('DistributorIntegrationsComponent', () => {
 
       expect(component.totalActiveTime).toBe(0);
     });
+
+    it('should set activeTime to 0 when the transitionStatus is IntegrationCompleted', () => {
+      const integrationDetails = {
+        integrationId: '123',
+        distributorName: 'Distributor 1',
+        type: IntegrationTypeEnum.Manual,
+        createdDateTimeUtc: '2024-01-01T00:00:00Z',
+        transitions: [
+          {
+            transitionId: 'tr-completed',
+            transitionStatus: TransitionStatusEnum.IntegrationCompleted,
+            isPaused: false,
+            isPending: false,
+            totalPausedTimeSec: 0,
+            createdDateTimeUtc: '2024-01-01T00:00:00Z',
+            finishedDateTimeUtc: '2024-01-02T00:00:00Z',
+          } as Transition,
+        ] as Array<Transition>,
+      } as IntegrationDetails;
+
+      component.onPanelOpened('123');
+      integrationDetailsSubject.next(integrationDetails);
+
+      const completedStage = component.stepperItems.find(
+        (item) => item.label === new WorkflowPipe().transform(TransitionStatusEnum.IntegrationCompleted)
+      );
+
+      expect(completedStage).toBeDefined();
+      expect(completedStage?.activeTime).toBe(0);
+    });
+
+    it('should use getStepperActiveTime for a regular (non-IntegrationStarted, non-IntegrationCompleted) stage', () => {
+      const getStepperActiveTimeSpy = jest.spyOn(component, 'getStepperActiveTime').mockReturnValue(300);
+
+      const integrationDetails = {
+        integrationId: '123',
+        distributorName: 'Distributor 1',
+        type: IntegrationTypeEnum.Manual,
+        createdDateTimeUtc: '2024-01-01T00:00:00Z',
+        transitions: [
+          {
+            transitionId: 'tr-kickoff',
+            transitionStatus: TransitionStatusEnum.KickoffCall,
+            isPaused: false,
+            isPending: false,
+            totalPausedTimeSec: 0,
+            createdDateTimeUtc: '2024-01-01T00:00:00Z',
+            finishedDateTimeUtc: '2024-01-01T00:05:00Z',
+          } as Transition,
+        ] as Array<Transition>,
+      } as IntegrationDetails;
+
+      component.onPanelOpened('123');
+      integrationDetailsSubject.next(integrationDetails);
+
+      const kickoffStage = component.stepperItems.find(
+        (item) => item.label === new WorkflowPipe().transform(TransitionStatusEnum.KickoffCall)
+      );
+
+      expect(kickoffStage).toBeDefined();
+      expect(getStepperActiveTimeSpy).toHaveBeenCalled();
+      expect(kickoffStage?.activeTime).toBe(300);
+    });
   });
 
   it('should emit an event to open the update history modal when onViewHistoryClick is called', () => {
@@ -1048,16 +1111,16 @@ describe('DistributorIntegrationsComponent', () => {
 
   describe('getActiveTime', () => {
     it('should return the correct number of seconds between two valid dates', () => {
-      const result = component.getActiveTime('01/01/2024 00:00:00', '01/01/2024 00:01:00');
+      const result = component.getActiveTime('2024-01-01T00:00:00', '2024-01-01T00:01:00');
       expect(result).toBe(60);
     });
 
     it('should return 0 when created date is invalid', () => {
-      expect(component.getActiveTime('invalid', '01/01/2024 00:01:00')).toBe(0);
+      expect(component.getActiveTime('invalid', '2024-01-01T00:01:00')).toBe(0);
     });
 
     it('should return 0 when finished date is invalid', () => {
-      expect(component.getActiveTime('01/01/2024 00:00:00', 'invalid')).toBe(0);
+      expect(component.getActiveTime('2024-01-01T00:00:00', 'invalid')).toBe(0);
     });
 
     it('should return 0 when both dates are undefined', () => {
@@ -1068,7 +1131,7 @@ describe('DistributorIntegrationsComponent', () => {
   describe('getStepperActiveTime', () => {
     it('should call getActiveTime with transition created and finished dates', () => {
       const getActiveTimeSpy = jest.spyOn(component, 'getActiveTime').mockReturnValue(120);
-      const transition = { createdDateTimeUtc: '01/01/2024 00:00:00', finishedDateTimeUtc: '01/01/2024 00:02:00' };
+      const transition = { createdDateTimeUtc: '2024-01-01T00:00:00', finishedDateTimeUtc: '2024-01-01T00:02:00' };
 
       const result = component.getStepperActiveTime(transition);
 

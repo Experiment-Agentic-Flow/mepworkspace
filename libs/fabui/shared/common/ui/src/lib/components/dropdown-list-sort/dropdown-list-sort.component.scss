@@ -1,0 +1,55 @@
+:host ::ng-deep {
+  .sort-dropdown modus-wc-menu .modus-wc-menu {
+    background-color: var(--fab-color-surface-secondary);
+    border: 1px solid var(--fab-color-border-default);
+    border-radius: var(--fab-radius-md);
+    box-shadow: var(--fab-shadow-md);
+    list-style: none;
+    margin: 0;
+    overflow: hidden;
+    padding: 0;
+    padding-inline-start: 0;
+  }
+  .sort-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    & .sort-menu__row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3rem;
+      padding: 0.25rem;
+      padding-left: 0.5rem;
+      border-radius: var(--fab-radius-md);
+      & .sort-menu__label {
+        flex: 0 0 auto;
+        font-size: 0.85rem;
+        font-weight: 500;
+        line-height: 1.25rem;
+      }
+      & .sort-menu__options {
+        flex: 0 0 auto;
+        display: inline-flex;
+        gap: 0.25rem;
+        @media (hover: hover) {
+          visibility: hidden;
+        }
+        & .sort-option-active {
+          background-color: var(--fab-color-interactive-pale);
+        }
+      }
+      &:hover {
+        background-color: var(--fab-color-surface-tertiary);
+        & .sort-menu__options {
+          visibility: visible;
+        }
+      }
+      &.sort-item-selected {
+        background-color: var(--fab-color-surface-tertiary);
+      }
+    }
+  }
+}

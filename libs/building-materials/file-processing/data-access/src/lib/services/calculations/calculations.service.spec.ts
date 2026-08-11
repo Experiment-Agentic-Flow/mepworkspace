@@ -311,4 +311,63 @@ describe('CalculationsService', () => {
       req.flush('Internal server error', { status: 500, statusText: 'Internal Server Error' });
     });
   });
+
+  describe('validateFormula', () => {
+    it('should validate a formula and return valid response', () => {
+      const request = {
+        formula: 'TRIM([Field])',
+        sourceFields: ['Field'],
+      };
+      const mockResponse = { isValid: true, errorMessage: null };
+
+      service.validateFormula(request).subscribe((response) => {
+        expect(response).toEqual(mockResponse);
+        expect(response.isValid).toBe(true);
+        expect(response.errorMessage).toBeNull();
+      });
+
+      const req = httpMock.expectOne(`${baseUri}/Calculations/Validate`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual(request);
+
+      req.flush(mockResponse);
+    });
+
+    it('should return invalid response with error message', () => {
+      const request = {
+        formula: 'INVALID_SYNTAX',
+        sourceFields: ['Field'],
+      };
+      const mockResponse = { isValid: false, errorMessage: 'Invalid function name' };
+
+      service.validateFormula(request).subscribe((response) => {
+        expect(response.isValid).toBe(false);
+        expect(response.errorMessage).toBe('Invalid function name');
+      });
+
+      const req = httpMock.expectOne(`${baseUri}/Calculations/Validate`);
+      expect(req.request.method).toBe('POST');
+
+      req.flush(mockResponse);
+    });
+
+    it('should handle HTTP errors', () => {
+      const request = {
+        formula: 'TRIM([Field])',
+        sourceFields: ['Field'],
+      };
+
+      service.validateFormula(request).subscribe({
+        next: () => fail('should have failed with 500 error'),
+        error: (error) => {
+          expect(error.status).toBe(500);
+        },
+      });
+
+      const req = httpMock.expectOne(`${baseUri}/Calculations/Validate`);
+      expect(req.request.method).toBe('POST');
+
+      req.flush('Server error', { status: 500, statusText: 'Internal Server Error' });
+    });
+  });
 });

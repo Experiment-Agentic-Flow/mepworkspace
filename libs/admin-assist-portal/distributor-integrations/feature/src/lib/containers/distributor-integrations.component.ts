@@ -1,4 +1,4 @@
-import { Component, OnInit, EventEmitter, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, EventEmitter, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import {
   DistributorOnboardingFacade,
   GenerateReport,
@@ -29,13 +29,14 @@ import {
   InfoModal,
 } from '@hcworkspace/admin-assist-portal/shared/model';
 import { SharedApiService } from '@hcworkspace/admin-assist-portal/shared/data-access';
-import { isValid, parse } from 'date-fns';
+import { isValid, parseISO } from 'date-fns';
 import { MatExpansionPanel } from '@angular/material/expansion';
 
 @Component({
   selector: 'mep-distributor-integrations',
   templateUrl: './distributor-integrations.component.html',
   styleUrl: './distributor-integrations.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
@@ -154,7 +155,7 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
             activeTime:
               stage.status === TransitionStatusEnum.IntegrationStarted
                 ? this.getActiveTime(integration.createdDateTimeUtc, proofOfDeliveryTransition?.createdDateTimeUtc)
-                : this.getStepperActiveTime(transition),
+                : stage.status === TransitionStatusEnum.IntegrationCompleted ? 0 : this.getStepperActiveTime(transition),
             children: stage.children?.map((child) => {
               const transitionStep =
                 transition?.transitionSteps?.find((step) => step.transitionStepStatus === child) ?? null;
@@ -288,8 +289,8 @@ export class DistributorIntegrationsComponent implements OnInit, OnDestroy {
   }
 
   getActiveTime(createdDateTimeUtc: string, finishedDateTimeUtc: string): number {
-    const created = parse(createdDateTimeUtc, 'MM/dd/yyyy HH:mm:ss', new Date());
-    const finished = parse(finishedDateTimeUtc, 'MM/dd/yyyy HH:mm:ss', new Date());
+    const created = parseISO(createdDateTimeUtc);
+    const finished = parseISO(finishedDateTimeUtc);
 
     if (!isValid(created) || !isValid(finished)) {
       return 0;

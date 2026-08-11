@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { BaseRateColumnRow } from '../../containers/labeqratetable/base-rate-column-row';
 import { BaseRateColumn } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -10,6 +10,7 @@ import { TextInputComponent } from '@hcworkspace/ecui/ui-common';
   selector: 'twineworkspace-labeq-base-rate-column-row',
   templateUrl: './base-rate-column-row.component.html',
   styleUrls: ['./base-rate-column-row.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TextInputComponent],
 })
 export class LabEqBaseRateColumnRowComponent {

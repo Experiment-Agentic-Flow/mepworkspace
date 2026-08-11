@@ -1,7 +1,45 @@
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
+import { ChangeSetDetails } from '../models/change-set-details';
 
 export const SOURCE_FILE_ID_KEY: keyof ConnectFileItem = 'sourceFileId';
+
+/**
+ * Collects the (worker-prefixed) child element IDs that carry a manual `itemDescription` changeset.
+ * `itemDescription` has no per-item edit flag, so such a changeset is the only durable evidence a
+ * child was manually renamed — those children keep their name and are excluded from merge renumbering.
+ *
+ * @param changeSetDetails - The estimate's change sets
+ * @returns The set of prefixed child IDs that were manually renamed
+ */
+export function buildRenamedChildIdSet(changeSetDetails: ChangeSetDetails[]): Set<string> {
+  return new Set(
+    (changeSetDetails ?? [])
+      .filter((cs) => !cs?.isDeleted && cs?.changesets?.some((change) => change.fieldName === 'itemDescription'))
+      .map((cs) => cs.id)
+  );
+}
+
+/**
+ * Groups a flat array of ConnectFileItems by their `parentId`, preserving each group's original order.
+ * Items with no `parentId` are excluded, since they have no parent to group under.
+ *
+ * @param items - ConnectFileItems (typically elements/children) to group
+ * @returns Map of parentId (item id) to the array of items belonging to that parent
+ */
+export function groupItemsByParentId(items: ConnectFileItem[]): Map<string, ConnectFileItem[]> {
+  const itemsByParentId = new Map<string, ConnectFileItem[]>();
+
+  for (const item of items ?? []) {
+    if (!item.parentId) continue;
+
+    const group = itemsByParentId.get(item.parentId) ?? [];
+    group.push(item);
+    itemsByParentId.set(item.parentId, group);
+  }
+
+  return itemsByParentId;
+}
 
 /**
  * Resolves a single consolidated source ID from child items' origin and annotation properties.

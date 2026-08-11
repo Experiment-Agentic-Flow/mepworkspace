@@ -1,4 +1,13 @@
-import { Component, OnInit, Input, Output, EventEmitter, DestroyRef, inject } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Input,
+  Output,
+  EventEmitter,
+  DestroyRef,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import { cloneDeep } from 'lodash';
@@ -12,6 +21,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   selector: 'mep-directlabor',
   templateUrl: './directlabor.component.html',
   styleUrls: ['./directlabor.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DirectlaborComponent implements OnInit {

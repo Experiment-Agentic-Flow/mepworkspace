@@ -1,5 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Output, Signal } from '@angular/core';
+import {
+  CUSTOM_ELEMENTS_SCHEMA,
+  Component,
+  EventEmitter,
+  Output,
+  Signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
@@ -42,6 +49,7 @@ import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/
   templateUrl: './supply-fault-levels.component.html',
   styleUrls: ['./supply-fault-levels.component.scss'],
   imports: [CommonModule, FormsModule, MatChipsModule, TranslocoDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SupplyFaultLevelsComponent {

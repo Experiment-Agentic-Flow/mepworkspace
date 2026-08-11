@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { KeyboardEventKey } from '../common/keyboard';
 import { NgClass } from '@angular/common';
 
@@ -9,6 +9,7 @@ import { NgClass } from '@angular/common';
   selector: 'twn-tabs, tabs',
   templateUrl: './tabs.component.html',
   styleUrls: ['./tabs.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass],
 })
 export class TabsComponent {
@@ -93,6 +94,7 @@ export class TabsComponent {
 
 @Component({
   selector: 'twn-tab, tab',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div [hidden]="!active" id="{{ id }}-inner">
       <ng-content></ng-content>

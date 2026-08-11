@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
@@ -21,6 +21,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [FormsModule, MatInputModule, MatSelectModule, TranslocoDirective],
   templateUrl: './load-circuit-cable-sizing.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./load-circuit-cable-sizing.component.scss', '../../../../../../common/styles/common.styles.scss'],
 })
 export class LoadCircuitCableSizingComponent implements OnInit {

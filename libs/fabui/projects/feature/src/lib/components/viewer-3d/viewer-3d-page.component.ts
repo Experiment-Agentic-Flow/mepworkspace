@@ -20,6 +20,8 @@ import {
   type ISearchAssembliesRequest,
 } from '@hcworkspace/fabui/assemblies/models';
 import { AssembliesFacade } from '@hcworkspace/fabui/assemblies/data-access';
+import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { Project } from '@hcworkspace/fabui/projects/models';
 import { ProjectModelsListComponent } from '@hcworkspace/fabui/project-models/feature';
 import { ProjectModelsService } from '@hcworkspace/fabui/project-models/data-access';
 import { IModel, SearchModelsRequest } from '@hcworkspace/fabui/project-models/models';
@@ -29,6 +31,7 @@ import { WorkPackagesFacade } from '@hcworkspace/fabui/work-packages/data-access
 import { CommonModule } from '@angular/common';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { BillOfMaterialsPanelComponent } from '../../../../../../bill-of-materials/feature/src/lib/components/bill-of-materials-panel/bill-of-materials-panel.component';
+import { WorkPackageListPanelComponent } from './work-package-list-panel/work-package-list-panel.component';
 
 interface SelectedPartItem {
   modelId: string;
@@ -72,6 +75,7 @@ const PROJECT_MODELS_REQUEST: SearchModelsRequest = {
     ModusWcIcon,
     ModusWcSwitch,
     BillOfMaterialsPanelComponent,
+    WorkPackageListPanelComponent,
   ],
   providers: [
     {
@@ -86,6 +90,7 @@ const PROJECT_MODELS_REQUEST: SearchModelsRequest = {
 export class Viewer3DPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly modelsService = inject(ProjectModelsService);
+  private readonly projectsFacade = inject(ProjectsFacade);
   private readonly assembliesFacade = inject(AssembliesFacade);
   private readonly viewer3DFacade = inject(BillOfMaterialsFacade);
   private readonly workPackagesFacade = inject(WorkPackagesFacade);
@@ -125,6 +130,9 @@ export class Viewer3DPageComponent {
   });
   readonly activeAssembly = toSignal(this.assembliesFacade.activeAssembly$, {
     initialValue: undefined as IAssembly | undefined,
+  });
+  readonly project = toSignal(this.projectsFacade.selectedProject$, {
+    initialValue: null as Project | null,
   });
   readonly createAssemblyError = signal<string | null>(null);
   readonly selectionLoading = signal(false);
@@ -285,6 +293,7 @@ export class Viewer3DPageComponent {
       { pagination: { pageIndex: 0, pageSize: 500 } },
       'viewer-3d-page'
     );
+    this.projectsFacade.getProjectById(projectId, 'viewer-3d-page');
   }
 
   openPanel(): void {

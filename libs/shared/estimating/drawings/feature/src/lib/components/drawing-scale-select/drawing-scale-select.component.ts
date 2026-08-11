@@ -1,4 +1,4 @@
-import { Component, computed, input, output, viewChild } from '@angular/core';
+import { Component, computed, input, output, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -12,6 +12,7 @@ import { isDetectedScaleInUse, isDetectedScaleNotFound } from '../../services/sc
   selector: 'mep-drawing-scale-select',
   imports: [DxTooltipModule, FormsModule, NgSelectModule, TranslocoDirective, AiErrorIcon],
   templateUrl: './drawing-scale-select.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './drawing-scale-select.component.scss',
 })
 export class DrawingScaleSelectComponent {

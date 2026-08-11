@@ -1,4 +1,14 @@
-import { Component, computed, ElementRef, EventEmitter, input, OnDestroy, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  EventEmitter,
+  input,
+  OnDestroy,
+  Output,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -20,6 +30,7 @@ import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config'
   selector: 'mep-main-graphical-takeoff-toolbar',
   templateUrl: './main-graphical-takeoff-toolbar.component.html',
   styleUrls: ['./main-graphical-takeoff-toolbar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {

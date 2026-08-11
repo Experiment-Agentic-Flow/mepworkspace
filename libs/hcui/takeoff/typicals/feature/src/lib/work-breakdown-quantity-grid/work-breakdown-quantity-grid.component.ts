@@ -10,6 +10,7 @@ import {
   SimpleChanges,
   inject,
   signal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -51,6 +52,7 @@ import { TypicalWbsGridConfig } from './configuration/work-breakdown-quantity-gr
       multi: true,
     },
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges {

@@ -16,6 +16,7 @@
     "actions": "Actions"
   },
   "actions": {
+    "focus": "Focus work package",
     "edit": "Edit work package",
     "delete": "Delete work package"
   },
@@ -151,5 +152,11 @@
       "of": "of",
       "tags": "tags"
     }
+  },
+  "secondaryList": {
+    "assembliesCount": "{{count}} assemblies",
+    "looseCount": "{{count}} loose",
+    "assemblies": "Assemblies",
+    "loose": "Loose"
   }
 }

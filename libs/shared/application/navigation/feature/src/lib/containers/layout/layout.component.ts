@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input, Inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Inject, ChangeDetectionStrategy } from '@angular/core';
 import {
   ActivatedRoute,
   ActivationStart,
@@ -22,6 +22,7 @@ import { LocalizationFnsType } from '@hcworkspace/shared/legacy/util';
   selector: 'mep-layout',
   templateUrl: './layout.component.html',
   styleUrls: ['./layout.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class LayoutComponent implements OnInit, OnDestroy {

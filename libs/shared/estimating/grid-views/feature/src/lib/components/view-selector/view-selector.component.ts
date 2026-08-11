@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnDestroy, OnInit, Signal } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { GridViewsFacade } from '@hcworkspace/shared/estimating/grid-views/data-access';
 import { View, ViewGroup, VIEW_GROUP_HEADERS } from '@hcworkspace/shared/estimating/grid-views/model';
@@ -16,6 +16,7 @@ import { featureScopeFactory } from '../../transloco.scope';
   styleUrls: ['./view-selector.component.scss'],
   standalone: true,
   imports: [AsyncPipe, NgSelectModule, FormsModule, DxTooltipModule, TranslocoModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

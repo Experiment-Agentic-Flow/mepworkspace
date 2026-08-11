@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { EMAIL_PATTERN, FormValidTypes, GuestTerms, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { GuestTermsService } from '../../../services/guest-terms/guest-terms.service';
@@ -10,6 +10,7 @@ import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
   selector: 'mep-guest-popup-form',
   templateUrl: './guest-popup-form.component.html',
   styleUrl: './guest-popup-form.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class GuestPopupFormComponent implements OnInit {

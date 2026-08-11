@@ -1,5 +1,5 @@
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { ContractPayloadModel, SubContractor } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
@@ -10,6 +10,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   selector: 'mep-subquotelist',
   templateUrl: './subquotelist.component.html',
   styleUrls: ['./subquotelist.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SubquotelistComponent implements OnInit {

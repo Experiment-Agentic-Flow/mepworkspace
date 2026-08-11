@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, Input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, output, signal } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
 import { DxPopupModule } from 'devextreme-angular';
+import { IMergeTakeoffItemsPayload } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MergeTakeoffItemsDialogComponent } from '../merge-takeoff-items-dialog/merge-takeoff-items-dialog.component';
 
 @Component({
@@ -13,6 +14,7 @@ import { MergeTakeoffItemsDialogComponent } from '../merge-takeoff-items-dialog/
 })
 export class MergeTakeoffItemsButtonComponent {
   @Input() isDisabled: boolean = true;
+  readonly mergeItems = output<IMergeTakeoffItemsPayload>();
   readonly showPopup = signal(false);
 
   openDialog(): void {
@@ -21,5 +23,9 @@ export class MergeTakeoffItemsButtonComponent {
 
   closeDialog(): void {
     this.showPopup.set(false);
+  }
+
+  onMergeItems(payload: IMergeTakeoffItemsPayload): void {
+    this.mergeItems.emit(payload);
   }
 }

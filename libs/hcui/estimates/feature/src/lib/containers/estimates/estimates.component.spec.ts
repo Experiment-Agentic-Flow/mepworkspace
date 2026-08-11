@@ -1,4 +1,4 @@
-import { Component, Input, provideZoneChangeDetection, signal } from '@angular/core';
+import { Component, Input, provideZoneChangeDetection, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, ParamMap, Router, UrlSegment } from '@angular/router';
@@ -24,6 +24,7 @@ class MockRouter {
 @Component({
   selector: 'mep-hcui-estimate-grid',
   template: 'content',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class ViewEstimatesStubComponent {

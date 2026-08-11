@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, model, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, model, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
@@ -8,6 +8,7 @@ import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items
   selector: 'mep-takeoff-container',
   templateUrl: './takeoff-container.component.html',
   styleUrls: ['./takeoff-container.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class TakeoffContainerComponent implements OnInit {

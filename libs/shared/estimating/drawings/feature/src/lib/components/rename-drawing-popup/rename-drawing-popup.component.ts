@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -9,6 +9,7 @@ import { firstValueFrom } from 'rxjs';
   selector: 'mep-rename-drawing-popup',
   templateUrl: './rename-drawing-popup.component.html',
   styleUrls: ['./rename-drawing-popup.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class RenameDrawingPopupComponent {

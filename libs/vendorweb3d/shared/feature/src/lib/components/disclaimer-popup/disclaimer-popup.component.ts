@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { Observable } from 'rxjs';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
@@ -7,6 +7,7 @@ import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
   selector: 'mep-disclaimer-popup',
   templateUrl: './disclaimer-popup.component.html',
   styleUrl: './disclaimer-popup.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DisclaimerPopupComponent implements OnInit {

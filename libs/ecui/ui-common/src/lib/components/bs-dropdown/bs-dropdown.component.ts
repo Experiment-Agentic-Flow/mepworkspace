@@ -8,6 +8,7 @@ import {
   EventEmitter,
   OnInit,
   OnChanges,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { BaseDropdown } from './base-dropdown/base-dropdown';
@@ -27,6 +28,7 @@ import { NgClass, NgTemplateOutlet } from '@angular/common';
     './base-dropdown/base-dropdown.css',
     './bs-dropdown.component.css',
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass, RouterLink, NgTemplateOutlet],
 })
 export class BsDropdownComponent extends BaseDropdown implements OnInit, OnChanges {

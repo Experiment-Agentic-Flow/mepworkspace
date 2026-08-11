@@ -1,4 +1,13 @@
-import { Component, effect, EventEmitter, OnDestroy, Output, TemplateRef, ViewChild } from '@angular/core';
+import {
+  Component,
+  effect,
+  EventEmitter,
+  OnDestroy,
+  Output,
+  TemplateRef,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
@@ -13,6 +22,7 @@ import { filter, take } from 'rxjs/operators';
   selector: 'mep-drawing-compare-setup-container',
   templateUrl: './drawing-compare-setup-container.component.html',
   styleUrls: ['./drawing-compare-setup-container.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DrawingCompareSetupContainerComponent implements OnDestroy {

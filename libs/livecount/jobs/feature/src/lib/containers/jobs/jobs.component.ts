@@ -1,4 +1,4 @@
-import { Component, DestroyRef, Injector, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, Injector, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
@@ -30,6 +30,7 @@ import { ProjectJobsPageConfig } from './configuration/project-jobs-page-config'
       deps: [ActivatedRoute, Injector],
     },
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class JobsComponent implements OnInit, CanComponentDeactivate {

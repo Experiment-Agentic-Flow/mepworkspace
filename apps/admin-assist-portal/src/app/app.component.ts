@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { combineLatest, delay, filter, map, startWith } from 'rxjs';
 import { AdminAssistPortalRoutes } from '../settings/admin-assist-portal-routes';
@@ -21,6 +21,7 @@ validateDevExtremeLicense();
   selector: 'mep-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AppComponent implements OnInit {
@@ -91,7 +92,7 @@ export class AppComponent implements OnInit {
       if (sessionToken) {
         const claims = jwt_decode<{ sub: string; exp: number }>(sessionToken.jwt) as any;
         if (claims) {
-          //when the token is refreshed the claims.email is an string instead of an array. 
+          //when the token is refreshed the claims.email is an string instead of an array.
           const email = Array.isArray(claims.email) ? claims.email[0] : claims.email;
           this.setUserCard(claims.picture, email, claims.name);
         }

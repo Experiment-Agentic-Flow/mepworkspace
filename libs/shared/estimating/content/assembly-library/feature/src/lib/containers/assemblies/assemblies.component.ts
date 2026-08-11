@@ -1,4 +1,4 @@
-import { Component, Inject, Input, Signal, computed, effect, signal } from '@angular/core';
+import { Component, Inject, Input, Signal, computed, effect, signal, ChangeDetectionStrategy } from '@angular/core';
 import { AngularSplitModule } from 'angular-split';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
@@ -9,9 +9,7 @@ import { AssembliesGridComponent } from '../../components/assemblies/assemblies-
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
-import {
-  ContentListManagementApiService,
-} from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { Subject, of } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -39,6 +37,7 @@ import { AISchedule, AIScheduleStatus } from '@hcworkspace/shared/estimating/sch
     DxPopupModule,
     TranslocoDirective,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
     {
@@ -65,10 +64,8 @@ export class AssembliesComponent {
   scheduleReaderDescription: string = '';
   processButtonText: string = '';
 
-  
-  
   @Input() assemblyCategory: string;
-  
+
   readonly designationsAutoCreateEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_Designations_AutoCreate
   );
@@ -76,13 +73,13 @@ export class AssembliesComponent {
   readonly designationLinkAutocount: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DesignationLinkAutocount
   );
-  
+
   readonly showScheduleCategories = computed(
     () => this.assemblyCategory === AssemblyCategory.Designation && this.designationLinkAutocount()
   );
-  
+
   readonly isDeleteDisabled = signal(false);
-  
+
   constructor(
     private assembliesFacade: AssembliesFacade,
     private contentListManagementApi: ContentListManagementApi,
@@ -92,7 +89,7 @@ export class AssembliesComponent {
     private translocoService: TranslocoService,
     private toastService: MepToastService,
     private schedulesApi: SchedulesApi,
-    
+
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     this.contentListManagementApi.showOrderedContent();
@@ -111,11 +108,9 @@ export class AssembliesComponent {
         this.selectedList = list;
       });
 
-      this.assembliesFacade.selectedListInUse$
-        .pipe(takeUntil(this.unsubscribe$))
-        .subscribe((inUse) => {
-          this.isDeleteDisabled.set(!!inUse);
-        });
+      this.assembliesFacade.selectedListInUse$.pipe(takeUntil(this.unsubscribe$)).subscribe((inUse) => {
+        this.isDeleteDisabled.set(!!inUse);
+      });
     });
 
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);

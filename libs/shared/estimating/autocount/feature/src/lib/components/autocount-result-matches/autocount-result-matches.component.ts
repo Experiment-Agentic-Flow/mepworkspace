@@ -1,4 +1,12 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   Match,
@@ -13,6 +21,7 @@ import { AutocountImageService } from '../../application-services/autocount-imag
   selector: 'mep-autocount-result-matches',
   templateUrl: './autocount-result-matches.component.html',
   styleUrls: ['./autocount-result-matches.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AutocountResultMatchesComponent implements OnChanges {

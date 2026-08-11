@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import {
@@ -28,6 +28,7 @@ import { NumberOptions, Regulation } from 'libs/electricaldomain/common/data-acc
   templateUrl: './load-type.component.html',
   styleUrls: ['./load-type.component.scss', '../../../../../../common/styles/common.styles.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
 })
 export class LoadTypeComponent implements OnInit {

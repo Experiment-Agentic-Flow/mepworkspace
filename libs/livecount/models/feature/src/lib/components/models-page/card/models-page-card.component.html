@@ -37,21 +37,63 @@
       </section>
 
       <section class="version">
-        @if (hasPreviousVersions()) {
-          <dx-select-box
-            class="version-select"
-            data-test-id="version-dropdown"
-            stylingMode="outlined"
-            [dataSource]="allVersions()"
-            valueExpr="connectVersionId"
-            [displayExpr]="versionLabel"
-            [value]="model().activeVersion.connectVersionId"
-            [dropDownOptions]="versionSelectDropDownStyle"
-          >
-          </dx-select-box>
-        } @else {
-          <span class="version-value" data-test-id="model-version">{{ versionLabel(model().activeVersion) }}</span>
-        }
+        <div class="version-display">
+          @if (hasPreviousVersions()) {
+            <dx-select-box
+              class="version-select"
+              data-test-id="version-dropdown"
+              stylingMode="outlined"
+              [dataSource]="allVersions()"
+              valueExpr="connectVersionId"
+              [displayExpr]="versionLabel"
+              [value]="model().activeVersion.connectVersionId"
+              [dropDownOptions]="versionSelectDropDownStyle"
+            >
+            </dx-select-box>
+          } @else {
+            <span class="version-value" data-test-id="model-version">{{ versionLabel(model().activeVersion) }}</span>
+          }
+        </div>
+
+        <div class="version-icons">
+          @if (hasNewVersionAvailable()) {
+            <button
+              #newVersionIcon
+              type="button"
+              class="version-icon new-version-available-icon"
+              data-test-id="new-version-available-icon"
+            >
+              <img src="assets/images/new-version-available.svg" alt="" />
+            </button>
+            <dx-tooltip
+              [target]="newVersionIcon"
+              position="right"
+              showEvent="dxhoverstart"
+              hideEvent="dxhoverend"
+              [hideOnOutsideClick]="false"
+            >
+              <div *dxTemplate="let _ of 'content'">{{ t('newVersionAvailableTooltip') }}</div>
+            </dx-tooltip>
+          } @else {
+            <button
+              #addNewVersionIcon
+              type="button"
+              class="version-icon add-new-version-icon"
+              data-test-id="add-new-version-icon"
+            >
+              <img src="assets/images/add-new-version.svg" alt="" />
+            </button>
+            <dx-tooltip
+              [target]="addNewVersionIcon"
+              position="right"
+              showEvent="dxhoverstart"
+              hideEvent="dxhoverend"
+              [hideOnOutsideClick]="false"
+            >
+              <div *dxTemplate="let _ of 'content'">{{ t('addNewVersionTooltip') }}</div>
+            </dx-tooltip>
+          }
+        </div>
       </section>
     </main>
 

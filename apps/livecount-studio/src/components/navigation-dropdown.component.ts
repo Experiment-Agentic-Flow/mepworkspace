@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CustomerDataMigrationComponent } from './customer-data-migration.component';
 import { CustomerDataComponent } from './customer-data.component';
 
@@ -28,6 +28,7 @@ import { CustomerDataComponent } from './customer-data.component';
     <lcs-customer-data #customerDataComponent />
     <lcs-customer-data-migration #customerDataMigrationComponent />
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     button {
       padding: 0;

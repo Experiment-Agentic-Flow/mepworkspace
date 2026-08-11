@@ -1,5 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
+import * as mergePropertiesAction from '../merge-properties/merge-properties.actions';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
 import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
@@ -102,6 +103,42 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     isQuantityTakeoffLoading: false,
   })),
   on(quantityTakeoffManagerAction.deleteTakeoffEntriesFailure, (state) => ({
+    ...state,
+    isQuantityTakeoffLoading: false,
+  })),
+  on(mergePropertiesAction.saveMergedProperty, (state) => ({
+    ...state,
+    isQuantityTakeoffLoading: true,
+  })),
+  on(mergePropertiesAction.saveMergedPropertySuccess, (state) => ({
+    ...state,
+    isQuantityTakeoffLoading: false,
+  })),
+  on(mergePropertiesAction.saveMergedPropertyFailure, (state) => ({
+    ...state,
+    isQuantityTakeoffLoading: false,
+  })),
+  on(mergePropertiesAction.checkMergePropertyConflicts, (state) => ({
+    ...state,
+    isQuantityTakeoffLoading: true,
+  })),
+  on(mergePropertiesAction.checkMergePropertyConflictsSuccess, (state) => ({
+    ...state,
+    isQuantityTakeoffLoading: false,
+  })),
+  on(mergePropertiesAction.checkMergePropertyConflictsFailure, (state) => ({
+    ...state,
+    isQuantityTakeoffLoading: false,
+  })),
+  on(quantityTakeoffManagerAction.mergeTakeoffItems, (state) => ({
+    ...state,
+    isQuantityTakeoffLoading: true,
+  })),
+  on(quantityTakeoffManagerAction.mergeTakeoffItemsSuccess, (state) => ({
+    ...state,
+    isQuantityTakeoffLoading: false,
+  })),
+  on(quantityTakeoffManagerAction.mergeTakeoffItemsFailure, (state) => ({
     ...state,
     isQuantityTakeoffLoading: false,
   }))

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -18,6 +18,7 @@ import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotat
   templateUrl: './manage-annotation-layer.component.html',
   styleUrls: ['./manage-annotation-layer.component.scss'],
   providers: [ManageAnnotationLayersGridConfig, ManageAnnotationLayersGridColumnDefinition],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {

@@ -6,6 +6,7 @@ import {
   NO_ERRORS_SCHEMA,
   TemplateRef,
   ViewContainerRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
@@ -35,6 +36,7 @@ class MockTranslocoDirective {
     <dxi-data-grid-column dataField="isIntegrated" cellTemplate="badgeCellTemplate"></dxi-data-grid-column>
     <mep-badge-cell-template></mep-badge-cell-template>
   </dx-data-grid>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class BadgeWrapperComponent {

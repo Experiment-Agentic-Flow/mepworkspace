@@ -11,6 +11,7 @@ import {
   QueryList,
   TemplateRef,
   forwardRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { DxPopupComponent } from 'devextreme-angular';
 
@@ -30,6 +31,8 @@ import { DxPopupComponent } from 'devextreme-angular';
       useExisting: forwardRef(() => DxPopupTestDoubleComponent),
     },
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxPopupTestDoubleComponent {
@@ -63,6 +66,8 @@ export class DxPopupTestDoubleComponent {
 @Component({
   selector: 'dxo-position',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoPositionTestDoubleComponent {

@@ -1,4 +1,14 @@
-import { Component, Input, Output, ContentChild, TemplateRef, EventEmitter, ViewChild, OnInit } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  ContentChild,
+  TemplateRef,
+  EventEmitter,
+  ViewChild,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { DisplayCategory } from '@hcworkspace/ecui/utils-common';
 import { TextInputComponent } from '../textinput/textinput.component';
 import { KeyboardEventKey } from '../common/keyboard';
@@ -14,6 +24,7 @@ import { TextInputErrorComponent } from '../textinput/text-input-error/textinput
   selector: 'field-list-dropdown',
   templateUrl: './field-list-dropdown.component.html',
   styleUrls: ['./../bs-dropdown/base-dropdown/base-dropdown.css', './field-list-dropdown.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass, TextInputComponent, FieldListComponent, TextInputErrorComponent],
 })
 export class FieldListDropdownComponent implements OnInit {

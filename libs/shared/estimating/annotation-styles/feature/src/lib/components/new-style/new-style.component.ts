@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -23,6 +23,7 @@ export interface PointStyle {
   selector: 'mep-new-style',
   templateUrl: './new-style.component.html',
   styleUrls: ['./new-style.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class NewStyleComponent implements OnInit {

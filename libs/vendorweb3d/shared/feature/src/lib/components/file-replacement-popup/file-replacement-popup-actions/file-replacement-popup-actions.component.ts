@@ -1,9 +1,10 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'mep-file-replacement-popup-actions',
   templateUrl: './file-replacement-popup-actions.component.html',
   styleUrl: './file-replacement-popup-actions.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FileReplacementPopupActionsComponent {

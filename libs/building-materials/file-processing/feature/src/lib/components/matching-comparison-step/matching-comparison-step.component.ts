@@ -9,6 +9,7 @@ import {
   signal,
   untracked,
   viewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { LowerCasePipe } from '@angular/common';
 import { TextOverflowDirective } from '../../directives/text-overflow.directive';
@@ -16,10 +17,12 @@ import { DxDataGridComponent, DxDataGridModule, DxTooltipModule } from 'devextre
 import CustomStore from 'devextreme/data/custom_store';
 import { CellPreparedEvent, OptionChangedEvent, RowClickEvent, RowPreparedEvent } from 'devextreme/ui/data_grid';
 import {
+  ComparisonAnomalyLabel,
   ComparisonProductStatus,
   COMPARISON_PRODUCT_STATUS_LABEL,
   FileJobStatus,
   GetComparisonResultsResponseAttribute,
+  GetComparisonResultsResponseProduct,
   ToastNotificationType,
   FileProcessingStepStrategy,
 } from '@hcworkspace/building-materials/file-processing/model';
@@ -40,6 +43,10 @@ interface ComparisonGridRow {
   changedFields: Set<string>;
   beforeValues: Record<string, string>;
   attributes: GetComparisonResultsResponseAttribute[];
+  anomalies: string[];
+  conflictRows: ComparisonGridRow[];
+  conflictGroupId: string | null;
+  isConflictChild: boolean;
   [column: string]: unknown;
 }
 
@@ -57,6 +64,7 @@ interface ComparisonGridRow {
     ModusWcTooltip,
   ],
   templateUrl: './matching-comparison-step.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./matching-comparison-step.component.scss'],
 })
 export class MatchingComparisonStepComponent implements FileProcessingStepStrategy, OnInit, OnDestroy {
@@ -75,6 +83,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
 
   readonly statusLabels = COMPARISON_PRODUCT_STATUS_LABEL;
   protected readonly ComparisonProductStatus = ComparisonProductStatus;
+  protected readonly ComparisonAnomalyLabel = ComparisonAnomalyLabel;
   readonly pageSize = 20;
   readonly isReadOnly = this.permissionService.isReadOnly;
 
@@ -118,6 +127,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   readonly isSaving = signal(false);
   readonly isFirstLoadDone = signal(false);
   readonly totalItems = signal(0);
+  readonly criticalProducts = signal(0);
   private readonly fileProcessingJob = toSignal(this.fileProcessingFacade.fileProcessingJob$, { initialValue: null });
 
   readonly isContinueDisabled = computed(
@@ -144,11 +154,59 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   readonly isChangedOnlyToggleDisabled = computed(
     () => !this.activeComparisonFilter().has(ComparisonProductStatus.Updated)
   );
-  private readonly currentPageRows = signal<ComparisonGridRow[]>([]);
+  private readonly cachedDeduped = signal<ComparisonGridRow[]>([]);
+  private isExpandToggle = false;
+  readonly expandedGroups = signal<Set<string>>(new Set());
+  readonly currentPageRows = computed(() => {
+    const rows = this.cachedDeduped();
+    const expanded = this.expandedGroups();
+    const result: ComparisonGridRow[] = [];
+    for (const row of rows) {
+      result.push(row);
+      if (row.conflictGroupId && expanded.has(row.conflictGroupId)) {
+        result.push(...row.conflictRows);
+      }
+    }
+    return result;
+  });
+  private toGridRow(product: GetComparisonResultsResponseProduct): ComparisonGridRow {
+    return {
+      status: product.status,
+      changesCount: product.changesCount,
+      anomalies: product.anomalies ?? [],
+      conflictGroupId: product.sourceConflictGroupId || product.targetConflictGroupId || null,
+      conflictRows: [],
+      isConflictChild: false,
+      changedFields: new Set(product.attributes.filter((a) => a.changed).map((a) => a.name)),
+      beforeValues: Object.fromEntries(product.attributes.filter((a) => a.changed).map((a) => [a.name, a.beforeValue])),
+      attributes: product.attributes,
+      ...Object.fromEntries(product.attributes.map((attr) => [attr.name, attr.afterValue])),
+    };
+  }
+
+  private groupCriticalRows(rows: ComparisonGridRow[]): ComparisonGridRow[] {
+    const headers = new Map<string, ComparisonGridRow>();
+    const children = new Set<ComparisonGridRow>();
+    for (const row of rows) {
+      if (row.status !== ComparisonProductStatus.Critical || !row.conflictGroupId) {
+        continue;
+      }
+      const header = headers.get(row.conflictGroupId);
+      if (!header) {
+        headers.set(row.conflictGroupId, row);
+      } else {
+        header.conflictRows.push(row);
+        row.isConflictChild = true;
+        children.add(row);
+      }
+    }
+    return rows.filter((r) => !children.has(r));
+  }
+
   private readonly changedColumnNames = computed(
     () =>
       new Set(
-        this.currentPageRows()
+        this.cachedDeduped()
           .filter((row) => row.status === ComparisonProductStatus.Updated)
           .flatMap((row) => [...row.changedFields])
       )
@@ -166,7 +224,11 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
 
   readonly navigableRowIndexes = computed(() =>
     this.currentPageRows().flatMap((row, index) =>
-      row.status === ComparisonProductStatus.Updated || row.status === ComparisonProductStatus.New ? [index] : []
+      row.status === ComparisonProductStatus.Updated ||
+      row.status === ComparisonProductStatus.New ||
+      row.status === ComparisonProductStatus.Critical
+        ? [index]
+        : []
     )
   );
   readonly selectedRow = signal<ComparisonGridRow | null>(null);
@@ -177,7 +239,10 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
     }
 
     return row.attributes
-      .filter((a) => row.status === ComparisonProductStatus.New || a.changed)
+      .filter(
+        (a) =>
+          row.status === ComparisonProductStatus.New || row.status === ComparisonProductStatus.Critical || a.changed
+      )
       .map((a) => ({
         column: a.name,
         before: a.beforeValue,
@@ -199,6 +264,11 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
 
   readonly dataSource = new CustomStore({
     load: (loadOptions) => {
+      if (this.isExpandToggle) {
+        this.isExpandToggle = false;
+        return Promise.resolve({ data: this.currentPageRows(), totalCount: this.totalItems() });
+      }
+
       const offset = loadOptions.skip ?? 0;
       const take = loadOptions.take ?? this.pageSize;
       const page = Math.floor(offset / take) + 1;
@@ -213,24 +283,17 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
               this.columns.set(results.columns.map((col) => ({ caption: col, dataField: col })));
               this.dynamicColumns.set([...this.pkColumns(), ...this.columns()]);
 
-              const rows: ComparisonGridRow[] = (results.products.items ?? []).map((product) => ({
-                status: product.status,
-                changesCount: product.changesCount,
-                changedFields: new Set(product.attributes.filter((a) => a.changed).map((a) => a.name)),
-                beforeValues: Object.fromEntries(
-                  product.attributes.filter((a) => a.changed).map((a) => [a.name, a.beforeValue])
-                ),
-                attributes: product.attributes,
-                ...Object.fromEntries(product.attributes.map((attr) => [attr.name, attr.afterValue])),
-              }));
+              const deduped = this.groupCriticalRows((results.products.items ?? []).map((p) => this.toGridRow(p)));
+              this.cachedDeduped.set(deduped);
+              this.expandedGroups.set(new Set());
 
-              this.currentPageRows.set(rows);
               this.stepLoadingService.markLoaded();
               this.isFirstLoadDone.set(true);
               this.totalItems.set(results.products.totalItems);
+              this.criticalProducts.set(results.summary?.criticalProducts ?? 0);
 
               return {
-                data: rows,
+                data: deduped,
                 totalCount: results.products.totalItems,
               };
             })
@@ -302,7 +365,9 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   onRowClick(event: RowClickEvent<ComparisonGridRow>): void {
     if (
       event.rowType === 'data' &&
-      (event.data.status === ComparisonProductStatus.Updated || event.data.status === ComparisonProductStatus.New)
+      (event.data.status === ComparisonProductStatus.Updated ||
+        event.data.status === ComparisonProductStatus.New ||
+        event.data.status === ComparisonProductStatus.Critical)
     ) {
       this.selectedRowIndex.set(event.rowIndex);
       this.selectedRow.set(event.data);
@@ -328,7 +393,24 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   onRowPrepared(e: RowPreparedEvent<ComparisonGridRow>): void {
     if (e.rowType === 'data') {
       e.rowElement.classList.toggle('row-selected', e.rowIndex === this.selectedRowIndex());
+      e.rowElement.classList.toggle('critical-row', e.data.status === ComparisonProductStatus.Critical);
+      e.rowElement.classList.toggle('conflict-child-row', !!e.data.isConflictChild);
     }
+  }
+
+  toggleGroup(groupId: string | null): void {
+    if (!groupId) {
+      return;
+    }
+    const next = new Set(this.expandedGroups());
+    next.has(groupId) ? next.delete(groupId) : next.add(groupId);
+    this.expandedGroups.set(next);
+    this.isExpandToggle = true;
+    this.dataGrid().instance.refresh();
+  }
+
+  isGroupExpanded(groupId: string | null): boolean {
+    return groupId !== null && this.expandedGroups().has(groupId);
   }
 
   onGridOptionChanged(e: OptionChangedEvent): void {
@@ -356,5 +438,39 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
     const before = !!beforeValue ? String(beforeValue) : '-';
     const after = !!afterValue ? String(afterValue) : '-';
     return `Changed: ${before} → ${after}`;
+  }
+
+  getAnomalyTooltipContent(data: ComparisonGridRow): string {
+    return this.buildAnomalyMessage(data.anomalies?.[0] ?? '', this.resolveSiblingCount(data));
+  }
+
+  private resolveSiblingCount(row: ComparisonGridRow): number {
+    if (row.isConflictChild && row.conflictGroupId) {
+      return (
+        this.cachedDeduped().find((r) => !r.isConflictChild && r.conflictGroupId === row.conflictGroupId)?.conflictRows
+          .length ?? 0
+      );
+    }
+    return row.conflictRows?.length ?? 0;
+  }
+
+  private buildAnomalyMessage(anomalyType: string, siblingCount: number): string {
+    const pks = this.pkColumns();
+    const pk = pks.length === 1 ? pks[0].caption : pks.map((c) => c.caption).join(', ');
+    if (anomalyType === 'TargetKeyConflict') {
+      const prefix = pks.length === 1 ? 'Target key conflict.' : 'Target key conflict. PK combination:';
+      return `${prefix} ${pk} matches more than one EDMS record`;
+    } else {
+      const pkLabel = pks.length === 1 ? 'PK' : 'PK combination';
+      const count = siblingCount === 1 ? '1 more record has' : `${siblingCount} more records have`;
+      return `Source key conflict. ${count} the same ${pkLabel}: ${pk}`;
+    }
+  }
+
+  getAnomalyCount(anomalies: string[]): string {
+    return anomalies
+      .slice(1)
+      .map((a) => ComparisonAnomalyLabel[a] ?? a)
+      .join(', ');
   }
 }

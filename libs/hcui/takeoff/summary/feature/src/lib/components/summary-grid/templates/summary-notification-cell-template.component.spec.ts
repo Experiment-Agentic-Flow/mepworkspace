@@ -1,4 +1,4 @@
-import { Component, Directive, Input, provideZoneChangeDetection } from '@angular/core';
+import { Component, Directive, Input, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import {
   MEPCellNotificationOptions,
@@ -23,6 +23,7 @@ validateDevExtremeLicense();
       [isGroupingApplied]="isGroupingApplied"
     ></mep-summary-notification-cell-template>
   </dx-data-grid>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class WrapperComponent {

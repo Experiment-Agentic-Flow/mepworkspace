@@ -41,6 +41,11 @@ describe('WorkPackageEditorComponent', () => {
     expect(createSubject()).toBeTruthy();
   });
 
+  it('should default projectLocked to false', () => {
+    const subject = createSubject();
+    expect(subject.projectLocked()).toBe(false);
+  });
+
   it('should emit saved and clear loading on createWorkPackageSuccess', () => {
     const subject = createSubject();
     const savedSpy = jest.spyOn(subject.saved, 'emit');
@@ -84,6 +89,12 @@ describe('WorkPackageEditorComponent', () => {
     const cancelSpy = jest.spyOn(subject.cancel, 'emit');
     subject.onCancel();
     expect(cancelSpy).toHaveBeenCalled();
+  });
+
+  it('should set fetchingDefaults on onFetchingDefaultsChange', () => {
+    const subject = createSubject();
+    subject.onFetchingDefaultsChange(true);
+    expect(subject.fetchingDefaults()).toBe(true);
   });
 
   it('should not save when canSave is false', () => {

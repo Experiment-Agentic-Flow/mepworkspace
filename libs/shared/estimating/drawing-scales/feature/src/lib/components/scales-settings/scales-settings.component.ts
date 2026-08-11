@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -14,6 +14,7 @@ import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.c
   selector: 'mep-scales-settings',
   templateUrl: './scales-settings.component.html',
   styleUrls: ['./scales-settings.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ScalesSettingsComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import {
   AutoCompleteComponent,
@@ -18,6 +18,7 @@ import { FormsModule } from '@angular/forms';
   selector: 'twineworkspace-labeq-rate-table-info',
   templateUrl: './labeq-rate-table-info-component.html',
   styleUrls: ['./labeq-rate-table-info-component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, TextInputComponent, AutoCompleteComponent, FormsModule],
 })
 export class LabEqRateTableInfoComponent implements OnInit {

@@ -1,4 +1,4 @@
-<div class="assemblies-container grid-container" *transloco="let t; read: 'assemblies'">
+<div class="assemblies-container grid-container" *transloco="let t; read: 'assemblies'" id="assembliesContainer">
   <as-split direction="horizontal" class="horizontal-splitter-container" (dragEnd)="onDragEnd($event)">
     <as-split-area [size]="config.columns[0].size" [minSize]="config.columns[0].minSize">
       <as-split direction="vertical">

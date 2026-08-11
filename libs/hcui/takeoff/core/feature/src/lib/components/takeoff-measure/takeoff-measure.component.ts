@@ -9,6 +9,7 @@ import {
   SimpleChanges,
   ViewChild,
   signal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { AbstractControl, AbstractControlOptions, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
@@ -23,6 +24,7 @@ import { DxNumberBoxComponent } from 'devextreme-angular';
   templateUrl: './takeoff-measure.component.html',
   styleUrls: ['./takeoff-measure.component.scss'],
   providers: [TakeoffMeasureFacade],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit {

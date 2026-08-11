@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { ReplaceFilesPopupDescription, PopupResponse, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { Subject, takeUntil } from 'rxjs';
@@ -7,6 +7,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-file-replacement-popup',
   templateUrl: './file-replacement-popup.component.html',
   styleUrl: './file-replacement-popup.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FileReplacementPopupComponent implements OnInit, OnDestroy {

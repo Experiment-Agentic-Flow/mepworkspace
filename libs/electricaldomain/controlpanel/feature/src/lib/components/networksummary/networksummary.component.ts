@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { NetworkSummary } from '../projectsummary/projectsummary.component';
 import { Router } from '@angular/router';
 import {
@@ -16,6 +16,7 @@ import { Store } from '@ngrx/store';
   selector: 'mep-networksummary',
   templateUrl: './networksummary.component.html',
   styleUrls: ['./networksummary.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class NetworkSummaryComponent implements OnInit {

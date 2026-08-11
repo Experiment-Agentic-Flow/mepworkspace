@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 
 export type MEPHeaderCellTemplate = 'defaultHeaderCell' | 'currencyHeaderCell' | 'multiSelection';
 
@@ -6,6 +6,7 @@ export type MEPHeaderCellTemplate = 'defaultHeaderCell' | 'currencyHeaderCell' |
   selector: 'mep-common-header-cell-templates',
   templateUrl: './common-header-cell-templates.component.html',
   styleUrls: ['./common-header-cell-templates.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CommonHeaderCellTemplatesComponent {

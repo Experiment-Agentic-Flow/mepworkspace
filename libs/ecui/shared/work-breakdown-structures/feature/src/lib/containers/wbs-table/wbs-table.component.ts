@@ -1,4 +1,12 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, AfterViewChecked, ViewChild } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  AfterViewInit,
+  AfterViewChecked,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { FieldPath, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
@@ -41,6 +49,7 @@ export enum WbsMoreKeys {
   selector: 'twineworkspace-wbshierarchiestable',
   templateUrl: './wbs-table.component.html',
   styleUrls: ['./wbs-table.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslocoDirective,
     ComboTitleComponent,

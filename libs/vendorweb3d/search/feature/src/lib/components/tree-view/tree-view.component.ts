@@ -1,4 +1,13 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { filter, firstValueFrom, of, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
@@ -18,6 +27,7 @@ import { SearchViewModes, ToggleButton, TreeViewType } from '@hcworkspace/vendor
   selector: 'mep-tree-view',
   templateUrl: './tree-view.component.html',
   styleUrl: './tree-view.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class TreeViewComponent implements OnInit, OnDestroy {

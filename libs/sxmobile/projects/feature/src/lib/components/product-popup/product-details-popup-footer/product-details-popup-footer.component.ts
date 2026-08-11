@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { CustomToastTypesEnum, ProcurementProject, ProductItem, QuantityUom } from '@hcworkspace/sxmobile/shared/model';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 import { combineLatest, map, Subject, takeUntil } from 'rxjs';
@@ -12,6 +12,7 @@ import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
   selector: 'mep-product-details-popup-footer',
   templateUrl: './product-details-popup-footer.component.html',
   styleUrl: './product-details-popup-footer.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ProductDetailsPopupFooterComponent implements OnInit, OnDestroy {

@@ -1,4 +1,13 @@
-import { Component, Output, EventEmitter, LOCALE_ID, Inject, Input, ViewChild } from '@angular/core';
+import {
+  Component,
+  Output,
+  EventEmitter,
+  LOCALE_ID,
+  Inject,
+  Input,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -13,6 +22,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   templateUrl: './getab.component.html',
   styleUrls: ['./getab.component.scss'],
   providers: [GridRowManagerService],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class GetabComponent {

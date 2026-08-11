@@ -1,4 +1,13 @@
-import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  OnChanges,
+  SimpleChanges,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -12,6 +21,7 @@ import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-com
   templateUrl: './saved-overlays.component.html',
   styleUrls: ['./saved-overlays.component.scss'],
   providers: [SavedOverlaysService],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SavedOverlaysComponent implements OnChanges, OnDestroy {

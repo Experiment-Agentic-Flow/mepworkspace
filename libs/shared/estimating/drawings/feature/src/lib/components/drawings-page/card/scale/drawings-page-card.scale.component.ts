@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -13,6 +13,7 @@ import { ScalesService } from '../../../../services/scales.service';
   selector: 'mep-drawings-page-card-scale',
   templateUrl: './drawings-page-card.scale.component.html',
   styleUrls: ['./drawings-page-card.scale.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [DxTooltipModule, FormsModule, NgSelectModule, TranslocoDirective, AngularSvgIconModule],
 })
 export class DrawingsPageCardScaleComponent {

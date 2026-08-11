@@ -1,4 +1,13 @@
-import { Component, computed, inject, input, linkedSignal, signal, Signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  Signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ToolbarButtonData, ToolbarButtonDataGroup } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IconButtonTooltipPosition } from '@hcworkspace/shared/estimating/user-interface/icon-button';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
@@ -8,6 +17,7 @@ import { KeyboardShortcutData } from '../keyboard-shortcuts/keyboard-shortcuts.c
   selector: 'mep-toolbar-buttons',
   templateUrl: './toolbar-buttons.component.html',
   styleUrl: './toolbar-buttons.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ToolbarButtonsComponent {

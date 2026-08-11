@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   MEPGridComponent,
@@ -12,6 +12,7 @@ import { VersionDrawingsConfig } from './configuration/version-drawings.config';
   selector: 'mep-version-drawings',
   imports: [SharedUserInterfaceMepGridModule, TranslocoDirective],
   templateUrl: './version-drawings.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./version-drawings.component.scss'],
 })
 export class VersionDrawingsComponent implements OnInit {

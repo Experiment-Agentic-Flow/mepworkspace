@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
@@ -24,6 +24,7 @@ import {
     ModusWcRadio,
   ],
   templateUrl: './uploaded-file-metadata.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./uploaded-file-metadata.component.scss'],
 })
 export class UploadedFileMetadataComponent {

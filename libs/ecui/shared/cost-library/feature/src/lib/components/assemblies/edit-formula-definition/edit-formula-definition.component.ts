@@ -1,4 +1,14 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -10,6 +20,7 @@ import { TextInputLogic, UiCommonModule, UnitSearchProvider, SuggestionSelection
   selector: 'twineworkspace-edit-formula-definition',
   templateUrl: './edit-formula-definition.component.html',
   styleUrls: ['./edit-formula-definition.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule, FormsModule, TranslocoModule, UiCommonModule],
 })
 export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {

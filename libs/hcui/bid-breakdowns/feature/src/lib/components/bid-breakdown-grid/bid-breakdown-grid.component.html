@@ -1,4 +1,13 @@
 <mep-grid id="bidBreakdownGrid" [gridOptions]="gridOptions">
+  <div *mepTemplate="let rowData of 'bidBreakdownItemGridTemplate'">
+    <mep-bid-breakdown-hierarchy-grid
+      [parentId]="rowData.data.id"
+      [allDataSource]="allHierarchyData"
+      [rowData]="rowData"
+      [gridLayoutSettings]="gridLayoutSettings()"
+      [expandedIds]="globalExpandedIds"
+    ></mep-bid-breakdown-hierarchy-grid>
+  </div>
   <ng-template #noDataMessageTemplate>
     <div *transloco="let t; read: 'bidBreakdownFeature.bidBreakdownGrid'">
       <div class="infographic-message">

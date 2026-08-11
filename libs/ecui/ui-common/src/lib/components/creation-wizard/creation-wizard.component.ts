@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { KeyboardEventKey } from '../common/keyboard';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -10,6 +10,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
   host: {
     '(document:keyup)': 'onKeyUp($event)',
   },
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoPipe],
 })
 // Simple wrapper for various creation wizards

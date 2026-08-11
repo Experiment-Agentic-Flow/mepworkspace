@@ -1,4 +1,4 @@
-import { Component, Signal } from '@angular/core';
+import { Component, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable } from 'rxjs';
 import { CableConfig, CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
@@ -12,6 +12,7 @@ import { CableConduittrunkingMaterialComponent } from '../cable-conduittrunking-
   selector: 'mep-cable-configuration-ui',
   imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective, CableConduittrunkingMaterialComponent],
   templateUrl: './cable-configuration.ui.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./cable-configuration.ui.scss'],
 })
 export class CableConfigurationUi {

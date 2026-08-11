@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
@@ -10,6 +10,7 @@ import { AiSchedulesPreviewPanelItemComponent } from '../ai-schedules-preview-pa
   styleUrls: ['./ai-schedules-preview-panel.component.scss'],
   imports: [AiSchedulesPreviewPanelItemComponent, NgSelectModule, FormsModule],
   providers: [],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class AiSchedulesPreviewPanelComponent {

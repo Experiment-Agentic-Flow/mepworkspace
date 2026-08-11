@@ -2,13 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { CustomCellTemplateLoaderService } from '../services/custom-cell-template-loader.service';
 import { ContentHostDirective } from '../templates/content-host.directive';
 import { MEPExtensionMethods } from '../extensions/extension-methods';
-import { Component, Input, ViewContainerRef } from '@angular/core';
+import { Component, Input, ViewContainerRef, ChangeDetectionStrategy } from '@angular/core';
 import { MEPColumnOptions } from '../options/column-options';
 import { BaseCellTemplateComponent } from '../templates/common/base-cell-template.component';
 import { Type } from 'ng-mocks';
 
 @Component({
   template: `<ng-template contentHost></ng-template>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 @Component({
@@ -22,6 +23,7 @@ class MockCellTemplateComponent extends BaseCellTemplateComponent {
 
 @Component({
   selector: 'mock-edit-cell-template',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class MockEditCellTemplateComponent extends BaseCellTemplateComponent {
@@ -31,6 +33,7 @@ class MockEditCellTemplateComponent extends BaseCellTemplateComponent {
 
 @Component({
   selector: 'mock-header-cell-template',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
@@ -40,6 +43,7 @@ class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
 
 @Component({
   selector: 'mep-mock-group-cell-template',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class MockGroupCellTemplateComponent extends BaseCellTemplateComponent {

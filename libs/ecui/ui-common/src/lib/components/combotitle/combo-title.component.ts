@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from '@angular/common';
 
 export const enum ComboTitleCaps {
@@ -12,6 +12,7 @@ export const enum ComboTitleCaps {
   selector: 'combo-title',
   templateUrl: './combo-title.component.html',
   styleUrls: ['./combo-title.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass],
 })
 export class ComboTitleComponent {

@@ -1,4 +1,4 @@
-import { Component, computed } from '@angular/core';
+import { Component, computed, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -11,6 +11,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   templateUrl: './estimate-landing-page.component.html',
   styleUrls: ['./estimate-landing-page.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MepTileComponent, FormsModule, TranslocoDirective],
 })
 export class EstimateLandingPageComponent {

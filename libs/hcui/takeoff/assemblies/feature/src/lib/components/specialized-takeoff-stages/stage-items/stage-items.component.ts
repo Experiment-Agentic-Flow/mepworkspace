@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { AbstractControl, AbstractControlOptions, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
@@ -24,6 +24,7 @@ import { AssemblyItemSearchComponent } from '../../assembly-item-search/assembly
   ],
   templateUrl: './stage-items.component.html',
   styleUrl: './stage-items.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class StageItemsComponent {

@@ -4,14 +4,16 @@ import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { ReplaySubject, of, throwError } from 'rxjs';
-import { MergePropertiesService } from '../../services/merge-properties.service';
+import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
+import { QuantityTakeoffOPFSService } from '../../services/quantity-takeoff-opfs.service';
 import * as MergePropertiesActions from './merge-properties.actions';
 import { MergePropertiesEffects } from './merge-properties.effects';
 import { MergePropertiesDetail, MergePropertiesSourceType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('MergePropertiesEffects', () => {
   let actions$: ReplaySubject<Action>;
-  let mergePropertiesService: jest.Mocked<MergePropertiesService>;
+  let quantityTakeoffService: jest.Mocked<QuantityTakeoffService>;
+  let quantityTakeoffOPFSService: jest.Mocked<QuantityTakeoffOPFSService>;
 
   const mockMergedProperty: MergePropertiesDetail = {
     id: 'mp-001',
@@ -35,14 +37,17 @@ describe('MergePropertiesEffects', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     actions$ = new ReplaySubject(1);
-    mergePropertiesService = MockService(MergePropertiesService) as jest.Mocked<MergePropertiesService>;
+    quantityTakeoffService = MockService(QuantityTakeoffService) as jest.Mocked<QuantityTakeoffService>;
+    quantityTakeoffOPFSService = MockService(QuantityTakeoffOPFSService) as jest.Mocked<QuantityTakeoffOPFSService>;
+    quantityTakeoffOPFSService.applyMergePropertyToExistingItems = jest.fn().mockReturnValue(of(undefined));
 
     TestBed.configureTestingModule({
       providers: [
         MergePropertiesEffects,
         provideMockStore({ initialState: {} }),
         provideMockActions(() => actions$),
-        { provide: MergePropertiesService, useFactory: () => mergePropertiesService },
+        { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffService },
+        { provide: QuantityTakeoffOPFSService, useFactory: () => quantityTakeoffOPFSService },
       ],
     });
   });
@@ -51,7 +56,7 @@ describe('MergePropertiesEffects', () => {
     it('should dispatch loadMergedPropertiesSuccess on successful service call', (done) => {
       // Arrange
       const mergedProperties: MergePropertiesDetail[] = [mockMergedProperty];
-      mergePropertiesService.loadMergedProperties = jest.fn().mockReturnValue(of(mergedProperties));
+      quantityTakeoffService.loadMergedProperties = jest.fn().mockReturnValue(of(mergedProperties));
       const effects = TestBed.inject(MergePropertiesEffects);
 
       // Act
@@ -67,7 +72,7 @@ describe('MergePropertiesEffects', () => {
     it('should dispatch loadMergedPropertiesFailure when service throws', (done) => {
       // Arrange
       const error = new Error('Service unavailable');
-      mergePropertiesService.loadMergedProperties = jest.fn().mockReturnValue(throwError(() => error));
+      quantityTakeoffService.loadMergedProperties = jest.fn().mockReturnValue(throwError(() => error));
       const effects = TestBed.inject(MergePropertiesEffects);
 
       // Act
@@ -80,9 +85,9 @@ describe('MergePropertiesEffects', () => {
       });
     });
 
-    it('should call mergePropertiesService.loadMergedProperties with the correct jobId', (done) => {
+    it('should call quantityTakeoffService.loadMergedProperties with the correct jobId', (done) => {
       // Arrange
-      mergePropertiesService.loadMergedProperties = jest.fn().mockReturnValue(of([]));
+      quantityTakeoffService.loadMergedProperties = jest.fn().mockReturnValue(of([]));
       const effects = TestBed.inject(MergePropertiesEffects);
 
       // Act
@@ -90,7 +95,7 @@ describe('MergePropertiesEffects', () => {
 
       // Assert
       effects.loadMergeProperties$.subscribe(() => {
-        expect(mergePropertiesService.loadMergedProperties).toHaveBeenCalledWith('job-456');
+        expect(quantityTakeoffService.loadMergedProperties).toHaveBeenCalledWith('job-456');
         done();
       });
     });
@@ -100,7 +105,7 @@ describe('MergePropertiesEffects', () => {
     it('should dispatch saveMergedPropertySuccess on successful service call', (done) => {
       // Arrange
       const savedProperty: MergePropertiesDetail = { ...mockMergedProperty, id: 'mp-saved' };
-      mergePropertiesService.saveMergedProperty = jest.fn().mockReturnValue(of(savedProperty));
+      quantityTakeoffService.saveMergedProperty = jest.fn().mockReturnValue(of(savedProperty));
       const effects = TestBed.inject(MergePropertiesEffects);
 
       // Act
@@ -116,7 +121,7 @@ describe('MergePropertiesEffects', () => {
     it('should dispatch saveMergedPropertyFailure when service throws', (done) => {
       // Arrange
       const error = new Error('Network error');
-      mergePropertiesService.saveMergedProperty = jest.fn().mockReturnValue(throwError(() => error));
+      quantityTakeoffService.saveMergedProperty = jest.fn().mockReturnValue(throwError(() => error));
       const effects = TestBed.inject(MergePropertiesEffects);
 
       // Act
@@ -129,9 +134,9 @@ describe('MergePropertiesEffects', () => {
       });
     });
 
-    it('should call mergePropertiesService.saveMergedProperty with correct merged property', (done) => {
+    it('should call quantityTakeoffService.saveMergedProperty with correct merged property', (done) => {
       // Arrange
-      mergePropertiesService.saveMergedProperty = jest.fn().mockReturnValue(of(mockMergedProperty));
+      quantityTakeoffService.saveMergedProperty = jest.fn().mockReturnValue(of(mockMergedProperty));
       const effects = TestBed.inject(MergePropertiesEffects);
 
       // Act
@@ -139,7 +144,57 @@ describe('MergePropertiesEffects', () => {
 
       // Assert
       effects.saveMergedProperty$.subscribe(() => {
-        expect(mergePropertiesService.saveMergedProperty).toHaveBeenCalledWith(mockMergedProperty);
+        expect(quantityTakeoffService.saveMergedProperty).toHaveBeenCalledWith(mockMergedProperty);
+        done();
+      });
+    });
+  });
+
+  describe('checkMergePropertyConflicts$', () => {
+    const mockSources = mockMergedProperty.sources;
+
+    it('should dispatch checkMergePropertyConflictsSuccess on successful service call', (done) => {
+      // Arrange
+      quantityTakeoffOPFSService.checkMergePropertyConflicts = jest.fn().mockReturnValue(of(true));
+      const effects = TestBed.inject(MergePropertiesEffects);
+
+      // Act
+      actions$.next(MergePropertiesActions.checkMergePropertyConflicts({ sources: mockSources }));
+
+      // Assert
+      effects.checkMergePropertyConflicts$.subscribe((result) => {
+        expect(result).toEqual(MergePropertiesActions.checkMergePropertyConflictsSuccess({ hasConflict: true }));
+        done();
+      });
+    });
+
+    it('should dispatch checkMergePropertyConflictsFailure when service throws', (done) => {
+      // Arrange
+      const error = new Error('Service unavailable');
+      quantityTakeoffOPFSService.checkMergePropertyConflicts = jest.fn().mockReturnValue(throwError(() => error));
+      const effects = TestBed.inject(MergePropertiesEffects);
+
+      // Act
+      actions$.next(MergePropertiesActions.checkMergePropertyConflicts({ sources: mockSources }));
+
+      // Assert
+      effects.checkMergePropertyConflicts$.subscribe((result) => {
+        expect(result).toEqual(MergePropertiesActions.checkMergePropertyConflictsFailure({ error }));
+        done();
+      });
+    });
+
+    it('should call quantityTakeoffOPFSService.checkMergePropertyConflicts with the correct sources', (done) => {
+      // Arrange
+      quantityTakeoffOPFSService.checkMergePropertyConflicts = jest.fn().mockReturnValue(of(false));
+      const effects = TestBed.inject(MergePropertiesEffects);
+
+      // Act
+      actions$.next(MergePropertiesActions.checkMergePropertyConflicts({ sources: mockSources }));
+
+      // Assert
+      effects.checkMergePropertyConflicts$.subscribe(() => {
+        expect(quantityTakeoffOPFSService.checkMergePropertyConflicts).toHaveBeenCalledWith(mockSources);
         done();
       });
     });

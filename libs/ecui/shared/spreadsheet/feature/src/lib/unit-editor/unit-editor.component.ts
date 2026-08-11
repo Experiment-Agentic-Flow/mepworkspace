@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { UnitSearchProvider, SuggestionSelection, AutoCompleteComponent } from '@hcworkspace/ecui/ui-common';
 import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
@@ -8,6 +8,7 @@ import { UnitCustomEditor } from './unit-custom-editor';
 @Component({
   selector: 'unit-editor',
   templateUrl: './unit-editor.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [AutoCompleteComponent],
 })
 export class UnitEditorComponent {

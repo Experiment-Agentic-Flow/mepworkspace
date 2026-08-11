@@ -8,6 +8,7 @@ import {
   ElementRef,
   SimpleChanges,
   OnChanges,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { TextInputComponent } from '@hcworkspace/ecui/ui-common';
@@ -24,6 +25,7 @@ export const TakeoffItemsComponentConsts = {
   selector: 'twineworkspace-takeoff-items',
   templateUrl: './takeoff-items.component.html',
   styleUrls: ['./takeoff-items.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class TakeoffItemsComponent implements OnInit, OnChanges {

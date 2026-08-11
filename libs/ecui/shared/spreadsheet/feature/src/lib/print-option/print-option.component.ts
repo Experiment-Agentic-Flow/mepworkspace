@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter } from '@angular/core';
+import { Component, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { CustomCheckBoxComponent, KeyboardEventKey, PrimaryButtonComponent } from '@hcworkspace/ecui/ui-common';
 import { PrintOptions } from './print-options';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -7,6 +7,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
   selector: 'twineworkspace-print-option',
   templateUrl: './print-option.component.html',
   styleUrls: ['../../../../../../ui-common/src/lib/components/modals/bs-modal.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, CustomCheckBoxComponent, PrimaryButtonComponent],
 })
 export class PrintOptionComponent {

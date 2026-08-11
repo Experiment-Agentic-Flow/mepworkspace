@@ -18,7 +18,10 @@
 export async function generateChecksum(data: unknown): Promise<string> {
   try {
     // Serialize data to JSON string with sorted keys for consistency
-    const jsonString = JSON.stringify(data, Object.keys(data as object).sort());
+    const jsonString =
+      data == null || typeof data !== 'object'
+        ? JSON.stringify(data)
+        : JSON.stringify(data, Object.keys(data as object).sort());
 
     // Convert string to bytes
     const encoder = new TextEncoder();

@@ -9,6 +9,7 @@ import {
   OnDestroy,
   signal,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
@@ -37,6 +38,7 @@ import { FileActionsMenuComponent } from './file-actions-menu/file-actions-menu.
   ],
   templateUrl: './files-grid.component.html',
   styleUrls: ['./files-grid.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FilesGridComponent implements AfterViewInit, OnDestroy {

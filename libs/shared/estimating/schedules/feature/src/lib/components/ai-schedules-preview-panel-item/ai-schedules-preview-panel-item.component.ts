@@ -1,4 +1,4 @@
-import { Component, effect, input } from '@angular/core';
+import { Component, effect, input, ChangeDetectionStrategy } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { AiSchedulesPreviewGridComponent } from '../ai-schedules-preview-grid/ai-schedules-preview-grid.component';
 import { AISchedule, TranslatedCategory } from '@hcworkspace/shared/estimating/schedules/model';
@@ -21,6 +21,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
       multi: true,
     },
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class AiSchedulesPreviewPanelItemComponent {

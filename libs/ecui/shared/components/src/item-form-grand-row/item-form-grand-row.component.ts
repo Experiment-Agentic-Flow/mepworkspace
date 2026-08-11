@@ -1,4 +1,14 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnInit,
+  OnChanges,
+  OnDestroy,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Item as CLItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Observable, Subscription } from 'rxjs';
 import { DataTypeUtils, TranslationLanguageChanged, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
@@ -14,6 +24,7 @@ import { DataEntryInfo } from '../data-entry/data-entry-info';
   selector: 'item-form-grand-row', // [] is required in selector for the component to be used as table row
   templateUrl: './item-form-grand-row.component.html',
   styleUrls: ['./item-form-grand-row.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {

@@ -98,8 +98,13 @@
     "existingItem": "Bestaand item",
     "selectAnItem": "Selecteer een item",
     "customItem": "Aangepast item",
+    "newItem": "Nieuw item",
+    "newItemDescriptionLabel": "Beschrijving",
+    "newItemTypeLabel": "Type",
     "cancel": "Annuleren",
-    "merge": "Samenvoegen"
+    "merge": "Samenvoegen",
+    "mergeSuccess": "Succesvol items samengevoegd",
+    "mergeFailure": "Het samenvoegen van de items is mislukt"
   },
   "deleteTakeoff": {
     "deleteEnabled": "Item(s) of element(en) verwijderen",
@@ -145,6 +150,15 @@
   },
   "mergeProperties": {
     "saveSuccessful": "Samengevoegde eigenschap succesvol toegevoegd",
-    "saveFailed": "Het toevoegen van de samengevoegde eigenschap is mislukt"
+    "saveFailed": "Het toevoegen van de samengevoegde eigenschap is mislukt",
+    "conflict": {
+      "title": "Conflict bij het samenvoegen van data",
+      "descriptionLine1": "De eigenschappen die u samenvoegt, bevatten overlappende gegevens voor sommige items.",
+      "descriptionLine2": "Stel de prioriteitsvolgorde voor elke eigenschap in om te bepalen welke gegevens behouden blijven bij een conflict. Gegevens met een hogere prioriteit blijven behouden boven gegevens met een lagere prioriteit.",
+      "priorityHeader": "Prioriteit",
+      "propertiesHeader": "Eigenschappen",
+      "cancel": "Annuleren",
+      "confirmMerge": "Bevestigen & Samenvoegen"
+    }
   }
 }

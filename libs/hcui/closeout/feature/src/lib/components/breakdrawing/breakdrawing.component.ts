@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import {
   Breakdown,
   BreakdownPayloadModel,
@@ -21,6 +21,7 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
   selector: 'mep-breakdrawing',
   templateUrl: './breakdrawing.component.html',
   styleUrls: ['./breakdrawing.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class BreakdrawingComponent implements OnInit, OnDestroy {

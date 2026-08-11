@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgModel } from '@angular/forms';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
@@ -17,6 +17,7 @@ defineCustomElements();
   imports: [CommonModule, FormsModule, OverrideButtonsComponent, TranslocoDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './cable-grouped-derating.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./cable-grouped-derating.component.scss'],
 })
 export class CableGroupedDeratingComponent implements OnInit {

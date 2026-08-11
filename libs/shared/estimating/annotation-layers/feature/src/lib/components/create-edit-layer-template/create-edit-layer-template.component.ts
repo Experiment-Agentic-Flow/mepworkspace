@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, Input, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import {
@@ -20,6 +20,7 @@ import { featureScopeName } from '../../transloco.scope';
   selector: 'mep-create-edit-layer-template',
   templateUrl: './create-edit-layer-template.component.html',
   styleUrls: ['./create-edit-layer-template.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CreateEditLayerTemplateComponent implements OnInit {

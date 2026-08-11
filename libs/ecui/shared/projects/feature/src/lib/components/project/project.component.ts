@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
@@ -27,6 +27,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
   selector: 'twineworkspace-project',
   templateUrl: './project.component.html',
   styleUrls: ['./project.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ProjectComponent implements OnInit, OnDestroy {

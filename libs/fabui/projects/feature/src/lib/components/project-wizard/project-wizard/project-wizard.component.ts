@@ -1,6 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, effect, inject, signal, viewChild, WritableSignal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+  WritableSignal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, UrlTree } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
@@ -75,6 +84,7 @@ const INITIAL_STEP_VALIDITY: Record<WizardStepId, boolean> = {
     },
   ],
   templateUrl: './project-wizard.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./project-wizard.component.scss'],
 })
 export class ProjectWizardComponent {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import moment from 'moment';
 import { IdentityService } from '../../../../src/app/services/identity.service';
 import { ModalService } from '../../../../src/app/services/modal.service';
@@ -8,6 +8,7 @@ import { StateService } from '../../../../src/app/services/state.service';
   selector: 'app-refresh-token',
   templateUrl: './refresh-token.component.html',
   styleUrls: ['./refresh-token.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class RefreshTokenComponent implements OnInit {

@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import { Actions, ofType } from '@ngrx/effects';
 import * as MergePropertiesActions from './merge-properties.actions';
 import * as MergePropertiesSelectors from './merge-properties.selectors';
-import { MergePropertiesDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { MergedPropertySourceDetail, MergePropertiesDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Injectable()
 export class MergePropertiesFacade {
@@ -20,6 +20,12 @@ export class MergePropertiesFacade {
   );
   readonly saveMergedPropertySuccess$ = this.actions$.pipe(ofType(MergePropertiesActions.saveMergedPropertySuccess));
   readonly saveMergedPropertyFailure$ = this.actions$.pipe(ofType(MergePropertiesActions.saveMergedPropertyFailure));
+  readonly checkMergePropertyConflictsSuccess$ = this.actions$.pipe(
+    ofType(MergePropertiesActions.checkMergePropertyConflictsSuccess)
+  );
+  readonly checkMergePropertyConflictsFailure$ = this.actions$.pipe(
+    ofType(MergePropertiesActions.checkMergePropertyConflictsFailure)
+  );
 
   loadMergedProperties(jobId: string) {
     this.store.dispatch(MergePropertiesActions.loadMergedProperties({ jobId }));
@@ -27,5 +33,9 @@ export class MergePropertiesFacade {
 
   saveMergedProperty(mergedProperty: MergePropertiesDetail) {
     this.store.dispatch(MergePropertiesActions.saveMergedProperty({ mergedProperty }));
+  }
+
+  checkMergePropertyConflicts(sources: MergedPropertySourceDetail[]) {
+    this.store.dispatch(MergePropertiesActions.checkMergePropertyConflicts({ sources }));
   }
 }

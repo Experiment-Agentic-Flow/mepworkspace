@@ -1,6 +1,6 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { AppComponent } from './app.component';
-import { Component, provideZoneChangeDetection, Renderer2 } from '@angular/core';
+import { Component, provideZoneChangeDetection, Renderer2, ChangeDetectionStrategy } from '@angular/core';
 import { Store, StoreModule } from '@ngrx/store';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
@@ -60,6 +60,7 @@ const aptrinsicServiceStub = {
 @Component({
   selector: 'mep-layout',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class MockLayoutComponent {}

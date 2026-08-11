@@ -1,4 +1,4 @@
-import { Component, Inject, signal } from '@angular/core';
+import { Component, Inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { toObservable } from '@angular/core/rxjs-interop';
@@ -16,6 +16,7 @@ import { Region } from '@hcworkspace/data-models/estimate-models';
   selector: 'mep-favorite-lists-container',
   templateUrl: './favorite-lists-container.component.html',
   styleUrls: ['./favorite-lists-container.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FavoriteListsContainerComponent {

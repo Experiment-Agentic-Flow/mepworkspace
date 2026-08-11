@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Column } from 'devextreme/ui/data_grid';
 import {
   DistributorPricingFacade,
@@ -39,6 +39,7 @@ import { cloneDeep } from 'lodash';
     PricingResultsGridColumnDefinition,
     PricingResultsGridDistributorColumnDefinition,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class PricingResultsComponent implements OnInit, OnDestroy {

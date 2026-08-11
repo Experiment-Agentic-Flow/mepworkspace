@@ -125,7 +125,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
       const event = { e: { id: 'call_test', button: 0 } };
       ActiveCanvas.canvas.getPointer = jest.fn().mockReturnValue({ x: 120, y: 450 });
       jest.spyOn(ObjectUtils, 'generateGuid').mockReturnValue('group_test_id');
-      jest.spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom').mockImplementation(() => {
+      jest.spyOn(ActiveCanvas.canvas, 'getCanvasPanZoom').mockImplementation(() => {
         return { zoomValue: 123, absolutePanX: 456, absolutePanY: 789 };
       });
       jest.spyOn(objectFactory, 'buildLinkedView').mockReturnValue(<any>{ id: 'test' });
@@ -148,7 +148,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       expect(ObjectUtils.generateGuid).toHaveBeenCalled();
       expect((ActiveCanvas.canvas.getPointer as jest.Mock).mock.calls[0]).toEqual([event.e]);
-      expect(ActiveCanvas.backgroundCanvas.getCanvasPanZoom).toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.getCanvasPanZoom).toHaveBeenCalled();
 
       const linkAddedCall = (linkedViewService.linkAdded as jest.Mock).mock.calls[0];
       expect(linkAddedCall[0]).toEqual(expect.objectContaining({ drawingId: 'draw_123', id: 'group_123' }));
@@ -192,7 +192,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
         absolutePanY: 789,
       };
       ActiveCanvas.canvas.getPointer = jest.fn().mockReturnValue({ x: 120, y: 450 });
-      jest.spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom').mockImplementation(() => {
+      jest.spyOn(ActiveCanvas.canvas, 'getCanvasPanZoom').mockImplementation(() => {
         return zoomPan;
       });
       jest.spyOn(tool, 'resetLinkAnnotations');

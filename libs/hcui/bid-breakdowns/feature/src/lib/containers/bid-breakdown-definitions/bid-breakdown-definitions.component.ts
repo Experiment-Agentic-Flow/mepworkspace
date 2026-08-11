@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { BidBreakdownDefinitionsGridComponent } from '../../components/bid-breakdown-definitions-grid/bid-breakdown-definitions-grid.component';
@@ -9,6 +9,7 @@ import { BidBreakdownDefinitionsGridComponent } from '../../components/bid-break
   templateUrl: './bid-breakdown-definitions.component.html',
   styleUrls: ['./bid-breakdown-definitions.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule, BidBreakdownDefinitionsGridComponent, SharedUserInterfaceMepSpinnerModule],
 })
 export class BidBreakdownDefinitionsComponent implements OnInit {

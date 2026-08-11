@@ -21,15 +21,17 @@
 
   <ng-container fabuiPageSplitPanel>
     @if (activeTool() === 'info') {
-      <fabui-project-summary
-        [project]="project()"
-        [loading]="loading()"
-        [error]="error()"
-        [totalWorkPackages]="totalWorkPackages()"
-        [completedWorkPackages]="completedWorkPackages()"
-        [activeWorkPackages]="activeWorkPackages()"
-        [mappedPickLists]="mappedPickLists()"
-      ></fabui-project-summary>
+      <div class="pad pad-md">
+        <fabui-project-summary
+          [project]="project()"
+          [loading]="loading()"
+          [error]="error()"
+          [totalWorkPackages]="totalWorkPackages()"
+          [completedWorkPackages]="completedWorkPackages()"
+          [activeWorkPackages]="activeWorkPackages()"
+          [mappedPickLists]="mappedPickLists()"
+        ></fabui-project-summary>
+      </div>
     }
   </ng-container>
 </fabui-panel-toolbar-layout>

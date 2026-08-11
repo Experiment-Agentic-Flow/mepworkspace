@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { TakeoffRecommendedFeatureStateServiceInterface } from '../application-services/state.service';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Observable, Subject, take, takeUntil } from 'rxjs';
@@ -13,6 +13,7 @@ import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items
   selector: 'mep-recommended-takeoff',
   templateUrl: './recommended-takeoff-search.component.html',
   styleUrls: ['./recommended-takeoff-search.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy {

@@ -42,7 +42,7 @@ describe('AssembliesTakeoffApiService', () => {
             estimateId: 'estimateId',
             itemId: 'assembly-id',
             catalog: 'catalog',
-            description: 'description',
+            itemDescription: 'description',
             assemblyType: AssemblyType.Count,
             measureType: ItemMeasureType.Count,
           } as AssemblyViewHeader,
@@ -56,8 +56,8 @@ describe('AssembliesTakeoffApiService', () => {
     });
   });
 
-  describe('calculateLengthCountAssemblyPriceLabor', () => {
-    it('should call the calculateLengthCountAssemblyPriceLabor from the assemblyTakeoffService service', () => {
+  describe('calculateAssembly', () => {
+    it('should call the calculateAssembly from the assemblyTakeoffService service', () => {
       const mockAssemblyPriceLabor = {
         price: 0,
         labor: 0,
@@ -67,12 +67,12 @@ describe('AssembliesTakeoffApiService', () => {
         totalPrice: 0,
       };
       jest
-        .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+        .spyOn(assemblyTakeoffService, 'calculateAssembly')
         .mockReturnValue(of(mockAssemblyPriceLabor));
 
-      service.calculateLengthCountAssemblyPriceLabor(1, 1, []);
+      service.calculateAssembly('estimateId', 1, 1, []);
 
-      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(1, 1, []);
+      expect(assemblyTakeoffService.calculateAssembly).toHaveBeenCalledWith('estimateId', 1, 1, []);
     });
   });
 });

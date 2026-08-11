@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { MergePropertiesDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { MergedPropertySourceDetail, MergePropertiesDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export const loadMergedProperties = createAction(
   '[Merge Properties] Load Merged Properties',
@@ -28,5 +28,20 @@ export const saveMergedPropertySuccess = createAction(
 
 export const saveMergedPropertyFailure = createAction(
   '[Merge Properties] Save Merged Properties Failure',
+  props<{ error: unknown }>()
+);
+
+export const checkMergePropertyConflicts = createAction(
+  '[Merge Properties] Check Merge Property Conflicts',
+  props<{ sources: MergedPropertySourceDetail[] }>()
+);
+
+export const checkMergePropertyConflictsSuccess = createAction(
+  '[Merge Properties] Check Merge Property Conflicts Success',
+  props<{ hasConflict: boolean }>()
+);
+
+export const checkMergePropertyConflictsFailure = createAction(
+  '[Merge Properties] Check Merge Property Conflicts Failure',
   props<{ error: unknown }>()
 );

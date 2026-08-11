@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatToolbar } from '@angular/material/toolbar';
 import { ActivatedRoute, RouterModule } from '@angular/router';
@@ -11,6 +11,7 @@ import { loader } from '../../transloco.scope';
   imports: [CommonModule, MatToolbar, RouterModule, TranslocoDirective],
   templateUrl: './bulkedit.component.html',
   styleUrls: ['./bulkedit.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     provideTranslocoScope({
       scope: 'bulkedit',

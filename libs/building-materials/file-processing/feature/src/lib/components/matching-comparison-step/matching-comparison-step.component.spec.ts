@@ -17,7 +17,7 @@ import { FileProcessingPermissionService } from '../../services/file-processing-
 
 const singleUpdatedResponse: GetComparisonResultsResponse = {
   fileId: 'test-file-id',
-  summary: { totalProducts: 3, newProducts: 1, updatedProducts: 1, unchangedProducts: 1 },
+  summary: { totalProducts: 3, newProducts: 1, updatedProducts: 1, unchangedProducts: 1, criticalProducts: 0 },
   columns: ['fieldA', 'fieldB'],
   primaryKeyColumns: ['GTIN'],
   products: {
@@ -25,6 +25,9 @@ const singleUpdatedResponse: GetComparisonResultsResponse = {
       {
         status: ComparisonProductStatus.New,
         changesCount: 0,
+        anomalies: [],
+        sourceConflictGroupId: '',
+        targetConflictGroupId: '',
         attributes: [
           { name: 'fieldA', afterValue: 'a1', beforeValue: '', changed: false },
           { name: 'fieldB', afterValue: 'b1', beforeValue: '', changed: false },
@@ -33,6 +36,9 @@ const singleUpdatedResponse: GetComparisonResultsResponse = {
       {
         status: ComparisonProductStatus.Updated,
         changesCount: 1,
+        anomalies: [],
+        sourceConflictGroupId: '',
+        targetConflictGroupId: '',
         attributes: [
           { name: 'fieldA', afterValue: 'newA', beforeValue: 'oldA', changed: true },
           { name: 'fieldB', afterValue: 'b2', beforeValue: 'b2', changed: false },
@@ -41,7 +47,97 @@ const singleUpdatedResponse: GetComparisonResultsResponse = {
       {
         status: ComparisonProductStatus.Unchanged,
         changesCount: 0,
+        anomalies: [],
+        sourceConflictGroupId: '',
+        targetConflictGroupId: '',
         attributes: [{ name: 'fieldA', afterValue: 'a3', beforeValue: 'a3', changed: false }],
+      },
+    ],
+    totalItems: 3,
+    pageNumber: 1,
+    pageSize: 20,
+    itemCount: 3,
+    totalPages: 1,
+  },
+};
+
+const criticalResponse: GetComparisonResultsResponse = {
+  fileId: 'test-file-id',
+  summary: { totalProducts: 2, newProducts: 0, updatedProducts: 0, unchangedProducts: 0, criticalProducts: 2 },
+  columns: ['fieldA'],
+  primaryKeyColumns: ['GTIN'],
+  products: {
+    items: [
+      {
+        status: ComparisonProductStatus.Critical,
+        changesCount: 0,
+        anomalies: ['SourceKeyConflict'],
+        sourceConflictGroupId: 'group-1',
+        targetConflictGroupId: '',
+        attributes: [
+          { name: 'GTIN', afterValue: '123456', beforeValue: '', changed: false },
+          { name: 'fieldA', afterValue: 'val1', beforeValue: '', changed: false },
+        ],
+      },
+      {
+        status: ComparisonProductStatus.Critical,
+        changesCount: 0,
+        anomalies: ['TargetKeyConflict'],
+        sourceConflictGroupId: '',
+        targetConflictGroupId: 'group-2',
+        attributes: [
+          { name: 'GTIN', afterValue: '789012', beforeValue: '', changed: false },
+          { name: 'fieldA', afterValue: 'val2', beforeValue: '', changed: false },
+        ],
+      },
+    ],
+    totalItems: 2,
+    pageNumber: 1,
+    pageSize: 20,
+    itemCount: 2,
+    totalPages: 1,
+  },
+};
+
+const groupedCriticalResponse: GetComparisonResultsResponse = {
+  fileId: 'test-file-id',
+  summary: { totalProducts: 3, newProducts: 0, updatedProducts: 0, unchangedProducts: 0, criticalProducts: 3 },
+  columns: ['fieldA'],
+  primaryKeyColumns: ['GTIN'],
+  products: {
+    items: [
+      {
+        status: ComparisonProductStatus.Critical,
+        changesCount: 0,
+        anomalies: ['SourceKeyConflict'],
+        sourceConflictGroupId: 'conflict-group-1',
+        targetConflictGroupId: '',
+        attributes: [
+          { name: 'GTIN', afterValue: '111', beforeValue: '', changed: false },
+          { name: 'fieldA', afterValue: 'A', beforeValue: '', changed: false },
+        ],
+      },
+      {
+        status: ComparisonProductStatus.Critical,
+        changesCount: 0,
+        anomalies: ['SourceKeyConflict'],
+        sourceConflictGroupId: 'conflict-group-1',
+        targetConflictGroupId: '',
+        attributes: [
+          { name: 'GTIN', afterValue: '111', beforeValue: '', changed: false },
+          { name: 'fieldA', afterValue: 'B', beforeValue: '', changed: false },
+        ],
+      },
+      {
+        status: ComparisonProductStatus.Critical,
+        changesCount: 0,
+        anomalies: ['SourceKeyConflict'],
+        sourceConflictGroupId: 'conflict-group-1',
+        targetConflictGroupId: '',
+        attributes: [
+          { name: 'GTIN', afterValue: '111', beforeValue: '', changed: false },
+          { name: 'fieldA', afterValue: 'C', beforeValue: '', changed: false },
+        ],
       },
     ],
     totalItems: 3,
@@ -54,7 +150,7 @@ const singleUpdatedResponse: GetComparisonResultsResponse = {
 
 const multipleUpdatedResponse: GetComparisonResultsResponse = {
   fileId: 'test-file-id',
-  summary: { totalProducts: 3, newProducts: 0, updatedProducts: 3, unchangedProducts: 0 },
+  summary: { totalProducts: 3, newProducts: 0, updatedProducts: 3, unchangedProducts: 0, criticalProducts: 0 },
   columns: ['fieldA'],
   primaryKeyColumns: ['GTIN'],
   products: {
@@ -62,16 +158,25 @@ const multipleUpdatedResponse: GetComparisonResultsResponse = {
       {
         status: ComparisonProductStatus.Updated,
         changesCount: 1,
+        anomalies: [],
+        sourceConflictGroupId: '',
+        targetConflictGroupId: '',
         attributes: [{ name: 'fieldA', afterValue: 'a', beforeValue: 'b', changed: true }],
       },
       {
         status: ComparisonProductStatus.Updated,
         changesCount: 2,
+        anomalies: [],
+        sourceConflictGroupId: '',
+        targetConflictGroupId: '',
         attributes: [{ name: 'fieldA', afterValue: 'c', beforeValue: 'd', changed: true }],
       },
       {
         status: ComparisonProductStatus.Updated,
         changesCount: 3,
+        anomalies: [],
+        sourceConflictGroupId: '',
+        targetConflictGroupId: '',
         attributes: [{ name: 'fieldA', afterValue: 'e', beforeValue: 'f', changed: true }],
       },
     ],
@@ -284,6 +389,44 @@ describe('MatchingComparisonStepComponent', () => {
 
       await expect(loadPromise).rejects.toThrow('Server error');
     });
+
+    it('should deduplicate Critical rows sharing the same conflictGroupId, keeping one header', async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: groupedCriticalResponse });
+      const result = await loadPromise;
+
+      expect((result as any).data).toHaveLength(1);
+      expect((result as any).totalCount).toBe(3);
+    });
+
+    it('should set conflictRows on group header with the remaining children', async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: groupedCriticalResponse });
+      const result = await loadPromise;
+
+      const header = (result as any).data[0];
+      expect(header.conflictRows).toHaveLength(2);
+    });
+
+    it('should mark child rows as isConflictChild', async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: groupedCriticalResponse });
+      const result = await loadPromise;
+
+      const children = (result as any).data[0].conflictRows;
+      for (const child of children) {
+        expect(child.isConflictChild).toBe(true);
+      }
+    });
+
+    it('should not group solo Critical rows (no shared conflictGroupId)', async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: criticalResponse });
+      const result = await loadPromise;
+
+      expect((result as any).data).toHaveLength(2);
+      expect((result as any).data[0].conflictRows).toHaveLength(0);
+    });
   });
 
   describe('effect (selectedRowIndex → repaintRows)', () => {
@@ -375,6 +518,16 @@ describe('MatchingComparisonStepComponent', () => {
 
       expect(component.selectedRow()).toBeNull();
     });
+
+    it('should set selectedRowIndex, selectedRow, and open panel for Critical data row', () => {
+      const rowData = { status: ComparisonProductStatus.Critical, anomalies: ['SourceKeyConflict'], conflictRows: [] };
+
+      component.onRowClick({ rowType: 'data', rowIndex: 0, data: rowData } as RowClickEvent);
+
+      expect(component.selectedRowIndex()).toBe(0);
+      expect(component.selectedRow()).toBe(rowData);
+      expect(component.panelOpen()).toBe(true);
+    });
   });
 
   describe('onPanelClose()', () => {
@@ -458,7 +611,7 @@ describe('MatchingComparisonStepComponent', () => {
 
   describe('onRowPrepared()', () => {
     it('should return early for non-data rows', () => {
-      const mockRowElement = { classList: { toggle: jest.fn() } };
+      const mockRowElement = { classList: { toggle: jest.fn(), add: jest.fn() } };
       component.onRowPrepared({
         rowType: 'header',
         rowIndex: 0,
@@ -470,11 +623,12 @@ describe('MatchingComparisonStepComponent', () => {
 
     it('should toggle row-selected class on when row index matches selectedRowIndex', () => {
       component.selectedRowIndex.set(1);
-      const mockRowElement = { classList: { toggle: jest.fn() } };
+      const mockRowElement = { classList: { toggle: jest.fn(), add: jest.fn() } };
       component.onRowPrepared({
         rowType: 'data',
         rowIndex: 1,
         rowElement: mockRowElement,
+        data: { status: ComparisonProductStatus.Updated },
       } as unknown as RowPreparedEvent);
 
       expect(mockRowElement.classList.toggle).toHaveBeenCalledWith('row-selected', true);
@@ -482,14 +636,39 @@ describe('MatchingComparisonStepComponent', () => {
 
     it('should toggle row-selected class off when row index does not match selectedRowIndex', () => {
       component.selectedRowIndex.set(1);
-      const mockRowElement = { classList: { toggle: jest.fn() } };
+      const mockRowElement = { classList: { toggle: jest.fn(), add: jest.fn() } };
       component.onRowPrepared({
         rowType: 'data',
         rowIndex: 0,
         rowElement: mockRowElement,
+        data: { status: ComparisonProductStatus.Updated },
       } as unknown as RowPreparedEvent);
 
       expect(mockRowElement.classList.toggle).toHaveBeenCalledWith('row-selected', false);
+    });
+
+    it('should add critical-row class for Critical data rows', () => {
+      const mockRowElement = { classList: { toggle: jest.fn(), add: jest.fn() } };
+      component.onRowPrepared({
+        rowType: 'data',
+        rowIndex: 0,
+        rowElement: mockRowElement,
+        data: { status: ComparisonProductStatus.Critical },
+      } as unknown as RowPreparedEvent);
+
+      expect(mockRowElement.classList.toggle).toHaveBeenCalledWith('critical-row', true);
+    });
+
+    it('should not add critical-row class for non-Critical data rows', () => {
+      const mockRowElement = { classList: { toggle: jest.fn(), add: jest.fn() } };
+      component.onRowPrepared({
+        rowType: 'data',
+        rowIndex: 0,
+        rowElement: mockRowElement,
+        data: { status: ComparisonProductStatus.Updated },
+      } as unknown as RowPreparedEvent);
+
+      expect(mockRowElement.classList.toggle).toHaveBeenCalledWith('critical-row', false);
     });
   });
 
@@ -703,6 +882,24 @@ describe('MatchingComparisonStepComponent', () => {
           { column: 'fieldA', before: '', after: 'a1' },
           { column: 'fieldB', before: '', after: '' },
           { column: 'fieldC', before: 'existingValue', after: 'c1' },
+        ]);
+      });
+
+      it('should return all attributes for Critical rows', () => {
+        component.selectedRow.set({
+          status: ComparisonProductStatus.Critical,
+          changesCount: 0,
+          changedFields: new Set(),
+          beforeValues: {},
+          attributes: [
+            { name: 'GTIN', afterValue: '111', beforeValue: '', changed: false },
+            { name: 'fieldA', afterValue: 'A', beforeValue: '', changed: false },
+          ],
+        } as any);
+
+        expect(component.panelChangeRows()).toEqual([
+          { column: 'GTIN', before: '', after: '111' },
+          { column: 'fieldA', before: '', after: 'A' },
         ]);
       });
     });
@@ -1257,6 +1454,306 @@ describe('MatchingComparisonStepComponent', () => {
       fixture.detectChanges();
 
       expect(component.showChangedOnly()).toBe(false);
+    });
+  });
+
+  describe('onRowPrepared() — conflict-child-row', () => {
+    it('should toggle conflict-child-row on for rows with isConflictChild true', () => {
+      const mockRowElement = { classList: { toggle: jest.fn(), add: jest.fn() } };
+      component.onRowPrepared({
+        rowType: 'data',
+        rowIndex: 0,
+        rowElement: mockRowElement,
+        data: { status: ComparisonProductStatus.Critical, isConflictChild: true },
+      } as unknown as RowPreparedEvent);
+
+      expect(mockRowElement.classList.toggle).toHaveBeenCalledWith('conflict-child-row', true);
+    });
+
+    it('should toggle conflict-child-row off for rows with isConflictChild false', () => {
+      const mockRowElement = { classList: { toggle: jest.fn(), add: jest.fn() } };
+      component.onRowPrepared({
+        rowType: 'data',
+        rowIndex: 0,
+        rowElement: mockRowElement,
+        data: { status: ComparisonProductStatus.Critical, isConflictChild: false },
+      } as unknown as RowPreparedEvent);
+
+      expect(mockRowElement.classList.toggle).toHaveBeenCalledWith('conflict-child-row', false);
+    });
+  });
+
+  describe('toggleGroup() and isGroupExpanded()', () => {
+    let mockRefresh: jest.Mock;
+
+    beforeEach(() => {
+      mockRefresh = jest.fn();
+      Object.defineProperty(component, 'dataGrid', {
+        value: () => ({
+          instance: { repaintRows: mockRepaintRows, repaint: mockRepaint, refresh: mockRefresh },
+        }),
+        configurable: true,
+        writable: true,
+      });
+    });
+
+    it('should expand a group and call grid.refresh()', () => {
+      component.toggleGroup('group-1');
+
+      expect(component.isGroupExpanded('group-1')).toBe(true);
+      expect(mockRefresh).toHaveBeenCalled();
+    });
+
+    it('should collapse a previously expanded group', () => {
+      component.toggleGroup('group-1');
+      component.toggleGroup('group-1');
+
+      expect(component.isGroupExpanded('group-1')).toBe(false);
+    });
+
+    it('should do nothing when groupId is null', () => {
+      component.toggleGroup(null);
+
+      expect(mockRefresh).not.toHaveBeenCalled();
+    });
+
+    it('isGroupExpanded should return false for an unknown group', () => {
+      expect(component.isGroupExpanded('unknown')).toBe(false);
+    });
+
+    it('isGroupExpanded should return false when groupId is null', () => {
+      expect(component.isGroupExpanded(null)).toBe(false);
+    });
+
+    it('fast-path: dataSource.load returns currentPageRows without calling API', async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: groupedCriticalResponse });
+      await loadPromise;
+
+      component.expandedGroups.set(new Set(['conflict-group-1']));
+      (component as any).isExpandToggle = true;
+
+      const result = await component.dataSource.load({});
+
+      expect(mockFacade.loadComparisonResults).toHaveBeenCalledTimes(1);
+      expect((result as any).data).toHaveLength(3);
+    });
+  });
+
+  describe('currentPageRows', () => {
+    beforeEach(async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: groupedCriticalResponse });
+      await loadPromise;
+    });
+
+    it('should return deduped rows only when no group is expanded', () => {
+      expect(component.currentPageRows()).toHaveLength(1);
+    });
+
+    it('should inject conflict children after parent when group is expanded', () => {
+      component.expandedGroups.set(new Set(['conflict-group-1']));
+      const rows = component.currentPageRows();
+
+      expect(rows).toHaveLength(3);
+      expect(rows[0].isConflictChild).toBeFalsy();
+      expect(rows[1].isConflictChild).toBe(true);
+      expect(rows[2].isConflictChild).toBe(true);
+    });
+
+    it('should collapse children when group is removed from expandedGroups', () => {
+      component.expandedGroups.set(new Set(['conflict-group-1']));
+      component.expandedGroups.set(new Set());
+
+      expect(component.currentPageRows()).toHaveLength(1);
+    });
+
+    it('should reset expandedGroups to empty on a fresh dataSource load', async () => {
+      component.expandedGroups.set(new Set(['conflict-group-1']));
+
+      const loadPromise2 = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: groupedCriticalResponse });
+      await loadPromise2;
+
+      expect(component.expandedGroups().size).toBe(0);
+    });
+  });
+
+  describe('getAnomalyTooltipContent()', () => {
+    beforeEach(() => {
+      component.pkColumns.set([{ caption: 'GTIN', dataField: 'GTIN' }]);
+    });
+
+    it('should return TargetKeyConflict message for single PK', () => {
+      const row = { anomalies: ['TargetKeyConflict'], conflictRows: [] };
+      expect(component.getAnomalyTooltipContent(row as any)).toBe(
+        'Target key conflict. GTIN matches more than one EDMS record'
+      );
+    });
+
+    it('should return TargetKeyConflict message for multiple PKs', () => {
+      component.pkColumns.set([
+        { caption: 'GTIN', dataField: 'GTIN' },
+        { caption: 'SKU', dataField: 'SKU' },
+      ]);
+      const row = { anomalies: ['TargetKeyConflict'], conflictRows: [] };
+      expect(component.getAnomalyTooltipContent(row as any)).toBe(
+        'Target key conflict. PK combination: GTIN, SKU matches more than one EDMS record'
+      );
+    });
+
+    it('should use conflictRows.length as sibling count for single PK', () => {
+      const row = { anomalies: ['SourceKeyConflict'], conflictRows: [{}] };
+      expect(component.getAnomalyTooltipContent(row as any)).toBe(
+        'Source key conflict. 1 more record has the same PK: GTIN'
+      );
+    });
+
+    it('should use plural form for SourceKeyConflict with multiple siblings (single PK)', () => {
+      const row = { anomalies: ['SourceKeyConflict'], conflictRows: [{}, {}] };
+      expect(component.getAnomalyTooltipContent(row as any)).toBe(
+        'Source key conflict. 2 more records have the same PK: GTIN'
+      );
+    });
+
+    it('should use singular form for SourceKeyConflict with 1 sibling (multi PK)', () => {
+      component.pkColumns.set([
+        { caption: 'GTIN', dataField: 'GTIN' },
+        { caption: 'SKU', dataField: 'SKU' },
+      ]);
+      const row = { anomalies: ['SourceKeyConflict'], conflictRows: [{}] };
+      expect(component.getAnomalyTooltipContent(row as any)).toBe(
+        'Source key conflict. 1 more record has the same PK combination: GTIN, SKU'
+      );
+    });
+
+    it('should use plural form for SourceKeyConflict with multiple siblings (multi PK)', () => {
+      component.pkColumns.set([
+        { caption: 'GTIN', dataField: 'GTIN' },
+        { caption: 'SKU', dataField: 'SKU' },
+      ]);
+      const row = { anomalies: ['SourceKeyConflict'], conflictRows: [{}, {}] };
+      expect(component.getAnomalyTooltipContent(row as any)).toBe(
+        'Source key conflict. 2 more records have the same PK combination: GTIN, SKU'
+      );
+    });
+
+    it('should resolve sibling count from parent when row is a conflict child', async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: groupedCriticalResponse });
+      await loadPromise;
+
+      const parentRow = (component as any).cachedDeduped().find((r: any) => r.conflictGroupId === 'conflict-group-1')!;
+      const childRow = parentRow.conflictRows[0];
+
+      expect(component.getAnomalyTooltipContent(childRow)).toBe(
+        'Source key conflict. 2 more records have the same PK: GTIN'
+      );
+    });
+  });
+
+  describe('getAnomalyCount()', () => {
+    it('should return empty string when only one anomaly', () => {
+      expect(component.getAnomalyCount(['SourceKeyConflict'])).toBe('');
+    });
+
+    it('should return empty string when anomalies array is empty', () => {
+      expect(component.getAnomalyCount([])).toBe('');
+    });
+
+    it('should return label of additional anomalies when more than one', () => {
+      const result = component.getAnomalyCount(['SourceKeyConflict', 'TargetKeyConflict']);
+      expect(typeof result).toBe('string');
+      expect(result.length).toBeGreaterThan(0);
+    });
+
+    it('should return raw anomaly key when not in ComparisonAnomalyLabel', () => {
+      const result = component.getAnomalyCount(['SourceKeyConflict', 'UnknownAnomaly']);
+      expect(result).toContain('UnknownAnomaly');
+    });
+  });
+
+  describe('branch coverage — null/undefined guards', () => {
+    it('should handle null anomalies on product when loading', async () => {
+      const responseWithNullAnomalies: GetComparisonResultsResponse = {
+        ...singleUpdatedResponse,
+        products: {
+          ...singleUpdatedResponse.products,
+          items: [
+            {
+              ...singleUpdatedResponse.products.items![0],
+              anomalies: null as any,
+            },
+          ],
+          totalItems: 1,
+        },
+      };
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: responseWithNullAnomalies });
+      const result = await loadPromise;
+      expect((result as any).data[0].anomalies).toEqual([]);
+    });
+
+    it('should handle null summary in response', async () => {
+      const responseWithNullSummary: GetComparisonResultsResponse = {
+        ...singleUpdatedResponse,
+        summary: null as any,
+      };
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: responseWithNullSummary });
+      await loadPromise;
+      expect(component.criticalProducts()).toBe(0);
+    });
+
+    it('getAnomalyTooltipContent should handle null anomalies array', () => {
+      component.pkColumns.set([{ caption: 'GTIN', dataField: 'GTIN' }]);
+      const result = component.getAnomalyTooltipContent({ anomalies: null, conflictRows: [] } as any);
+      expect(typeof result).toBe('string');
+    });
+
+    it('getAnomalyTooltipContent should handle empty anomalies array', () => {
+      component.pkColumns.set([{ caption: 'GTIN', dataField: 'GTIN' }]);
+      const result = component.getAnomalyTooltipContent({ anomalies: [], conflictRows: [] } as any);
+      expect(typeof result).toBe('string');
+    });
+
+    it('getAnomalyTooltipContent should handle null conflictRows', () => {
+      component.pkColumns.set([{ caption: 'GTIN', dataField: 'GTIN' }]);
+      const result = component.getAnomalyTooltipContent({
+        anomalies: ['SourceKeyConflict'],
+        conflictRows: null,
+      } as any);
+      expect(typeof result).toBe('string');
+    });
+
+    it('dataSource.load should handle null skip option', async () => {
+      const loadPromise = component.dataSource.load({ skip: null as any, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+      expect(mockFacade.loadComparisonResults).toHaveBeenCalledWith('test-file-id', 1, 20, expect.any(String));
+    });
+  });
+
+  describe('getAnomalyTooltipContent() — isConflictChild edge cases', () => {
+    it('should use conflictRows length directly when isConflictChild is true but conflictGroupId is null', () => {
+      component.pkColumns.set([{ caption: 'GTIN', dataField: 'GTIN' }]);
+      const row = { anomalies: ['SourceKeyConflict'], conflictRows: [], isConflictChild: true, conflictGroupId: null };
+
+      const result = component.getAnomalyTooltipContent(row as any);
+      expect(typeof result).toBe('string');
+    });
+
+    it('should fall back to 0 siblings when parent header is not found in cachedDeduped', () => {
+      component.pkColumns.set([{ caption: 'GTIN', dataField: 'GTIN' }]);
+      const row = {
+        anomalies: ['SourceKeyConflict'],
+        conflictRows: [],
+        isConflictChild: true,
+        conflictGroupId: 'non-existent-group',
+      };
+
+      const result = component.getAnomalyTooltipContent(row as any);
+      expect(result).toContain('0');
     });
   });
 });

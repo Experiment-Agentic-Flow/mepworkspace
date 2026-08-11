@@ -1,5 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, ElementRef, HostListener, inject, signal, ViewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  HostListener,
+  inject,
+  signal,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import {
   AISymbol,
@@ -27,6 +37,7 @@ import { HighlightPipe } from './highlight.pipe';
     AiSymbolsMergeClassesPopupComponent,
   ],
   templateUrl: './ai-symbols-library.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ai-symbols-library.component.scss',
 })
 export class AISymbolsLibraryComponent {

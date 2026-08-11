@@ -16,7 +16,7 @@
  * Trimble Inc.
  */
 
-import { Component, HostBinding, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DataSharingService } from '../services/data-sharing.service';
 import { ErrorService } from '../services/error.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
@@ -36,6 +36,7 @@ import { ReleaseNotesComponent } from './components/release-notes/release-notes.
   selector: 'app-help',
   templateUrl: './help.component.html',
   styleUrls: ['./help.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class HelpComponent implements OnInit, OnDestroy {

@@ -1,4 +1,14 @@
-import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnDestroy, ElementRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ViewChild,
+  Input,
+  Output,
+  EventEmitter,
+  OnDestroy,
+  ElementRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CosttypesFacade } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { FormatDatePipe, JsonPatch } from '@hcworkspace/ecui/utils-common';
@@ -26,6 +36,7 @@ import { NgClass } from '@angular/common';
   selector: 'twineworkspace-cost-type-row',
   templateUrl: './cost-type-row.component.html',
   styleUrls: ['./cost-type-row.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, NgClass, TextInputComponent, MoreMenuComponent, BsSimpleModalComponent, FormatDatePipe],
 })
 export class CostTypeRowComponent implements OnInit, OnDestroy {

@@ -40,6 +40,11 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   comparisonResults: GetComparisonResultsResponse | null;
   calculationChanges: CalculationChangesResponse | null;
   users: User[];
+  formulaValidation: {
+    isValidating: boolean;
+    isValid: boolean;
+    errorMessage: string | null;
+  };
 }
 
 export interface FileProcessingPartialState {
@@ -69,6 +74,11 @@ export const initialFileProcessingState: FileProcessingState = fileProcessingAda
   comparisonResults: null,
   calculationChanges: null,
   users: [],
+  formulaValidation: {
+    isValidating: false,
+    isValid: false,
+    errorMessage: null,
+  },
 });
 
 const reducer = createReducer(
@@ -341,6 +351,39 @@ const reducer = createReducer(
     users: [],
     error,
   })),
+
+  on(FileProcessingActions.validateFormula, (state) => ({
+    ...state,
+    formulaValidation: {
+      isValidating: true,
+      isValid: false,
+      errorMessage: null,
+    },
+  })),
+  on(FileProcessingActions.validateFormulaSuccess, (state, { isValid, errorMessage }) => ({
+    ...state,
+    formulaValidation: {
+      isValidating: false,
+      isValid,
+      errorMessage,
+    },
+  })),
+  on(FileProcessingActions.validateFormulaFailure, (state, { error }) => ({
+    ...state,
+    formulaValidation: {
+      isValidating: false,
+      isValid: false,
+      errorMessage: error,
+    },
+  })),
+  on(FileProcessingActions.resetFormulaValidation, (state) => ({
+    ...state,
+    formulaValidation: {
+      isValidating: false,
+      isValid: false,
+      errorMessage: null,
+    },
+  }))
 );
 
 export function fileProcessingReducer(state: FileProcessingState | undefined, action: Action) {

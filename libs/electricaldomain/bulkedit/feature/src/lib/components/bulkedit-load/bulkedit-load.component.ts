@@ -1,5 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  viewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -10,6 +19,7 @@ import {
   BulkEditFilterProviderService,
   BulkEditGridOptions,
   DisplayableViewLoad,
+  NumberValidation,
   ViewLoadPatch,
 } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
@@ -60,6 +70,7 @@ import { showToast } from '../common/helper';
   selector: 'ed-bulkedit-load',
   imports: [CommonModule, BulkEditGridComponent, TranslocoDirective],
   templateUrl: './bulkedit-load.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./bulkedit-load.component.scss'],
 })
 export class BulkEditLoadComponent implements OnInit, OnDestroy {
@@ -80,6 +91,9 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
 
   private extraColumnsSignal = this.bulkEditFacade.extraColumnsSignal;
   private extraColumnsValuesSignal = this.bulkEditFacade.extraColumnsValuesSignal;
+  private readonly interactiveDesignCurrentRowId = signal<string | null>(null);
+  private readonly hasGridValidationErrors = signal(false);
+  private readonly hasCalculatedValidationErrors = signal(false);
 
   private readonly bulkEditFilterSignal = signal<string[] | undefined>(undefined);
 
@@ -228,6 +242,8 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         connectionTypeDisplay: displayable.connectionTypeDisplayName ?? '',
 
         designCurrent: getDesignCurrentValue(load.loading?.current, displayable.displayableLoading),
+        designCurrentIsCalculated: displayable.displayableLoading?.currentIsCalculated ?? true,
+        designCurrentValidationInteractive: this.interactiveDesignCurrentRowId() === (load.id ?? ''),
         designCurrentValidation: displayable.displayableLoading?.currentValidation ?? null,
         truePower: getTruePowerDisplayValue(displayable.displayableTruePower, this.columnStrings.notApplicable),
         truePowerAvailable: displayable.displayableTruePower?.available ?? false,
@@ -302,6 +318,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     },
     onEditorPreparing: (event: EditorPreparingEvent) => this.onEditorPreparing(event),
     onRowClick: (event: any) => this.onRowClick(event),
+    onCellClick: (event: any) => this.onCellClick(event),
     onEditingStart: (event: any) => this.onEditingStart(event),
     onRowUpdating: (event: any) => this.onRowUpdating(event),
     onSelectionChanged: (event: any) => this.onSelectionChanged(event),
@@ -371,7 +388,8 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
       getDesignCurrentColumn(
         this.columnStrings.designCurrent,
         this.tooltips.designCurrentTooltip,
-        this.translocoService
+        this.translocoService,
+        (rowId) => this.interactiveDesignCurrentRowId() === (rowId != null ? String(rowId) : null)
       ),
       getTruePowerColumn(this.columnStrings.truePower, this.translocoService),
       getPowerFactorColumn(this.columnStrings.powerFactor, this.translocoService),
@@ -464,7 +482,10 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
         filter(([prev, curr]) => prev === true && curr === false),
         takeUntilDestroyed()
       )
-      .subscribe(() => this.bulkEditGrid()?.repaint());
+      .subscribe(() => {
+        this.syncCalculatedValidationErrors();
+        this.bulkEditGrid()?.repaint();
+      });
   }
 
   ngOnInit(): void {
@@ -559,6 +580,21 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Keeps calculated design-current validation interactive only while that cell is explicitly targeted.
+   * This matches the standalone flow where users can recover by editing True Power or Power Factor.
+   */
+  private onCellClick(event: any): void {
+    if (event.rowType !== 'data' || !event.data?.id) {
+      this.interactiveDesignCurrentRowId.set(null);
+      return;
+    }
+
+    const shouldValidateDesignCurrentInteractively = event.column?.dataField === LOAD_COLUMNS.designCurrent;
+
+    this.interactiveDesignCurrentRowId.set(shouldValidateDesignCurrentInteractively ? String(event.data.id) : null);
+  }
+
+  /**
    * Dynamically sets the dropdown dataSource for the combobox columns
    * when the editor is about to open. This ensures the lookup reflects
    * the options fetched for the specific row being edited.
@@ -624,6 +660,13 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
    */
   private onCellPrepared(event: any): void {
     if (event.rowType !== 'data' || !event.data) return;
+
+    if (
+      event.column?.dataField === LOAD_COLUMNS.designCurrent &&
+      this.hasCalculatedDesignCurrentValidationError(event.data)
+    ) {
+      event.cellElement.classList.add('bulkedit-invalid-cell');
+    }
 
     // Apply readonly styling to cells
     if (
@@ -1045,6 +1088,54 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
     return JSON.stringify(relevantFields);
   }
 
+  private syncCalculatedValidationErrors(): void {
+    const hasCalculatedValidationErrors = this.gridDataSource().some((row) =>
+      this.hasCalculatedDesignCurrentValidationError(row)
+    );
+
+    this.hasCalculatedValidationErrors.set(hasCalculatedValidationErrors);
+    this.publishValidationErrors();
+  }
+
+  private publishValidationErrors(): void {
+    this.bulkEditFacade.setValidationErrors(this.hasGridValidationErrors() || this.hasCalculatedValidationErrors());
+  }
+
+  private hasCalculatedDesignCurrentValidationError(rowData: Record<string, any>): boolean {
+    const validation = rowData['designCurrentValidation'] as NumberValidation | null | undefined;
+    if (!validation) return false;
+
+    const value = rowData['designCurrent'];
+    if (value == null || value === '') return false;
+
+    const numericValue = Number(value);
+    if (Number.isNaN(numericValue)) return true;
+
+    if (validation.mustBeInteger && !Number.isInteger(numericValue)) {
+      return true;
+    }
+
+    if (validation.minValue != null) {
+      const minValid = validation.minValueInclusive
+        ? numericValue >= validation.minValue
+        : numericValue > validation.minValue;
+      if (!minValid) {
+        return true;
+      }
+    }
+
+    if (validation.maxValue != null) {
+      const maxValid = validation.maxValueInclusive
+        ? numericValue <= validation.maxValue
+        : numericValue < validation.maxValue;
+      if (!maxValid) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   //
   // CustomStores
   //
@@ -1117,6 +1208,7 @@ export class BulkEditLoadComponent implements OnInit, OnDestroy {
    * Callback function that is called whenever validation errors change in the grid.
    */
   onValidationErrorsChanged(hasErrors: boolean): void {
-    this.bulkEditFacade.setValidationErrors(hasErrors);
+    this.hasGridValidationErrors.set(hasErrors);
+    this.publishValidationErrors();
   }
 }

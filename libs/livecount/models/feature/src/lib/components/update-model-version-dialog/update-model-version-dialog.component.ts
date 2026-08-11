@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { DxPopupModule } from 'devextreme-angular';
 import { TranslocoModule } from '@jsverse/transloco';
 import { Model3D } from '@hcworkspace/livecount/models/model';
@@ -7,6 +7,7 @@ import { Model3D } from '@hcworkspace/livecount/models/model';
   selector: 'mep-update-model-version-dialog',
   templateUrl: './update-model-version-dialog.component.html',
   styleUrls: ['./update-model-version-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [DxPopupModule, TranslocoModule],
 })
 export class UpdateModelVersionDialogComponent {

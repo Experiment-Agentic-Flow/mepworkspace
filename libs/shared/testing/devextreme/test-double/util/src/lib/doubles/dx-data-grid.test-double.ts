@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Input, Output, forwardRef } from '@angular/core';
+import { Component, EventEmitter, Input, Output, forwardRef, ChangeDetectionStrategy } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 
 @Component({
@@ -14,6 +14,8 @@ import { DxDataGridComponent } from 'devextreme-angular';
       useExisting: forwardRef(() => DxDataGridTestDoubleComponent),
     },
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxDataGridTestDoubleComponent {
@@ -100,6 +102,8 @@ export class DxDataGridTestDoubleComponent {
 @Component({
   selector: 'dxo-header-filter',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoHeaderFilterTestDoubleComponent {
@@ -110,6 +114,8 @@ export class DxoHeaderFilterTestDoubleComponent {
 @Component({
   selector: 'dxo-load-panel',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoLoadPanelTestDoubleComponent {
@@ -120,6 +126,8 @@ export class DxoLoadPanelTestDoubleComponent {
 @Component({
   selector: 'dxo-pager',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoPagerTestDoubleComponent {
@@ -132,6 +140,8 @@ export class DxoPagerTestDoubleComponent {
 @Component({
   selector: 'dxo-search-panel',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoSearchPanelTestDoubleComponent {
@@ -143,6 +153,8 @@ export class DxoSearchPanelTestDoubleComponent {
 @Component({
   selector: 'dxo-filter-panel',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoFilterPanelTestDoubleComponent {
@@ -153,6 +165,8 @@ export class DxoFilterPanelTestDoubleComponent {
 @Component({
   selector: 'dxo-filter-row',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoFilterRowTestDoubleComponent {
@@ -163,6 +177,8 @@ export class DxoFilterRowTestDoubleComponent {
 @Component({
   selector: 'dxo-paging',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoPagingTestDoubleComponent {
@@ -174,6 +190,8 @@ export class DxoPagingTestDoubleComponent {
 @Component({
   selector: 'dxo-editing',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoEditingTestDoubleComponent {
@@ -188,6 +206,8 @@ export class DxoEditingTestDoubleComponent {
 @Component({
   selector: 'dxo-texts',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoTextsTestDoubleComponent {
@@ -197,6 +217,8 @@ export class DxoTextsTestDoubleComponent {
 @Component({
   selector: 'dxo-selection',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoSelectionTestDoubleComponent {
@@ -207,6 +229,8 @@ export class DxoSelectionTestDoubleComponent {
 @Component({
   selector: 'dxo-column-chooser',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoColumnChooserTestDoubleComponent {
@@ -217,6 +241,8 @@ export class DxoColumnChooserTestDoubleComponent {
 @Component({
   selector: 'dxo-export',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoExportTestDoubleComponent {
@@ -229,6 +255,8 @@ export class DxoExportTestDoubleComponent {
 @Component({
   selector: 'dxo-grouping',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoGroupingTestDoubleComponent {
@@ -241,6 +269,8 @@ export class DxoGroupingTestDoubleComponent {
 @Component({
   selector: 'dxo-group-panel',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoGroupPanelTestDoubleComponent {
@@ -250,6 +280,8 @@ export class DxoGroupPanelTestDoubleComponent {
 @Component({
   selector: 'dxo-summary',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoSummaryTestDoubleComponent {
@@ -259,6 +291,8 @@ export class DxoSummaryTestDoubleComponent {
 @Component({
   selector: 'dxi-group-item',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxiGroupItemTestDoubleComponent {
@@ -274,6 +308,8 @@ export class DxiGroupItemTestDoubleComponent {
 @Component({
   selector: 'dxi-sort-by-group-summary-info',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxiSortByGroupSummaryInfoTestDoubleComponent {
@@ -285,6 +321,8 @@ export class DxiSortByGroupSummaryInfoTestDoubleComponent {
 @Component({
   selector: 'dxi-data-grid-column',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxiDataGridColumnTestDoubleComponent {
@@ -304,6 +342,8 @@ export class DxiDataGridColumnTestDoubleComponent {
 @Component({
   selector: 'dxi-data-grid-validation-rule',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxiDataGridValidationRuleTestDoubleComponent {
@@ -314,6 +354,8 @@ export class DxiDataGridValidationRuleTestDoubleComponent {
 @Component({
   selector: 'dxo-format',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoFormatTestDoubleComponent {
@@ -324,6 +366,8 @@ export class DxoFormatTestDoubleComponent {
 @Component({
   selector: 'dxo-scrolling',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoScrollingTestDoubleComponent {
@@ -335,6 +379,8 @@ export class DxoScrollingTestDoubleComponent {
 @Component({
   selector: 'dxo-sorting',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoSortingTestDoubleComponent {
@@ -345,6 +391,8 @@ export class DxoSortingTestDoubleComponent {
 @Component({
   selector: 'dxo-data-grid-editing',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoDataGridEditingTestDoubleComponent {
@@ -355,6 +403,8 @@ export class DxoDataGridEditingTestDoubleComponent {
 @Component({
   selector: 'dxo-data-grid-filter-row',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoDataGridFilterRowTestDoubleComponent {
@@ -365,6 +415,8 @@ export class DxoDataGridFilterRowTestDoubleComponent {
 @Component({
   selector: 'dxo-data-grid-scrolling',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoDataGridScrollingTestDoubleComponent {}
@@ -372,6 +424,8 @@ export class DxoDataGridScrollingTestDoubleComponent {}
 @Component({
   selector: 'dxo-data-grid-load-panel',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoDataGridLoadPanelTestDoubleComponent {
@@ -381,6 +435,8 @@ export class DxoDataGridLoadPanelTestDoubleComponent {
 @Component({
   selector: 'dxo-data-grid-texts',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoDataGridTextsTestDoubleComponent {}
@@ -388,6 +444,8 @@ export class DxoDataGridTextsTestDoubleComponent {}
 @Component({
   selector: 'dxo-data-grid-format',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoDataGridFormatTestDoubleComponent {
@@ -397,6 +455,8 @@ export class DxoDataGridFormatTestDoubleComponent {
 @Component({
   selector: 'dxo-data-grid-lookup',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoDataGridLookupTestDoubleComponent {
@@ -406,6 +466,8 @@ export class DxoDataGridLookupTestDoubleComponent {
 @Component({
   selector: 'dxo-state-storing',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DxoStateStoringTestDoubleComponent {

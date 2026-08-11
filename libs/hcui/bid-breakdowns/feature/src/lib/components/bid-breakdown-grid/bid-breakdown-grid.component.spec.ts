@@ -105,6 +105,17 @@ describe('BidBreakdownGridComponent', () => {
       markupCost: 0,
       totalCost: 0,
       quantity: 5,
+      totalPerQty: 15,
+      materialPerQty: 16,
+      totalLaborPerQty: 17,
+      equipmentPerQty: 18,
+      generalExpensesPerQty: 19,
+      subContractorsPerQty: 20,
+      quotesPerQty: 21,
+      overheadPerQty: 22,
+      markupPerQty: 23,
+      adjustmentsPerQty: 24,
+      laborFactPerQty: 25,
     },
     {
       description: 'Test Item 2',
@@ -127,8 +138,56 @@ describe('BidBreakdownGridComponent', () => {
       markupCost: 0,
       totalCost: 0,
       quantity: 10,
+      totalPerQty: 26,
+      materialPerQty: 27,
+      totalLaborPerQty: 28,
+      equipmentPerQty: 29,
+      generalExpensesPerQty: 30,
+      subContractorsPerQty: 31,
+      quotesPerQty: 32,
+      overheadPerQty: 33,
+      markupPerQty: 34,
+      adjustmentsPerQty: 35,
+      laborFactPerQty: 36,
     },
   ];
+
+  /** Builds the expected mapped view for a source BidBreakdown; mirrors the shape produced by the component. */
+  const expectedView = (source: BidBreakdown, overrides: Partial<BidBreakdownView> = {}): BidBreakdownView => ({
+    id: source.id,
+    parentId: source.parentId ?? null,
+    description: source.description as string,
+    totalCost: source.totalCost,
+    totalPerQty: source.totalPerQty,
+    quantity: source.quantity,
+    materialCost: source.materialCost,
+    totalLaborHrs: source.totalLaborHrs,
+    totalLaborCost: source.totalLaborCost,
+    laborCost: source.laborCost,
+    laborHrs: source.laborHrs,
+    laborFactCost: source.laborFactCost,
+    laborFactHrs: source.laborFactHrs,
+    indLaborCost: source.indLaborCost,
+    indLaborHrs: source.indLaborHrs,
+    equipmentCost: source.equipmentCost,
+    generalExpensesCost: source.generalExpensesCost,
+    subContractorsCost: source.subContractorsCost,
+    quotesCost: source.quotesCost,
+    adjustmentsCost: source.adjustmentsCost,
+    overheadCost: source.overheadCost,
+    markupCost: source.markupCost,
+    materialPerQty: source.materialPerQty,
+    totalLaborPerQty: source.totalLaborPerQty,
+    equipmentPerQty: source.equipmentPerQty,
+    generalExpensesPerQty: source.generalExpensesPerQty,
+    subContractorsPerQty: source.subContractorsPerQty,
+    quotesPerQty: source.quotesPerQty,
+    overheadPerQty: source.overheadPerQty,
+    markupPerQty: source.markupPerQty,
+    adjustmentsPerQty: source.adjustmentsPerQty,
+    laborFactPerQty: source.laborFactPerQty,
+    ...overrides,
+  });
 
   const createMockGrid = () => {
     const state = jest.fn();
@@ -148,6 +207,36 @@ describe('BidBreakdownGridComponent', () => {
       configurable: true,
     });
   };
+
+  /** Creates a minimal DevExtreme grid-instance mock exposing getVisibleColumns. */
+  const createGridInstanceMock = (columns: unknown[]) => ({
+    getVisibleColumns: jest.fn(() => columns),
+  });
+
+  type ContentReadyEvent = Parameters<NonNullable<MEPGridOptions['onContentReady']>>[0];
+  type OptionChangedEvent = Parameters<NonNullable<MEPGridOptions['onOptionChanged']>>[0];
+  type RowPreparedEvent = Parameters<NonNullable<MEPGridOptions['onRowPrepared']>>[0];
+  type RowExpandedEvent = Parameters<NonNullable<MEPGridOptions['onRowExpanded']>>[0];
+  type RowCollapsedEvent = Parameters<NonNullable<MEPGridOptions['onRowCollapsed']>>[0];
+
+  const triggerContentReady = (gridInstance: unknown): void =>
+    component.gridOptions.onContentReady!({ component: gridInstance } as unknown as ContentReadyEvent);
+
+  const triggerOptionChanged = (event: {
+    name?: string;
+    fullName?: string;
+    value?: unknown;
+    component?: unknown;
+  }): void => component.gridOptions.onOptionChanged!(event as unknown as OptionChangedEvent);
+
+  const triggerRowPrepared = (event: { rowType: string; data: { id?: string }; rowElement: unknown }): void =>
+    component.gridOptions.onRowPrepared!(event as unknown as RowPreparedEvent);
+
+  const triggerRowExpanded = (event: unknown): void =>
+    component.gridOptions.onRowExpanded!(event as unknown as RowExpandedEvent);
+
+  const triggerRowCollapsed = (event: unknown): void =>
+    component.gridOptions.onRowCollapsed!(event as unknown as RowCollapsedEvent);
 
   beforeEach(async () => {
     selectedViewSignal = signal<View | null>(null);
@@ -253,68 +342,8 @@ describe('BidBreakdownGridComponent', () => {
       component.ngOnInit();
 
       const expectedDataSource = [
-        {
-          description: 'Test Item 1',
-          totalCost: 0,
-          totalPerQty: 0,
-          quantity: 5,
-          materialCost: 100,
-          totalLaborHrs: 2.5,
-          totalLaborCost: 100,
-          laborCost: 50,
-          laborHrs: 2.5,
-          laborFactCost: 0,
-          laborFactHrs: 0,
-          indLaborCost: 0,
-          indLaborHrs: 0,
-          equipmentCost: 0,
-          generalExpensesCost: 0,
-          subContractorsCost: 0,
-          quotesCost: 0,
-          adjustmentsCost: 0,
-          overheadCost: 0,
-          markupCost: 0,
-          materialPerQty: 0,
-          totalLaborPerQty: 0,
-          equipmentPerQty: 0,
-          genExpPerQty: 0,
-          subcontractorsPerQty: 0,
-          quotesPerQty: 0,
-          overheadPerQty: 0,
-          markupPerQty: 0,
-          adjustmentsPerQty: 0,
-        },
-        {
-          description: 'Test Item 2',
-          totalCost: 0,
-          totalPerQty: 0,
-          quantity: 10,
-          materialCost: 200,
-          totalLaborHrs: 3.75,
-          totalLaborCost: 150,
-          laborCost: 75,
-          laborHrs: 3.75,
-          laborFactCost: 0,
-          laborFactHrs: 0,
-          indLaborCost: 0,
-          indLaborHrs: 0,
-          equipmentCost: 0,
-          generalExpensesCost: 0,
-          subContractorsCost: 0,
-          quotesCost: 0,
-          adjustmentsCost: 0,
-          overheadCost: 0,
-          markupCost: 0,
-          materialPerQty: 0,
-          totalLaborPerQty: 0,
-          equipmentPerQty: 0,
-          genExpPerQty: 0,
-          subcontractorsPerQty: 0,
-          quotesPerQty: 0,
-          overheadPerQty: 0,
-          markupPerQty: 0,
-          adjustmentsPerQty: 0,
-        },
+        expectedView(mockBidBreakdownData[0]),
+        expectedView(mockBidBreakdownData[1]),
       ] as BidBreakdownView[];
 
       expect(component.gridOptions).toBeDefined();
@@ -353,6 +382,17 @@ describe('BidBreakdownGridComponent', () => {
           markupCost: 0,
           totalCost: 0,
           quantity: 3,
+          totalPerQty: 40,
+          materialPerQty: 41,
+          totalLaborPerQty: 42,
+          equipmentPerQty: 43,
+          generalExpensesPerQty: 44,
+          subContractorsPerQty: 45,
+          quotesPerQty: 46,
+          overheadPerQty: 47,
+          markupPerQty: 48,
+          adjustmentsPerQty: 49,
+          laborFactPerQty: 50,
         },
         {
           description: '',
@@ -375,6 +415,17 @@ describe('BidBreakdownGridComponent', () => {
           markupCost: 0,
           totalCost: 0,
           quantity: 7,
+          totalPerQty: 51,
+          materialPerQty: 52,
+          totalLaborPerQty: 53,
+          equipmentPerQty: 54,
+          generalExpensesPerQty: 55,
+          subContractorsPerQty: 56,
+          quotesPerQty: 57,
+          overheadPerQty: 58,
+          markupPerQty: 59,
+          adjustmentsPerQty: 60,
+          laborFactPerQty: 61,
         },
       ] as BidBreakdown[];
       fixture.componentRef.setInput('bidBreakdowns', mockData);
@@ -382,68 +433,8 @@ describe('BidBreakdownGridComponent', () => {
       component.ngOnInit();
 
       const expectedDataSource = [
-        {
-          description: 'bidBreakdownFeature.bidBreakdownGrid.noSystem',
-          totalCost: 0,
-          totalPerQty: 0,
-          quantity: 3,
-          materialCost: 10,
-          totalLaborHrs: 1,
-          totalLaborCost: 5,
-          laborCost: 5,
-          laborHrs: 1,
-          laborFactCost: 40,
-          laborFactHrs: 40,
-          indLaborCost: 50,
-          indLaborHrs: 50,
-          equipmentCost: 0,
-          generalExpensesCost: 0,
-          subContractorsCost: 0,
-          quotesCost: 0,
-          adjustmentsCost: 0,
-          overheadCost: 0,
-          markupCost: 0,
-          materialPerQty: 0,
-          totalLaborPerQty: 0,
-          equipmentPerQty: 0,
-          genExpPerQty: 0,
-          subcontractorsPerQty: 0,
-          quotesPerQty: 0,
-          overheadPerQty: 0,
-          markupPerQty: 0,
-          adjustmentsPerQty: 0,
-        },
-        {
-          description: 'bidBreakdownFeature.bidBreakdownGrid.noSystem',
-          totalCost: 0,
-          totalPerQty: 0,
-          quantity: 7,
-          materialCost: 20,
-          totalLaborHrs: 2,
-          totalLaborCost: 10,
-          laborCost: 10,
-          laborHrs: 2,
-          laborFactCost: 400,
-          laborFactHrs: 400,
-          indLaborCost: 500,
-          indLaborHrs: 500,
-          equipmentCost: 0,
-          generalExpensesCost: 0,
-          subContractorsCost: 0,
-          quotesCost: 0,
-          adjustmentsCost: 0,
-          overheadCost: 0,
-          markupCost: 0,
-          materialPerQty: 0,
-          totalLaborPerQty: 0,
-          equipmentPerQty: 0,
-          genExpPerQty: 0,
-          subcontractorsPerQty: 0,
-          quotesPerQty: 0,
-          overheadPerQty: 0,
-          markupPerQty: 0,
-          adjustmentsPerQty: 0,
-        },
+        expectedView(mockData[0], { description: 'bidBreakdownFeature.bidBreakdownGrid.noSystem' }),
+        expectedView(mockData[1], { description: 'bidBreakdownFeature.bidBreakdownGrid.noSystem' }),
       ] as BidBreakdownView[];
 
       expect(component.gridOptions).toBeDefined();
@@ -471,6 +462,24 @@ describe('BidBreakdownGridComponent', () => {
         expect.any(Function),
         expect.any(Function)
       );
+    });
+
+    it('should build the full hierarchy but only show top-level (parentId === null) rows in the datasource', () => {
+      const hierarchicalData: BidBreakdown[] = [
+        { ...mockBidBreakdownData[0], id: 'parent-1', parentId: null },
+        { ...mockBidBreakdownData[1], id: 'child-1', parentId: 'parent-1' },
+      ];
+      fixture.componentRef.setInput('bidBreakdowns', hierarchicalData);
+
+      component.ngOnInit();
+
+      expect(component.allHierarchyData).toEqual([
+        expectedView(hierarchicalData[0], { id: 'parent-1', parentId: null }),
+        expectedView(hierarchicalData[1], { id: 'child-1', parentId: 'parent-1' }),
+      ]);
+      expect(component.gridOptions.dataSource).toEqual([
+        expectedView(hierarchicalData[0], { id: 'parent-1', parentId: null }),
+      ]);
     });
 
     [
@@ -506,68 +515,8 @@ describe('BidBreakdownGridComponent', () => {
       fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
       component.ngOnInit();
       const expectedDataSource = [
-        {
-          description: 'Test Item 1',
-          totalCost: 0,
-          totalPerQty: 0,
-          quantity: 5,
-          materialCost: 100,
-          totalLaborHrs: 2.5,
-          totalLaborCost: 100,
-          laborCost: 50,
-          laborHrs: 2.5,
-          laborFactCost: 0,
-          laborFactHrs: 0,
-          indLaborCost: 0,
-          indLaborHrs: 0,
-          equipmentCost: 0,
-          generalExpensesCost: 0,
-          subContractorsCost: 0,
-          quotesCost: 0,
-          adjustmentsCost: 0,
-          overheadCost: 0,
-          markupCost: 0,
-          materialPerQty: 0,
-          totalLaborPerQty: 0,
-          equipmentPerQty: 0,
-          genExpPerQty: 0,
-          subcontractorsPerQty: 0,
-          quotesPerQty: 0,
-          overheadPerQty: 0,
-          markupPerQty: 0,
-          adjustmentsPerQty: 0,
-        },
-        {
-          description: 'Test Item 2',
-          totalCost: 0,
-          totalPerQty: 0,
-          quantity: 10,
-          materialCost: 200,
-          totalLaborHrs: 3.75,
-          totalLaborCost: 150,
-          laborCost: 75,
-          laborHrs: 3.75,
-          laborFactCost: 0,
-          laborFactHrs: 0,
-          indLaborCost: 0,
-          indLaborHrs: 0,
-          equipmentCost: 0,
-          generalExpensesCost: 0,
-          subContractorsCost: 0,
-          quotesCost: 0,
-          adjustmentsCost: 0,
-          overheadCost: 0,
-          markupCost: 0,
-          materialPerQty: 0,
-          totalLaborPerQty: 0,
-          equipmentPerQty: 0,
-          genExpPerQty: 0,
-          subcontractorsPerQty: 0,
-          quotesPerQty: 0,
-          overheadPerQty: 0,
-          markupPerQty: 0,
-          adjustmentsPerQty: 0,
-        },
+        expectedView(mockBidBreakdownData[0]),
+        expectedView(mockBidBreakdownData[1]),
       ] as BidBreakdownView[];
       expect(component.gridOptions.dataSource).toEqual(expectedDataSource);
 
@@ -593,45 +542,23 @@ describe('BidBreakdownGridComponent', () => {
           markupCost: 0,
           totalCost: 0,
           quantity: 15,
+          totalPerQty: 65,
+          materialPerQty: 66,
+          totalLaborPerQty: 67,
+          equipmentPerQty: 68,
+          generalExpensesPerQty: 69,
+          subContractorsPerQty: 70,
+          quotesPerQty: 71,
+          overheadPerQty: 72,
+          markupPerQty: 73,
+          adjustmentsPerQty: 74,
+          laborFactPerQty: 75,
         },
       ];
-      const newExpectedDataSource = [
-        {
-          description: 'Test Item 3',
-          totalCost: 0,
-          totalPerQty: 0,
-          quantity: 15,
-          materialCost: 200,
-          totalLaborHrs: 5,
-          totalLaborCost: 100,
-          laborCost: 100,
-          laborHrs: 5,
-          laborFactCost: 0,
-          laborFactHrs: 0,
-          indLaborCost: 0,
-          indLaborHrs: 0,
-          equipmentCost: 0,
-          generalExpensesCost: 0,
-          subContractorsCost: 0,
-          quotesCost: 0,
-          adjustmentsCost: 0,
-          overheadCost: 0,
-          markupCost: 0,
-          materialPerQty: 0,
-          totalLaborPerQty: 0,
-          equipmentPerQty: 0,
-          genExpPerQty: 0,
-          subcontractorsPerQty: 0,
-          quotesPerQty: 0,
-          overheadPerQty: 0,
-          markupPerQty: 0,
-          adjustmentsPerQty: 0,
-        },
-      ] as BidBreakdownView[];
       fixture.componentRef.setInput('bidBreakdowns', newData);
       component.ngOnInit();
 
-      expect(component.gridOptions.dataSource).toEqual(newExpectedDataSource);
+      expect(component.gridOptions.dataSource).toEqual([expectedView(newData[0])]);
     });
 
     it('should call getAllGridViews when application settings group exists', () => {
@@ -666,68 +593,8 @@ describe('BidBreakdownGridComponent', () => {
       fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
       component.ngOnInit();
       const expectedDataSource = [
-        {
-          description: 'Test Item 1',
-          totalCost: 0,
-          totalPerQty: 0,
-          quantity: 5,
-          materialCost: 100,
-          totalLaborHrs: 2.5,
-          totalLaborCost: 100,
-          laborCost: 50,
-          laborHrs: 2.5,
-          laborFactCost: 0,
-          laborFactHrs: 0,
-          indLaborCost: 0,
-          indLaborHrs: 0,
-          equipmentCost: 0,
-          generalExpensesCost: 0,
-          subContractorsCost: 0,
-          quotesCost: 0,
-          adjustmentsCost: 0,
-          overheadCost: 0,
-          markupCost: 0,
-          materialPerQty: 0,
-          totalLaborPerQty: 0,
-          equipmentPerQty: 0,
-          genExpPerQty: 0,
-          subcontractorsPerQty: 0,
-          quotesPerQty: 0,
-          overheadPerQty: 0,
-          markupPerQty: 0,
-          adjustmentsPerQty: 0,
-        },
-        {
-          description: 'Test Item 2',
-          totalCost: 0,
-          totalPerQty: 0,
-          quantity: 10,
-          materialCost: 200,
-          totalLaborHrs: 3.75,
-          totalLaborCost: 150,
-          laborCost: 75,
-          laborHrs: 3.75,
-          laborFactCost: 0,
-          laborFactHrs: 0,
-          indLaborCost: 0,
-          indLaborHrs: 0,
-          equipmentCost: 0,
-          generalExpensesCost: 0,
-          subContractorsCost: 0,
-          quotesCost: 0,
-          adjustmentsCost: 0,
-          overheadCost: 0,
-          markupCost: 0,
-          materialPerQty: 0,
-          totalLaborPerQty: 0,
-          equipmentPerQty: 0,
-          genExpPerQty: 0,
-          subcontractorsPerQty: 0,
-          quotesPerQty: 0,
-          overheadPerQty: 0,
-          markupPerQty: 0,
-          adjustmentsPerQty: 0,
-        },
+        expectedView(mockBidBreakdownData[0]),
+        expectedView(mockBidBreakdownData[1]),
       ] as BidBreakdownView[];
       expect(component.gridOptions.dataSource).toEqual(expectedDataSource);
       expect(component.gridOptions.stateStoring?.enabled).toBe(true);
@@ -796,22 +663,74 @@ describe('BidBreakdownGridComponent', () => {
       selectedViewSignal.set({ id: 'v1', name: 'View', gridConfig: {} });
       fixture.detectChanges(); // triggers applyViewToGrid → isApplyingView = true
 
-      (component.gridOptions as any).onContentReady(); // resets isApplyingView to false
+      triggerContentReady(createGridInstanceMock([])); // resets isApplyingView to false
 
       // Verify: onOptionChanged with 'columns' now triggers setGridEdited(true) since isApplyingView is false
       jest.clearAllMocks();
-      (component.gridOptions as any).onOptionChanged({ name: 'columns' });
+      triggerOptionChanged({ name: 'columns' });
       expect(mockGridViewsApi.setGridEdited).toHaveBeenCalledWith(true);
     });
 
+    it('should snapshot column widths, order and sort into gridLayoutSettings on first onContentReady', () => {
+      const gridInstance = createGridInstanceMock([
+        { dataField: 'description', visibleWidth: 120, visibleIndex: 0, sortOrder: 'asc', sortIndex: 0 },
+        { dataField: 'materialCost', width: 80, visibleIndex: 1 },
+        { dataField: undefined, width: 999, visibleIndex: 2 },
+      ]);
+
+      triggerContentReady(gridInstance);
+
+      expect(component.gridLayoutSettings()).toEqual({
+        columnWidths: [
+          { dataField: 'description', width: 120 },
+          { dataField: 'materialCost', width: 80 },
+        ],
+        columnOrder: [
+          { dataField: 'description', visibleIndex: 0 },
+          { dataField: 'materialCost', visibleIndex: 1 },
+        ],
+        sortDescriptors: [{ dataField: 'description', sortOrder: 'asc', sortIndex: 0 }],
+      });
+    });
+
+    it('should not re-snapshot column widths on onContentReady once widths are already captured', () => {
+      const firstInstance = createGridInstanceMock([{ dataField: 'description', visibleWidth: 120, visibleIndex: 0 }]);
+      triggerContentReady(firstInstance);
+
+      const secondInstance = createGridInstanceMock([{ dataField: 'description', visibleWidth: 300, visibleIndex: 0 }]);
+      triggerContentReady(secondInstance);
+
+      // Widths remain from the first snapshot because they were already populated.
+      expect(component.gridLayoutSettings().columnWidths).toEqual([{ dataField: 'description', width: 120 }]);
+    });
+
+    it('should re-snapshot column widths on onContentReady after a view is applied (discard/delete)', () => {
+      const firstInstance = createGridInstanceMock([{ dataField: 'description', visibleWidth: 120, visibleIndex: 0 }]);
+      triggerContentReady(firstInstance);
+
+      // Apply a view (mirrors discard/delete flow) → sets isApplyingView = true
+      const mockGrid = createMockGrid();
+      setMepGridSignalValue(mockGrid.grid);
+      selectedViewSignal.set({ id: 'v1', name: 'View', gridConfig: {} });
+      fixture.detectChanges(); // triggers applyViewToGrid → isApplyingView = true
+
+      const restoredInstance = createGridInstanceMock([
+        { dataField: 'description', visibleWidth: 300, visibleIndex: 0 },
+      ]);
+      triggerContentReady(restoredInstance);
+
+      // Widths reflect the restored view so child detail grids inherit them.
+      expect(component.gridLayoutSettings().columnWidths).toEqual([{ dataField: 'description', width: 300 }]);
+    });
+
     it('should call setGridEdited(true) when columns change and not applying view', () => {
-      (component.gridOptions as any).onOptionChanged({ name: 'columns' });
+      triggerOptionChanged({ name: 'columns' });
 
       expect(mockGridViewsApi.setGridEdited).toHaveBeenCalledWith(true);
     });
 
     it('should not call setGridEdited(true) when a non-column option changes', () => {
-      (component.gridOptions as any).onOptionChanged({ name: 'filter' });
+      triggerOptionChanged({ name: 'filter' });
 
       expect(mockGridViewsApi.setGridEdited).not.toHaveBeenCalledWith(true);
     });
@@ -823,10 +742,65 @@ describe('BidBreakdownGridComponent', () => {
       fixture.detectChanges(); // triggers applyViewToGrid → isApplyingView = true
 
       jest.clearAllMocks();
-      (component.gridOptions as any).onOptionChanged({ name: 'columns' });
+      triggerOptionChanged({ name: 'columns' });
 
       expect(mockGridViewsApi.setGridEdited).not.toHaveBeenCalledWith(true);
     });
+
+    it('should snapshot column widths when a column width option changes', () => {
+      const gridInstance = createGridInstanceMock([{ dataField: 'description', visibleWidth: 220, visibleIndex: 0 }]);
+
+      triggerOptionChanged({ fullName: 'columns[0].width', component: gridInstance });
+
+      expect(component.gridLayoutSettings().columnWidths).toEqual([{ dataField: 'description', width: 220 }]);
+    });
+
+    it('should snapshot column order when a column visibleIndex option changes', () => {
+      const gridInstance = createGridInstanceMock([
+        { dataField: 'materialCost', visibleIndex: 0 },
+        { dataField: 'description', visibleIndex: 1 },
+      ]);
+
+      triggerOptionChanged({ fullName: 'columns[1].visibleIndex', component: gridInstance });
+
+      expect(component.gridLayoutSettings().columnOrder).toEqual([
+        { dataField: 'materialCost', visibleIndex: 0 },
+        { dataField: 'description', visibleIndex: 1 },
+      ]);
+    });
+
+    it('should extract sort state when a column sortOrder option changes', () => {
+      const gridInstance = createGridInstanceMock([
+        { dataField: 'description', sortOrder: 'desc', sortIndex: 1 },
+        { dataField: 'materialCost', sortOrder: 'asc', sortIndex: 0 },
+      ]);
+
+      triggerOptionChanged({ fullName: 'columns[0].sortOrder', component: gridInstance });
+
+      expect(component.gridLayoutSettings().sortDescriptors).toEqual([
+        { dataField: 'materialCost', sortOrder: 'asc', sortIndex: 0 },
+        { dataField: 'description', sortOrder: 'desc', sortIndex: 1 },
+      ]);
+    });
+
+    it('should default missing width/visibleIndex/sortIndex values when snapshotting layout', () => {
+      const gridInstance = createGridInstanceMock([{ dataField: 'description', width: 90, sortOrder: 'asc' }]);
+
+      triggerContentReady(gridInstance);
+
+      expect(component.gridLayoutSettings()).toEqual({
+        columnWidths: [{ dataField: 'description', width: 90 }],
+        columnOrder: [{ dataField: 'description', visibleIndex: 0 }],
+        sortDescriptors: [{ dataField: 'description', sortOrder: 'asc', sortIndex: 0 }],
+      });
+    });
+
+    it('should not snapshot layout when an unrelated option changes without a component', () => {
+      triggerOptionChanged({ fullName: 'columns[0].width', component: undefined });
+
+      expect(component.gridLayoutSettings().columnWidths).toEqual([]);
+    });
+
     it('should not set storageKey when stateStoring is undefined', () => {
       mockGridConfig.getGridOptions.mockReturnValue({
         ...mockGridConfig.getGridOptions(),
@@ -837,6 +811,113 @@ describe('BidBreakdownGridComponent', () => {
 
       expect(() => component.ngOnInit()).not.toThrow();
       expect(component.gridOptions.stateStoring).toBeUndefined();
+    });
+  });
+
+  describe('onRowPrepared', () => {
+    const makeRowElement = (commandExpandEl: unknown) => {
+      const rowClassList = { toggle: jest.fn() };
+      return {
+        rowElement: {
+          querySelector: jest.fn(() => commandExpandEl),
+          classList: rowClassList,
+        },
+        rowClassList,
+      };
+    };
+
+    const hierarchy: BidBreakdownView[] = [
+      { ...expectedView(mockBidBreakdownData[0]), id: 'parent-1', parentId: null },
+      { ...expectedView(mockBidBreakdownData[1]), id: 'child-1', parentId: 'parent-1' },
+    ];
+
+    it('should bold parent rows and keep the expand icon when the row has children', () => {
+      const groupClosedClassList = { remove: jest.fn() };
+      const expandClassList = { remove: jest.fn() };
+      const commandExpandEl = { firstChild: { classList: groupClosedClassList }, classList: expandClassList };
+      const { rowElement, rowClassList } = makeRowElement(commandExpandEl);
+
+      component.onRowPrepared({ rowType: 'data', data: { id: 'parent-1' }, rowElement }, hierarchy);
+
+      expect(groupClosedClassList.remove).not.toHaveBeenCalled();
+      expect(expandClassList.remove).not.toHaveBeenCalled();
+      expect(rowClassList.toggle).toHaveBeenCalledWith('bid-breakdown-parent-row', true);
+    });
+
+    it('should remove the expand icon and not bold rows that have no children', () => {
+      const groupClosedClassList = { remove: jest.fn() };
+      const expandClassList = { remove: jest.fn() };
+      const commandExpandEl = { firstChild: { classList: groupClosedClassList }, classList: expandClassList };
+      const { rowElement, rowClassList } = makeRowElement(commandExpandEl);
+
+      component.onRowPrepared({ rowType: 'data', data: { id: 'child-1' }, rowElement }, hierarchy);
+
+      expect(groupClosedClassList.remove).toHaveBeenCalledWith('dx-datagrid-group-closed');
+      expect(expandClassList.remove).toHaveBeenCalledWith('dx-datagrid-expand');
+      expect(rowClassList.toggle).toHaveBeenCalledWith('bid-breakdown-parent-row', false);
+    });
+
+    it('should not throw when the expand command element is missing for a leaf row', () => {
+      const { rowElement } = makeRowElement(null);
+
+      expect(() =>
+        component.onRowPrepared({ rowType: 'data', data: { id: 'child-1' }, rowElement }, hierarchy)
+      ).not.toThrow();
+    });
+
+    it('should do nothing for non-data rows', () => {
+      const { rowElement, rowClassList } = makeRowElement({ firstChild: null, classList: { remove: jest.fn() } });
+
+      component.onRowPrepared({ rowType: 'header', data: {}, rowElement }, hierarchy);
+
+      expect(rowElement.querySelector).not.toHaveBeenCalled();
+      expect(rowClassList.toggle).not.toHaveBeenCalled();
+    });
+
+    it('should evaluate children against the full hierarchy when invoked via the wired grid callback', () => {
+      const hierarchicalData: BidBreakdown[] = [
+        { ...mockBidBreakdownData[0], id: 'parent-1', parentId: null },
+        { ...mockBidBreakdownData[1], id: 'child-1', parentId: 'parent-1' },
+      ];
+      fixture.componentRef.setInput('bidBreakdowns', hierarchicalData);
+      component.ngOnInit();
+
+      const groupClosedClassList = { remove: jest.fn() };
+      const expandClassList = { remove: jest.fn() };
+      const commandExpandEl = { firstChild: { classList: groupClosedClassList }, classList: expandClassList };
+      const { rowElement, rowClassList } = makeRowElement(commandExpandEl);
+
+      triggerRowPrepared({ rowType: 'data', data: { id: 'parent-1' }, rowElement });
+
+      expect(rowClassList.toggle).toHaveBeenCalledWith('bid-breakdown-parent-row', true);
+    });
+  });
+
+  describe('row expand/collapse wiring', () => {
+    beforeEach(() => {
+      fixture.componentRef.setInput('bidBreakdowns', mockBidBreakdownData);
+      component.ngOnInit();
+    });
+
+    const rowEvent = (key: string) => ({
+      key,
+      component: {
+        getRowIndexByKey: jest.fn(() => 0),
+        getRowElement: jest.fn(() => [{ classList: { add: jest.fn(), remove: jest.fn() } }]),
+      },
+    });
+
+    it('should track expanded keys in the shared set when a row is expanded', () => {
+      triggerRowExpanded(rowEvent('parent-1'));
+
+      expect(component.globalExpandedIds.has('parent-1')).toBe(true);
+    });
+
+    it('should remove expanded keys from the shared set when a row is collapsed', () => {
+      triggerRowExpanded(rowEvent('parent-1'));
+      triggerRowCollapsed(rowEvent('parent-1'));
+
+      expect(component.globalExpandedIds.has('parent-1')).toBe(false);
     });
   });
 
@@ -858,6 +939,7 @@ describe('BidBreakdownGridComponent', () => {
         bidBreakdownName: 'Test Breakdown',
         currencySymbol: undefined,
         columns: component.gridOptions.columns,
+        allHierarchyData: component.allHierarchyData,
       });
     });
 
@@ -948,6 +1030,19 @@ describe('BidBreakdownGridComponent', () => {
       expect(mockExportService.exportGrid).toHaveBeenCalledWith(
         expect.objectContaining({
           bidBreakdownName: '',
+        })
+      );
+    });
+
+    it('should pass the full hierarchy data to the export service', () => {
+      const mockGrid = createMockGrid();
+      setMepGridSignalValue(mockGrid.grid);
+
+      component.onExportClick();
+
+      expect(mockExportService.exportGrid).toHaveBeenCalledWith(
+        expect.objectContaining({
+          allHierarchyData: component.allHierarchyData,
         })
       );
     });

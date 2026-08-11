@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, ChangeDetectionStrategy } from '@angular/core';
 import { DxFileUploaderModule } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-drawing-file-uploader',
   imports: [DxFileUploaderModule],
   templateUrl: './drawing-file-uploader.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./drawing-file-uploader.component.scss'],
 })
 export class DrawingFileUploaderComponent {

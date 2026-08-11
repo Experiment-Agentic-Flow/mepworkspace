@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 
 enum RelationshipStatusColors {
@@ -35,6 +35,7 @@ enum TextColor {
       </mep-chip>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class RelationshipStatusCellTemplateComponent {

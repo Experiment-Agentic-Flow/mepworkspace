@@ -1,4 +1,4 @@
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { connect, getConnectEmbedUrl } from 'trimble-connect-workspace-api';
 import { FmsEnvironmentsConfig } from '../config/fms-environments.config';
 import { TokenConfig } from '@hcworkspace/fmsconnect/model';
@@ -10,6 +10,7 @@ import { filter, takeUntil } from 'rxjs/operators';
   selector: 'mep-fms-component',
   templateUrl: './fms-shell.component.html',
   styleUrls: ['./fms-shell.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FmsComponent implements OnInit, OnDestroy {

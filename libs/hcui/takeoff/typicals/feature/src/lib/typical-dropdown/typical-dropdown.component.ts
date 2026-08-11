@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, inject, Input, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, inject, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { TypicalsApi } from '@hcworkspace/hcui/takeoff/typicals/api';
 import { TypicalsService } from '@hcworkspace/hcui/takeoff/typicals/data-access';
 import { DxDropDownButtonComponent, DxDropDownButtonModule } from 'devextreme-angular';
@@ -12,6 +12,7 @@ import { TypicalSelectionBaseComponent } from '../typical-selection-base/typical
   templateUrl: './typical-dropdown.component.html',
   styleUrl: './typical-dropdown.component.scss',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule, DxDropDownButtonModule, TypicalSelectionBaseComponent],
 })
 export class TypicalDropdownComponent {

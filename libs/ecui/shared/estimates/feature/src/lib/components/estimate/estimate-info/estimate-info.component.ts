@@ -8,6 +8,7 @@ import {
   AfterViewChecked,
   OnChanges,
   SimpleChanges,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
@@ -25,6 +26,7 @@ import { EstimateInfoData } from './estimate-info-data';
   selector: 'estimate-info',
   templateUrl: './estimate-info.component.html',
   styleUrls: ['./estimate-info.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EstimateInfoComponent implements OnChanges, OnDestroy, AfterViewChecked {

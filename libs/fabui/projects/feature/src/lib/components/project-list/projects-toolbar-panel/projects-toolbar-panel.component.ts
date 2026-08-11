@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Project, ProjectsFilterState, SearchCriteria } from '@hcworkspace/fabui/projects/models';
 import { FabuiPanelComponent, FabuiToolbarComponent, type ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -32,6 +32,7 @@ import { ProjectsFilterPanelContentComponent } from '../projects-filter-panel-co
   ],
   templateUrl: './projects-toolbar-panel.component.html',
   styleUrl: './projects-toolbar-panel.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: {
     '[class.position-left]': 'position() === "left"',
     '[class.position-right]': 'position() === "right"',

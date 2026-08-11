@@ -1,0 +1,39 @@
+<div
+  class="merge-properties-conflict-modal-container"
+  *transloco="let t; read: 'quantityTakeoffFeature.mergeProperties.conflict'"
+>
+  <p class="conflict-description">{{ t('descriptionLine1') }}</p>
+  <p class="conflict-description">{{ t('descriptionLine2') }}</p>
+
+  <div class="conflict-list-headers">
+    <span class="priority-header">{{ t('priorityHeader') }}</span>
+    <span class="properties-header">{{ t('propertiesHeader') }}</span>
+  </div>
+
+  <div class="conflict-list-body">
+    <div class="priority-numbers-column">
+      @for (property of orderedProperties(); track property.id; let idx = $index) {
+        <div class="priority-number-row">{{ idx + 1 }}</div>
+      }
+    </div>
+    <div class="properties-row-column">
+      <mep-manage-property-row
+        [dataSource]="orderedProperties()"
+        [isActiveList]="true"
+        [allowItemReordering]="true"
+        [showHideColumnCheckbox]="false"
+        [disableListScrolling]="true"
+        (columnsReordered)="onReordered($event)"
+      ></mep-manage-property-row>
+    </div>
+  </div>
+
+  <div class="conflict-modal-footer">
+    <button type="button" class="theme-button-outline" (click)="onCancel()">
+      {{ t('cancel') }}
+    </button>
+    <button type="button" class="theme-button-primary" (click)="onConfirmMerge()">
+      {{ t('confirmMerge') }}
+    </button>
+  </div>
+</div>

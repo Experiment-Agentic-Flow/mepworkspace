@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output, ViewEncapsulation } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import { IdentityService } from '../../services/identity.service';
 import { AccountViewModel } from '../../models/responses/account-view-model';
 import { LicenseRequestModel } from '../../models/requests/license-request-model';
@@ -10,6 +10,7 @@ import { CustomerModel } from '../../models/customer-model';
   selector: 'app-customer-select',
   templateUrl: './customer-select.component.html',
   encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CustomerSelectComponent implements OnInit {

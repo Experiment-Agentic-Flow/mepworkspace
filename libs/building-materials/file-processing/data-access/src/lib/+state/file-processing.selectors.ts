@@ -175,3 +175,20 @@ export const selectHasBusinessRulesChanged = createSelector(
 );
 
 export const selectUsers = createSelector(selectFileProcessingState, (state: FileProcessingState) => state.users);
+
+export const selectFormulaValidation = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.formulaValidation
+);
+
+export const selectIsFormulaValidating = createSelector(
+  selectFormulaValidation,
+  (validation) => validation.isValidating
+);
+
+export const selectIsFormulaValid = createSelector(selectFormulaValidation, (validation) => validation.isValid);
+
+export const selectFormulaValidationError = createSelector(
+  selectFormulaValidation,
+  (validation) => validation.errorMessage
+);

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import '@hcworkspace/shared/testing/utilities/jest-extensions';
 
 jest.mock('vectortracer', () => {
@@ -9,6 +9,7 @@ jest.mock('vectortracer', () => {
 
 @Component({
   selector: 'mep-point-style-viewer',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class PointStyleViewerComponent {}

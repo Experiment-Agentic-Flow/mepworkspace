@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TextOverflowDirective } from './text-overflow.directive';
 
 @Component({
   template: `<span mepTextOverflow #overflow="textOverflow">some text</span>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TextOverflowDirective],
 })
 class TestHostComponent {}

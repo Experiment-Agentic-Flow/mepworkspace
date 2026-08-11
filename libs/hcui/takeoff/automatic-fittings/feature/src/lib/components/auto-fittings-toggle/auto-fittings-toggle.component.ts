@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
@@ -8,6 +8,7 @@ import { debounceTime } from 'rxjs';
   selector: 'mep-takeoff-auto-fittings-toggle',
   templateUrl: './auto-fittings-toggle.component.html',
   styleUrls: ['./auto-fittings-toggle.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class TakeoffAutoFittingsToggleComponent {

@@ -33,9 +33,9 @@ describe('BidBreakdownGridColumnDefinition', () => {
   });
 
   describe('getColumns', () => {
-    it('should return all 29 columns', () => {
+    it('should return all 30 columns', () => {
       const columns = service.getColumns();
-      expect(columns).toHaveLength(29);
+      expect(columns).toHaveLength(30);
     });
 
     it('should have correct translation keys for all columns', () => {
@@ -71,6 +71,7 @@ describe('BidBreakdownGridColumnDefinition', () => {
         'bidBreakdownFeature.bidBreakdownGrid.columns.overheadQty',
         'bidBreakdownFeature.bidBreakdownGrid.columns.markupQty',
         'bidBreakdownFeature.bidBreakdownGrid.columns.adjustmentsQty',
+        'bidBreakdownFeature.bidBreakdownGrid.columns.laborFactPerQty',
       ];
 
       expectedKeys.forEach((key) => {
@@ -116,6 +117,37 @@ describe('BidBreakdownGridColumnDefinition', () => {
       expect(sorter('item10', 'item2')).toBeGreaterThan(0);
       expect(sorter('ABC', 'abc')).toBe(0);
     });
+
+    describe('calculateDisplayValue', () => {
+      const INDENT_UNIT = '\u00A0\u00A0\u00A0\u00A0';
+
+      it('should not indent the description at the default level', () => {
+        const descriptionColumn = service.getColumns().find((col) => col.dataField === 'description');
+        const displayValue = descriptionColumn?.calculateDisplayValue as (rowData: unknown) => string;
+
+        expect(displayValue({ description: 'Assembly' })).toBe('Assembly');
+      });
+
+      it('should indent the description by one unit per hierarchy level', () => {
+        const levelOneColumn = service.getColumns(1).find((col) => col.dataField === 'description');
+        const levelThreeColumn = service.getColumns(3).find((col) => col.dataField === 'description');
+        const levelOneDisplayValue = levelOneColumn?.calculateDisplayValue as (rowData: unknown) => string;
+        const levelThreeDisplayValue = levelThreeColumn?.calculateDisplayValue as (rowData: unknown) => string;
+
+        expect(levelOneDisplayValue({ description: 'Assembly' })).toBe(`${INDENT_UNIT}Assembly`);
+        expect(levelThreeDisplayValue({ description: 'Assembly' })).toBe(`${INDENT_UNIT.repeat(3)}Assembly`);
+      });
+
+      it('should treat a missing description as an empty string', () => {
+        const levelZeroColumn = service.getColumns(0).find((col) => col.dataField === 'description');
+        const levelTwoColumn = service.getColumns(2).find((col) => col.dataField === 'description');
+        const levelZeroDisplayValue = levelZeroColumn?.calculateDisplayValue as (rowData: unknown) => string;
+        const levelTwoDisplayValue = levelTwoColumn?.calculateDisplayValue as (rowData: unknown) => string;
+
+        expect(levelZeroDisplayValue({})).toBe('');
+        expect(levelTwoDisplayValue({})).toBe(INDENT_UNIT.repeat(2));
+      });
+    });
   });
 
   describe('currency columns', () => {
@@ -136,9 +168,10 @@ describe('BidBreakdownGridColumnDefinition', () => {
       'markupCost',
       'materialPerQty',
       'totalLaborPerQty',
+      'laborFactPerQty',
       'equipmentPerQty',
-      'genExpPerQty',
-      'subcontractorsPerQty',
+      'generalExpensesPerQty',
+      'subContractorsPerQty',
       'quotesPerQty',
       'overheadPerQty',
       'markupPerQty',
@@ -223,12 +256,13 @@ describe('BidBreakdownGridColumnDefinition', () => {
         'materialPerQty',
         'totalLaborPerQty',
         'equipmentPerQty',
-        'genExpPerQty',
-        'subcontractorsPerQty',
+        'generalExpensesPerQty',
+        'subContractorsPerQty',
         'quotesPerQty',
         'overheadPerQty',
         'markupPerQty',
         'adjustmentsPerQty',
+        'laborFactPerQty',
       ];
 
       columns.forEach((col, index) => {

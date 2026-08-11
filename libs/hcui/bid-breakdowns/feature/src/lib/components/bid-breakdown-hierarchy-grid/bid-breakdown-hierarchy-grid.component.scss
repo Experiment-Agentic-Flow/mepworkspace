@@ -1,0 +1,29 @@
+:host {
+  display: block;
+  margin-left: -1px !important;
+
+  &.data-grid-leaf-level {
+    margin-left: 30px !important;
+  }
+}
+
+:host ::ng-deep {
+  .dx-datagrid-rowsview {
+    margin-top: -2px;
+    border: none;
+  }
+
+  td.dx-master-detail-cell {
+    padding: 0 !important;
+  }
+
+  dx-data-grid .dx-scrollbar-horizontal {
+    visibility: hidden;
+  }
+
+  // Bold parent rows only (class added per-row in onRowPrepared). The lowest (leaf)
+  // level never receives this class, so it stays normal weight.
+  .bid-breakdown-parent-row td div {
+    font-weight: bold;
+  }
+}

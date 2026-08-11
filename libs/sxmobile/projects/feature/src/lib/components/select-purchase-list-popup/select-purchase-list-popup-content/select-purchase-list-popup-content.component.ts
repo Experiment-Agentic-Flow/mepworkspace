@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 
 @Component({
   selector: 'mep-select-purchase-list-popup-content',
   templateUrl: './select-purchase-list-popup-content.component.html',
   styleUrl: './select-purchase-list-popup-content.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SelectPurchaseListPopupContentComponent {

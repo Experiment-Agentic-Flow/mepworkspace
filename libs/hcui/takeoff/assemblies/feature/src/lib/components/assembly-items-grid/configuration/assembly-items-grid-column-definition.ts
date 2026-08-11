@@ -55,7 +55,7 @@ export class AssemblyItemsGridDefinition {
   itemDescription = createColumnOptions({
     alignment: 'left',
     allowEditing: false,
-    allowResizing: false,
+    allowResizing: true,
     allowSorting: false,
     allowReordering: false,
     dataField: 'itemDescription',
@@ -66,7 +66,7 @@ export class AssemblyItemsGridDefinition {
   sizeString = createColumnOptions({
     alignment: 'left',
     allowEditing: false,
-    allowResizing: false,
+    allowResizing: true,
     allowSorting: false,
     allowReordering: false,
     dataField: 'size',
@@ -77,7 +77,7 @@ export class AssemblyItemsGridDefinition {
   base = createColumnOptions({
     alignment: 'left',
     allowEditing: true,
-    allowResizing: false,
+    allowResizing: true,
     allowSorting: false,
     allowReordering: false,
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.base'),
@@ -101,7 +101,7 @@ export class AssemblyItemsGridDefinition {
   howMany = createColumnOptions({
     alignment: 'right',
     allowEditing: true,
-    allowResizing: false,
+    allowResizing: true,
     allowSorting: false,
     allowReordering: false,
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.howMany'),
@@ -129,7 +129,7 @@ export class AssemblyItemsGridDefinition {
   howOften = createColumnOptions({
     alignment: 'right',
     allowEditing: true,
-    allowResizing: false,
+    allowResizing: true,
     allowSorting: false,
     allowReordering: false,
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.howOften'),
@@ -157,7 +157,7 @@ export class AssemblyItemsGridDefinition {
   totalQuantity = createColumnOptions({
     alignment: 'right',
     allowEditing: false,
-    allowResizing: false,
+    allowResizing: true,
     allowSorting: false,
     allowReordering: false,
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.quantity'),

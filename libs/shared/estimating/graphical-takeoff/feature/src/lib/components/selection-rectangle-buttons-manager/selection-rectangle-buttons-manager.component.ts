@@ -1,4 +1,13 @@
-import { Component, effect, EventEmitter, input, Output, signal, untracked } from '@angular/core';
+import {
+  Component,
+  effect,
+  EventEmitter,
+  input,
+  Output,
+  signal,
+  untracked,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import {
   SelectionRectangleService,
   SharedGraphicalTakeoffActions,
@@ -14,6 +23,7 @@ import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
   selector: 'mep-selection-rectangle-buttons-manager',
   templateUrl: './selection-rectangle-buttons-manager.component.html',
   styleUrls: ['./selection-rectangle-buttons-manager.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SelectionRectangleButtonsManagerComponent {

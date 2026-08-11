@@ -11,6 +11,7 @@ import {
   computed,
   effect,
   untracked,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -71,6 +72,7 @@ import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/use
   selector: 'mep-main-graphical-takeoff',
   templateUrl: './main-graphical-takeoff.component.html',
   styleUrls: ['./main-graphical-takeoff.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestroy {

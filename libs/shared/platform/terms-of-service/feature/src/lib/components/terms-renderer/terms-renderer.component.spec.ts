@@ -1,4 +1,4 @@
-import { Component, Input, provideZoneChangeDetection } from '@angular/core';
+import { Component, Input, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TermsOfServiceFacade } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { PdfViewerConfig } from '@hcworkspace/shared/platform/terms-of-service/ui';
@@ -9,6 +9,8 @@ import { TermsRendererComponent } from './terms-renderer.component';
 @Component({
   selector: 'mep-terms-view',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class TermsViewComponent {

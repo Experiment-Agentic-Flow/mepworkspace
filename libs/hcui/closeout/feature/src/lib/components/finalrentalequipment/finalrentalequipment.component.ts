@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import { RentalEquipmentPricingModel } from '@hcworkspace/hcui/closeout/data-access';
@@ -7,6 +7,7 @@ import { RentalEquipmentPricingModel } from '@hcworkspace/hcui/closeout/data-acc
   selector: 'mep-finalrentalequipment',
   templateUrl: './finalrentalequipment.component.html',
   styleUrls: ['./finalrentalequipment.component.scss', '../finalmaster/finalmaster.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FinalrentalequipmentComponent implements OnInit {

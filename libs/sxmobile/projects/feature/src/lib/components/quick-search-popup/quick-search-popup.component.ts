@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { combineLatest, Observable, Subject, takeUntil } from 'rxjs';
@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
   selector: 'mep-quick-search-popup',
   templateUrl: './quick-search-popup.component.html',
   styleUrl: './quick-search-popup.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class QuickSearchPopupComponent implements OnInit, OnDestroy {

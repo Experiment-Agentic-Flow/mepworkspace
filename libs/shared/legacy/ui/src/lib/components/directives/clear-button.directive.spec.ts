@@ -1,4 +1,4 @@
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ClearButtonDirective } from './clear-button.directive';
@@ -15,6 +15,7 @@ import { ClearButtonDirective } from './clear-button.directive';
       [alwaysShowClearButton]="alwaysShowClearButton"
     />
   </div>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class TestClearButtonComponent {
@@ -27,6 +28,7 @@ class TestClearButtonComponent {
   template: `<div [formGroup]="testGroup">
     <textarea id="textAreaId" type="text" formControlName="testName" mepClearButton></textarea>
   </div>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class TestClearButtonOnTextAreaComponent {

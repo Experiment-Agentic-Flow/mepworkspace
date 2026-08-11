@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, AfterViewChecked } from '@angular/core';
+import { Component, Input, Output, EventEmitter, AfterViewChecked, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { EditingViewSortInfo } from '../editing-view-sort-info';
 import { Guid } from 'guid-typescript';
@@ -16,6 +16,7 @@ import { GroupSortRowComponent } from '../group-sort-row/group-sort-row.componen
   selector: 'twineworkspace-group-sort-panel',
   templateUrl: './group-sort-panel.component.html',
   styleUrls: ['./group-sort-panel.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, NgClass, EmptyStateComponent, GroupSortRowComponent],
 })
 export class GroupSortPanelComponent implements AfterViewChecked {

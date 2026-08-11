@@ -1,4 +1,4 @@
-import { Component, computed, viewChild, ElementRef } from '@angular/core';
+import { Component, computed, viewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import {
   AbstractControl,
   FormControl,
@@ -33,6 +33,7 @@ import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
     TranslocoDirective,
   ],
   templateUrl: './add-endpoint.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./add-endpoint.component.scss'],
 })
 export class AddEndpointComponent {

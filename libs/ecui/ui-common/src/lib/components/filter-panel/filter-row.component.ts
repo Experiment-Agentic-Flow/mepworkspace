@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Guid } from 'guid-typescript';
 import { DataTypeUtils, DisplayCategory, FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
@@ -19,6 +19,7 @@ import { InnerFilterComponent } from '../filters/inner-filter.component/inner-fi
   selector: 'twineworkspace-filter-row',
   templateUrl: './filter-row.component.html',
   styleUrls: ['./filter-row.component.scss', '../group-sort/group-sort-row/group-sort-row.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     NgStyle,
     TranslocoDirective,

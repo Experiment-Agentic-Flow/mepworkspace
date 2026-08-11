@@ -1,4 +1,14 @@
-import { AfterViewInit, Component, DestroyRef, OnInit, Signal, signal, ViewChild, inject } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  DestroyRef,
+  OnInit,
+  Signal,
+  signal,
+  ViewChild,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ModelGridConfig } from './configuration/model-grid.config';
 import { TranslocoService } from '@jsverse/transloco';
@@ -24,6 +34,7 @@ import { ModelActionsService } from '../../services/model-actions.service';
   selector: 'mep-model-grid',
   templateUrl: './model-grid.component.html',
   styleUrls: ['./model-grid.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ModelGridComponent implements OnInit, AfterViewInit {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Output, Input, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { SearchFacade } from '@hcworkspace/shared/content/unified-search/data-access';
 import { Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
@@ -8,6 +8,7 @@ import { ActionsOptions } from './action-panel.options';
   selector: 'mep-content-search-action-panel',
   templateUrl: './action-panel.component.html',
   styleUrls: ['./action-panel.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ActionPanelComponent implements OnInit, OnDestroy {

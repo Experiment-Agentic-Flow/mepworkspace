@@ -1,4 +1,4 @@
-import { Component, InputSignal, input, output, signal } from '@angular/core';
+import { Component, InputSignal, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
@@ -17,6 +17,7 @@ import { FabuiModusWcText } from '@hcworkspace/fabui/shared/common/ui';
     },
   ],
   templateUrl: './work-package-list-controls.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./work-package-list-controls.component.scss'],
 })
 export class WorkPackageListControlsComponent {

@@ -10,6 +10,7 @@ import {
   TemplateRef,
   ViewChild,
   ViewContainerRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -34,6 +35,7 @@ import { AssemblyRollupView } from '@hcworkspace/hcui/takeoff/assemblies/model';
   templateUrl: './estimate-assemblies-grid.component.html',
   styleUrls: ['./estimate-assemblies-grid.component.scss'],
   providers: [EstimateAssembliesGridFacade, EstimateAssembliesDatasourceBuilderService],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {

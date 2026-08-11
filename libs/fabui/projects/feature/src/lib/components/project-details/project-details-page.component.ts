@@ -1,4 +1,4 @@
-import { Component, signal, computed, inject, DestroyRef, effect } from '@angular/core';
+import { Component, signal, computed, inject, DestroyRef, effect, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { switchMap, map } from 'rxjs';
 import { EMPTY } from 'rxjs';
@@ -21,6 +21,7 @@ import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist/model
   standalone: true,
   imports: [ProjectDetailsComponent, FabuiPanelToolbarLayoutComponent, ProjectSummaryComponent],
   templateUrl: './project-details-page.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./project-details-page.component.scss'],
 })
 export class ProjectDetailsPageComponent {

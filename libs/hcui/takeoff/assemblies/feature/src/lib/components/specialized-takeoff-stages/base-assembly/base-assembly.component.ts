@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { AssemblyEditorShellComponent } from '../../assembly-editor-shell/assembly-editor-shell.component';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -19,6 +19,7 @@ import { distinctUntilChanged, filter, map } from 'rxjs';
     TranslocoModule,
   ],
   templateUrl: './base-assembly.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './base-assembly.component.scss',
 })
 export class BaseAssemblyComponent {

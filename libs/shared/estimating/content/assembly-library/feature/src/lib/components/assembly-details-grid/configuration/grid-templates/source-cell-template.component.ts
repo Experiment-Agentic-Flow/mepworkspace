@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { ItemSourceType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
@@ -27,6 +27,7 @@ import { DxTemplateModule } from 'devextreme-angular';
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     DxTemplateModule,
     TranslocoDirective,

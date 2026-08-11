@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ModalService } from '../../../../../src/app/services/modal.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
@@ -14,6 +14,7 @@ import { ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class LoginComponent implements OnInit, OnDestroy {

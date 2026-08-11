@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { MaterialPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 
@@ -6,6 +6,7 @@ import { MaterialPricingModel } from '@hcworkspace/hcui/closeout/data-access';
   selector: 'mep-finalmaterial',
   templateUrl: './finalmaterial.component.html',
   styleUrls: ['./finalmaterial.component.scss', '../finalmaster/finalmaster.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FinalmaterialComponent implements OnInit {

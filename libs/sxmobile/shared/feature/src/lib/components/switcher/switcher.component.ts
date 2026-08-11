@@ -8,6 +8,7 @@ import {
   OnInit,
   Output,
   Renderer2,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { DeviceWidth } from '@hcworkspace/sxmobile/shared/model';
 
@@ -15,6 +16,7 @@ import { DeviceWidth } from '@hcworkspace/sxmobile/shared/model';
   selector: 'mep-switcher',
   templateUrl: './switcher.component.html',
   styleUrl: './switcher.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SwitcherComponent implements OnInit, OnDestroy {

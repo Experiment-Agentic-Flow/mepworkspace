@@ -1,4 +1,14 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+  SimpleChanges,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
@@ -11,6 +21,7 @@ import { DrawingsSelectionGridColumnDefinition } from './configuration/drawings-
   templateUrl: './drawings-selection-grid.component.html',
   styleUrls: ['./drawings-selection-grid.component.scss'],
   providers: [DrawingsSelectionGridColumnDefinition, DrawingsSelectionGridConfig],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DrawingsSelectionGridComponent implements OnInit, OnChanges {

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DxSelectBoxComponent } from 'devextreme-angular';
 import {
   BusinessRulesConfigurationStepComponent,
   CREATE_NEW_FORMULA_VALUE,
@@ -8,6 +9,7 @@ import {
   DATA_TYPE_LABELS,
   FileCalculation,
   ToastNotificationType,
+  SIDEBAR_MODE,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { EMPTY, Observable, Subject, of } from 'rxjs';
@@ -143,6 +145,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       deleteBusinessRule: jest.fn(),
       deleteBusinessRuleSuccess$: EMPTY,
       deleteBusinessRuleFailure$: EMPTY,
+      isFormulaValidating$: of(false),
+      isFormulaValid$: of(false),
+      formulaValidationError$: of(null),
+      validateFormula: jest.fn(),
+      resetFormulaValidation: jest.fn(),
     } as unknown as jest.Mocked<FileProcessingFacade>;
 
     TestBed.resetTestingModule();
@@ -1373,6 +1380,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
               deleteBusinessRule: jest.fn(),
               deleteBusinessRuleSuccess$: EMPTY,
               deleteBusinessRuleFailure$: EMPTY,
+              isFormulaValidating$: of(false),
+              isFormulaValid$: of(false),
+              formulaValidationError$: of(null),
+              validateFormula: jest.fn(),
+              resetFormulaValidation: jest.fn(),
             },
           },
           {
@@ -1472,6 +1484,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
               deleteBusinessRule: jest.fn(),
               deleteBusinessRuleSuccess$: EMPTY,
               deleteBusinessRuleFailure$: EMPTY,
+              isFormulaValidating$: of(false),
+              isFormulaValid$: of(false),
+              formulaValidationError$: of(null),
+              validateFormula: jest.fn(),
+              resetFormulaValidation: jest.fn(),
             },
           },
           {
@@ -1546,6 +1563,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
               deleteBusinessRule: jest.fn(),
               deleteBusinessRuleSuccess$: EMPTY,
               deleteBusinessRuleFailure$: EMPTY,
+              isFormulaValidating$: of(false),
+              isFormulaValid$: of(false),
+              formulaValidationError$: of(null),
+              validateFormula: jest.fn(),
+              resetFormulaValidation: jest.fn(),
             },
           },
           {
@@ -1688,6 +1710,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         deleteBusinessRule: jest.fn(),
         deleteBusinessRuleSuccess$: EMPTY,
         deleteBusinessRuleFailure$: EMPTY,
+        isFormulaValidating$: of(false),
+        isFormulaValid$: of(false),
+        formulaValidationError$: of(null),
+        validateFormula: jest.fn(),
+        resetFormulaValidation: jest.fn(),
       };
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -1758,6 +1785,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         deleteBusinessRule: jest.fn(),
         deleteBusinessRuleSuccess$: EMPTY,
         deleteBusinessRuleFailure$: EMPTY,
+        isFormulaValidating$: of(false),
+        isFormulaValid$: of(false),
+        formulaValidationError$: of(null),
+        validateFormula: jest.fn(),
+        resetFormulaValidation: jest.fn(),
       };
       const mockRouter = { navigate: jest.fn() };
       await TestBed.configureTestingModule({
@@ -1837,6 +1869,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         deleteBusinessRule: jest.fn(),
         deleteBusinessRuleSuccess$: EMPTY,
         deleteBusinessRuleFailure$: EMPTY,
+        isFormulaValidating$: of(false),
+        isFormulaValid$: of(false),
+        formulaValidationError$: of(null),
+        validateFormula: jest.fn(),
+        resetFormulaValidation: jest.fn(),
       };
       const mockRouter = { navigate: jest.fn() };
       await TestBed.configureTestingModule({
@@ -1917,6 +1954,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         deleteBusinessRule: jest.fn(),
         deleteBusinessRuleSuccess$: EMPTY,
         deleteBusinessRuleFailure$: EMPTY,
+        isFormulaValidating$: of(false),
+        isFormulaValid$: of(false),
+        formulaValidationError$: of(null),
+        validateFormula: jest.fn(),
+        resetFormulaValidation: jest.fn(),
       };
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -2019,6 +2061,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
               deleteBusinessRule: jest.fn(),
               deleteBusinessRuleSuccess$: EMPTY,
               deleteBusinessRuleFailure$: EMPTY,
+              isFormulaValidating$: of(false),
+              isFormulaValid$: of(false),
+              formulaValidationError$: of(null),
+              validateFormula: jest.fn(),
+              resetFormulaValidation: jest.fn(),
             },
           },
           {
@@ -2087,6 +2134,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
               deleteBusinessRule: jest.fn(),
               deleteBusinessRuleSuccess$: EMPTY,
               deleteBusinessRuleFailure$: EMPTY,
+              isFormulaValidating$: of(false),
+              isFormulaValid$: of(false),
+              formulaValidationError$: of(null),
+              validateFormula: jest.fn(),
+              resetFormulaValidation: jest.fn(),
             },
           },
           {
@@ -2215,6 +2267,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         deleteBusinessRule: jest.fn(),
         deleteBusinessRuleSuccess$: EMPTY,
         deleteBusinessRuleFailure$: EMPTY,
+        isFormulaValidating$: of(false),
+        isFormulaValid$: of(false),
+        formulaValidationError$: of(null),
+        validateFormula: jest.fn(),
+        resetFormulaValidation: jest.fn(),
       };
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -2528,6 +2585,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         deleteBusinessRule: jest.fn(),
         deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
         deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+        isFormulaValidating$: of(false),
+        isFormulaValid$: of(false),
+        formulaValidationError$: of(null),
+        validateFormula: jest.fn(),
+        resetFormulaValidation: jest.fn(),
       };
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -2601,6 +2663,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         deleteBusinessRule: jest.fn(),
         deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
         deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+        isFormulaValidating$: of(false),
+        isFormulaValid$: of(false),
+        formulaValidationError$: of(null),
+        validateFormula: jest.fn(),
+        resetFormulaValidation: jest.fn(),
       };
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -2674,6 +2741,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         deleteBusinessRule: jest.fn(),
         deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
         deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+        isFormulaValidating$: of(false),
+        isFormulaValid$: of(false),
+        formulaValidationError$: of(null),
+        validateFormula: jest.fn(),
+        resetFormulaValidation: jest.fn(),
       };
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -2748,6 +2820,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         deleteBusinessRule: jest.fn(),
         deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
         deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+        isFormulaValidating$: of(false),
+        isFormulaValid$: of(false),
+        formulaValidationError$: of(null),
+        validateFormula: jest.fn(),
+        resetFormulaValidation: jest.fn(),
       };
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -2823,6 +2900,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         deleteBusinessRule: jest.fn(),
         deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
         deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+        isFormulaValidating$: of(false),
+        isFormulaValid$: of(false),
+        formulaValidationError$: of(null),
+        validateFormula: jest.fn(),
+        resetFormulaValidation: jest.fn(),
       };
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -2899,6 +2981,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         deleteBusinessRule: jest.fn(),
         deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
         deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+        isFormulaValidating$: of(false),
+        isFormulaValid$: of(false),
+        formulaValidationError$: of(null),
+        validateFormula: jest.fn(),
+        resetFormulaValidation: jest.fn(),
       };
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -2979,6 +3066,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         deleteBusinessRule: jest.fn(),
         deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
         deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+        isFormulaValidating$: of(false),
+        isFormulaValid$: of(false),
+        formulaValidationError$: of(null),
+        validateFormula: jest.fn(),
+        resetFormulaValidation: jest.fn(),
       };
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -3053,6 +3145,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         deleteBusinessRule: jest.fn(),
         deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
         deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+        isFormulaValidating$: of(false),
+        isFormulaValid$: of(false),
+        formulaValidationError$: of(null),
+        validateFormula: jest.fn(),
+        resetFormulaValidation: jest.fn(),
       };
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -3128,6 +3225,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         deleteBusinessRule: jest.fn(),
         deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
         deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+        isFormulaValidating$: of(false),
+        isFormulaValid$: of(false),
+        formulaValidationError$: of(null),
+        validateFormula: jest.fn(),
+        resetFormulaValidation: jest.fn(),
       };
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -3203,6 +3305,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         deleteBusinessRule: jest.fn(),
         deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
         deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+        isFormulaValidating$: of(false),
+        isFormulaValid$: of(false),
+        formulaValidationError$: of(null),
+        validateFormula: jest.fn(),
+        resetFormulaValidation: jest.fn(),
       };
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -3280,6 +3387,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         deleteBusinessRule: jest.fn(),
         deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
         deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+        isFormulaValidating$: of(false),
+        isFormulaValid$: of(false),
+        formulaValidationError$: of(null),
+        validateFormula: jest.fn(),
+        resetFormulaValidation: jest.fn(),
       };
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -3356,6 +3468,11 @@ describe('BusinessRulesConfigurationStepComponent', () => {
         deleteBusinessRule: jest.fn(),
         deleteBusinessRuleSuccess$: deleteBusinessRuleSuccess$.asObservable(),
         deleteBusinessRuleFailure$: deleteBusinessRuleFailure$.asObservable(),
+        isFormulaValidating$: of(false),
+        isFormulaValid$: of(false),
+        formulaValidationError$: of(null),
+        validateFormula: jest.fn(),
+        resetFormulaValidation: jest.fn(),
       };
       await TestBed.configureTestingModule({
         imports: [BusinessRulesConfigurationStepComponent],
@@ -3522,6 +3639,407 @@ describe('BusinessRulesConfigurationStepComponent', () => {
 
       const row = c.calculationRows().find((r) => r.targetField === 'GTIN')!;
       expect(row.selectedFormulaDescription).toBeNull();
+    });
+  });
+
+  describe('sidebar signals', () => {
+    it('should have sidebarOpen as false by default', async () => {
+      const { component: c } = await setupComponent();
+      expect(c.sidebarOpen()).toBe(false);
+    });
+
+    it('should have sidebarMode as CREATE by default', async () => {
+      const { component: c } = await setupComponent();
+      expect(c.sidebarMode()).toBe(SIDEBAR_MODE.CREATE);
+    });
+
+    it('should have sidebarTargetField as empty string by default', async () => {
+      const { component: c } = await setupComponent();
+      expect(c.sidebarTargetField()).toBe('');
+    });
+
+    it('should have sidebarSourceFields as empty array by default', async () => {
+      const { component: c } = await setupComponent();
+      expect(c.sidebarSourceFields()).toEqual([]);
+    });
+
+    it('should have sidebarExistingFormula as null by default', async () => {
+      const { component: c } = await setupComponent();
+      expect(c.sidebarExistingFormula()).toBeNull();
+    });
+
+    it('should have sidebarExistingDescription as null by default', async () => {
+      const { component: c } = await setupComponent();
+      expect(c.sidebarExistingDescription()).toBeNull();
+    });
+
+    it('should allow setting sidebarOpen', async () => {
+      const { component: c } = await setupComponent();
+      c.sidebarOpen.set(true);
+      expect(c.sidebarOpen()).toBe(true);
+    });
+
+    it('should allow setting sidebarMode', async () => {
+      const { component: c } = await setupComponent();
+      c.sidebarMode.set(SIDEBAR_MODE.EDIT);
+      expect(c.sidebarMode()).toBe(SIDEBAR_MODE.EDIT);
+    });
+
+    it('should allow setting sidebarTargetField', async () => {
+      const { component: c } = await setupComponent();
+      c.sidebarTargetField.set('UPC');
+      expect(c.sidebarTargetField()).toBe('UPC');
+    });
+
+    it('should allow setting sidebarSourceFields', async () => {
+      const { component: c } = await setupComponent();
+      const sourceFields = [{ name: 'Field1', sampleValues: ['a', 'b'] }];
+      c.sidebarSourceFields.set(sourceFields);
+      expect(c.sidebarSourceFields()).toEqual(sourceFields);
+    });
+
+    it('should allow setting sidebarExistingFormula', async () => {
+      const { component: c } = await setupComponent();
+      c.sidebarExistingFormula.set('CONCAT(A, B)');
+      expect(c.sidebarExistingFormula()).toBe('CONCAT(A, B)');
+    });
+
+    it('should allow setting sidebarExistingDescription', async () => {
+      const { component: c } = await setupComponent();
+      c.sidebarExistingDescription.set('Test description');
+      expect(c.sidebarExistingDescription()).toBe('Test description');
+    });
+  });
+
+  describe('createNewFormula()', () => {
+    const createMockSelectBox = () =>
+      ({ instance: { close: jest.fn(), blur: jest.fn() } }) as unknown as DxSelectBoxComponent;
+
+    it('should set sidebarMode to CREATE', async () => {
+      const { component: c } = await setupComponent();
+      c.createNewFormula('GTIN');
+      expect(c.sidebarMode()).toBe(SIDEBAR_MODE.CREATE);
+    });
+
+    it('should set sidebarTargetField to the provided field', async () => {
+      const { component: c } = await setupComponent();
+      c.createNewFormula('UPC');
+      expect(c.sidebarTargetField()).toBe('UPC');
+    });
+
+    it('should set sidebarSourceFields from the matching calculation row', async () => {
+      const sourceFields = [
+        { name: 'Field1', sampleValues: ['a', 'b'] },
+        { name: 'Field2', sampleValues: ['c'] },
+      ];
+      const calcWithSources: CalcWithPk[] = [
+        {
+          targetField: 'GTIN',
+          dataType: 'string',
+          sourceFields,
+          formula: null,
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithSources);
+
+      c.createNewFormula('GTIN');
+
+      expect(c.sidebarSourceFields()).toEqual(sourceFields);
+    });
+
+    it('should set sidebarSourceFields to empty array when row is not found', async () => {
+      const { component: c } = await setupComponent([]);
+      c.createNewFormula('NON_EXISTENT');
+      expect(c.sidebarSourceFields()).toEqual([]);
+    });
+
+    it('should set sidebarExistingFormula to null', async () => {
+      const { component: c } = await setupComponent();
+      c.sidebarExistingFormula.set('OLD_FORMULA');
+      c.createNewFormula('GTIN');
+      expect(c.sidebarExistingFormula()).toBeNull();
+    });
+
+    it('should set sidebarExistingDescription to null', async () => {
+      const { component: c } = await setupComponent();
+      c.sidebarExistingDescription.set('Old description');
+      c.createNewFormula('GTIN');
+      expect(c.sidebarExistingDescription()).toBeNull();
+    });
+
+    it('should set sidebarOpen to true', async () => {
+      const { component: c } = await setupComponent();
+      c.createNewFormula('GTIN');
+      expect(c.sidebarOpen()).toBe(true);
+    });
+
+    it('should stop event propagation when event is provided', async () => {
+      const { component: c } = await setupComponent();
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+
+      c.createNewFormula('GTIN', event);
+
+      expect(event.stopPropagation).toHaveBeenCalled();
+    });
+
+    it('should not throw when event is not provided', async () => {
+      const { component: c } = await setupComponent();
+
+      expect(() => c.createNewFormula('GTIN')).not.toThrow();
+    });
+
+    it('should close and blur the selectBox when provided', async () => {
+      const { component: c } = await setupComponent();
+      const mockSelectBox = createMockSelectBox();
+
+      c.createNewFormula('GTIN', undefined, mockSelectBox);
+
+      expect(mockSelectBox.instance?.close).toHaveBeenCalled();
+      expect(mockSelectBox.instance?.blur).toHaveBeenCalled();
+    });
+
+    it('should not throw when selectBox is null', async () => {
+      const { component: c } = await setupComponent();
+
+      expect(() => c.createNewFormula('GTIN', undefined, null)).not.toThrow();
+    });
+
+    it('should not throw when selectBox is undefined', async () => {
+      const { component: c } = await setupComponent();
+
+      expect(() => c.createNewFormula('GTIN', undefined, undefined)).not.toThrow();
+    });
+  });
+
+  describe('editFormula()', () => {
+    const createMockSelectBox = () =>
+      ({ instance: { close: jest.fn(), blur: jest.fn() } }) as unknown as DxSelectBoxComponent;
+
+    it('should set sidebarMode to EDIT', async () => {
+      const { component: c } = await setupComponent();
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+      c.editFormula('GTIN', 'FORMULA_1', event, createMockSelectBox());
+      expect(c.sidebarMode()).toBe(SIDEBAR_MODE.EDIT);
+    });
+
+    it('should set sidebarTargetField to the provided field', async () => {
+      const { component: c } = await setupComponent();
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+      c.editFormula('UPC', 'FORMULA_1', event, createMockSelectBox());
+      expect(c.sidebarTargetField()).toBe('UPC');
+    });
+
+    it('should set sidebarSourceFields from the matching calculation row', async () => {
+      const sourceFields = [{ name: 'Field1', sampleValues: ['a'] }];
+      const calcWithSources: CalcWithPk[] = [
+        {
+          targetField: 'GTIN',
+          dataType: 'string',
+          sourceFields,
+          formula: 'FORMULA_1',
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithSources);
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+
+      c.editFormula('GTIN', 'FORMULA_1', event, createMockSelectBox());
+
+      expect(c.sidebarSourceFields()).toEqual(sourceFields);
+    });
+
+    it('should set sidebarExistingFormula to the provided formula', async () => {
+      const { component: c } = await setupComponent();
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+      c.editFormula('GTIN', 'CONCAT(A, B)', event, createMockSelectBox());
+      expect(c.sidebarExistingFormula()).toBe('CONCAT(A, B)');
+    });
+
+    it('should set sidebarExistingDescription from the matching variant', async () => {
+      const calcWithVariants: CalcWithPk[] = [
+        {
+          targetField: 'GTIN',
+          dataType: 'string',
+          sourceFields: [],
+          formula: 'FORMULA_1',
+          isPrimaryKey: false,
+          variants: [
+            { formula: 'FORMULA_1', description: 'Description for F1', lastUsedAt: '2026-01-01' },
+            { formula: 'FORMULA_2', description: 'Description for F2', lastUsedAt: '2026-01-02' },
+          ],
+        } as any,
+      ];
+      const { component: c } = await setupComponent(calcWithVariants);
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+
+      c.editFormula('GTIN', 'FORMULA_1', event, createMockSelectBox());
+
+      expect(c.sidebarExistingDescription()).toBe('Description for F1');
+    });
+
+    it('should set sidebarExistingDescription to null when formula not found in variants', async () => {
+      const calcWithVariants: CalcWithPk[] = [
+        {
+          targetField: 'GTIN',
+          dataType: 'string',
+          sourceFields: [],
+          formula: 'FORMULA_1',
+          isPrimaryKey: false,
+          variants: [{ formula: 'OTHER_FORMULA', description: 'Other desc', lastUsedAt: '2026-01-01' }],
+        } as any,
+      ];
+      const { component: c } = await setupComponent(calcWithVariants);
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+
+      c.editFormula('GTIN', 'FORMULA_1', event, createMockSelectBox());
+
+      expect(c.sidebarExistingDescription()).toBeNull();
+    });
+
+    it('should set sidebarExistingDescription to null when no variants exist', async () => {
+      const { component: c } = await setupComponent();
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+
+      c.editFormula('GTIN', 'FORMULA_1', event, createMockSelectBox());
+
+      expect(c.sidebarExistingDescription()).toBeNull();
+    });
+
+    it('should set sidebarOpen to true', async () => {
+      const { component: c } = await setupComponent();
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+      c.editFormula('GTIN', 'FORMULA_1', event, createMockSelectBox());
+      expect(c.sidebarOpen()).toBe(true);
+    });
+
+    it('should stop event propagation', async () => {
+      const { component: c } = await setupComponent();
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+      c.editFormula('GTIN', 'FORMULA_1', event, createMockSelectBox());
+      expect(event.stopPropagation).toHaveBeenCalled();
+    });
+
+    it('should set sidebarSourceFields to empty array when row is not found', async () => {
+      const { component: c } = await setupComponent([]);
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+      c.editFormula('NON_EXISTENT', 'FORMULA', event, createMockSelectBox());
+      expect(c.sidebarSourceFields()).toEqual([]);
+    });
+
+    it('should close and blur the selectBox', async () => {
+      const { component: c } = await setupComponent();
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+      const mockSelectBox = createMockSelectBox();
+
+      c.editFormula('GTIN', 'FORMULA_1', event, mockSelectBox);
+
+      expect(mockSelectBox.instance?.close).toHaveBeenCalled();
+      expect(mockSelectBox.instance?.blur).toHaveBeenCalled();
+    });
+
+    it('should not throw when selectBox.instance is undefined', async () => {
+      const { component: c } = await setupComponent();
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+      const mockSelectBox = { instance: undefined } as unknown as DxSelectBoxComponent;
+
+      expect(() => c.editFormula('GTIN', 'FORMULA_1', event, mockSelectBox)).not.toThrow();
+    });
+  });
+
+  describe('onSidebarClose()', () => {
+    it('should set sidebarOpen to false', async () => {
+      const { component: c } = await setupComponent();
+      c.sidebarOpen.set(true);
+
+      c.onSidebarClose();
+
+      expect(c.sidebarOpen()).toBe(false);
+    });
+
+    it('should not modify other sidebar signals', async () => {
+      const { component: c } = await setupComponent();
+      c.sidebarOpen.set(true);
+      c.sidebarMode.set(SIDEBAR_MODE.EDIT);
+      c.sidebarTargetField.set('GTIN');
+      c.sidebarSourceFields.set([{ name: 'Field1', sampleValues: ['a'] }]);
+      c.sidebarExistingFormula.set('FORMULA');
+      c.sidebarExistingDescription.set('Description');
+
+      c.onSidebarClose();
+
+      expect(c.sidebarOpen()).toBe(false);
+      expect(c.sidebarMode()).toBe(SIDEBAR_MODE.EDIT);
+      expect(c.sidebarTargetField()).toBe('GTIN');
+      expect(c.sidebarSourceFields()).toEqual([{ name: 'Field1', sampleValues: ['a'] }]);
+      expect(c.sidebarExistingFormula()).toBe('FORMULA');
+      expect(c.sidebarExistingDescription()).toBe('Description');
+    });
+
+    it('should be safe to call when sidebar is already closed', async () => {
+      const { component: c } = await setupComponent();
+      expect(c.sidebarOpen()).toBe(false);
+
+      expect(() => c.onSidebarClose()).not.toThrow();
+      expect(c.sidebarOpen()).toBe(false);
+    });
+  });
+
+  describe('sidebar integration with createNewFormula and editFormula', () => {
+    const createMockSelectBox = () =>
+      ({ instance: { close: jest.fn(), blur: jest.fn() } }) as unknown as DxSelectBoxComponent;
+
+    it('should switch from edit mode to create mode correctly', async () => {
+      const calcWithVariants: CalcWithPk[] = [
+        {
+          targetField: 'GTIN',
+          dataType: 'string',
+          sourceFields: [{ name: 'UPC', sampleValues: ['123'] }],
+          formula: 'FORMULA_1',
+          isPrimaryKey: false,
+          variants: [{ formula: 'FORMULA_1', description: 'Existing desc', lastUsedAt: '2026-01-01' }],
+        } as any,
+      ];
+      const { component: c } = await setupComponent(calcWithVariants);
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+
+      // First open in edit mode
+      c.editFormula('GTIN', 'FORMULA_1', event, createMockSelectBox());
+      expect(c.sidebarMode()).toBe(SIDEBAR_MODE.EDIT);
+      expect(c.sidebarExistingFormula()).toBe('FORMULA_1');
+      expect(c.sidebarExistingDescription()).toBe('Existing desc');
+
+      // Close sidebar
+      c.onSidebarClose();
+
+      // Open in create mode
+      c.createNewFormula('GTIN');
+      expect(c.sidebarMode()).toBe(SIDEBAR_MODE.CREATE);
+      expect(c.sidebarExistingFormula()).toBeNull();
+      expect(c.sidebarExistingDescription()).toBeNull();
+    });
+
+    it('should preserve source fields when switching modes for same target', async () => {
+      const sourceFields = [{ name: 'UPC', sampleValues: ['123', '456'] }];
+      const calcWithSources: CalcWithPk[] = [
+        {
+          targetField: 'GTIN',
+          dataType: 'string',
+          sourceFields,
+          formula: 'FORMULA_1',
+          isPrimaryKey: false,
+        },
+      ];
+      const { component: c } = await setupComponent(calcWithSources);
+      const event = { stopPropagation: jest.fn() } as unknown as Event;
+
+      c.editFormula('GTIN', 'FORMULA_1', event, createMockSelectBox());
+      expect(c.sidebarSourceFields()).toEqual(sourceFields);
+
+      c.onSidebarClose();
+
+      c.createNewFormula('GTIN');
+      expect(c.sidebarSourceFields()).toEqual(sourceFields);
     });
   });
 });

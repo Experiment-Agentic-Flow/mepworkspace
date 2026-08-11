@@ -91,6 +91,8 @@
     "arrow": "Arrow",
     "lineHighlighter": "Line Highlighter",
     "freehandHighlighter": "Freehand Highlighter",
+    "pen": "Pen",
+    "dimension": "Dimension",
     "search": "New Auto Count Search",
     "disconnect": "Disconnected Length Measurement",
     "uncount": "Uncounted Points",

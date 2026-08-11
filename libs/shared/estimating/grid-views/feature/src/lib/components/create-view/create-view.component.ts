@@ -1,4 +1,4 @@
-﻿import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
+﻿import { Component, inject, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule, AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { GridViewsFacade } from '@hcworkspace/shared/estimating/grid-views/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -14,6 +14,7 @@ import { featureScopeFactory } from '../../transloco.scope';
   styleUrls: ['./create-view.component.scss'],
   standalone: true,
   imports: [ReactiveFormsModule, TranslocoModule, SharedLegacyUiModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

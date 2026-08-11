@@ -1,4 +1,14 @@
-import { Component, Input, OnDestroy, OnInit, signal, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnDestroy,
+  OnInit,
+  signal,
+  TemplateRef,
+  ViewChild,
+  ViewContainerRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import {
   MEPGridOptions,
   MEPGridComponent,
@@ -24,6 +34,7 @@ import { WbsCellTemplateExtensions } from '@hcworkspace/hcui/wbs/feature';
     TakeoffAuditTrailTypicalDetailGridConfig,
     EstimateTakeoffFacade,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDestroy {

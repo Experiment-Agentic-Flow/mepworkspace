@@ -29,7 +29,10 @@
     />
     <div *dxTemplate="let data of 'manufacturerGroupTemplate'" class="manufacturer-group-template ml-3">
       <div class="w-100 h-100 d-flex flex-row justify-content-between align-items-center">
-        <p>{{ data.value }}</p>
+        <p>
+          {{ data.value }}
+          <span class="group-count">({{ data.data?.items?.length ?? data.data?.collapsedItems?.length }})</span>
+        </p>
       </div>
     </div>
 
@@ -171,7 +174,7 @@
       >
         @let assigneeValue = getAssigneeValue(cell.value);
         <dx-select-box
-          [class]="'assignee-select' + (!assigneeValue ? ' assignee-unassigned' : '')"
+          [class]="'assignee-select' + (assigneeValue === unassignedUserId ? ' assignee-unassigned' : '')"
           placeholder=""
           [displayExpr]="getUserDisplayName"
           itemTemplate="assigneeItemTpl"
@@ -180,7 +183,7 @@
           [dataSource]="assigneeOptions()"
           [readOnly]="priorityReadOnlyStatuses.has(cell.data.status)"
           [searchEnabled]="true"
-          [searchExpr]="['firstName', 'lastName', 'email']"
+          [searchExpr]="['firstName', 'lastName', 'email', 'fullName']"
           [searchMode]="'contains'"
           [dropDownOptions]="assigneeDropDownOptions"
           [value]="assigneeValue"
@@ -192,7 +195,7 @@
             <modus-wc-icon custom-class="assignee-caret" name="caret_down" size="xs"></modus-wc-icon>
           </div>
           <div *dxTemplate="let user of 'assigneeItemTpl'">
-            @if (user) {
+            @if (user !== unassignedUserId) {
               <div class="assignee-item">
                 <span class="assignee-item-name">{{ user.firstName }} {{ user.lastName }}</span>
                 <span class="assignee-item-email">{{ user.email }}</span>

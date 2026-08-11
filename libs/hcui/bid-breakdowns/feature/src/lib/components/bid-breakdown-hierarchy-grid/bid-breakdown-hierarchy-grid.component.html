@@ -1,0 +1,14 @@
+<mep-grid #mepGridRef [gridOptions]="gridOptions" [isLoadPanelDisabled]="true">
+  <!-- Recursive master-detail template: can expand to any depth -->
+  @if (!isLeafLevel) {
+    <div *mepTemplate="let rowData of 'hierarchyDetailTemplate'">
+      <mep-bid-breakdown-hierarchy-grid
+        [parentId]="rowData.data.id"
+        [allDataSource]="allDataSource"
+        [rowData]="rowData"
+        [gridLayoutSettings]="gridLayoutSettings()"
+        [expandedIds]="expandedIds()"
+      ></mep-bid-breakdown-hierarchy-grid>
+    </div>
+  }
+</mep-grid>

@@ -1,17 +1,19 @@
-import { ApplicationRef, Component, Input, Pipe, PipeTransform, signal } from '@angular/core';
+import { ApplicationRef, Component, Input, Pipe, PipeTransform, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TextSearchFacade } from '@hcworkspace/shared/estimating/text-search/data-access';
 import { FileCountResult, FileSearchMatch } from '@hcworkspace/shared/estimating/text-search/model';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { SearchTextPopupComponent } from './search-text-popup.component';
 
-@Component({ selector: 'svg-icon', template: '', standalone: true })
+@Component({ selector: 'svg-icon', template: '', changeDetection: ChangeDetectionStrategy.Eager, standalone: true })
 class SvgIconStubComponent {
   @Input() src = '';
 }
@@ -80,6 +82,14 @@ describe('SearchTextPopupComponent', () => {
     clearAllDrawingsTextSearch: jest.fn(),
   });
 
+  const loggerMock = MockService(Logger, {
+    track: jest.fn(),
+  });
+
+  const mepAuthenticateFacadeMock = MockService(MepAuthenticateFacade, {
+    userEmail: signal('test@example.com'),
+  });
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [],
@@ -87,6 +97,8 @@ describe('SearchTextPopupComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: DrawingsFacade, useValue: drawingsFacadeMock },
         { provide: TextSearchFacade, useValue: textSearchFacadeMock },
+        { provide: Logger, useValue: loggerMock },
+        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeMock },
       ],
     })
       .overrideComponent(SearchTextPopupComponent, {
@@ -2237,6 +2249,51 @@ describe('SearchTextPopupComponent', () => {
       component.performSearch();
 
       expect(textSearchFacadeMock.searchDrawing).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('text search tracking', () => {
+    it('should track TextSearchPerformed with the full expected payload shape', () => {
+      showPopup();
+      component.searchText.set('panel');
+
+      component.performSearch();
+
+      expect(loggerMock.track).toHaveBeenCalledTimes(1);
+      expect(loggerMock.track).toHaveBeenCalledWith('TextSearchPerformed', {
+        userEmail: 'test@example.com',
+        timestamp: expect.any(String),
+        drawingId: 'DWG-001',
+        searchTerm: 'panel',
+        numberOfResults: 3,
+        searchTermLength: 'panel'.length,
+      });
+    });
+
+    it('should not track TextSearchPerformed when the OCR search fails', () => {
+      const { throwError } = jest.requireActual('rxjs');
+      (textSearchFacadeMock.searchDrawing as jest.Mock).mockReturnValueOnce(
+        throwError(() => new Error('Search failed'))
+      );
+      showPopup();
+      component.searchText.set('panel');
+
+      component.performSearch();
+
+      expect(loggerMock.track).not.toHaveBeenCalled();
+    });
+
+    it('should never include a pngPath/pdfPath/URL-shaped property in the tracked payload', () => {
+      showPopup();
+      component.searchText.set('panel');
+
+      component.performSearch();
+
+      const [, payload] = (loggerMock.track as jest.Mock).mock.calls[0];
+
+      expect(payload).not.toHaveProperty('pngPath');
+      expect(payload).not.toHaveProperty('pdfPath');
+      expect(Object.values(payload).some((value) => typeof value === 'string' && value.startsWith('http'))).toBe(false);
     });
   });
 });

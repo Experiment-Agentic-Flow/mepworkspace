@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { SubContractor } from '@hcworkspace/hcui/closeout/data-access';
 
@@ -6,6 +6,7 @@ import { SubContractor } from '@hcworkspace/hcui/closeout/data-access';
   selector: 'mep-subquote',
   templateUrl: './subquote.component.html',
   styleUrls: ['./subquote.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SubquoteComponent implements OnInit {

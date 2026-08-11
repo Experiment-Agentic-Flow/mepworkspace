@@ -392,6 +392,13 @@
       "secondaryText": "This action cannot be undone.",
       "confirmButton": "Delete",
       "cancelButton": "Cancel"
+    },
+    "cancelEditDialog": {
+      "primaryText": "Discard changes to {{packageId}}?",
+      "secondaryText": "Your unsaved changes will be lost.",
+      "confirmButton": "Discard",
+      "cancelButton": "Keep Editing",
+      "newPackage": "New WP"
     }
   },
   "list": {
@@ -428,6 +435,19 @@
       "assemblyCreated": "\"{{name}}\" created successfully",
       "assemblyUpdated": "\"{{name}}\" updated successfully"
     },
-    "partTypeDefault": "Part"
+    "partTypeDefault": "Part",
+    "workPackagesPanel": {
+      "searchPlaceholder": "Search work packages...",
+      "title": "Work Packages ({{count}})"
+    },
+    "modeSettings": {
+      "title": "Mode Settings",
+      "colorize": "Colorize",
+      "tags": "Tags",
+      "selectBy": "Select by",
+      "assemblies": "Assemblies",
+      "wps": "WPs",
+      "parts": "Parts"
+    }
   }
 }

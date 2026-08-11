@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
@@ -14,6 +14,7 @@ import { filter, first, takeUntil } from 'rxjs/operators';
   templateUrl: './mep-customer.component.html',
   styleUrls: ['./mep-customer.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule, FormsModule, NgSelectModule, SharedUserInterfaceMepSpinnerModule],
 })
 export class MepCustomerComponent implements OnDestroy {

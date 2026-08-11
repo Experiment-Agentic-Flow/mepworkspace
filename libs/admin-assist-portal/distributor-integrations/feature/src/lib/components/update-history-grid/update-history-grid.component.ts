@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { UpdateHistoryGridConfig } from './configuration/update-history-grid-config';
 import { UpdateHistoryGridColumnDefinition } from './configuration/update-history-grid-column-definition';
 import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -9,6 +9,7 @@ import { Activity } from '@hcworkspace/admin-assist-portal/distributor-integrati
   templateUrl: './update-history-grid.component.html',
   styleUrls: ['./update-history-grid.component.scss'],
   providers: [UpdateHistoryGridConfig, UpdateHistoryGridColumnDefinition],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class UpdateHistoryGridComponent implements OnInit {

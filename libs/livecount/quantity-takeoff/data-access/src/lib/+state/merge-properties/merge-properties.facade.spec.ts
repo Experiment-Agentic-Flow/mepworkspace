@@ -155,4 +155,52 @@ describe('MergePropertiesFacade', () => {
       expect(result).toEqual(MergePropertiesActions.saveMergedPropertyFailure({ error }));
     });
   });
+
+  describe('checkMergePropertyConflicts', () => {
+    it('should dispatch checkMergePropertyConflicts action with correct sources', () => {
+      // Arrange
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(MergePropertiesFacade);
+
+      // Act
+      subject.checkMergePropertyConflicts(mockMergedProperty.sources);
+
+      // Assert
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        MergePropertiesActions.checkMergePropertyConflicts({ sources: mockMergedProperty.sources })
+      );
+    });
+  });
+
+  describe('checkMergePropertyConflictsSuccess$', () => {
+    it('should emit when checkMergePropertyConflictsSuccess action is dispatched', async () => {
+      // Arrange
+      const subject = TestBed.inject(MergePropertiesFacade);
+
+      // Act
+      const resultPromise = firstValueFrom(subject.checkMergePropertyConflictsSuccess$);
+      actions$.next(MergePropertiesActions.checkMergePropertyConflictsSuccess({ hasConflict: true }));
+      const result = await resultPromise;
+
+      // Assert
+      expect(result).toEqual(MergePropertiesActions.checkMergePropertyConflictsSuccess({ hasConflict: true }));
+    });
+  });
+
+  describe('checkMergePropertyConflictsFailure$', () => {
+    it('should emit when checkMergePropertyConflictsFailure action is dispatched', async () => {
+      // Arrange
+      const error = new Error('Check failed');
+      const subject = TestBed.inject(MergePropertiesFacade);
+
+      // Act
+      const resultPromise = firstValueFrom(subject.checkMergePropertyConflictsFailure$);
+      actions$.next(MergePropertiesActions.checkMergePropertyConflictsFailure({ error }));
+      const result = await resultPromise;
+
+      // Assert
+      expect(result).toEqual(MergePropertiesActions.checkMergePropertyConflictsFailure({ error }));
+    });
+  });
 });

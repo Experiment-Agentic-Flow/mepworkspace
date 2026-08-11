@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { KeyboardEventKey } from '../common/keyboard';
 import { NgStyle } from '@angular/common';
 
@@ -10,6 +10,7 @@ import { NgStyle } from '@angular/common';
   outputs: ['onCheckbox'],
   templateUrl: './custom-checkbox.component.html',
   styleUrls: ['./custom-checkbox.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgStyle],
 })
 export class CustomCheckBoxComponent {

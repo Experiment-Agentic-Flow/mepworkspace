@@ -1,4 +1,4 @@
-import { Component, computed, OnDestroy, OnInit } from '@angular/core';
+import { Component, computed, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationFilterState } from '@hcworkspace/shared/estimating/annotations/model';
@@ -10,6 +10,7 @@ import { map, takeUntil } from 'rxjs/operators';
   selector: 'mep-annotation-filters-panel',
   templateUrl: './annotation-filters-panel.component.html',
   styleUrls: ['./annotation-filters-panel.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {

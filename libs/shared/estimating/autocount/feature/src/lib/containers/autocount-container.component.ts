@@ -1,4 +1,14 @@
-import { Component, computed, effect, Input, OnDestroy, Signal, TemplateRef, ViewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  Input,
+  OnDestroy,
+  Signal,
+  TemplateRef,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -34,6 +44,7 @@ export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
   selector: 'mep-autocount-container',
   templateUrl: './autocount-container.component.html',
   styleUrls: ['./autocount-container.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AutoCountContainerComponent implements OnDestroy {

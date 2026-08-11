@@ -27,6 +27,8 @@ export enum KEY_BINDING_ACTION {
   renameDrawing = 'renameDrawing',
   lineHighlighter = 'lineHighlighter',
   freehandHighlighter = 'freehandHighlighter',
+  pen = 'pen',
+  dimension = 'dimension',
   note = 'note',
   rectangle = 'rectangle',
   circle = 'circle',

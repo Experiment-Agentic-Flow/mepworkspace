@@ -1,4 +1,13 @@
-import { Component, EventEmitter, Input, Output, ChangeDetectorRef, ElementRef, AfterViewInit } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  ChangeDetectorRef,
+  ElementRef,
+  AfterViewInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { TextInputComponent } from '../textinput/textinput.component';
 import { KeyboardEventKey } from '../common/keyboard';
 import { SpreadsheetClipboard } from '../../spreadsheet-clipboard/spreadsheet-clipboard';
@@ -10,6 +19,7 @@ import { TextInputErrorComponent } from '../textinput/text-input-error/textinput
   selector: 'plusminus-text-input',
   templateUrl: './plus-minus-textinput.component.html',
   styleUrls: ['./../textinput/textinput.component.css', './plus-minus-textinput.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass, FormsModule, NgStyle, TextInputErrorComponent],
 })
 export class PlusMinusTextInputComponent extends TextInputComponent implements AfterViewInit {

@@ -4,18 +4,18 @@ import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D, ModelVersionConfig } from '@hcworkspace/livecount/models/model';
 import { TranslocoDirective, TranslocoService, TranslocoPipe } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { DxSelectBoxModule } from 'devextreme-angular';
+import { DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { ValueChangedEvent } from 'devextreme/ui/select_box';
 
 /**
  * Presentational list item for a single 3D model in the redesigned Models page.
  * Renders the selection checkbox, thumbnail (opens the model on the Quantity Takeoff page),
  * name, display-only status badge, active version with a read-only previous-versions
- * dropdown, and the uploaded date.
+ * dropdown, a version-availability icon, and the uploaded date.
  */
 @Component({
   selector: 'mep-models-page-card',
-  imports: [TranslocoDirective, TranslocoLocaleModule, TranslocoPipe, DxSelectBoxModule],
+  imports: [TranslocoDirective, TranslocoLocaleModule, TranslocoPipe, DxSelectBoxModule, DxTooltipModule],
   templateUrl: './models-page-card.component.html',
   styleUrls: ['./models-page-card.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,8 +54,16 @@ export class ModelsPageCardComponent {
 
   readonly hasPreviousVersions = computed(() => this.previousVersions().length > 0);
 
-  /** Active version followed by previous versions (newest first) for the version select data source. */
-  readonly allVersions = computed(() => [this.model().activeVersion, ...this.previousVersions()]);
+  /** A newer version exists in Trimble Connect that hasn't been added to this model yet. */
+  readonly hasNewVersionAvailable = computed(() => this.model().newestAvailableVersion != null);
+
+  /** Active version followed by previous versions (newest first) for the version select data source, all read-only. */
+  readonly allVersions = computed(() =>
+    [this.model().activeVersion, ...this.previousVersions()].map((version) => ({
+      ...version,
+      disabled: true,
+    }))
+  );
 
   /** Display label for a version, falling back to the version number when no text is provided. */
   readonly versionLabel = (version: ModelVersionConfig): string => version.versionText || `v${version.versionNumber}`;

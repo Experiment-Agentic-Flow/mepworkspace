@@ -1,6 +1,14 @@
 ---
 agent: 'Manual TestCase Generator'
-tools: ['vscode', 'etools/jira_get-issue', 'etools/jira_search-issues', 'etools/jira_create-issue', 'etools/jira_add-comment', 'etools/jira_transition-issue']
+tools:
+  [
+    'vscode',
+    'etools/jira_get-issue',
+    'etools/jira_search-issues',
+    'etools/jira_create-issue',
+    'etools/jira_add-comment',
+    'etools/jira_transition-issue',
+  ]
 description: 'Generate QA test cases for all stories in a Jira epic — opens mode selection menu (A/B/C/D/F/H/X)'
 argument-hint: '<EPIC_KEY>'
 ---
@@ -53,6 +61,7 @@ Generate QA test cases for all stories in a Jira epic. Opens the full mode selec
 ## Validation
 
 Before generating, the agent validates:
+
 - **Key format:** must match `PROJECT-NNNN` (e.g. `HON-37642`). If invalid → `❌ Invalid key format.`
 - **Issue type:** must be Epic. If a Story/Bug/Task key is given → `❌ Wrong Jira type: {KEY} is a "{TYPE}". Use /story-testcase for stories.`
 - **Issue exists:** if the ticket is not found → `❌ Jira ticket {KEY} was not found.`

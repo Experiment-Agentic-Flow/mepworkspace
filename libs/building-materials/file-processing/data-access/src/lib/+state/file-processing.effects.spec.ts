@@ -27,6 +27,7 @@ import {
   FileCalculationResponse,
   GetComparisonResultsResponse,
   CalculationChangesResponse,
+  ComparisonProductStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 describe('FileProcessingEffects', () => {
@@ -74,6 +75,7 @@ describe('FileProcessingEffects', () => {
       saveCalculations: jest.fn(),
       getCalculationChanges: jest.fn(),
       deleteBusinessRule: jest.fn(),
+      validateFormula: jest.fn(),
     };
 
     const transformationServiceStub = {
@@ -343,6 +345,22 @@ describe('FileProcessingEffects', () => {
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.saveFileMetadataFailure({ error: 'Save file metadata failed' }));
+    });
+
+    it('should process saves for multiple rows without cancelling earlier requests', async () => {
+      const response1 = { fileId: 'file-1' } as FileJob;
+      const response2 = { fileId: 'file-2' } as FileJob;
+      filesService.saveFileMetadata.mockReturnValueOnce(of(response1)).mockReturnValueOnce(of(response2));
+
+      const resultsPromise = firstValueFrom(effects.saveFileMetadata$.pipe(take(2), toArray()));
+      actions$.next(FileProcessingActions.saveFileMetadata({ fileId: 'file-1', metadata }));
+      actions$.next(FileProcessingActions.saveFileMetadata({ fileId: 'file-2', metadata }));
+      const results = await resultsPromise;
+
+      expect(results).toEqual([
+        FileProcessingActions.saveFileMetadataSuccess({ response: response1 }),
+        FileProcessingActions.saveFileMetadataSuccess({ response: response2 }),
+      ]);
     });
   });
 
@@ -802,8 +820,51 @@ describe('FileProcessingEffects', () => {
       actions$.next(FileProcessingActions.getComparisonResults(params));
       const result = await resultPromise;
 
-      expect(result).toEqual(FileProcessingActions.getComparisonResultsSuccess({ results }));
+      expect(result).toMatchObject({ type: FileProcessingActions.getComparisonResultsSuccess.type });
+      expect((result as ReturnType<typeof FileProcessingActions.getComparisonResultsSuccess>).results.fileId).toBe(
+        'file-123'
+      );
       expect(comparisonResultsService.getComparisonResults).toHaveBeenCalledWith(params);
+    });
+
+    it('should copy first product attributes (with changed: false) onto mock critical rows', async () => {
+      const results: GetComparisonResultsResponse = {
+        fileId: 'file-123',
+        summary: { totalProducts: 1, newProducts: 1, updatedProducts: 0, unchangedProducts: 0, criticalProducts: 0 },
+        columns: ['fieldA'],
+        primaryKeyColumns: ['GTIN'],
+        products: {
+          items: [
+            {
+              status: ComparisonProductStatus.New,
+              changesCount: 0,
+              anomalies: [],
+              sourceConflictGroupId: '',
+              targetConflictGroupId: '',
+              attributes: [{ name: 'fieldA', afterValue: 'v1', beforeValue: '', changed: true }],
+            },
+          ],
+          totalItems: 1,
+          pageNumber: 1,
+          pageSize: 20,
+          itemCount: 1,
+          totalPages: 1,
+        },
+      };
+      comparisonResultsService.getComparisonResults.mockReturnValue(of(results));
+
+      const resultPromise = firstValueFrom(effects.getComparisonResults$);
+      actions$.next(FileProcessingActions.getComparisonResults(params));
+      const dispatched = (await resultPromise) as ReturnType<typeof FileProcessingActions.getComparisonResultsSuccess>;
+
+      // mock critical items start at index 1; their attributes must have changed reset to false
+      const mockCriticalItem = dispatched.results.products.items[1];
+      expect(mockCriticalItem.attributes[0]).toEqual({
+        name: 'fieldA',
+        afterValue: 'v1',
+        beforeValue: '',
+        changed: false,
+      });
     });
 
     it('should dispatch getComparisonResultsFailure with the error message', async () => {
@@ -1391,7 +1452,9 @@ describe('FileProcessingEffects', () => {
       actions$.next(FileProcessingActions.deleteBusinessRule({ fileId, targetField, formula }));
       const result = await resultPromise;
 
-      expect(result).toEqual(FileProcessingActions.deleteBusinessRuleFailure({ error: 'Failed to delete business rule' }));
+      expect(result).toEqual(
+        FileProcessingActions.deleteBusinessRuleFailure({ error: 'Failed to delete business rule' })
+      );
     });
 
     it('should dispatch deleteBusinessRuleFailure with fallback message when null is thrown', async () => {
@@ -1401,7 +1464,67 @@ describe('FileProcessingEffects', () => {
       actions$.next(FileProcessingActions.deleteBusinessRule({ fileId, targetField, formula }));
       const result = await resultPromise;
 
-      expect(result).toEqual(FileProcessingActions.deleteBusinessRuleFailure({ error: 'Failed to delete business rule' }));
+      expect(result).toEqual(
+        FileProcessingActions.deleteBusinessRuleFailure({ error: 'Failed to delete business rule' })
+      );
+    });
+  });
+
+  describe('validateFormula$', () => {
+    const formula = 'A + B * C';
+    const sourceFields = ['A', 'B', 'C'];
+
+    it('should dispatch validateFormulaSuccess with isValid true when formula is valid', async () => {
+      calculationsService.validateFormula.mockReturnValue(of({ isValid: true, errorMessage: null }));
+
+      const resultPromise = firstValueFrom(effects.validateFormula$);
+      actions$.next(FileProcessingActions.validateFormula({ formula, sourceFields }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.validateFormulaSuccess({ isValid: true, errorMessage: null }));
+      expect(calculationsService.validateFormula).toHaveBeenCalledWith({ formula, sourceFields });
+    });
+
+    it('should dispatch validateFormulaSuccess with isValid false and error message when formula is invalid', async () => {
+      calculationsService.validateFormula.mockReturnValue(of({ isValid: false, errorMessage: 'Unknown field: X' }));
+
+      const resultPromise = firstValueFrom(effects.validateFormula$);
+      actions$.next(FileProcessingActions.validateFormula({ formula, sourceFields }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(
+        FileProcessingActions.validateFormulaSuccess({ isValid: false, errorMessage: 'Unknown field: X' })
+      );
+    });
+
+    it('should dispatch validateFormulaFailure with error message when service throws an Error', async () => {
+      calculationsService.validateFormula.mockReturnValue(throwError(() => new Error('Service unavailable')));
+
+      const resultPromise = firstValueFrom(effects.validateFormula$);
+      actions$.next(FileProcessingActions.validateFormula({ formula, sourceFields }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.validateFormulaFailure({ error: 'Service unavailable' }));
+    });
+
+    it('should dispatch validateFormulaFailure with fallback message when error has no message', async () => {
+      calculationsService.validateFormula.mockReturnValue(throwError(() => ({ code: 500 })));
+
+      const resultPromise = firstValueFrom(effects.validateFormula$);
+      actions$.next(FileProcessingActions.validateFormula({ formula, sourceFields }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.validateFormulaFailure({ error: 'Validation service unavailable' }));
+    });
+
+    it('should dispatch validateFormulaFailure with fallback message when null is thrown', async () => {
+      calculationsService.validateFormula.mockReturnValue(throwError(() => null));
+
+      const resultPromise = firstValueFrom(effects.validateFormula$);
+      actions$.next(FileProcessingActions.validateFormula({ formula, sourceFields }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.validateFormulaFailure({ error: 'Validation service unavailable' }));
     });
   });
 });

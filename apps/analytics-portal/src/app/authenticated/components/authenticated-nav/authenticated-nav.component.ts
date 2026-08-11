@@ -16,7 +16,7 @@
  * Trimble Inc.
  */
 
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CustomerRole } from '../../../../../src/app/models/customer-role';
 import { CustomerService } from '../../../../../src/app/services/customer.service';
@@ -28,6 +28,7 @@ import { CustomerFeatureType } from '../../../models/customer-feature-type';
   selector: 'app-authenticated-nav',
   templateUrl: './authenticated-nav.component.html',
   styleUrls: ['./authenticated-nav.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AuthenticatedNavComponent implements OnInit, OnDestroy {

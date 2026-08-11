@@ -1,4 +1,4 @@
-import { Component, OnInit, Signal } from '@angular/core';
+import { Component, OnInit, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatChip, MatChipsModule } from '@angular/material/chips';
 import { SupplyEntity, SupplyFacade, setFrequency } from '@hcworkspace/electricaldomain/supply/data-access';
@@ -15,6 +15,7 @@ import { SupplyVoltagedropSettingComponent } from '../supply-voltagedrop-setting
   selector: 'mep-supply-connection-voltage',
   templateUrl: './supply-connection-voltage.component.html',
   styleUrls: ['./supply-connection-voltage.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     FormsModule,
     MatChipsModule,

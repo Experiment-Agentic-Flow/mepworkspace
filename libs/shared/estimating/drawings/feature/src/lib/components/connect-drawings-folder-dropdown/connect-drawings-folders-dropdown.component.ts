@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ConnectFileOrFolderItem, DrawingsSelection } from '@hcworkspace/shared/estimating/drawings/model';
 import { DxDropDownBoxComponent, DxDropDownBoxModule, DxTextBoxModule } from 'devextreme-angular';
@@ -12,6 +12,7 @@ import { AsyncPipe } from '@angular/common';
   selector: 'mep-connect-drawings-folders-dropdown',
   imports: [DxDropDownBoxModule, DxTextBoxModule, TranslocoDirective, DrawingFolderOptionsComponent, AsyncPipe],
   templateUrl: './connect-drawings-folders-dropdown.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./connect-drawings-folders-dropdown.component.scss'],
 })
 export class ConnectDrawingsDropdownFoldersComponent implements OnInit {

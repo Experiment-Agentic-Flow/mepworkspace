@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { Component, Input, Directive, provideZoneChangeDetection } from '@angular/core';
+import { Component, Input, Directive, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { McaaAuthenticationComponent } from './mcaa-authentication.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -12,6 +12,7 @@ import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'dx-button',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class DxButtonStubComponent {
@@ -24,6 +25,7 @@ class DxButtonStubComponent {
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'dx-text-box',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class DxTextBoxStubComponent {

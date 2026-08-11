@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
 import { TakeoffAssemblyToReplaceGridColumnDefinition } from './configuration/takeoff-assembly-to-replace-grid-column-definition';
@@ -12,6 +12,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
   styleUrls: ['./takeoff-assembly-to-replace-grid.component.scss'],
   imports: [SharedUserInterfaceMepGridModule],
   providers: [TakeoffAssemblyToReplaceGridConfig, TakeoffAssemblyToReplaceGridColumnDefinition],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class TakeoffAssemblyToReplaceGridComponent implements OnInit {

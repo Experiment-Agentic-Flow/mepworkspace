@@ -6,8 +6,7 @@ import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D, ModelVersionConfig } from '@hcworkspace/livecount/models/model';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale } from '@jsverse/transloco-locale';
-import { DxSelectBoxModule } from 'devextreme-angular';
-import { ValueChangedEvent } from 'devextreme/ui/select_box';
+import { DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { MockModule, MockService } from 'ng-mocks';
 import { ModelsPageCardComponent } from './models-page-card.component';
 
@@ -84,8 +83,8 @@ describe('ModelsPageCardComponent', () => {
       ],
     })
       .overrideComponent(ModelsPageCardComponent, {
-        remove: { imports: [DxSelectBoxModule] },
-        add: { imports: [MockModule(DxSelectBoxModule)] },
+        remove: { imports: [DxSelectBoxModule, DxTooltipModule] },
+        add: { imports: [MockModule(DxSelectBoxModule), MockModule(DxTooltipModule)] },
       })
       .compileComponents();
   });
@@ -166,6 +165,15 @@ describe('ModelsPageCardComponent', () => {
       createComponent(model);
 
       expect(component.allVersions().map((version) => version.connectVersionId)).toEqual(['cv-active', 'b', 'a']);
+    });
+
+    it('should mark every version as disabled', () => {
+      const model = makeModel({
+        versions: [makeVersion({ connectVersionId: 'a', versionNumber: 1 })],
+      });
+      createComponent(model);
+
+      expect(component.allVersions().every((version) => version.disabled === true)).toBe(true);
     });
   });
 
@@ -267,5 +275,35 @@ describe('ModelsPageCardComponent', () => {
 
     expect(component.versionLabel(makeVersion({ versionText: 'v2', versionNumber: 2 }))).toBe('v2');
     expect(component.versionLabel(makeVersion({ versionText: undefined, versionNumber: 5 }))).toBe('v5');
+  });
+
+  describe('hasNewVersionAvailable', () => {
+    it('should be true when the model has a newest available version', () => {
+      createComponent(makeModel({ newestAvailableVersion: { id: 'tc-1', versionId: 'v2', name: 'v2', revision: 2 } }));
+
+      expect(component.hasNewVersionAvailable()).toBe(true);
+    });
+
+    it('should be false when the model has no newest available version', () => {
+      createComponent(makeModel({ newestAvailableVersion: null }));
+
+      expect(component.hasNewVersionAvailable()).toBe(false);
+    });
+  });
+
+  describe('version availability icon', () => {
+    it('should render the new-version-available icon and not the add-new-version icon when a newer version exists', () => {
+      createComponent(makeModel({ newestAvailableVersion: { id: 'tc-1', versionId: 'v2', name: 'v2', revision: 2 } }));
+
+      expect(fixture.debugElement.query(By.css('[data-test-id="new-version-available-icon"]'))).toBeTruthy();
+      expect(fixture.debugElement.query(By.css('[data-test-id="add-new-version-icon"]'))).toBeNull();
+    });
+
+    it('should render the add-new-version icon and not the new-version-available icon when no newer version exists', () => {
+      createComponent(makeModel({ newestAvailableVersion: null }));
+
+      expect(fixture.debugElement.query(By.css('[data-test-id="add-new-version-icon"]'))).toBeTruthy();
+      expect(fixture.debugElement.query(By.css('[data-test-id="new-version-available-icon"]'))).toBeNull();
+    });
   });
 });

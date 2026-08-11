@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { IntegratedDistributorsGridConfig } from './configuration/integrated-distributors-grid-config';
 import { IntegratedDistributorsGridColumnDefinition } from './configuration/integrated-distributors-grid-column-definition';
 import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -21,6 +21,7 @@ type excelExporterType = { exportDataGrid };
   templateUrl: './integrated-distributors-grid.component.html',
   styleUrls: ['./integrated-distributors-grid.component.scss'],
   providers: [IntegratedDistributorsGridConfig, IntegratedDistributorsGridColumnDefinition],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class IntegratedDistributorsGridComponent implements OnInit, OnDestroy {

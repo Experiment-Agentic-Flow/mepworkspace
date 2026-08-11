@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
@@ -12,6 +12,7 @@ import { featureScopeFactory } from '../../transloco.scope';
   templateUrl: './item-library-toolbar.component.html',
   styleUrl: './item-library-toolbar.component.scss',
   imports: [DxToolbarModule, AngularSvgIconModule, TranslocoDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, inject, input, output } from '@angular/core';
+import { Component, effect, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
@@ -34,6 +34,7 @@ type ProjectFormGroup = FormGroup<{
     },
   ],
   templateUrl: './form-project.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./form-project.component.scss'],
 })
 export class WpFormProjectComponent {
@@ -43,6 +44,8 @@ export class WpFormProjectComponent {
   readonly projectName = input<string | null>(null);
   /** When true, disables the project autocomplete (e.g., while defaults are being fetched). */
   readonly disabled = input<boolean>(false);
+  /** When true, the project value stays in the form (and is submitted) but cannot be edited. */
+  readonly readOnly = input<boolean>(false);
 
   readonly valueChange = output<ProjectFormValue>();
   readonly validityChange = output<boolean>();
@@ -89,6 +92,10 @@ export class WpFormProjectComponent {
       this.form.markAsPristine();
       if (id && name) {
         this.form.patchValue({ project: { id, name } }, { emitEvent: false });
+        this.valueChange.emit({
+          projectId: id,
+          project: { id, name, color: '' },
+        });
         this.validityChange.emit(this.form.valid);
       }
     });

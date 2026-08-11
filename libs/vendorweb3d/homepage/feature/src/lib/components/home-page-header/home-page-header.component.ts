@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -9,6 +9,7 @@ import { UserAccessLevelFacade, Vendorweb3dDownloadFilesFacade } from '@hcworksp
   selector: 'mep-home-page-header',
   templateUrl: './home-page-header.component.html',
   styleUrl: './home-page-header.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class HomePageHeaderComponent implements OnInit, OnDestroy {

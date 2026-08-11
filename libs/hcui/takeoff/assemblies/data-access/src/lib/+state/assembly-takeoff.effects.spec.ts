@@ -87,7 +87,7 @@ describe('AssemblyTakeoffEffects', () => {
     });
 
     assemblyTakeoffService = MockService(AssemblyTakeoffService, {
-      calculateLengthCountAssemblyPriceLabor: () => of({} as AssemblyPriceLabor),
+      calculateAssembly: () => of({} as AssemblyPriceLabor),
       getAssembly: (estimateId, lineId) => of({} as AssemblyView),
     });
     mockSharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
@@ -1449,7 +1449,7 @@ describe('AssemblyTakeoffEffects', () => {
       it('should calculate the assembly price and labor using the latest values in state', fakeAsync(() => {
         const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
         jest
-          .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+          .spyOn(assemblyTakeoffService, 'calculateAssembly')
           .mockReturnValue(of({} as AssemblyPriceLabor));
 
         setupMockState({
@@ -1466,7 +1466,7 @@ describe('AssemblyTakeoffEffects', () => {
         tick(100);
 
         // Assert
-        expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).toHaveBeenCalledWith(10.56, 5, <any>[
+        expect(assemblyTakeoffService.calculateAssembly).toHaveBeenCalledWith('estimate-123', 10.56, 5, <any>[
           { itemId: '123' } as Partial<AssemblyItem>,
         ]);
       }));
@@ -1474,7 +1474,7 @@ describe('AssemblyTakeoffEffects', () => {
       it('should dispatch a success action with the new calculated price and labor details', fakeAsync(() => {
         setupMockState();
         const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
-        jest.spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').mockReturnValue(
+        jest.spyOn(assemblyTakeoffService, 'calculateAssembly').mockReturnValue(
           of(<AssemblyPriceLabor>{
             unitPrice: 1,
             totalPrice: 11,
@@ -1508,7 +1508,7 @@ describe('AssemblyTakeoffEffects', () => {
         setupMockState();
         const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
         jest
-          .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+          .spyOn(assemblyTakeoffService, 'calculateAssembly')
           .mockReturnValue(throwError('calc error'));
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
@@ -1526,7 +1526,7 @@ describe('AssemblyTakeoffEffects', () => {
         setupMockState({ assemblyCategory: AssemblyCategory.Designation });
         const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
         jest
-          .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+          .spyOn(assemblyTakeoffService, 'calculateAssembly')
           .mockReturnValue(of({} as AssemblyPriceLabor));
 
         const effect = TestBed.inject(AssemblyTakeoffEffects);
@@ -1537,7 +1537,7 @@ describe('AssemblyTakeoffEffects', () => {
         tick(100);
 
         // Assert
-        expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
+        expect(assemblyTakeoffService.calculateAssembly).not.toHaveBeenCalled();
       }));
     });
 
@@ -1545,7 +1545,7 @@ describe('AssemblyTakeoffEffects', () => {
       setupMockState();
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       jest
-        .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+        .spyOn(assemblyTakeoffService, 'calculateAssembly')
         .mockReturnValue(of({} as AssemblyPriceLabor));
 
       const effect = TestBed.inject(AssemblyTakeoffEffects);
@@ -1568,7 +1568,7 @@ describe('AssemblyTakeoffEffects', () => {
       setupMockState({ assemblyItems: [] });
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       jest
-        .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+        .spyOn(assemblyTakeoffService, 'calculateAssembly')
         .mockReturnValue(of({} as AssemblyPriceLabor));
 
       const effect = TestBed.inject(AssemblyTakeoffEffects);
@@ -1579,7 +1579,7 @@ describe('AssemblyTakeoffEffects', () => {
       tick(100);
 
       // Assert
-      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
+      expect(assemblyTakeoffService.calculateAssembly).not.toHaveBeenCalled();
     }));
   });
 
@@ -2072,7 +2072,7 @@ describe('AssemblyTakeoffEffects', () => {
     it('should dispatch both priceAndLaborCalculated and stagePriceAndLaborCalculated when in stage context', fakeAsync(() => {
       setupStageMockState();
       jest
-        .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+        .spyOn(assemblyTakeoffService, 'calculateAssembly')
         .mockReturnValue(of(<AssemblyPriceLabor>{ unitPrice: 5, totalPrice: 50, unitLabor: 2, totalLabor: 20 }));
 
       const effect = TestBed.inject(AssemblyTakeoffEffects);
@@ -2099,7 +2099,7 @@ describe('AssemblyTakeoffEffects', () => {
     it('should dispatch both priceAndLaborCalculated and stagePriceAndLaborCalculated when lengthMultiplierChanged fires in stage context', fakeAsync(() => {
       setupStageMockState();
       jest
-        .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+        .spyOn(assemblyTakeoffService, 'calculateAssembly')
         .mockReturnValue(of(<AssemblyPriceLabor>{ unitPrice: 5, totalPrice: 50, unitLabor: 2, totalLabor: 20 }));
 
       const effect = TestBed.inject(AssemblyTakeoffEffects);
@@ -2122,7 +2122,7 @@ describe('AssemblyTakeoffEffects', () => {
       } as AssemblyTakeoffState;
       storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, assemblyState);
       jest
-        .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+        .spyOn(assemblyTakeoffService, 'calculateAssembly')
         .mockReturnValue(of(<AssemblyPriceLabor>{ unitPrice: 5, totalPrice: 50, unitLabor: 2, totalLabor: 20 }));
 
       const effect = TestBed.inject(AssemblyTakeoffEffects);

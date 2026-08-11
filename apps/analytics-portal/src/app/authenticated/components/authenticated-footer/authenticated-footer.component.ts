@@ -16,12 +16,13 @@
  * Trimble Inc.
  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-authenticated-footer',
   templateUrl: './authenticated-footer.component.html',
   styleUrls: ['./authenticated-footer.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AuthenticatedFooterComponent implements OnInit {

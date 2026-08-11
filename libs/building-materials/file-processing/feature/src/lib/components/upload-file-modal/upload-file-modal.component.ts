@@ -1,4 +1,14 @@
-import { Component, DestroyRef, effect, inject, linkedSignal, OnInit, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  effect,
+  inject,
+  linkedSignal,
+  OnInit,
+  signal,
+  viewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ConfirmationModalComponent } from '../confirmation-modal/confirmation-modal.component';
 import { UploadedFileInfoComponent } from '../uploaded-file-info/uploaded-file-info.component';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
@@ -32,6 +42,7 @@ import {
     ConfirmationModalComponent,
   ],
   templateUrl: './upload-file-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./upload-file-modal.component.scss'],
 })
 export class UploadFileModalComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, ChangeDetectionStrategy } from '@angular/core';
 import { CableConfigurationUi } from '../cable-configuration/cable-configuration.ui';
 import { CableEuroClassUi } from '../cable-euro-class/cable-euro-class.ui';
 import { CableInstallationMethodUi } from '../cable-installation-method/cable-installation-method.ui';
@@ -30,6 +30,7 @@ import { CableDistanceUi } from '../cable-distance/cable-distance.ui';
     CableDistanceUi,
   ],
   templateUrl: './cable-details.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./cable-details.component.scss'],
 })
 export class CableDetailsComponent {}

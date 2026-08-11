@@ -35,7 +35,7 @@ export { ProjectPriority } from './lib/models/project-priority.model';
 export type { MaterialType } from './lib/models/project-material-type.model';
 
 export { ProjectViewModel } from './lib/models/project-view.model';
-/** App primary type — same as historical fabui-design `Project` */
+/** App primary type â€” same as historical fabui-design `Project` */
 export type { ProjectViewModel as Project } from './lib/models/project-view.model';
 
 export { ProjectAggregateStats } from './lib/models/project-aggregate-stats.model';

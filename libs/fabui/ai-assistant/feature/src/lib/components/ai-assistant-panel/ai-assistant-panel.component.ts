@@ -1,4 +1,4 @@
-import { Component, effect, ElementRef, inject, OnDestroy, ViewChild } from '@angular/core';
+import { Component, effect, ElementRef, inject, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
@@ -28,6 +28,7 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './ai-assistant-panel.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ai-assistant-panel.component.scss',
 })
 export class AiAssistantPanelComponent implements OnDestroy {

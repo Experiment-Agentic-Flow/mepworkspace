@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { Unit as UnitVM } from '@hcworkspace/ecui/shared/units/data-access';
 import { EditingUnitRow } from '@hcworkspace/ecui/shared/units/data-access';
 import { TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';
@@ -9,6 +9,7 @@ import { BsComboBoxComponent, TextInputComponent } from '@hcworkspace/ecui/ui-co
   selector: 'twineworkspace-unit-row-expanded',
   templateUrl: './unit-row-expanded.component.html',
   styleUrls: ['./unit-row-expanded.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, BsComboBoxComponent, TextInputComponent, TranslocoPipe],
 })
 export class UnitRowExpandedComponent implements OnInit {

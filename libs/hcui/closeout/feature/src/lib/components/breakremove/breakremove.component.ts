@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { BreakdownType, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 
@@ -6,6 +6,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-breakremove',
   templateUrl: './breakremove.component.html',
   styleUrls: ['./breakremove.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class BreakremoveComponent implements OnInit, OnChanges {

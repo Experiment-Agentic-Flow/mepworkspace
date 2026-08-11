@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Unit as UnitVM, UnitRepository, UnitService } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitsFacade, EditingUnitRow } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitSystem as UnitSystemVM } from '@hcworkspace/ecui/shared/units/data-access';
@@ -39,6 +39,7 @@ import { UnitRowContainerComponent } from '../components/unit-row-container/unit
   selector: 'twineworkspace-units',
   templateUrl: './unit.component.html',
   styleUrls: ['./unit.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslocoDirective,
     ComboTitleComponent,

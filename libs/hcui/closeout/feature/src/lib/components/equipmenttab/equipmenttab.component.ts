@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, ViewChild, OnInit } from '@angular/core';
+import { Component, Output, EventEmitter, Input, ViewChild, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -13,6 +13,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   templateUrl: './equipmenttab.component.html',
   styleUrls: ['./equipmenttab.component.scss'],
   providers: [GridRowManagerService],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EquipmenttabComponent implements OnInit {

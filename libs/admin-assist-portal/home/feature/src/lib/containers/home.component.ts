@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { StateService } from '../application-services/state.service';
 import {
   CounterTypeEnum,
@@ -19,6 +19,7 @@ import { InfoModal } from '@hcworkspace/admin-assist-portal/shared/model';
   selector: 'mep-home',
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class HomeComponent implements OnInit {

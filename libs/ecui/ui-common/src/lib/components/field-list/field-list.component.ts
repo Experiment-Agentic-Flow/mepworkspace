@@ -1,4 +1,14 @@
-import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, OnChanges, SimpleChange } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  ViewChild,
+  ElementRef,
+  OnChanges,
+  SimpleChange,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FieldChooserFieldInfo, FieldInfoSelectionMode } from './field-chooser-field-info';
 import { FieldInfoHeader, FieldInfoHeaderMode } from './field-info-header';
 import $ from 'jquery';
@@ -13,6 +23,7 @@ import { CustomCheckBoxComponent } from '../custom-checkbox/custom-checkbox.comp
   selector: 'twineworkspace-field-list',
   templateUrl: './field-list.component.html',
   styleUrls: ['./field-list.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgTemplateOutlet, ClickOnEnterOrSpaceDirective, NgClass, CustomCheckBoxComponent],
 })
 export class FieldListComponent implements OnChanges {

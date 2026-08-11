@@ -8,6 +8,7 @@ import {
   EventEmitter,
   AfterViewChecked,
   AfterViewInit,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { LabEqCrewMemberRow } from './labeq-crew-member-row';
 import {
@@ -54,6 +55,7 @@ import { cloneDeep } from 'lodash';
   selector: 'twineworkspace-labeq-creworfleet',
   templateUrl: './labeq-crewfleet.component.html',
   styleUrls: ['./labeq-crewfleet.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslocoDirective,
     BreadcrumbComponent,

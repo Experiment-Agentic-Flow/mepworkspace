@@ -5,6 +5,8 @@ import { Observable } from 'rxjs';
 import {
   ConnectFilePsetDefinition,
   ConnectFileVersion,
+  MergePropertiesDetail,
+  IMergedTakeoffItem,
   QuantityTakeoffItem,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails, ChangeSetUpdateRequest } from '../models/change-set-details';
@@ -12,6 +14,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { ManualTakeoffBatchModificationRequest } from '../models/manual-takeoff-batch-modification-request.interface';
 import { DeleteTakeoffEntriesRequest } from '../models/delete-takeoff-entries-request';
+import { MergeTakeoffItemsRequest } from '../models/merge-takeoff-items-request';
 
 @Injectable({
   providedIn: 'root',
@@ -38,10 +41,7 @@ export class QuantityTakeoffService {
    * @param request - Contains items to upsert and/or ID to delete
    */
   applyTakeoffChanges(request: ManualTakeoffBatchModificationRequest): Observable<boolean> {
-    return this.httpClient.post<boolean>(
-      `${this.quantityTakeoffBaseURI}/ManualTakeoff/ApplyTakeoffChanges`,
-      request
-    );
+    return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/ManualTakeoff/ApplyTakeoffChanges`, request);
   }
 
   getManualTakeoffEntries(estimateId: string): Observable<ConnectFileItem[]> {
@@ -99,5 +99,31 @@ export class QuantityTakeoffService {
 
   deleteTakeoffEntries(request: DeleteTakeoffEntriesRequest): Observable<boolean> {
     return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/managetakeoff/deletetakeoffentries`, request);
+  }
+
+  loadMergedProperties(jobId: string): Observable<MergePropertiesDetail[]> {
+    const params = new HttpParams().set('jobId', jobId);
+    return this.httpClient.get<MergePropertiesDetail[]>(`${this.quantityTakeoffBaseURI}/mergedProperties`, {
+      params,
+    });
+  }
+
+  saveMergedProperty(mergedProperty: MergePropertiesDetail): Observable<MergePropertiesDetail> {
+    return this.httpClient.post<MergePropertiesDetail>(
+      `${this.quantityTakeoffBaseURI}/mergedProperties`,
+      mergedProperty
+    );
+  }
+
+  /** Merges two or more 3D takeoff items into one. Synchronous — the backend mints the GUID and returns the created record. */
+  mergeTakeoffItems(request: MergeTakeoffItemsRequest): Observable<IMergedTakeoffItem> {
+    return this.httpClient.post<IMergedTakeoffItem>(`${this.quantityTakeoffBaseURI}/MergedTakeoffItem/merge`, request);
+  }
+
+  /** Retrieves the active merged takeoff items for an estimate. */
+  getMergedItems(estimateId: string): Observable<IMergedTakeoffItem[]> {
+    return this.httpClient.get<IMergedTakeoffItem[]>(
+      `${this.quantityTakeoffBaseURI}/MergedTakeoffItem/${encodeURIComponent(estimateId)}`
+    );
   }
 }

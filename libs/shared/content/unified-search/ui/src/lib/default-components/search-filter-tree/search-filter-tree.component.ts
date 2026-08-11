@@ -1,4 +1,4 @@
-import { Component, Input, EventEmitter, Output, ViewChild } from '@angular/core';
+import { Component, Input, EventEmitter, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { DxTreeListComponent } from 'devextreme-angular';
@@ -12,6 +12,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-content-search-filter-tree',
   templateUrl: './search-filter-tree.component.html',
   styleUrls: ['./search-filter-tree.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {

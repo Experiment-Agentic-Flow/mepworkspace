@@ -1,4 +1,13 @@
-import { Component, computed, EventEmitter, inject, Input, Output, Signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  EventEmitter,
+  inject,
+  Input,
+  Output,
+  Signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../closeout-flags';
@@ -9,6 +18,7 @@ import { TranslocoModule } from '@jsverse/transloco';
   templateUrl: './header-buttons.component.html',
   styleUrls: ['./header-buttons.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoModule],
 })
 export class HeaderButtonsComponent {

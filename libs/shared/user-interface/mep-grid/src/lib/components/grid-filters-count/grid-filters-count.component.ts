@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 
 import { TranslocoModule } from '@jsverse/transloco';
 
@@ -7,6 +7,7 @@ import { TranslocoModule } from '@jsverse/transloco';
   templateUrl: './grid-filters-count.component.html',
   styleUrls: ['./grid-filters-count.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoModule],
 })
 export class GridFiltersCountComponent {

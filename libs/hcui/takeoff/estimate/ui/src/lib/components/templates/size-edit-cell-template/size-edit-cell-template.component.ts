@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'mep-size-edit-cell-template',
   templateUrl: './size-edit-cell-template.component.html',
   styleUrls: ['./size-edit-cell-template.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SizeEditCellTemplateComponent {

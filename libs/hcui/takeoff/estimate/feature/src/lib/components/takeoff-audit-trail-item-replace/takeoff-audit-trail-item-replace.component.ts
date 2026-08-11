@@ -1,4 +1,14 @@
-import { ChangeDetectorRef, Component, effect, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  effect,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
@@ -21,6 +31,7 @@ import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating
   selector: 'mep-takeoff-replace-item',
   templateUrl: './takeoff-audit-trail-item-replace.component.html',
   styleUrls: ['./takeoff-audit-trail-item-replace.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {

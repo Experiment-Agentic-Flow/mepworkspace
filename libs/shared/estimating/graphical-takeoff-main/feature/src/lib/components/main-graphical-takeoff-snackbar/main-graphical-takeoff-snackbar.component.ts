@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -12,6 +12,7 @@ import { TranslocoService } from '@jsverse/transloco';
 @Component({
   selector: 'mep-main-graphical-takeoff-snackbar',
   imports: [SharedUserInterfaceMepSnackbarModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (config(); as config) {
       <mep-snackbar [config]="config" />

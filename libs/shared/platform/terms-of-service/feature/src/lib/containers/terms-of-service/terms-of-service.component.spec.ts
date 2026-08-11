@@ -1,4 +1,4 @@
-import { Component, Directive, Input, provideZoneChangeDetection } from '@angular/core';
+import { Component, Directive, Input, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -16,6 +16,8 @@ import { TermsOfServiceComponent } from './terms-of-service.component';
 @Component({
   selector: 'mep-terms-view',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class TermsViewComponent {

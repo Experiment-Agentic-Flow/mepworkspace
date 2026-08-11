@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, inject, input } from '@angular/core';
+import { Component, effect, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { BidBreakdownDefinition, BidBreakdownDefinitionView } from '@hcworkspace/hcui/bid-breakdowns/model';
@@ -17,6 +17,7 @@ import { BID_BREAKDOWN_ROUTE_PATHS } from '../../util/bid-breakdown-route-paths'
   styleUrls: ['./bid-breakdown-definitions-grid.component.scss'],
   standalone: true,
   imports: [CommonModule, SharedUserInterfaceMepGridModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [BidBreakdownDefinitionsGridConfig, BidBreakdownDefinitionsGridColumnDefinition],
 })
 export class BidBreakdownDefinitionsGridComponent {

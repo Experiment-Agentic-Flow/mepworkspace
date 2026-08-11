@@ -56,25 +56,31 @@
 
   <ng-container fabuiPageSplitPanel>
     @if (activeTool() === 'filter') {
-      <fabui-work-packages-filter-panel
-        [viewMode]="viewMode()"
-        [workPackages]="workPackages()"
-        [keywordSearchCriteria]="keywordSearchCriteria()"
-        [filterGroup]="filterGroup()"
-        (filterGroupChanged)="filterGroup.set($any($event))"
-      ></fabui-work-packages-filter-panel>
+      <div class="pad pad-none">
+        <fabui-work-packages-filter-panel
+          [viewMode]="viewMode()"
+          [workPackages]="workPackages()"
+          [keywordSearchCriteria]="keywordSearchCriteria()"
+          [filterGroup]="filterGroup()"
+          (filterGroupChanged)="filterGroup.set($any($event))"
+        ></fabui-work-packages-filter-panel>
+      </div>
     }
     @if (activeTool() === 'settings') {
-      {{ t('settingsPlaceholder') }}
+      <div class="pad pad-md">
+        {{ t('settingsPlaceholder') }}
+      </div>
     }
     @if (activeTool() === 'add' || activeTool() === 'edit') {
-      <fabui-work-package-editor
-        [editorStyle]="'accordion'"
-        [workPackage]="selectedWorkPackage()"
-        (saved)="onEditorSaved()"
-        (cancel)="onEditorCancel()"
-        (dirtyChange)="editorIsDirty.set($event)"
-      ></fabui-work-package-editor>
+      <div class="pad pad-md">
+        <fabui-work-package-editor
+          [editorStyle]="'accordion'"
+          [workPackage]="selectedWorkPackage()"
+          (saved)="onEditorSaved()"
+          (cancel)="onEditorCancel()"
+          (dirtyChange)="editorIsDirty.set($event)"
+        ></fabui-work-package-editor>
+      </div>
     }
   </ng-container>
 </fabui-panel-toolbar-layout>

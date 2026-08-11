@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { DataEntryMode } from '@hcworkspace/ecui/utils-common-model';
 import { DataEntryLogic } from './data-entry-logic';
 
@@ -6,6 +6,7 @@ import { DataEntryLogic } from './data-entry-logic';
   selector: 'data-entry',
   templateUrl: './data-entry.component.html',
   styleUrls: ['./data-entry.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DataEntryComponent {

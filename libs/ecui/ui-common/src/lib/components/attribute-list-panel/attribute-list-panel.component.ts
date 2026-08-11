@@ -1,4 +1,4 @@
-import { Component, ContentChildren, QueryList } from '@angular/core';
+import { Component, ContentChildren, QueryList, ChangeDetectionStrategy } from '@angular/core';
 import { Attribute } from './attribute.directive';
 
 /**
@@ -8,6 +8,7 @@ import { Attribute } from './attribute.directive';
   selector: 'attribute-list-panel',
   templateUrl: './attribute-list-panel.component.html',
   styleUrls: ['./attribute-list-panel.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [],
 })
 export class AttributeListPanelComponent {

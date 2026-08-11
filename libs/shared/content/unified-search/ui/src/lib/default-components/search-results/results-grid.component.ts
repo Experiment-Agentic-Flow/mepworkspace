@@ -12,6 +12,7 @@ import {
   ViewChild,
   ViewContainerRef,
   WritableSignal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
@@ -35,6 +36,7 @@ import { SingleMultipleOrNone } from 'devextreme-angular/common';
   selector: 'mep-content-search-results',
   templateUrl: './results-grid.component.html',
   styleUrls: ['./results-grid.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ResultsGridComponent implements ISearchResultsPanelComponent, OnInit, OnDestroy {

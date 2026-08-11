@@ -4,19 +4,25 @@
   <div class="property-list-container">
     <dx-scroll-view [showScrollbar]="'onScroll'" height="100%">
       @for (property of mergeableProperties(); track property.id) {
-        <div class="property-row" [class.disabled-row]="property.disabled">
+        <div class="property-row" [class.disabled-row]="property.disabled()">
           <div class="checkbox-section">
             <input
               type="checkbox"
               [id]="'merge-checkbox-' + property.id"
-              [checked]="property.selected"
-              [disabled]="property.disabled"
+              [checked]="property.selected()"
+              [disabled]="property.disabled()"
               (change)="onPropertySelectionChange(property)"
             />
           </div>
           <div class="property-details">
             <div class="property-name-row">
               <span class="property-name">{{ property.name }}</span>
+              @if (isCustomProperty(property)) {
+                <span #customPropertyIcon class="custom-property-icon"><i class="modus-icons">person</i></span>
+                <dx-tooltip [target]="customPropertyIcon" showEvent="mouseenter" hideEvent="mouseleave" position="top">
+                  {{ t('customPropertyTooltip') }}
+                </dx-tooltip>
+              }
               @if (property.setName) {
                 <span class="set-chip">{{ property.setName }}</span>
               }

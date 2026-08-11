@@ -75,6 +75,18 @@ export const loadItemsSuccess = createAction(
 
 export const loadItemsFailure = createAction('[Content List Management] Load Items Failure');
 
+export const loadSanitizedItems = createAction(
+  '[Content List Management] Load Sanitized Items',
+  props<{ pageNumber: number; pageSize: number }>()
+);
+
+export const loadSanitizedItemsSuccess = createAction(
+  '[Content List Management] Load Sanitized Items Success',
+  props<{ items: ContentListItem[]; totalCount: number }>()
+);
+
+export const loadSanitizedItemsFailure = createAction('[Content List Management] Load Sanitized Items Failure');
+
 export const sanitizedItemsCountSuccess = createAction(
   '[Content List Management] Sanitized Items Count Success',
   props<{ sanitizedCount: number }>()

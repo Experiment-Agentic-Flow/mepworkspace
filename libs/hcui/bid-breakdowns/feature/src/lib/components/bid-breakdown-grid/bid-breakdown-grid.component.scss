@@ -11,6 +11,20 @@
   }
 }
 
+:host ::ng-deep #bidBreakdownGrid {
+  // Remove DevExtreme's default padding on the master-detail cell so child grids
+  // sit flush against the expanded parent row with no gap.
+  td.dx-master-detail-cell {
+    padding: 0 !important;
+  }
+
+  // Bold parent rows only (class added per-row in onRowPrepared). The lowest (leaf)
+  // level never receives this class, so it stays normal weight.
+  .bid-breakdown-parent-row td div {
+    font-weight: bold;
+  }
+}
+
 :host ::ng-deep {
   #downloadBidBreakdown {
     display: flex;

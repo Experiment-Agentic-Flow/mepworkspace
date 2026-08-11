@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
@@ -29,6 +29,7 @@ import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
     './projects.component.scss',
     '../../../../../../estimates/feature/src/lib/containers/estimates/estimates.component.css',
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ProjectsComponent implements OnInit, OnDestroy {

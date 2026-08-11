@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
 import { Objects3DIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Subject, combineLatest } from 'rxjs';
@@ -14,6 +14,7 @@ export const workspaceAPI = {
   selector: 'connect-viewer',
   templateUrl: './connect-viewer.component.html',
   styleUrls: ['./connect-viewer.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ConnectViewerComponent implements OnInit {

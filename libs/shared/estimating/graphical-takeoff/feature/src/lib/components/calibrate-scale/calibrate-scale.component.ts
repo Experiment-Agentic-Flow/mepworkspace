@@ -1,4 +1,13 @@
-import { Component, computed, effect, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  EventEmitter,
+  OnDestroy,
+  OnInit,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, Validators } from '@angular/forms';
 import { defaultKnownLength } from '@hcworkspace/shared/estimating/annotations/model';
@@ -20,6 +29,7 @@ import { filter, Subject, take, takeUntil } from 'rxjs';
   selector: 'mep-calibrate-scale',
   templateUrl: './calibrate-scale.component.html',
   styleUrls: ['./calibrate-scale.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CalibrateScalePaneComponent implements OnInit, OnDestroy {

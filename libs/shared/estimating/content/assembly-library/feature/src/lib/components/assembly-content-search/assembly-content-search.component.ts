@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import {
   ContentSearchOptions,
@@ -25,6 +25,7 @@ import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
   templateUrl: './assembly-content-search.component.html',
   styleUrls: ['./assembly-content-search.component.scss'],
   imports: [TranslocoDirective, AngularSvgIconModule, DxToolbarModule, SharedContentUnifiedSearchFeatureModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     MepToastService,
     {

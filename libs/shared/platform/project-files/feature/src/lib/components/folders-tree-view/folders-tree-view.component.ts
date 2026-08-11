@@ -7,6 +7,7 @@ import {
   Output,
   SimpleChanges,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { DxTreeViewComponent } from 'devextreme-angular';
@@ -15,6 +16,7 @@ import { DxTreeViewComponent } from 'devextreme-angular';
   selector: 'mep-tree-view-folders',
   templateUrl: './folders-tree-view.component.html',
   styleUrls: ['./folders-tree-view.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FoldersTreeViewComponent implements OnChanges, AfterViewInit {

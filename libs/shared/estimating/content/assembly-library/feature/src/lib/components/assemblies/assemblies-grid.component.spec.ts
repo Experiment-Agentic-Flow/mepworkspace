@@ -338,7 +338,7 @@ describe('AssembliesGridComponent', () => {
 
         expect(assembliesFacade.loadAssemblies).toHaveBeenCalledWith('2');
       });
-      
+
       it('should call assembliesFacade to loadDesignations when assemblyCategory is a designation', () => {
         const item = {
           id: '2',
@@ -605,6 +605,8 @@ describe('AssembliesGridComponent', () => {
       expect(component.gridOptions.rowDragging.allowReordering).toBe(false);
       expect(component.gridOptions.rowDragging.showDragIcons).toBe(false);
       expect(component.gridOptions.rowDragging.container).toEqual('#assembliesGrid');
+      expect(component.gridOptions.rowDragging.boundary).toEqual('#assembliesContainer');
+      expect(component.gridOptions.rowDragging.scrollSpeed).toEqual(60);
       expect(typeof component.gridOptions.rowDragging.onDragStart).toEqual('function');
     });
 

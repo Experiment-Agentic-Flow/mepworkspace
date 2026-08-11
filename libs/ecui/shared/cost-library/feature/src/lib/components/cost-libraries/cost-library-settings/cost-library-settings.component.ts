@@ -10,6 +10,7 @@ import {
   OnInit,
   inject,
   Signal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { LibraryData as LibraryDataVM, LibraryDataDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -57,6 +58,7 @@ enum ModalOps {
   selector: 'cost-library-settings',
   templateUrl: './cost-library-settings.component.html',
   styleUrls: ['./cost-library-settings.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges, OnInit {

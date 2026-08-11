@@ -1,10 +1,11 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { SkeletonImageLoaderClassesEnum } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-skeleton-image-loader',
   templateUrl: './skeleton-image-loader.component.html',
   styleUrl: './skeleton-image-loader.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SkeletonImageLoaderComponent {

@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { TakeOffIdsByDrawingId } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -16,6 +16,7 @@ type DrawingClassification = {
   selector: 'mep-debug-tool-panel',
   templateUrl: './debug-tools-panel.component.html',
   styleUrls: ['./debug-tools-panel.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DebugToolsPanelComponent implements OnDestroy {

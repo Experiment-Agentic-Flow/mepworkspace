@@ -1,4 +1,13 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, Renderer2 } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  Renderer2,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ConnectItemTypesEnum } from '@hcworkspace/vendorweb3d/support/model';
 import { ConnectApplicationService } from '../../../services/connect-applications/connect-applications.service';
 import { Subject, takeUntil } from 'rxjs';
@@ -7,6 +16,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-connect-applications-item',
   templateUrl: './connect-applications-item.component.html',
   styleUrl: './connect-applications-item.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ConnectApplicationsItemComponent implements OnInit, OnDestroy {

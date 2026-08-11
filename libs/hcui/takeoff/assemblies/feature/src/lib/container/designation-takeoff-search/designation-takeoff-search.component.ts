@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { DesignationTakeoffSearchConfigFactoryService } from '../../services/designation-takeoff-search-config-factory.service';
 import { Observable, take } from 'rxjs';
@@ -10,6 +10,7 @@ import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
   selector: 'mep-designation-takeoff',
   standalone: false,
   templateUrl: './designation-takeoff-search.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./designation-takeoff-search.component.scss'],
 })
 export class DesignationTakeoffSearchComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { DistributorsGridComponent } from '../distributors-grid.component';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 
@@ -37,6 +37,7 @@ import { DistributorManagementFacade } from '@hcworkspace/shared/content/distrib
       }
     `,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DistributorActionsCellTemplateComponent {

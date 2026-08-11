@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
+import * as MergePropertiesActions from '../merge-properties/merge-properties.actions';
 import {
   catchError,
   concatMap,
@@ -14,9 +15,15 @@ import {
   switchMap,
   take,
 } from 'rxjs/operators';
-import { firstValueFrom, Observable, of, timer, forkJoin } from 'rxjs';
+import { firstValueFrom, Observable, of, timer, forkJoin, from } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
-import { OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  IClaimedElement,
+  IMergedTakeoffItem,
+  IMergeTakeoffItemsPayload,
+  OriginType,
+  QuantityTakeoffItem,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { QuantityTakeoffOPFSService } from '../../services/quantity-takeoff-opfs.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -33,6 +40,8 @@ import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { Guid } from 'guid-typescript';
 import { CustomPropertiesService } from '../../services/custom-properties.service';
 import { CustomPropertiesFacade } from '../custom-properties/custom-properties.facade';
+import { MergePropertiesFacade } from '../merge-properties/merge-properties.facade';
+import { buildRenamedChildIdSet } from '../../utils/connect-file-processor.utils';
 import {
   DeleteTakeoffEntriesRequest,
   DeletionType,
@@ -73,7 +82,8 @@ export class QuantityTakeoffManagerEffects {
     private readonly customerApi: CustomerApi,
     private readonly annotationsApi: AnnotationsApi,
     private readonly customPropertiesService: CustomPropertiesService,
-    private readonly customPropertiesFacade: CustomPropertiesFacade
+    private readonly customPropertiesFacade: CustomPropertiesFacade,
+    private readonly mergePropertiesFacade: MergePropertiesFacade
   ) {}
 
   highlightElements$ = createEffect(() =>
@@ -416,6 +426,110 @@ export class QuantityTakeoffManagerEffects {
     };
   }
 
+  /**
+   * Merges two or more 3D takeoff items into one.
+   * The synchronous merge HTTP call and the "instant" grid update are both driven from here:
+   * source parents' claimed 3D elements are read from OPFS once and that same in-memory data is
+   * reused both to build the backend claimedElements payload and to perform the surgical OPFS patch
+   * (reassigning claimed children under the merged item and removing the source parents) — no full
+   * worker reprocess is triggered.
+   */
+  mergeTakeoffItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.mergeTakeoffItems),
+      switchMap(({ payload }) =>
+        from(this.mergeTakeoffItemsAndPatchOPFS(payload)).pipe(
+          map((mergedItem) => QuantityTakeoffManagerAction.mergeTakeoffItemsSuccess({ mergedItem })),
+          catchError((error) => of(QuantityTakeoffManagerAction.mergeTakeoffItemsFailure({ error })))
+        )
+      )
+    )
+  );
+
+  private async mergeTakeoffItemsAndPatchOPFS(payload: IMergeTakeoffItemsPayload): Promise<IMergedTakeoffItem> {
+    const estimateId = this.estimatesApi.selectedEstimateId();
+
+    // Source parents are the top-level selected rows — parent headers are reliably present in the
+    // store's selection (only expanded children are unreliable), so they are read from the store
+    // rather than carried on the dialog payload.
+    const sourceParents = this.quantityTakeoffManagerFacade.selectedRows().filter((item) => !item.parentId);
+
+    // 1. Load each source parent's claimed 3D elements once; keep in memory for reuse below.
+    const childrenByParent = await Promise.all(
+      sourceParents.map((parent) =>
+        firstValueFrom(this.quantityTakeoffOPFSService.loadEstimateElementsByParentId(parent.id))
+      )
+    );
+    // Flattened manually (rather than Array.prototype.flat) since the lib used to compile this file
+    // does not include ES2019 array APIs.
+    const claimedChildren: ConnectFileItem[] = [];
+    for (const children of childrenByParent) {
+      claimedChildren.push(...children);
+    }
+
+    if (claimedChildren.length === 0) {
+      throw new Error('No claimable 3D elements were found for the selected takeoff items.');
+    }
+
+    // 2. Build the backend claimedElements payload from the same in-memory elements.
+    const claimedElements: IClaimedElement[] = claimedChildren.map((child) => ({
+      elementId: this.extractElementId(child),
+      jobModelId: child.jobModelId!,
+    }));
+
+    // 3. Synchronous merge call — backend mints the GUID and persists the record.
+    const mergedItem = await firstValueFrom(
+      this.quantityTakeoffService.mergeTakeoffItems({
+        estimateId,
+        description: payload.description,
+        itemType: payload.itemType,
+        claimedElements,
+      })
+    );
+
+    // 4. Surgical OPFS patch using the SAME loaded elements — no re-read, no worker reprocess.
+    const renamedChildIds = await this.loadRenamedChildIds(estimateId);
+    await this.patchOPFSAfterMerge(mergedItem, claimedChildren, sourceParents, renamedChildIds);
+
+    return mergedItem;
+  }
+
+  /**
+   * Returns the set of (worker-prefixed) child element IDs that carry a manual `itemDescription`
+   * changeset. `itemDescription` is a primitive field with no per-item edit flag, so the presence
+   * of such a changeset is the only durable evidence that a child was manually renamed — those
+   * children must keep their name and are excluded from the merge renumbering.
+   */
+  private async loadRenamedChildIds(estimateId: string): Promise<Set<string>> {
+    const changeSets = await firstValueFrom(this.quantityTakeoffService.getChangeSetsForEstimate(estimateId));
+
+    return buildRenamedChildIdSet(changeSets);
+  }
+
+  private async patchOPFSAfterMerge(
+    mergedItem: IMergedTakeoffItem,
+    claimedChildren: ConnectFileItem[],
+    sourceParents: QuantityTakeoffItem[],
+    renamedChildIds: Set<string>
+  ): Promise<void> {
+    // Reuse the same assembly the worker uses when it rebuilds merged items on reprocess, so the
+    // surgical patch and the worker's regenerated merged item are byte-identical.
+    const { header: mergedHeader, children: mergedChildren } = await firstValueFrom(
+      this.quantityTakeoffOPFSService.assembleMergedItem$(mergedItem, claimedChildren, renamedChildIds)
+    );
+    const sourceParentIds = sourceParents.map((parent) => parent.id!);
+
+    await Promise.all([
+      firstValueFrom(this.quantityTakeoffOPFSService.addTakeoffEntries([mergedHeader])),
+      this.quantityTakeoffOPFSService.saveElementsForParent(mergedItem.id, mergedChildren),
+    ]);
+
+    await Promise.all([
+      this.quantityTakeoffOPFSService.deleteEstimateItems(sourceParentIds),
+      this.quantityTakeoffOPFSService.deleteElementsByParentIds(sourceParentIds),
+    ]);
+  }
+
   updateTakeoffEntry$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.updateTakeoffEntry),
@@ -636,16 +750,20 @@ export class QuantityTakeoffManagerEffects {
   autoPublishTakeoffData$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        // Mutation events - successful add/update/delete operations
+        // Mutation events - successful add/update/delete/merge property operations
         QuantityTakeoffManagerAction.addTakeoffEntrySuccess,
         QuantityTakeoffManagerAction.updateTakeoffEntrySuccess,
         QuantityTakeoffManagerAction.deleteTakeoffEntriesSuccess,
+        MergePropertiesActions.saveMergedPropertySuccess,
 
         // Model processing events - add/update models
         QuantityTakeoffManagerAction.processConnectModelsDataSuccess,
 
         // Property reset
         QuantityTakeoffManagerAction.resetPropertySuccess,
+
+        // Merge takeoff items
+        QuantityTakeoffManagerAction.mergeTakeoffItemsSuccess,
 
         // Grid state changes (activating properties)
         QuantityTakeoffManagerAction.setCurrentGridState
@@ -683,8 +801,10 @@ export class QuantityTakeoffManagerEffects {
                 // Load items from OPFS for the specific estimate
                 return this.quantityTakeoffOPFSService.loadEstimateItems(activeColumns, estimateId).pipe(
                   switchMap((connectFileItems) => {
+                    // Merged/custom properties are keyed by id in OPFS; WinEst expects display names, so resolve here
+                    const itemsToPublish = this.mapPropertyIdsToDisplayNames(connectFileItems);
                     // Publish to WinEst for the specific estimate
-                    return this.quantityTakeoffService.publishTakeoffData(connectFileItems, estimateId).pipe(
+                    return this.quantityTakeoffService.publishTakeoffData(itemsToPublish, estimateId).pipe(
                       map((success) => {
                         if (success) {
                           return QuantityTakeoffManagerAction.autoPublishTakeoffDataSuccess({ estimateId });
@@ -717,7 +837,8 @@ export class QuantityTakeoffManagerEffects {
   /**
    * Retrieves the list of active column names from the current grid state.
    * Includes required columns (id, jobModelId, estimateId) plus active grid columns.
-   * Filters out internal columns (documentName, origin, rowSelector) that shouldn't be published.
+   * Names are kept as-is (merged/custom property columns are keyed by id in OPFS data), since
+   * this list is used to project fields directly from ConnectFileItem records.
    * Private helper method used by auto-sync effect to determine which columns to publish.
    * @returns Observable that emits an array of active column names
    */
@@ -738,6 +859,39 @@ export class QuantityTakeoffManagerEffects {
         return [...requiredColumns, ...activeColumns];
       })
     );
+  }
+
+  /**
+   * Renames merged/custom property keys on loaded items from their id to a "name_id" key,
+   * since WinEst (via publishTakeoffData) expects human-readable property names, not bare internal ids.
+   */
+  private mapPropertyIdsToDisplayNames(items: ConnectFileItem[]): ConnectFileItem[] {
+    const mergedProperties = this.mergePropertiesFacade.mergedProperties();
+    const customProperties = this.customPropertiesFacade.customProperties();
+
+    if (!mergedProperties.length && !customProperties.length) {
+      return items;
+    }
+
+    return items.map((item) => {
+      const mappedItem = { ...item };
+
+      for (const mergedProperty of mergedProperties) {
+        if (mergedProperty.id in mappedItem) {
+          mappedItem[`${mergedProperty.name}_${mergedProperty.id}`] = mappedItem[mergedProperty.id];
+          delete mappedItem[mergedProperty.id];
+        }
+      }
+
+      for (const customProperty of customProperties) {
+        if (customProperty.id in mappedItem) {
+          mappedItem[`${customProperty.propertyName}_${customProperty.id}`] = mappedItem[customProperty.id];
+          delete mappedItem[customProperty.id];
+        }
+      }
+
+      return mappedItem;
+    });
   }
 
   private getDeleteTakeoffEntriesGroupId(): string {

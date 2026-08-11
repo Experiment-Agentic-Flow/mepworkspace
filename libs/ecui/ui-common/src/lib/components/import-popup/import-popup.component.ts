@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnDestroy, ViewChild } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { KeyboardEventKey } from '../common/keyboard';
@@ -10,6 +10,7 @@ import { ImportOptions } from './import-options';
   selector: 'import-popup',
   templateUrl: './import-popup.component.html',
   styleUrls: ['./import-popup.component.scss', '../modals/bs-modal.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, ListManagerComponent, PrimaryButtonComponent],
 })
 export class ImportPopupComponent implements OnDestroy {

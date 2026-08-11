@@ -1,4 +1,4 @@
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -15,6 +15,7 @@ import { DISTRIBUTOR_MANAGEMENT_CONFIG, DistributorManagementConfig } from '../.
   selector: 'mep-request-distributor',
   templateUrl: './request-distributor.component.html',
   styleUrls: ['./request-distributor.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class RequestDistributorComponent implements OnInit, OnDestroy {

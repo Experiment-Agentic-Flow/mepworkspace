@@ -1,5 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, LOCALE_ID, OnDestroy, OnInit, signal, Signal } from '@angular/core';
+import {
+  CUSTOM_ELEMENTS_SCHEMA,
+  Component,
+  LOCALE_ID,
+  OnDestroy,
+  OnInit,
+  signal,
+  Signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -59,6 +68,7 @@ import { DxLoadPanelModule } from 'devextreme-angular/ui/load-panel';
   templateUrl: './protectivedevice-selector.component.html',
   styleUrls: ['./protectivedevice-selector.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     provideTranslocoScope({
       scope: 'pd',

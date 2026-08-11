@@ -1,5 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, InputSignal, computed, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  InputSignal,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist/models';
@@ -65,6 +74,7 @@ type ApiFilterField =
     },
   ],
   templateUrl: './project-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./project-list.component.scss'],
 })
 export class ProjectListComponent {

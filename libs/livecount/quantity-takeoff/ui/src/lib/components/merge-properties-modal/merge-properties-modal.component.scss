@@ -83,6 +83,15 @@
           background: $col_neutral_gray_1;
           padding: 0 2px;
         }
+
+        .custom-property-icon {
+          flex-shrink: 0;
+
+          i.modus-icons {
+            font-size: 16px;
+            color: $col_neutral_gray_6;
+          }
+        }
       }
 
       .model-name {

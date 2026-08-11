@@ -7,6 +7,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { featureScopeName } from '../transloco.scope';
 import dxDataGrid from 'devextreme/ui/data_grid';
+import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 
 const cellTemplateToNumFmt: Record<string, string> = {
   precisionOneCell: '#,##0.0',
@@ -27,12 +28,14 @@ export class BidBreakdownExportService {
     bidBreakdownName,
     currencySymbol,
     columns,
+    allHierarchyData,
   }: {
     gridInstance: dxDataGrid;
     estimateName: string;
     bidBreakdownName: string;
     currencySymbol?: string;
     columns: MEPColumnOptions[];
+    allHierarchyData?: BidBreakdownView[];
   }) {
     const numFmtByField = this.buildNumFmtMap(columns, currencySymbol);
     const now = new Date();
@@ -44,29 +47,103 @@ export class BidBreakdownExportService {
     const workbook = new Workbook();
     try {
       const worksheet = workbook.addWorksheet();
-      let firstFooterRow = Infinity;
-      await exportDataGrid({
-        component: gridInstance,
-        worksheet,
-        selectedRowsOnly: false,
-        customizeCell: (options) => {
-          if (options.gridCell && options.excelCell) {
-            if (options.gridCell.rowType === 'totalFooter' && options.excelCell.row) {
-              firstFooterRow = Math.min(firstFooterRow, options.excelCell.row);
-            }
-            this.customizeExportCell(options.gridCell, options.excelCell, currencySymbol, numFmtByField);
-          }
-        },
-      });
 
-      if (firstFooterRow !== Infinity) {
-        worksheet.spliceRows(firstFooterRow, 0, []);
+      if (allHierarchyData?.length) {
+        // Export full hierarchy — the parent grid only holds root rows so DevExtreme's
+        // exportDataGrid would miss all child rows. Write all levels directly instead.
+        this.exportHierarchically(worksheet, gridInstance, allHierarchyData, currencySymbol, numFmtByField);
+      } else {
+        // Fallback: export whatever the parent grid instance currently contains.
+        let firstFooterRow = Infinity;
+        await exportDataGrid({
+          component: gridInstance,
+          worksheet,
+          selectedRowsOnly: false,
+          customizeCell: (options) => {
+            if (options.gridCell && options.excelCell) {
+              if (options.gridCell.rowType === 'totalFooter' && options.excelCell.row) {
+                firstFooterRow = Math.min(firstFooterRow, options.excelCell.row);
+              }
+              this.customizeExportCell(options.gridCell, options.excelCell, currencySymbol, numFmtByField);
+            }
+          },
+        });
+        if (firstFooterRow !== Infinity) {
+          worksheet.spliceRows(firstFooterRow, 0, []);
+        }
       }
 
       const buffer = await workbook.xlsx.writeBuffer();
       saveAs(new Blob([buffer], { type: 'application/octet-stream' }), filename);
     } catch (e) {
       this.toastService.error(this.transloco.translate(`${featureScopeName}.export.failed`));
+    }
+  }
+
+  private exportHierarchically(
+    worksheet: any,
+    gridInstance: dxDataGrid,
+    allData: BidBreakdownView[],
+    currencySymbol: string | undefined,
+    numFmtByField: Map<string, string>
+  ): void {
+    // Use the parent grid's visible columns so column order and visibility from the
+    // saved view are respected. Filter out non-data columns (expand chevron, selection).
+    const visibleCols = (gridInstance.getVisibleColumns() as any[]).filter(
+      (col) => col.dataField && col.type !== 'selection' && col.type !== 'detailExpand'
+    );
+
+    // Header row
+    const headers = visibleCols.map((col) =>
+      col.headerCellTemplate === 'currencyHeaderCell' && currencySymbol
+        ? `${col.caption} (${currencySymbol})`
+        : (col.caption ?? col.dataField)
+    );
+    const headerRow = worksheet.addRow(headers);
+    headerRow.font = { bold: true };
+
+    // Write all rows depth-first starting from roots (parentId === null / undefined)
+    this.writeHierarchyRows(worksheet, allData, null, 0, visibleCols, numFmtByField);
+  }
+
+  private writeHierarchyRows(
+    worksheet: any,
+    allData: BidBreakdownView[],
+    parentId: string | null | undefined,
+    depth: number,
+    visibleCols: any[],
+    numFmtByField: Map<string, string>
+  ): void {
+    const children = allData.filter((row) => (row.parentId ?? null) === parentId);
+    for (const row of children) {
+      const cellValues = visibleCols.map((col) => {
+        const val = (row as any)[col.dataField];
+        return val !== undefined ? val : '';
+      });
+
+      const excelRow = worksheet.addRow(cellValues);
+
+      // Excel outline grouping so the hierarchy is collapsible in Excel
+      if (depth > 0) {
+        excelRow.outlineLevel = depth;
+      }
+
+      // Indent the description cell visually to mirror the on-screen indentation
+      const descIdx = visibleCols.findIndex((col) => col.dataField === 'description');
+      if (descIdx >= 0) {
+        excelRow.getCell(descIdx + 1).alignment = { indent: depth * 2, wrapText: false };
+      }
+
+      // Apply number formats
+      visibleCols.forEach((col, idx) => {
+        const fmt = numFmtByField.get(col.dataField);
+        if (fmt) {
+          excelRow.getCell(idx + 1).numFmt = fmt;
+        }
+      });
+
+      // Recurse for children of this row
+      this.writeHierarchyRows(worksheet, allData, row.id, depth + 1, visibleCols, numFmtByField);
     }
   }
 

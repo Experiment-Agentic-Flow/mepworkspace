@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -21,6 +21,7 @@ import { UserProfileConfigService } from '@hcworkspace/shared/user-profile/api';
     },
   ],
   templateUrl: './user-profile-links.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./user-profile-links.component.scss'],
 })
 export class UserProfileLinksComponent {

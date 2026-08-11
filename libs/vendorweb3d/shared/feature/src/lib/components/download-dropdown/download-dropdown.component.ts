@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import {
   DownloadOptions,
@@ -13,6 +13,7 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mep-download-dropdown',
   templateUrl: './download-dropdown.component.html',
   styleUrls: ['./download-dropdown.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DownloadDropdownComponent implements OnInit, OnDestroy {

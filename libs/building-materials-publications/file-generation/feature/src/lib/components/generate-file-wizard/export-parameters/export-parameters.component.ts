@@ -1,4 +1,13 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, OnInit, output } from '@angular/core';
+import {
+  Component,
+  computed,
+  CUSTOM_ELEMENTS_SCHEMA,
+  inject,
+  input,
+  OnInit,
+  output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import {
@@ -15,6 +24,7 @@ import { ISelectOption, IInputFeedbackProp } from '@trimble-oss/moduswebcomponen
   imports: [SharedUserInterfaceMepSpinnerModule],
   templateUrl: './export-parameters.component.html',
   styleUrls: ['./export-parameters.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ExportParametersComponent implements OnInit {

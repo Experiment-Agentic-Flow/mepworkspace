@@ -9,6 +9,7 @@ import {
   Output,
   ViewChild,
   AfterViewChecked,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { InputUtils } from '../common/input-utils';
 import { KeyboardEventKey } from '../common/keyboard';
@@ -25,6 +26,7 @@ import { TextInputErrorComponent } from './text-input-error/textinput-error.comp
   selector: 'text-input',
   templateUrl: './textinput.component.html',
   styleUrls: ['./textinput.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [InputLabelComponent, NgClass, NgStyle, FormsModule, ClickOnEnterOrSpaceDirective, TextInputErrorComponent],
 })
 export class TextInputComponent implements OnInit, AfterViewInit, AfterViewChecked {

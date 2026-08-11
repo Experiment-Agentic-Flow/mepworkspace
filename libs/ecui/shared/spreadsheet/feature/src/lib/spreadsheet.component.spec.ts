@@ -238,6 +238,16 @@ describe(SpreadsheetComponent.name, () => {
       expect(component.columnHeaderBackgroundColor(1)).toBe(component.headerNormalBackgroundColor);
       expect(component.columnHeaderBackgroundColor(2)).toBe(component.headerSelectionBackgroundColor);
     });
+
+    it('should emit the selected column index when a column header is clicked', () => {
+      setupViewColumns();
+      const columnHeaderClickedSpy = jest.spyOn(component.columnHeaderClicked, 'emit');
+      const event = { shiftKey: false, ctrlKey: false } as MouseEvent;
+
+      component.columnHeaderWasClicked(event, 2);
+
+      expect(columnHeaderClickedSpy).toHaveBeenCalledWith(2);
+    });
   });
 
   describe('editColumnFormat', () => {

@@ -10,6 +10,7 @@ import {
   signal,
   untracked,
   WritableSignal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -38,6 +39,7 @@ type TagsFormGroup = FormGroup<{
     },
   ],
   templateUrl: './project-wizard-tags.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./project-wizard-tags.component.scss'],
 })
 export class ProjectWizardTagsComponent {

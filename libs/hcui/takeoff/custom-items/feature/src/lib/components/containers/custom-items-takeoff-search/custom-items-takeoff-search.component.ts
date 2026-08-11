@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CustomItemsTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { cloneDeep } from 'lodash';
@@ -9,6 +9,7 @@ import { Observable, Subject } from 'rxjs';
   templateUrl: './custom-items-takeoff-search.component.html',
   styleUrls: ['./custom-items-takeoff-search.component.scss'],
   providers: [CustomItemsTakeoffSearchFacade],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CustomItemsTakeoffSearchComponent implements OnInit, OnDestroy {

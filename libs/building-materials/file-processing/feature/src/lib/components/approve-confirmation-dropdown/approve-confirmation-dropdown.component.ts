@@ -1,10 +1,11 @@
-import { Component, input, output, viewChild } from '@angular/core';
+import { Component, input, output, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ModusWcAlert, ModusWcButton, ModusWcDropdownMenu, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 
 @Component({
   selector: 'mep-approve-confirmation-dropdown',
   imports: [ModusWcDropdownMenu, ModusWcButton, ModusWcIcon, ModusWcAlert],
   templateUrl: './approve-confirmation-dropdown.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './approve-confirmation-dropdown.component.scss',
 })
 export class ApproveConfirmationDropdownComponent {

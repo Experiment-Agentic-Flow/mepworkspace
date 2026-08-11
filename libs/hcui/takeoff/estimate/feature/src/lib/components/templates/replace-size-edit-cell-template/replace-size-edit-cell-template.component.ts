@@ -1,5 +1,5 @@
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
@@ -10,6 +10,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
   selector: 'mep-replace-size-edit-cell-template',
   templateUrl: './replace-size-edit-cell-template.component.html',
   styleUrls: ['./replace-size-edit-cell-template.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ReplaceSizeEditCellTemplateComponent extends BaseCellTemplateComponent implements OnInit, OnDestroy {

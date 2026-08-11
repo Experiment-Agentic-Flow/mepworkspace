@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Subject } from 'rxjs';
 
@@ -6,6 +6,7 @@ import { Subject } from 'rxjs';
   selector: 'mep-industry-toolbar',
   templateUrl: './industry-toolbar.component.html',
   styleUrls: ['./industry-toolbar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class IndustryToolbarComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { GroupingSelectionModel } from '../grouping-selection.model';
 
 export class GroupItemChange {
@@ -11,6 +11,7 @@ export class GroupItemChange {
   selector: 'mep-group-item-selector',
   templateUrl: './group-item-selector.component.html',
   styleUrls: ['./group-item-selector.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class GroupItemSelectorComponent {

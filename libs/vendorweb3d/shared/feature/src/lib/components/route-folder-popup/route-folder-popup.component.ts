@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
@@ -8,6 +8,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-route-folder-popup',
   templateUrl: './route-folder-popup.component.html',
   styleUrl: './route-folder-popup.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class RouteFolderPopupComponent implements OnInit, OnDestroy {

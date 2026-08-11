@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
@@ -10,6 +10,7 @@ import { NotificationService } from '../../services/notification.service';
   selector: 'mep-summary-notifications',
   templateUrl: './summary-notifications.component.html',
   styleUrls: ['./summary-notifications.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SummaryNotificationsComponent implements OnDestroy {

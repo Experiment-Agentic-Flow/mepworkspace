@@ -1,4 +1,13 @@
-import { Component, Input, Output, EventEmitter, ViewChildren, QueryList, AfterViewInit } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  ViewChildren,
+  QueryList,
+  AfterViewInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FieldUtils, FocusHelper } from '@hcworkspace/ecui/utils-common';
 import { BsComboBoxComponent } from '../bs-combobox/bs-combobox.component';
 import { ModalAdapterComponent } from '../modals/modal-adapter-component.interface';
@@ -16,6 +25,7 @@ import { ChooseBoxAccept } from './choose-box-accept.interface';
   selector: 'twineworkspace-choose-box',
   templateUrl: './choosebox.component.html',
   styleUrls: ['./choosebox.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, BsComboBoxComponent, SecondaryButtonComponent, PrimaryButtonComponent],
 })
 export class ChooseBoxComponent implements AfterViewInit, ModalAdapterComponent {

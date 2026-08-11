@@ -1,4 +1,4 @@
-import { Component, computed, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
+import { Component, computed, EventEmitter, Input, OnDestroy, Output, ChangeDetectionStrategy } from '@angular/core';
 
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
@@ -9,6 +9,7 @@ import { Subject } from 'rxjs';
   selector: 'mep-autocount-review-in-grid',
   templateUrl: './autocount-review-in-grid.component.html',
   styleUrls: ['./autocount-review-in-grid.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AutoCountReviewInGridComponent implements OnDestroy {

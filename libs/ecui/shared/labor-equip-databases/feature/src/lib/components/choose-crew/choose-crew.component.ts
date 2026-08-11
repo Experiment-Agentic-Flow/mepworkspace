@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   BaseRateColumn,
@@ -26,6 +26,7 @@ import { TertiaryButtonComponent } from '@hcworkspace/ecui/ui-common';
   selector: 'twineworkspace-choose-crew',
   templateUrl: './choose-crew.component.html',
   styleUrls: ['./choose-crew.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [AutoCompleteComponent, SecondaryButtonComponent, TertiaryButtonComponent, PrimaryButtonComponent],
 })
 export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {

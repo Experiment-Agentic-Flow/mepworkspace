@@ -16,7 +16,7 @@
  * Trimble Inc.
  */
 
-import { Component, OnInit, HostBinding, OnDestroy } from '@angular/core';
+import { Component, OnInit, HostBinding, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
 import { ModalService, ModalSize } from '../../../services/modal.service';
@@ -32,6 +32,7 @@ import { CustomerService } from '../../../services/customer.service';
   selector: 'app-home-default',
   templateUrl: './home-default.component.html',
   styleUrls: ['./home-default.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class HomeDefaultComponent implements OnInit, OnDestroy {

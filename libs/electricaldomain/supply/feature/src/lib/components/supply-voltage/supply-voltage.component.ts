@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, Signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
 import {
   set1PhaseVoltage,
@@ -20,6 +20,7 @@ import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/
   templateUrl: './supply-voltage.component.html',
   styleUrls: ['./supply-voltage.component.scss'],
   imports: [CommonModule, FormsModule, TranslocoDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SupplyVoltageComponent implements OnInit {

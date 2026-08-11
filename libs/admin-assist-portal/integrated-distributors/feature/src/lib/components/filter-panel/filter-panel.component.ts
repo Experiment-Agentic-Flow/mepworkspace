@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { debounceTime, map, Observable, startWith, Subject, takeUntil } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, ValidationErrors } from '@angular/forms';
@@ -12,6 +12,7 @@ import { IntegratedDistributorsFilters } from '@hcworkspace/admin-assist-portal/
   selector: 'mep-filter-panel',
   templateUrl: './filter-panel.component.html',
   styleUrl: './filter-panel.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FilterPanelComponent implements OnInit, OnDestroy {

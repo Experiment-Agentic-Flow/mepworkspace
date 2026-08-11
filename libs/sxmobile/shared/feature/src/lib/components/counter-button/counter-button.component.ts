@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { QuantityUom } from '@hcworkspace/sxmobile/shared/model';
 import { CounterConfig } from './counter-config';
 
@@ -6,6 +6,7 @@ import { CounterConfig } from './counter-config';
   selector: 'mep-counter-button',
   templateUrl: './counter-button.component.html',
   styleUrl: './counter-button.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CounterButtonComponent {

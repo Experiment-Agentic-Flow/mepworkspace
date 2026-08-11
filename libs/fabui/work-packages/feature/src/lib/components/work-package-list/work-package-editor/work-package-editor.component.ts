@@ -1,5 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ICreateWorkPackageRequest,
@@ -53,6 +63,7 @@ interface WPEditorDraft {
     },
   ],
   templateUrl: './work-package-editor.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./work-package-editor.component.scss'],
 })
 export class WorkPackageEditorComponent {
@@ -65,6 +76,8 @@ export class WorkPackageEditorComponent {
   readonly projectId = input<string | null>(null);
   /** Pre-selected project name for creation mode (displayed in the autocomplete). */
   readonly projectName = input<string | null>(null);
+  /** When true, the project field is readonly (value stays in the form and is submitted) because the editor is scoped to a fixed project. */
+  readonly projectLocked = input<boolean>(false);
 
   /** Emitted after a successful create or update with the returned work package. */
   readonly saved = output<IWorkPackage>();

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
   ProjectFacade,
   Project,
@@ -14,6 +14,7 @@ import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/com
   selector: 'mep-createproject',
   templateUrl: './createproject.component.html',
   styleUrls: ['./createproject.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CreateProjectComponent implements OnInit, OnDestroy {

@@ -9,6 +9,7 @@ import {
   TemplateRef,
   ViewChild,
   ViewContainerRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
@@ -59,6 +60,7 @@ import { SingleMultipleOrNone } from 'devextreme/common';
   ],
   templateUrl: './trimble-content-explorer-grid.component.html',
   styleUrl: './trimble-content-explorer-grid.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [TrimbleContentExplorerGridColumnDefinition],
 })
 export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelComponent, OnInit, OnDestroy {

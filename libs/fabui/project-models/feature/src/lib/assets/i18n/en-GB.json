@@ -12,10 +12,17 @@
     "scanInProgress": "Scanning Trimble Connect for new models...",
     "loadMore": "Load more",
     "loadingMore": "Loading...",
+    "new": {
+      "title": "NEW MODELS",
+      "empty": "No new models available.",
+      "emptyFiltered": "No new models match your search."
+    },
     "fabrication": {
       "title": "Fabrication Models",
       "empty": "No fabrication models available.",
-      "emptyFiltered": "No fabrication models match your search."
+      "emptyFiltered": "No fabrication models match your search.",
+      "newVersionAvailableTitle": "NEW VERSION AVAILABLE",
+      "newVersionAvailableTooltip": "New version available in Trimble Connect"
     },
     "other": {
       "title": "Other Models",
@@ -23,8 +30,24 @@
       "emptyFiltered": "No other models match your search."
     },
     "item": {
+      "importPrompt": "Import this model for fabrication?",
+      "importYes": "Yes",
+      "importNo": "No",
+      "importYesTooltip": "Import model for fabrication",
+      "importNoTooltip": "Keep model in Other Models",
+      "ingestingLabel": "INGESTING",
+      "ingestingStatus": "Ingesting - analyzing geometry and extracting bill of materials...",
+      "actions": {
+        "linkTooltip": "Open in 3D Viewer",
+        "loadTooltip": "Load model",
+        "unloadTooltip": "Unload model",
+        "menuTooltip": "More actions",
+        "update": "Update",
+        "updateTooltip": "Update model"
+      },
       "menu": {
-        "ingest": "Ingest as Fabrication Model"
+        "ingest": "Ingest as Fabrication Model",
+        "ingestTooltip": "Ingest as Fabrication Model"
       }
     }
   }

@@ -1,4 +1,14 @@
-import { Component, computed, DestroyRef, HostListener, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  HostListener,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
@@ -34,6 +44,7 @@ type DropdownItem = TargetField & { confidence?: number };
   selector: 'mep-mapping-step',
   imports: [DxDataGridModule, DxTagBoxModule, SampleValuesOverflowDirective, ModusWcIcon, ModusWcTooltip],
   templateUrl: './mapping-step.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./mapping-step.component.scss'],
 })
 export class MappingStepComponent implements FileProcessingStepStrategy, OnInit, OnDestroy, CanComponentDeactivate {

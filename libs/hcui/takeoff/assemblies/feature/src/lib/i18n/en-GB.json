@@ -66,7 +66,12 @@
     "footerMaterial": "Material",
     "includedItems": "Included Items",
     "panelTitle": "Takeoff Specialized Assembly",
-    "workBreakdownTitle": "Work Breakdowns"
+    "workBreakdownTitle": "Work Breakdowns",
+    "parallelRunsExceeded": {
+      "title": "Parallel runs exceeded",
+      "message": "The <strong># Runs to fill set</strong> for your accessories or feeder wires is higher than the <strong>Parallel runs</strong> quantity allowed in the original assembly.<br/><br/>Please reduce the number of runs to fill, or update the original assembly capacity to proceed.",
+      "close": "Close"
+    }
   },
   "stageItemDetailStage": {
     "accessoriesTitle": "Accessories",

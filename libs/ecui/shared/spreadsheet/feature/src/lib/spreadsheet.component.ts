@@ -1,4 +1,14 @@
-import { Component, Input, Output, EventEmitter, ViewChild, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  ViewChild,
+  OnInit,
+  AfterViewInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { AutoCompleteComponent, BsComboBoxComponent } from '@hcworkspace/ecui/ui-common';
 import {
   FlexGrid,
@@ -69,6 +79,7 @@ import { AutoCompleteCustomEditor } from './auto-complete-custom-editor.interfac
   selector: 'twine-spreadsheet',
   templateUrl: './spreadsheet.component.html',
   styleUrls: ['./spreadsheet.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     WjInputModule,
     WjGridModule,
@@ -112,6 +123,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   // the spreadsaheet should be notifiing its parent, and not handle much on it's own
   @Output() cellClicked = new EventEmitter<{ event: MouseEvent; rowIndex: number; columnIndex: number }>();
   @Output() cellDblClicked = new EventEmitter<{ event: MouseEvent; rowIndex: number; columnIndex: number }>();
+  @Output() columnHeaderClicked = new EventEmitter<number>();
   @Output() gridSelectionChanged = new EventEmitter();
   @Output() clipboardChanged = new EventEmitter();
   @Output() rowHeaderDblClicked = new EventEmitter<{ event: MouseEvent; rowIndex: number }>();
@@ -1456,6 +1468,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
 
   columnHeaderWasClicked(event: MouseEvent, columnIndex: number) {
     this.gridWrapper.columnClicked(columnIndex, event.shiftKey, event.ctrlKey);
+    this.columnHeaderClicked.emit(columnIndex);
   }
 
   //this is used to enable/disable estimate toolbar buttons

@@ -3,10 +3,12 @@
 ::ng-deep .merge-takeoff-items-dialog {
   .dx-overlay-content {
     padding: 20px;
+    overflow: visible;
   }
 
   .dx-popup-content {
     padding: 0;
+    overflow: visible;
   }
 
   .dx-popup-title.dx-toolbar {

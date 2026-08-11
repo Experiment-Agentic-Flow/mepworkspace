@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
 import {
   CreateCustomItemDetailFacade,
@@ -14,6 +14,7 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './create-custom-item-detail.component.html',
   styleUrls: ['./create-custom-item-detail.component.scss'],
   providers: [CreateCustomItemDetailFacade],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {

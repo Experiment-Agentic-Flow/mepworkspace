@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
 import { DEFAULT_IMAGE, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 
@@ -6,6 +6,7 @@ import { DEFAULT_IMAGE, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/
   selector: 'mep-manufacturer-tile',
   templateUrl: './manufacturer-tile.component.html',
   styleUrl: './manufacturer-tile.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ManufacturerTileComponent {

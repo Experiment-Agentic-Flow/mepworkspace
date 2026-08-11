@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
@@ -19,6 +19,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
   templateUrl: './distributors-select.component.html',
   styleUrls: ['./distributors-select.component.scss'],
   providers: [DistributorsSelectGridConfig, DistributorsSelectGridColumnDefinition],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DistributorsSelectComponent implements OnInit, OnDestroy {

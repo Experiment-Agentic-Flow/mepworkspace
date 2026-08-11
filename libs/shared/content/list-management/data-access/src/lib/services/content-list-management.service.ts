@@ -4,6 +4,7 @@ import {
   ContentList,
   ContentListItem,
   ContentListItemsByIdsResponse,
+  ContentListItemsResponse,
   ResolvedListItem,
 } from '@hcworkspace/shared/content/list-management/model';
 import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
@@ -125,10 +126,13 @@ export class ContentListManagementService {
       .pipe(map((response) => response.data));
   }
 
-  loadSanitizedListItems(): Observable<ContentListItem[]> {
-    return this.httpClient
-      .get<{ data: ContentListItem[] }>(`${this.listManagementBaseURI}/contentlist/items/sanitized`)
-      .pipe(map((response) => response.data));
+  loadSanitizedListItems(pageNumber: number, pageSize: number): Observable<ContentListItemsResponse> {
+    let params = new HttpParams();
+    params = params.set('pageNumber', pageNumber.toString());
+    params = params.set('pageSize', pageSize.toString());
+    return this.httpClient.get<ContentListItemsResponse>(`${this.listManagementBaseURI}/contentlist/items/sanitized`, {
+      params,
+    });
   }
 
   deleteItem(listId: string, itemId: string): Observable<boolean> {

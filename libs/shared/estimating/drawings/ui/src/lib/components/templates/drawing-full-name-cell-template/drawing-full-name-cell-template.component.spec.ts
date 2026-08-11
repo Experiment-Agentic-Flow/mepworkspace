@@ -1,4 +1,4 @@
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingFullNamePipe } from '../../../pipes/drawing-full-name.pipe';
 
@@ -6,6 +6,7 @@ import { DrawingFullNamePipe } from '../../../pipes/drawing-full-name.pipe';
   selector: 'mep-test-host',
   standalone: true,
   imports: [DrawingFullNamePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<div>{{ cell?.data ? (cell.data.numberText | drawingFullName: cell.data.name) : '' }}</div>`,
 })
 class DummyDrawingFullNameHostComponent {

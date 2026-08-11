@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy, ElementRef } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { CosttypesFacade, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
@@ -44,6 +44,7 @@ class CostTypeQueueElement {
   selector: 'twineworkspace-costtypetable',
   templateUrl: './cost-type.component.html',
   styleUrls: ['./cost-type.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslocoDirective,
     ComboTitleComponent,

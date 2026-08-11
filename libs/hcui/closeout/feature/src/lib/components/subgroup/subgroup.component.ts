@@ -1,10 +1,11 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
   selector: 'mep-subgroup',
   templateUrl: './subgroup.component.html',
   styleUrls: ['./subgroup.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SubgroupComponent implements OnInit {

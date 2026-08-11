@@ -98,8 +98,13 @@
     "existingItem": "Existing item",
     "selectAnItem": "Select an item",
     "customItem": "Custom item",
+    "newItem": "New item",
+    "newItemDescriptionLabel": "Description",
+    "newItemTypeLabel": "Type",
     "cancel": "Cancel",
-    "merge": "Merge"
+    "merge": "Merge",
+    "mergeSuccess": "Successfully merged takeoff items",
+    "mergeFailure": "Failed to merge takeoff items"
   },
   "deleteTakeoff": {
     "deleteEnabled": "Delete item(s) or element(s)",
@@ -146,6 +151,15 @@
   },
   "mergeProperties": {
     "saveSuccessful": "Merged property successfully added",
-    "saveFailed": "Failed to add merged property"
+    "saveFailed": "Failed to add merged property",
+    "conflict": {
+      "title": "Merging data conflict",
+      "descriptionLine1": "The properties you are merging contain overlapping data on some items.",
+      "descriptionLine2": "Set the priority order for each property to determine which data persists during a conflict. Higher priority will persist over lower priority.",
+      "priorityHeader": "Priority",
+      "propertiesHeader": "Properties",
+      "cancel": "Cancel",
+      "confirmMerge": "Confirm & merge"
+    }
   }
 }

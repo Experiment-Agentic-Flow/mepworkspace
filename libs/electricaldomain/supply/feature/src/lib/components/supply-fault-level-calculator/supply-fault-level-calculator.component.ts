@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, Input } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, Input, ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * @deprecated This component is obsolete and should not be used.
@@ -9,6 +9,7 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, Input } from '@angular/core';
   imports: [],
   templateUrl: './supply-fault-level-calculator.component.html',
   styleUrl: './supply-fault-level-calculator.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SupplyFaultLevelCalculatorComponent {

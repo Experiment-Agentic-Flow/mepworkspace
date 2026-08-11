@@ -1,5 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, input, InputSignal, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  InputSignal,
+  output,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Project } from '@hcworkspace/fabui/projects/models';
@@ -27,6 +37,7 @@ type LocationFormGroup = FormGroup<{
   imports: [CommonModule, ReactiveFormsModule, TranslocoModule, FabuiModusWcText, FabuiModusWcSelect],
   providers: [{ provide: TRANSLOCO_SCOPE, useFactory: featureScopeFactory, multi: true }],
   templateUrl: './project-wizard-location.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./project-wizard-location.component.scss'],
 })
 export class ProjectWizardLocationComponent {

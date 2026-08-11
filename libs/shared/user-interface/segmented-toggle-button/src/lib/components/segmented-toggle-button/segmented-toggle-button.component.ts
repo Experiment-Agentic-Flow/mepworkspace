@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { DxTooltipComponent } from 'devextreme-angular';
 
 @Component({
@@ -6,6 +6,7 @@ import { DxTooltipComponent } from 'devextreme-angular';
   templateUrl: './segmented-toggle-button.component.html',
   styleUrls: ['./segmented-toggle-button.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [DxTooltipComponent],
 })
 export class SegmentedToggleButtonComponent {

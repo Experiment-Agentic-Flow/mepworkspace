@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, model, signal, Signal } from '@angular/core';
+import { Component, computed, inject, model, signal, Signal, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
@@ -13,6 +13,7 @@ import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/fea
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { NavigationApi } from '@hcworkspace/shared/application/navigation/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -28,6 +29,7 @@ import { StageItemsComponent } from '../specialized-takeoff-stages/stage-items/s
   selector: 'mep-specialized-takeoff-panel',
   templateUrl: './specialized-takeoff-panel.component.html',
   styleUrls: ['./specialized-takeoff-panel.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CommonModule,
     HcuiTakeoffCoreFeatureModule,
@@ -45,12 +47,14 @@ import { StageItemsComponent } from '../specialized-takeoff-stages/stage-items/s
 })
 export class SpecializedTakeoffPanelComponent {
   readonly descriptionControlName = 'specializedAssemblyDescription';
+  readonly isParallelRunsWarningOpen = signal(false);
 
-  private navigationApi = inject(NavigationApi);
-  private assemblyFacade = inject(AssemblyFacade);
-  private estimatesApi = inject(EstimatesApi);
-  private coreTakeoffApi = inject(CoreTakeoffApi);
-  private translocoService = inject(TranslocoService);
+  private readonly navigationApi = inject(NavigationApi);
+  private readonly assemblyFacade = inject(AssemblyFacade);
+  private readonly estimatesApi = inject(EstimatesApi);
+  private readonly coreTakeoffApi = inject(CoreTakeoffApi);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly mepDialogService = inject(MepDialogService);
   private baseAssemblyDescription = computed(() => this.coreTakeoffApi.activeTakeoff().description || '');
   private baseAssemblyAdded = signal(false);
   private readonly stageToCategory: Record<SpecializedTakeoffStages, AssemblyCategory> = {
@@ -59,6 +63,8 @@ export class SpecializedTakeoffPanelComponent {
     [SpecializedTakeoffStages.Wiring]: AssemblyCategory.SpecializedWiring,
   };
 
+  private readonly commitAborted = signal(false);
+  readonly abortCommit = () => this.commitAborted();
   featureScope = featureScopeName;
   visible = model<boolean>(true);
   currencySymbol = computed(() => {
@@ -112,6 +118,11 @@ export class SpecializedTakeoffPanelComponent {
   }
 
   onTakeoffCommitted() {
+    if (this.hasRunsToFillExceedingParallelRuns()) {
+      this.commitAborted.set(true);
+      this.openParallelRunsExceededDialog();
+      return;
+    }
     this.assemblyFacade.takeoffCommitted();
   }
 
@@ -152,5 +163,39 @@ export class SpecializedTakeoffPanelComponent {
       .subscribe((description) => {
         this.assemblyFacade.specializedAssemblyDescriptionChanged(description);
       });
+  }
+
+  private hasRunsToFillExceedingParallelRuns(): boolean {
+    const previewItems = this.assemblyFacade.previewAssemblyItems() ?? [];
+    const baseParallelRuns = previewItems.find(
+      (item) => item.assemblyCategory === AssemblyCategory.SpecializedBase
+    )?.parallelRuns;
+
+    return previewItems.some((item) => item.runsToFill > baseParallelRuns);
+  }
+
+  private openParallelRunsExceededDialog(): void {
+    if (this.isParallelRunsWarningOpen()) {
+      return;
+    }
+
+    this.isParallelRunsWarningOpen.set(true);
+
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(`${featureScopeName}.specializedTakeoffPanel.parallelRunsExceeded.title`),
+      message: this.translocoService.translate(
+        `${featureScopeName}.specializedTakeoffPanel.parallelRunsExceeded.message`
+      ),
+      outlineButtonText: this.translocoService.translate(
+        `${featureScopeName}.specializedTakeoffPanel.parallelRunsExceeded.close`
+      ),
+      useInnerHTML: true,
+      dialogWidth: '400px',
+    });
+
+    this.mepDialogService.customDialog(dialogOptions).afterClosed$.subscribe(() => {
+      this.isParallelRunsWarningOpen.set(false);
+      this.commitAborted.set(false);
+    });
   }
 }

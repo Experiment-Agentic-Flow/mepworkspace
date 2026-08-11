@@ -1,0 +1,24 @@
+{
+  "name": "fabui-settings-sandbox",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui/settings/sandbox/src",
+  "prefix": "fabui",
+  "tags": ["type:sandbox", "domain:fabui", "scope:sandbox"],
+  "projectType": "library",
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui/settings/sandbox/jest.config.ts",
+        "tsConfig": "libs/fabui/settings/sandbox/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-settings-sandbox"]
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": ["libs/fabui/settings/sandbox/**/*.ts", "libs/fabui/settings/sandbox/**/*.html"]
+      }
+    }
+  }
+}

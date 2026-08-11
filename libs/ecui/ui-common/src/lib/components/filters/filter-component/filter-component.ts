@@ -1,4 +1,14 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, OnDestroy } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  SimpleChanges,
+  OnInit,
+  OnChanges,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
@@ -11,6 +21,7 @@ import { FilterComboBoxComponent } from '../filter-combobox-component/filter-com
   selector: 'filters',
   templateUrl: './filter-component.html',
   styleUrls: ['./filter-component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [FilterComboBoxComponent],
 })
 export class FilterComponent implements IFilterComponent, OnChanges, OnInit, OnDestroy {

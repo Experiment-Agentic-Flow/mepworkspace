@@ -1,4 +1,4 @@
-import { Component, inject, Input } from '@angular/core';
+import { Component, inject, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CustomItemsTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
@@ -7,6 +7,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   templateUrl: './custom-items-takeoff-panel.component.html',
   styleUrls: ['./custom-items-takeoff-panel.component.scss'],
   providers: [CustomItemsTakeoffPanelFacade],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CustomItemsTakeoffPanelComponent {

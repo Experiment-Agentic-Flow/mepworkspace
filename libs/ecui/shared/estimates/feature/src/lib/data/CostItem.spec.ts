@@ -1398,9 +1398,7 @@ describe('CostItem', () => {
       expect(subject.rateTableDatabaseId).toBeFalsy();
     });
 
-    it('Coverage stuff', () => {
-      // COVERAGE_ONLY
-
+    it('calculateAdjustment', () => {
       expect(CostItem.defaultCostCategoryFlags(CostCategory.Material)).toBe(
         CostTypeFlags.HasUnit |
           CostTypeFlags.ConversionZeroIsOne |
@@ -1411,19 +1409,39 @@ describe('CostItem', () => {
       expect(CostItem.defaultCostCategoryFlags(CostCategory.Equipment)).toBe(CostTypeFlags.HasRate);
       expect(CostItem.defaultCostCategoryFlags(CostCategory.Subcontractor)).toBe(0);
 
-      let calc = CostItem.calculateAdjustment(100, 10, AdjustmentMethod.Multiply);
-      expect(calc).toBe(0.1);
+      let calc = CostItem.calculateAdjustment(200, 100, AdjustmentMethod.Multiply);
+      expect(calc).toBe(2);
 
-      calc = CostItem.calculateAdjustment(100, 10, AdjustmentMethod.MarkupAmount);
-      expect(calc).toBe(-90);
+      calc = CostItem.calculateAdjustment(3, 0, AdjustmentMethod.Multiply);
+      expect(calc).toBe(3);
 
-      calc = CostItem.calculateAdjustment(10, 9, AdjustmentMethod.DiscountPercent);
-      expect(Math.round(calc)).toBe(211);
+      calc = CostItem.calculateAdjustment(110, 100, AdjustmentMethod.MarkupPercent);
+      calc = Math.round(calc * 10000) / 10000;
+      expect(calc).toBe(10);
 
-      calc = CostItem.calculateAdjustment(100, 10, AdjustmentMethod.DiscountAmount);
+      calc = CostItem.calculateAdjustment(110, 0, AdjustmentMethod.MarkupPercent);
+      expect(calc).toBe(0);
+
+      calc = CostItem.calculateAdjustment(130, 100, AdjustmentMethod.MarkupAmount);
+      expect(calc).toBe(30);
+
+      calc = CostItem.calculateAdjustment(60, 100, AdjustmentMethod.DiscountPercent);
+      expect(calc).toBe(40);
+
+      calc = CostItem.calculateAdjustment(60, 0, AdjustmentMethod.DiscountPercent);
+      expect(calc).toBe(0);
+
+      calc = CostItem.calculateAdjustment(10, 100, AdjustmentMethod.DiscountAmount);
       expect(calc).toBe(90);
 
-      calc = CostItem.calculateAdjustment(100, 10, AdjustmentMethod.MarginPercent);
+      calc = CostItem.calculateAdjustment(125, 100, AdjustmentMethod.MarginPercent);
+      calc = Math.round(calc * 10000) / 10000;
+      expect(calc).toBe(20);
+
+      calc = CostItem.calculateAdjustment(0, 0, AdjustmentMethod.MarginPercent);
+      expect(calc).toBe(0);
+
+      calc = CostItem.calculateAdjustment(100, 110, AdjustmentMethod.MarginPercent);
       expect(calc).toBe(0);
 
       subject = new CostItem('1', 'id');

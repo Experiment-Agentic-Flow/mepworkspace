@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, input, output, viewChild } from '@angular/core';
+import { Component, computed, input, output, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ModusWcButton, ModusWcDropdownMenu, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 
 export type DiscardDropdownVariant = 'cancel' | 'back';
@@ -8,6 +8,7 @@ export type DiscardDropdownVariant = 'cancel' | 'back';
   selector: 'mep-discard-confirmation-dropdown',
   imports: [NgTemplateOutlet, ModusWcDropdownMenu, ModusWcButton, ModusWcIcon],
   templateUrl: './discard-confirmation-dropdown.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './discard-confirmation-dropdown.component.scss',
 })
 export class DiscardConfirmationDropdownComponent {

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component, provideZoneChangeDetection, TemplateRef, ViewChild } from '@angular/core';
+import { Component, provideZoneChangeDetection, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -27,6 +27,7 @@ import { MepInfographicComponent } from './mep-infographic.component';
       <div class="custom-message-content">Custom message template content</div>
     </ng-template>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class TestHostComponent {

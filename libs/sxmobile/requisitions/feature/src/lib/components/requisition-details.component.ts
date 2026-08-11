@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { combineLatest, map, Observable, Subject, takeUntil } from 'rxjs';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { Paginated, RequisitionDetails, RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
@@ -8,6 +8,7 @@ import { ActivatedRoute } from '@angular/router';
   selector: 'mep-requisition-details',
   templateUrl: './requisition-details.component.html',
   styleUrl: './requisition-details.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class RequisitionDetailsComponent implements OnInit, OnDestroy {

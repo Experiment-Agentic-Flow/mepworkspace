@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { KeyboardEventKey } from '../common/keyboard';
 import { FieldPath, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
@@ -8,6 +8,7 @@ import { FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
   selector: 'list-manager',
   templateUrl: './list-manager.component.html',
   styleUrls: ['./list-manager.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [],
 })
 export class ListManagerComponent implements OnDestroy, OnInit {

@@ -1,4 +1,4 @@
-import { Component, Input, signal, provideZoneChangeDetection } from '@angular/core';
+import { Component, Input, signal, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -29,6 +29,7 @@ import { EditAssemblyPanelComponent } from './edit-assembly-panel.component';
 @Component({
   selector: 'mep-wbs-select',
   template: '', // Empty template or minimal implementation
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class MockWbsSelectComponent {

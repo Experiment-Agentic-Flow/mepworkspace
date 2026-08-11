@@ -1,5 +1,10 @@
 import { createAction, props } from '@ngrx/store';
-import { PropertyResetRequest, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  IMergedTakeoffItem,
+  IMergeTakeoffItemsPayload,
+  PropertyResetRequest,
+  QuantityTakeoffItem,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
 import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
@@ -41,6 +46,9 @@ export enum QuantityTakeoffManagerActionTypes {
   DeleteTakeoffEntriesFailure = '[Quantity Takeoff Manager] Delete Takeoff Entries Failure',
   DeleteTakeoffEntriesSignalRSuccess = '[Quantity Takeoff Manager] Delete Takeoff Entries SignalR Success',
   DeleteTakeoffEntriesSignalRFailure = '[Quantity Takeoff Manager] Delete Takeoff Entries SignalR Failure',
+  MergeTakeoffItems = '[Quantity Takeoff Manager] Merge Takeoff Items',
+  MergeTakeoffItemsSuccess = '[Quantity Takeoff Manager] Merge Takeoff Items Success',
+  MergeTakeoffItemsFailure = '[Quantity Takeoff Manager] Merge Takeoff Items Failure',
 }
 
 export const rowsSelected = createAction(
@@ -197,6 +205,21 @@ export const deleteTakeoffEntriesFailure = createAction(
 export const deleteTakeoffEntriesSignalRSuccess = createAction(
   QuantityTakeoffManagerActionTypes.DeleteTakeoffEntriesSignalRSuccess,
   props<{ transactionId: string }>()
+);
+
+export const mergeTakeoffItems = createAction(
+  QuantityTakeoffManagerActionTypes.MergeTakeoffItems,
+  props<{ payload: IMergeTakeoffItemsPayload }>()
+);
+
+export const mergeTakeoffItemsSuccess = createAction(
+  QuantityTakeoffManagerActionTypes.MergeTakeoffItemsSuccess,
+  props<{ mergedItem: IMergedTakeoffItem }>()
+);
+
+export const mergeTakeoffItemsFailure = createAction(
+  QuantityTakeoffManagerActionTypes.MergeTakeoffItemsFailure,
+  props<{ error: any }>()
 );
 
 export const deleteTakeoffEntriesSignalRFailure = createAction(

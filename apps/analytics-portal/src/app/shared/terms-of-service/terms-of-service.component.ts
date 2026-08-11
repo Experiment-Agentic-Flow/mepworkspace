@@ -16,7 +16,16 @@
  * Trimble Inc.
  */
 
-import { Component, ElementRef, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ErrorService } from '../../../../src/app/services/error.service';
@@ -29,6 +38,7 @@ import { environment } from '../../../../src/environments/environment';
   selector: 'app-terms-of-service',
   templateUrl: './terms-of-service.component.html',
   styleUrls: ['./terms-of-service.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class TermsOfServiceComponent implements OnInit, OnDestroy {

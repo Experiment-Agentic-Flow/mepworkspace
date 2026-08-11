@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { KeyboardEventKey, PrimaryButtonComponent } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
@@ -8,6 +8,7 @@ import { GridOptions, RowHeight } from '@hcworkspace/ecui/ui-common-model';
   selector: 'grid-options-popup',
   templateUrl: './grid-options-popup.component.html',
   styleUrls: ['../../../../../ui-common/src/lib/components/modals/bs-modal.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, PrimaryButtonComponent],
 })
 export class GridOptionsPopupComponent implements OnDestroy {

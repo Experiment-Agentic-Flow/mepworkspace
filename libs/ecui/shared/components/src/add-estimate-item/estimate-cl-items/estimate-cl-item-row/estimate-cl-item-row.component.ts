@@ -1,4 +1,14 @@
-import { Component, OnInit, Input, ViewChild, ElementRef, Output, EventEmitter, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Input,
+  ViewChild,
+  ElementRef,
+  Output,
+  EventEmitter,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { BrowserListItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
@@ -7,6 +17,7 @@ import { FieldPath } from '@hcworkspace/ecui/utils-common';
   selector: 'twineworkspace-estimate-cl-item-row',
   templateUrl: './estimate-cl-item-row.component.html',
   styleUrls: ['./estimate-cl-item-row.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EstimateClItemRowComponent implements OnInit {

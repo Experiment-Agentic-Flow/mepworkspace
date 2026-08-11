@@ -1,5 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, DestroyRef, effect, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  EventEmitter,
+  inject,
+  Input,
+  OnInit,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesTakeoffSearchConfigApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
@@ -43,6 +54,7 @@ import { AssemblyRollupView } from '@hcworkspace/hcui/takeoff/assemblies/model';
     SharedContentUnifiedSearchFeatureModule,
     HcuiTakeoffEstimateAssembliesFeatureModule,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

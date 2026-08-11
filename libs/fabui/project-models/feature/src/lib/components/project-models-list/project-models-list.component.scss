@@ -1,11 +1,12 @@
 :host {
   display: block;
   width: 100%;
-  min-width: 0;
-  overflow-x: hidden;
+  height: 100%;
+  //min-width: 0;
+  overflow: hidden;
   // Prevent any descendant's max-content width from propagating to the parent panel.
   // contain:inline-size guarantees this element's inline size is independent of its content.
-  contain: inline-size;
+  //contain: inline-size;
 }
 
 .gap {
@@ -141,18 +142,102 @@
   color: var(--fab-color-text-secondary);
 }
 
+.project-models--collapse-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+
+  & modus-wc-icon {
+    flex: 0 0 auto;
+  }
+}
+
+.project-models--collapse-header-new {
+  color: #e49325;
+}
+
+.project-models--update-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.08rem 0.35rem;
+  border-radius: 999px;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--modus-semantic-warning-dark, #e49325);
+  background: color-mix(in srgb, var(--modus-semantic-warning-dark, #e49325) 18%, transparent);
+}
+
 :host ::ng-deep .project-models--accordion {
   .modus-wc-collapse {
     background-color: transparent;
+    grid-template-columns: minmax(0, 1fr);
   }
+
+  // Modus collapse uses an internal grid wrapper; clamp title/content tracks
+  // so they cannot keep an old max-content width during splitter resize.
+  .modus-wc-collapse > .modus-wc-collapse-title,
+  .modus-wc-collapse > .modus-wc-collapse-content,
+  .modus-wc-collapse > .modus-wc-collapse-content > div {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .modus-wc-collapse > .modus-wc-collapse-content {
+    overflow-x: hidden;
+  }
+
+  // Hide internal Modus arrow indicator; header icons are rendered explicitly in template.
+  modus-wc-collapse .modus-wc-collapse.modus-wc-collapse-arrow > .modus-wc-collapse-title::after {
+    display: none;
+  }
+
   .project-models--load-more {
     margin-top: 0.5rem;
+  }
+  .project-models--new-version-subsection {
+    margin-bottom: 0.75rem;
+    padding: 0.35rem 0 0;
+    border: 1px solid color-mix(in srgb, var(--modus-semantic-warning-dark, #e49325) 25%, transparent);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--modus-semantic-warning-dark, #e49325) 6%, transparent);
+
+    fabui-project-models-list-item fabui-layout.project-models--list-item {
+      background-color: color-mix(in srgb, var(--modus-semantic-warning-dark, #e49325) 6%, transparent);
+
+      &:hover {
+        background-color: color-mix(in srgb, var(--modus-semantic-warning-dark, #e49325) 12%, transparent);
+      }
+    }
+  }
+  .project-models--new-version-header {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0 0.5rem 0.3rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--modus-semantic-warning-dark, #e49325);
+  }
+  .project-models--badge-new {
+    background-color: #e49325;
+    border-color: #e49325;
+    color: #fff;
   }
   ul.project-models--list {
     list-style: none;
     margin: 0;
     padding: 0;
+    width: 100%;
+    min-width: 0;
     & li {
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
       margin: 0;
       padding: 0;
       border-bottom: 1px solid var(--fab-color-border-default);

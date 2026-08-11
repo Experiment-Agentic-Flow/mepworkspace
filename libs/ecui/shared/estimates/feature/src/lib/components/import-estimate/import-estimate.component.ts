@@ -1,5 +1,5 @@
 // UI: https://projects.invisionapp.com/d/main?origin=v7#/console/20171250/442713497/preview?scrollOffset=735.5556030273438
-import { Component, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Component, Output, EventEmitter, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { ProjectDto } from '@hcworkspace/ecui/shared/projects/data-access';
 import { EstimateValidator } from '../create/estimate-validator';
@@ -17,6 +17,7 @@ import { ImportEstimateData } from './import-estimate-data';
     './import-estimate.component.css',
     '../../../../../../../ui-common/src/lib/components/modals/bs-modal.css',
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ImportEstimateComponent {

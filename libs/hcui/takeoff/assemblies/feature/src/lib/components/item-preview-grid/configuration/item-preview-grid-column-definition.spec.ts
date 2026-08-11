@@ -29,6 +29,7 @@ describe('ItemPreviewGridColumnDefinition', () => {
       expect(definition.groupHeaderLabel.allowSorting).toEqual(false);
       expect(definition.groupHeaderLabel.allowReordering).toEqual(false);
       expect(definition.groupHeaderLabel.allowGrouping).toEqual(true);
+      expect(definition.groupHeaderLabel.allowHiding).toEqual(false);
       expect(definition.groupHeaderLabel.groupIndex).toEqual(0);
       expect(definition.groupHeaderLabel.visible).toEqual(false);
       expect(definition.groupHeaderLabel.caption ?? '').toBe('');
@@ -41,9 +42,9 @@ describe('ItemPreviewGridColumnDefinition', () => {
         expected: {
           alignment: 'left',
           allowEditing: false,
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
-          allowReordering: false,
+          allowReordering: true,
           dataField: 'itemDescription',
           width: 400,
         },
@@ -53,9 +54,9 @@ describe('ItemPreviewGridColumnDefinition', () => {
         expected: {
           alignment: 'left',
           allowEditing: false,
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
-          allowReordering: false,
+          allowReordering: true,
           dataField: 'size',
           width: 90,
         },
@@ -65,9 +66,9 @@ describe('ItemPreviewGridColumnDefinition', () => {
         expected: {
           alignment: 'right',
           allowEditing: false,
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
-          allowReordering: false,
+          allowReordering: true,
           dataField: 'count',
           width: 90,
         },
@@ -77,9 +78,9 @@ describe('ItemPreviewGridColumnDefinition', () => {
         expected: {
           alignment: 'right',
           allowEditing: false,
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
-          allowReordering: false,
+          allowReordering: true,
           dataField: 'length',
           width: 90,
         },
@@ -89,9 +90,9 @@ describe('ItemPreviewGridColumnDefinition', () => {
         expected: {
           alignment: 'right',
           allowEditing: false,
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
-          allowReordering: false,
+          allowReordering: true,
           dataField: 'parallelRuns',
           width: 90,
         },
@@ -101,9 +102,9 @@ describe('ItemPreviewGridColumnDefinition', () => {
         expected: {
           alignment: 'right',
           allowEditing: false,
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
-          allowReordering: false,
+          allowReordering: true,
           dataField: 'runsToFill',
           width: 90,
         },
@@ -113,9 +114,9 @@ describe('ItemPreviewGridColumnDefinition', () => {
         expected: {
           alignment: 'right',
           allowEditing: false,
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
-          allowReordering: false,
+          allowReordering: true,
           dataField: 'lengthMultiplier',
           width: 90,
         },
@@ -125,9 +126,9 @@ describe('ItemPreviewGridColumnDefinition', () => {
         expected: {
           alignment: 'right',
           allowEditing: false,
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
-          allowReordering: false,
+          allowReordering: true,
           dataField: 'lengthAddition',
           width: 90,
         },
@@ -137,9 +138,9 @@ describe('ItemPreviewGridColumnDefinition', () => {
         expected: {
           alignment: 'right',
           allowEditing: false,
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
-          allowReordering: false,
+          allowReordering: true,
           dataField: 'totalQuantity',
           width: 90,
         },
@@ -149,9 +150,9 @@ describe('ItemPreviewGridColumnDefinition', () => {
         expected: {
           alignment: 'right',
           allowEditing: false,
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
-          allowReordering: false,
+          allowReordering: true,
           dataField: 'laborHours',
           width: 90,
         },
@@ -161,9 +162,9 @@ describe('ItemPreviewGridColumnDefinition', () => {
         expected: {
           alignment: 'right',
           allowEditing: false,
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
-          allowReordering: false,
+          allowReordering: true,
           dataField: 'unitPrice',
           width: 90,
         },
@@ -173,9 +174,9 @@ describe('ItemPreviewGridColumnDefinition', () => {
         expected: {
           alignment: 'right',
           allowEditing: false,
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
-          allowReordering: false,
+          allowReordering: true,
           dataField: 'quantity',
           width: 90,
         },
@@ -185,9 +186,9 @@ describe('ItemPreviewGridColumnDefinition', () => {
         expected: {
           alignment: 'right',
           allowEditing: false,
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
-          allowReordering: false,
+          allowReordering: true,
           dataField: 'frequency',
           width: 90,
         },

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@jsverse/transloco';
@@ -14,6 +14,7 @@ import { featureScopeName } from '../../transloco.scope';
   templateUrl: './drawings-rename-review-popup.component.html',
   styleUrls: ['./drawings-rename-review-popup.component.scss'],
   providers: [DrawingsRenameReviewPopupFacade],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DrawingsRenameReviewPopupComponent implements OnInit, OnDestroy {

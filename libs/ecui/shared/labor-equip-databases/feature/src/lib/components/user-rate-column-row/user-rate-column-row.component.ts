@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { BaseRateColumnRow } from '../../containers/labeqratetable/base-rate-column-row';
 import { UserRateColumnRow } from '../../containers/labeqratetable/user-rate-column-row';
@@ -7,7 +7,6 @@ import {
   BsCheckBoxComboBoxComponent,
   BsComboBoxComponent,
   InputLabelComponent,
-  KeyboardEventKey,
   SelectAllCheckbox,
   TextInputComponent,
 } from '@hcworkspace/ecui/ui-common';
@@ -20,16 +19,15 @@ import {
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
-import { NgClass } from '@angular/common';
 import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'twineworkspace-labeq-user-rate-column-row',
   templateUrl: './user-rate-column-row.component.html',
   styleUrls: ['./user-rate-column-row.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TranslocoDirective,
-    NgClass,
     InputLabelComponent,
     TextInputComponent,
     BsCheckBoxComboBoxComponent,
@@ -210,36 +208,6 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
     }
     if (oldValue === newName && dupName) {
       this.userRateColumnRow.nameLogic.errorCode = 'nameAlreadyExists2';
-    }
-  }
-
-  expandOrCollapseRow() {
-    this.userRateColumnRow.isExpanded = !this.userRateColumnRow.isExpanded;
-    let selectedUR = this.allUserRateColumnRows.find((i) => i.id === this.userRateColumnRow.id);
-    if (selectedUR) {
-      this.selectedType =
-        selectedUR.userRateColumn.valueType === this.customRateColumnValueType[1].id
-          ? this.customRateColumnValueType[1]
-          : this.customRateColumnValueType[0];
-      this.selectedRateColumn = this.allColumns.find((i) => i.id === selectedUR.userRateColumn.applyTo);
-      let allBaseRateAndCustomRateColumns = this.allColumns;
-      allBaseRateAndCustomRateColumns.remove(selectedUR.userRateColumn);
-      this.allBaseRateAndCustomRateColumns = [];
-      this.allBaseRateAndCustomRateColumns = allBaseRateAndCustomRateColumns;
-      this.updateSumToColumnName(selectedUR.userRateColumn.sumTo);
-    }
-    setTimeout(() => {
-      const divRow = document.getElementById(this.bodyDivIdPrefix + this.userRateColumnRow.id);
-      if (divRow) {
-        divRow.scrollIntoView();
-      }
-    }, 0);
-  }
-
-  onExpandOrCollapseRowKeypress(event: KeyboardEvent) {
-    if (event.key === KeyboardEventKey.Space) {
-      event.stopPropagation();
-      event.preventDefault();
     }
   }
 

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 //TODO: import should be start with '@hcworkspace/ecui/'
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { NgClass } from '@angular/common';
@@ -10,6 +10,7 @@ import { SortingColumnHeadersLogic } from './sorting-column-headers-logic';
   selector: 'sorting-column-header',
   templateUrl: './sorting-column-header.component.html',
   styleUrls: ['./sorting-column-header.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ClickOnEnterOrSpaceDirective, NgClass],
 })
 export class SortingColumnHeaderComponent<T extends object> {

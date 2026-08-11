@@ -24,6 +24,10 @@ describe('WpFormProjectComponent', () => {
     expect(subject).toBeTruthy();
   });
 
+  it('should default readOnly to false', () => {
+    expect(subject.readOnly()).toBe(false);
+  });
+
   it('should emit valueChange with projectId and project when project is selected', () => {
     const valueChangeSpy = jest.spyOn(subject.valueChange, 'emit');
     subject.form.controls.project.setValue({ id: 'p-1', name: 'Project A' } as any);

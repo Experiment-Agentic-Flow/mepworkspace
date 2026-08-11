@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Inject, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, OnDestroy, Output, ChangeDetectionStrategy } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   PatternSearchArea,
@@ -18,6 +18,7 @@ import { featureScopeName } from '../../transloco.scope';
   selector: 'mep-autocount-search-popup',
   templateUrl: './autocount-search-popup.component.html',
   styleUrls: ['./autocount-search-popup.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AutoCountSearchPopupComponent implements OnDestroy {

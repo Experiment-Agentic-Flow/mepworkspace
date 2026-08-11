@@ -1,4 +1,4 @@
-import { Component, ViewChild, computed, signal } from '@angular/core';
+import { Component, ViewChild, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointLevel } from '@hcworkspace/shared/estimating/symbol-points/model';
@@ -30,6 +30,7 @@ export type SymbolPointData = {
   selector: 'mep-symbol-points-overview',
   templateUrl: './symbol-points-overview.component.html',
   styleUrls: ['./symbol-points-overview.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SymbolPointsOverviewComponent {

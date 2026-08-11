@@ -1,4 +1,13 @@
-import { Component, computed, effect, ElementRef, OnInit, signal, ViewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  OnInit,
+  signal,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -12,6 +21,7 @@ import { ScalesService } from '../../services/scales.service';
   selector: 'mep-create-workspace-popup',
   templateUrl: './create-workspace-popup.component.html',
   styleUrls: ['./create-workspace-popup.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CreateWorkspacePopupComponent implements OnInit {

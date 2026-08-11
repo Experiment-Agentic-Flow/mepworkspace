@@ -9,6 +9,7 @@ import {
   effect,
   signal,
   computed,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -45,6 +46,7 @@ defineCustomElements();
 
   templateUrl: './cpc.html',
   styleUrls: ['./cpc.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CustomCpcEditorComponent implements OnInit {

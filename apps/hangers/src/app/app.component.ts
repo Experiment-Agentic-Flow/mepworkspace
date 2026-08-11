@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { validateDevExtremeLicense } from 'devextreme-validator';
@@ -14,6 +14,7 @@ validateDevExtremeLicense();
   selector: 'hcworkspace-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AppComponent implements OnInit {

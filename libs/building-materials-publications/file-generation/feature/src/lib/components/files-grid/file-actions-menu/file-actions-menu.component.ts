@@ -1,4 +1,13 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, ElementRef, input, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  CUSTOM_ELEMENTS_SCHEMA,
+  ElementRef,
+  input,
+  output,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import {
   ExportFileActions,
   ExportFileStatus,
@@ -24,6 +33,7 @@ interface ExportActionMenuItem {
   imports: [ConfirmationModalComponent, DxDropDownBoxModule, DxListModule],
   templateUrl: './file-actions-menu.component.html',
   styleUrls: ['./file-actions-menu.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FileActionsMenuComponent {

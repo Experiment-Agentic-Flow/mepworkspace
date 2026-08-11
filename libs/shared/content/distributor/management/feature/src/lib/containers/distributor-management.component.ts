@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoService } from '@jsverse/transloco';
@@ -9,6 +9,7 @@ import { filter, map, takeUntil } from 'rxjs/operators';
   selector: 'mep-distributor-management',
   templateUrl: './distributor-management.component.html',
   styleUrls: ['./distributor-management.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DistributorManagementComponent implements OnInit, OnDestroy {

@@ -5,7 +5,7 @@ import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { PropertyInfo, PropertyOrigin, PropertyType } from '@hcworkspace/livecount/models/model';
 import { MockModule } from 'ng-mocks';
 import { NgClass } from '@angular/common';
-import { DxScrollViewModule, DxTextBoxModule } from 'devextreme-angular';
+import { DxScrollViewModule, DxTextBoxModule, DxTooltipModule } from 'devextreme-angular';
 
 describe('MergePropertiesModalComponent', () => {
   let component: MergePropertiesModalComponent;
@@ -41,6 +41,7 @@ describe('MergePropertiesModalComponent', () => {
             cancel: 'Cancel',
             merge: 'Merge',
             propertyNameRequired: 'Property name is required',
+            customPropertyTooltip: 'Custom property',
             propertyTypeLabels: {
               descriptive: 'Descriptive',
               count: 'Count',
@@ -63,7 +64,13 @@ describe('MergePropertiesModalComponent', () => {
     })
       .overrideComponent(MergePropertiesModalComponent, {
         set: {
-          imports: [NgClass, TranslocoModule, MockModule(DxScrollViewModule), MockModule(DxTextBoxModule)],
+          imports: [
+            NgClass,
+            TranslocoModule,
+            MockModule(DxScrollViewModule),
+            MockModule(DxTextBoxModule),
+            MockModule(DxTooltipModule),
+          ],
         },
       })
       .compileComponents();
@@ -191,6 +198,36 @@ describe('MergePropertiesModalComponent', () => {
     });
   });
 
+  describe('isCustomProperty', () => {
+    it('should return true for a property with Custom origin', () => {
+      expect(component.isCustomProperty({ id: 'p1', name: 'p1', propertyOrigin: PropertyOrigin.Custom })).toBe(true);
+    });
+
+    it('should return false for a property with a non-Custom origin', () => {
+      expect(component.isCustomProperty({ id: 'p1', name: 'p1', propertyOrigin: PropertyOrigin.Model3D })).toBe(false);
+    });
+
+    it('should render the custom-property-icon for custom properties in the DOM', () => {
+      // Arrange
+      fixture.componentRef.setInput('activeColumnsList', [
+        {
+          id: 'propCustom',
+          name: 'Custom Prop',
+          type: PropertyType.StringValue,
+          propertyOrigin: PropertyOrigin.Custom,
+        },
+        { id: 'propModel', name: 'Model Prop', type: PropertyType.StringValue, propertyOrigin: PropertyOrigin.Model3D },
+      ]);
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      // Assert
+      const rows = fixture.debugElement.queryAll(By.css('.property-row'));
+      expect(rows[0].query(By.css('.custom-property-icon'))).toBeTruthy();
+      expect(rows[1].query(By.css('.custom-property-icon'))).toBeNull();
+    });
+  });
+
   describe('onCancel', () => {
     it('should emit close when cancel button is clicked', () => {
       // Arrange
@@ -225,6 +262,147 @@ describe('MergePropertiesModalComponent', () => {
 
       // Assert
       expect(component.merge.emit).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit selectedProperties as plain PropertyInfo objects without the internal selected/disabled signals', () => {
+      // Arrange
+      jest.spyOn(component.merge, 'emit');
+      fixture.componentRef.setInput('activeColumnsList', [
+        { id: 'propLength1', name: 'Length Prop 1', type: PropertyType.LengthMeasure },
+        { id: 'propLength2', name: 'Length Prop 2', type: PropertyType.LengthMeasure },
+      ]);
+      component.ngOnInit();
+      fixture.detectChanges();
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength1')).triggerEventHandler('change', {});
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength2')).triggerEventHandler('change', {});
+      fixture.detectChanges();
+
+      // Act
+      const mergeButton = fixture.debugElement.query(By.css('.theme-button-primary'));
+      mergeButton.triggerEventHandler('click', null);
+
+      // Assert
+      const emittedEvent = (component.merge.emit as jest.Mock).mock.calls[0][0];
+      emittedEvent.selectedProperties.forEach((property: object) => {
+        expect(Object.keys(property)).not.toContain('selected');
+        expect(Object.keys(property)).not.toContain('disabled');
+      });
+    });
+
+    it('should emit selectedProperties in the order they were selected, not declaration order', () => {
+      // Arrange
+      jest.spyOn(component.merge, 'emit');
+      fixture.componentRef.setInput('activeColumnsList', [
+        { id: 'propLength1', name: 'Length Prop 1', type: PropertyType.LengthMeasure },
+        { id: 'propLength2', name: 'Length Prop 2', type: PropertyType.LengthMeasure },
+        { id: 'propLength3', name: 'Length Prop 3', type: PropertyType.LengthMeasure },
+      ]);
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      // Select in reverse order: propLength3, then propLength1
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength3')).triggerEventHandler('change', {});
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength1')).triggerEventHandler('change', {});
+      fixture.detectChanges();
+
+      // Act
+      const mergeButton = fixture.debugElement.query(By.css('.theme-button-primary'));
+      mergeButton.triggerEventHandler('click', null);
+
+      // Assert
+      expect(component.merge.emit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          selectedProperties: [
+            expect.objectContaining({ id: 'propLength3' }),
+            expect.objectContaining({ id: 'propLength1' }),
+          ],
+        })
+      );
+    });
+
+    it('should drop a deselected property from selectedProperties while keeping remaining order', () => {
+      // Arrange
+      jest.spyOn(component.merge, 'emit');
+      fixture.componentRef.setInput('activeColumnsList', [
+        { id: 'propLength1', name: 'Length Prop 1', type: PropertyType.LengthMeasure },
+        { id: 'propLength2', name: 'Length Prop 2', type: PropertyType.LengthMeasure },
+        { id: 'propLength3', name: 'Length Prop 3', type: PropertyType.LengthMeasure },
+      ]);
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      // Select propLength2, propLength3, propLength1, then deselect propLength2
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength2')).triggerEventHandler('change', {});
+      fixture.detectChanges();
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength3')).triggerEventHandler('change', {});
+      fixture.detectChanges();
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength1')).triggerEventHandler('change', {});
+      fixture.detectChanges();
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength2')).triggerEventHandler('change', {});
+      fixture.detectChanges();
+
+      // Act
+      const mergeButton = fixture.debugElement.query(By.css('.theme-button-primary'));
+      mergeButton.triggerEventHandler('click', null);
+
+      // Assert
+      expect(component.merge.emit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          selectedProperties: [
+            expect.objectContaining({ id: 'propLength3' }),
+            expect.objectContaining({ id: 'propLength1' }),
+          ],
+        })
+      );
+    });
+  });
+
+  describe('mergedName stability on deselect', () => {
+    beforeEach(() => {
+      fixture.componentRef.setInput('activeColumnsList', [
+        { id: 'propLength1', name: 'Length Prop 1', type: PropertyType.LengthMeasure },
+        { id: 'propLength2', name: 'Length Prop 2', type: PropertyType.LengthMeasure },
+        { id: 'propLength3', name: 'Length Prop 3', type: PropertyType.LengthMeasure },
+      ]);
+      component.ngOnInit();
+      fixture.detectChanges();
+    });
+
+    it('should keep mergedName unchanged when the first-selected property is deselected while others remain selected', () => {
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength1')).triggerEventHandler('change', {});
+      fixture.detectChanges();
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength2')).triggerEventHandler('change', {});
+      fixture.detectChanges();
+      expect(component.mergedName()).toBe('Length Prop 1');
+
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength1')).triggerEventHandler('change', {});
+      fixture.detectChanges();
+
+      expect(component.mergedName()).toBe('Length Prop 1');
+    });
+
+    it('should keep mergedName unchanged when a non-anchor property is deselected', () => {
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength1')).triggerEventHandler('change', {});
+      fixture.detectChanges();
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength2')).triggerEventHandler('change', {});
+      fixture.detectChanges();
+      expect(component.mergedName()).toBe('Length Prop 1');
+
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength2')).triggerEventHandler('change', {});
+      fixture.detectChanges();
+
+      expect(component.mergedName()).toBe('Length Prop 1');
+    });
+
+    it('should clear mergedName once every selected property is deselected', () => {
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength1')).triggerEventHandler('change', {});
+      fixture.detectChanges();
+      expect(component.mergedName()).toBe('Length Prop 1');
+
+      fixture.debugElement.query(By.css('#merge-checkbox-propLength1')).triggerEventHandler('change', {});
+      fixture.detectChanges();
+
+      expect(component.mergedName()).toBe('');
     });
   });
 
@@ -321,7 +499,12 @@ describe('MergePropertiesModalComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      expect(component.mergeableProperties().find((p) => p.id === propertyId)!.selected).toBe(true);
+      expect(
+        component
+          .mergeableProperties()
+          .find((p) => p.id === propertyId)!
+          .selected()
+      ).toBe(true);
     });
 
     it('should reflect checked state in DOM after property selected is toggled', () => {

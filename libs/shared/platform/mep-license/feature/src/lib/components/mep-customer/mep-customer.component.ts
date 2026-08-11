@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { cloneDeep } from 'lodash';
@@ -9,6 +9,7 @@ import { filter, first, takeUntil } from 'rxjs/operators';
   selector: 'mep-customer',
   templateUrl: './mep-customer.component.html',
   styleUrls: ['./mep-customer.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class MepCustomerComponent implements OnInit, OnDestroy {

@@ -8,6 +8,7 @@ import {
   OnDestroy,
   AfterViewChecked,
   OnChanges,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -39,6 +40,7 @@ import { cloneDeep } from 'lodash';
   selector: 'edit-variable',
   templateUrl: './edit-variable.component.html',
   styleUrls: ['./edit-variable.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule, FormsModule, TranslocoModule, UiCommonModule],
 })
 export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, AfterViewChecked {

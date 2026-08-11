@@ -423,7 +423,8 @@ export class AssemblyTakeoffEffects {
       switchMap(([_, state]) => {
         const isStageContext = !!state.selectedStageItem || !!state.selectedStageHeader;
         return this.assemblyTakeoffService
-          .calculateLengthCountAssemblyPriceLabor(
+          .calculateAssembly(
+            this.estimatesApi.selectedEstimateId(),
             state.assemblyLength ?? 0,
             state.assemblyCount ?? 0,
             state.assemblyItems

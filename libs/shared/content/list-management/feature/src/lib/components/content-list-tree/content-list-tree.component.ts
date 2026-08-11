@@ -14,6 +14,7 @@ import {
   effect,
   input,
   signal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import {
   ContentListFacade,
@@ -51,6 +52,7 @@ import { DxTreeListTypes } from 'devextreme-angular/ui/tree-list';
   selector: 'mep-content-list-tree',
   templateUrl: './content-list-tree.component.html',
   styleUrls: ['./content-list-tree.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ContentListTreeComponent implements OnInit, OnChanges {
@@ -559,10 +561,14 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     return computed(() => {
       const selectedList = this.contentListFacade.selectedList();
       if (!selectedList) {
-        return this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.deleteListTooltipDisabled`);
+        return this.translocoService.translate(
+          `${featureScopeName}.contentListsTree.toolbar.deleteListTooltipDisabled`
+        );
       }
       if (selectedList.isSeeded) {
-        return this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.seededListTooltipDisabled`);
+        return this.translocoService.translate(
+          `${featureScopeName}.contentListsTree.toolbar.seededListTooltipDisabled`
+        );
       }
       if (this.isDeleteDisabled()) {
         return this.deleteDisabledTooltip();

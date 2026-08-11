@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Renderer2, ElementRef } from '@angular/core';
+import { AfterViewInit, Component, Renderer2, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 
@@ -6,6 +6,7 @@ import { filter } from 'rxjs';
   selector: 'mep-navbar-icon',
   templateUrl: './navbar-icon.component.html',
   styleUrls: ['./navbar-icon.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class NavbarIconComponent implements AfterViewInit {

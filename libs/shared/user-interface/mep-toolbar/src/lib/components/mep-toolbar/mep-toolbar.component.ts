@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { getBrowserCultureLang } from '@jsverse/transloco';
 import { dxToolbarItem } from 'devextreme/ui/toolbar';
 
@@ -6,6 +6,7 @@ import { dxToolbarItem } from 'devextreme/ui/toolbar';
   selector: 'mep-toolbar',
   templateUrl: './mep-toolbar.component.html',
   styleUrls: ['./mep-toolbar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class MepToolbarComponent implements OnInit {

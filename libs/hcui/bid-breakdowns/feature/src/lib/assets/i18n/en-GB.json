@@ -35,8 +35,9 @@
     "allocateCostTooltip": "Allocate costs to work breakdowns",
     "totals": {
       "totals": "Totals",
+      "revisedTotals": "Revised Totals",
       "remainder": "Remainder",
-      "finalPrice": "Final price"
+      "finalPrice": "Final Pricing"
     },
     "columns": {
       "description": "Description",
@@ -61,6 +62,7 @@
       "markup": "Markup",
       "materialQty": "Material / Qty",
       "totalLaborQty": "Total Labour / Qty",
+      "laborFactPerQty": "Labour Fact. / Qty",
       "equipmentQty": "Prelims / Qty",
       "genExpQty": "Overheads / Qty",
       "subContractorsQty": "Sub-contractors / Qty",

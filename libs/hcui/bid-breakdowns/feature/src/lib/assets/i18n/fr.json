@@ -35,8 +35,9 @@
     "allocateCostTooltip": "Allouer les coûts aux répartitions du travail",
     "totals": {
       "totals": "Totaux",
+      "revisedTotals": "Totaux révisés",
       "remainder": "Reste",
-      "finalPrice": "Prix final"
+      "finalPrice": "Tarification finale"
     },
     "columns": {
       "description": "Description",
@@ -61,6 +62,7 @@
       "markup": "Supplément",
       "materialQty": "Matériel / Qté",
       "totalLaborQty": "Main-d'œuvre totale / Qté",
+      "laborFactPerQty": "Facteur main-d'œuvre / Qté",
       "equipmentQty": "Matériel de location / Qté",
       "genExpQty": "Frais généraux / Qté",
       "subContractorsQty": "Sous-traitants / Qté",

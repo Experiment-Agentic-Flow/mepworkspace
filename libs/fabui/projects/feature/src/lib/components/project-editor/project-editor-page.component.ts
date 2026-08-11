@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -16,6 +16,7 @@ import { ProjectEditorComponent } from './project-editor/project-editor.componen
     },
   ],
   templateUrl: './project-editor-page.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./project-editor-page.component.scss'],
 })
 export class ProjectEditorPageComponent {}

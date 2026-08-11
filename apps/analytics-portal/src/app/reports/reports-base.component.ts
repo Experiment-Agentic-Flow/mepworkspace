@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ReportsService } from '../services/reports.service';
 import { LogService } from '../services/log.service';
 import { StateService } from '../services/state.service';
@@ -16,6 +16,7 @@ import { EmbedTokenViewModel } from '../models/embed-token-view-model';
   selector: 'app-reports',
   templateUrl: './tabbed-reports.component.html',
   styleUrls: ['./reports.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ReportsBaseComponent implements OnInit {

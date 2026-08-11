@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { CustomItemsTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
@@ -10,6 +10,7 @@ import { takeUntil } from 'rxjs/operators';
   templateUrl: './custom-items-takeoff-detail.component.html',
   styleUrls: ['./custom-items-takeoff-detail.component.scss'],
   providers: [CustomItemsTakeoffDetailFacade],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class CustomItemsTakeoffDetailComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { TranslocoService } from '@jsverse/transloco';
@@ -13,6 +13,7 @@ const DEFAULT_STYLE_ID = 'default';
   selector: 'mep-add-company-styles',
   templateUrl: './add-company-styles.component.html',
   styleUrls: ['./add-company-styles.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AddCompanyStylesComponent implements OnInit {

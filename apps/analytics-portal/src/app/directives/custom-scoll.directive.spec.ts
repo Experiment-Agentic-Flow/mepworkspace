@@ -1,5 +1,11 @@
 // tslint:disable
-import { Component, CUSTOM_ELEMENTS_SCHEMA, Injectable, provideZoneChangeDetection } from '@angular/core';
+import {
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  Injectable,
+  provideZoneChangeDetection,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
@@ -13,6 +19,7 @@ class MockElementRef {
 
 @Component({
   template: ` <div appCustomScroll></div> `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class DirectiveTestComponent {}

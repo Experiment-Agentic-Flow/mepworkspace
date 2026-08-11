@@ -9,6 +9,7 @@ import {
   Output,
   SimpleChanges,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { EmailInputComponent } from '@hcworkspace/shared/legacy/ui';
@@ -36,6 +37,7 @@ import { ManageProjectService } from '../../services/manage-project.service';
   selector: 'mep-manage-project',
   templateUrl: './manage-project.component.html',
   styleUrls: ['./manage-project.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {

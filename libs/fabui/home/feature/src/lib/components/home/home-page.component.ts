@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -16,6 +16,7 @@ import { FabuiLayoutComponent } from '@hcworkspace/fabui/shared/common/ui';
     },
   ],
   templateUrl: './home-page.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./home-page.component.scss'],
 })
 export class HomePageComponent {

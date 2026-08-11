@@ -1,4 +1,13 @@
-import { Component, ContentChild, EventEmitter, forwardRef, Input, Output, TemplateRef } from '@angular/core';
+import {
+  Component,
+  ContentChild,
+  EventEmitter,
+  forwardRef,
+  Input,
+  Output,
+  TemplateRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { SliderPanelComponent } from './slider-panel.component';
 @Component({
   selector: 'mep-slider-panel',
@@ -14,6 +23,7 @@ import { SliderPanelComponent } from './slider-panel.component';
     // fixture.debugElement.query(By.directive(SliderPanelComponent)).injector.get(SliderPanelComponent);
     { provide: SliderPanelComponent, useExisting: forwardRef(() => SliderPanelTestDoubleComponent) },
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SliderPanelTestDoubleComponent {

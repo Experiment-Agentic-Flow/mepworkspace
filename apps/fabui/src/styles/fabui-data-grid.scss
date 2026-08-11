@@ -706,4 +706,91 @@
 
     //...
   }
+
+  &.vmode--list {
+    background-color: transparent;
+
+    /*
+    & .dx-scrollable-scrollbar {
+      display: none;
+    }
+    */
+
+    & .dx-list-items {
+      //--- padding is set here just to accomodate shadow
+      padding: 0.5rem;
+    }
+
+    & .dx-item.dx-list-item {
+      margin-bottom: 0.5rem;
+
+      background-color: var(--fab-color-surface-primary);
+      color: var(--fab-color-text-primary);
+
+      border: 1px solid var(--fab-color-border-default);
+      border-radius: var(--fab-radius-lg);
+      box-shadow: none;
+      transition: background-color 0.2s ease;
+
+      /*
+      outline: 1px solid var(--modus-wc-color-base-200);
+      outline-offset: 0.125rem;
+      */
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      &.dx-state-hover {
+        color: var(--fab-color-text-primary);
+        background-color: var(--fab-color-surface-page);
+        border-color: var(--fab-color-border-default);
+        cursor: pointer;
+      }
+      &.dx-list-item-selected,
+      &.dx-state-focused,
+      &.dx-state-active {
+        color: var(--fab-color-text-primary);
+        background: rgba(0, 99, 163, 0.06);
+        border-color: var(--fab-color-interactive-primary);
+        &.dx-state-hover {
+          background: rgba(0, 99, 163, 0.06);
+          border-color: var(--fab-color-interactive-primary);
+          box-shadow: 0 0 0 1px rgba(0, 99, 163, 0.12);
+        }
+      }
+
+      & .dx-list-item-content {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+      }
+      & .dx-list-item-content:before {
+        content: '';
+      }
+
+      @media (max-width: 768px) {
+        margin-bottom: 0.5rem;
+      }
+    }
+
+    /*
+    & .dx-item.dx-list-item:nth-child(odd) {
+      background-color: var(--modus-wc-color-base-page);
+      &.dx-state-hover {
+        background-color: var(--modus-wc-color-base-100);
+      }
+    }
+  
+    & .dx-item.dx-list-item:nth-child(even) {
+      background-color: var(--modus-wc-color-base-100);
+      background-color: color-mix(in sRGB, var(--modus-wc-color-base-100) 40%, transparent);
+      &.dx-state-hover {
+        background-color: var(--modus-wc-color-base-100);
+      }
+    }
+    */
+  }
 }

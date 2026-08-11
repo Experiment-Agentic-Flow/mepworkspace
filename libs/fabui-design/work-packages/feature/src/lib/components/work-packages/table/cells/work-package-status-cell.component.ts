@@ -1,4 +1,4 @@
-import { Component, input, output, HostListener, ElementRef, inject } from '@angular/core';
+import { Component, input, output, HostListener, ElementRef, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WorkPackageStatus, STATUS_CONFIG } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
@@ -8,6 +8,7 @@ import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
   standalone: true,
   imports: [CommonModule, ModusWcIconComponent],
   templateUrl: './work-package-status-cell.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./work-package-status-cell.component.scss'],
 })
 export class WorkPackageStatusCellComponent {

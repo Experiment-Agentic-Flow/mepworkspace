@@ -1,4 +1,4 @@
-import { Component, computed, Signal, signal } from '@angular/core';
+import { Component, computed, Signal, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ContentListOptions,
@@ -21,6 +21,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
   templateUrl: './item-library-container.component.html',
   styleUrls: ['./item-library-container.component.scss'],
   providers: [ItemLibraryGridColumnDefinition],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ItemLibraryContainerComponent {

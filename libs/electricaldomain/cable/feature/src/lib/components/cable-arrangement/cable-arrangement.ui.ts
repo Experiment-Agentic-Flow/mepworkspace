@@ -1,4 +1,4 @@
-import { Component, Signal } from '@angular/core';
+import { Component, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   CableFacade,
@@ -16,6 +16,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
   selector: 'mep-cable-arrangement-ui',
   imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
   templateUrl: './cable-arrangement.ui.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./cable-arrangement.ui.scss'],
 })
 export class CableArrangementUi {

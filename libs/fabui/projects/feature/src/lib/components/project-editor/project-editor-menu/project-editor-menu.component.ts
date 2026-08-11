@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ModusWcMenu, ModusWcMenuItem } from '@trimble-oss/moduswebcomponents-angular';
 import { ModusWcAccordion, ModusWcCollapse } from '@trimble-oss/moduswebcomponents-angular';
@@ -18,6 +18,7 @@ export interface ProjectEditorTab {
   standalone: true,
   imports: [CommonModule, TranslocoModule, ModusWcMenu, ModusWcMenuItem, ModusWcAccordion, ModusWcCollapse],
   templateUrl: './project-editor-menu.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./project-editor-menu.component.scss'],
 })
 export class ProjectEditorMenuComponent {

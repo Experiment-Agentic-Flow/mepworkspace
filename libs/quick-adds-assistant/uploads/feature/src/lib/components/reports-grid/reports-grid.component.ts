@@ -1,4 +1,4 @@
-import { Component, DestroyRef, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import {
   getReloadResultUploadsGrid,
   getSelectionCleared,
@@ -19,6 +19,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   templateUrl: './reports-grid.component.html',
   styleUrl: './reports-grid.component.scss',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [ResultFileNamesPipe],
 })
 export class ReportsGridComponent implements OnInit {

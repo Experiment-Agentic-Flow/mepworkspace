@@ -18,6 +18,7 @@ import {
   SimpleChanges,
   TemplateRef,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -64,6 +65,7 @@ import { RowMove } from '../../models/row-move.model';
     FilterRowConfigurationService,
     MepGridItemCountService,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {

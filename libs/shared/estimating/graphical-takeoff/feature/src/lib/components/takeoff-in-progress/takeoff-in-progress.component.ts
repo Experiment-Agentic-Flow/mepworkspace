@@ -1,4 +1,4 @@
-import { Component, computed, effect, linkedSignal } from '@angular/core';
+import { Component, computed, effect, linkedSignal, ChangeDetectionStrategy } from '@angular/core';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
@@ -11,6 +11,7 @@ export const isLinkToEstimatingStep_settingsKey = 'isLinkToEstimatingStep';
   selector: 'mep-takeoff-in-progress',
   imports: [TranslocoDirective, LinkToEstimatingComponent, SharedUserInterfaceMepSnackbarModule],
   templateUrl: './takeoff-in-progress.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./takeoff-in-progress.component.scss'],
 })
 export class TakeoffInProgressComponent {

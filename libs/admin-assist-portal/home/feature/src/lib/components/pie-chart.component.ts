@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, Input, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { PieSection } from '../models/pie-section.model';
 import { DxPieChartComponent } from 'devextreme-angular';
 
@@ -6,6 +6,7 @@ import { DxPieChartComponent } from 'devextreme-angular';
   selector: 'mep-pie-chart',
   templateUrl: './pie-chart.component.html',
   styleUrls: ['./pie-chart.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class PieChartComponent implements OnInit, AfterViewInit {

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingFullNamePipe } from '../../../pipes/drawing-full-name.pipe';
 import { DxTemplateModule } from 'devextreme-angular/core';
@@ -11,6 +11,7 @@ import { DxTemplateModule } from 'devextreme-angular/core';
         | drawingFullName: cell.data.name || cell.data.originalDrawingName
     }}
   </div>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [DxTemplateModule, DrawingFullNamePipe],
 })
 export class DrawingFullNameCellTemplateComponent extends BaseCellTemplateComponent {

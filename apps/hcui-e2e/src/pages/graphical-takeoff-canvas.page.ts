@@ -22,6 +22,24 @@ const CANVAS_ANNOTATION_CONFIG = {
 } as const;
 
 /**
+ * Named coordinates for `placeLengthAnnotation()`'s two-click layout.
+ * Two clicks separated horizontally across the canvas centre produce one
+ * calibrated length segment — verified against the C# Selenium automation
+ * (`CanvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick`) which issues
+ * a discrete `.Click()` per vertex rather than a ClickAndHold/Release drag.
+ */
+const CANVAS_LENGTH_ANNOTATION_CONFIG = {
+  /** px left of centre for the first click (start vertex). */
+  xStartOffsetFromCenter: -80,
+  /** px right of centre for the second click (end vertex, ~160 px segment). */
+  xEndOffsetFromCenter: 80,
+  /** px below centre — same row as count annotations at call 0. */
+  yOffsetFromCenter: 0,
+  /** px between rows across successive calls. */
+  yRowSpacing: 60,
+} as const;
+
+/**
  * Page Object for the Fabric.js graphical-takeoff canvas surface.
  *
  * Centralises the repeated canvas interaction pattern shared by:
@@ -50,6 +68,10 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
   // land on seed annotation circles from a previous call.
   private _callCount = 0;
 
+  // Counts how many times placeLengthAnnotation() has been called on this
+  // instance — same row-separation strategy as _callCount.
+  private _lengthCallCount = 0;
+
   // BasePage requires goto() — the canvas has no standalone URL.
   async goto(): Promise<void> {
     throw new Error(
@@ -73,8 +95,8 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
   }
 
   /**
-   * Clicks "Draw new" (if the annotation-mode prompt is showing) then
-   * waits for the count draw-tool button to become active (`.selected`).
+   * Clicks "Draw new" (if the annotation-mode prompt is showing) to leave
+   * "select existing" mode and enter a fresh draw run.
    *
    * ### When the "Draw new / Select existing" prompt appears
    *
@@ -88,10 +110,6 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    *   3. Triggers the NgRx effect chain →
    *      `queueMicrotask(() => setCanvasTool(manualCountTakeoff))` →
    *      `button.selected`.
-   *
-   * Without this click the canvas stays in "select existing" mode
-   * indefinitely and the count-tool button never gains `.selected`,
-   * causing a 30 s timeout.
    *
    * ### Why the prompt is absent for first-time annotation flows
    *
@@ -113,9 +131,7 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    * `libs/shared/estimating/user-interface/icon-button/src/
    * icon-button.component.ts`.)
    */
-  async waitForCountTool(): Promise<void> {
-    // Re-takeoff path: click "Draw new" to leave "select existing" mode
-    // and start a fresh annotation run (which activates the count tool).
+  private async dismissDrawNewPromptIfPresent(): Promise<void> {
     const drawNewBtn = this.page.locator('#toggle-draw-new-annotation button').first();
     try {
       await drawNewBtn.waitFor({ state: 'visible', timeout: 5_000 });
@@ -126,19 +142,41 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
         await drawNewBtn.click();
       }
     } catch {
-      // #toggle-draw-new-annotation not present — canvas is auto-entering
-      // draw mode (first-time annotation path, no existing annotations).
+      // #toggle-draw-new-annotation not present — canvas auto-entered draw mode.
     }
+  }
 
+  /** Dismisses the "Draw new" prompt if present, then waits for the count tool button to become active. */
+  async waitForCountTool(): Promise<void> {
+    await this.dismissDrawNewPromptIfPresent();
     await this.page
       .locator('button[data-product-id="manualCountTakeoffToolbarButton"].selected')
       .waitFor({ state: 'attached', timeout: 30_000 });
   }
 
   /**
+   * Waits for the length draw-tool button to become active (`.selected`).
+   *
+   * Mirrors `waitForCountTool()` for length-based assembly takeoff flows.
+   * `dataProductId` for the length tool is `lengthTakeoffToolbarButton`
+   * (confirmed in `toolbar-buttons.config.ts` — `AnnotationGroupType.lengthTakeoff`).
+   *
+   * For assembly specs `clickTakeoff()` calls `AssemblyTakeoffPanelPage
+   * .expectVisible()` which blocks until the panel spinner settles; by that
+   * point the NgRx effect chain has already propagated
+   * `setCanvasTool(lengthTakeoff)` so this wait typically resolves instantly.
+   */
+  async waitForLengthTool(): Promise<void> {
+    await this.dismissDrawNewPromptIfPresent();
+    await this.page
+      .locator('button[data-product-id="lengthTakeoffToolbarButton"].selected')
+      .waitFor({ state: 'attached', timeout: 30_000 });
+  }
+
+  /**
    * Places `count` left-click annotations on the canvas.
    *
-   * Uses `page.mouse` directly — Fabric.js renders a transparent upper-canvas
+   * Uses `page.mouse` directly
    * overlay that blocks `element.click()`. Each annotation is placed at a
    * unique coordinate (`width/2 - xOffsetFromCenter + i*xStep` px from the
    * upper-canvas center — see `CANVAS_ANNOTATION_CONFIG`) so that a
@@ -214,6 +252,44 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
   }
 
   /**
+   * Draws a single-segment length annotation (polyline) on the canvas.
+   *
+   * Clicks a start point then an end point on the upper-canvas surface to
+   * create a horizontal line segment. The pixel distance is converted to
+   * real-world units by the drawing's calibrated scale. Call
+   * {@link commitViaContextMenu} after this method — the right-click both
+   * finalises the in-progress polyline and opens the DX context menu that
+   * exposes the Commit action.
+   *
+   * Records the end point as {@link _lastAnnotationPos} so
+   * {@link commitViaContextMenu} right-clicks at the correct location.
+   */
+  async placeLengthAnnotation(): Promise<void> {
+    const upperCanvas = this.page.locator('#foreground-canvas-container canvas.upper-canvas');
+    await upperCanvas.waitFor({ state: 'attached', timeout: 15_000 });
+
+    const bbox = await upperCanvas.boundingBox();
+    if (!bbox) {
+      throw new Error('[GraphicalTakeoffCanvasPage] canvas.upper-canvas bounding box not found');
+    }
+
+    const cx = bbox.x + Math.floor(bbox.width / 2);
+    const cy =
+      bbox.y +
+      Math.floor(bbox.height / 2) +
+      CANVAS_LENGTH_ANNOTATION_CONFIG.yOffsetFromCenter +
+      this._callCount * CANVAS_LENGTH_ANNOTATION_CONFIG.yRowSpacing;
+
+    const startX = cx + CANVAS_LENGTH_ANNOTATION_CONFIG.xStartOffsetFromCenter;
+    const endX = cx + CANVAS_LENGTH_ANNOTATION_CONFIG.xEndOffsetFromCenter;
+
+    await this.page.mouse.click(startX, cy);
+    await this.page.mouse.click(endX, cy);
+    this._lastAnnotationPos = { x: endX, y: cy };
+    this._callCount++;
+  }
+
+  /**
    * Opens the canvas context menu via right-click and clicks the Commit item.
    *
    * IMPORTANT: call `page.waitForResponse(...)` BEFORE calling this method so
@@ -226,7 +302,9 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
    */
   async commitViaContextMenu(): Promise<void> {
     if (!this._lastAnnotationPos) {
-      throw new Error('[GraphicalTakeoffCanvasPage] commitViaContextMenu() called before placeCountAnnotations()');
+      throw new Error(
+        '[GraphicalTakeoffCanvasPage] commitViaContextMenu() called before placeCountAnnotations() or placeLengthAnnotation()'
+      );
     }
 
     // Right-click at the exact position of the last annotation so the
@@ -294,5 +372,69 @@ export class GraphicalTakeoffCanvasPage extends BasePage {
 
     await this.commitViaContextMenu();
     return respPromise;
+  }
+
+  /**
+   * Places two left-click vertices on the canvas to draw a single length
+   * segment, mirroring the C# Selenium automation pattern.
+   *
+   * ### How the length tool works (Fabric.js polyline mode)
+   *
+   * - First left-click  → places the START vertex of the polyline run.
+   * - Second left-click → places the END vertex, completing one segment.
+   * - Right-click       → ends the run and opens the context menu
+   *   (`commitViaContextMenu()` provides this step).
+   *
+   * ### Why NOT a drag (mousedown → mousemove → mouseup)
+   *
+   * The length tool is a click-to-add-vertex polyline, not a rubber-band
+   * drag. This was confirmed against the C# Selenium automation:
+   * `CanvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick` issues
+   * a `.Click()` at each coordinate — no ClickAndHold/Release involved.
+   * A drag would either produce a zero-length segment or be interpreted
+   * as a canvas pan, yielding `length = 0` in the audit trail.
+   *
+   * ### Coordinate strategy
+   *
+   * Two clicks are placed horizontally across the canvas centre, separated
+   * by ~160 px total, so the segment always lands inside the drawable area
+   * regardless of side-panel widths. With the seeded `SEED_SCALE`
+   * (1 in = 10 ft, Imperial) this produces a non-zero real-world length.
+   * Each successive call occupies its own y-row (`yRowSpacing` apart) to
+   * prevent overlap with prior annotations.
+   */
+  async placeLengthAnnotation(): Promise<void> {
+    const upperCanvas = this.page.locator('#foreground-canvas-container canvas.upper-canvas').first();
+    await upperCanvas.waitFor({ state: 'attached', timeout: 15_000 });
+
+    const bbox = await upperCanvas.boundingBox();
+    if (!bbox) {
+      throw new Error(
+        '[GraphicalTakeoffCanvasPage] canvas.upper-canvas bounding box not found (placeLengthAnnotation)'
+      );
+    }
+
+    const centerX = bbox.x + Math.floor(bbox.width / 2);
+    const y =
+      bbox.y +
+      Math.floor(bbox.height / 2) +
+      CANVAS_LENGTH_ANNOTATION_CONFIG.yOffsetFromCenter +
+      this._lengthCallCount * CANVAS_LENGTH_ANNOTATION_CONFIG.yRowSpacing;
+
+    const startX = centerX + CANVAS_LENGTH_ANNOTATION_CONFIG.xStartOffsetFromCenter;
+    const endX = centerX + CANVAS_LENGTH_ANNOTATION_CONFIG.xEndOffsetFromCenter;
+
+    // Click 1 — places the START vertex of the polyline run.
+    await this.page.mouse.click(startX, y);
+
+    // Click 2 — places the END vertex, completing one segment.
+    // The canvas now holds one segment whose pixel length the calibrated
+    // scale converts to a non-zero real-world measurement.
+    await this.page.mouse.click(endX, y);
+
+    // Record end-point so commitViaContextMenu() right-clicks here
+    // to end the run and open the DevExtreme context menu.
+    this._lastAnnotationPos = { x: endX, y };
+    this._lengthCallCount++;
   }
 }

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
   FilterItem,
   FILTERS_TYPES,
@@ -17,6 +17,7 @@ import { ActivatedRoute } from '@angular/router';
   selector: 'mep-filters',
   templateUrl: './filters.component.html',
   styleUrls: ['./filters.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FiltersComponent implements OnInit, OnDestroy {

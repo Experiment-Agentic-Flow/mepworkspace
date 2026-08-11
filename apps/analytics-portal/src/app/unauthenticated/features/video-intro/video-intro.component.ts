@@ -16,7 +16,7 @@
  */
 
 import { DOCUMENT } from '@angular/common';
-import { Component, Inject, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, Renderer2, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { PublicService } from '../../../../../src/app/services/public.service';
@@ -27,6 +27,7 @@ import { ToastService } from '../../../services/toast.service';
   selector: 'app-unauthenticated',
   templateUrl: './video-intro.component.html',
   styleUrls: ['./video-intro.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class VideoIntroComponent implements OnInit, OnDestroy {

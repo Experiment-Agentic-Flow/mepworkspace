@@ -1,4 +1,4 @@
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NotificationCardComponent } from './notification-card.component';
@@ -7,6 +7,7 @@ import { NotificationCardComponent } from './notification-card.component';
   template: `<mep-notification-card>
     <ng-template #notificationActions> <div class="notification-actions"></div> </ng-template>
   </mep-notification-card>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class WrapperComponent {}

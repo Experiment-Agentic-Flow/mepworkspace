@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
@@ -25,6 +25,7 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
   templateUrl: './estimate-wbs.component.html',
   styleUrls: ['./estimate-wbs.component.scss'],
   imports: [CommonModule, WbsCategoryGridComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     EstimateCategoryGridConfig,
     WbsGridColumnDefinition,

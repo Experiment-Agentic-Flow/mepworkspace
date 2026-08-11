@@ -1,5 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, Input, signal, provideZoneChangeDetection } from '@angular/core';
+import {
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  Input,
+  signal,
+  provideZoneChangeDetection,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -46,6 +53,7 @@ validateDevExtremeLicense();
 
 @Component({
   selector: 'mock-cell-template',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -1631,6 +1639,16 @@ describe('MEPGridComponent', () => {
         component.dxGrid.onOptionChanged.emit({ fullName: 'rowDragging.showDragIcons', value: false } as any);
 
         expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('rowSelector', 'visible', true);
+      });
+    });
+
+    describe('Row dragging configuration', () => {
+      it('should configure push drop feedback mode for row dragging', () => {
+        fixture.detectChanges();
+
+        const rowDragging = fixture.debugElement.query(By.css('dxo-data-grid-row-dragging'));
+
+        expect(rowDragging.componentInstance.dropFeedbackMode).toEqual('push');
       });
     });
 

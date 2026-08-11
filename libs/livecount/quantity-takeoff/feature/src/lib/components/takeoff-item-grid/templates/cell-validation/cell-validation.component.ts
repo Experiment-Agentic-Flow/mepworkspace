@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Input } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, inject, Input, Injector } from '@angular/core';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
 import {
@@ -31,6 +31,7 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
   ];
   private readonly selectedDrawing = this.drawingsApi.selectedDrawing;
   private readonly customPropertiesFacade = inject(CustomPropertiesFacade);
+  private readonly injector = inject(Injector);
 
   constructor(
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
@@ -97,8 +98,11 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
   }
 
   private closeEditCell(grid: dxDataGrid): void {
-    requestAnimationFrame(() => {
-      grid.closeEditCell();
-    });
+    afterNextRender(
+      () => {
+        grid.closeEditCell();
+      },
+      { injector: this.injector }
+    );
   }
 }

@@ -8,6 +8,26 @@ import { Injectable } from '@angular/core';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { ProcessingMetadata } from '../models/processing-metadata.interface';
 
+// Minimal typing for the OPFS synchronous access handle API, only available inside dedicated
+// Web Workers. Named distinctly from lib.webworker.d.ts's own `FileSystemSyncAccessHandle` to
+// avoid a global type collision when this lib is compiled alongside worker code that pulls in
+// the "webworker" lib.
+interface OpfsSyncAccessHandle {
+  read(buffer: ArrayBufferView<ArrayBufferLike>, options?: { at?: number }): number;
+  write(buffer: ArrayBufferView<ArrayBufferLike>, options?: { at?: number }): number;
+  getSize(): number;
+  truncate(newSize: number): void;
+  flush(): void;
+  close(): void;
+}
+
+// Uses Omit + intersection rather than `extends` because some lib configs already declare
+// `createSyncAccessHandle` on `FileSystemFileHandle` with an incompatible return type, which
+// `extends` would reject as an interface-compatibility error.
+type FileSystemFileHandleWithSyncAccess = Omit<FileSystemFileHandle, 'createSyncAccessHandle'> & {
+  createSyncAccessHandle(): Promise<OpfsSyncAccessHandle>;
+};
+
 @Injectable({
   providedIn: 'root',
 })
@@ -17,6 +37,15 @@ export class OPFSService {
   private readonly estimatesDir = 'estimates';
   private readonly elementsDir = 'elements';
   private readonly METADATA_FILE_NAME = 'metadata.json';
+
+  // Caches avoid re-walking the same directory chain (estimates/{id}/elements) and re-hashing
+  // the same parentId on every element-file read/write — with tens of thousands of parent files
+  // in play (e.g. merge-property apply), those repeated async directory lookups and SHA-256
+  // digests otherwise dominate persist time.
+  private estimatesDirHandleCache: FileSystemDirectoryHandle | null = null;
+  private readonly estimateSubDirCache = new Map<string, FileSystemDirectoryHandle>();
+  private readonly elementsSubDirCache = new Map<string, FileSystemDirectoryHandle>();
+  private readonly parentIdHashCache = new Map<string, string>();
 
   /**
    * Initialize the OPFS file system
@@ -64,13 +93,45 @@ export class OPFSService {
    * Get or create the estimates data directory
    */
   private async getEstimatesDirectory(): Promise<FileSystemDirectoryHandle> {
+    if (this.estimatesDirHandleCache) {
+      return this.estimatesDirHandleCache;
+    }
     const root = await this.ensureRootInitialized();
     try {
-      return await root.getDirectoryHandle(this.estimatesDir, { create: true });
+      this.estimatesDirHandleCache = await root.getDirectoryHandle(this.estimatesDir, { create: true });
+      return this.estimatesDirHandleCache;
     } catch (error) {
       console.error('Failed to get or create estimates directory:', error);
       throw new Error('Estimates directory not initialized');
     }
+  }
+
+  /**
+   * Get or create the elements subdirectory for a given estimate, caching both the estimate
+   * subfolder and elements subfolder handles so saving/loading thousands of per-parent element
+   * files doesn't re-walk the directory chain on every single one.
+   * @param createEstimateDir Whether to create the estimate subfolder if missing (save path).
+   * The load path never creates it — a missing estimate directory means nothing was ever saved.
+   */
+  private async getElementsSubDirectory(
+    estimateId: string,
+    createEstimateDir: boolean
+  ): Promise<FileSystemDirectoryHandle> {
+    const cachedElementsDir = this.elementsSubDirCache.get(estimateId);
+    if (cachedElementsDir) {
+      return cachedElementsDir;
+    }
+
+    let estimateSubDirHandle = this.estimateSubDirCache.get(estimateId);
+    if (!estimateSubDirHandle) {
+      const estimatesDirHandle = await this.getEstimatesDirectory();
+      estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId, { create: createEstimateDir });
+      this.estimateSubDirCache.set(estimateId, estimateSubDirHandle);
+    }
+
+    const elementsSubDirHandle = await estimateSubDirHandle.getDirectoryHandle(this.elementsDir, { create: true });
+    this.elementsSubDirCache.set(estimateId, elementsSubDirHandle);
+    return elementsSubDirHandle;
   }
 
   /**
@@ -242,6 +303,9 @@ export class OPFSService {
     try {
       // Remove the entire estimate subfolder
       await estimatesDirHandle.removeEntry(estimateId, { recursive: true });
+      // Invalidate cached handles — the underlying directory no longer exists
+      this.estimateSubDirCache.delete(estimateId);
+      this.elementsSubDirCache.delete(estimateId);
       return true;
     } catch (err) {
       console.error(`Failed to delete estimate subfolder ${estimateId}:`, err);
@@ -271,6 +335,8 @@ export class OPFSService {
       await this.removeEntryIfExists(estimateSubDirHandle, 'items.json', estimateId);
       await this.removeEntryIfExists(estimateSubDirHandle, this.METADATA_FILE_NAME, estimateId);
       await this.removeEntryIfExists(estimateSubDirHandle, this.elementsDir, estimateId, { recursive: true });
+      // Invalidate cached elements subdirectory handle — it was just removed (estimate subfolder itself remains)
+      this.elementsSubDirCache.delete(estimateId);
       return true;
     } catch (err) {
       console.error(`Failed to clean up estimate directory ${estimateId}:`, err);
@@ -411,14 +477,8 @@ export class OPFSService {
     elements: ConnectFileItem[]
   ): Promise<boolean> {
     try {
-      // Get or create the estimates directory
-      const estimatesDirHandle = await this.getEstimatesDirectory();
-
-      // Get or create the specific estimate subfolder
-      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId, { create: true });
-
-      // Get or create the elements subfolder
-      const elementsSubDirHandle = await estimateSubDirHandle.getDirectoryHandle(this.elementsDir, { create: true });
+      // Cached: avoids re-walking estimates/{id}/elements on every one of thousands of parents
+      const elementsSubDirHandle = await this.getElementsSubDirectory(estimateId, true);
 
       // Sanitize the parentId for use as a filename
       const parentIdHash = await this.createHash(parentId);
@@ -456,43 +516,26 @@ export class OPFSService {
     errorContext: string,
     compress = true
   ): Promise<boolean> {
+    // Sync access handles skip the swap-file/atomic-rename model createWritable() uses, and are
+    // only available inside dedicated Web Workers (the hot path for bulk element persistence).
+    const syncCapableHandle = fileHandle as FileSystemFileHandleWithSyncAccess;
+    if (typeof syncCapableHandle.createSyncAccessHandle === 'function') {
+      return this.writeToFileSync(syncCapableHandle, data, errorContext, compress);
+    }
+
     try {
       const writableStream = await fileHandle.createWritable();
 
       try {
         const encoder = new TextEncoder();
-
-        // Decide how to build the source stream:
-        // - pre-serialized string → write verbatim
-        // - array → batched streaming serialization
-        // - other object → single JSON.stringify
-        let readableStream: ReadableStream<Uint8Array<ArrayBuffer>>;
-        if (typeof data === 'string') {
-          const jsonString = data;
-          readableStream = new ReadableStream({
-            start(controller) {
-              controller.enqueue(encoder.encode(jsonString));
-              controller.close();
-            },
-          });
-        } else if (Array.isArray(data)) {
-          readableStream = this.createArrayJsonStream(data, encoder);
-        } else {
-          readableStream = new ReadableStream({
-            start(controller) {
-              controller.enqueue(encoder.encode(JSON.stringify(data)));
-              controller.close();
-            },
-          });
-        }
+        let readableStream = this.buildReadableStream(data, encoder);
 
         // Conditionally compress: small element groups (<50) skip gzip since the
         // compression overhead exceeds the storage savings for tiny payloads.
         if (compress) {
-          await readableStream.pipeThrough(new CompressionStream('gzip')).pipeTo(writableStream);
-        } else {
-          await readableStream.pipeTo(writableStream);
+          readableStream = readableStream.pipeThrough(new CompressionStream('gzip'));
         }
+        await readableStream.pipeTo(writableStream);
 
         return true;
       } catch (err) {
@@ -508,6 +551,31 @@ export class OPFSService {
       console.error(`Failed to write ${errorContext}:`, err);
       return false;
     }
+  }
+
+  /**
+   * Builds the source stream for a write: a pre-serialized string is written verbatim, arrays
+   * are streamed in batches (see createArrayJsonStream), and any other object is JSON.stringify'd.
+   */
+  private buildReadableStream(data: unknown, encoder: TextEncoder): ReadableStream<Uint8Array<ArrayBuffer>> {
+    if (typeof data === 'string') {
+      const jsonString = data;
+      return new ReadableStream({
+        start(controller) {
+          controller.enqueue(encoder.encode(jsonString));
+          controller.close();
+        },
+      });
+    }
+    if (Array.isArray(data)) {
+      return this.createArrayJsonStream(data, encoder);
+    }
+    return new ReadableStream({
+      start(controller) {
+        controller.enqueue(encoder.encode(JSON.stringify(data)));
+        controller.close();
+      },
+    });
   }
 
   /**
@@ -550,6 +618,71 @@ export class OPFSService {
   }
 
   /**
+   * Fast write path used inside dedicated Web Workers: writes directly through a synchronous
+   * access handle instead of the createWritable() swap-file/atomic-rename model, which is
+   * significantly slower at the scale of tens of thousands of per-parent element files.
+   */
+  private async writeToFileSync(
+    fileHandle: FileSystemFileHandleWithSyncAccess,
+    data: unknown,
+    errorContext: string,
+    compress: boolean
+  ): Promise<boolean> {
+    let accessHandle: OpfsSyncAccessHandle | undefined;
+    try {
+      accessHandle = await fileHandle.createSyncAccessHandle();
+
+      const encoder = new TextEncoder();
+      let readableStream = this.buildReadableStream(data, encoder);
+      if (compress) {
+        readableStream = readableStream.pipeThrough(new CompressionStream('gzip'));
+      }
+
+      const reader = readableStream.getReader();
+      let offset = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) {
+          break;
+        }
+        offset += this.writeChunkFully(accessHandle, value, offset);
+      }
+
+      accessHandle.truncate(offset);
+      accessHandle.flush();
+      return true;
+    } catch (err) {
+      console.error(`Error saving ${errorContext}:`, err);
+      return false;
+    } finally {
+      try {
+        accessHandle?.close();
+      } catch {
+        // Handle may already be invalid if createSyncAccessHandle itself failed
+      }
+    }
+  }
+
+  /**
+   * Writes one stream chunk starting at `offset`, looping on short writes. write(), like
+   * read(), is not guaranteed to drain the whole chunk in one call — skipping to the next chunk
+   * without looping would leave a gap that corrupts/truncates the file (surfaces later as
+   * "Unexpected end of JSON input" on read).
+   * @returns The number of bytes actually written (less than value.length only if write() stalls at 0)
+   */
+  private writeChunkFully(accessHandle: OpfsSyncAccessHandle, value: Uint8Array, offset: number): number {
+    let chunkOffset = 0;
+    while (chunkOffset < value.length) {
+      const written = accessHandle.write(value.subarray(chunkOffset), { at: offset + chunkOffset });
+      if (written === 0) {
+        break;
+      }
+      chunkOffset += written;
+    }
+    return chunkOffset;
+  }
+
+  /**
    * Read and parse plain JSON data from a file handle.
    *
    * @param fileHandle The file handle to read from
@@ -562,6 +695,13 @@ export class OPFSService {
     errorContext: string,
     defaultValue: T
   ): Promise<T> {
+    // Sync access handles read raw bytes directly, skipping the async getFile()/Blob wrapper —
+    // only available inside dedicated Web Workers (the hot path for bulk element loading).
+    const syncCapableHandle = fileHandle as FileSystemFileHandleWithSyncAccess;
+    if (typeof syncCapableHandle.createSyncAccessHandle === 'function') {
+      return this.readJsonFromFileSync(syncCapableHandle, errorContext, defaultValue);
+    }
+
     try {
       const file = await fileHandle.getFile();
 
@@ -579,6 +719,74 @@ export class OPFSService {
       console.error(`Failed to read ${errorContext}:`, err);
       return defaultValue;
     }
+  }
+
+  /**
+   * Fast read path used inside dedicated Web Workers: reads raw bytes directly through a
+   * synchronous access handle instead of getFile()/Blob, which is significantly slower at the
+   * scale of tens/hundreds of thousands of per-parent element files.
+   */
+  private async readJsonFromFileSync<T>(
+    fileHandle: FileSystemFileHandleWithSyncAccess,
+    errorContext: string,
+    defaultValue: T
+  ): Promise<T> {
+    let accessHandle: OpfsSyncAccessHandle | undefined;
+    try {
+      accessHandle = await fileHandle.createSyncAccessHandle();
+      const size = accessHandle.getSize();
+      if (size === 0) {
+        return defaultValue;
+      }
+
+      const buffer = this.readBufferFully(accessHandle, size);
+      return await this.parseBuffer<T>(buffer);
+    } catch (err) {
+      console.error(`Failed to read ${errorContext}:`, err);
+      return defaultValue;
+    } finally {
+      try {
+        accessHandle?.close();
+      } catch {
+        // Handle may already be invalid if createSyncAccessHandle itself failed
+      }
+    }
+  }
+
+  /**
+   * Reads exactly `size` bytes, looping on short reads. read() is not guaranteed to fill the
+   * buffer in a single call — without the loop the tail stays zero-filled and any JSON/gzip
+   * payload gets silently truncated (surfaces as "Unexpected end of JSON input").
+   */
+  private readBufferFully(accessHandle: OpfsSyncAccessHandle, size: number): Uint8Array {
+    const buffer = new Uint8Array(size);
+    let bytesRead = 0;
+    while (bytesRead < size) {
+      const view = new Uint8Array(buffer.buffer, bytesRead, size - bytesRead);
+      const readCount = accessHandle.read(view, { at: bytesRead });
+      if (readCount === 0) {
+        break;
+      }
+      bytesRead += readCount;
+    }
+    return buffer;
+  }
+
+  /**
+   * Decodes a fully-read buffer as gzip (detected via magic bytes 0x1f 0x8b) or plain JSON.
+   */
+  private async parseBuffer<T>(buffer: Uint8Array): Promise<T> {
+    if (buffer[0] === 0x1f && buffer[1] === 0x8b) {
+      const stream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(buffer);
+          controller.close();
+        },
+      });
+      const decompressedStream = stream.pipeThrough(new DecompressionStream('gzip'));
+      return await new Response(decompressedStream).json();
+    }
+    return JSON.parse(new TextDecoder().decode(buffer));
   }
 
   /**
@@ -691,14 +899,8 @@ export class OPFSService {
    */
   async loadEstimateElementsForParent(estimateId: string, parentId: string): Promise<ConnectFileItem[]> {
     try {
-      // Get the estimates directory
-      const estimatesDirHandle = await this.getEstimatesDirectory();
-
-      // Get the specific estimate subfolder
-      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
-
-      // Get the elements subfolder
-      const elementsSubDirHandle = await estimateSubDirHandle.getDirectoryHandle(this.elementsDir, { create: true });
+      // Cached: avoids re-walking estimates/{id}/elements on every one of thousands of parents
+      const elementsSubDirHandle = await this.getElementsSubDirectory(estimateId, false);
 
       // Use createHash instead of base64 encoding for more secure and consistent filenames
       const parentIdHash = await this.createHash(parentId);
@@ -722,13 +924,23 @@ export class OPFSService {
   /**
    * Create a SHA-256 hash of a given text
    * Used for generating safe filenames from potentially unsafe IDs
+   * Results are memoized per instance — the same parentId is hashed on both load and save within
+   * a single merge-apply cycle, and crypto.subtle.digest is comparatively expensive at scale.
+   * The algorithm/output format must never change, only the caching of it, since changing it
+   * would orphan already-persisted files on disk.
    */
   private async createHash(text: string): Promise<string> {
+    const cached = this.parentIdHashCache.get(text);
+    if (cached) {
+      return cached;
+    }
     const encoder = new TextEncoder();
     const data = encoder.encode(text);
     const hashBuffer = await crypto.subtle.digest('SHA-256', data);
     const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+    const hash = hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+    this.parentIdHashCache.set(text, hash);
+    return hash;
   }
 
   /**

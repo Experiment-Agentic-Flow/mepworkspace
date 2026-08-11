@@ -241,6 +241,39 @@ describe('ContentListItemFacade', () => {
     });
   });
 
+  describe('loadSanitizedItems', () => {
+    it('should dispatch an action containing pageNumber and pageSize', () => {
+      const store = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(ContentListItemFacade);
+
+      subject.loadSanitizedItems(2, 20);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(ListItemActions.loadSanitizedItems({ pageNumber: 2, pageSize: 20 }));
+    });
+
+    it('should expose a success stream that emits items and total count', () => {
+      const subject = TestBed.inject(ContentListItemFacade);
+      const emits = [];
+      const loadedItems = [{ id: 'id' }] as any;
+      subject.sanitizedItemsLoadedSuccess$.subscribe((action) => emits.push(action));
+
+      actions$.next(ListItemActions.loadSanitizedItemsSuccess({ items: loadedItems, totalCount: 12 }));
+
+      expect(emits[0]).toEqual({ items: loadedItems, totalCount: 12 });
+    });
+
+    it('should expose a failure stream for sanitized loading failures', () => {
+      const subject = TestBed.inject(ContentListItemFacade);
+      const emits = [];
+      subject.sanitizedItemsLoadedFailure$.subscribe((action) => emits.push(action));
+
+      actions$.next(ListItemActions.loadSanitizedItemsFailure());
+
+      expect(emits.length).toEqual(1);
+    });
+  });
+
   describe('moveListItem', () => {
     it('should dispatch an action containing the item id, lower bound id and upper bound id ', () => {
       const store = TestBed.inject(MockStore);

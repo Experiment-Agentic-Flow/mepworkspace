@@ -856,16 +856,24 @@ describe('FileProcessingDashboardGridComponent', () => {
       const file = makeJob(FileJobStatus.InProgress, { fileId: 'file-abc' });
       const emitSpy = jest.spyOn(component.metadataChange, 'emit');
 
-      component.onAssigneeChange(file, { event: new Event('change'), previousValue: null, value: alice } as any);
+      component.onAssigneeChange(file, {
+        event: new Event('change'),
+        previousValue: UNASSIGNED_USER_ID,
+        value: alice,
+      } as any);
 
       expect(emitSpy).toHaveBeenCalledWith({ fileId: 'file-abc', changes: { assignedToUserId: 'u1' } });
     });
 
-    it('should emit empty GUID when value is null (unassign)', () => {
+    it('should emit empty GUID when Unassigned is selected (unassign)', () => {
       const file = makeJob(FileJobStatus.InProgress, { fileId: 'file-abc' });
       const emitSpy = jest.spyOn(component.metadataChange, 'emit');
 
-      component.onAssigneeChange(file, { event: new Event('change'), previousValue: alice, value: null } as any);
+      component.onAssigneeChange(file, {
+        event: new Event('change'),
+        previousValue: alice,
+        value: UNASSIGNED_USER_ID,
+      } as any);
 
       expect(emitSpy).toHaveBeenCalledWith({
         fileId: 'file-abc',
@@ -891,11 +899,106 @@ describe('FileProcessingDashboardGridComponent', () => {
       expect(emitSpy).not.toHaveBeenCalled();
     });
 
-    it('should not emit when Unassigned is selected and was already unassigned', () => {
+    it('should not emit and should revert when value is null and previous was also null', () => {
       const file = makeJob(FileJobStatus.InProgress);
       const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+      const optionSpy = jest.fn();
 
-      component.onAssigneeChange(file, { event: new Event('change'), previousValue: null, value: null } as any);
+      component.onAssigneeChange(file, {
+        event: new Event('change'),
+        previousValue: null,
+        value: null,
+        component: { option: optionSpy },
+      } as any);
+
+      expect(emitSpy).not.toHaveBeenCalled();
+      expect(optionSpy).toHaveBeenCalledWith('value', null);
+    });
+
+    it('should not emit and should revert when value is null and previous was a real user', () => {
+      const file = makeJob(FileJobStatus.InProgress);
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+      const optionSpy = jest.fn();
+
+      component.onAssigneeChange(file, {
+        event: new Event('change'),
+        previousValue: alice,
+        value: null,
+        component: { option: optionSpy },
+      } as any);
+
+      expect(emitSpy).not.toHaveBeenCalled();
+      expect(optionSpy).toHaveBeenCalledWith('value', alice);
+    });
+
+    it('should not emit and should revert when value is null and previous was UNASSIGNED', () => {
+      const file = makeJob(FileJobStatus.InProgress);
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+      const optionSpy = jest.fn();
+
+      component.onAssigneeChange(file, {
+        event: new Event('change'),
+        previousValue: UNASSIGNED_USER_ID,
+        value: null,
+        component: { option: optionSpy },
+      } as any);
+
+      expect(emitSpy).not.toHaveBeenCalled();
+      expect(optionSpy).toHaveBeenCalledWith('value', UNASSIGNED_USER_ID);
+    });
+
+    it('should not emit and should revert when value is null and previous was a ghost string', () => {
+      const file = makeJob(FileJobStatus.InProgress);
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+      const optionSpy = jest.fn();
+
+      component.onAssigneeChange(file, {
+        event: new Event('change'),
+        previousValue: 'Ghost User',
+        value: null,
+        component: { option: optionSpy },
+      } as any);
+
+      expect(emitSpy).not.toHaveBeenCalled();
+      expect(optionSpy).toHaveBeenCalledWith('value', 'Ghost User');
+    });
+
+    it('should not emit and should revert when value is a typed non-existing name string', () => {
+      const file = makeJob(FileJobStatus.InProgress);
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+      const optionSpy = jest.fn();
+
+      component.onAssigneeChange(file, {
+        event: new Event('change'),
+        previousValue: alice,
+        value: 'Non Existing Name',
+        component: { option: optionSpy },
+      } as any);
+
+      expect(emitSpy).not.toHaveBeenCalled();
+      expect(optionSpy).toHaveBeenCalledWith('value', alice);
+    });
+
+    it('should not emit when DX re-triggers onAssigneeChange synchronously from within option()', () => {
+      const file = makeJob(FileJobStatus.InProgress, { fileId: 'file-abc' });
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+      // Simulates DX firing onValueChanged with the restored value while still carrying e.event
+      const reentrantEvent = {
+        event: new Event('change'),
+        previousValue: null,
+        value: alice,
+        component: { option: jest.fn() },
+      };
+      const optionSpy = jest.fn().mockImplementation(() => {
+        component.onAssigneeChange(file, reentrantEvent as any);
+      });
+
+      component.onAssigneeChange(file, {
+        event: new Event('change'),
+        previousValue: alice,
+        value: null,
+        component: { option: optionSpy },
+      } as any);
 
       expect(emitSpy).not.toHaveBeenCalled();
     });
@@ -916,10 +1019,13 @@ describe('FileProcessingDashboardGridComponent', () => {
       component.onAssigneeChange(file, {
         event: new Event('change'),
         previousValue: 'Ghost User',
-        value: null,
+        value: UNASSIGNED_USER_ID,
       } as any);
 
-      expect(emitSpy).not.toHaveBeenCalled();
+      expect(emitSpy).toHaveBeenCalledWith({
+        fileId: 'file-abc',
+        changes: { assignedToUserId: UNASSIGNED_USER_ID },
+      });
     });
 
     it('should emit when previous was a ghost string and a real user is selected', () => {
@@ -934,6 +1040,20 @@ describe('FileProcessingDashboardGridComponent', () => {
 
       expect(emitSpy).toHaveBeenCalledWith({ fileId: 'file-abc', changes: { assignedToUserId: 'u1' } });
     });
+
+    it('should fall back to UNASSIGNED_USER_ID when the selected User has no userId', () => {
+      const file = makeJob(FileJobStatus.InProgress, { fileId: 'file-abc' });
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+      const userWithoutId = { userId: undefined, firstName: 'Ghost', lastName: 'User', email: '' } as unknown as User;
+
+      component.onAssigneeChange(file, {
+        event: new Event('change'),
+        previousValue: 'some-string',
+        value: userWithoutId,
+      } as any);
+
+      expect(emitSpy).toHaveBeenCalledWith({ fileId: 'file-abc', changes: { assignedToUserId: UNASSIGNED_USER_ID } });
+    });
   });
 
   describe('getUserDisplayName()', () => {
@@ -942,12 +1062,16 @@ describe('FileProcessingDashboardGridComponent', () => {
       expect(component.getUserDisplayName(user)).toBe('Alice Smith');
     });
 
-    it('should return "Unassigned" for null', () => {
-      expect(component.getUserDisplayName(null)).toBe(UNASSIGNED_LABEL);
+    it('should return UNASSIGNED_LABEL for UNASSIGNED_USER_ID', () => {
+      expect(component.getUserDisplayName(UNASSIGNED_USER_ID)).toBe(UNASSIGNED_LABEL);
     });
 
     it('should return the string as-is for a ghost string value', () => {
       expect(component.getUserDisplayName('Ghost User')).toBe('Ghost User');
+    });
+
+    it('should return UNASSIGNED_LABEL for null', () => {
+      expect(component.getUserDisplayName(null)).toBe(UNASSIGNED_LABEL);
     });
   });
 
@@ -958,16 +1082,16 @@ describe('FileProcessingDashboardGridComponent', () => {
       fixture.componentRef.setInput('users', [alice]);
     });
 
-    it('should return null when cellValue is null', () => {
-      expect(component.getAssigneeValue(null)).toBeNull();
+    it('should return UNASSIGNED_USER_ID when cellValue is null', () => {
+      expect(component.getAssigneeValue(null)).toBe(UNASSIGNED_USER_ID);
     });
 
-    it('should return null when cellValue is empty string', () => {
-      expect(component.getAssigneeValue('')).toBeNull();
+    it('should return UNASSIGNED_USER_ID when cellValue is empty string', () => {
+      expect(component.getAssigneeValue('')).toBe(UNASSIGNED_USER_ID);
     });
 
     it('should return the matching User object when the name is in the users list', () => {
-      expect(component.getAssigneeValue('Alice Smith')).toEqual(alice);
+      expect(component.getAssigneeValue('Alice Smith')).toEqual({ ...alice, fullName: 'Alice Smith' });
     });
 
     it('should return the raw string when the name is not in the users list', () => {
@@ -986,18 +1110,22 @@ describe('FileProcessingDashboardGridComponent', () => {
   });
 
   describe('assigneeOptions()', () => {
-    it('should prepend null to the users list', () => {
+    it('should prepend UNASSIGNED_USER_ID to the users list and add fullName for full-name search', () => {
       const mockUsers: User[] = [
         { userId: 'u1', firstName: 'Alice', lastName: 'Smith', email: 'alice@example.com' },
         { userId: 'u2', firstName: 'Bob', lastName: 'Jones', email: 'bob@example.com' },
       ];
       fixture.componentRef.setInput('users', mockUsers);
-      expect(component.assigneeOptions()).toEqual([null, ...mockUsers]);
+      expect(component.assigneeOptions()).toEqual([
+        UNASSIGNED_USER_ID,
+        { ...mockUsers[0], fullName: 'Alice Smith' },
+        { ...mockUsers[1], fullName: 'Bob Jones' },
+      ]);
     });
 
-    it('should return [null] when users list is empty', () => {
+    it('should return [UNASSIGNED_USER_ID] when users list is empty', () => {
       fixture.componentRef.setInput('users', []);
-      expect(component.assigneeOptions()).toEqual([null]);
+      expect(component.assigneeOptions()).toEqual([UNASSIGNED_USER_ID]);
     });
   });
 
@@ -1012,7 +1140,7 @@ describe('FileProcessingDashboardGridComponent', () => {
     });
 
     it('should return the user whose firstName + lastName matches the given full name', () => {
-      expect(component.getUserByName('Alice Smith')).toEqual(mockUsers[0]);
+      expect(component.getUserByName('Alice Smith')).toEqual({ ...mockUsers[0], fullName: 'Alice Smith' });
     });
 
     it('should return null when no user matches the given full name', () => {

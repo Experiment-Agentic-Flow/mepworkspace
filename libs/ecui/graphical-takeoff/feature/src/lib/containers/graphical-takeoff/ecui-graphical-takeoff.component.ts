@@ -9,6 +9,7 @@ import {
   TemplateRef,
   effect,
   untracked,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { EstimateItemModel, LinkedAnnotationQuantitiesChangedData } from '@hcworkspace/ecui/shared/estimates/model';
@@ -37,6 +38,7 @@ import { GraphicalTakeoffCalculatorToggler } from '../../application-services/gr
   selector: 'mep-ecui-graphical-takeoff',
   templateUrl: './ecui-graphical-takeoff.component.html',
   styleUrls: ['./ecui-graphical-takeoff.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {

@@ -1,4 +1,11 @@
-import { Component, DebugElement, Directive, Input, provideZoneChangeDetection } from '@angular/core';
+import {
+  Component,
+  DebugElement,
+  Directive,
+  Input,
+  provideZoneChangeDetection,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -42,6 +49,7 @@ class UniqueItemNameStubDirective {
 @Component({
   selector: 'mep-point-style-viewer',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class PointStyleViewerStubComponent {

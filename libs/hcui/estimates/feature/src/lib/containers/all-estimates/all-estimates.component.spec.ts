@@ -1,4 +1,4 @@
-import { Component, Input, signal, provideZoneChangeDetection } from '@angular/core';
+import { Component, Input, signal, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -15,6 +15,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 @Component({
   selector: 'mep-hcui-all-estimate-grid',
   template: 'content',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class HcuiAllEstimateGridStubComponent {

@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, output, Signal, signal } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, output, Signal, signal, ChangeDetectionStrategy } from '@angular/core';
 import {
   ContentListFacade,
   ContentListManagementFacade,
@@ -11,6 +11,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-content-list-container',
   templateUrl: './content-list-container.component.html',
   styleUrls: ['./content-list-container.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ContentListContainerComponent implements OnInit, OnDestroy {

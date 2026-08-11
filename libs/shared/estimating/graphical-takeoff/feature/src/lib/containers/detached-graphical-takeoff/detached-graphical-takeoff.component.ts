@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild, computed, effect } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, computed, effect, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -25,6 +25,7 @@ import { KeyboardShortcutData } from '../../components/keyboard-shortcuts/keyboa
   selector: 'mep-drawing-viewer',
   templateUrl: './detached-graphical-takeoff.component.html',
   styleUrls: ['./detached-graphical-takeoff.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {

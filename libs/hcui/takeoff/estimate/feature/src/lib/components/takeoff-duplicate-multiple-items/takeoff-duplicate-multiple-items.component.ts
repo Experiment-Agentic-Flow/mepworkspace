@@ -1,4 +1,13 @@
-import { Component, computed, effect, EventEmitter, inject, input, Output } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  EventEmitter,
+  inject,
+  input,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
@@ -23,6 +32,7 @@ import { DxPopupModule } from 'devextreme-angular';
     SharedDrawingsFeatureModule,
   ],
   templateUrl: './takeoff-duplicate-multiple-items.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './takeoff-duplicate-multiple-items.component.scss',
 })
 export class TakeoffDuplicateMultipleItemsComponent {

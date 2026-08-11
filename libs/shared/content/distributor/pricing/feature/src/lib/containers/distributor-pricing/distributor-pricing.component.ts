@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { filter, map, mapTo, switchMap, switchMapTo, take, takeUntil, tap, withLatestFrom } from 'rxjs/operators';
@@ -11,6 +11,7 @@ import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributo
   selector: 'mep-distributor-pricing',
   templateUrl: './distributor-pricing.component.html',
   styleUrls: ['./distributor-pricing.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DistributorPricingComponent implements OnInit, OnDestroy {

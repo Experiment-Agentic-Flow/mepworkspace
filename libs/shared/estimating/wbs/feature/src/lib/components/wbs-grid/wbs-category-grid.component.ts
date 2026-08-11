@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
@@ -6,6 +6,7 @@ import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/s
   selector: 'mep-wbs-category-grid',
   templateUrl: './wbs-category-grid.component.html',
   styleUrls: ['./wbs-category-grid.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SharedUserInterfaceMepGridModule],
 })
 export class WbsCategoryGridComponent implements OnInit {

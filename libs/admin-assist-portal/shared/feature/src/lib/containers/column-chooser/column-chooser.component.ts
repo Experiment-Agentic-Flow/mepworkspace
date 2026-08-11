@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -10,6 +10,7 @@ import { ColumnChooserConfigModel, InfoModal, SectionModel } from '@hcworkspace/
   selector: 'mep-column-chooser',
   templateUrl: './column-chooser.component.html',
   styleUrls: ['./column-chooser.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ColumnChooserComponent implements OnInit {

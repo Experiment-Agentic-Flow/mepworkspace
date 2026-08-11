@@ -8,6 +8,7 @@ import {
   SimpleChange,
   SimpleChanges,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import {
   MEPGridComponent,
@@ -26,6 +27,7 @@ import { NewVersionDrawingsGridExtensionMethods } from './configuration/new-vers
   selector: 'mep-new-version-drawings-grid',
   imports: [SharedUserInterfaceMepGridModule, TranslocoDirective],
   templateUrl: './new-version-drawings-grid.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./new-version-drawings-grid.component.scss'],
 })
 export class NewVersionDrawingsGridComponent implements OnInit, OnChanges {

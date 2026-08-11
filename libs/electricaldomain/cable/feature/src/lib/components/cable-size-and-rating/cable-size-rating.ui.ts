@@ -1,4 +1,4 @@
-import { Component, inject, signal, Signal } from '@angular/core';
+import { Component, inject, signal, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   CableFacade,
@@ -18,6 +18,7 @@ import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/da
   selector: 'mep-cable-size-rating-ui',
   imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatSelectModule, TranslocoDirective],
   templateUrl: './cable-size-rating.ui.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./cable-size-rating.ui.scss'],
 })
 export class CableSizeRatingUi {

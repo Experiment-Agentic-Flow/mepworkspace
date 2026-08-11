@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatChipsModule } from '@angular/material/chips';
 import { CableFacade, ComplianceRule, ComplianceRuleOptions } from '@hcworkspace/electricaldomain/cable/data-access';
@@ -14,6 +14,7 @@ defineCustomElements();
   imports: [CommonModule, MatChipsModule, MatIconModule, TranslocoDirective],
   templateUrl: './cable-compliance-rule.ui.html',
   styleUrls: ['./cable-compliance-rule.ui.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CableComplianceRuleUi {

@@ -9,6 +9,7 @@ import {
   OnChanges,
   SimpleChanges,
   ChangeDetectorRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { KeyboardEventKey } from '../common/keyboard';
 import { ComboHelper } from './combo-helper';
@@ -25,6 +26,7 @@ import { BaseCombo } from './base-combo';
     '(document:wheel)': 'onWheel($event)',
     '(body:scroll)': 'onScroll($event)',
   },
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass, ClickOnEnterOrSpaceDirective],
 })
 export class ComboBoxComponent extends BaseCombo implements AfterViewInit, OnChanges, AfterContentChecked {

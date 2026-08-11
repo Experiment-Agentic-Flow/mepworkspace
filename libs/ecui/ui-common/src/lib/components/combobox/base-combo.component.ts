@@ -1,8 +1,9 @@
-import { Component, Input, AfterContentChecked } from '@angular/core';
+import { Component, Input, AfterContentChecked, ChangeDetectionStrategy } from '@angular/core';
 
 // Base class for combo box like components
 @Component({
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: {
     // Needed for positioning
     '(document:wheel)': 'onWheel($event)',

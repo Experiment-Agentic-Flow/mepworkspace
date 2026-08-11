@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { LabEqDbDto, LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ConfirmModalData, SnackbarService } from '@hcworkspace/ecui/ui-common';
@@ -16,6 +16,7 @@ import { LabEqDbTableComponent } from '../../components/labeq-db-table/labeq-db-
   selector: 'twineworkspace-labeqdb-table',
   templateUrl: './labeqdb.container.html',
   styleUrls: ['./labeqdb.container.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [LabEqDbTableComponent],
 })
 export class LabEqDatabasesContainer implements OnDestroy, OnInit {

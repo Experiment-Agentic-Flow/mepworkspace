@@ -10,6 +10,7 @@ import {
   QueryList,
   signal,
   ViewChildren,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
@@ -29,6 +30,7 @@ import { featureScopeName } from '../../transloco.scope';
   selector: 'mep-autocount-side-panel',
   templateUrl: './autocount-side-panel.component.html',
   styleUrls: ['./autocount-side-panel.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AutoCountSidePanelComponent implements AfterViewInit {

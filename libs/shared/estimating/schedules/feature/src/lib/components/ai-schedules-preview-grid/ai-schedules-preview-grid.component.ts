@@ -1,4 +1,4 @@
-import { Component, effect, input, OnInit } from '@angular/core';
+import { Component, effect, input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
   createScrollOptions,
   MEPGridOptions,
@@ -23,6 +23,7 @@ import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
   styleUrls: ['./ai-schedules-preview-grid.component.scss'],
   imports: [SharedUserInterfaceMepSpinnerModule, SharedUserInterfaceMepToolbarModule, SharedUserInterfaceMepGridModule],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [{ provide: ContentListManagementApi, useExisting: ContentListManagementApiService }],
 })
 export class AiSchedulesPreviewGridComponent implements OnInit {

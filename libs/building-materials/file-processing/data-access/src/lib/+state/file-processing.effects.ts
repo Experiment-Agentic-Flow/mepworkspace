@@ -2,6 +2,10 @@ import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { switchMap, catchError, of, map, takeUntil, exhaustMap, concatMap } from 'rxjs';
 import * as FileProcessingActions from './file-processing.actions';
+import {
+  ComparisonProductStatus,
+  GetComparisonResultsResponse,
+} from '@hcworkspace/building-materials/file-processing/model';
 import { FilesService } from '../services/files/files.service';
 import { ManufacturersService } from '../services/manufacturers/manufacturers.service';
 import { TargetFieldsService } from '../services/target-fields/target-fields.service';
@@ -90,7 +94,7 @@ export class FileProcessingEffects {
   saveFileMetadata$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.saveFileMetadata),
-      switchMap(({ fileId, metadata }) =>
+      concatMap(({ fileId, metadata }) =>
         this.filesService.saveFileMetadata(fileId, metadata).pipe(
           switchMap((response) => of(FileProcessingActions.saveFileMetadataSuccess({ response }))),
           catchError((error) =>
@@ -294,7 +298,9 @@ export class FileProcessingEffects {
       ofType(FileProcessingActions.getComparisonResults),
       switchMap(({ fileId, pageNumber, pageSize, status }) =>
         this.comparisonResultsService.getComparisonResults({ fileId, pageNumber, pageSize, status }).pipe(
-          map((results) => FileProcessingActions.getComparisonResultsSuccess({ results })),
+          map((results) =>
+            FileProcessingActions.getComparisonResultsSuccess({ results: this.withMockCriticalRows(results) })
+          ),
           catchError((error) =>
             of(
               FileProcessingActions.getComparisonResultsFailure({
@@ -306,6 +312,71 @@ export class FileProcessingEffects {
       )
     )
   );
+
+  // TODO: Remove after BE implements critical rows
+  private withMockCriticalRows(results: GetComparisonResultsResponse): GetComparisonResultsResponse {
+    const firstAttributes = results.products?.items?.[0]?.attributes?.map((a) => ({ ...a, changed: false })) ?? [];
+    const mockItems = [
+      {
+        status: ComparisonProductStatus.Critical,
+        changesCount: 0,
+        anomalies: ['SourceKeyConflict'],
+        sourceConflictGroupId: 'mock-group-1',
+        targetConflictGroupId: '',
+        attributes: firstAttributes,
+      },
+      {
+        status: ComparisonProductStatus.Critical,
+        changesCount: 0,
+        anomalies: ['SourceKeyConflict'],
+        sourceConflictGroupId: 'mock-group-1',
+        targetConflictGroupId: '',
+        attributes: firstAttributes,
+      },
+      {
+        status: ComparisonProductStatus.Critical,
+        changesCount: 0,
+        anomalies: ['TargetKeyConflict'],
+        sourceConflictGroupId: '',
+        targetConflictGroupId: 'mock-group-2',
+        attributes: firstAttributes,
+      },
+      {
+        status: ComparisonProductStatus.Critical,
+        changesCount: 0,
+        anomalies: ['TargetKeyConflict'],
+        sourceConflictGroupId: '',
+        targetConflictGroupId: 'mock-group-2',
+        attributes: firstAttributes,
+      },
+      {
+        status: ComparisonProductStatus.Critical,
+        changesCount: 0,
+        anomalies: ['SourceKeyConflict', 'TargetKeyConflict'],
+        sourceConflictGroupId: '',
+        targetConflictGroupId: 'mock-group-3',
+        attributes: firstAttributes,
+      },
+      {
+        status: ComparisonProductStatus.Critical,
+        changesCount: 0,
+        anomalies: ['SourceKeyConflict', 'TargetKeyConflict'],
+        sourceConflictGroupId: '',
+        targetConflictGroupId: 'mock-group-3',
+        attributes: firstAttributes,
+      },
+    ];
+    return {
+      ...results,
+      summary: { ...results.summary, criticalProducts: 3 },
+      products: {
+        ...results.products,
+        items: [...(results.products?.items ?? []), ...mockItems],
+        totalItems: (results.products?.totalItems ?? 0) + 3,
+        itemCount: (results.products?.itemCount ?? 0) + 3,
+      },
+    };
+  }
 
   confirmTransformation$ = createEffect(() =>
     this.actions$.pipe(
@@ -447,6 +518,29 @@ export class FileProcessingEffects {
             of(
               FileProcessingActions.deleteBusinessRuleFailure({
                 error: error?.message ?? 'Failed to delete business rule',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  validateFormula$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.validateFormula),
+      switchMap(({ formula, sourceFields }) =>
+        this.calculationsService.validateFormula({ formula, sourceFields }).pipe(
+          map((response) =>
+            FileProcessingActions.validateFormulaSuccess({
+              isValid: response.isValid,
+              errorMessage: response.errorMessage,
+            })
+          ),
+          catchError((error) =>
+            of(
+              FileProcessingActions.validateFormulaFailure({
+                error: error?.message ?? 'Validation service unavailable',
               })
             )
           )

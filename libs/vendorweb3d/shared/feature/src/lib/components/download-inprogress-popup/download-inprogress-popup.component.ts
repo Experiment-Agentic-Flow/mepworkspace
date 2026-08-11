@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { PopupResponse, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { Subject } from 'rxjs';
@@ -7,6 +7,7 @@ import { Subject } from 'rxjs';
   selector: 'mep-download-inprogress-popup',
   templateUrl: './download-inprogress-popup.component.html',
   styleUrl: './download-inprogress-popup.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DownloadInProgressPopupComponent implements OnDestroy {

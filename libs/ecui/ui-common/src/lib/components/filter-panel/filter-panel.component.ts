@@ -1,4 +1,12 @@
-import { Component, Input, Output, EventEmitter, AfterViewChecked, OnDestroy } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  AfterViewChecked,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import {
   DisplayCategory,
   FieldUtils,
@@ -24,6 +32,7 @@ import { FilterRowComponent } from './filter-row.component';
   selector: 'twineworkspace-filter-panel',
   templateUrl: './filter-panel.component.html',
   styleUrls: ['./filter-panel.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, NgClass, EmptyStateComponent, FilterRowComponent],
 })
 export class FilterPanelComponent implements AfterViewChecked, OnDestroy {

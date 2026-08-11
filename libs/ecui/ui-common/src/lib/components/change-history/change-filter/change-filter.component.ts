@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TextInputLogic } from '../../textinput/logic/text-input-logic';
 import { SuggestionSelection } from '../../autoComplete/search-provider';
 import { NameSearchType } from '../../autoComplete/name-search-type';
@@ -13,6 +13,7 @@ import { AutoCompleteComponent } from '../../autoComplete/auto-complete.componen
   selector: 'twineworkspace-change-filter',
   templateUrl: './change-filter.component.html',
   styleUrls: ['./change-filter.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, NgClass, AutoCompleteComponent],
 })
 export class ChangeFilterComponent {

@@ -8,6 +8,7 @@ import {
   Output,
   signal,
   ViewContainerRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
@@ -48,6 +49,7 @@ import { AiSchedulesListComponent } from '../ai-schedules-list/ai-schedules-list
     TranslocoPipe,
   ],
   templateUrl: './automate-search-category.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './automate-search-category.component.scss',
 })
 export class AutomateSearchCategoryComponent {

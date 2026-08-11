@@ -9,6 +9,7 @@ import {
   Output,
   SimpleChanges,
   ViewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { Layer } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -20,6 +21,7 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mep-layer-selector',
   templateUrl: './layer-selector.component.html',
   styleUrls: ['./layer-selector.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class LayerSelectorComponent implements OnInit, OnChanges, OnDestroy {

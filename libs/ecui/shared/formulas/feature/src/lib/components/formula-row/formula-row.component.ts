@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -12,6 +12,7 @@ import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
   selector: 'twineworkspace-formula-row',
   templateUrl: './formula-row.component.html',
   styleUrls: ['./formula-row.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FormulaRowComponent implements OnInit, OnDestroy {

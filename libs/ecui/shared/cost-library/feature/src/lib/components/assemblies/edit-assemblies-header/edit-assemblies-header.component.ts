@@ -1,4 +1,14 @@
-import { Component, Input, OnInit, OnDestroy, EventEmitter, Output, ViewChild, ElementRef } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnInit,
+  OnDestroy,
+  EventEmitter,
+  Output,
+  ViewChild,
+  ElementRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
@@ -31,6 +41,7 @@ import { Router } from '@angular/router';
   selector: 'edit-assemblies-header',
   templateUrl: './edit-assemblies-header.component.html',
   styleUrls: ['./edit-assemblies-header.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule, FormsModule, TranslocoModule, UiCommonModule, UtilsCommonModule],
 })
 export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {

@@ -10,6 +10,7 @@ import {
   signal,
   ViewChild,
   WritableSignal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -34,6 +35,7 @@ import { CreateWbsTagComponent } from '../create-wbs-tag/create-wbs-tag.componen
     CreateWbsTagComponent,
   ],
   templateUrl: './wbs-tag-select.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './wbs-tag-select.component.scss',
 })
 export class WbsTagSelectComponent {

@@ -74,11 +74,15 @@ export class TakeoffPanelPage extends BasePage {
   }
 
   /**
-   * Wait for the panel to be ready for interaction. The quantity input is
-   * the only focusable control and a reliable readiness probe.
+   * Wait for the panel to be ready for interaction.
+   *
+   * `mep-takeoff-panel` uses `display: contents` on its host element, which
+   * makes Playwright report `#customItemTakeoffPanel` as "hidden" even when
+   * the panel's sliding content is fully open. Wait on the commit button
+   * (which IS inside a normal `<button>` element) as the readiness probe.
    */
   async expectVisible(): Promise<void> {
-    await this.quantityInput.waitFor({ state: 'visible' });
+    await this.commitButton.waitFor({ state: 'visible' });
   }
 
   /**
@@ -102,7 +106,9 @@ export class TakeoffPanelPage extends BasePage {
     await this.quantityInput.click();
     await this.quantityInput.press('Control+a');
     await this.quantityInput.pressSequentially(count);
-    await this.quantityInput.press('Tab');
+    // No Tab/Enter — pressing either closes the panel in the graphical view
+    // (the keyup event commits the DX number-box model; the Commit button
+    // click below then triggers blur and fires the submit action).
   }
 
   /**

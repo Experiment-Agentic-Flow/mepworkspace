@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { map, take, tap, filter, switchMap, takeUntil } from 'rxjs/operators';
@@ -30,6 +30,7 @@ import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings
   templateUrl: './add-distributor.component.html',
   styleUrls: ['./add-distributor.component.scss'],
   providers: [AddDistributorGridConfig, AddDistributorGridColumnDefinition],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class AddDistributorComponent implements OnInit, OnDestroy {

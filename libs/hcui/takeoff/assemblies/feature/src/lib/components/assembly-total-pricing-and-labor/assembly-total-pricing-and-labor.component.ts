@@ -1,5 +1,5 @@
 import { getCurrencySymbol } from '@angular/common';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { TakeoffLaborFacade, TakeoffPricingFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import {
   SharedUserInterfaceMepGridModule,
@@ -20,6 +20,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   styleUrls: ['./assembly-total-pricing-and-labor.component.scss'],
   providers: [TakeoffPricingFacade, AssemblyTotalPricingAndLaborGridColumnDefinition, TakeoffLaborFacade],
   imports: [SharedUserInterfaceMepGridModule, TranslocoModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class AssemblyTotalPricingAndLaborComponent implements OnInit, OnDestroy {

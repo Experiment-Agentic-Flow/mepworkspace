@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   MepAuthenticateFacade,
@@ -10,6 +10,7 @@ import { take } from 'rxjs';
 @Component({
   selector: 'ai-support-assistant-login',
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
 })
 export class LoginComponent {
@@ -39,6 +40,8 @@ export class LoginComponent {
           email: '',
           roles: [],
           jwt: '',
+          licenseId: '',
+          customerId: '',
         };
         mepAuthenticateFacade.authorize(accessToken);
         mepAuthenticateFacade.setToken(sessionToken);

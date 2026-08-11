@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -14,6 +14,7 @@ import { Observable } from 'rxjs';
   imports: [CommonModule, FormsModule, TranslocoDirective],
   templateUrl: './cable-metallic-trunking-cpc.component.html',
   styleUrls: ['./cable-metallic-trunking-cpc.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CableMetallicTrunkingCpcComponent {

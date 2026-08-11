@@ -1,4 +1,4 @@
-import { Component, DebugElement, provideZoneChangeDetection } from '@angular/core';
+import { Component, DebugElement, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SpinnerDirective } from './spinner.directive';
@@ -12,6 +12,7 @@ import { SpinnerDirective } from './spinner.directive';
       [mepSpinnerText]="spinnerText"
     />
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class TestSpinnerComponent {

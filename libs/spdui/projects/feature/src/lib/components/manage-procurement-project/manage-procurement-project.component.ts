@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ManageProcurementProjectService } from '../../services/manage-procurement-project.service';
 
@@ -6,6 +6,7 @@ import { ManageProcurementProjectService } from '../../services/manage-procureme
   selector: 'mep-manage-procurement-project',
   templateUrl: './manage-procurement-project.component.html',
   styleUrls: ['./manage-procurement-project.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ManageProcurementProjectComponent implements OnInit {

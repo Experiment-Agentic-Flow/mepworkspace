@@ -132,8 +132,11 @@
           [viewState]="viewState"
           [moreMenuVisible]="false"
           (gridSelectionChanged)="spreadSheetSelectionChanged()"
+          (columnHeaderClicked)="columnHeaderClicked($event)"
           (commandExecuted)="spreadSheetSelectionChanged()"
           [isChoosable]="isChoosable"
+          (cellClicked)="gridCellClicked($event)"
+          (actionKeyPressed)="gridCellClicked($event)"
           (commandKeyPressed)="gridCommandKeyPressed($event)"
           (clipboardChanged)="gridClipboardChanged()"
           (menuItemSelected)="menuItemClicked($event)"
@@ -189,60 +192,35 @@
                     ></tradepiecelist-sidepanel>
                   </div>
                 }
-                @if (activeSidePanelIsBaseRate) {
-                  <div>
-                    @for (baseRateColumnRow of baseRateColumnRows; track baseRateColumnRow; let indexOfRow = $index) {
-                      <div class="row m-0 p-0 mt-3 d-flex flex-row">
-                        <div class="col m-0 p-0">
-                          <!-- <h1 style="font-size: 20px"> -->
-                          <twineworkspace-labeq-base-rate-column-row
-                            [row]="baseRateColumnRow"
-                            [allRows]="baseRateColumnRows"
-                            (rowUpdated)="updateBaseRateColumnRow($event)"
-                            (rowDeleted)="deleteBaseRateColumnRow($event)"
-                          ></twineworkspace-labeq-base-rate-column-row>
-                          <!-- <text-input
-                          [id]="baseRateNameInputIdPrefix + baseRateColumnRow.indexOfRow"
-                          [textInput]="baseRateColumnRow.nameLogic"
-                          [label]="defaultBaseRateColumnName(indexOfRow) + ' - ' + baseRateColumnRow.name"
-                          [includeMagicLabel]="true"
-                          [alwaysShowLabel]="true"
-                          [isCssMedium]="true"
-                          [isBubbleErrorToolTip]="true"
-                          placeHolder=""
-                          [maxLength]="baseRateColumnRow.maxLengthName + 1"
-                          [escapeKeyReverts]="true"
-                          [restoreFocusOnError]="false"
-                          [simulateNextInputControlOnEnter]="false"
-                          (editingComplete)="changeBaseRateColumnName(indexOfRow)"
-                          >
-                        </text-input> -->
-                          <!-- </h1> -->
-                        </div>
+                @if (activeSidePanelIsColumnProperties) {
+                  @if (selectedBaseRateColumnRow; as baseRateColumnRow) {
+                    <div class="row m-0 p-0 mt-3 d-flex flex-row">
+                      <div class="col m-0 p-0">
+                        <twineworkspace-labeq-base-rate-column-row
+                          [row]="baseRateColumnRow"
+                          [allRows]="baseRateColumnRows"
+                          (rowUpdated)="updateBaseRateColumnRow($event)"
+                          (rowDeleted)="deleteBaseRateColumnRow($event)"
+                        ></twineworkspace-labeq-base-rate-column-row>
                       </div>
-                    }
-                  </div>
-                }
-                @if (activeSidePanelIsUserRate) {
-                  <div>
-                    @for (
-                      userRateColumnRow of userRateColumnRows;
-                      track userRateColumnRow.id;
-                      let indexOfRow = $index
-                    ) {
-                      <div class="row m-0 p-0 mt-3 d-flex flex-row">
-                        <div class="col m-0 p-0">
-                          <twineworkspace-labeq-user-rate-column-row
-                            [allRows]="userRateColumnRows"
-                            [allBaseRateRows]="baseRateColumnRows"
-                            (rowUpdated)="updateUserRateColumnRow($event)"
-                            (rowDeleted)="deleteUserRateColumnRow($event)"
-                            [row]="userRateColumnRow"
-                          ></twineworkspace-labeq-user-rate-column-row>
-                        </div>
+                    </div>
+                  } @else if (selectedUserRateColumnRow; as userRateColumnRow) {
+                    <div class="row m-0 p-0 mt-3 d-flex flex-row">
+                      <div class="col m-0 p-0">
+                        <twineworkspace-labeq-user-rate-column-row
+                          [allRows]="userRateColumnRows"
+                          [allBaseRateRows]="baseRateColumnRows"
+                          [row]="userRateColumnRow"
+                          (rowUpdated)="updateUserRateColumnRow($event)"
+                          (rowDeleted)="deleteUserRateColumnRow($event)"
+                        ></twineworkspace-labeq-user-rate-column-row>
                       </div>
-                    }
-                  </div>
+                    </div>
+                  } @else {
+                    <p class="column-properties-empty-state">
+                      {{ tl('labEqRateTable.panelToolbar.columnProperties.emptyState') }}
+                    </p>
+                  }
                 }
               </ng-container>
             </side-panel>

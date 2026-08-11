@@ -7,6 +7,7 @@ import {
   QueryList,
   ViewChild,
   ViewChildren,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { ActivatedRoute, Params } from '@angular/router';
 import { Observable, skip, Subject, takeUntil, take, combineLatest, filter, map } from 'rxjs';
@@ -51,6 +52,7 @@ import { ProductListItemComponent } from '../../components/products-list/product
   selector: 'mep-search',
   templateUrl: './search.component.html',
   styleUrls: ['./search.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {

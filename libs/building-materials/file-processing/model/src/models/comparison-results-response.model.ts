@@ -6,6 +6,7 @@ export interface GetComparisonResultsResponseSummary {
   newProducts: number;
   updatedProducts: number;
   unchangedProducts: number;
+  criticalProducts: number;
 }
 
 export interface GetComparisonResultsResponseAttribute {
@@ -19,6 +20,9 @@ export interface GetComparisonResultsResponseProduct {
   status: ComparisonProductStatus;
   changesCount: number;
   attributes: GetComparisonResultsResponseAttribute[];
+  anomalies: string[];
+  sourceConflictGroupId: string;
+  targetConflictGroupId: string;
 }
 
 export interface GetComparisonResultsResponse {

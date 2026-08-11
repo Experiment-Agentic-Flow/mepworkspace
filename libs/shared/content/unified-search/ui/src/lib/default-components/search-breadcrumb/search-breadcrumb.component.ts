@@ -1,4 +1,4 @@
-import { Component, Input, EventEmitter, Output } from '@angular/core';
+import { Component, Input, EventEmitter, Output, ChangeDetectionStrategy } from '@angular/core';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { IBreadcrumbPanelComponent } from '../../models/breadcrumb-panel-component';
 
@@ -6,6 +6,7 @@ import { IBreadcrumbPanelComponent } from '../../models/breadcrumb-panel-compone
   selector: 'mep-content-search-breadcrumb',
   templateUrl: './search-breadcrumb.component.html',
   styleUrls: ['./search-breadcrumb.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class SearchBreadcrumbComponent implements IBreadcrumbPanelComponent {

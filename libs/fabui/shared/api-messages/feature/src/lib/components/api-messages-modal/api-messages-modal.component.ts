@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, ElementRef, ViewChild, inject } from '@angular/core';
+import { Component, effect, ElementRef, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ApiMessagesPresenterService } from '../../services/api-messages-presenter.service';
 import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
 
@@ -8,6 +8,7 @@ import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
   standalone: true,
   imports: [CommonModule, ModusWcButton],
   templateUrl: './api-messages-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./api-messages-modal.component.scss'],
 })
 export class ApiMessagesModalComponent {

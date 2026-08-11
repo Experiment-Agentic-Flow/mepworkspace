@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ModalComponent } from './modal.component';
-import { Component, PLATFORM_ID, ViewChild } from '@angular/core';
+import { Component, PLATFORM_ID, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   standalone: true,
   imports: [ModalComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <fabui-modal
       [visible]="visible"

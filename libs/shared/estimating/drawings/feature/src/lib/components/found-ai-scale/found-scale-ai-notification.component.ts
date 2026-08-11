@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -9,6 +9,7 @@ import { isDetectedInUseNotVerified } from '../../services/scale-detection.utils
   selector: 'mep-found-scale-ai-notification',
   templateUrl: './found-scale-ai-notification.component.html',
   styleUrl: './found-scale-ai-notification.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class FoundScaleAiNotificationComponent {

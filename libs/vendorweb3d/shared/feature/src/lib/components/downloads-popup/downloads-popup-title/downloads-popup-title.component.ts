@@ -1,9 +1,10 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'mep-downloads-popup-title',
   templateUrl: './downloads-popup-title.component.html',
   styleUrl: './downloads-popup-title.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class DownloadsPopupTitleComponent {

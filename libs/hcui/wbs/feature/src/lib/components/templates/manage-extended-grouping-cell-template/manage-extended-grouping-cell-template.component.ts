@@ -1,5 +1,5 @@
 import dxDataGrid from 'devextreme/ui/data_grid';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Guid } from 'guid-typescript';
@@ -10,6 +10,7 @@ import { TranslocoService } from '@jsverse/transloco';
   selector: 'mep-manage-extended-grouping-cell-template',
   templateUrl: './manage-extended-grouping-cell-template.component.html',
   styleUrls: ['./manage-extended-grouping-cell-template.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplateComponent {

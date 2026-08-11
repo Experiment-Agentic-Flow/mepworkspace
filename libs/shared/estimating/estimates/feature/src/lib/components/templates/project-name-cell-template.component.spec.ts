@@ -1,4 +1,4 @@
-import { Component, provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, ChangeDetectionStrategy } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
@@ -12,6 +12,7 @@ validateDevExtremeLicense();
     <dxi-data-grid-column dataField="name" caption="Name" cellTemplate="projectNameCellTemplate"></dxi-data-grid-column>
     <mep-project-name-cell-template></mep-project-name-cell-template>
   </dx-data-grid>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 class WrapperComponent {
